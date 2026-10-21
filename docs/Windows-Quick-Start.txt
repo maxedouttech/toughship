@@ -1,0 +1,47 @@
+SHIPSIMPLE - WINDOWS 11 QUICK START
+
+OPEN THE COUNTER
+1. Extract the COMPLETE ShipSimple-Windows-1.0.0.zip to a permanent folder.
+2. Open that folder and double-click Start ShipSimple.cmd. Your default
+   browser opens. No Node.js installation or administrator access is needed.
+3. Optional: run windows\Create Desktop Shortcut.cmd. Keep the folder in place.
+
+FIRST TIME - MANAGER
+Open Store setup. Save the full US address, time zone and pickup basis.
+Markup starts at 20%: $10.00 carrier cost becomes $12.00 before POS tax.
+Create a 6+ digit PIN or 10+ character passphrase. Connect carriers with
+approved production API credentials, NOT website passwords. Never put
+passwords or API secrets in chat. Enter them only in local manager settings.
+
+BEFORE SERVING CUSTOMERS
+The manager must check each carrier against its business website using
+matching domestic/international packages and options. Sandbox results are
+for testing. Confirm price entry and tax setup in the exact Silver edition.
+ShipSimple does not send a sale to Silver.
+
+FOR EACH PACKAGE
+1. Enter packed weight, outside dimensions, destination, ship date and
+   extras. Automatic rates use your own box, not carrier flat-rate packaging.
+2. Choose Find shipping prices. Review services, delivery information,
+   messages and the customer price with markup included.
+3. Select a service, then Copy price for Silver. Enter and check the amount
+   in Silver's shipping item before completing the sale.
+4. Buy the label through the carrier, keeping the same package and options.
+5. Choose Start next package before serving the next customer.
+
+Automatic quotes expire after 15 minutes; package edits clear them.
+Find fresh rates after changes. For carrier errors, use its website and
+confirm the complete quote. ShipSimple buys no labels and takes no payments.
+
+INTERNATIONAL / SPECIAL PACKAGES
+Prices are transportation estimates in USD. International duties, taxes,
+brokerage and destination charges may be additional. Confirm contents,
+customs value and duty payer. Use the carrier for unsupported options,
+PO Boxes or restricted goods; ShipSimple does not decide goods eligibility.
+
+SETTINGS AND HELP
+Settings persist for this Windows user; a reload clears shipment details.
+Manager unlock lasts 5 minutes. Five wrong attempts lock it for 15 minutes.
+Do not share the Windows login. Local address: http://127.0.0.1:4173
+If it will not open, retry the shortcut, then ask the setup person.
+Staff do not need a terminal. See README.md for manager recovery and limits.

@@ -1,9 +1,9 @@
 {
   "name": "shipsimple-counter",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "A private, dependency-free shipping counter workspace.",
-  "scripts": {"start": "node server.mjs", "test": "node --test tests/*.test.mjs"},
+  "description": "A Windows shipping counter with direct carrier rate APIs and protected store settings.",
+  "scripts": {"start": "node server.mjs", "test": "node --test tests/*.test.mjs", "test:browser:server":"node tests/browser-server.mjs"},
   "engines": {"node": ">=22"}
 }

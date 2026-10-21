@@ -4,3 +4,7 @@ node_modules/
 .playwright-cli/
 *.tar.gz
 *.log
+runtime/node.exe
+.env
+.env.*
+!.env.example

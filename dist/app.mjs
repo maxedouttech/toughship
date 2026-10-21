@@ -97,3 +97,10 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Ente
 setInterval(()=>{if(ready&&(!validatePackage(packageData()).valid||snapshot()!==packageSnapshot)){clearQuotes();announce('Package details need checking. Please confirm the shipping date.');return;}if(selected&&!validQuote(quotes[selected])){selected=null;announce('The selected quote expired. Check the carrier price again.');}updateQuotes();renderReceipt();},15000);
 $('origin').value=settings.origin;$('shipDate').value=localDate();$('shipDate').min=localDate();renderCards();updateDestination();updateQuotes();renderReceipt();
 if(!storageAvailable)announce('Browser storage is unavailable. Store settings apply only in this tab.');
+
+export function applyStoreSettings(state){
+  settings=sanitizeSettings({...state.settings,origin:state.settings.origin?.postalCode||''});
+  $('origin').value=settings.origin;
+  clearQuotes();
+}
+export {packageData,copyText,announce,clearQuotes};

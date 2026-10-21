@@ -1,0 +1,89 @@
+import http from 'node:http';
+import {spawn} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+
+const root = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
+const address = 'http://127.0.0.1:4173';
+
+export function probeServer({port = 4173, timeoutMs = 1000} = {}) {
+  return new Promise(resolve => {
+    let settled = false;
+    const finish = value => {if (!settled) {settled = true; resolve(value);}};
+    const req = http.get({hostname: '127.0.0.1', port, path: '/api/health', timeout: timeoutMs, agent: false}, res => {
+      let body = '';
+      res.setEncoding('utf8');
+      res.on('data', chunk => {body += chunk; if (body.length > 4096) {req.destroy(); finish('occupied');}});
+      res.on('end', () => {
+        try {
+          const value = JSON.parse(body);
+          finish(res.statusCode === 200 && value.app === 'shipsimple' && value.protocol === 2 && value.status === 'ok' ? 'ready' : 'occupied');
+        } catch {finish('occupied');}
+      });
+      res.on('error', () => finish('occupied'));
+    });
+    req.on('timeout', () => {req.destroy(); finish('occupied');});
+    req.on('error', error => finish(error.code === 'ECONNREFUSED' ? 'closed' : 'occupied'));
+  });
+}
+
+function powershell(script, input) {
+  return new Promise((resolve, reject) => {
+    const systemDirectory = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0');
+    const child = spawn(path.join(systemDirectory, 'powershell.exe'), ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', '[Console]::InputEncoding=[Text.Encoding]::UTF8; ' + script], {windowsHide: true, env: {...process.env, PSModulePath: path.join(systemDirectory, 'Modules')}, stdio: ['pipe', 'ignore', 'ignore']});
+    child.on('error', reject);
+    child.on('exit', code => code === 0 ? resolve() : reject(new Error('Windows could not complete this step.')));
+    child.stdin.on('error', () => {});
+    child.stdin.end(input);
+  });
+}
+
+async function showMessage(message, isError = false) {
+  if (process.platform !== 'win32') {console.error(message); return;}
+  const script = `Add-Type -AssemblyName PresentationFramework; $message=[Console]::In.ReadToEnd(); [System.Windows.MessageBox]::Show($message,'ShipSimple','OK','${isError ? 'Error' : 'Information'}') | Out-Null`;
+  await powershell(script, message).catch(() => console.error(message));
+}
+
+export async function createDesktopShortcut() {
+  if (process.platform !== 'win32') throw new Error('The desktop shortcut is available on Windows 11.');
+  const script = "$ErrorActionPreference='Stop'; try { $root=[Console]::In.ReadToEnd(); $desktop=[Environment]::GetFolderPath('Desktop'); $shell=New-Object -ComObject WScript.Shell; $shortcut=$shell.CreateShortcut([IO.Path]::Combine($desktop,'ShipSimple.lnk')); $shortcut.TargetPath=$env:ComSpec; $quote=[string][char]34; $start=[IO.Path]::Combine($root,'windows','Start ShipSimple.cmd'); $shortcut.Arguments='/c '+$quote+$quote+$start+$quote+$quote; $shortcut.WorkingDirectory=$root; $shortcut.Description='Open the ShipSimple shipping counter on this computer'; $shortcut.WindowStyle=7; $shortcut.Save() } catch { exit 1 }";
+  await powershell(script, root);
+  await showMessage('The ShipSimple shortcut is ready on your desktop. Double-click it to open the shipping counter. Keep the ShipSimple folder in its current location.');
+}
+
+export async function launch({openBrowser = true} = {}) {
+  if (Number(process.versions.node.split('.')[0]) < 22) throw new Error('ShipSimple needs its included Windows runtime or Node.js 22 or later. Please extract the complete ShipSimple download and try again.');
+  const initial = await probeServer();
+  if (initial === 'occupied') throw new Error('Another program is using ShipSimple’s local address (port 4173). Close that program or ask your administrator for help. ShipSimple has not changed or stopped it.');
+  if (initial !== 'ready') {
+    const child = spawn(process.execPath, [path.join(root, 'server.mjs')], {cwd: root, windowsHide: true, detached: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc']});
+    let startError;
+    let exited = false;
+    child.on('error', () => {startError = 'Windows could not start ShipSimple. Extract the complete download to a normal folder and try again.';});
+    child.on('message', value => {if (value?.type === 'shipsimple-start-error' && typeof value.message === 'string') startError = value.message.slice(0, 700);});
+    child.on('exit', () => {exited = true;});
+    const deadline = Date.now() + 20000;
+    let ready = false;
+    while (Date.now() < deadline) {
+      if (await probeServer({timeoutMs: 700}) === 'ready') {ready = true; break;}
+      if (startError || exited) break;
+      await new Promise(resolve => setTimeout(resolve, 250));
+    }
+    if (child.connected) child.disconnect();
+    child.unref();
+    if (!ready) throw new Error(startError || 'ShipSimple could not open within 20 seconds. Try opening it again. If this continues, ask the person who set it up to check Windows secure storage and port 4173.');
+  }
+  if (openBrowser) {
+    const browser = spawn(process.platform === 'win32' ? 'explorer.exe' : 'xdg-open', [address], {windowsHide: true, detached: true, stdio: 'ignore'});
+    browser.on('error', () => showMessage(`ShipSimple is ready. Open your browser and go to ${address}`));
+    browser.unref();
+  }
+  return address;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    if (process.env.SHIPSIMPLE_CREATE_SHORTCUT === '1') await createDesktopShortcut();
+    else await launch();
+  } catch (error) {await showMessage(error.message, true); process.exitCode = 1;}
+}

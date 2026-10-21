@@ -1,0 +1,29 @@
+$ErrorActionPreference = 'Stop'
+$projectDirectory = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$outputDirectory = Join-Path $projectDirectory 'output'
+$stagingDirectory = Join-Path $outputDirectory ('windows-package-' + [Guid]::NewGuid().ToString('N'))
+$packageDirectory = Join-Path $stagingDirectory 'ShipSimple'
+$archivePath = Join-Path $outputDirectory 'ShipSimple-Windows-1.0.0.zip'
+New-Item -ItemType Directory -Path $packageDirectory -Force | Out-Null
+$runtimePath = Join-Path $projectDirectory 'runtime\node.exe'
+if (-not (Test-Path -LiteralPath $runtimePath)) { throw 'The verified Windows runtime is missing.' }
+$signature = Get-AuthenticodeSignature -LiteralPath $runtimePath
+if ($signature.Status -ne 'Valid') { throw 'Runtime signature verification failed.' }
+$sourceItems = @('dist','lib','windows','runtime','server.mjs','package.json','README.md','Start ShipSimple.cmd')
+foreach ($item in $sourceItems) { Copy-Item -LiteralPath (Join-Path $projectDirectory $item) -Destination $packageDirectory -Recurse }
+New-Item -ItemType Directory -Path (Join-Path $packageDirectory 'docs') -Force | Out-Null
+foreach ($item in @('Windows-Quick-Start.txt','fedex-ups-api.md','dhl-usps-api.md')) { Copy-Item -LiteralPath (Join-Path $projectDirectory ('docs\' + $item)) -Destination (Join-Path $packageDirectory 'docs') }
+Copy-Item -LiteralPath (Join-Path $projectDirectory 'docs\Windows-Quick-Start.txt') -Destination (Join-Path $packageDirectory 'READ FIRST.txt')
+# Batch files use Windows line endings in the release, without changing source files.
+Get-ChildItem -LiteralPath $packageDirectory -Filter '*.cmd' -File -Recurse | ForEach-Object {
+  $batchText = [IO.File]::ReadAllText($_.FullName)
+  [IO.File]::WriteAllText($_.FullName, (($batchText -replace "`r?`n", "`r`n")), [Text.UTF8Encoding]::new($false))
+}
+Get-ChildItem -LiteralPath $packageDirectory -File -Recurse | ForEach-Object {
+  $relative = [IO.Path]::GetRelativePath($packageDirectory, $_.FullName)
+  '{0}  {1}' -f (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $relative
+} | Set-Content -LiteralPath (Join-Path $packageDirectory 'SHA256SUMS.txt') -Encoding utf8
+Compress-Archive -LiteralPath $packageDirectory -DestinationPath $archivePath -Force
+$hash = (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
+"$hash  ShipSimple-Windows-1.0.0.zip" | Set-Content -LiteralPath ($archivePath + '.sha256') -Encoding ascii
+[ordered]@{archive=$archivePath;sha256=$hash;sizeBytes=(Get-Item -LiteralPath $archivePath).Length;staging=$packageDirectory;runtimeSignature=$signature.Status.ToString()} | ConvertTo-Json

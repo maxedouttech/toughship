@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {requestJson,parseUsd} from '../lib/carriers/common.mjs';
+test('carrier helper rejects arbitrary URLs and redirects',async()=>{for(const url of ['http://apis.fedex.com/rate','https://attacker.example/rate','https://apis.fedex.com:9000/rate'])await assert.rejects(requestJson(url),{code:'INVALID_ENDPOINT'});let init;await requestJson('https://apis.fedex.com/rate',{}, {fetchImpl:async(u,o)=>{init=o;return new Response('{}');}});assert.equal(init.redirect,'error');});
+test('provider errors never echo credentials, account numbers or response payloads',async()=>{await assert.rejects(requestJson('https://apis.usps.com/test',{}, {fetchImpl:async()=>new Response('SECRET_ACCOUNT_123',{status:401})}),e=>e.code==='AUTH_FAILED'&&!e.message.includes('SECRET'));await assert.rejects(requestJson('https://apis.usps.com/test',{}, {fetchImpl:async()=>new Response('oops',{status:503})}),{code:'CARRIER_UNAVAILABLE'});});
+test('invalid JSON and unsafe currencies cannot silently create a price',async()=>{await assert.rejects(requestJson('https://apis.usps.com/test',{}, {fetchImpl:async()=>new Response('<html>')}),{code:'INVALID_RESPONSE'});assert.equal(parseUsd('10.001'),null);assert.equal(parseUsd('19.99'),1999);});
