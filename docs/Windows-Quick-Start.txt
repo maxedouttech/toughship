@@ -1,7 +1,7 @@
 SHIPSIMPLE - WINDOWS 11 QUICK START
 
 OPEN
-Extract the COMPLETE ShipSimple-Windows-1.1.0.zip to a permanent folder.
+Extract the COMPLETE ShipSimple-Windows-1.3.0.zip to a permanent folder.
 Open it and double-click Start ShipSimple.cmd. No Node.js installation,
 administrator access or terminal is needed. Optional desktop shortcut:
 run windows\Create Desktop Shortcut.cmd; keep the folder in place.
@@ -16,25 +16,34 @@ Compare each carrier's real account prices; inspect/scan its actual labels.
 Sandbox prices are testing only. Confirm this store's Silver item/tax setup.
 Printer details and carrier limits: docs\zebra-printing.md.
 
-EACH PACKAGE
+EACH SHIPMENT
 1. Enter packed weight, outside size, destination, date and extras.
-   Automatic rates use your own box. Choose Find shipping prices.
+   Add another box for a group (up to 20). Enter each box's ACTUAL weight
+   and size. Copy size never copies weight. Choose Find shipping prices.
 2. Review and select a service. Prepare the full recipient/contact and
    customs details. Confirm the contents are allowed by that carrier.
 3. Copy price for Silver and collect payment there. Markup starts at 20%:
-   $10.00 carrier cost becomes $12.00 before POS tax.
+   $10.00 carrier cost becomes $12.00 before POS tax. A group's combined
+   cost gets the markup and handling fee ONCE, with one Silver ticket.
 4. Confirm the EXACT shipping amount was paid. The purchase action bills
    the carrier account, saves its label and queues it on the tested Zebra.
-5. Inspect the physical label and required customs PDFs. Confirm the output,
+5. Match EVERY label and tracking number to its box. Inspect the physical
+   labels and required customs PDFs. Confirm the output,
    then Start next package. ShipSimple cannot verify a Silver sale itself.
 
 Quotes expire after 15 minutes; package edits clear them. Find fresh rates
 after changes. Website quotes require purchase through the carrier website.
+For groups, website prices must include EVERY box. USPS multi-box purchases
+use its website; record a tracking number per box after completion.
+The optional browser helper fills/reads ONE box only. For groups, enter all
+boxes on the carrier website and copy its final combined cost yourself.
 
 PROBLEM?
 Queued means Windows accepted the job, NOT physically printed. Check the
 printer and Windows queue. Let a pending job finish or cancel it before
 choosing Reprint for the SAVED label from history.
+Reprint of a group sends ALL its saved labels. Check which boxes already
+printed and remove/cancel queued duplicates before requesting a reprint.
 Never buy postage again to fix printing. If a purchase is uncertain, stop:
 the manager must check the carrier account before another purchase.
 

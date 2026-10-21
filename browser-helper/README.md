@@ -2,6 +2,8 @@
 
 This optional local Edge/Chrome extension uses the carrier tabs where staff already signed in. It fills supported quote fields and sends clearly identified visible USD price candidates to the local ShipSimple counter for review. It does not submit any carrier form or buy a label.
 
+The helper currently handles **one box only**. Preparing a multi-box shipment is blocked so it cannot capture a price for only the first box. For groups, enter every box directly on the carrier website and enter its final combined USD total in ShipSimple's website workflow.
+
 ## One-time setup on this PC
 
 1. Start ShipSimple and keep **one** tab open at `http://127.0.0.1:4173`.

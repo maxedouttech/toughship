@@ -7,6 +7,7 @@ const MAX_CENTS = BigInt(Number.MAX_SAFE_INTEGER);
 const MAX_MARKUP_BASIS_POINTS = 100000; // 1,000% is a sanity bound, not a carrier rule.
 const ZIP_PATTERN = /^\d{5}(?:-\d{4})?$/;
 const DECIMAL_PATTERN = /^(?:\d+|\d*\.\d+)$/;
+export const MAX_PACKAGES = 20;
 
 function decimalText(value) {
   if (typeof value !== 'string' && typeof value !== 'number') return null;
@@ -124,6 +125,26 @@ export function validatePackage(input, today = localToday()) {
       (typeof data.contents !== 'string' || data.contents.length > 500 ||
        /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(data.contents))) {
     errors.contents = 'Describe the contents in 500 characters or fewer, using plain text.';
+  }
+
+  if (data.declaredValue !== undefined && data.declaredValue !== '' && parseMoneyToCents(data.declaredValue) === null) errors.declaredValue = 'Enter the declared value in USD with up to two decimals, or leave it blank.';
+  if (data.packages !== undefined) {
+    if (!Array.isArray(data.packages) || data.packages.length < 1 || data.packages.length > MAX_PACKAGES) errors.packages = `Use between 1 and ${MAX_PACKAGES} boxes for the same recipient.`;
+    else {
+      const fields=['weightLb','weightOz','length','width','height','declaredValue'];
+      data.packages.forEach((box,index)=>{
+        if (!box || typeof box !== 'object' || Array.isArray(box)) {errors[`packages.${index}`]=`Enter the actual weight and size for Box ${index+1}.`;return;}
+        const values=Object.fromEntries(fields.map(key=>[key,box[key]??'']));
+        const checked=validatePackage({...data,...values,packages:undefined},comparisonDate);
+        for (const key of fields) if(checked.errors[key]) errors[`packages.${index}.${key}`]=`Box ${index+1}: ${checked.errors[key]}`;
+        if(index===0) for(const key of fields){
+          if(data[key]===undefined)continue;
+          const flat=key==='declaredValue'?(data[key]===''?null:parseMoneyToCents(data[key])):nonnegativeNumber(data[key],['weightLb','weightOz'].includes(key));
+          const nested=key==='declaredValue'?(values[key]===''?null:parseMoneyToCents(values[key])):nonnegativeNumber(values[key],['weightLb','weightOz'].includes(key));
+          if(flat!==nested)errors.packages='Box 1 details changed. Check the box list and find fresh prices.';
+        }
+      });
+    }
   }
 
   return { valid: Object.keys(errors).length === 0, errors };

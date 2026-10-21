@@ -1,4 +1,4 @@
-# ShipSimple 1.2 — Windows shipping counter
+# ShipSimple 1.3 — Windows shipping counter
 
 ShipSimple compares transportation rate estimates from **DHL Express, FedEx, UPS and USPS**, adds the store's markup, and provides a price to enter in **NCR Voyix Silver**. After staff confirm that the exact price was paid in Silver, approved connections can buy postage and send the saved carrier label to a **Zebra ZD421** Windows queue. Carrier website links remain available for unsupported shipments and manual confirmation.
 
@@ -10,7 +10,7 @@ This release is a local Windows 11 application with a browser interface. It adds
 
 ## Windows 11 quick start
 
-1. Extract the complete **ShipSimple-Windows-1.2.0.zip** to a permanent, normal folder, such as a ShipSimple folder in Documents. Open the extracted folder rather than running files inside the ZIP.
+1. Extract the complete **ShipSimple-Windows-1.3.0.zip** to a permanent, normal folder, such as a ShipSimple folder in Documents. Open the extracted folder rather than running files inside the ZIP.
 2. Double-click **Start ShipSimple.cmd** in the package root. It opens the local counter in the default browser at [http://127.0.0.1:4173](http://127.0.0.1:4173).
 3. Optionally open `windows` and run **Create Desktop Shortcut.cmd**. This creates a shortcut for the current Windows user only. Keep the extracted folder in its current location.
 4. Open **Store setup**, complete the manager setup below, and perform account verification before serving customers.
@@ -50,15 +50,17 @@ For label purchases, select an installed **Zebra ZD421 ZPL** queue with its expl
 
 ## Counter workflow
 
-1. Enter the **packed** weight, outside dimensions, destination, ship date, address type and requested extras. Automatic comparison uses one package in the customer's own box. For international goods, enter the actual contents, customs value and country of manufacture and confirm the customs/duty check.
+1. Enter the **packed** weight, outside dimensions, destination, ship date, address type and requested extras. Choose **Add another box** for a shipment of up to 20 boxes with the same sender, recipient, service and shipping date. Weigh and measure each box separately. Copying a size leaves the new box's weight blank. For international goods, enter the complete shipment's contents and customs declaration.
 2. Choose **Find shipping prices**. Connected carriers are queried concurrently. Review each service's price basis, returned delivery information, warnings and customer price. A carrier that fails is reported separately; a failed request is never treated as a free shipment.
 3. Select the service and prepare the shipment. Supply full recipient contact/address details and the actual itemized international customs declaration where required. Review the shipment before collecting payment. Choose **Copy price for Silver**, enter it in the configured shipping item and collect payment there. POS-applied tax is separate.
 4. Enter the **Silver ticket number** to link the shipment to the sale. Explicitly confirm that the exact displayed shipping price was paid in Silver. The purchase action bills the selected carrier account, saves the original label, and attempts to queue it on the tested ZD421. It does not charge Silver again. Sandbox and manual website quotes cannot use this purchase path.
-5. Inspect the physical label and all required customs/invoice documents. **Queued does not mean physically printed.** Print required PDFs separately, confirm the physical output, then choose **Start next package**. Use history to reprint a saved label without buying postage again.
+5. Inspect every physical label and all required customs/invoice documents. Match each box's label and tracking number before attachment. **Queued does not mean physically printed.** Print required PDFs separately, confirm the physical output, then choose **Start next package**. Use history to reprint saved labels without buying postage again. For a group, reprint sends all of its labels; check the printer and queue first.
 
 Automatic quotes expire after **15 minutes**. A newer search supersedes older quotes. Package edits clear current results, and store or credential changes invalidate saved automatic quotes. Current unprepared form details and quote searches stay in memory. **Prepared/purchased jobs, contacts, recovery data, original labels and returned documents persist in the encrypted shipment journal.** A reload does not erase shipment history. Browser form history, clipboard data, downloaded PDFs and Windows spool files have their own retention/access controls.
 
-For a carrier error or unsupported option, use its official website, match the complete shipment and enter only a confirmed final USD total in the manual comparison workflow. Staff-entered quotes are labeled separately. The displayed lowest price means the lowest eligible result currently present, not every service the carrier may offer.
+For a carrier error or unsupported option, use its official website, match the complete shipment and enter only a confirmed final USD total in the manual comparison workflow. For multiple boxes, explicitly confirm that the entered total includes every box. Markup and the handling fee apply once to the combined cost. Staff-entered quotes are labeled separately. The displayed lowest price means the lowest eligible result currently present, not every service the carrier may offer.
+
+DHL Express, FedEx and UPS use native multi-piece requests and one returned shipment total. USPS prices each box separately and combines only a service and price basis available for every box; multi-box USPS labels must be bought and printed on its website. Record completion with a tracking reference for each box. The optional browser helper currently supports one box only: for groups, fill all boxes on the website yourself and enter its final combined total. See [multi-box carrier behavior](docs/multi-box-carriers.md).
 
 The application never automatically retries a label purchase. If a carrier response is lost or a label cannot be safely saved, a charge may already exist. A durable purchase hold directs a manager to reconcile the carrier account by saved job reference/tracking before another purchase. If printing is uncertain, check the physical printer and Windows queue, then explicitly request **Reprint** from the saved job; do not buy a replacement label to fix paper output. Manager void/refund actions are separate, depend on carrier support and do not promise a refund.
 
@@ -68,7 +70,7 @@ Type a saved recipient's name or address, then explicitly choose the matching re
 
 Online address suggestions are **off by default**. A manager can enable the public Photon/OpenStreetMap service without a new account or API key. It receives the typed street search and destination country; recipient contact, separate apartment/suite, carrier credentials and Silver ticket are not included. Staff must choose and check a suggestion; it is not postal validation and does not confirm an apartment or deliverability. Coverage and availability vary. Entry and saved recipients still work if suggestions are unavailable. [Photon](https://github.com/komoot/photon) supplies the service; [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) supply the underlying map data.
 
-The ticket field is a **staff-entered Silver reference**, preserving leading zeros. ShipSimple does not read Silver, confirm a payment, or reconcile its tickets automatically. Multiple packages may share a ticket. History can search the reference and attach or correct it later without buying another label.
+The ticket field is a **staff-entered Silver reference**, preserving leading zeros. ShipSimple does not read Silver, confirm a payment, or reconcile its tickets automatically. A multi-box shipment has one customer total and ticket reference, with separate box weights, labels and tracking. Reports count the boxes while counting the shipment charge once. History can search the reference and attach or correct it later without buying another label.
 
 For website purchases, select a fresh staff-reviewed quote, buy and print through the carrier website after Silver payment, then explicitly record completion in ShipSimple. This records a staff-reported cost and tracking reference. Recording completion never buys, prints or retrieves a carrier label.
 
@@ -86,7 +88,7 @@ Automated fixtures and browser checks establish software behavior, not merchant 
 
 ## Supported scope and limits
 
-- **US shipping origin, USD prices, one ordinary parcel, own packaging.** International destinations are supported where the connected carrier returns a supported service. This is not a multi-piece, freight, carrier flat-rate packaging or PO Box automatic comparison system.
+- **US shipping origin, USD prices, 1–20 ordinary parcels, own packaging.** Boxes in one shipment share a sender, recipient, service and shipping date. International destinations and groups depend on the connected carrier's supported service. Freight, carrier flat-rate packaging and PO Box automatic comparison are outside this integration.
 - **Transportation estimates, not landed cost.** International duties, import taxes, brokerage and destination charges may be additional. The supported shipping path uses recipient-paid imports. Confirm customs admissibility, supplied declarations and the duty payer with the carrier. AES/EEI filing and unsupported tax-ID/commodity requirements use the carrier's approved workflow.
 - Unsupported extras and response combinations fail with a message rather than silently dropping requested options or substituting public prices for required account rates. Some carrier options are intentionally unavailable; see the adapter notes. Carrier coverage, value limits, pickup basis, cutoff times and actual parcel acceptance can affect the final bill.
 - Restricted or dangerous goods require the carrier's appropriate review and workflow. ShipSimple does not determine restricted-goods eligibility, fully validate an address, guarantee insurance coverage, or invent delivery promises when the API supplies none.

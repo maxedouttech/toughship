@@ -9,6 +9,7 @@ import {fileURLToPath} from 'node:url';
 import {createMemoryStore} from '../lib/store.mjs';
 import {createMemoryShipmentStore} from '../lib/shipment-store.mjs';
 import {createMemoryReportStore} from '../lib/reports.mjs';
+import {getShipmentPackages} from '../lib/packages.mjs';
 import {createSecurity,hashPin} from '../lib/security.mjs';
 import {createApi} from '../lib/api.mjs';
 import {createAppServer} from '../server.mjs';
@@ -70,8 +71,8 @@ export async function createShippingBrowserFixture({
   const security=createSecurity({store});
   const adapters=Object.fromEntries(IDS.map(carrier=>[carrier,async shipment=>{
     counters.rateSearches++;
-    const international=shipment.destination.countryCode!=='US',selected=service(carrier,international);
-    return {rates:[{carrier,serviceCode:selected.code,serviceName:`ISOLATEDQA ${selected.name}`,baseCents:RATE_CENTS[carrier],currency:'USD',pricingBasis:carrier==='usps'?'commercial':'account',deliveryText:null,deliveryDate:null,carrierOptions:carrier==='usps'?{rateIndicator:'SP',processingCategory:'MACHINABLE',destinationEntryFacilityType:'NONE',priceType:'COMMERCIAL',SKU:'QA-ONLY-NOT-REAL'}:{},warnings:[FIXTURE_WARNING]}],warnings:[]};
+    const international=shipment.destination.countryCode!=='US',selected=service(carrier,international),packageCount=getShipmentPackages(shipment).length;
+    return {rates:[{carrier,packageCount,serviceCode:selected.code,serviceName:`ISOLATEDQA ${selected.name}`,baseCents:RATE_CENTS[carrier]+(packageCount-1)*777,currency:'USD',pricingBasis:carrier==='usps'?'commercial':'account',deliveryText:null,deliveryDate:null,carrierOptions:carrier==='usps'?{rateIndicator:'SP',processingCategory:'MACHINABLE',destinationEntryFacilityType:'NONE',priceType:'COMMERCIAL',SKU:'QA-ONLY-NOT-REAL'}:{},warnings:[FIXTURE_WARNING]}],warnings:[]};
   }]));
   const label=Buffer.from('^XA\n^PW812\n^LL1218\n^FO35,80^A0N,35,35^FDISOLATED QA FIXTURE^FS\n^FO35,160^A0N,30,30^FDNOT POSTAGE - NO SHIPMENT^FS\n^FO35,230^A0N,25,25^FDNO PHYSICAL PRINT OCCURRED^FS\n^PQ1\n^XZ').toString('base64');
   const shippingAdapters=Object.fromEntries(IDS.map(carrier=>[carrier,{
@@ -86,7 +87,8 @@ export async function createShippingBrowserFixture({
       const trackingNumber=`ISOLATEDQA-${carrier.toUpperCase()}-${String(counters.purchases).padStart(6,'0')}`;
       log(`ISOLATED QA: simulated ${carrier} purchase #${counters.purchases}; no carrier was contacted.`);
       if(purchaseUnknown){const error=new CarrierError('PURCHASE_UNKNOWN','ISOLATED QA: simulated lost carrier response; do not buy again.');error.recovery={carrier,trackingNumber,shipmentId:trackingNumber};throw error;}
-      return {carrier,trackingNumber,shipmentId:`QA-SHIPMENT-${counters.purchases}`,labels:[{format:'ZPL',dataBase64:label,widthInches:4,heightInches:6,dpi:203}],documents:shipment.destination.countryCode==='US'?[]:[{format:'PDF',dataBase64:testPdf(),type:'ISOLATED QA test document - NOT a customs form'}],carrierChargeCents:RATE_CENTS[carrier],currency:'USD',warnings:[FIXTURE_WARNING]};
+      const pieces=getShipmentPackages(shipment).map((piece,index)=>({sequenceNumber:index+1,trackingNumber:index===0?trackingNumber:`${trackingNumber}-BOX${index+1}`}));
+      return {carrier,packageCount:pieces.length,packages:pieces,trackingNumber,shipmentId:`QA-SHIPMENT-${counters.purchases}`,labels:pieces.map(piece=>({format:'ZPL',dataBase64:pieces.length===1?label:Buffer.from(Buffer.from(label,'base64').toString().replace('^XZ',`^FO35,300^A0N,22,22^FDBOX ${piece.sequenceNumber} ${piece.trackingNumber}^FS\n^XZ`)).toString('base64'),widthInches:4,heightInches:6,dpi:203,packageSequenceNumber:piece.sequenceNumber,trackingNumber:piece.trackingNumber})),documents:shipment.destination.countryCode==='US'?[]:[{format:'PDF',dataBase64:testPdf(),type:'ISOLATED QA test document - NOT a customs form'}],carrierChargeCents:RATE_CENTS[carrier]+(pieces.length-1)*777,currency:'USD',warnings:[FIXTURE_WARNING]};
     },
     async voidShipment(record) {
       counters.voids++;

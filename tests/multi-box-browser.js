@@ -1,0 +1,55 @@
+// Isolated UI checks. Prices and completed jobs below are invented fixture data.
+async page=>{
+  const checks=[],assert=(ok,message)=>{if(!ok)throw Error(message);checks.push(message);},errors=[];page.on('pageerror',error=>errors.push(error.message));
+  let ratePayload,manualPayload,prepared;
+  const fixtureQuote={id:'MULTI-BOX-FIXTURE',carrier:'ups',serviceName:'ISOLATED QA UPS Group',baseCents:3000,markupCents:600,totalCents:3600,packageCount:2,pricingBasis:'account',environment:'production',createdAt:Date.now(),expiresAt:Date.now()+900000,copyAmount:'36.00',shippingNote:'ISOLATED QA ONLY',warnings:['Invented fixture price. No carrier, purchase or physical printer.']};
+  await page.route('**/api/rates',route=>{ratePayload=route.request().postDataJSON();return route.fulfill({json:{requestId:'MULTI-BOX-SEARCH',quotes:[fixtureQuote],packageCount:2,carriers:[],expiresAt:fixtureQuote.expiresAt}});});
+  await page.route('**/api/quote',route=>route.fulfill({json:fixtureQuote}));
+  await page.route('**/api/shipments/prepare',route=>{prepared=route.request().postDataJSON();return route.fulfill({json:{id:'MULTI-PREPARED',status:'prepared',packageCount:2,customerTotalCents:3600}});});
+  const saved={id:'MULTI-COMPLETE',source:'website',status:'external_completed',carrier:'ups',serviceName:'Fixture Group Ground',packageCount:2,trackingNumber:'QA-BOX-1',trackingNumbers:['QA-BOX-1','QA-BOX-2'],packages:[{sequenceNumber:1,trackingNumber:'QA-BOX-1',weight:{pounds:2.1875},dimensions:{length:12,width:9,height:6}},{sequenceNumber:2,trackingNumber:'QA-BOX-2',weight:{pounds:7.5},dimensions:{length:20,width:13,height:11}}],customerTotalCents:3600,carrierEstimateCents:3000,carrierChargeCents:null,staffReportedCarrierCostCents:3000,ticketNumber:'MULTI-001',createdAt:Date.now()};
+  await page.route('**/api/shipments/manual',route=>{manualPayload=route.request().postDataJSON();return route.fulfill({json:saved});});
+  await page.route('**/api/shipments/MULTI-COMPLETE',route=>route.fulfill({json:saved}));
+  await page.goto('http://127.0.0.1:4188');await page.setViewportSize({width:1440,height:1080});
+  assert(await page.locator('#package-count').innerText()==='1 box · one recipient','Single-box default stays simple and explicit');
+  for(const[id,value]of Object.entries({destination:'10001',destinationCity:'New York',destinationState:'NY',destinationStreet:'10 Example Street',weightLb:'2',weightOz:'3',length:'12',width:'9',height:'6'}))await page.locator('#'+id).fill(value);
+  await page.locator('#add-package-box').click();
+  assert(await page.locator('#box-2-weightLb').inputValue()===''&&await page.locator('#box-2-length').inputValue()==='','Adding a box never guesses its weight or size');
+  await page.locator('#mode-select').selectOption('manual');await page.locator('#package-form [type=submit]').click();assert(await page.locator('#box-2-weightLb').getAttribute('aria-invalid')==='true'&&await page.locator('#box-2-weightLb').evaluate(el=>el===document.activeElement),'Missing extra-box weight shows the exact box error and focuses its field');await page.locator('#mode-select').selectOption('automatic');
+  await page.getByRole('button',{name:'Use Box 1 size',exact:true}).click();
+  assert(await page.locator('#box-2-length').inputValue()==='12'&&await page.locator('#box-2-weightLb').inputValue()==='','Explicit size shortcut copies dimensions and leaves actual packed weight blank');
+  for(const[id,value]of Object.entries({'box-2-weightLb':'7','box-2-weightOz':'8','box-2-length':'20','box-2-width':'13','box-2-height':'11','box-2-declaredValue':'25.00'}))await page.locator('#'+id).fill(value);
+  await page.locator('#package-form [type=submit]').click();await page.locator('#rate-options article').waitFor();
+  assert(ratePayload.packages.length===2&&ratePayload.packages[0].weightLb==='2'&&ratePayload.packages[1].weightLb==='7'&&ratePayload.packages[1].height==='11','Automatic rates receive both unequal boxes in order');
+  assert(ratePayload.length==='12'&&ratePayload.packages[0].length==='12','Legacy first-box fields match the first entry exactly');
+  assert((await page.locator('#rate-message').innerText()).includes('all 2 boxes'),'Rate results state that prices cover the whole group');
+  await page.locator('#rate-options article button').click();
+  assert(await page.locator('#auto-total').innerText()==='$36.00'&&(await page.locator('#auto-box-summary').innerText()).includes('2 boxes'),'One group total receives one 20 percent markup');
+  await page.locator('#review-label').click();
+  const summary=await page.locator('#checkout-summary').innerText();assert(summary.includes('2 lb 3 oz')&&summary.includes('7 lb 8 oz')&&summary.includes('20 × 13 × 11'),'Label review shows every distinct box and its actual size');
+  await page.locator('#recipient-name').fill('Multi Fixture');await page.locator('#recipient-phone').fill('2025550199');await page.locator('#ordinary-parcel').check();await page.locator('#prepare-shipment').click();await page.locator('#checkout-payment').waitFor({state:'visible'});
+  assert(prepared.quoteId===fixtureQuote.id&&await page.locator('#buy-label').isDisabled(),'Grouped preparation uses the selected quote and still waits for payment confirmation');
+  await page.locator('#checkout-close').click();await page.locator('#box-2-height').fill('12');
+  assert(await page.locator('#auto-price-content').isHidden()&&await page.locator('#rate-options article').count()===0,'Editing any extra box invalidates the full selected quote');
+  await page.locator('#mode-select').selectOption('manual');await page.locator('#package-form [type=submit]').click();
+  await page.locator('#service-ups').fill('Fixture Group Ground');await page.locator('#amount-ups').fill('30.00');
+  assert((await page.locator('#card-ups .group-total-label').innerText()).includes('all 2 boxes'),'Manual entry asks for the combined carrier total');
+  assert(await page.locator('#select-ups').isDisabled(),'Manual group quote cannot be selected without checking every box is included');
+  await page.locator('#all-boxes-ups').check();await page.locator('#select-ups').click();
+  assert(await page.locator('#total-price').innerText()==='$36.00','Manual group pricing applies markup once to the shipment total');await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.__copiedMulti=value;}}}));await page.locator('#copy-package').click();assert(await page.evaluate(()=>window.__copiedMulti.includes('Box 1: 2 lb 3 oz')&&window.__copiedMulti.includes('Box 2: 7 lb 8 oz')&&window.__copiedMulti.includes('20 × 13 × 12')),'Copied carrier reference explicitly includes the weight and size of every box');await page.locator('#copy-summary').click();assert(await page.evaluate(()=>window.__copiedMulti.includes('2 boxes')&&window.__copiedMulti.includes('Box 2: 7 lb 8 oz')),'Copied shipping note identifies the group and every box');
+  await page.locator('#manual-complete-button').click();
+  assert(await page.locator('#manual-package-tracking input').count()===2,'Website completion offers a separate tracking number for each box');
+  await page.locator('#manual-ticket').fill('MULTI-001');await page.locator('#manual-tracking').fill('QA-BOX-1');await page.locator('#manual-tracking-2').fill('QA-BOX-2');await page.locator('#manual-payment-confirmed').check();await page.locator('#manual-label-confirmed').check();await page.locator('#manual-save-record').click();await page.locator('#checkout-dialog').waitFor({state:'visible'});
+  assert(manualPayload.packageTrackingNumbers.join(',')==='QA-BOX-1,QA-BOX-2'&&manualPayload.shipment.packages.length===2,'Website record sends every box tracking number and package');
+  assert(manualPayload.expectedCustomerTotalCents===3600&&manualPayload.ticketNumber==='MULTI-001','Group record keeps one customer charge and Silver ticket');
+  assert((await page.locator('#checkout-summary').innerText()).includes('QA-BOX-2'),'Saved shipment review shows tracking for each box');
+  await page.locator('#checkout-close').click();
+  fixtureQuote.purchaseSupported=false;fixtureQuote.carrier='usps';fixtureQuote.serviceName='ISOLATED QA USPS group website';await page.locator('#mode-select').selectOption('automatic');await page.locator('#package-form [type=submit]').click();await page.locator('#rate-options article button').click();assert(await page.locator('#review-label').isHidden()&&await page.locator('#auto-manual-complete-button').isVisible(),'Unsupported direct group purchase routes staff to website completion instead of a buy action');await page.locator('#auto-manual-complete-button').click();assert((await page.locator('#manual-completion-summary').innerText()).includes('$36.00')&&await page.locator('#manual-package-tracking input').count()===2,'Website completion reuses the reviewed group price without retyping it');await page.locator('#manual-completion-close').click();
+  for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Multi-box screen has no horizontal overflow at ${width}px`);}
+  await page.locator('#mode-select').selectOption('manual');await page.locator('#package-form [type=submit]').click();await page.locator('#service-ups').fill('Fixture Group Ground');await page.locator('#amount-ups').fill('30.00');await page.locator('#all-boxes-ups').check();await page.locator('#select-ups').click();await page.setViewportSize({width:1440,height:1080});await page.locator('#toast').evaluate(el=>el.hidden=true);await page.screenshot({path:'output/playwright/multi-box-desktop.png',fullPage:true});
+  await page.setViewportSize({width:390,height:900});await page.screenshot({path:'output/playwright/multi-box-mobile.png',fullPage:true});
+  await page.locator('#new-package').click();await page.locator('#confirm-reset').click();
+  assert(await page.locator('#package-boxes .package-box').count()===1&&await page.locator('#weightLb').inputValue()==='','Starting next shipment removes extra boxes and clears their weight');
+  assert(await page.locator('#package-count').innerText()==='1 box · one recipient','Reset restores the clear single-box default');
+  assert(errors.length===0,'Multi-box workflow produces no browser exceptions');
+  return {passed:checks.length,checks};
+}

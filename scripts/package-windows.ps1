@@ -20,7 +20,7 @@ foreach ($item in @('manifest.json','background.mjs','popup.html','popup.mjs','p
   Copy-Item -LiteralPath (Join-Path $projectDirectory ('browser-helper\' + $item)) -Destination $helperDirectory
 }
 New-Item -ItemType Directory -Path (Join-Path $packageDirectory 'docs') -Force | Out-Null
-foreach ($item in @('Windows-Quick-Start.txt','fedex-ups-api.md','dhl-usps-api.md','fedex-ups-shipping.md','dhl-usps-shipping.md','zebra-printing.md','Validation-Report-1.2.md')) { Copy-Item -LiteralPath (Join-Path $projectDirectory ('docs\' + $item)) -Destination (Join-Path $packageDirectory 'docs') }
+foreach ($item in @('Windows-Quick-Start.txt','fedex-ups-api.md','dhl-usps-api.md','fedex-ups-shipping.md','dhl-usps-shipping.md','multi-box-carriers.md','zebra-printing.md','Validation-Report-1.3.md')) { Copy-Item -LiteralPath (Join-Path $projectDirectory ('docs\' + $item)) -Destination (Join-Path $packageDirectory 'docs') }
 Copy-Item -LiteralPath (Join-Path $projectDirectory 'docs\Windows-Quick-Start.txt') -Destination (Join-Path $packageDirectory 'READ FIRST.txt')
 # Batch files use Windows line endings in the release, without changing source files.
 Get-ChildItem -LiteralPath $packageDirectory -Filter '*.cmd' -File -Recurse | ForEach-Object {

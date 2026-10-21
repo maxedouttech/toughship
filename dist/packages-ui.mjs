@@ -1,0 +1,39 @@
+// Shared DOM access only: quoting modules consume the same ordered box list.
+const $=id=>document.getElementById(id);
+const FIELDS=['weightLb','weightOz','length','width','height','declaredValue'];
+const extra=[];
+let nextKey=2;
+const node=(tag,text,css)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(css)el.className=css;return el;};
+const first=node('fieldset',undefined,'package-box');first.id='box-1';
+first.append(node('legend','Box 1','box-legend'));
+const measurements=document.querySelector('.measurements');measurements.before(first);first.append(measurements);
+const declared=$('declaredValue').closest('label');declared.classList.add('box-value');declared.childNodes[0].textContent='Declared value for this box (USD) ';first.append(declared);
+const group=node('div',undefined,'package-boxes');group.id='package-boxes';first.before(group);group.append(first);
+const controls=node('div',undefined,'package-box-controls'),add=node('button','+ Add another box','secondary-button');add.id='add-package-box';add.type='button';
+const summary=node('span','1 box · one recipient','box-count');summary.id='package-count';summary.setAttribute('role','status');
+const hint=node('p','Each box needs its own packed weight and outside size. All boxes use the same recipient, ship date and service.','field-hint');
+const error=node('p',undefined,'field-error');error.id='packages-error';error.setAttribute('role','alert');controls.append(add,summary);group.after(controls,hint,error);
+
+export function getPackageInputs(){return [Object.fromEntries(FIELDS.map(key=>[key,$(key).value.trim()])),...extra.map(box=>Object.fromEntries(FIELDS.map(key=>[key,box.inputs[key].value.trim()])))];}
+export function packageCount(){return extra.length+1;}
+export function packageLabel(count=packageCount()){return `${count} box${count===1?'':'es'}`;}
+export function packageDetailsLines(packages=getPackageInputs()){return packages.map((box,index)=>`Box ${index+1}: ${box.weightLb||0} lb ${box.weightOz||0} oz · ${box.length} × ${box.width} × ${box.height} inches${box.declaredValue?` · declared value ${box.declaredValue} USD`:''}`);}
+export function packageField(path){const match=/^packages\.(\d+)\.(\w+)$/.exec(path);return match?(Number(match[1])===0?$(match[2]):extra[Number(match[1])-1]?.inputs[match[2]]):$(path);}
+export function showPackageErrors(errors={}){error.textContent=errors.packages||'';for(const box of extra)for(const[key,input]of Object.entries(box.inputs)){const message=errors[`packages.${extra.indexOf(box)+1}.${key}`]||'';box.errors[key].textContent=message;input.setAttribute('aria-invalid',String(Boolean(message)));}for(const key of FIELDS){const message=errors[`packages.0.${key}`];if(message){$(key+'-error').textContent=message;$(key).setAttribute('aria-invalid','true');}}}
+function changed(){summary.textContent=`${packageLabel()} · one recipient`;add.disabled=packageCount()>=20;document.dispatchEvent(new CustomEvent('shipsimple:boxes-changed'));}
+function addBox(){
+  if(packageCount()>=20)return;
+  const key=nextKey++,row=node('fieldset',undefined,'package-box'),legend=node('legend',`Box ${packageCount()+1}`,'box-legend');row.id=`box-${key}`;row.append(legend);
+  const tools=node('div',undefined,'box-tools'),copy=node('button','Use Box 1 size','text-button'),remove=node('button','Remove box','text-button');copy.type=remove.type='button';tools.append(copy,remove);row.append(tools);
+  const copiedMeasurements=measurements.cloneNode(true),copiedValue=declared.cloneNode(true),inputs={},errors={};row.append(copiedMeasurements,copiedValue);
+  for(const name of FIELDS){
+    const owner=name==='declaredValue'?copiedValue:copiedMeasurements,input=owner.querySelector(`#${name}`),message=owner.querySelector(`#${name}-error`);input.id=`box-${key}-${name}`;input.name=input.id;input.dataset.boxField=name;input.value='';input.removeAttribute('aria-invalid');message.id=input.id+'-error';message.textContent='';input.setAttribute('aria-describedby',message.id);inputs[name]=input;errors[name]=message;
+  }
+  const box={row,legend,inputs,errors};extra.push(box);group.append(row);
+  copy.addEventListener('click',()=>{for(const name of ['length','width','height'])inputs[name].value=$(name).value;changed();document.dispatchEvent(new CustomEvent('shipsimple:box-size-copied'));inputs.weightLb.focus();});
+  remove.addEventListener('click',()=>{const index=extra.indexOf(box);extra.splice(index,1);row.remove();extra.forEach((item,index)=>item.legend.textContent=`Box ${index+2}`);changed();add.focus();});
+  row.addEventListener('input',changed);changed();inputs.weightLb.focus();
+}
+add.addEventListener('click',addBox);
+export function resetPackages(){for(const box of extra)box.row.remove();extra.length=0;showPackageErrors();changed();}
+$('confirm-reset').addEventListener('click',resetPackages);

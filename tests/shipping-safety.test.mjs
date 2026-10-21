@@ -21,8 +21,8 @@ async function fixture(t) {
   const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
   const get=key=>parts.find(p=>p.type===key).value;
   const packageDetails={country:'US',destination:'10001',destinationCity:'New York',destinationState:'NY',destinationStreet:'456 QA Street',weightLb:'2',weightOz:'0',length:'12',width:'9',height:'6',shipDate:`${get('year')}-${get('month')}-${get('day')}`,addressType:'residential',packaging:'own',declaredValue:'',signature:'none',contents:''};
-  async function quote(){const result=await request('/api/rates',packageDetails);assert.equal(result.status,200);return result.body.quotes.find(q=>q.carrier==='ups');}
-  async function prepare(){const q=await quote();const result=await request('/api/shipments/prepare',{quoteId:q.id,contentsAllowed:true,recipientContact:{name:'QA Customer',phone:'+12125550101',email:'customer@example.test'}});assert.equal(result.status,200,JSON.stringify(result.body));return result.body;}
+  async function quote(patch={}){const result=await request('/api/rates',{...packageDetails,...patch});assert.equal(result.status,200);return result.body.quotes.find(q=>q.carrier==='ups');}
+  async function prepare(patch={}){const q=await quote(patch);const result=await request('/api/shipments/prepare',{quoteId:q.id,contentsAllowed:true,recipientContact:{name:'QA Customer',phone:'+12125550101',email:'customer@example.test'}});assert.equal(result.status,200,JSON.stringify(result.body));return result.body;}
   const purchase=job=>request(`/api/shipments/${job.id}/purchase`,{paymentConfirmed:true,customerTotalCents:job.customerTotalCents,paymentReference:'QA ONLY - NO PAYMENT'});
   return {...f,request,quote,prepare,purchase};
 }
@@ -43,10 +43,10 @@ test('unsafe post-purchase label retains tracking and global hold; no printing o
 
 test('partial multi-label printing requires queue inspection and never repurchases saved labels',async t=>{
   const f=await fixture(t),originalCreate=f.shippingAdapters.ups.createShipment,originalPrint=f.printer.printZpl;
-  f.shippingAdapters.ups.createShipment=async function(...args){const result=await originalCreate.apply(this,args);result.labels.push(structuredClone(result.labels[0]));return result;};
+  f.shippingAdapters.ups.createShipment=async function(...args){const result=await originalCreate.apply(this,args);result.packageCount=2;result.packages=[{sequenceNumber:1,trackingNumber:'QA-BOX-ONE'},{sequenceNumber:2,trackingNumber:'QA-BOX-TWO'}];result.labels=result.packages.map(box=>({...structuredClone(result.labels[0]),packageSequenceNumber:box.sequenceNumber,trackingNumber:box.trackingNumber,dataBase64:Buffer.from(Buffer.from(result.labels[0].dataBase64,'base64').toString().replace('^FD',`^FDQA BOX ${box.sequenceNumber} `)).toString('base64')}));return result;};
   let attempts=0;
   f.printer.printZpl=async request=>{attempts++;if(attempts===2)throw new PrintError('PRINT_UNCONFIRMED','QA interrupted second page',{needsManualCheck:true,windowsJobId:9002});return originalPrint(request);};
-  const job=await f.prepare(),result=await f.purchase(job);
+  const job=await f.prepare({packages:[{weightLb:'2',weightOz:'0',length:'12',width:'9',height:'6',declaredValue:''},{weightLb:'3',weightOz:'0',length:'15',width:'10',height:'8',declaredValue:''}]}),result=await f.purchase(job);
   assert.equal(result.body.status,'purchased');assert.equal(result.body.printStatus,'print_unknown');assert.equal(attempts,2);
   assert.equal((await f.request(`/api/shipments/${job.id}/print`,{})).body.code,'CHECK_PRINTER_FIRST');assert.equal(attempts,2);
   await f.purchase(job);assert.equal(f.counters.purchases,1);assert.equal(attempts,2);
