@@ -1,53 +1,95 @@
-import {getPackageSnapshot,importHelperQuote,announce} from './app.mjs';
+import {getPackageSnapshot,importHelperQuote,invalidateHelperQuotes,announce} from './app.mjs';
 import {api} from './connected.mjs';
 const $=id=>document.getElementById(id);
 const node=(tag,value,css)=>{const element=document.createElement(tag);if(value!==undefined)element.textContent=value;if(css)element.className=css;return element;};
 let packageRecord=null,listSignature='',poll=null,busy=false,refreshSequence=0,preparedFingerprint=null;
 const importedCaptures=new Set();
+const countOf=value=>value?.packageCount||value?.shipment?.packages?.length||1;
 function status(message,error=false){const element=$('helper-status');if(element){element.textContent=message;element.setAttribute('role',error?'alert':'status');}}
-function clearReview(message){refreshSequence++;packageRecord=null;preparedFingerprint=null;listSignature='';$('helper-captures')?.replaceChildren();if(message)status(message);}
-const needsPreparation=error=>['HELPER_PACKAGE_EXPIRED','HELPER_CAPTURE_EXPIRED','HELPER_PACKAGE_CHANGED','STALE_HELPER_PACKAGE'].includes(error?.code);
+function clearReview(message){refreshSequence++;packageRecord=null;preparedFingerprint=null;listSignature='';importedCaptures.clear();invalidateHelperQuotes();$('helper-captures')?.replaceChildren();$('helper-package-summary')?.replaceChildren();if(message)status(message);}
+const needsPreparation=error=>['HELPER_PACKAGE_EXPIRED','HELPER_CAPTURE_EXPIRED','HELPER_PACKAGE_CHANGED','STALE_HELPER_PACKAGE','HELPER_GROUP_CHANGED'].includes(error?.code);
 function initialize(){
   const root=$('browser-helper-content');if(!root)return;root.replaceChildren();
-  root.append(node('p','The helper handles one box at a time. For a multi-box shipment, enter every box on the carrier website and enter its final combined USD total in ShipSimple.','notice'));
-  const steps=node('ol');for(const copy of ['Prepare the package below, then open the carrier tab where you already signed in.','Click the browser extension: Fill package details. Check the form, then get the quote on the carrier site.','Click Read visible USD prices in the extension. Return here to review and import.'])steps.append(node('li',copy));
-  const setup=node('details');setup.append(node('summary','Install the helper once'));setup.append(node('p','In Edge open edge://extensions, or in Chrome open chrome://extensions. Turn on Developer mode, choose Load unpacked, and select the browser-helper folder supplied with ShipSimple. Pin its button. Keep one local ShipSimple tab open.','field-hint'));
-  const actions=node('div',undefined,'dialog-actions'),prepare=node('button','Prepare this package','primary-button'),refresh=node('button','Refresh captured prices','secondary-button');prepare.type=refresh.type='button';prepare.id='helper-prepare';refresh.id='helper-refresh';actions.append(prepare,refresh);const message=node('p','Prepare this package to start.','notice');message.id='helper-status';message.setAttribute('role','status');const list=node('div');list.id='helper-captures';root.append(steps,setup,actions,message,list);
-  prepare.addEventListener('click',preparePackage);refresh.addEventListener('click',()=>refreshCaptures(true));
+  root.append(node('p','Use your existing carrier logins. The helper fills supported quote fields and reads visible prices. You stay in control of getting quotes and buying labels.','notice'));
+  const steps=node('ol');for(const copy of ['Prepare this shipment, then open the carrier tab where you already signed in.','In the extension, choose all boxes together, or choose one box at a time if the site quotes separately. Use Fill, check every field, then get a fresh quote on the carrier site.','Use Read visible USD prices. Return here to review each price. For separate boxes, choose the same service and price type for every box; ShipSimple combines their reviewed costs.'])steps.append(node('li',copy));
+  const setup=node('details');setup.append(node('summary','Install, update or start fresh'));setup.append(node('p','In Edge open edge://extensions, or in Chrome open chrome://extensions. Turn on Developer mode, choose Load unpacked, and select the browser-helper folder supplied with ShipSimple. For an update, use Reload on the extension card or load the new folder. Pin its button. Keep one local ShipSimple tab open.','field-hint'));
+  const reset=node('button','Start fresh helper quotes','secondary-button');reset.type='button';reset.id='helper-reset';setup.append(node('p','Starting fresh clears all captured box prices for this shipment. Fill the carrier form and request new prices again.','field-hint'),reset);reset.addEventListener('click',()=>preparePackage(true));
+  const actions=node('div',undefined,'dialog-actions'),prepare=node('button','Prepare this shipment','primary-button'),refresh=node('button','Refresh captured prices','secondary-button');prepare.type=refresh.type='button';prepare.id='helper-prepare';refresh.id='helper-refresh';actions.append(prepare,refresh);
+  const summary=node('div');summary.id='helper-package-summary';const message=node('p','Prepare this shipment to start.','notice');message.id='helper-status';message.setAttribute('role','status');const list=node('div');list.id='helper-captures';root.append(steps,setup,actions,summary,message,list);
+  prepare.addEventListener('click',()=>preparePackage());refresh.addEventListener('click',()=>refreshCaptures(true));
 }
-async function preparePackage(){
+function showPackage(record){
+  const area=$('helper-package-summary');area.replaceChildren();if(!record)return;
+  const boxes=record.shipment?.packages||[record.shipment];area.append(node('h3',countOf(record)+' box'+(countOf(record)===1?'':'es')+' prepared'));
+  const list=node('ul',undefined,'helper-box-progress');for(const[boxIndex,box]of boxes.entries())if(box)list.append(node('li','Box '+(boxIndex+1)+': '+(box.weightLb||0)+' lb '+(box.weightOz||0)+' oz · '+box.length+' × '+box.width+' × '+box.height+' inches'));area.append(list);
+}
+async function preparePackage(reset=false){
   if(busy)return;busy=true;$('helper-prepare').disabled=true;
   try{
-    clearReview();
-    const mode=$('mode-select');if(mode&&mode.value!=='manual'){mode.value='manual';mode.dispatchEvent(new Event('change',{bubbles:true}));}
+    clearReview();const mode=$('mode-select');if(mode&&mode.value!=='manual'){mode.value='manual';mode.dispatchEvent(new Event('change',{bubbles:true}));}
     if(!getPackageSnapshot().ready)$('package-form').requestSubmit();
-    const current=getPackageSnapshot();if(!current.ready)throw Error('Check the package fields first. Close this guide, fix the highlighted details, then prepare the package.');
-    const prepared=await api('/api/helper/package',{shipment:current.shipment});if(getPackageSnapshot().fingerprint!==current.fingerprint||!getPackageSnapshot().ready)throw Error('The package changed while preparing. Check the current details and prepare it again.');packageRecord=prepared;preparedFingerprint=current.fingerprint;listSignature='';status('Package ready until '+new Date(prepared.expiresAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. In the carrier tab, use Fill, check the form, then get a fresh quote.');await refreshCaptures(false);
+    const current=getPackageSnapshot();if(!current.ready)throw Error('Check the shipment fields first. Close this guide, fix the highlighted details, then prepare the shipment.');
+    const prepared=await api('/api/helper/package',{shipment:current.shipment,...(reset?{reset:true}:{})});if(getPackageSnapshot().fingerprint!==current.fingerprint||!getPackageSnapshot().ready)throw Error('The shipment changed while preparing. Check the current details and prepare it again.');
+    packageRecord=prepared;preparedFingerprint=current.fingerprint;listSignature='';showPackage(prepared);
+    status(countOf(prepared)+' box'+(countOf(prepared)===1?'':'es')+' ready until '+new Date(prepared.expiresAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. In the carrier tab, choose the matching boxes, Fill, check the form, then get fresh prices.');await refreshCaptures(false);
   }catch(error){status(error.message,true);}finally{busy=false;$('helper-prepare').disabled=false;}
 }
 async function refreshCaptures(manual=false){
-  if(busy&&manual)return;
-  const sequence=++refreshSequence,expectedSnapshot=packageRecord?.snapshotId;
-  try{const result=await api('/api/helper/captures',undefined,'GET');if(sequence!==refreshSequence)return;if(expectedSnapshot&&result.snapshotId!==expectedSnapshot){clearReview('The prepared package changed. Prepare this package again and request fresh carrier prices.');return;}if(result.expiresAt<=Date.now()){clearReview('The helper package expired. Prepare this package again, Fill the carrier form, and request fresh prices.');return;}const signature=JSON.stringify(result);if(signature!==listSignature){listSignature=signature;renderCaptures(result);}if(manual)status(result.captures.length?'Captured prices loaded. Check a service and total before importing.':'No prices captured yet. Read visible USD prices from the carrier tab.');}
-  catch(error){if(sequence!==refreshSequence)return;if(needsPreparation(error)){clearReview('The helper package expired or changed. Prepare this package again, Fill the carrier form, and request fresh prices.');return;}status(error.message,manual);}
+  if(busy&&manual)return;const sequence=++refreshSequence,expectedSnapshot=packageRecord?.snapshotId;
+  try{
+    const result=await api('/api/helper/captures',undefined,'GET');if(sequence!==refreshSequence)return;
+    if(expectedSnapshot&&result.snapshotId!==expectedSnapshot){clearReview('The prepared shipment changed. Prepare it again and request fresh prices.');return;}
+    if(result.expiresAt<=Date.now()){clearReview('The helper shipment expired. Prepare it again, Fill the carrier form, and request fresh prices.');return;}
+    const signature=JSON.stringify(result);if(signature!==listSignature){listSignature=signature;renderCaptures(result);}
+    if(manual)status(result.captures.length?'Captured prices loaded. Check each box or the complete shipment total before importing.':'No prices captured yet. Read visible USD prices from the carrier tab.');
+  }catch(error){if(sequence!==refreshSequence)return;if(needsPreparation(error)){clearReview('The helper shipment expired or changed. Prepare it again, Fill the carrier form, and request fresh prices.');return;}status(error.message,manual);}
+}
+function checkbox(copy){const label=node('label',undefined,'checkbox-label'),input=document.createElement('input');input.type='checkbox';label.append(input,document.createTextNode(' '+copy));return {label,input};}
+function currentShipment(){const current=getPackageSnapshot();if(!current.ready||preparedFingerprint&&current.fingerprint!==preparedFingerprint)throw Error('The shipment changed. Prepare it again and read fresh prices.');return current;}
+function importResult(result,current,key){
+  if(result.importable===false||result.scope==='box'||!result.candidate)throw Error('Review a complete price for every box before importing a shipment total.');
+  if(getPackageSnapshot().fingerprint!==current.fingerprint||!getPackageSnapshot().ready)throw Error('The shipment changed while importing. Prepare it again and read fresh prices.');
+  const packageCount=current.shipment.packages?.length||1;
+  if(packageCount>1&&result.packageCount!==packageCount)throw Error('This price does not cover every current box. Prepare the shipment again.');
+  importHelperQuote({carrier:result.carrier,serviceName:result.candidate.serviceName,baseAmount:result.candidate.baseAmountUSD,pricingBasis:result.pricingBasis,packageFingerprint:current.fingerprint,packageCount,allBoxesConfirmed:packageCount>1,helperReference:key,expiresAt:result.expiresAt||packageRecord?.expiresAt});
+  importedCaptures.add(key);status('Reviewed shipment total added to the carrier list. Close this guide and select the quote to see the customer price.');announce('Reviewed website quote added. Select the carrier service to continue.');
+}
+async function acceptReview(payload,key,button,ready,box=false){
+  if(busy)return;busy=true;refreshSequence++;button.disabled=true;
+  try{
+    const current=currentShipment(),result=await api('/api/helper/accept',{...payload,shipment:current.shipment});
+    if(getPackageSnapshot().fingerprint!==current.fingerprint||!getPackageSnapshot().ready)throw Error('The shipment changed while reviewing. Prepare it again and read fresh prices.');
+    if(box){if(result.scope!=='box'||result.importable!==false)throw Error('The box review could not be confirmed. Refresh captured prices.');status('Box '+payload.packageSequenceNumber+' price saved. Review the remaining boxes with the same service and price type, then use the combined total below.');}
+    else importResult(result,current,key);
+    listSignature='';await refreshCaptures(false);
+  }catch(error){if(needsPreparation(error))clearReview('The helper shipment expired or changed. Prepare it again and request fresh prices.');else{status(error.message,true);ready();}}finally{busy=false;}
+}
+function renderGroups(list,result){
+  for(const group of result.groups||[]){if(importedCaptures.has(group.id))continue;const section=node('section',undefined,'notice helper-group-ready');section.append(node('h3',String(group.carrier).toUpperCase()+' · all '+group.packageCount+' boxes ready'),node('strong',group.candidate.serviceName+' · $'+group.candidate.baseAmountUSD+' USD combined carrier cost'));
+    const pieces=node('ul',undefined,'helper-box-progress');for(const piece of group.components)pieces.append(node('li','Box '+piece.sequenceNumber+': $'+(piece.baseCents/100).toFixed(2)+' USD'));section.append(pieces,node('p',(group.pricingBasis==='account'?'Business / account':'Retail / public')+' prices. This is the sum of separately reviewed box quotes; a carrier multi-piece quote may differ. Store markup and handling apply once after selection.','field-hint'));
+    const check=checkbox('I checked all '+group.packageCount+' boxes, the same service and extras, price type, final USD costs and shipping date. Use this combined total.'),button=node('button','Use combined shipment total','primary-button');button.type='button';button.disabled=true;const ready=()=>button.disabled=!check.input.checked;check.input.addEventListener('change',ready);button.addEventListener('click',()=>{if(check.input.checked)acceptReview({groupId:group.id,snapshotId:result.snapshotId,confirmed:true,confirmedAllBoxes:true},group.id,button,ready);});section.append(check.label,button);list.append(section);
+  }
 }
 function renderCaptures(result){
-  const list=$('helper-captures');list.replaceChildren();
+  invalidateHelperQuotes([...(result.groups||[]).map(group=>group.id),...(result.captures||[]).filter(capture=>capture.status==='reviewed'&&capture.scope!=='box').map(capture=>capture.id)]);
+  const list=$('helper-captures');list.replaceChildren();renderGroups(list,result);
   if(!result.captures?.length){list.append(node('p','Captured prices will appear here. You can still enter carrier quotes manually.','field-hint'));return;}
-  for(const capture of result.captures){if(importedCaptures.has(capture.id))continue;const recovery=capture.status==='reviewed';if(capture.status!=='pending_review'&&!recovery)continue;const section=node('section',undefined,'notice');section.append(node('h3',String(capture.carrier).toUpperCase()+(recovery?' · recover your reviewed quote':' · website prices for review')));
+  const count=result.packageCount||countOf(packageRecord);
+  if(count>1){const selections=result.selections||[];if(selections.length){const progress=node('section',undefined,'helper-progress');progress.append(node('h3','Reviewed box prices'));const items=node('ul',undefined,'helper-box-progress');for(const selection of selections)items.append(node('li',String(selection.carrier).toUpperCase()+' · Box '+selection.sequenceNumber+': '+selection.serviceName+' · $'+(selection.baseCents/100).toFixed(2)+' USD · '+(selection.pricingBasis==='account'?'account':'retail')));progress.append(items);if(!(result.groups||[]).length)progress.append(node('p','Continue with the other boxes. A combined price appears only when every box has a reviewed price for the same service and price type.','field-hint'));list.append(progress);}}
+  for(const capture of result.captures){
+    if(importedCaptures.has(capture.id))continue;const recovery=capture.status==='reviewed',box=capture.scope==='box';if(capture.status!=='pending_review'&&!recovery||recovery&&box)continue;
+    const section=node('section',undefined,'notice');section.append(node('h3',String(capture.carrier).toUpperCase()+(box?' · Box '+capture.packageSequenceNumber+' of '+count:count>1?' · total for all '+count+' boxes':recovery?' · recover your reviewed quote':' · website prices for review')));
     const link=node('a','Carrier source ↗');link.href=capture.pageUrl;link.target='_blank';link.rel='noopener noreferrer';section.append(link);
     for(const[candidateIndex,candidate]of capture.candidates.entries()){
       if(recovery&&candidateIndex!==capture.acceptedCandidateIndex)continue;
-      const card=node('div',undefined,'helper-rate-review');card.append(node('strong',candidate.serviceName+' · $'+candidate.baseAmountUSD+' USD'));
+      const card=node('div',undefined,'helper-rate-review');card.append(node('strong',candidate.serviceName+' · $'+candidate.baseAmountUSD+' USD'+(box?' for this box':count>1?' for the shipment':'')));
       const evidence=node('details');evidence.append(node('summary','Show what the carrier page displayed'),node('p',candidate.evidenceText,'field-hint'));card.append(evidence);
-      const label=node('label',undefined,'checkbox-label'),check=document.createElement('input');check.type='checkbox';label.append(check,document.createTextNode(' I checked this exact package, service, final USD total, fees and extras against the carrier page.'));
-      const basisLabel=node('label','Price shown by the carrier'),basis=document.createElement('select');basis.append(new Option('Choose account or retail price',''),new Option('Business / account price','account'),new Option('Retail / public price','retail'));basisLabel.append(basis);
-      if(recovery){basis.value=capture.acceptedPricingBasis;basis.disabled=true;}
-      const button=node('button',recovery?'Recover reviewed quote':'Use this reviewed quote','primary-button');button.type='button';button.disabled=true;const ready=()=>button.disabled=!check.checked||!basis.value;check.addEventListener('change',ready);basis.addEventListener('change',ready);card.append(basisLabel,label,button);
-      button.addEventListener('click',async()=>{if(busy||!check.checked||!basis.value)return;busy=true;refreshSequence++;button.disabled=true;try{const current=getPackageSnapshot();if(!current.ready)throw Error('The package changed. Prepare it again and read fresh prices.');const result=await api('/api/helper/accept',{captureId:capture.id,candidateIndex,snapshotId:capture.snapshotId,confirmed:true,pricingBasis:basis.value,shipment:current.shipment});if(getPackageSnapshot().fingerprint!==current.fingerprint)throw Error('The package changed while importing. Prepare it again and read fresh prices.');importHelperQuote({carrier:result.carrier,serviceName:result.candidate.serviceName,baseAmount:result.candidate.baseAmountUSD,pricingBasis:result.pricingBasis,packageFingerprint:current.fingerprint});importedCaptures.add(capture.id);status('Reviewed quote added to the carrier list. Select the quote there to see the customer price.');announce('Reviewed website quote added. Select the carrier service to continue.');listSignature='';await refreshCaptures(false);}catch(error){if(needsPreparation(error))clearReview('The helper package expired or changed. Prepare it again and request fresh prices.');else{status(error.message,true);ready();}}finally{busy=false;}});
-      section.append(card);
+      const check=checkbox(box?'I checked Box '+capture.packageSequenceNumber+'’s actual weight, size, service, extras and final USD price. This price is for this box alone.':count>1?'I checked that this final USD total includes all '+count+' boxes, the correct service, fees and extras.':'I checked this exact package, service, final USD total, fees and extras against the carrier page.');
+      const basisLabel=node('label','Price shown by the carrier'),basis=document.createElement('select');basis.append(new Option('Choose account or retail price',''),new Option('Business / account price','account'),new Option('Retail / public price','retail'));basisLabel.append(basis);if(recovery){basis.value=capture.acceptedPricingBasis;basis.disabled=true;}
+      const button=node('button',box?'Save Box '+capture.packageSequenceNumber+' price':recovery?'Recover reviewed quote':'Use this reviewed quote','primary-button');button.type='button';button.disabled=true;const ready=()=>button.disabled=!check.input.checked||!basis.value;check.input.addEventListener('change',ready);basis.addEventListener('change',ready);
+      button.addEventListener('click',()=>{if(check.input.checked&&basis.value)acceptReview({captureId:capture.id,candidateIndex,snapshotId:capture.snapshotId,confirmed:true,confirmedAllBoxes:!box&&count>1,pricingBasis:basis.value,...(box?{packageSequenceNumber:capture.packageSequenceNumber}:{})},capture.id,button,ready,box);});card.append(basisLabel,check.label,button);section.append(card);
     }list.append(section);
   }
 }
 document.addEventListener('shipsimple:helper-open',()=>{if(!$('helper-prepare'))initialize();clearInterval(poll);refreshCaptures(false);poll=setInterval(()=>{if(!$('browser-helper-dialog')?.open){clearInterval(poll);return;}if(!busy)refreshCaptures(false);},3000);});
-document.addEventListener('shipsimple:invalidate',()=>{if(preparedFingerprint&&getPackageSnapshot().fingerprint!==preparedFingerprint)clearReview('The package changed. Prepare this package again and request fresh carrier prices.');});
+document.addEventListener('shipsimple:invalidate',()=>{if(preparedFingerprint&&getPackageSnapshot().fingerprint!==preparedFingerprint)clearReview('The shipment changed. Prepare it again and request fresh carrier prices.');});

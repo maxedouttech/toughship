@@ -1,4 +1,4 @@
-# ShipSimple 1.3 — Windows shipping counter
+# ShipSimple 1.4 — Windows shipping counter
 
 ShipSimple compares transportation rate estimates from **DHL Express, FedEx, UPS and USPS**, adds the store's markup, and provides a price to enter in **NCR Voyix Silver**. After staff confirm that the exact price was paid in Silver, approved connections can buy postage and send the saved carrier label to a **Zebra ZD421** Windows queue. Carrier website links remain available for unsupported shipments and manual confirmation.
 
@@ -10,7 +10,7 @@ This release is a local Windows 11 application with a browser interface. It adds
 
 ## Windows 11 quick start
 
-1. Extract the complete **ShipSimple-Windows-1.3.0.zip** to a permanent, normal folder, such as a ShipSimple folder in Documents. Open the extracted folder rather than running files inside the ZIP.
+1. Extract the complete **ShipSimple-Windows-1.4.0.zip** to a permanent, normal folder, such as a ShipSimple folder in Documents. Open the extracted folder rather than running files inside the ZIP.
 2. Double-click **Start ShipSimple.cmd** in the package root. It opens the local counter in the default browser at [http://127.0.0.1:4173](http://127.0.0.1:4173).
 3. Optionally open `windows` and run **Create Desktop Shortcut.cmd**. This creates a shortcut for the current Windows user only. Keep the extracted folder in its current location.
 4. Open **Store setup**, complete the manager setup below, and perform account verification before serving customers.
@@ -60,7 +60,11 @@ Automatic quotes expire after **15 minutes**. A newer search supersedes older qu
 
 For a carrier error or unsupported option, use its official website, match the complete shipment and enter only a confirmed final USD total in the manual comparison workflow. For multiple boxes, explicitly confirm that the entered total includes every box. Markup and the handling fee apply once to the combined cost. Staff-entered quotes are labeled separately. The displayed lowest price means the lowest eligible result currently present, not every service the carrier may offer.
 
-DHL Express, FedEx and UPS use native multi-piece requests and one returned shipment total. USPS prices each box separately and combines only a service and price basis available for every box; multi-box USPS labels must be bought and printed on its website. Record completion with a tracking reference for each box. The optional browser helper currently supports one box only: for groups, fill all boxes on the website yourself and enter its final combined total. See [multi-box carrier behavior](docs/multi-box-carriers.md).
+DHL Express, FedEx and UPS use native multi-piece API requests and one returned shipment total. USPS prices each box separately and combines only a service and price basis available for every box; multi-box USPS labels must be bought and printed on its website. Record completion with a tracking reference for each box. See [multi-box carrier behavior](docs/multi-box-carriers.md).
+
+**Multi-box browser helper — no API accounts required:** prepare all boxes, then choose **All boxes together** in the extension when the carrier form has a clearly numbered row for each box. Add those carrier rows yourself first. The helper fills each actual weight and size, then reads only an explicit USD shipment total with the matching box count. If the carrier quotes one box at a time, select **Box 1**, Fill, get a fresh carrier quote, Read, and review its service/price type in ShipSimple. Repeat for the remaining boxes. ShipSimple offers a combined price only after every box has a reviewed cost for the same service and price type. A separate all-box confirmation imports the sum; markup and handling apply once. A native carrier multi-piece price can differ from independently quoted postage, so buy using the same workflow you priced and verify the final cost before purchasing.
+
+Helper 0.2 remembers the filled box while its worker remains active, so reopening the popup after using the carrier's Get Quote keeps the correct selection. Changing the selection requires Fill again. Editing any box, replacing a reviewed component, starting fresh or expiry invalidates the affected helper total. Packages and captures expire after ten minutes. **Start fresh helper quotes** clears captured prices even when box details are unchanged. Unsupported layouts, hidden package summaries, unclear totals, units or currencies remain manual. The helper never signs in, submits quote forms, buys postage, prints or books a pickup. Complete the actual carrier-website purchase after Silver payment, then save website completion and each tracking reference locally.
 
 The application never automatically retries a label purchase. If a carrier response is lost or a label cannot be safely saved, a charge may already exist. A durable purchase hold directs a manager to reconcile the carrier account by saved job reference/tracking before another purchase. If printing is uncertain, check the physical printer and Windows queue, then explicitly request **Reprint** from the saved job; do not buy a replacement label to fix paper output. Manager void/refund actions are separate, depend on carrier support and do not promise a refund.
 

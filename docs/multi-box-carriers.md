@@ -42,4 +42,6 @@ Sources: [Domestic Prices specification](https://developers.usps.com/sites/defau
 
 ## Verification boundary
 
+The optional **browser helper 0.2** also supports groups without carrier API accounts. It fills existing, visibly numbered box rows and reads only an explicit whole-shipment USD total with the matching count. For single-package website forms, staff can quote each selected box, review the same service and account/retail basis for every box, then explicitly import the exact sum. These separate prices can differ from a native carrier multi-piece discount. Purchase using the same workflow priced. The helper never adds rows, submits quote forms or buys/prints labels. See [helper setup and limits](../browser-helper/README.md). Signed-in account layout trials remain required.
+
 `tests/multi-box-carriers.test.mjs` exercises native request arrays, shipment totals, per-box options, aggregate customs checks, master cancellation, strict label/tracking mapping and incomplete-response recovery using synthetic official-schema fixtures. It does not establish live account prices, carrier acceptance, physical Zebra output or a successful refund. Check a representative two-box shipment against each actual account and inspect every original label before enabling counter use.

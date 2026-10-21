@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Multi-box helper DOM fixture</title><style>body{font:16px system-ui;margin:25px}fieldset{padding:10px;margin:10px}label{display:block}input{padding:5px}pre{white-space:pre-wrap}</style></head><body><h1>Isolated helper fixture — invented boxes, no carrier</h1><div id="fixture"></div><pre id="result"></pre><script type="module">
+import {fillQuoteFields,collectVisibleRateBlocks} from '../page-tools.mjs';import {parseRateBlocks} from '../rate-parser.mjs';
+window.fillQuoteFields=fillQuoteFields;window.collectVisibleRateBlocks=collectVisibleRateBlocks;window.parseRateBlocks=parseRateBlocks;
+window.shipment={origin:'95354',destination:'10001',country:'US',shipDate:'2026-10-21',packages:[{weightLb:'2',weightOz:'4',length:'12',width:'8',height:'6'},{weightLb:'7',weightOz:'8',length:'20',width:'13',height:'11'}]};
+window.submissions=0;
+window.resetFixture=(mode='multi')=>{
+ let count=mode==='single'?1:mode==='extra'?3:2;
+ const rows=Array.from({length:count},(_,index)=>{const n=index+1,heading=mode==='unnumbered'?'Package':mode==='duplicate'&&n===2?'Box 1':'Box '+n;
+ return '<fieldset class="package-row"><legend>'+heading+'</legend><label>Weight '+(mode==='metric'&&n===2?'kg':'lb')+'<input id="weight-'+String.fromCharCode(96+n)+'" type="number" value="999"></label><label>Weight oz<input id="ounces-'+String.fromCharCode(96+n)+'" type="number" value="999"></label><label>Length '+(mode==='metric'&&n===2?'cm':'inches')+'<input id="length-'+String.fromCharCode(96+n)+'" type="number" value="999"></label><label>Width inches<input id="width-'+String.fromCharCode(96+n)+'" type="number" value="999"></label>'+(mode==='missing'&&n===2?'':'<label>Height inches<input id="height-'+String.fromCharCode(96+n)+'" type="number" value="999"></label>')+'</fieldset>';}).join('');
+ document.getElementById('fixture').innerHTML='<form id="carrier-form"><label>Destination ZIP<input id="destinationPostalCode" value="99999"></label>'+rows+'<label>Credit card number<input id="cardNumber" value="untouched"></label><label>Email<input id="email" value="untouched"></label><button type="submit">Get quote fixture</button></form><article class="rate-card">FedEx Ground Shipment total for 2 packages USD 28.17</article>';
+ document.getElementById('carrier-form').onsubmit=event=>{event.preventDefault();window.submissions++;};
+ if(mode==='single')document.querySelector('legend').textContent='Package';
+ if(mode==='ambiguous'){const label=document.createElement('label');label.innerHTML='Weight lb<input type="number" value="999">';document.querySelectorAll('fieldset')[1].append(label);}
+ if(mode==='units'){for(const row of document.querySelectorAll('fieldset')){for(const label of row.querySelectorAll('label'))label.firstChild.textContent=label.firstChild.textContent.replace(/lb|inches/g,'');row.insertAdjacentHTML('beforeend','<label>Weight unit<select><option>pounds</option><option>kg</option></select></label><label>Dimensions unit<select><option>inches</option><option>cm</option></select></label>');}}
+};
+window.resetFixture();
+</script></body></html>

@@ -32,9 +32,10 @@ test('normalization preserves unequal boxes, rounds each packed weight upward an
   assert.throws(()=>getShipmentPackages({...normalized,packages:[pieces[0],{...pieces[1],sequenceNumber:1}]}),{code:'INVALID_SHIPMENT'});
 });
 
-test('the one-box browser helper fails closed for a multi-box package instead of dropping extra boxes',()=>{
-  assert.throws(()=>normalizeHelperShipment(input),{code:'MULTI_BOX_HELPER_UNSUPPORTED'});
-  assert.throws(()=>normalizeHelperShipment({...input,packages:{}}),{code:'MULTI_BOX_HELPER_UNSUPPORTED'});
+test('the browser helper retains and independently validates every prepared box',()=>{
+  const prepared=normalizeHelperShipment(input);assert.equal(prepared.packages.length,2);assert.equal(prepared.packages[1].weightLb,'7');assert.equal(prepared.packages[1].length,'20.25');
+  assert.throws(()=>normalizeHelperShipment({...input,packages:{}}),{code:'INVALID_HELPER_PACKAGE'});
+  assert.throws(()=>normalizeHelperShipment({...input,packages:[box,{...second,height:''}]}),{code:'INVALID_HELPER_PACKAGE'});
 });
 
 test('USPS combines only shared services using each actual box, one token and its own declared value',async()=>{

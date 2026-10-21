@@ -1,61 +1,71 @@
-SHIPSIMPLE - WINDOWS 11 QUICK START
+SHIPSIMPLE 1.4 - WINDOWS 11 QUICK START
 
 OPEN
-Extract the COMPLETE ShipSimple-Windows-1.3.0.zip to a permanent folder.
-Open it and double-click Start ShipSimple.cmd. No Node.js installation,
-administrator access or terminal is needed. Optional desktop shortcut:
-run windows\Create Desktop Shortcut.cmd; keep the folder in place.
+Extract the COMPLETE ShipSimple-Windows-1.4.0.zip to a permanent folder.
+Double-click Start ShipSimple.cmd. No separate Node.js installation or
+administrator access is needed. Use the SAME Windows account for upgrades.
 
-MANAGER - BEFORE LIVE USE
-Save the US address, sender contact and pickup basis in Store setup.
-Create a 6+ digit PIN or 10+ character passphrase. Use approved API
-credentials, NOT website passwords. Never put secrets in chat.
-Select the Zebra ZD421 ZPL queue and matching 203/300 dpi. Confirm 4 x 6
-stock, request one test, inspect it, then enable accepted carrier connections.
-Compare each carrier's real account prices; inspect/scan its actual labels.
-Sandbox prices are testing only. Confirm this store's Silver item/tax setup.
-Printer details and carrier limits: docs\zebra-printing.md.
+SET UP ONCE
+Save the store's US address and 20% markup in Store setup.
+Create the manager PIN. Keep the Windows login private.
+For existing carrier logins, choose Use carrier websites and enter prices.
+API accounts are OPTIONAL; they are needed only for direct API rates/buying.
 
-EACH SHIPMENT
-1. Enter packed weight, outside size, destination, date and extras.
-   Add another box for a group (up to 20). Enter each box's ACTUAL weight
-   and size. Copy size never copies weight. Choose Find shipping prices.
-2. Review and select a service. Prepare the full recipient/contact and
-   customs details. Confirm the contents are allowed by that carrier.
-3. Copy price for Silver and collect payment there. Markup starts at 20%:
-   $10.00 carrier cost becomes $12.00 before POS tax. A group's combined
-   cost gets the markup and handling fee ONCE, with one Silver ticket.
-4. Confirm the EXACT shipping amount was paid. The purchase action bills
-   the carrier account, saves its label and queues it on the tested Zebra.
-5. Match EVERY label and tracking number to its box. Inspect the physical
-   labels and required customs PDFs. Confirm the output,
-   then Start next package. ShipSimple cannot verify a Silver sale itself.
+INSTALL / UPDATE THE OPTIONAL HELPER
+Open chrome://extensions or edge://extensions. Turn on Developer mode.
+Choose Load unpacked and select this package's browser-helper folder.
+Pin its button. Existing installations: load the new folder or update the
+installed folder and Reload its card. Check version 0.2.0.
+Keep ONE local ShipSimple tab open at http://127.0.0.1:4173.
 
-Quotes expire after 15 minutes; package edits clear them. Find fresh rates
-after changes. Website quotes require purchase through the carrier website.
-For groups, website prices must include EVERY box. USPS multi-box purchases
-use its website; record a tracking number per box after completion.
-The optional browser helper fills/reads ONE box only. For groups, enter all
-boxes on the carrier website and copy its final combined cost yourself.
+QUOTE A SHIPMENT WITH EXISTING CARRIER LOGINS
+1. Enter destination and EACH box's actual packed weight/outside size.
+   Add another box for groups (up to 20). Copy size never copies weight.
+2. Open Browser helper and Prepare this shipment.
+3. Sign in directly on the carrier website. Never send passwords to chat.
+   In the extension choose All N boxes together if the site has clearly
+   numbered rows for EVERY box. Add those carrier rows yourself first.
+   Otherwise choose Box 1 of N to quote the boxes separately.
+4. Use Fill. Check EVERY field, unit, service and extra. Use the carrier's
+   own Get Quote button, then Read visible USD prices in the extension.
+   Keep the selected package measurements visible for the read check.
+5. Return to ShipSimple. Review the final cost and account/retail price type.
+   For separate quotes, Save Box 1 price; repeat steps 3-5 for every box
+   using the SAME service, price type, date and extras.
+6. Review the combined total for ALL boxes, then Use combined shipment total.
+   Select the carrier quote. Copy price for Silver and collect payment.
+   Markup/handling apply ONCE: $10 carrier cost -> $12 before POS tax.
+7. Buy and print through the CARRIER WEBSITE after Silver payment. Use the
+   same separate-box/grouped workflow you priced and check the final cost.
+   Match each label and tracking number to its box. Inspect customs PDFs.
+8. Save completed website shipment in ShipSimple, with the Silver ticket
+   and each box's tracking number. This saves a record; it does not buy/print.
 
-PROBLEM?
-Queued means Windows accepted the job, NOT physically printed. Check the
-printer and Windows queue. Let a pending job finish or cancel it before
-choosing Reprint for the SAVED label from history.
-Reprint of a group sends ALL its saved labels. Check which boxes already
-printed and remove/cancel queued duplicates before requesting a reprint.
-Never buy postage again to fix printing. If a purchase is uncertain, stop:
-the manager must check the carrier account before another purchase.
+IF THE HELPER CANNOT READ A PAGE
+Some carrier layouts hide required details or use unsupported widgets.
+Enter every box on the carrier site and enter its final ALL-BOXES USD total
+yourself. Never multiply the first box's price. The helper will not guess.
+Real signed-in pages still need a trial on EACH store carrier account.
 
-International USD prices may exclude duties, taxes and brokerage. Confirm
-contents, customs value and duty payer. Use the carrier for unsupported
-options, PO Boxes or restricted goods; this app does not decide eligibility.
+CHANGES / PROBLEMS
+Helper captures expire in 10 minutes. A box edit or replaced reviewed price
+invalidates the old total. Start fresh helper quotes clears captured prices.
+The extension remembers the filled box while its worker stays active;
+after a worker restart, Fill again before Read.
+A carrier multi-piece discount may differ from separately quoted postage.
+Verify the final website cost before buying.
 
-HELP / UPGRADES
-Settings and saved shipment history persist for this Windows user.
-Manager unlock: 5 minutes. Five wrong PIN attempts lock it for 15 minutes.
-Do not share the Windows login. Local address: http://127.0.0.1:4173
-When upgrading, finish/reconcile current shipments, restart Windows, then
-open the NEW package with the SAME Windows account. Settings stay saved.
-If it will not open, retry the shortcut, then ask the setup person.
-See README.md for recovery. Do not reset settings to clear a purchase hold.
+PRINTING / DIRECT API OPTION
+Zebra ZD421 uses 4 x 6 stock and an installed working Windows ZPL queue.
+USB is the initial setup path. Bluetooth needs a working Windows queue.
+Direct API buying/printing needs approved credentials and manager printer
+testing; see README.md and docs\zebra-printing.md. Queued does NOT prove
+physical printing. Reprint saved labels only; never buy again to fix paper.
+If a purchase is uncertain, have the manager reconcile the carrier account.
+
+UPGRADES / LOCAL DATA
+Finish/reconcile active shipments, restart Windows, then open the NEW
+package with the SAME Windows account. Settings/history stay encrypted
+for that Windows user. Recreate the shortcut if the folder changed.
+Use protected backups for settings, shipment journal and saved reports.
+Do not reset protected data to clear a hold.

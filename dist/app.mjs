@@ -33,7 +33,7 @@ const snapshot=()=>JSON.stringify(extendedPackage());
 const announce=message=>{$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('toast').hidden=true,6000);};
 const international=()=>$('country').value!=='US';
 const quoteCents=q=>{const c=parseMoneyToCents(q.price);return c!==null&&c>0?c:null;};
-const fresh=q=>q.updatedAt>0 && Date.now()-q.updatedAt<EXPIRY_MS;
+const fresh=q=>q.updatedAt>0 && Date.now()-q.updatedAt<EXPIRY_MS && (q.source!=='browser_helper'||!q.expiresAt||Date.now()<q.expiresAt);
 const validQuote=q=>quoteCents(q)!==null&&q.service.trim().length>0&&q.service.length<=100&&fresh(q)&&(packageCount()===1||q.allBoxesConfirmed===true);
 function getSelection(){if(!selected||!ready||snapshot()!==packageSnapshot||!validatePackage(packageData()).valid||!settings.configured)return null;const q=quotes[selected];if(!validQuote(q))return null;const result=calculateQuote(quoteCents(q),settings.markupPercent,parseMoneyToCents(settings.flatFee));return result?{carrier:CARRIERS.find(c=>c.id===selected),q,result}:null;}
 
@@ -46,7 +46,7 @@ function renderCards(){
     // This template contains fixed developer-owned labels only. User values use DOM properties below.
     card.innerHTML=`<div class="carrier-topline"><span class="carrier-brand ${carrier.id}">${carrier.id==='fedex'?'Fed<span class="ex">Ex</span>':carrier.short}</span><a class="carrier-link" href="${carrier.url}" target="_blank" rel="noopener noreferrer" aria-label="Open ${carrier.name} website in a new tab">Open ${carrier.short} ↗</a></div><fieldset class="carrier-fieldset" id="fields-${carrier.id}" disabled><legend class="sr-only">${carrier.name} confirmed quote</legend><div class="carrier-entry"><label for="service-${carrier.id}">Service name<input id="service-${carrier.id}" maxlength="100" placeholder="${carrier.placeholder}" autocomplete="off"></label><label for="amount-${carrier.id}"><span class="group-total-label">Final total (USD)</span><input id="amount-${carrier.id}" inputmode="decimal" maxlength="12" placeholder="0.00" autocomplete="off" aria-describedby="status-${carrier.id}"></label></div><div class="quote-basis"><label for="basis-${carrier.id}">Price type</label><select id="basis-${carrier.id}"><option value="account">Business / account</option><option value="retail">Retail / public</option></select></div><div class="box-price-confirmation" id="box-price-confirmation-${carrier.id}" hidden><label class="checkbox-label"><input type="checkbox" id="all-boxes-${carrier.id}"><span>I checked the carrier total includes every box in this shipment.</span></label></div><div class="carrier-bottom"><span class="rate-status" id="status-${carrier.id}">Waiting for package</span><button class="select-quote" id="select-${carrier.id}" type="button" disabled>Select quote →</button></div></fieldset>`;
     $('carrier-cards').append(card);$('all-boxes-'+carrier.id).addEventListener('change',()=>{quotes[carrier.id].allBoxesConfirmed=$('all-boxes-'+carrier.id).checked;selected=null;updateQuotes();renderReceipt();});
-    for(const key of ['service','price','basis']){const input=$((key==='price'?'amount':key)+'-'+carrier.id);input.addEventListener('input',()=>{quotes[carrier.id][key]=input.value;quotes[carrier.id].allBoxesConfirmed=false;$('all-boxes-'+carrier.id).checked=false;delete quotes[carrier.id].requestId;if(key==='price')quotes[carrier.id].updatedAt=quoteCents(quotes[carrier.id])!==null?Date.now():0;if(selected===carrier.id)selected=null;updateQuotes();renderReceipt();});}
+    for(const key of ['service','price','basis']){const input=$((key==='price'?'amount':key)+'-'+carrier.id);input.addEventListener('input',()=>{quotes[carrier.id][key]=input.value;quotes[carrier.id].source='manual';delete quotes[carrier.id].helperReference;quotes[carrier.id].allBoxesConfirmed=false;$('all-boxes-'+carrier.id).checked=false;delete quotes[carrier.id].requestId;if(key==='price')quotes[carrier.id].updatedAt=quoteCents(quotes[carrier.id])!==null?Date.now():0;if(selected===carrier.id)selected=null;updateQuotes();renderReceipt();});}
     $('select-'+carrier.id).addEventListener('click',()=>{if(!ready||!validQuote(quotes[carrier.id]))return;if(!settings.configured){openSettings();return;}selected=carrier.id;updateQuotes();renderReceipt();$('step-three').classList.add('active');const data=getSelection();if(data)announce(`${carrier.name} selected. Customer price ${formatMoney(data.result.totalCents)}, before POS tax.`);if(matchMedia('(max-width:650px)').matches)$('price-title').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});});
   }
 }
@@ -111,13 +111,23 @@ export function applyStoreSettings(state){
 }
 export function getManualSelection(){const data=getSelection();if(!data)return null;data.q.requestId??=crypto.randomUUID();return {carrier:data.carrier.id,serviceName:data.q.service.trim(),carrierCostCents:data.result.baseCents,customerTotalCents:data.result.totalCents,pricingBasis:data.q.basis,fingerprint:snapshot(),requestId:data.q.requestId};}
 export function getPackageSnapshot(){return {shipment:extendedPackage(),fingerprint:snapshot(),ready:ready&&snapshot()===packageSnapshot};}
-export function importHelperQuote({carrier,serviceName,baseAmount,pricingBasis,packageFingerprint}){
+export function importHelperQuote({carrier,serviceName,baseAmount,pricingBasis,packageFingerprint,packageCount:coveredCount=1,allBoxesConfirmed=false,helperReference,expiresAt}){
   if(!CARRIERS.some(c=>c.id===carrier)||!ready||packageSnapshot!==snapshot()||packageFingerprint!==snapshot())throw Error('The package changed. Prepare the package and get fresh carrier prices.');
   if(typeof serviceName!=='string'||!serviceName.trim()||serviceName.length>100||/[\u0000-\u001f<>]/.test(serviceName))throw Error('Select a clearly named carrier service.');
   const cents=parseMoneyToCents(baseAmount);if(cents===null||cents<=0)throw Error('Choose a complete USD carrier total.');
   if(!['account','retail'].includes(pricingBasis))throw Error('Confirm whether this is a business/account or retail/public price.');
+  if(packageCount()>1&&(coveredCount!==packageCount()||allBoxesConfirmed!==true))throw Error('Review the full total for every box before importing.');
   const amount=`${Math.floor(cents/100)}.${String(cents%100).padStart(2,'0')}`;
-  quotes[carrier]={price:amount,service:serviceName.trim(),basis:pricingBasis,updatedAt:Date.now(),source:'browser_helper',requestId:crypto.randomUUID()};
+  if(expiresAt!==undefined&&(!Number.isFinite(expiresAt)||expiresAt<=Date.now()))throw Error('The helper quote expired. Get fresh carrier prices.');
+  quotes[carrier]={price:amount,service:serviceName.trim(),basis:pricingBasis,updatedAt:Date.now(),source:'browser_helper',helperReference,expiresAt,allBoxesConfirmed:packageCount()>1,requestId:crypto.randomUUID()};
+  $('all-boxes-'+carrier).checked=packageCount()>1;
   $('amount-'+carrier).value=amount;$('service-'+carrier).value=serviceName.trim();$('basis-'+carrier).value=pricingBasis;selected=null;updateQuotes();renderReceipt();announce('Reviewed website quote added. Select the service to calculate the customer price.');
+}
+export function invalidateHelperQuotes(validReferences=[]){
+  const valid=new Set(validReferences);let changed=false;
+  for(const {id}of CARRIERS)if(quotes[id]?.source==='browser_helper'&&!valid.has(quotes[id].helperReference)){
+    quotes[id]={price:'',service:'',basis:'account',updatedAt:0};$('amount-'+id).value='';$('service-'+id).value='';$('basis-'+id).value='account';$('all-boxes-'+id).checked=false;if(selected===id)selected=null;changed=true;
+  }
+  if(changed){updateQuotes();renderReceipt();announce('Reviewed carrier prices changed or expired. Review the current total before charging.');}
 }
 export {packageData,copyText,announce,clearQuotes};
