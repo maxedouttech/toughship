@@ -68,7 +68,7 @@ async (page) => {
   for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Connected layout has no horizontal overflow at ${width}px`);}
   await page.setViewportSize({width:390,height:900});await page.evaluate(()=>window.scrollTo(0,0));await page.locator('#toast').evaluate(e=>e.hidden=true);await page.screenshot({path:'output/playwright/windows-mobile-ready.png',fullPage:true});
   await page.setViewportSize({width:1440,height:1080});
-  await page.getByRole('button',{name:'Store setup',exact:true}).click();await page.getByLabel('Manager PIN or passphrase',{exact:true}).fill('824691');await page.getByRole('button',{name:'Unlock settings',exact:true}).click();await page.locator('#manager-settings').waitFor({state:'visible'});
+  await page.getByRole('button',{name:'Store setup',exact:true}).click();await page.locator('#manager-dialog').getByLabel('Manager PIN or passphrase',{exact:true}).fill('824691');await page.getByRole('button',{name:'Unlock settings',exact:true}).click();await page.locator('#manager-settings').waitFor({state:'visible'});
   assert(await page.locator('[data-carrier=ups] [name=clientSecret]').inputValue()==='','Reopening settings never reveals stored API secrets');
   await page.getByRole('button',{name:'Close manager settings',exact:true}).click();
   assert(await page.evaluate(()=>!Object.values(localStorage).some(v=>v.includes('QA-FAKE-SECRET'))),'API secrets never enter browser localStorage');

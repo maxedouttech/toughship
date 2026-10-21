@@ -1,0 +1,50 @@
+// Isolated browser QA. Backup endpoints are route fixtures; no real records,
+// backup phrase, disk backup, recovery, carrier request or printer is used.
+async page=>{
+  const checks=[],assert=(ok,message)=>{if(!ok)throw Error(message);checks.push(message);},errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  const base='http://127.0.0.1:4187',state=await page.request.get(base+'/api/session').then(response=>response.json());
+  state.settings={...state.settings,configured:true,businessName:'ISOLATED QA',origin:{streetLines:['10 Example St'],city:'Modesto',state:'CA',postalCode:'95354',countryCode:'US',timeZone:'America/Los_Angeles'}};
+  state.manager={configured:true,unlocked:false,expiresAt:0};let status={available:true,configured:false,automatic:false,folder:'C:\\ISOLATED QA\\Encrypted backups',lastSuccessAt:null,lastFilename:null,lastError:null,restorePending:false},setupPayload,stagePayload,createCalls=0,inspectCalls=0,inspectPayload,unlockCalls=0,createRelease;
+  const inspected={inspectionDigest:'fixture-digest-not-a-real-backup',createdAt:Date.parse('2026-10-21T18:00:00Z'),counts:{shipments:3,reports:2,hasOperations:true,files:8}};
+  await page.route('**/api/session',route=>route.fulfill({json:state}));
+  await page.route('**/api/unlock',route=>{unlockCalls++;state.manager={configured:true,unlocked:true,expiresAt:Date.now()+60000};return route.fulfill({json:state});});
+  await page.route('**/api/backups/status',route=>route.fulfill({json:status}));
+  await page.route('**/api/backups/setup',route=>{setupPayload=route.request().postDataJSON();status={...status,configured:true,automatic:setupPayload.automatic};return route.fulfill({json:status});});
+  await page.route('**/api/backups/create',async route=>{createCalls++;await new Promise(resolve=>{createRelease=resolve;});status={...status,lastSuccessAt:Date.now(),lastFilename:'ISOLATED-FIXTURE.shipbackup'};return route.fulfill({json:{id:'11111111-2222-3333-4444-555555555555',filename:'ISOLATED-FIXTURE.shipbackup'}});});
+  await page.route('**/api/backups/inspect',route=>{inspectCalls++;inspectPayload=route.request().postDataJSON();return route.fulfill({json:inspected});});
+  await page.route('**/api/backups/restore',route=>{stagePayload=route.request().postDataJSON();return route.fulfill({json:{restartRequired:true}});});
+  await page.goto(base);await page.setViewportSize({width:1440,height:1000});
+  await page.evaluate(async()=>{const backup=await import('/backup-ui.mjs');backup.initBackups();await backup.openBackups();});
+  assert(await page.locator('#backup-unlock').isVisible()&&await page.locator('#backup-tools').isHidden(),'Backup records require inline manager unlock');
+  await page.locator('#backup-pin').fill('ISOLATED-QA-MANAGER');await page.locator('#backup-unlock [type=submit]').click();await page.locator('#backup-tools').waitFor({state:'visible'});
+  assert(unlockCalls===1&&await page.locator('#backup-pin').inputValue()==='','Manager PIN clears after unlock');
+  assert(await page.locator('#backup-now').isDisabled()&&await page.locator('#backup-automatic').isChecked()===false,'A new counter requires backup setup and automatic backup is opt-in');
+  await page.locator('#backup-secret').fill('ISOLATED QA recovery phrase');await page.locator('#backup-secret-repeat').fill('does not match');await page.locator('#backup-config [type=submit]').click();await page.locator('#backup-message').filter({hasText:'do not match'}).waitFor();assert(!setupPayload,'Mismatched recovery phrases cannot configure backups');
+  await page.locator('#backup-secret-repeat').fill('ISOLATED QA recovery phrase');await page.locator('#backup-automatic').check();await page.locator('#backup-config [type=submit]').click();await page.locator('#backup-message').filter({hasText:'settings saved'}).waitFor();
+  assert(setupPayload.automatic===true&&setupPayload.passphrase==='ISOLATED QA recovery phrase','Explicit phrase and daily-backup choice go only to the local API');
+  assert(await page.locator('#backup-secret').inputValue()===''&&await page.locator('#backup-secret-repeat').inputValue()==='','Saved recovery phrase is removed from the visible fields');
+  assert(!(await page.locator('#backup-dialog').innerText()).includes('ISOLATED QA recovery phrase'),'Recovery phrase is never echoed into dialog copy');
+  await page.locator('#backup-now').click();await page.locator('#backup-message').filter({hasText:'several minutes'}).waitFor();assert(createCalls===1&&await page.locator('#backup-now').isDisabled()&&await page.locator('#backup-config-folder').isDisabled(),'Backup progress prevents duplicate actions and field changes');createRelease();await page.locator('.backup-download').waitFor();
+  assert((await page.locator('.backup-download').getAttribute('href')).endsWith('/11111111-2222-3333-4444-555555555555/download'),'Backup result offers the authenticated encrypted-file download');
+  assert(!(await page.locator('#backup-last-success').innerText()).includes('No successful'),'The last verified success is shown prominently');
+  await page.locator('#backup-recover-details summary').click();await page.locator('#backup-file').setInputFiles({name:'ISOLATED-FIXTURE.shipbackup',mimeType:'application/json',buffer:Buffer.from('{"fixture":"encrypted-only"}')});await page.locator('#backup-recover-secret').fill('ISOLATED QA recovery phrase');await page.locator('#backup-recover [type=submit]').click();await page.locator('#backup-inspection').filter({hasText:'3 saved shipments'}).waitFor();
+  assert(inspectCalls===1&&inspectPayload.backup.includes('encrypted-only'),'Recovery inspects only the selected encrypted fixture file');
+  assert(await page.locator('#backup-stage').isDisabled(),'An inspected backup still needs explicit recovery confirmation');
+  await page.locator('#backup-restore-confirm').check();assert(await page.locator('#backup-stage').isEnabled(),'Explicit reviewed-backup confirmation enables prepare recovery');
+  await page.locator('#backup-recover-secret').fill('Changed ISOLATED recovery phrase');assert(await page.locator('#backup-stage').isDisabled()&&await page.locator('#backup-inspection').innerText()==='','Changing the phrase clears inspection and recovery confirmation');
+  await page.locator('#backup-recover [type=submit]').click();await page.locator('#backup-inspection').filter({hasText:'3 saved shipments'}).waitFor();await page.locator('#backup-restore-confirm').check();await page.locator('#backup-file').setInputFiles({name:'OTHER-ISOLATED-FIXTURE.shipbackup',mimeType:'application/json',buffer:Buffer.from('{"other":"encrypted-only"}')});assert(await page.locator('#backup-stage').isDisabled()&&await page.locator('#backup-inspection').innerText()==='','Changing the encrypted file invalidates its previous inspection');
+  await page.locator('#backup-recover [type=submit]').click();await page.locator('#backup-inspection').filter({hasText:'3 saved shipments'}).waitFor();await page.locator('#backup-restore-confirm').check();await page.locator('#backup-stage').click();await page.locator('#backup-message').filter({hasText:'Recovery is ready'}).waitFor();
+  assert(stagePayload.confirmed===true&&stagePayload.inspectionDigest===inspected.inspectionDigest&&stagePayload.backup.includes('other'),'Recovery stages the exact inspected file with explicit confirmation');
+  assert(await page.locator('#backup-recover-secret').inputValue()===''&&await page.locator('#backup-file').inputValue()==='','Staging clears recovery phrase and selected file');
+  assert((await page.locator('#backup-message').innerText()).includes('Previous records will be preserved'),'Staged recovery explains app restart and old-record preservation');
+  await page.locator('#backup-close').click();await page.evaluate(async()=>{await (await import('/backup-ui.mjs')).openBackups();});await page.locator('#backup-tools').waitFor({state:'visible'});await page.locator('#backup-recover-details summary').evaluate(summary=>{summary.parentElement.open=true;});await page.locator('#backup-file').setInputFiles({name:'EXPIRES.shipbackup',mimeType:'application/json',buffer:Buffer.from('{}')});await page.locator('#backup-recover-secret').fill('SENSITIVE QA PHRASE CLEARS');
+  state.manager.expiresAt=Date.now()+150;await page.evaluate(async()=>{await (await import('/connected.mjs')).refreshConnectedState({invalidateQuotes:false});});await page.locator('#backup-unlock').waitFor({state:'visible'});
+  assert(await page.locator('#backup-recover-secret').inputValue()===''&&await page.locator('#backup-file').inputValue()===''&&await page.locator('#backup-downloads').innerText()==='','Manager expiry clears phrase, selected file and private download link');
+  assert(await page.locator('#backup-pin').isEnabled(),'Manager expiry leaves inline unlock usable');
+  await page.locator('#backup-pin').fill('ISOLATED-QA-MANAGER');await page.locator('#backup-unlock [type=submit]').click();await page.locator('#backup-tools').waitFor({state:'visible'});
+  for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert(await page.locator('#backup-dialog').evaluate(element=>element.scrollWidth<=element.clientWidth+1),`Backup dialog fits ${width}px screens`);}
+  await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:'output/playwright/backups-desktop.png',fullPage:true});await page.setViewportSize({width:390,height:900});await page.screenshot({path:'output/playwright/backups-mobile.png',fullPage:true});
+  await page.locator('#backup-close').click();status={available:false,configured:false,automatic:false};await page.evaluate(async()=>{await (await import('/backup-ui.mjs')).openBackups();});await page.locator('#backup-unavailable').waitFor({state:'visible'});assert(await page.locator('#backup-actions').isHidden()&&(await page.locator('#backup-unavailable').innerText()).includes('installed Windows'),'Memory-only preview clearly shows that real backup actions require Windows local records');
+  assert(errors.length===0,'Backup workflow has no browser exceptions');return {passed:checks.length,checks};
+}

@@ -1,13 +1,17 @@
-SHIPSIMPLE 1.4 - WINDOWS 11 QUICK START
+SHIPSIMPLE 1.5 - WINDOWS 11 QUICK START
 
 OPEN
-Extract the COMPLETE ShipSimple-Windows-1.4.0.zip to a permanent folder.
+Extract the COMPLETE ShipSimple-Windows-1.5.0.zip to a permanent folder.
 Double-click Start ShipSimple.cmd. No separate Node.js installation or
 administrator access is needed. Use the SAME Windows account for upgrades.
 
 SET UP ONCE
 Save the store's US address and 20% markup in Store setup.
 Create the manager PIN. Keep the Windows login private.
+Set actual store prices in Packing prices; starter prices are unset.
+In Backups & recovery, choose a folder and a recovery phrase. Enable daily
+backups if wanted. They run only while this local service is running.
+Keep a verified encrypted backup and its phrase off this PC.
 For existing carrier logins, choose Use carrier websites and enter prices.
 API accounts are OPTIONAL; they are needed only for direct API rates/buying.
 
@@ -40,6 +44,18 @@ QUOTE A SHIPMENT WITH EXISTING CARRIER LOGINS
    Match each label and tracking number to its box. Inspect customs PDFs.
 8. Save completed website shipment in ShipSimple, with the Silver ticket
    and each box's tracking number. This saves a record; it does not buy/print.
+9. Open Customer receipt to print or save a customer shipment summary.
+   It includes retail packing charges. Silver is the official tax/payment receipt.
+
+COUNTER WORK
+New shipment begins a fresh customer. Today's packages opens intake,
+packing status, prepaid drop-offs and handoff. Find shipment searches local
+work; saved shipment history contains labels and receipts. More tools holds
+claims/follow-ups, manual stock counts, staff references and scale readings.
+Packing & materials is optional; tap only the items this customer needs.
+Markup applies once to postage; packing is added separately without markup.
+Record carrier handoff only after counting and checking every physical box.
+See docs\counter-operations.md for the complete simple manager guide.
 
 IF THE HELPER CANNOT READ A PAGE
 Some carrier layouts hide required details or use unsupported widgets.

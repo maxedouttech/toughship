@@ -2,6 +2,7 @@ import {api,getContext,openManager,refreshConnectedState} from './connected.mjs'
 import {formatMoney,parseMoneyToCents} from './quote-core.mjs';
 import {packageCount,packageLabel,packageDetailsLines} from './packages-ui.mjs';
 import {copyText,announce} from './app.mjs';
+import {getPackingSelection} from './packing-state.mjs';
 
 const $=id=>document.getElementById(id);
 const NAMES={dhl:'DHL Express',fedex:'FedEx',ups:'UPS',usps:'USPS'};
@@ -122,7 +123,7 @@ async function prepareLabel(event){
   event.preventDefault();if(busy||stale||!quote)return;
   if(context().generation!==quoteGeneration||context().selected?.id!==quote.id){setError('Find and select a fresh quote before preparing a label.');return;}
   if(!$('ordinary-parcel').checked){setError('Check the parcel contents confirmation before continuing.');$('ordinary-parcel').focus();return;}
-  const payload={quoteId:quote.id,ticketNumber:$('silver-ticket')?.value.trim()||'',contentsAllowed:true,recipientContact:{name:$('recipient-name').value.trim(),company:$('recipient-company').value.trim(),phone:$('recipient-phone').value.trim(),email:$('recipient-email').value.trim()}};
+  const packing=getPackingSelection(),payload={quoteId:quote.id,ticketNumber:$('silver-ticket')?.value.trim()||'',packingLines:packing.packingLines,packingCatalogRevision:packing.catalogRevision,expectedCustomerTotalCents:quote.totalCents,contentsAllowed:true,recipientContact:{name:$('recipient-name').value.trim(),company:$('recipient-company').value.trim(),phone:$('recipient-phone').value.trim(),email:$('recipient-email').value.trim()}};
   if(isInternational())payload.customs={items:rows.map(({inputs})=>Object.fromEntries(Object.entries(inputs).map(([key,input])=>[key,input.value.trim()]))),reason:$('export-reason').value,invoiceNumber:$('invoice-number').value.trim(),exportComplianceStatement:$('export-statement').value.trim(),aesItn:$('aes-itn').value.trim(),confirmed:$('declaration-confirmed').checked};
   setError('');setBusy(true);
   try{
@@ -138,7 +139,7 @@ async function prepareLabel(event){
 async function purchaseLabel(){
   if(busy||stale||!job||job.status!=='prepared'||!$('paid-in-silver').checked)return;
   setError('');setBusy(true);uncertainQuotes.add(quote.id);$('buy-label').textContent='Buying once and sending all labels to printer…';
-  try{job=await api(`/api/shipments/${job.id}/purchase`,{paymentConfirmed:true,customerTotalCents:job.customerTotalCents,paymentReference:$('payment-reference').value.trim()},'POST',{timeoutMs:120000});renderJob(job);await refreshConnectedState();renderJob(job);}
+  try{job=await api(`/api/shipments/${job.id}/purchase`,{paymentConfirmed:true,customerTotalCents:job.customerTotalCents,paymentReference:$('payment-reference').value.trim()},'POST',{timeoutMs:120000});renderJob(job);if(job.status==='purchased')document.dispatchEvent(new CustomEvent('shipsimple:job-saved',{detail:{jobId:job.id,job}}));await refreshConnectedState();renderJob(job);}
   catch(error){$('label-details-form').hidden=true;$('checkout-payment').hidden=true;$('shipment-result').hidden=false;$('shipment-result').replaceChildren(node('h3','Check the saved shipment before continuing'),node('p','The purchase or print response was interrupted. A carrier charge or label may already exist. Do not buy again.'),node('p',errorMessage(error)));const check=node('button','Open saved shipment status','primary-button full-width');check.type='button';check.addEventListener('click',()=>loadJob(job.id));$('shipment-result').append(check);}
   finally{setBusy(false);$('buy-label').textContent='Buy carrier label & print';}
 }
@@ -161,6 +162,8 @@ function renderJob(value){
   $('checkout-summary').replaceChildren(node('strong',`${NAMES[job.carrier]} · ${job.serviceName}`),node('span',job.trackingNumber?`Tracking: ${job.trackingNumber}`:`Saved job: ${job.id}`),node('b',`${formatMoney(job.customerTotalCents)} customer shipping charge`));
   if(job.packages?.length)addBoxesSummary($('checkout-summary'),job);else if(job.trackingNumbers?.length>1){const tracking=node('ul',undefined,'tracking-list');job.trackingNumbers.forEach((number,index)=>tracking.append(node('li',`Box ${index+1}: ${number}`)));$('checkout-summary').append(tracking);}$('checkout-summary').append(node('span',`One customer charge for all ${packageLabel(jobBoxCount(job))}.`,'group-price-label'));
   const area=$('shipment-result');area.replaceChildren(node('p',job.message||'Review the saved shipment status.','job-message'));
+  if(job.packingLines?.length){const packing=node('ul',undefined,'packing-receipt-lines');for(const line of job.packingLines)packing.append(node('li',`${line.name} × ${line.quantity} · ${formatMoney(line.lineTotalCents)}`));$('checkout-summary').append(packing);}
+  if(['purchased','external_completed'].includes(job.status)){const receipt=node('button','Customer receipt','primary-button');receipt.type='button';receipt.id='customer-receipt-button';receipt.addEventListener('click',()=>document.dispatchEvent(new CustomEvent('shipsimple:receipt-open',{detail:{jobId:job.id}})));area.append(receipt);}
   if(!['purchasing','purchase_unknown'].includes(job.status))renderTicket(area);
   if(job.carrierChargeCents!==null&&job.carrierChargeCents!==undefined&&job.carrierChargeCents!==job.carrierEstimateCents)area.append(node('p',`Carrier returned ${formatMoney(job.carrierChargeCents)} after creation; the earlier carrier estimate was ${formatMoney(job.carrierEstimateCents)}. Review the difference on the carrier account. Customer payment remains ${formatMoney(job.customerTotalCents)}.`,'notice amber'));
   for(const warning of job.warnings||[])area.append(node('p',warning,'checkout-small'));

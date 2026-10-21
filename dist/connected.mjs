@@ -1,6 +1,7 @@
 import {applyStoreSettings,packageData,copyText,announce,clearQuotes} from './app.mjs';
 import {packageCount,packageLabel,packageDetailsLines,packageField,showPackageErrors} from './packages-ui.mjs';
 import {formatMoney,parseMoneyToCents} from './quote-core.mjs';
+import {retailQuote,getPackingSelection} from './packing-state.mjs';
 
 const $=id=>document.getElementById(id);
 const NAMES={dhl:'DHL Express',fedex:'FedEx',ups:'UPS',usps:'USPS'};
@@ -14,7 +15,7 @@ function text(tag,content,className){const node=document.createElement(tag);node
 function alertError(error){announce(error?.message||'That action could not be completed. Please try again.');}
 
 async function api(path,payload,method='POST',options={}){
-  const response=await fetch(path,{method,credentials:'same-origin',cache:'no-store',headers:payload!==undefined?{'Content-Type':'application/json','X-CSRF-Token':state?.csrfToken||''}:{},body:payload!==undefined?JSON.stringify(payload):undefined,signal:AbortSignal.timeout(Math.min(options.timeoutMs||45000,120000))});
+  const response=await fetch(path,{method,credentials:'same-origin',cache:'no-store',headers:payload!==undefined?{'Content-Type':'application/json','X-CSRF-Token':state?.csrfToken||''}:{},body:payload!==undefined?JSON.stringify(payload):undefined,signal:AbortSignal.timeout(Math.min(options.timeoutMs||45000,path.startsWith('/api/backups/')?600000:120000))});
   const body=await response.json();
   if(!response.ok){const error=new Error(body.error||'ShipSimple could not complete this action.');error.fields=body.fields;error.code=body.code;error.status=response.status;throw error;}
   return body;
@@ -90,11 +91,11 @@ function renderRates(data){
   renderHealth(data.carriers);$('rate-options').replaceChildren();
   $('rate-message').textContent=data.quotes.length?`${data.quotes.length} option${data.quotes.length===1?'':'s'} for all ${packageLabel(data.packageCount||packageCount())} · sorted by customer price · valid for 15 minutes`:'No automatic prices returned. Check the carrier messages below.';
   if(!data.quotes.length){$('rates-error').hidden=false;$('rates-error').textContent='No supported rate was returned. Check the shipment and API access, or switch to carrier websites. No payment or booking was made.';}
-  data.quotes.forEach((quote,index)=>{
-    const card=document.createElement('article');card.className='rate-option';card.dataset.quote=quote.id;
+  data.quotes.forEach((rawQuote,index)=>{
+    const quote=retailQuote(rawQuote),card=document.createElement('article');card.className='rate-option';card.dataset.quote=quote.id;card.classList.toggle('chosen',selected?.id===quote.id);
     const info=document.createElement('div');info.className='rate-description';info.append(text('span',NAMES[quote.carrier],'rate-carrier'),text('strong',quote.serviceName),text('small',`${quote.pricingBasis==='account'?'Account rate':quote.pricingBasis==='commercial'?'Commercial rate':quote.pricingBasis==='contract'?'Contract rate':'Retail rate'}${quote.deliveryText?' · '+quote.deliveryText:quote.deliveryDate?' · carrier date '+quote.deliveryDate:''}`));
     if(quote.environment==='sandbox')info.append(text('span','SANDBOX TEST · do not charge','sandbox-label'));else if(index===0)info.append(text('span','Lowest returned customer price','lowest-tag'));
-    const price=document.createElement('div');price.className='rate-price';price.append(text('small',`${formatMoney(quote.baseCents)} carrier estimate`),text('strong',formatMoney(quote.totalCents)),text('small',`all ${packageLabel(quote.packageCount||packageCount())} · with markup · before POS tax`));
+    const price=document.createElement('div');price.className='rate-price';price.append(text('small',`${formatMoney(quote.baseCents)} carrier estimate`),text('strong',formatMoney(quote.totalCents)),text('small',`all ${packageLabel(quote.packageCount||packageCount())} · with markup${quote.packingTotalCents?' + packing':''} · before POS tax`));
     const button=text('button',quote.environment==='sandbox'?'View test result':'Select quote →','select-quote');button.type='button';button.setAttribute('aria-label',`${quote.environment==='sandbox'?'View test':'Select'} ${NAMES[quote.carrier]} ${quote.serviceName}, customer price ${formatMoney(quote.totalCents)}`);button.addEventListener('click',()=>selectRate(quote,button));
     card.append(info,price,button);$('rate-options').append(card);
   });
@@ -102,15 +103,16 @@ function renderRates(data){
 
 async function selectRate(quote,button){
   if(!search||search.fingerprint!==fingerprint()||Date.now()>=quote.expiresAt){invalidate();announce('Find fresh rates for this package before selecting a price.');return;}
-  button.disabled=true;const requestGeneration=generation,requestFingerprint=fingerprint(),requestId=search.requestId,sequence=++selectionSequence;
-  try{const verified=quote.environment==='sandbox'?quote:await api('/api/quote',{id:quote.id});if(generation!==requestGeneration||fingerprint()!==requestFingerprint||search?.requestId!==requestId||selectionSequence!==sequence||!automatic)return;selected=verified;renderSelected();document.querySelectorAll('.rate-option').forEach(card=>card.classList.toggle('chosen',card.dataset.quote===quote.id));$('step-three').classList.add('active');announce(quote.environment==='sandbox'?'Sandbox test rate selected. Customer charging is disabled.':`${NAMES[quote.carrier]} selected. Customer price ${formatMoney(verified.totalCents)}, before POS tax.`);if(matchMedia('(max-width:650px)').matches)$('price-title').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}catch(error){if(generation!==requestGeneration||selectionSequence!==sequence)return;alertError(error);if(error.code==='STALE_QUOTE')invalidate();}finally{button.disabled=false;}
+  button.disabled=true;const requestGeneration=generation,requestFingerprint=fingerprint(),requestId=search.requestId,sequence=++selectionSequence,packing=getPackingSelection();
+  try{const verified=quote.environment==='sandbox'?quote:await api('/api/quote',{id:quote.id,packingLines:packing.packingLines,packingCatalogRevision:packing.catalogRevision});if(generation!==requestGeneration||fingerprint()!==requestFingerprint||search?.requestId!==requestId||selectionSequence!==sequence||packing.fingerprint!==getPackingSelection().fingerprint||!automatic)return;selected=verified;renderSelected();document.querySelectorAll('.rate-option').forEach(card=>card.classList.toggle('chosen',card.dataset.quote===quote.id));$('step-three').classList.add('active');announce(quote.environment==='sandbox'?'Sandbox test rate selected. Customer charging is disabled.':`${NAMES[quote.carrier]} selected. Customer price ${formatMoney(retailQuote(verified).totalCents)}, before POS tax.`);if(matchMedia('(max-width:650px)').matches)$('price-title').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}catch(error){if(generation!==requestGeneration||selectionSequence!==sequence)return;alertError(error);if(error.code==='STALE_QUOTE')invalidate();}finally{button.disabled=false;}
 }
 function renderSelected(){
-  if(!selected)return;const q=selected;
+  if(!selected)return;const q=retailQuote(selected);
   document.body.classList.add('auto-selected');$('auto-price-content').hidden=false;
   $('auto-carrier').textContent=`${NAMES[q.carrier]} · ${q.pricingBasis} rate`;$('auto-service').textContent=q.serviceName;$('auto-box-summary').textContent=`Total for ${packageLabel(q.packageCount||packageCount())}`;$('auto-time').textContent=`Quoted ${new Date(q.createdAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})} · valid for 15 minutes`;
   $('auto-base').textContent=formatMoney(q.baseCents);$('auto-markup-label').textContent=`Store markup (${state.settings.markupPercent}%)`;
   const flat=parseMoneyToCents(state.settings.flatFee)||0;$('auto-markup').textContent=formatMoney(q.markupCents-flat);$('auto-flat').textContent=formatMoney(flat);$('auto-flat-row').hidden=!flat;$('auto-total').textContent=formatMoney(q.totalCents);
+  if($('auto-packing-row')){$('auto-packing-row').hidden=!q.packingTotalCents;$('auto-packing-total').textContent=formatMoney(q.packingTotalCents);}
   $('auto-warnings').replaceChildren();for(const warning of q.warnings||[])$('auto-warnings').append(text('p',warning));if(q.purchaseSupported===false){const help=text('p',`Complete all ${packageLabel(q.packageCount||packageCount())} and their labels on the carrier website. After payment in Silver, save the completed shipment below.`);const link=document.createElement('a');link.href=LINKS[q.carrier];link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open carrier website ↗';help.append(document.createTextNode(' '),link);$('auto-warnings').append(help);}
   for(const id of ['auto-copy-total','auto-copy-note','print-quote'])$(id).disabled=q.environment==='sandbox';
   document.dispatchEvent(new CustomEvent('shipsimple:selection'));
@@ -137,7 +139,7 @@ $('contentsKind').addEventListener('change',updateCustomsVisibility);
 $('country').addEventListener('change',()=>{if(state&&automatic&&$('country').value!=='US'){$('contents').closest('details').open=true;$('contents').placeholder='Describe the actual goods or documents';}});
 $('confirm-reset').addEventListener('click',()=>{invalidate();clearErrors();updateCustomsVisibility();if(state)refreshState();});
 
-async function verifiedSelection(){if(!selected||!search||search.fingerprint!==fingerprint())throw new Error('Find and select a fresh rate first.');const requestGeneration=generation,id=selected.id,key=fingerprint();const verified=await api('/api/quote',{id});if(generation!==requestGeneration||selected?.id!==id||key!==fingerprint())throw new Error('The package or selected service changed. Review a fresh price before copying.');return verified;}
+async function verifiedSelection(){if(!selected||!search||search.fingerprint!==fingerprint())throw new Error('Find and select a fresh rate first.');const requestGeneration=generation,id=selected.id,key=fingerprint(),packing=getPackingSelection();const verified=await api('/api/quote',{id,packingLines:packing.packingLines,packingCatalogRevision:packing.catalogRevision});if(generation!==requestGeneration||selected?.id!==id||key!==fingerprint()||packing.fingerprint!==getPackingSelection().fingerprint)throw new Error('The package, packing or selected service changed. Review a fresh price before copying.');return verified;}
 $('auto-copy-total').addEventListener('click',async()=>{try{const q=await verifiedSelection();await copyText(q.copyAmount,'Customer price copied. Enter it in the Silver shipping item.');}catch(error){alertError(error);invalidate();}});
 $('auto-copy-note').addEventListener('click',async()=>{try{const q=await verifiedSelection();await copyText(q.shippingNote,'Shipping note copied.');}catch(error){alertError(error);invalidate();}});
 $('print-quote').addEventListener('click',async()=>{try{await verifiedSelection();window.print();}catch(error){alertError(error);invalidate();}});
@@ -188,9 +190,10 @@ try{if(location.hostname==='127.0.0.1'){
     document.querySelector('footer').lastElementChild.textContent='Shipment details stay in memory. Carrier API requests go directly to official carrier endpoints.';
   }}}
 }catch{/* Hosted static previews retain the clearly labelled website/manual workflow. */}
-if(!state){const local=location.hostname==='127.0.0.1';const notice=text('p',local?'The local counter connection is unavailable. Reload the page or reopen Start ShipSimple before quoting.':'Web preview: carrier website quotes and markup work here. Automatic API rates and protected connections run in the Windows app.','preview-notice');document.querySelector('.intro').after(notice);if(local){document.querySelectorAll('#package-form input,#package-form select,#package-form button,#carrier-cards input,#carrier-cards select,#carrier-cards button').forEach(field=>field.disabled=true);$('settings-button').disabled=true;$('markup-button').disabled=true;}}
+if(!state){const local=location.hostname==='127.0.0.1';const notice=text('p',local?'The local counter connection is unavailable. Reload the page or reopen Start ShipSimple before quoting.':'ShipSimple 1.5 web preview. Packing charges, customer receipts, counter records and encrypted backups run in the local Windows app. Website quote comparison is available here.','preview-notice');if(!local){const link=text('a','Open installed Windows counter ↗');link.href='http://127.0.0.1:4173';link.target='_blank';link.rel='noopener noreferrer';notice.append(document.createTextNode(' '),link);}document.querySelector('.intro').after(notice);if(local){document.querySelectorAll('#package-form input,#package-form select,#package-form button,#carrier-cards input,#carrier-cards select,#carrier-cards button').forEach(field=>field.disabled=true);$('settings-button').disabled=true;$('markup-button').disabled=true;}}
 
-export function getContext(){return {state,automatic,selected,shipment:state?shipmentPayload():null,generation};}
+export function getContext(){return {state,automatic,selected:retailQuote(selected),shipment:state?shipmentPayload():null,generation};}
 export async function refreshConnectedState({invalidateQuotes=true}={}){state=await api('/api/session',undefined,'GET');if(invalidateQuotes)invalidate();refreshState();renderManager();return state;}
 export function invalidatePackage(){invalidate();clearQuotes();}
 export {api,openManager};
+document.addEventListener('shipsimple:packing-changed',()=>{if(state&&search)renderRates(search);if(state&&selected)renderSelected();});
