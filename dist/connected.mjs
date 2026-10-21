@@ -5,8 +5,8 @@ const $=id=>document.getElementById(id);
 const NAMES={dhl:'DHL Express',fedex:'FedEx',ups:'UPS',usps:'USPS'};
 const LINKS={dhl:'https://mydhl.express.dhl/us/en/home.html',fedex:'https://www.fedex.com/en-us/online/rating.html',ups:'https://www.ups.com/us/en/shipping/quote',usps:'https://cns.usps.com/'};
 const DOCS={dhl:'https://developer.dhl.com/api-reference/mydhl-api-dhl-express',fedex:'https://developer.fedex.com/api/en-us/get-started.html',ups:'https://developer.ups.com/get-started?loc=en_US',usps:'https://developers.usps.com/getting-started'};
-let state=null,automatic=true,selected=null,search=null,generation=0,controller=null,managerBusy=false,selectionSequence=0;
-const newFields=['destinationCity','destinationState','destinationStreet','contentsKind','customsValue','manufactureCountry'];
+let state=null,automatic=true,selected=null,search=null,generation=0,controller=null,managerBusy=false,selectionSequence=0,appliedStoreFingerprint='';
+const newFields=['destinationCity','destinationState','destinationStreet','destinationStreet2','contentsKind','customsValue','manufactureCountry'];
 
 function fragment(markup){const template=document.createElement('template');template.innerHTML=markup;return template.content;}
 function text(tag,content,className){const node=document.createElement(tag);node.textContent=content;if(className)node.className=className;return node;}
@@ -21,6 +21,7 @@ async function api(path,payload,method='POST',options={}){
 
 // All interpolated content in these templates is fixed application copy. Carrier/user values use textContent.
 document.querySelector('.route-fields').after(fragment(`<div class="destination-details" id="destination-details" hidden><label>Destination city<input id="destinationCity" name="destinationCity" maxlength="80" autocomplete="off" aria-describedby="destinationCity-error"><span class="field-error" id="destinationCity-error"></span></label><label>State / province<input id="destinationState" name="destinationState" maxlength="30" placeholder="e.g. NY or ON" autocomplete="off" aria-describedby="destinationState-error"><span class="field-error" id="destinationState-error"></span></label><label>Street address <span class="optional-label">optional for rating</span><input id="destinationStreet" name="destinationStreet" maxlength="100" autocomplete="off" aria-describedby="destinationStreet-error"><span class="field-error" id="destinationStreet-error"></span></label></div>`));
+$('destination-details').append(fragment(`<label>Apartment, suite, unit <span class="optional-label">if applicable</span><input id="destinationStreet2" name="destinationStreet2" maxlength="100" autocomplete="off" aria-describedby="destinationStreet2-error"><span class="field-error" id="destinationStreet2-error"></span></label>`));
 $('international-note').prepend(fragment(`<div class="customs-fields" id="customs-fields" hidden><label>Contents type<select id="contentsKind"><option value="goods">Goods / merchandise</option><option value="documents">Documents only</option></select></label><label>Customs value (USD)<input id="customsValue" inputmode="decimal" maxlength="12" placeholder="Actual goods value" aria-describedby="customsValue-error"><span class="field-error" id="customsValue-error"></span></label><label>Country of manufacture<select id="manufactureCountry"><option value="">Choose a country</option></select><span class="field-error" id="manufactureCountry-error"></span></label></div>`));
 for(const option of $('country').options){const copy=option.cloneNode(true);copy.selected=false;$('manufactureCountry').append(copy);}
 $('package-form').prepend(fragment(`<div class="search-mode" id="search-mode" hidden><label for="mode-select">How to get rates</label><select id="mode-select"><option value="automatic">Automatically from connected carriers</option><option value="manual">Use carrier websites and enter prices</option></select></div><div class="setup-needed notice" id="setup-needed" hidden><strong>Set up the store to get started.</strong><p>Save the shipping address and connect at least one carrier. A manager does this once; staff can then search rates without API credentials.</p><button type="button" class="primary-button" id="setup-start">Set up this store →</button></div>`));
@@ -65,10 +66,10 @@ function setSearching(busy){const button=$('package-form').querySelector('[type=
 
 function refreshState(){
   if(!state)return;
-  applyStoreSettings(state);
+  const settingsKey=JSON.stringify(state.settings);if(settingsKey!==appliedStoreFingerprint){applyStoreSettings(state);appliedStoreFingerprint=settingsKey;}
   document.body.classList.toggle('connected-auto',automatic);
   $('origin').readOnly=true;$('origin').setAttribute('aria-description','Store ZIP code. A manager can change the shipping address in Store setup.');
-  $('search-mode').hidden=false;$('destination-details').hidden=!automatic;$('customs-fields').hidden=!automatic;
+  $('search-mode').hidden=false;$('destination-details').hidden=false;$('customs-fields').hidden=!automatic;
   $('automatic-results').hidden=!automatic;document.querySelector('.carriers-panel').hidden=automatic;
   $('setup-needed').hidden=!!state.settings.configured;
   const configured=state.carriers.filter(c=>c.configured).length;
@@ -155,7 +156,13 @@ $('store-percent').addEventListener('input',updateExample);$('store-flat').addEv
 async function openManager(){
   if(!state)return;try{state=await api('/api/session',undefined,'GET');$('manager-error').textContent='';renderManager();if(!managerDialog.open)managerDialog.showModal();if(state.manager.configured&&!state.manager.unlocked)$('unlock-pin').focus();}catch(error){alertError(error);}
 }
-async function closeManager(){if(managerBusy){announce('Finishing the settings change. Please wait a moment.');return;}managerDialog.close();try{if(state?.manager.unlocked)state=await api('/api/lock',{});}catch{}document.querySelectorAll('#manager-dialog input[type=password]').forEach(input=>input.value='');}
+async function closeManager(){
+  if(managerBusy){announce('Finishing the settings change. Please wait a moment.');return;}
+  managerBusy=true;$('manager-close').disabled=$('manager-lock').disabled=true;$('manager-error').textContent='';
+  try{if(state?.manager.unlocked){const locked=await api('/api/lock',{});if(locked.manager?.unlocked)throw new Error('Manager access is still unlocked.');state=locked;}managerDialog.close();}
+  catch{$('manager-error').textContent='Manager access could not be locked. Keep this window open and retry Lock settings & return to counter.';}
+  finally{document.querySelectorAll('#manager-dialog input[type=password]').forEach(input=>input.value='');managerBusy=false;$('manager-close').disabled=$('manager-lock').disabled=false;document.dispatchEvent(new CustomEvent('shipsimple:manager'));}
+}
 for(const id of ['settings-button','markup-button','setup-start'])$(id).addEventListener('click',event=>{if(!state)return;event.preventDefault();event.stopImmediatePropagation();openManager();},true);
 $('manager-close').addEventListener('click',closeManager);$('manager-lock').addEventListener('click',closeManager);
 managerDialog.addEventListener('cancel',event=>{event.preventDefault();closeManager();});
@@ -180,5 +187,6 @@ try{if(location.hostname==='127.0.0.1'){
 if(!state){const local=location.hostname==='127.0.0.1';const notice=text('p',local?'The local counter connection is unavailable. Reload the page or reopen Start ShipSimple before quoting.':'Web preview: carrier website quotes and markup work here. Automatic API rates and protected connections run in the Windows app.','preview-notice');document.querySelector('.intro').after(notice);if(local){document.querySelectorAll('#package-form input,#package-form select,#package-form button,#carrier-cards input,#carrier-cards select,#carrier-cards button').forEach(field=>field.disabled=true);$('settings-button').disabled=true;$('markup-button').disabled=true;}}
 
 export function getContext(){return {state,automatic,selected,shipment:state?shipmentPayload():null,generation};}
-export async function refreshConnectedState(){state=await api('/api/session',undefined,'GET');invalidate();refreshState();renderManager();return state;}
+export async function refreshConnectedState({invalidateQuotes=true}={}){state=await api('/api/session',undefined,'GET');if(invalidateQuotes)invalidate();refreshState();renderManager();return state;}
+export function invalidatePackage(){invalidate();clearQuotes();}
 export {api,openManager};

@@ -1,5 +1,8 @@
 async page=>{
   const checks=[],assert=(ok,message)=>{if(!ok)throw Error(message);checks.push(message);};
+  // This is the isolated fixture: approve only its non-postage simulated test.
+  // Avoid pausing the CLI runner at a native modal before assertions complete.
+  await page.addInitScript(()=>{window.confirm=()=>true;});
   await page.goto('http://127.0.0.1:4188');await page.locator('#shipment-history').click();await page.locator('#history-dialog').waitFor({state:'visible'});await page.locator('.history-job').filter({hasText:'Postage purchased'}).first().getByRole('button').click();await page.locator('#checkout-dialog').waitFor({state:'visible'});
   const pin=page.locator('#shipment-result').getByLabel('Manager PIN or passphrase',{exact:true});await pin.fill('824691');await page.getByRole('button',{name:'Unlock this shipment’s manager actions',exact:true}).click();
   const tools=page.locator('.manager-tools');await tools.waitFor({state:'visible'});await tools.locator('summary').click();assert(await tools.getByRole('button',{name:'Request carrier void',exact:true}).isDisabled(),'Manager void requires an explicit confirmation');

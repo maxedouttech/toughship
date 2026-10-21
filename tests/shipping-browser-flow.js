@@ -15,12 +15,12 @@ async page=>{
   await page.screenshot({path:'output/playwright/labels-payment-desktop.png',fullPage:true});
   await page.locator('#paid-in-silver').check();assert(await page.locator('#buy-label').isEnabled(),'Paid attestation enables one label purchase');
   await page.locator('#buy-label').click();await page.locator('#shipment-result h3').filter({hasText:'Check the physical label'}).waitFor();
-  assert((await page.locator('#shipment-result').innerText()).includes('queued'),'Successful purchase reports Windows queue acceptance');
+  assert((await page.locator('#shipment-result').innerText()).includes('Windows queue'),'Successful purchase reports Windows queue acceptance');
   assert(await page.locator('#checkout-title').innerText()==='Postage purchased','Purchase result persists with tracking');
   const purchasedJob=await page.locator('#checkout-summary').innerText();assert(purchasedJob.includes('ISOLATEDQA-UPS'),'Returned tracking is shown without invention');
   const reprintSection=page.locator('#shipment-result details').filter({hasText:'Need another copy'});await reprintSection.locator('summary').click();
   assert(await reprintSection.getByRole('button',{name:'Print saved label again',exact:true}).isDisabled(),'Reprint requires a physical printer and queue check');
-  await reprintSection.getByRole('checkbox').check();await reprintSection.getByRole('button',{name:'Print saved label again',exact:true}).click();await page.locator('#shipment-result').getByText('Label sent to the Windows queue.',{exact:false}).waitFor();
+  await reprintSection.getByRole('checkbox').check();await reprintSection.getByRole('button',{name:'Print saved label again',exact:true}).click();await page.locator('#shipment-result .job-message').filter({hasText:'Label sent to the Windows queue.'}).waitFor();
   assert((await page.locator('#checkout-summary').innerText())===purchasedJob,'Reprint keeps the same purchased tracking number');
   await page.locator('#shipment-result').getByRole('checkbox',{name:/I checked the physical 4/}).check();
   await page.getByRole('button',{name:'Confirm label and documents checked',exact:true}).click();await page.getByRole('button',{name:'Physical label and documents checked ✓',exact:true}).waitFor();

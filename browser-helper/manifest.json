@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "ShipSimple Carrier Helper",
+  "version": "0.1.0",
+  "description": "Fill quote fields and read visible USD rates from your signed-in carrier tabs for review in the local ShipSimple counter.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["http://127.0.0.1:4173/*"],
+  "background": {"service_worker": "background.mjs", "type": "module"},
+  "action": {"default_popup": "popup.html", "default_title": "ShipSimple Carrier Helper"},
+  "content_security_policy": {"extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'"}
+}

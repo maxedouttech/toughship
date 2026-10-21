@@ -26,7 +26,9 @@ const PACKAGE_FIELDS=['origin','destination','country','weightLb','weightOz','le
 for(const [id,label] of Object.entries({origin:'From ZIP code',country:'Destination country',length:'Length',width:'Width',height:'Height',shipDate:'Ship date',declaredValue:'Declared value (USD)'}))$(id).setAttribute('aria-label',label);
 const localDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 const packageData=()=>Object.fromEntries(PACKAGE_FIELDS.map(key=>[key,$(key).value.trim()]));
-const snapshot=()=>JSON.stringify({...packageData(),customs:$('customs-check').checked});
+const EXTRA_PACKAGE_FIELDS=['destinationStreet','destinationStreet2','destinationCity','destinationState','contentsKind','customsValue','manufactureCountry'];
+const extendedPackage=()=>({...packageData(),...Object.fromEntries(EXTRA_PACKAGE_FIELDS.map(id=>[id,$(id)?.value?.trim()||''])),customsConfirmed:$('customs-check').checked});
+const snapshot=()=>JSON.stringify(extendedPackage());
 const announce=message=>{$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('toast').hidden=true,6000);};
 const international=()=>$('country').value!=='US';
 const quoteCents=q=>{const c=parseMoneyToCents(q.price);return c!==null&&c>0?c:null;};
@@ -43,7 +45,7 @@ function renderCards(){
     // This template contains fixed developer-owned labels only. User values use DOM properties below.
     card.innerHTML=`<div class="carrier-topline"><span class="carrier-brand ${carrier.id}">${carrier.id==='fedex'?'Fed<span class="ex">Ex</span>':carrier.short}</span><a class="carrier-link" href="${carrier.url}" target="_blank" rel="noopener noreferrer" aria-label="Open ${carrier.name} website in a new tab">Open ${carrier.short} ↗</a></div><fieldset class="carrier-fieldset" id="fields-${carrier.id}" disabled><legend class="sr-only">${carrier.name} confirmed quote</legend><div class="carrier-entry"><label for="service-${carrier.id}">Service name<input id="service-${carrier.id}" maxlength="100" placeholder="${carrier.placeholder}" autocomplete="off"></label><label for="amount-${carrier.id}">Final total (USD)<input id="amount-${carrier.id}" inputmode="decimal" maxlength="12" placeholder="0.00" autocomplete="off" aria-describedby="status-${carrier.id}"></label></div><div class="quote-basis"><label for="basis-${carrier.id}">Price type</label><select id="basis-${carrier.id}"><option value="account">Business / account</option><option value="retail">Retail / public</option></select></div><div class="carrier-bottom"><span class="rate-status" id="status-${carrier.id}">Waiting for package</span><button class="select-quote" id="select-${carrier.id}" type="button" disabled>Select quote →</button></div></fieldset>`;
     $('carrier-cards').append(card);
-    for(const key of ['service','price','basis']){const input=$((key==='price'?'amount':key)+'-'+carrier.id);input.addEventListener('input',()=>{quotes[carrier.id][key]=input.value;if(key==='price')quotes[carrier.id].updatedAt=quoteCents(quotes[carrier.id])!==null?Date.now():0;if(selected===carrier.id)selected=null;updateQuotes();renderReceipt();});}
+    for(const key of ['service','price','basis']){const input=$((key==='price'?'amount':key)+'-'+carrier.id);input.addEventListener('input',()=>{quotes[carrier.id][key]=input.value;delete quotes[carrier.id].requestId;if(key==='price')quotes[carrier.id].updatedAt=quoteCents(quotes[carrier.id])!==null?Date.now():0;if(selected===carrier.id)selected=null;updateQuotes();renderReceipt();});}
     $('select-'+carrier.id).addEventListener('click',()=>{if(!ready||!validQuote(quotes[carrier.id]))return;if(!settings.configured){openSettings();return;}selected=carrier.id;updateQuotes();renderReceipt();$('step-three').classList.add('active');const data=getSelection();if(data)announce(`${carrier.name} selected. Customer price ${formatMoney(data.result.totalCents)}, before POS tax.`);if(matchMedia('(max-width:650px)').matches)$('price-title').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});});
   }
 }
@@ -58,6 +60,7 @@ function updateQuotes(){
 
 function renderReceipt(){
   const data=getSelection();$('price-empty').hidden=!!data;$('price-content').hidden=!data;
+  document.dispatchEvent(new CustomEvent('shipsimple:manual-selection'));
   const flat=parseMoneyToCents(settings.flatFee)||0;
   $('markup-button').textContent=settings.configured?`${settings.markupPercent}%${flat?' + '+formatMoney(flat):''} ↗`:'Set markup ↗';
   if(!data){$('step-three').classList.remove('active');return;}
@@ -78,6 +81,7 @@ async function copyText(value,message){try{if(!navigator.clipboard?.writeText)th
 $('package-form').addEventListener('submit',event=>{event.preventDefault();attempted=true;const result=validate(true);if(!result.valid){const first=Object.keys(result.errors)[0];if(first==='customs'){$('customs-check').focus();announce(result.errors.customs);}else $(first)?.focus();return;}ready=true;packageSnapshot=snapshot();$('step-two').classList.add('active');updateQuotes();$('carrier-cards').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});$('card-dhl').querySelector('a').focus({preventScroll:true});announce('Package ready. Open a carrier website to get its final quote.');});
 
 for(const key of PACKAGE_FIELDS){$(key).addEventListener('input',()=>{invalidate();if(attempted)validate(true);if(key==='country')updateDestination();if(key==='addressType')$('po-box-note').hidden=$('addressType').value!=='poBox';});}
+$('package-form').addEventListener('input',event=>{if(EXTRA_PACKAGE_FIELDS.includes(event.target.id))invalidate();});
 $('customs-check').addEventListener('change',()=>{invalidate();if(attempted)validate(true);});
 function updateDestination(){$('international-note').hidden=!international();$('postal-label').textContent=international()?'To postal code (if used)':'To ZIP code';$('destination').setAttribute('aria-label',$('postal-label').textContent);$('destination').placeholder=international()?'Destination postal code':'Customer’s ZIP';$('destination').inputMode=international()?'text':'numeric';$('customs-check').checked=false;}
 $('copy-package').addEventListener('click',()=>{if(ready&&snapshot()===packageSnapshot)copyText(packageText(),'Package details copied. Use them as a reference on the carrier site.');});
@@ -102,5 +106,16 @@ export function applyStoreSettings(state){
   settings=sanitizeSettings({...state.settings,origin:state.settings.origin?.postalCode||''});
   $('origin').value=settings.origin;
   clearQuotes();
+}
+export function getManualSelection(){const data=getSelection();if(!data)return null;data.q.requestId??=crypto.randomUUID();return {carrier:data.carrier.id,serviceName:data.q.service.trim(),carrierCostCents:data.result.baseCents,customerTotalCents:data.result.totalCents,pricingBasis:data.q.basis,fingerprint:snapshot(),requestId:data.q.requestId};}
+export function getPackageSnapshot(){return {shipment:extendedPackage(),fingerprint:snapshot(),ready:ready&&snapshot()===packageSnapshot};}
+export function importHelperQuote({carrier,serviceName,baseAmount,pricingBasis,packageFingerprint}){
+  if(!CARRIERS.some(c=>c.id===carrier)||!ready||packageSnapshot!==snapshot()||packageFingerprint!==snapshot())throw Error('The package changed. Prepare the package and get fresh carrier prices.');
+  if(typeof serviceName!=='string'||!serviceName.trim()||serviceName.length>100||/[\u0000-\u001f<>]/.test(serviceName))throw Error('Select a clearly named carrier service.');
+  const cents=parseMoneyToCents(baseAmount);if(cents===null||cents<=0)throw Error('Choose a complete USD carrier total.');
+  if(!['account','retail'].includes(pricingBasis))throw Error('Confirm whether this is a business/account or retail/public price.');
+  const amount=`${Math.floor(cents/100)}.${String(cents%100).padStart(2,'0')}`;
+  quotes[carrier]={price:amount,service:serviceName.trim(),basis:pricingBasis,updatedAt:Date.now(),source:'browser_helper',requestId:crypto.randomUUID()};
+  $('amount-'+carrier).value=amount;$('service-'+carrier).value=serviceName.trim();$('basis-'+carrier).value=pricingBasis;selected=null;updateQuotes();renderReceipt();announce('Reviewed website quote added. Select the service to calculate the customer price.');
 }
 export {packageData,copyText,announce,clearQuotes};

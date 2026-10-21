@@ -8,6 +8,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createMemoryStore} from '../lib/store.mjs';
 import {createMemoryShipmentStore} from '../lib/shipment-store.mjs';
+import {createMemoryReportStore} from '../lib/reports.mjs';
 import {createSecurity,hashPin} from '../lib/security.mjs';
 import {createApi} from '../lib/api.mjs';
 import {createAppServer} from '../server.mjs';
@@ -109,7 +110,7 @@ export async function createShippingBrowserFixture({
     },
   };
   const fetchImpl=async()=>{counters.blockedExternalRequests++;throw new Error('EXTERNAL NETWORK DISABLED IN ISOLATED SHIPPING QA');};
-  const apiHandler=createApi({store,security,shipmentStore,adapters,shippingAdapters,printer,fetchImpl});
+  const apiHandler=createApi({store,security,shipmentStore,reportStore:createMemoryReportStore(),adapters,shippingAdapters,printer,fetchImpl});
   const server=await createAppServer({store,security,apiHandler,fetchImpl});
   return {server,store,shipmentStore,counters,security,printer,adapters,shippingAdapters};
 }

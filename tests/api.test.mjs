@@ -93,7 +93,7 @@ test('API initializes a real HttpOnly CSRF session and protects setup mutations'
   assert.match(initial.headers.get('set-cookie'), /HttpOnly; SameSite=Strict/);
   assert.equal(initial.headers.get('cache-control'), 'no-store');
   assert.match(initial.body.csrfToken, /^[a-f0-9]{64}$/);
-  assert.deepEqual(initial.body.manager, { configured: false, unlocked: false });
+  assert.deepEqual(initial.body.manager, { configured: false, unlocked: false, expiresAt:0 });
   const missingToken = await manager.request('/api/setup', { pin, settings }, { headers: { 'x-csrf-token': '' } });
   assert.equal(missingToken.status, 403);
   assert.equal(missingToken.body.code, 'csrf_rejected');
@@ -102,7 +102,7 @@ test('API initializes a real HttpOnly CSRF session and protects setup mutations'
   assert.equal(crossOrigin.body.code, 'origin_rejected');
   assert.equal(app.store.read().managerPinHash, null);
   const setup = await manager.setup();
-  assert.deepEqual(setup.body.manager, { configured: true, unlocked: true });
+  assert.deepEqual(setup.body.manager, { configured: true, unlocked: true, expiresAt:app.clock.value+300000 });
   assert.equal(setup.body.settings.markupPercent, '20');
   assert.ok(!app.store.read().managerPinHash.includes(pin));
   const repeated = await manager.request('/api/setup', { pin: '999999', settings });

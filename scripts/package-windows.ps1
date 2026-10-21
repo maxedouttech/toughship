@@ -11,10 +11,10 @@ $runtimePath = Join-Path $projectDirectory 'runtime\node.exe'
 if (-not (Test-Path -LiteralPath $runtimePath)) { throw 'The verified Windows runtime is missing.' }
 $signature = Get-AuthenticodeSignature -LiteralPath $runtimePath
 if ($signature.Status -ne 'Valid') { throw 'Runtime signature verification failed.' }
-$sourceItems = @('dist','lib','windows','runtime','server.mjs','package.json','README.md','Start ShipSimple.cmd')
+$sourceItems = @('dist','lib','windows','runtime','browser-helper','server.mjs','package.json','README.md','Start ShipSimple.cmd')
 foreach ($item in $sourceItems) { Copy-Item -LiteralPath (Join-Path $projectDirectory $item) -Destination $packageDirectory -Recurse }
 New-Item -ItemType Directory -Path (Join-Path $packageDirectory 'docs') -Force | Out-Null
-foreach ($item in @('Windows-Quick-Start.txt','fedex-ups-api.md','dhl-usps-api.md','fedex-ups-shipping.md','dhl-usps-shipping.md','zebra-printing.md','Validation-Report-1.1.md')) { Copy-Item -LiteralPath (Join-Path $projectDirectory ('docs\' + $item)) -Destination (Join-Path $packageDirectory 'docs') }
+foreach ($item in @('Windows-Quick-Start.txt','fedex-ups-api.md','dhl-usps-api.md','fedex-ups-shipping.md','dhl-usps-shipping.md','zebra-printing.md','Validation-Report-1.2.md')) { Copy-Item -LiteralPath (Join-Path $projectDirectory ('docs\' + $item)) -Destination (Join-Path $packageDirectory 'docs') }
 Copy-Item -LiteralPath (Join-Path $projectDirectory 'docs\Windows-Quick-Start.txt') -Destination (Join-Path $packageDirectory 'READ FIRST.txt')
 # Batch files use Windows line endings in the release, without changing source files.
 Get-ChildItem -LiteralPath $packageDirectory -Filter '*.cmd' -File -Recurse | ForEach-Object {
@@ -22,7 +22,9 @@ Get-ChildItem -LiteralPath $packageDirectory -Filter '*.cmd' -File -Recurse | Fo
   [IO.File]::WriteAllText($_.FullName, (($batchText -replace "`r?`n", "`r`n")), [Text.UTF8Encoding]::new($false))
 }
 Get-ChildItem -LiteralPath $packageDirectory -File -Recurse | ForEach-Object {
-  $relative = [IO.Path]::GetRelativePath($packageDirectory, $_.FullName)
+  $packagePrefix = $packageDirectory.TrimEnd('\') + '\'
+  if (-not $_.FullName.StartsWith($packagePrefix, [StringComparison]::OrdinalIgnoreCase)) { throw 'A package file resolved outside its staging folder.' }
+  $relative = $_.FullName.Substring($packagePrefix.Length)
   '{0}  {1}' -f (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $relative
 } | Set-Content -LiteralPath (Join-Path $packageDirectory 'SHA256SUMS.txt') -Encoding utf8
 Compress-Archive -LiteralPath $packageDirectory -DestinationPath $archivePath -Force

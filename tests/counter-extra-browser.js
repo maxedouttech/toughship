@@ -1,0 +1,45 @@
+// Run after connected-browser.js against the isolated 4187 fixture. New services are mocked; never purchases or prints.
+async (page) => {
+  const checks=[],assert=(ok,message)=>{if(!ok)throw Error(message);checks.push(message);};
+  let saved=null,saves=0,ticketSaves=0,shortExpiry=false,denySave=false,removed=0;
+  const record={id:'00000000-0000-4000-8000-000000000002',createdAt:Date.now(),carrier:'ups',source:'website',serviceName:'Fixture Ground',status:'external_completed',customerTotalCents:1200,carrierEstimateCents:1000,carrierChargeCents:null,staffReportedCarrierCostCents:1000,externalCompletionConfirmed:true,ticketNumber:'SILVER-MANUAL',trackingNumber:'FIXTURE-TRACKING',documents:[],warnings:[],printStatus:'external',message:'ISOLATED WEBSITE COMPLETION FIXTURE — no purchase or printing.'};
+  const report={rows:[],totals:{},from:'2026-10-21',to:'2026-10-21',notice:'ISOLATED REPORT FIXTURE'};
+  await page.route('**/api/{session,lock,unlock}',async route=>{const response=await route.fetch(),data=await response.json();data.counter={onlineAddressSuggestions:false,boxPresets:[]};if(data.manager.unlocked&&shortExpiry)data.manager.expiresAt=Date.now()+700;await route.fulfill({json:data});});
+  await page.route('**/api/counter/suggest',route=>route.fulfill({json:{contacts:[]}}));
+  await page.route('**/api/counter/contacts',route=>route.fulfill({json:{contact:{...route.request().postDataJSON(),id:'00000000-0000-4000-8000-000000000003'}}}));
+  await page.route('**/api/counter/contacts/*',route=>{removed++;return route.fulfill({json:{deleted:true}});});
+  await page.route('**/api/shipments/manual',route=>{saved=route.request().postDataJSON();saves++;return route.fulfill({json:record});});
+  await page.route('**/api/shipments/00000000-0000-4000-8000-000000000002',route=>route.fulfill({json:record}));
+  await page.route('**/api/shipments/00000000-0000-4000-8000-000000000002/ticket',route=>{record.ticketNumber=route.request().postDataJSON().ticketNumber;ticketSaves++;return route.fulfill({json:record});});
+  await page.route('**/api/reports/preview',route=>route.fulfill({json:report}));await page.route('**/api/reports',route=>route.fulfill({json:{reports:[]}}));
+  await page.route('**/api/reports/save',route=>route.fulfill(denySave?{status:401,json:{error:'Manager access expired.',code:'manager_locked'}}:{json:{...report,id:'00000000-0000-4000-8000-000000000004'}}));
+  await page.goto('http://127.0.0.1:4187');await page.setViewportSize({width:1440,height:1080});await page.locator('#mode-select').selectOption('manual');
+  for(const[id,value]of Object.entries({destination:'10001',destinationCity:'New York',destinationState:'NY',destinationStreet:'123 Fixture Street',destinationStreet2:'Suite 9',weightLb:'2',length:'12',width:'9',height:'6','silver-ticket':'SILVER-MANUAL','counter-recipient-name':'Fixture Customer','counter-recipient-phone':'2025550199'}))await page.locator('#'+id).fill(value);
+  await page.locator('#package-form [type=submit]').click();await page.locator('#service-ups').fill('Fixture Ground');await page.locator('#amount-ups').fill('10.00');await page.locator('#select-ups').click();
+  assert(await page.locator('#total-price').innerText()==='$12.00','Manual quote still applies the saved 20 percent markup');
+  await page.locator('#silver-ticket').fill('SILVER-MANUAL');assert(await page.locator('#price-content').isVisible(),'Silver ticket editing also preserves a selected manual quote');
+  await page.locator('#manual-complete-button').click();await page.locator('#manual-completion-dialog').waitFor({state:'visible'});
+  assert(await page.locator('#manual-ticket').inputValue()==='SILVER-MANUAL','Website completion prefills the main Silver ticket');
+  assert(saves===0,'Opening the website completion review creates no record or purchase');
+  await page.locator('#manual-tracking').fill('FIXTURE-TRACKING');await page.locator('#manual-payment-confirmed').check();await page.locator('#manual-label-confirmed').check();await page.locator('#manual-save-record').click();await page.locator('#checkout-dialog').waitFor({state:'visible'});
+  assert(saves===1&&saved.expectedCustomerTotalCents===1200&&saved.carrierCost==='10.00','Explicit website completion sends actual cost and server-verifiable customer price');
+  assert(/^[a-f0-9-]{36}$/i.test(saved.requestId)&&saved.paymentConfirmed===true&&saved.externalCompletionConfirmed===true,'Website completion includes a stable request UUID and both staff attestations');
+  assert(saved.ticketNumber==='SILVER-MANUAL'&&saved.shipment.destinationStreet2==='Suite 9','Manual local record preserves Silver ticket and second address line');
+  assert((await page.locator('#shipment-result').innerText()).includes('Carrier cost entered by staff: $10.00')&&await page.locator('#shipment-result').getByRole('button',{name:'Print saved label again',exact:true}).count()===0,'Website history labels cost as staff entered and offers no automatic label reprint');
+  await page.locator('.ticket-attach-form').locator('..').locator('summary').click();await page.locator('.ticket-attach-form input').fill('SILVER-LATER');await page.locator('.ticket-attach-form button').click();await page.waitForFunction(()=>document.querySelector('#shipment-result').textContent.includes('SILVER-LATER'));
+  assert(ticketSaves===1&&saves===1,'Ticket can be attached later without repeating a shipment record');
+  await page.locator('#checkout-close').click();await page.locator('#save-customer-consent').check();await page.locator('#save-customer').click();await page.waitForFunction(()=>document.querySelector('#save-customer-status').textContent.includes('saved securely'));
+  await page.locator('#settings-button').click();await page.locator('#unlock-pin').fill('824691');await page.locator('#unlock-form button').click();await page.locator('#counter-settings').waitFor({state:'visible'});
+  assert(await page.locator('#remove-selected-customer').isVisible(),'Manager can remove the explicitly selected saved customer');
+  await page.evaluate(()=>{window.confirm=()=>true;});await page.locator('#remove-selected-customer').click();await page.waitForFunction(()=>document.querySelector('#counter-settings-status').textContent.includes('removed'));
+  assert(removed===1&&await page.locator('#destinationStreet2').inputValue()==='Suite 9','Removing a saved customer keeps active package details');
+  await page.locator('#manager-close').click();await page.locator('#manager-dialog').waitFor({state:'hidden'});
+  await page.locator('#local-reports-button').click();await page.locator('#reports-dialog').waitFor({state:'visible'});await page.locator('#reports-pin').fill('824691');await page.locator('#reports-unlock button').click();await page.waitForFunction(()=>document.querySelector('#report-save').disabled===false);
+  denySave=true;await page.locator('#report-save').click();await page.locator('#reports-unlock').waitFor({state:'visible'});
+  assert(await page.locator('#reports-content').isHidden()&&await page.locator('#report-summary').innerText()==='','Server denial immediately hides and clears report data');
+  await page.locator('#reports-close').click();await page.locator('#reports-dialog').waitFor({state:'hidden'});denySave=false;shortExpiry=true;
+  await page.locator('#local-reports-button').click();await page.locator('#reports-dialog').waitFor({state:'visible'});await page.locator('#reports-pin').fill('824691');await page.locator('#reports-unlock button').click();await page.locator('#reports-content').waitFor({state:'visible'});await page.locator('#reports-content').waitFor({state:'hidden'});
+  assert(await page.locator('#reports-unlock').isVisible()&&await page.locator('#report-results').innerText()==='','Manager expiry timer hides report contents without waiting for another action');
+  await page.locator('#reports-close').click();await page.locator('#reports-dialog').waitFor({state:'hidden'});
+  return {passed:checks.length,checks,actualPurchases:0,actualPrints:0};
+}
