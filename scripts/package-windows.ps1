@@ -11,8 +11,14 @@ $runtimePath = Join-Path $projectDirectory 'runtime\node.exe'
 if (-not (Test-Path -LiteralPath $runtimePath)) { throw 'The verified Windows runtime is missing.' }
 $signature = Get-AuthenticodeSignature -LiteralPath $runtimePath
 if ($signature.Status -ne 'Valid') { throw 'Runtime signature verification failed.' }
-$sourceItems = @('dist','lib','windows','runtime','browser-helper','server.mjs','package.json','README.md','Start ShipSimple.cmd')
+$sourceItems = @('dist','lib','windows','runtime','server.mjs','package.json','README.md','Start ShipSimple.cmd')
 foreach ($item in $sourceItems) { Copy-Item -LiteralPath (Join-Path $projectDirectory $item) -Destination $packageDirectory -Recurse }
+$helperDirectory = Join-Path $packageDirectory 'browser-helper'
+New-Item -ItemType Directory -Path $helperDirectory -Force | Out-Null
+# Only production extension files belong in the staff download.
+foreach ($item in @('manifest.json','background.mjs','popup.html','popup.mjs','popup.css','page-tools.mjs','rate-parser.mjs','tab-bindings.mjs','README.md')) {
+  Copy-Item -LiteralPath (Join-Path $projectDirectory ('browser-helper\' + $item)) -Destination $helperDirectory
+}
 New-Item -ItemType Directory -Path (Join-Path $packageDirectory 'docs') -Force | Out-Null
 foreach ($item in @('Windows-Quick-Start.txt','fedex-ups-api.md','dhl-usps-api.md','fedex-ups-shipping.md','dhl-usps-shipping.md','zebra-printing.md','Validation-Report-1.2.md')) { Copy-Item -LiteralPath (Join-Path $projectDirectory ('docs\' + $item)) -Destination (Join-Path $packageDirectory 'docs') }
 Copy-Item -LiteralPath (Join-Path $projectDirectory 'docs\Windows-Quick-Start.txt') -Destination (Join-Path $packageDirectory 'READ FIRST.txt')
