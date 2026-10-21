@@ -1,0 +1,211 @@
+import {api,getContext,openManager,refreshConnectedState} from './connected.mjs';
+import {formatMoney,parseMoneyToCents} from './quote-core.mjs';
+import {copyText,announce} from './app.mjs';
+
+const $=id=>document.getElementById(id);
+const NAMES={dhl:'DHL Express',fedex:'FedEx',ups:'UPS',usps:'USPS'};
+const STATUS={prepared:'Details checked · not purchased',purchasing:'Purchase in progress · do not buy again',purchased:'Postage purchased',purchase_unknown:'Carrier account check required',purchase_rejected:'Label was not purchased',purchase_not_created:'Manager confirmed no shipment was created',handled_on_carrier:'Completed or resolved on carrier website',void_requested:'Void request needs carrier confirmation',voided:'Carrier confirmed void'};
+let dialog,historyDialog,job=null,quote=null,quoteGeneration=0,busy=false,stale=false,rows=[],printers=[],latestTest=null,setupBusy=false,buttonStates=new Map(),inlineManager=false;
+const uncertainQuotes=new Set();
+function template(markup){const t=document.createElement('template');t.innerHTML=markup;return t.content;}
+function node(tag,value,css){const n=document.createElement(tag);if(value!==undefined)n.textContent=value;if(css)n.className=css;return n;}
+function errorMessage(error){return error?.message||'The request was interrupted. Check the saved shipment status before continuing.';}
+function setError(message){$('checkout-error').textContent=message;$('checkout-error').hidden=!message;}
+function context(){return getContext();}
+function isInternational(){return context().shipment?.country!=='US';}
+function allButtons(container,disabled){container.querySelectorAll('button').forEach(button=>{button.disabled=disabled;});}
+function setBusy(value){busy=value;if(value){buttonStates=new Map([...dialog.querySelectorAll('button')].map(button=>[button,button.disabled]));allButtons(dialog,true);}else{for(const[button,disabled]of buttonStates)if(button.isConnected)button.disabled=disabled;buttonStates.clear();$('prepare-shipment').disabled=stale;$('buy-label').disabled=stale||!$('paid-in-silver').checked;}}
+function countries(select,initial=''){
+  select.append(new Option('Choose country',''));
+  for(const option of $('country').options){const clone=option.cloneNode(true);clone.selected=false;select.append(clone);}
+  select.value=initial;
+}
+
+function initialize(){
+  document.body.classList.add('checkout-enabled');
+  const review=node('button','Review label details →','primary-button shipping-review');review.id='review-label';review.type='button';
+  $('auto-copy-note').after(review,node('p','Check label details first. Buy postage only after the exact shipping price has been paid in Silver.','checkout-small'));
+  review.addEventListener('click',openCheckout);
+  const strip=node('section',undefined,'shipment-history-strip');
+  const status=node('span','Original purchased labels are saved on this Windows PC.');status.id='shipping-status';
+  const history=node('button','Shipment history →','text-button');history.id='shipment-history';history.type='button';history.addEventListener('click',openHistory);strip.append(status,history);document.querySelector('.next-package-row').before(strip);
+  const quiet=document.querySelector('.quiet-card p');quiet.textContent='Review the details, confirm payment in Silver, then buy and print. Reprints use the saved label.';
+  document.querySelector('footer').lastElementChild.textContent='Purchased shipments and labels are saved with Windows user encryption. Carrier requests use official endpoints.';
+  $('auto-price-content').querySelector('.pos-note').textContent='Enter this price in Silver. Use Review label details to check the shipment before collecting payment and buying postage.';
+  const guide=$('help-dialog').querySelector('.guide-list li:last-child p');guide.textContent='Select a quote and review label details. Copy the shipping price into Silver, take payment, then confirm Buy label & print. Check the physical label before attaching it.';
+  $('help-dialog').querySelector('.guide-list li:last-child strong').textContent='Review, charge and print.';
+  createCheckoutDialog();createHistoryDialog();createPrinterSetup();
+  document.addEventListener('shipsimple:selection',updateControls);
+  document.addEventListener('shipsimple:state',updateControls);
+  document.addEventListener('shipsimple:manager',()=>{renderPrinterSetup();if(dialog?.open&&job&&job.status!=='prepared'&&!busy)renderJob(job);});
+  document.addEventListener('shipsimple:invalidate',()=>{
+    updateControls();
+    if(dialog?.open&&(!job||job.status==='prepared')){stale=true;$('prepare-shipment').disabled=true;$('buy-label').disabled=true;setError('The package, quote or store settings changed. Close this window and find fresh rates before taking payment.');}
+  });
+  updateControls();renderPrinterSetup();
+}
+
+function updateControls(){
+  const c=context(),q=c.selected,s=c.state?.shipping;
+  if(!$('review-label'))return;
+  $('review-label').disabled=!q||q.environment!=='production';
+  $('review-label').textContent=s?.verified&&s.enabledCarriers?.includes(q?.carrier)?'Review label details →':'Set up label printing →';
+  $('shipping-status').textContent=s?.hold?'Label purchases are on hold. A manager must check the carrier account in Shipment history.':s?.verified?`4 × 6 labels · ${s.dpi} DPI · ${s.printerName}`:'Label printing needs one-time manager setup and a physical printer test.';
+  $('shipping-status').classList.toggle('purchase-hold',!!s?.hold);
+}
+
+function createCheckoutDialog(){
+  dialog=document.createElement('dialog');dialog.id='checkout-dialog';dialog.className='checkout-dialog';dialog.setAttribute('aria-labelledby','checkout-title');
+  dialog.append(template(`<div class="dialog-heading"><div><p class="eyebrow">FINISH THIS PACKAGE</p><h2 id="checkout-title">Check. Charge. Print.</h2></div><button type="button" class="close-button" id="checkout-close" aria-label="Close label review">×</button></div><div id="checkout-error" class="notice amber" role="alert" hidden></div><div id="checkout-summary" class="checkout-summary"></div><form id="label-details-form" novalidate><p class="checkout-step">1 <strong>Check the recipient</strong><span>These details print on the carrier label.</span></p><div class="checkout-grid"><label>Recipient name<input id="recipient-name" maxlength="70" autocomplete="off" required></label><label>Company <span class="optional-label">optional</span><input id="recipient-company" maxlength="70" autocomplete="off"></label><label>Phone number<input id="recipient-phone" type="tel" maxlength="25" autocomplete="off" required></label><label>Email <span class="optional-label">required by some international services</span><input id="recipient-email" type="email" maxlength="100" autocomplete="off"></label></div><section id="checkout-customs" hidden><p class="checkout-step">2 <strong>Declare the actual contents</strong><span>Values must match the quote. No export exemption is assumed.</span></p><div id="customs-items"></div><button type="button" id="add-customs-item" class="text-button">+ Add another item</button><p id="customs-totals" class="field-hint"></p><div class="checkout-grid"><label>Reason for export<select id="export-reason"><option value="SALE">Sale</option><option value="GIFT">Gift</option><option value="RETURN">Return</option><option value="SAMPLE">Sample</option></select></label><label>Invoice number <span class="optional-label">blank uses saved job reference</span><input id="invoice-number" maxlength="30" autocomplete="off"></label><label class="span-two">Verified export statement / FTR exemption<input id="export-statement" maxlength="100" placeholder="Enter the actual applicable statement" autocomplete="off"></label><label class="span-two">AES ITN or exemption <span class="optional-label">carrier requirements vary</span><input id="aes-itn" maxlength="100" autocomplete="off"></label></div><label class="checkbox-label"><input id="declaration-confirmed" type="checkbox"> I checked the customs declaration, actual value, export requirements, and recipient-paid import duties with the shipper.</label></section><label class="checkbox-label ordinary-parcel"><input id="ordinary-parcel" type="checkbox"> I checked the contents. This is an ordinary unrestricted parcel; no dangerous goods, batteries requiring special handling, alcohol, weapons or other restricted items are included.</label><button type="submit" id="prepare-shipment" class="primary-button full-width">Check details before taking payment →</button><p class="checkout-small">This check does not buy postage or print. Unsupported services and missing requirements must be resolved before payment.</p></form><section id="checkout-payment" hidden><p class="checkout-step">2 <strong>Take payment in Silver</strong><span>The label is ready to buy after payment is complete.</span></p><div class="checkout-pay-total"><span>Shipping charge before POS tax</span><strong id="checkout-pay-total"></strong><button type="button" id="checkout-copy-price" class="secondary-button">Copy shipping price</button></div><details class="receipt-reference"><summary>Add a Silver receipt reference <span class="optional-label">optional</span></summary><label>Silver receipt / transaction reference<input id="payment-reference" maxlength="80" autocomplete="off"></label></details><label class="checkbox-label paid-confirmation"><input id="paid-in-silver" type="checkbox"><span id="paid-label"></span></label><button type="button" id="buy-label" class="primary-button full-width" disabled>Buy carrier label & print</button><p class="checkout-small">This bills the store’s carrier account and sends the saved label to the tested Zebra printer. Silver payment is confirmed by staff; ShipSimple cannot read the POS.</p></section><section id="shipment-result" hidden></section>`));
+  document.body.append(dialog);
+  const close=async()=>{if(busy){announce('The shipping action is finishing. Wait for its saved status.');return;}if(inlineManager){try{await api('/api/lock',{});inlineManager=false;await refreshConnectedState();}catch(error){setError('Manager access could not be locked. Keep this window open and try again.');return;}}dialog.close();$('recipient-name').value='';$('recipient-company').value='';$('recipient-phone').value='';$('recipient-email').value='';};
+  $('checkout-close').addEventListener('click',close);dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
+  $('add-customs-item').addEventListener('click',()=>addCustomsRow());
+  $('label-details-form').addEventListener('submit',prepareLabel);
+  $('paid-in-silver').addEventListener('change',()=>{$('buy-label').disabled=busy||stale||!$('paid-in-silver').checked;});
+  $('buy-label').addEventListener('click',purchaseLabel);
+  $('checkout-copy-price').addEventListener('click',async()=>{try{const q=await api('/api/quote',{id:quote.id});await copyText(q.copyAmount,'Shipping price copied. Take payment in Silver before buying the label.');}catch(error){setError(errorMessage(error));stale=true;$('buy-label').disabled=true;}});
+}
+
+function createHistoryDialog(){
+  historyDialog=document.createElement('dialog');historyDialog.id='history-dialog';historyDialog.className='history-dialog';historyDialog.setAttribute('aria-labelledby','history-title');
+  historyDialog.append(template(`<div class="dialog-heading"><div><p class="eyebrow">SAVED ON THIS WINDOWS PC</p><h2 id="history-title">Shipment history</h2></div><button class="close-button" type="button" id="history-close" aria-label="Close shipment history">×</button></div><p class="dialog-intro">Open a saved shipment to check its status, print the original label again, or review required documents. Reprinting never buys another label.</p><p id="history-message" role="status"></p><div id="shipment-history-list"></div><button type="button" id="refresh-history" class="secondary-button full-width">Refresh saved status</button>`));
+  document.body.append(historyDialog);$('history-close').addEventListener('click',()=>historyDialog.close());$('refresh-history').addEventListener('click',loadHistory);
+}
+
+async function openCheckout(){
+  const c=context();if(!c.selected||c.selected.environment!=='production')return;
+  if(!c.state.shipping?.verified||!c.state.shipping?.enabledCarriers?.includes(c.selected.carrier)){await openManager();$('shipping-setup').scrollIntoView({block:'start'});return;}
+  if(uncertainQuotes.has(c.selected.id)){await openHistory();return;}
+  quote=c.selected;quoteGeneration=c.generation;job=null;stale=false;rows=[];dialog.classList.remove('payment-stage');
+  $('label-details-form').reset();$('label-details-form').hidden=false;$('checkout-payment').hidden=true;$('shipment-result').hidden=true;setError('');
+  $('checkout-title').textContent='Check. Charge. Print.';$('checkout-summary').replaceChildren(node('strong',`${NAMES[quote.carrier]} · ${quote.serviceName}`),node('span',`${c.shipment.destinationStreet||'Street address required'} · ${c.shipment.destinationCity}, ${c.shipment.destinationState} ${c.shipment.destination} · ${c.shipment.country}`),node('b',`${formatMoney(quote.totalCents)} shipping charge before POS tax`));
+  $('checkout-customs').hidden=c.shipment.country==='US';$('customs-items').replaceChildren();
+  const goods=c.shipment.contentsKind!=='documents';$('customs-items').hidden=!goods;$('add-customs-item').hidden=!goods;$('export-reason').closest('label').hidden=!goods;$('invoice-number').closest('label').hidden=!goods;
+  if(c.shipment.country!=='US'&&goods)addCustomsRow({description:c.shipment.contents,countryOfManufacture:c.shipment.manufactureCountry});
+  $('customs-totals').textContent=goods?`Declared goods value in quote: ${formatMoney(parseMoneyToCents(c.shipment.customsValue)||0)}. Check each item and its net weight.`:'Documents only. No goods, HS codes or merchandise values will be invented. Carrier restrictions still apply.';
+  $('export-statement').closest('label').hidden=c.shipment.country==='US';$('aes-itn').closest('label').hidden=c.shipment.country==='US';
+  $('prepare-shipment').disabled=false;
+  if(!dialog.open)dialog.showModal();$('recipient-name').focus();
+}
+
+function addCustomsRow(initial={}){
+  if(rows.length>=20){announce('A maximum of 20 customs entries is supported.');return;}
+  const row=node('fieldset',undefined,'customs-item');const legend=node('legend',`Item ${rows.length+1}`);row.append(legend);
+  const inputs={};
+  const grid=node('div',undefined,'customs-item-grid');
+  for(const [key,label,max]of [['description','Accurate item description',70],['hsCode','HS code (6–10 digits)',10],['quantity','Quantity',4],['unitValue','Value per unit (USD)',12],['unitWeightPounds','Weight per unit (lb)',12]]){
+    const wrapper=node('label',label);const input=document.createElement('input');input.maxLength=max;input.autocomplete='off';input.value=initial[key]||'';if(['quantity','unitValue','unitWeightPounds','hsCode'].includes(key))input.inputMode=key==='quantity'||key==='hsCode'?'numeric':'decimal';wrapper.append(input);grid.append(wrapper);inputs[key]=input;
+  }
+  const countryLabel=node('label','Country of manufacture'),select=document.createElement('select');countries(select,initial.countryOfManufacture);countryLabel.append(select);grid.append(countryLabel);inputs.countryOfManufacture=select;
+  const remove=node('button','Remove item','text-button');remove.type='button';remove.addEventListener('click',()=>{if(rows.length===1){announce('Keep at least one customs item for goods.');return;}rows=rows.filter(item=>item.row!==row);row.remove();rows.forEach((item,index)=>item.row.querySelector('legend').textContent=`Item ${index+1}`);});
+  row.append(grid,remove);rows.push({row,inputs});$('customs-items').append(row);
+}
+
+async function prepareLabel(event){
+  event.preventDefault();if(busy||stale||!quote)return;
+  if(context().generation!==quoteGeneration||context().selected?.id!==quote.id){setError('Find and select a fresh quote before preparing a label.');return;}
+  if(!$('ordinary-parcel').checked){setError('Check the parcel contents confirmation before continuing.');$('ordinary-parcel').focus();return;}
+  const payload={quoteId:quote.id,contentsAllowed:true,recipientContact:{name:$('recipient-name').value.trim(),company:$('recipient-company').value.trim(),phone:$('recipient-phone').value.trim(),email:$('recipient-email').value.trim()}};
+  if(isInternational())payload.customs={items:rows.map(({inputs})=>Object.fromEntries(Object.entries(inputs).map(([key,input])=>[key,input.value.trim()]))),reason:$('export-reason').value,invoiceNumber:$('invoice-number').value.trim(),exportComplianceStatement:$('export-statement').value.trim(),aesItn:$('aes-itn').value.trim(),confirmed:$('declaration-confirmed').checked};
+  setError('');setBusy(true);
+  try{
+    job=await api('/api/shipments/prepare',payload);
+    if(job.status!=='prepared'){renderJob(job);return;}
+    if(context().generation!==quoteGeneration){stale=true;setError('The original quote changed. No postage was bought. Find fresh rates.');return;}
+    dialog.classList.add('payment-stage');$('label-details-form').hidden=true;$('checkout-payment').hidden=false;$('checkout-pay-total').textContent=formatMoney(job.customerTotalCents);$('paid-label').textContent=`I confirm the customer has paid ${formatMoney(job.customerTotalCents)} for shipping in Silver, plus any POS-applied tax.`;$('paid-in-silver').checked=false;$('payment-reference').value='';$('paid-in-silver').focus();announce('Label details checked. Take the shipping payment in Silver, then confirm to buy postage.');
+  }catch(error){setError(errorMessage(error));}
+  finally{setBusy(false);}
+}
+
+async function purchaseLabel(){
+  if(busy||stale||!job||job.status!=='prepared'||!$('paid-in-silver').checked)return;
+  setError('');setBusy(true);uncertainQuotes.add(quote.id);$('buy-label').textContent='Buying once and sending label to printer…';
+  try{job=await api(`/api/shipments/${job.id}/purchase`,{paymentConfirmed:true,customerTotalCents:job.customerTotalCents,paymentReference:$('payment-reference').value.trim()},'POST',{timeoutMs:120000});renderJob(job);await refreshConnectedState();renderJob(job);}
+  catch(error){$('label-details-form').hidden=true;$('checkout-payment').hidden=true;$('shipment-result').hidden=false;$('shipment-result').replaceChildren(node('h3','Check the saved shipment before continuing'),node('p','The purchase or print response was interrupted. A carrier charge or label may already exist. Do not buy again.'),node('p',errorMessage(error)));const check=node('button','Open saved shipment status','primary-button full-width');check.type='button';check.addEventListener('click',()=>loadJob(job.id));$('shipment-result').append(check);}
+  finally{setBusy(false);$('buy-label').textContent='Buy carrier label & print';}
+}
+
+async function openHistory(){await loadHistory();if(!historyDialog.open)historyDialog.showModal();}
+async function loadHistory(){
+  $('history-message').textContent='Loading saved shipments…';$('refresh-history').disabled=true;
+  try{const data=await api('/api/shipments',undefined,'GET');$('shipment-history-list').replaceChildren();$('history-message').textContent=data.shipping?.hold?'Purchases are on hold. Open the affected shipment and have a manager check the carrier account.':data.shipments.length?'Latest 50 saved shipments.':'No shipments have been prepared on this PC yet.';
+    for(const saved of data.shipments){const card=node('article',undefined,'history-job');const info=node('div');info.append(node('strong',`${NAMES[saved.carrier]||'Carrier'} · ${saved.serviceName||'Shipment'}`),node('span',`${new Date(saved.createdAt).toLocaleString()} · ${STATUS[saved.status]||saved.status}`),node('small',saved.trackingNumber?`Tracking ${saved.trackingNumber}`:`Job ${saved.id}`));const open=node('button','Open status →','secondary-button');open.type='button';open.addEventListener('click',()=>loadJob(saved.id));card.append(info,open);$('shipment-history-list').append(card);}
+  }catch(error){$('history-message').textContent=errorMessage(error);}finally{$('refresh-history').disabled=false;}
+}
+async function loadJob(id){
+  if(busy)return;try{job=await api(`/api/shipments/${id}`,undefined,'GET');historyDialog.close();quote=null;setError('');renderJob(job);if(!dialog.open)dialog.showModal();}catch(error){announce(errorMessage(error));}
+}
+
+function renderJob(value){
+  job=value;dialog.classList.remove('payment-stage');$('label-details-form').hidden=true;$('checkout-payment').hidden=true;$('shipment-result').hidden=false;$('checkout-title').textContent=STATUS[job.status]||'Shipment status';
+  $('checkout-summary').replaceChildren(node('strong',`${NAMES[job.carrier]} · ${job.serviceName}`),node('span',job.trackingNumber?`Tracking: ${job.trackingNumber}`:`Saved job: ${job.id}`),node('b',`${formatMoney(job.customerTotalCents)} customer shipping charge`));
+  const area=$('shipment-result');area.replaceChildren(node('p',job.message||'Review the saved shipment status.','job-message'));
+  if(job.carrierChargeCents!==null&&job.carrierChargeCents!==undefined&&job.carrierChargeCents!==job.carrierEstimateCents)area.append(node('p',`Carrier returned ${formatMoney(job.carrierChargeCents)} after creation; the earlier carrier estimate was ${formatMoney(job.carrierEstimateCents)}. Review the difference on the carrier account. Customer payment remains ${formatMoney(job.customerTotalCents)}.`,'notice amber'));
+  for(const warning of job.warnings||[])area.append(node('p',warning,'checkout-small'));
+  const refresh=node('button','Refresh saved status','secondary-button');refresh.type='button';refresh.addEventListener('click',()=>loadJob(job.id));area.append(refresh);
+  if(job.status==='purchased')renderPurchased(area);
+  if(['purchasing','purchase_unknown'].includes(job.status)||context().state?.shipping?.hold?.id===job.id)renderRecovery(area);
+  if(job.status==='purchase_rejected')area.append(node('p','No automatic second purchase will be attempted. Correct the setup or shipment and find a fresh quote before taking any further payment.','notice amber'));
+  if(job.status==='prepared')area.append(node('p','These details were saved without buying postage. Continue from the original selected quote and browser session, or find a fresh quote.'));
+  if(['void_requested','voided','handled_on_carrier'].includes(job.status))area.append(node('p','Check the carrier account for the final shipment status and any billing adjustment. Do not attach a voided label.','notice amber'));
+}
+
+function checkbox(label){const wrapper=node('label',undefined,'checkbox-label');const input=document.createElement('input');input.type='checkbox';wrapper.append(input,node('span',label));return {wrapper,input};}
+function action(label,fn,css='secondary-button full-width'){const button=node('button',label,css);button.type='button';button.addEventListener('click',fn);return button;}
+async function jobAction(path,payload){if(busy)return;setError('');setBusy(true);try{const value=await api(`/api/shipments/${job.id}/${path}`,payload,'POST',{timeoutMs:120000});renderJob(value);await refreshConnectedState();renderJob(job);}catch(error){setError(errorMessage(error));}finally{setBusy(false);}}
+
+function renderPurchased(area){
+  area.append(node('h3','Check the physical label'));
+  const printText={not_printed:'Label has not been sent to the printer.',printing:'Label is being sent. Check the printer and Windows queue if this was interrupted.',queued:'Label sent to the Windows queue. Check that the physical label printed.',print_unknown:'Print result is uncertain. Check the printer and Windows queue before reprinting.',failed:'The label could not be sent. Postage is already purchased; use the saved label after fixing the printer.'};
+  area.append(node('p',`${printText[job.printStatus]||'Check the saved print status.'}${job.windowsJobId?` Windows job ${job.windowsJobId}.`:''}`,job.printStatus==='print_unknown'?'notice amber':'checkout-small'));
+  const labelCheck=checkbox('I checked the physical 4 × 6 label. The whole label and barcodes are clear, the recipient is correct, and tracking matches this package.');labelCheck.input.checked=job.physicalLabelConfirmed;area.append(labelCheck.wrapper);
+  let documentsCheck=null;
+  if(job.documents?.length){area.append(node('h3','Required carrier documents'));for(const document of job.documents){const link=node('a',`Download ${String(document.type).replaceAll('_',' ')} (PDF)`,'document-link');link.href=`/api/shipments/${job.id}/documents/${document.index}`;link.download='';area.append(link);}documentsCheck=checkbox('I downloaded, printed and checked the required customs / shipping documents and the copies required by the carrier.');documentsCheck.input.checked=job.documentsConfirmed;area.append(documentsCheck.wrapper);}
+  const confirm=action(job.physicalLabelConfirmed&&(!job.documents?.length||job.documentsConfirmed)?'Physical label and documents checked ✓':'Confirm label and documents checked',()=>jobAction('confirm',{physicalLabelConfirmed:labelCheck.input.checked,documentsConfirmed:documentsCheck?documentsCheck.input.checked:true}),'primary-button full-width');
+  const update=()=>{confirm.disabled=!labelCheck.input.checked||(documentsCheck&&!documentsCheck.input.checked);};labelCheck.input.addEventListener('change',update);documentsCheck?.input.addEventListener('change',update);update();area.append(confirm);
+  const details=node('details',undefined,'job-tools');details.append(node('summary','Need another copy of this saved label?'));
+  details.append(node('p','Check the Windows print queue and physical printer first. This prints the original label with the same tracking number. It never buys postage.','checkout-small'));
+  const checked=checkbox('I checked the queue and printer. I need a copy of the saved label.');const reprint=action('Print saved label again',()=>jobAction('print',{confirmed:true,printerChecked:checked.input.checked}));reprint.disabled=true;checked.input.addEventListener('change',()=>{reprint.disabled=!checked.input.checked;});details.append(checked.wrapper,reprint);area.append(details);
+  if(context().state?.manager?.unlocked){const controls=node('details',undefined,'job-tools manager-tools');controls.append(node('summary','Manager: request a carrier void'));controls.append(node('p','This asks the carrier to cancel this purchased label. Remove any printed label from the package. Carrier approval and refund rules apply.','checkout-small'));const approved=checkbox('I want to request a void for this tracking number. I understand a refund is not guaranteed.');const button=action('Request carrier void',()=>jobAction('void',{confirmed:approved.input.checked}),'danger-button full-width');button.disabled=true;approved.input.addEventListener('change',()=>{button.disabled=!approved.input.checked;});controls.append(approved.wrapper,button);area.append(controls);}
+  else renderInlineUnlock(area);
+}
+
+function renderInlineUnlock(area){
+  const panel=node('form',undefined,'manager-recovery');panel.append(node('h3','Unlock manager shipment actions'));
+  const label=node('label','Manager PIN or passphrase'),input=document.createElement('input');input.type='password';input.autocomplete='current-password';input.maxLength=128;label.append(input);
+  const submit=node('button','Unlock this shipment’s manager actions','primary-button full-width');submit.type='submit';
+  panel.append(label,submit,node('p','Access expires after five minutes and locks when this shipment window is closed.','checkout-small'));
+  panel.addEventListener('submit',async event=>{event.preventDefault();if(busy)return;setError('');setBusy(true);try{await api('/api/unlock',{pin:input.value});input.value='';inlineManager=true;await refreshConnectedState();renderJob(job);}catch(error){input.value='';setError(errorMessage(error));}finally{setBusy(false);}});
+  area.append(panel);
+}
+
+function renderRecovery(area){
+  area.append(node('p','Do not buy another label for this package. Check the carrier account using the saved job reference or tracking number. Do not assume that an interrupted request failed.','notice amber'));
+  if(job.carrierReference){const reference=node('div',undefined,'checkout-summary');reference.append(node('strong','Carrier reference'),node('b',job.carrierReference),action('Copy carrier reference',()=>copyText(job.carrierReference,'Carrier reference copied. Use it to check the actual carrier account.'),'secondary-button'));area.append(reference);}
+  if(!context().state?.manager?.unlocked){renderInlineUnlock(area);return;}
+  const group=node('div',undefined,'manager-recovery');group.append(node('h3','Record the actual carrier-account result'));
+  const label=node('label','What did you confirm?'),outcome=document.createElement('select');outcome.append(new Option('Choose the verified outcome',''),new Option('No shipment or charge was created','not_created'),new Option('Shipment handled on carrier website','handled_on_carrier'));label.append(outcome);
+  const noteLabel=node('label','Account check notes'),note=document.createElement('textarea');note.maxLength=300;note.rows=3;noteLabel.append(note);const confirmed=checkbox('I checked the actual carrier account and recorded the outcome.');
+  const save=action('Save account check and clear purchase hold',()=>jobAction('resolve',{outcome:outcome.value,note:note.value.trim(),confirmed:confirmed.input.checked}),'primary-button full-width');const update=()=>{save.disabled=!outcome.value||note.value.trim().length<10||!confirmed.input.checked;};outcome.addEventListener('change',update);note.addEventListener('input',update);confirmed.input.addEventListener('change',update);update();group.append(label,noteLabel,confirmed.wrapper,save);area.append(group);
+}
+
+function createPrinterSetup(){
+  const section=node('section',undefined,'shipping-setup');section.id='shipping-setup';section.setAttribute('aria-labelledby','shipping-setup-title');
+  section.append(template(`<h3 id="shipping-setup-title">Labels & Zebra printer</h3><p class="field-hint">Complete the carrier shipping approvals and one physical printer test before staff can buy postage. No test or purchase happens automatically.</p><div id="printer-setup-error" class="field-error" role="alert"></div><form id="shipping-setup-form"><label>Installed Zebra ZD421 ZPL queue<select id="printer-queue"><option value="">Load installed printers first</option></select></label><button type="button" id="load-printers" class="text-button">Find installed Windows printers</button><label>Actual printer resolution<select id="printer-dpi"><option value="203">203 DPI</option><option value="300">300 DPI</option></select></label><label class="checkbox-label"><input id="stock-confirmed" type="checkbox"> I installed 4 × 6 inch label stock and selected the matching ZD421 ZPL driver and resolution.</label><fieldset class="carrier-approval"><legend>Approved carrier shipping accounts</legend><p class="field-hint">Enable only carriers whose production shipping API access and label requirements the business has approved. Rate access alone does not prove shipping approval.</p><div id="shipping-carriers"></div></fieldset><label class="checkbox-label"><input id="dhl-fit-approved" type="checkbox"> DHL’s compact label format has been approved and physically checked for this 4 × 6 printer.</label><p class="field-hint">UPS direct labels require 203 DPI in this version. A 300 DPI printer is never downscaled automatically.</p><button type="submit" class="secondary-button full-width" id="save-printing">Save label setup</button></form><div class="printer-test"><strong id="printer-verified-status">Physical printer test not confirmed.</strong><p class="field-hint">After saving, print one test label. Inspect its size, complete border and clear text at the actual printer.</p><button type="button" id="print-test-label" class="secondary-button full-width">Print one test label (no postage)</button><label class="checkbox-label"><input id="test-inspected" type="checkbox" disabled> I checked the latest physical test: 4 × 6 inches, complete border, correct orientation and clear text.</label><button type="button" id="confirm-printer-test" class="primary-button full-width" disabled>Confirm physical printer test</button><p id="printer-test-message" role="status"></p></div>`));
+  $('manager-lock').before(section);
+  for(const[id,name]of Object.entries(NAMES)){const entry=checkbox(name);entry.input.dataset.shippingCarrier=id;$('shipping-carriers').append(entry.wrapper);}
+  $('shipping-carriers').append(node('p','USPS automatic purchases require an approved CONTRACT quote and EPS payment authorization. Retail and Commercial USPS quotes are completed on the USPS website.','field-hint'));
+  $('load-printers').addEventListener('click',loadPrinters);
+  $('printer-queue').addEventListener('change',()=>{const p=printers.find(p=>p.name===$('printer-queue').value);if(p?.dpi)$('printer-dpi').value=String(p.dpi);latestTest=null;$('test-inspected').disabled=true;$('test-inspected').checked=false;$('confirm-printer-test').disabled=true;});
+  $('printer-dpi').addEventListener('change',()=>{latestTest=null;$('test-inspected').disabled=true;$('confirm-printer-test').disabled=true;});
+  $('shipping-setup-form').addEventListener('submit',async event=>{event.preventDefault();if(setupBusy)return;if(!$('stock-confirmed').checked){$('printer-setup-error').textContent='Confirm the actual label stock, driver and resolution first.';return;}const enabled=[...document.querySelectorAll('[data-shipping-carrier]:checked')].map(input=>input.dataset.shippingCarrier);if(enabled.includes('ups')&&$('printer-dpi').value!=='203'){$('printer-setup-error').textContent='UPS direct labels require a 203 DPI printer. Uncheck UPS for this 300 DPI queue.';return;}setupBusy=true;$('save-printing').disabled=true;try{await api('/api/shipping/setup',{printerName:$('printer-queue').value,dpi:Number($('printer-dpi').value),widthInches:4,heightInches:6,enabledCarriers:enabled,dhl4x6Validated:$('dhl-fit-approved').checked});await refreshConnectedState();$('printer-test-message').textContent='Label setup saved. Print and inspect the test before buying postage.';$('printer-setup-error').textContent='';}catch(error){$('printer-setup-error').textContent=errorMessage(error);}finally{setupBusy=false;$('save-printing').disabled=false;renderPrinterSetup();}});
+  $('print-test-label').addEventListener('click',async()=>{if(setupBusy||!confirm('Print exactly one 4 × 6 test label on the selected Zebra printer? This uses one label and buys no postage.'))return;setupBusy=true;$('print-test-label').disabled=true;latestTest=null;$('test-inspected').disabled=true;$('confirm-printer-test').disabled=true;try{const result=await api('/api/printer/test',{confirmed:true},'POST',{timeoutMs:120000});latestTest=result.test;$('printer-test-message').textContent=`${result.message} Windows job ${result.test.windowsJobId}.`;$('test-inspected').disabled=false;$('test-inspected').checked=false;await refreshConnectedState();}catch(error){$('printer-setup-error').textContent=`${errorMessage(error)} Check the Windows queue and physical printer before printing another test.`;}finally{setupBusy=false;renderPrinterSetup();}});
+  $('test-inspected').addEventListener('change',()=>{$('confirm-printer-test').disabled=!latestTest||!$('test-inspected').checked;});
+  $('confirm-printer-test').addEventListener('click',async()=>{if(setupBusy||!latestTest||!$('test-inspected').checked)return;setupBusy=true;try{await api('/api/printer/confirm',{confirmed:true,testId:latestTest.id});await refreshConnectedState();$('printer-test-message').textContent='Physical test confirmed. Approved production carriers can now buy and print labels.';}catch(error){$('printer-setup-error').textContent=errorMessage(error);}finally{setupBusy=false;renderPrinterSetup();}});
+}
+
+async function loadPrinters(){if(setupBusy)return;setupBusy=true;$('load-printers').disabled=true;$('printer-setup-error').textContent='';try{const data=await api('/api/printers',undefined,'GET');printers=data.printers;const saved=context().state.shipping?.printerName;const select=$('printer-queue');select.replaceChildren(new Option('Choose the installed ZD421 ZPL queue',''));for(const printer of printers){const option=new Option(`${printer.name} · ${printer.dpi||'unknown'} DPI · ${printer.status}`,printer.name);option.disabled=printer.model!=='ZD421'||!printer.isZebra||!/\bZPL\b/i.test(printer.driverName)||![203,300].includes(printer.dpi);select.append(option);}select.value=saved||'';if(!printers.some(p=>p.model==='ZD421'&&p.isZebra&&/\bZPL\b/i.test(p.driverName)&&[203,300].includes(p.dpi)))$('printer-setup-error').textContent='No matching ZD421 ZPL queue with a known resolution was found. Install the correct Zebra driver in Windows, then load the list again.';}catch(error){$('printer-setup-error').textContent=errorMessage(error);}finally{setupBusy=false;$('load-printers').disabled=false;}}
+function renderPrinterSetup(){if(!$('shipping-setup'))return;const c=context(),s=c.state?.shipping||{};$('shipping-setup').hidden=!c.state?.manager?.configured||!c.state?.manager?.unlocked;const select=$('printer-queue');if(s.printerName&&!Array.from(select.options).some(option=>option.value===s.printerName))select.append(new Option(`${s.printerName} · saved queue`,s.printerName));select.value=s.printerName||'';$('printer-dpi').value=String(s.dpi||203);document.querySelectorAll('[data-shipping-carrier]').forEach(input=>{input.checked=!!s.enabledCarriers?.includes(input.dataset.shippingCarrier);});$('dhl-fit-approved').checked=!!s.dhl4x6Validated;$('printer-verified-status').textContent=s.verified?'Physical printer test confirmed ✓':'Physical printer test not confirmed.';$('print-test-label').disabled=!s.printerName||setupBusy;}
+
+if(context().state)initialize();

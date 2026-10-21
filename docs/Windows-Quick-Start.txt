@@ -1,47 +1,52 @@
 SHIPSIMPLE - WINDOWS 11 QUICK START
 
-OPEN THE COUNTER
-1. Extract the COMPLETE ShipSimple-Windows-1.0.0.zip to a permanent folder.
-2. Open that folder and double-click Start ShipSimple.cmd. Your default
-   browser opens. No Node.js installation or administrator access is needed.
-3. Optional: run windows\Create Desktop Shortcut.cmd. Keep the folder in place.
+OPEN
+Extract the COMPLETE ShipSimple-Windows-1.1.0.zip to a permanent folder.
+Open it and double-click Start ShipSimple.cmd. No Node.js installation,
+administrator access or terminal is needed. Optional desktop shortcut:
+run windows\Create Desktop Shortcut.cmd; keep the folder in place.
 
-FIRST TIME - MANAGER
-Open Store setup. Save the full US address, time zone and pickup basis.
-Markup starts at 20%: $10.00 carrier cost becomes $12.00 before POS tax.
-Create a 6+ digit PIN or 10+ character passphrase. Connect carriers with
-approved production API credentials, NOT website passwords. Never put
-passwords or API secrets in chat. Enter them only in local manager settings.
+MANAGER - BEFORE LIVE USE
+Save the US address, sender contact and pickup basis in Store setup.
+Create a 6+ digit PIN or 10+ character passphrase. Use approved API
+credentials, NOT website passwords. Never put secrets in chat.
+Select the Zebra ZD421 ZPL queue and matching 203/300 dpi. Confirm 4 x 6
+stock, request one test, inspect it, then enable accepted carrier connections.
+Compare each carrier's real account prices; inspect/scan its actual labels.
+Sandbox prices are testing only. Confirm this store's Silver item/tax setup.
+Printer details and carrier limits: docs\zebra-printing.md.
 
-BEFORE SERVING CUSTOMERS
-The manager must check each carrier against its business website using
-matching domestic/international packages and options. Sandbox results are
-for testing. Confirm price entry and tax setup in the exact Silver edition.
-ShipSimple does not send a sale to Silver.
+EACH PACKAGE
+1. Enter packed weight, outside size, destination, date and extras.
+   Automatic rates use your own box. Choose Find shipping prices.
+2. Review and select a service. Prepare the full recipient/contact and
+   customs details. Confirm the contents are allowed by that carrier.
+3. Copy price for Silver and collect payment there. Markup starts at 20%:
+   $10.00 carrier cost becomes $12.00 before POS tax.
+4. Confirm the EXACT shipping amount was paid. The purchase action bills
+   the carrier account, saves its label and queues it on the tested Zebra.
+5. Inspect the physical label and required customs PDFs. Confirm the output,
+   then Start next package. ShipSimple cannot verify a Silver sale itself.
 
-FOR EACH PACKAGE
-1. Enter packed weight, outside dimensions, destination, ship date and
-   extras. Automatic rates use your own box, not carrier flat-rate packaging.
-2. Choose Find shipping prices. Review services, delivery information,
-   messages and the customer price with markup included.
-3. Select a service, then Copy price for Silver. Enter and check the amount
-   in Silver's shipping item before completing the sale.
-4. Buy the label through the carrier, keeping the same package and options.
-5. Choose Start next package before serving the next customer.
+Quotes expire after 15 minutes; package edits clear them. Find fresh rates
+after changes. Website quotes require purchase through the carrier website.
 
-Automatic quotes expire after 15 minutes; package edits clear them.
-Find fresh rates after changes. For carrier errors, use its website and
-confirm the complete quote. ShipSimple buys no labels and takes no payments.
+PROBLEM?
+Queued means Windows accepted the job, NOT physically printed. Check the
+printer and Windows queue. Let a pending job finish or cancel it before
+choosing Reprint for the SAVED label from history.
+Never buy postage again to fix printing. If a purchase is uncertain, stop:
+the manager must check the carrier account before another purchase.
 
-INTERNATIONAL / SPECIAL PACKAGES
-Prices are transportation estimates in USD. International duties, taxes,
-brokerage and destination charges may be additional. Confirm contents,
-customs value and duty payer. Use the carrier for unsupported options,
-PO Boxes or restricted goods; ShipSimple does not decide goods eligibility.
+International USD prices may exclude duties, taxes and brokerage. Confirm
+contents, customs value and duty payer. Use the carrier for unsupported
+options, PO Boxes or restricted goods; this app does not decide eligibility.
 
-SETTINGS AND HELP
-Settings persist for this Windows user; a reload clears shipment details.
-Manager unlock lasts 5 minutes. Five wrong attempts lock it for 15 minutes.
+HELP / UPGRADES
+Settings and saved shipment history persist for this Windows user.
+Manager unlock: 5 minutes. Five wrong PIN attempts lock it for 15 minutes.
 Do not share the Windows login. Local address: http://127.0.0.1:4173
+When upgrading, finish/reconcile current shipments, restart Windows, then
+open the NEW package with the SAME Windows account. Settings stay saved.
 If it will not open, retry the shortcut, then ask the setup person.
-Staff do not need a terminal. See README.md for manager recovery and limits.
+See README.md for recovery. Do not reset settings to clear a purchase hold.

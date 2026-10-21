@@ -42,7 +42,7 @@ function rawRequest(port, requestPath, headers = {}) {
 test('server serves local files with security headers and a session-free health check', async t => {
   const {base, port} = await start(t);
   const health = await fetch(`${base}/api/health`);
-  assert.deepEqual(await health.json(), {app: 'shipsimple', protocol: 2, status: 'ok'});
+  assert.deepEqual(await health.json(), {app: 'shipsimple', protocol: 2, version:'1.1.0', status: 'ok'});
   assert.equal(health.headers.get('set-cookie'), null);
   const page = await fetch(base);
   assert.equal(page.status, 200);
@@ -88,4 +88,10 @@ test('launcher refuses an unrelated service using the requested port', async t =
   server.listen(0, '127.0.0.1'); await once(server, 'listening');
   t.after(() => new Promise(resolve => server.close(resolve)));
   assert.equal(await probeServer({port: server.address().port}), 'occupied');
+});
+
+test('launcher identifies a previous ShipSimple version instead of silently opening old code',async t=>{
+  const server=http.createServer((_req,res)=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify({app:'shipsimple',protocol:2,status:'ok'}));});
+  server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>server.close(resolve)));
+  assert.equal(await probeServer({port:server.address().port}),'outdated');
 });

@@ -1,14 +1,14 @@
-# ShipSimple 1.0 — Windows shipping counter
+# ShipSimple 1.1 — Windows shipping counter
 
-ShipSimple compares transportation rate estimates from **DHL Express, FedEx, UPS and USPS**, adds the store's markup, and provides a price to enter in **NCR Voyix Silver**. Enter a package once and request rates from connected carrier APIs. Carrier website links remain available for unsupported shipments and manual confirmation.
+ShipSimple compares transportation rate estimates from **DHL Express, FedEx, UPS and USPS**, adds the store's markup, and provides a price to enter in **NCR Voyix Silver**. After staff confirm that the exact price was paid in Silver, approved connections can buy postage and send the saved carrier label to a **Zebra ZD421** Windows queue. Carrier website links remain available for unsupported shipments and manual confirmation.
 
-This release is a local Windows 11 application with a browser interface. **Carrier API adapters are implemented; the business must supply approved API credentials and verify its actual account prices before customer use.** Website logins alone do not enable automatic rates. No merchant production credentials were supplied during development, so live account acceptance and price parity have not been verified.
+This release is a local Windows 11 application with a browser interface. **The business must supply approved rate and shipping API credentials, verify account prices, and physically accept its label/printer output before customer use.** Website logins alone do not enable automatic rates or label purchases. No merchant production credentials or store ZD421 were available during development; live purchases, account price parity, physical printing and barcode acceptance have not been verified.
 
-ShipSimple requests prices only. It does not purchase labels, book pickups, submit customs declarations, take payment, or automatically enter a sale in Silver.
+**Carrier label purchases are billable.** They remain disabled until manager setup and require an explicit paid-in-Silver confirmation for the prepared shipment. ShipSimple does not take a customer payment, verify the Silver sale, automatically enter a sale in Silver or book a pickup. International shipment creation includes the supplied customs data; it does not determine classification/admissibility or file AES/EEI on the shipper's behalf.
 
 ## Windows 11 quick start
 
-1. Extract the complete **ShipSimple-Windows-1.0.0.zip** to a permanent, normal folder, such as a ShipSimple folder in Documents. Open the extracted folder rather than running files inside the ZIP.
+1. Extract the complete **ShipSimple-Windows-1.1.0.zip** to a permanent, normal folder, such as a ShipSimple folder in Documents. Open the extracted folder rather than running files inside the ZIP.
 2. Double-click **Start ShipSimple.cmd** in the package root. It opens the local counter in the default browser at [http://127.0.0.1:4173](http://127.0.0.1:4173).
 3. Optionally open `windows` and run **Create Desktop Shortcut.cmd**. This creates a shortcut for the current Windows user only. Keep the extracted folder in its current location.
 4. Open **Store setup**, complete the manager setup below, and perform account verification before serving customers.
@@ -19,6 +19,10 @@ The server binds only to `127.0.0.1`, not the store network or the public intern
 
 Give counter staff [Windows-Quick-Start.txt](docs/Windows-Quick-Start.txt). Staff can use the application without developer tools.
 
+### Upgrading from the earlier preview/package
+
+Finish or reconcile every active shipment first. Extract the complete new package to its permanent folder, restart Windows, then open **the new package's** Start ShipSimple.cmd using the **same Windows account**. Existing DPAPI settings and encrypted history stay under that user's local application data. Recreate the optional shortcut if the application folder changed. The launcher reuses only its matching app version; it refuses to stop an older running instance because a purchase or print operation could still be active. Do not remove protected data or reset settings to work around an upgrade message or purchase hold.
+
 ## One-time manager setup
 
 In **Store setup**, save the business name, full US origin address, ZIP, IANA time zone, and pickup basis. Choose the pickup basis that matches the store's carrier arrangement. The app does not schedule a pickup, and a separately billed pickup fee may be additional.
@@ -27,30 +31,34 @@ Create a manager PIN with **at least six digits**, or a passphrase with **at lea
 
 The starting rule is **20% markup on carrier cost, plus a $0.00 handling fee**. A $10.00 carrier cost becomes a $12.00 customer price before POS-applied tax. This is markup on cost, not a 20% profit margin. Money is calculated in integer cents. The manager can change the rule, and doing so invalidates existing automatic quotes.
 
-Connect each carrier in local manager settings using credentials issued for its **API**. Never paste credentials into chat, put them in source files, or use a carrier website password as an API secret. DHL's API credential fields are named username/password, but they must contain DHL-issued **MyDHL API** credentials rather than a MyDHL website login.
+Connect each carrier in local manager settings using credentials issued for its **API**. Rating access does not automatically establish shipping, payment or label approval. Never paste credentials into chat, put them in source files, or use a carrier website password as an API secret. DHL's API credential fields are named username/password, but they must contain DHL-issued **MyDHL API** credentials rather than a MyDHL website login.
 
 | Carrier | Connection values and access |
 | --- | --- |
 | DHL Express | MyDHL API username, API password and Express account number, with rating access approved by DHL. DHL eCommerce is outside this integration. |
 | FedEx | Developer project client ID/key, client secret and linked shipping account number. The implemented flow is ordinary shipper client credentials. |
 | UPS | Developer app client ID, client secret and linked shipper account number, with Rating access and negotiated/account rates enabled. |
-| USPS | Modern REST API client ID and client secret, authorized Prices APIs, and the correct retail, commercial or contract price basis. Contract pricing also needs the eligible EPS account. Commercial rates require an eligible postage purchase method. |
+| USPS | Modern REST API client ID and client secret, authorized Prices APIs, and the correct retail, commercial or contract price basis. Shipping additionally requires approved Labels/Payments access, EPS account, CRID, MID and manifest MID. Contract pricing requires eligible authorization; commercial pricing must match the postage purchase method. |
 
 Choose **production** for real customer pricing or **sandbox** for testing. Sandbox prices are visibly marked and cannot be copied through the automatic customer quote action. Saving credentials does not establish carrier approval or prove that an account's price is correct. Carrier entitlement and onboarding remain the business's responsibility.
 
-Adapter details, supported extras and official source links are in [FedEx/UPS notes](docs/fedex-ups-api.md) and [DHL/USPS notes](docs/dhl-usps-api.md).
+Adapter details, supported extras and official source links are in [FedEx/UPS rate notes](docs/fedex-ups-api.md), [DHL/USPS rate notes](docs/dhl-usps-api.md), [FedEx/UPS shipping notes](docs/fedex-ups-shipping.md) and [DHL/USPS shipping notes](docs/dhl-usps-shipping.md).
+
+For label purchases, select an installed **Zebra ZD421 ZPL** queue with its explicitly reported resolution and confirm **4 × 6 inch** stock. Explicitly print one non-postage test, inspect its physical size and clarity, then confirm the latest test. A manager enables only carriers with approved shipping access and accepted output. UPS direct ZPL purchases require **203 dpi** in this version; DHL's compact A6 output needs a separate physical fit/approval gate. See [Zebra setup and recovery](docs/zebra-printing.md). USB is the initial setup path; Bluetooth printing requires an actual installed, working Windows ZPL queue, not BLE visibility alone.
 
 ## Counter workflow
 
 1. Enter the **packed** weight, outside dimensions, destination, ship date, address type and requested extras. Automatic comparison uses one package in the customer's own box. For international goods, enter the actual contents, customs value and country of manufacture and confirm the customs/duty check.
 2. Choose **Find shipping prices**. Connected carriers are queried concurrently. Review each service's price basis, returned delivery information, warnings and customer price. A carrier that fails is reported separately; a failed request is never treated as a free shipment.
-3. Select an appropriate service and choose **Copy price for Silver**. The app checks the current automatic quote again before providing the amount. Enter the price in Silver's shipping item, then check the item and amount before completing the sale. POS-applied tax is separate.
-4. Purchase the actual shipping label through the carrier's approved workflow, using the same account, package, ship date, address type and extras. ShipSimple has not booked or paid for that shipment.
-5. Choose **Start next package** to clear the previous customer before entering another package.
+3. Select the service and prepare the shipment. Supply full recipient contact/address details and the actual itemized international customs declaration where required. Review the shipment before collecting payment. Choose **Copy price for Silver**, enter it in the configured shipping item and collect payment there. POS-applied tax is separate.
+4. Explicitly confirm that the exact displayed shipping price was paid in Silver and optionally enter the receipt/reference. The purchase action bills the selected carrier account, saves the original label, and attempts to queue it on the tested ZD421. It does not charge Silver again. Sandbox and manual website quotes cannot use this purchase path.
+5. Inspect the physical label and all required customs/invoice documents. **Queued does not mean physically printed.** Print required PDFs separately, confirm the physical output, then choose **Start next package**. Use history to reprint a saved label without buying postage again.
 
-Automatic quotes expire after **15 minutes**. A newer search supersedes older quotes. Package edits clear current results, and store or credential changes invalidate saved automatic quotes. Quotes and shipment details stay in process/tab memory and are lost when the page or app restarts. Store configuration persists. The browser and operating system may retain form history or clipboard data according to their own settings; copied shipment notes use the Windows clipboard.
+Automatic quotes expire after **15 minutes**. A newer search supersedes older quotes. Package edits clear current results, and store or credential changes invalidate saved automatic quotes. Current unprepared form details and quote searches stay in memory. **Prepared/purchased jobs, contacts, recovery data, original labels and returned documents persist in the encrypted shipment journal.** A reload does not erase shipment history. Browser form history, clipboard data, downloaded PDFs and Windows spool files have their own retention/access controls.
 
 For a carrier error or unsupported option, use its official website, match the complete shipment and enter only a confirmed final USD total in the manual comparison workflow. Staff-entered quotes are labeled separately. The displayed lowest price means the lowest eligible result currently present, not every service the carrier may offer.
+
+The application never automatically retries a label purchase. If a carrier response is lost or a label cannot be safely saved, a charge may already exist. A durable purchase hold directs a manager to reconcile the carrier account by saved job reference/tracking before another purchase. If printing is uncertain, check the physical printer and Windows queue, then explicitly request **Reprint** from the saved job; do not buy a replacement label to fix paper output. Manager void/refund actions are separate, depend on carrier support and do not promise a refund.
 
 ## Check before the first live customer
 
@@ -58,20 +66,25 @@ The owner or setup person must connect the business's approved production accoun
 
 Confirm the store's exact **NCR Voyix Silver edition**, shipping item, manual price-entry permissions and tax configuration with its POS administrator. A price-prompt shipping item may suit an edition that supports it; the app does not assume the edition or make POS changes. Direct POS integration is not included.
 
-Automated fixtures and browser checks establish software behavior, not merchant API entitlement, live negotiated rates, acceptance of goods, guaranteed transit, label purchase or final carrier invoices. These business acceptance checks remain unperformed until the real accounts and counter PC are available.
+Also verify the business's shipping/payment permissions and any carrier label certification. On the actual counter PC and ZD421, inspect and scan representative carrier labels and confirm complete customs documents. These physical/account checks must be performed explicitly; a non-postage test pattern cannot certify a carrier barcode.
+
+Automated fixtures and browser checks establish software behavior, not merchant API entitlement, live negotiated rates, acceptance of goods, guaranteed transit, a real label purchase, physical barcode readability or final carrier invoices. These business acceptance checks remain unperformed until the real accounts and counter printer are available.
 
 ## Supported scope and limits
 
 - **US shipping origin, USD prices, one ordinary parcel, own packaging.** International destinations are supported where the connected carrier returns a supported service. This is not a multi-piece, freight, carrier flat-rate packaging or PO Box automatic comparison system.
-- **Transportation estimates, not landed cost.** International duties, import taxes, brokerage and destination charges may be additional. Confirm customs admissibility, contents and the duty payer with the carrier. A rate response is not a customs filing.
+- **Transportation estimates, not landed cost.** International duties, import taxes, brokerage and destination charges may be additional. The supported shipping path uses recipient-paid imports. Confirm customs admissibility, supplied declarations and the duty payer with the carrier. AES/EEI filing and unsupported tax-ID/commodity requirements use the carrier's approved workflow.
 - Unsupported extras and response combinations fail with a message rather than silently dropping requested options or substituting public prices for required account rates. Some carrier options are intentionally unavailable; see the adapter notes. Carrier coverage, value limits, pickup basis, cutoff times and actual parcel acceptance can affect the final bill.
 - Restricted or dangerous goods require the carrier's appropriate review and workflow. ShipSimple does not determine restricted-goods eligibility, fully validate an address, guarantee insurance coverage, or invent delivery promises when the API supplies none.
-- The comparison does not buy postage. USPS commercial/contract eligibility and the actual postage purchase method must agree. Published retail/commercial rates are not represented as negotiated account rates.
+- Comparing rates alone does not buy postage. Purchases require the separate prepared-shipment/paid-confirmation action and enabled production shipping access. USPS commercial/contract eligibility and actual postage purchase must agree. Published retail/commercial rates are not represented as negotiated account rates.
+- Direct printing uses original carrier ZPL and no barcode resizing. UPS 300 dpi and unvalidated DHL A6 fit are blocked. Some international shipments require separate PDFs and additional carrier review. Not all rate services can be bought through the shipping integration.
 - Carrier API details can change. Recheck official API documentation and account parity when updating integrations or carrier arrangements.
 
 ## Local storage and security
 
 Persistent configuration lives at **`%LOCALAPPDATA%\ShipSimple\settings.protected.json`** for the Windows user running the app. The file contains an encrypted envelope; settings, carrier credentials, PIN hash and lockout state are inside Windows **DPAPI CurrentUser** protection. The directory is restricted to that user, and updates use a temporary encrypted file followed by an atomic rename. The app refuses unreadable or corrupt protected settings instead of replacing them. Copying the file to another Windows user or PC is not a credential migration process.
+
+The encrypted shipment journal lives in **`%LOCALAPPDATA%\ShipSimple\shipments`**. It stores original documents and sensitive shipping/contact data for history, recovery and reprinting, with no automatic deletion. History summaries omit address/label payloads. The quote reservation is persisted before a full job, and purchase/print states are saved before external side effects. Duplicate prepares cannot create a second job for the same quote. Interrupted/corrupt records require review instead of a silent replacement. Records and the encrypted index are bounded to 8 MiB each; keep the complete index and files together in protected backups and ask IT before archiving or removing anything.
 
 PINs are salted and hashed with scrypt. Browser sessions use a random HTTP-only, SameSite=Strict cookie and a CSRF token; changing requests require the exact local Origin. Manager access is checked on credential and settings writes. The local loopback connection uses HTTP; carrier API connections use HTTPS. Saved credential values are never returned by the server. Credentials are not stored in browser storage, placed in process arguments or written to request logs. OAuth tokens remain in request memory. Shipment data is sent to the carriers queried so they can calculate prices.
 
@@ -81,7 +94,9 @@ The server validates the exact loopback Host header, caps JSON request size, lim
 
 Ask the setup person or IT administrator to handle recovery. First close ShipSimple's local process or sign out of Windows. In the same Windows account, open `%LOCALAPPDATA%\ShipSimple` in File Explorer and make a protected backup of `settings.protected.json`. Keep the backup private: it contains the encrypted configuration.
 
-Only after the owner understands that this resets the setup, rename the original settings file to a clearly dated backup name. Do not overwrite or delete the backup. Start ShipSimple again, create a new manager PIN, restore the store settings manually, and re-enter approved API credentials through manager settings. **All saved settings and carrier connections must be set up again.** There is no PIN-recovery backdoor. If encryption cannot be opened, return to the original Windows account or work with IT rather than weakening Windows protections.
+Only after the owner understands that this resets the setup, rename the original settings file to a clearly dated backup name. Do not overwrite or delete the backup. Start ShipSimple again, create a new manager PIN, restore the store settings manually, and re-enter approved API credentials through manager settings. **All saved settings, printer acceptance and carrier connections must be set up again.** There is no PIN-recovery backdoor. If encryption cannot be opened, return to the original Windows account or work with IT rather than weakening Windows protections.
+
+Before resetting configuration, also back up the complete `shipments` directory and reconcile every unfinished purchase/print/void with the carrier. Resetting settings can remove a purchase-hold marker; it is **not** authorization to buy an uncertain shipment again. Never remove encrypted shipment records as a way to clear a hold.
 
 ## Runtime and development
 
@@ -94,7 +109,7 @@ npm test
 npm start
 ```
 
-`npm start` runs the protected Windows local server on `127.0.0.1:4173`. Production credential storage requires Windows; tests inject an explicit temporary cipher or memory store when appropriate. Tests do not need carrier credentials and do not buy shipping. The Windows-specific storage test also checks a real DPAPI roundtrip in a temporary directory.
+`npm start` runs the protected Windows local server on `127.0.0.1:4173`. Production credential storage requires Windows; tests inject an explicit temporary cipher or memory store when appropriate. Tests do not need carrier credentials, buy shipping, or send jobs to a physical printer. Windows-specific tests verify actual DPAPI roundtrips and compile the native print interop without calling it.
 
 For isolated browser QA, run `npm run test:browser:server` and open `http://127.0.0.1:4187`. This server uses memory-only settings and synthetic carrier responses; use dummy credentials with **Sandbox** selected. Never use its fixture prices for a customer or enter real credentials there. `tests/connected-browser.js` provides the connected-flow browser checks. Keep the ordinary counter address at port 4173 separate from this QA address.
 
@@ -104,13 +119,16 @@ For isolated browser QA, run `npm run test:browser:server` and open `http://127.
 | `server.mjs` | Loopback-only HTTP server and static asset protection. |
 | `lib/api.mjs` | Manager actions, carrier rate coordination, quote expiry and POS copy checks. |
 | `lib/shipment.mjs` | Store configuration and shipment normalization. |
-| `lib/carriers/` | Rate-only DHL Express, FedEx, UPS and USPS adapters. |
+| `lib/shipping.mjs` | Paid confirmation, durable job states, shipping/printing coordination and recovery. |
+| `lib/carriers/` | Separate rate and billable shipping adapters for DHL Express, FedEx, UPS and USPS. |
 | `lib/security.mjs` | Sessions, CSRF, PIN verification, lockouts and request limits. |
 | `lib/store.mjs` | DPAPI credential vault and atomic configuration updates. |
+| `lib/shipment-store.mjs` | Encrypted shipment records, metadata index and duplicate-quote reservation. |
+| `lib/printer.mjs` | Installed queue discovery, bounded ZPL checks and Windows RAW spooler helper. |
 | `windows/` | Hidden launcher and optional desktop shortcut creation. |
 | `tests/` | Calculation, validation, carrier fixtures, API and security tests. |
 | `output/` | Local verification artifacts; excluded from Git. |
 
-Tests cover price arithmetic, API request/response normalization, option and currency handling, sanitized failures, stale/superseded quotes, manager restrictions, CSRF/Origin/Host checks, request limits, asset paths and protected-storage behavior. Browser acceptance should additionally exercise manager setup, keyboard navigation, validation, rate selection, copying, changing a package, quote expiry and the next-customer reset on the actual Windows counter browser.
+Tests cover price arithmetic, rate/shipping request mappings, option/currency handling, one-attempt purchases, unknown-outcome recovery, original carrier bytes, payment gates, stale quotes, manager restrictions, CSRF/Origin/Host checks, request limits, asset paths and protected storage. Printer tests use an injected runner and never spool paper. Browser acceptance should additionally exercise manager setup, keyboard navigation, validation, rate selection, paid-confirmation controls, shipment history/reprint, changing a package and next-customer reset. Physical output, account billing and carrier barcode acceptance require the actual store equipment and approved accounts.
 
 Do not place production API secrets in this repository, `.env` files, fixtures, screenshots or issue reports. Carrier website sessions belong to the carrier; ShipSimple does not collect or automate those logins.

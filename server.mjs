@@ -6,6 +6,7 @@ import {createStore} from './lib/store.mjs';
 import {createSecurity, SecurityError} from './lib/security.mjs';
 
 const defaultRoot = fileURLToPath(new URL('./dist/', import.meta.url));
+const APP_VERSION='1.1.0';
 const types = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon'};
 const policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'";
 
@@ -31,7 +32,7 @@ export async function createAppServer({store, security, apiHandler, publicDir = 
       if (!['127.0.0.1', '::ffff:127.0.0.1'].includes(address) || req.headers.host !== `127.0.0.1:${req.socket.localPort}`) throw new SecurityError(403, 'ShipSimple is available only on this computer.', 'host_rejected');
       if (!req.url?.startsWith('/') || req.url.startsWith('//')) throw new SecurityError(400, 'Invalid request.', 'invalid_request');
       const url = new URL(req.url, `http://${req.headers.host}`);
-      if (url.pathname === '/api/health' && req.method === 'GET') return sendJson(res, 200, {app: 'shipsimple', protocol: 2, status: 'ok'});
+      if (url.pathname === '/api/health' && req.method === 'GET') return sendJson(res, 200, {app: 'shipsimple', protocol: 2, version:APP_VERSION, status: 'ok'});
       if (url.pathname.startsWith('/api/')) {
         const session = security.getSession(req, res);
         if (await apiHandler(req, res, url, {store, security, session})) return;

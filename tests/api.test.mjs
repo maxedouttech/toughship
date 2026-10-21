@@ -177,7 +177,7 @@ test('server applies protected 20 percent markup plus handling fee and ignores c
   assert.equal(selected.status, 200);
   assert.equal(selected.body.copyAmount, '17.31');
   assert.match(selected.body.shippingNote, /17\.31 USD before POS tax/);
-  assert.match(selected.body.shippingNote, /No shipping label purchased/);
+  assert.match(selected.body.shippingNote, /Price quote only\. Check shipment history/);
 });
 
 test('one carrier failure does not discard other rates and responses contain only safe errors', async t => {

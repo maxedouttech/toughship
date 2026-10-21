@@ -1,0 +1,47 @@
+async page=>{
+  const checks=[],assert=(ok,message)=>{if(!ok)throw Error(message);checks.push(message);};
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('http://127.0.0.1:4188');await page.setViewportSize({width:1440,height:1080});
+  const fill=async(id,value)=>page.locator('#'+id).fill(value);
+  const search=async()=>{await page.getByRole('button',{name:'Find shipping prices →',exact:true}).click();await page.locator('#rate-options article').first().waitFor();};
+  for(const[id,value]of Object.entries({destination:'10001',destinationCity:'New York',destinationState:'NY',destinationStreet:'20 Example Street',weightLb:'2',length:'12',width:'9',height:'6'}))await fill(id,value);
+  await search();assert(await page.locator('#rate-options article').count()===4,'Four fixture carriers compare in one search');
+  await page.locator('#rate-options article').filter({hasText:'ISOLATEDQA UPS Ground'}).getByRole('button').click();
+  assert(await page.locator('#auto-total').innerText()==='$12.00','Protected twenty percent markup reaches counter total');
+  await page.locator('#review-label').click();await fill('recipient-name','QA Recipient');await fill('recipient-phone','+12125550100');
+  await page.locator('#prepare-shipment').click();assert(await page.locator('#checkout-error').innerText().then(t=>t.includes('contents')),'Ordinary-content check blocks premature preparation');
+  await page.locator('#ordinary-parcel').check();await page.locator('#prepare-shipment').click();await page.locator('#checkout-payment').waitFor({state:'visible'});
+  assert(await page.locator('#buy-label').isDisabled(),'Buying remains disabled until exact Silver payment is confirmed');
+  await page.screenshot({path:'output/playwright/labels-payment-desktop.png',fullPage:true});
+  await page.locator('#paid-in-silver').check();assert(await page.locator('#buy-label').isEnabled(),'Paid attestation enables one label purchase');
+  await page.locator('#buy-label').click();await page.locator('#shipment-result h3').filter({hasText:'Check the physical label'}).waitFor();
+  assert((await page.locator('#shipment-result').innerText()).includes('queued'),'Successful purchase reports Windows queue acceptance');
+  assert(await page.locator('#checkout-title').innerText()==='Postage purchased','Purchase result persists with tracking');
+  const purchasedJob=await page.locator('#checkout-summary').innerText();assert(purchasedJob.includes('ISOLATEDQA-UPS'),'Returned tracking is shown without invention');
+  const reprintSection=page.locator('#shipment-result details').filter({hasText:'Need another copy'});await reprintSection.locator('summary').click();
+  assert(await reprintSection.getByRole('button',{name:'Print saved label again',exact:true}).isDisabled(),'Reprint requires a physical printer and queue check');
+  await reprintSection.getByRole('checkbox').check();await reprintSection.getByRole('button',{name:'Print saved label again',exact:true}).click();await page.locator('#shipment-result').getByText('Label sent to the Windows queue.',{exact:false}).waitFor();
+  assert((await page.locator('#checkout-summary').innerText())===purchasedJob,'Reprint keeps the same purchased tracking number');
+  await page.locator('#shipment-result').getByRole('checkbox',{name:/I checked the physical 4/}).check();
+  await page.getByRole('button',{name:'Confirm label and documents checked',exact:true}).click();await page.getByRole('button',{name:'Physical label and documents checked ✓',exact:true}).waitFor();
+  await page.locator('#checkout-close').click();await page.locator('#shipment-history').click();await page.locator('#history-dialog').waitFor({state:'visible'});
+  assert(await page.locator('.history-job').count()===1,'Reprinting creates no second shipment in history');
+  await page.locator('#history-close').click();await page.reload();await page.locator('#shipment-history').click();await page.locator('#history-dialog').waitFor({state:'visible'});await page.locator('.history-job').first().getByRole('button').click();await page.locator('#checkout-dialog').waitFor({state:'visible'});
+  assert((await page.locator('#checkout-summary').innerText()).includes('ISOLATEDQA-UPS'),'Reload reopens the saved original label status');
+  assert(await page.getByRole('button',{name:'Physical label and documents checked ✓',exact:true}).isVisible(),'Staff inspection confirmation survives page reload');
+  for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Checkout has no document overflow at ${width}px`);assert(await page.locator('#checkout-dialog').evaluate(d=>d.scrollWidth<=d.clientWidth+1),`Dialog fits its width at ${width}px`);}
+  await page.setViewportSize({width:390,height:900});await page.screenshot({path:'output/playwright/labels-saved-mobile.png',fullPage:true});await page.locator('#checkout-close').click();
+  await page.setViewportSize({width:1440,height:1080});
+  await page.getByRole('button',{name:'Start next package',exact:true}).click();await page.getByRole('dialog',{name:'Ready for the next package?',exact:true}).getByRole('button',{name:'Start next package',exact:true}).click();
+  await page.locator('#country').selectOption('CA');for(const[id,value]of Object.entries({destination:'M5V 2T6',destinationCity:'Toronto',destinationState:'ON',destinationStreet:'20 Example Street',weightLb:'2',length:'12',width:'9',height:'6',contents:'Cotton shirts',customsValue:'45.50'}))await fill(id,value);
+  await page.locator('#manufactureCountry').selectOption('VN');await page.locator('#customs-check').check();await search();
+  await page.locator('#rate-options article').filter({hasText:'ISOLATEDQA FedEx International Priority'}).getByRole('button').click();await page.locator('#review-label').click();await fill('recipient-name','QA Canadian Recipient');await fill('recipient-phone','+14165550100');await fill('recipient-email','recipient@example.test');
+  for(const[name,value]of [['HS code (6–10 digits)','610910'],['Quantity','1'],['Value per unit (USD)','45.50'],['Weight per unit (lb)','1.5']])await page.locator('.customs-item').getByRole('textbox',{name,exact:true}).fill(value);await fill('export-statement','ISOLATED QA TEST STATEMENT ONLY');await page.locator('#declaration-confirmed').check();await page.locator('#ordinary-parcel').check();
+  await page.screenshot({path:'output/playwright/labels-customs-desktop.png',fullPage:true});await page.locator('#prepare-shipment').click();await page.locator('#checkout-payment').waitFor({state:'visible'});assert((await page.locator('#paid-label').innerText()).includes('$21.60'),'International exact protected price enters payment confirmation');
+  await page.locator('#paid-in-silver').check();await page.locator('#buy-label').click();await page.locator('.document-link').waitFor();
+  const pdfUrl=await page.locator('.document-link').getAttribute('href'),pdf=await page.request.get('http://127.0.0.1:4188'+pdfUrl);assert(pdf.status()===200&&(await pdf.body()).subarray(0,5).toString()==='%PDF-','International carrier PDF remains a separate original document');
+  const confirm=page.getByRole('button',{name:'Confirm label and documents checked',exact:true});await page.locator('#shipment-result').getByRole('checkbox',{name:/I checked the physical 4/}).check();assert(await confirm.isDisabled(),'Physical label alone cannot finish a shipment with required customs documents');
+  await page.locator('#shipment-result').getByRole('checkbox',{name:/I downloaded, printed and checked/}).check();await confirm.click();await page.getByRole('button',{name:'Physical label and documents checked ✓',exact:true}).waitFor();
+  await page.locator('#checkout-close').click();assert(errors.length===0,`No browser JavaScript exceptions: ${errors.join(';')}`);
+  return {passed:checks.length,checks};
+}

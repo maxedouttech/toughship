@@ -12,8 +12,8 @@ function fragment(markup){const template=document.createElement('template');temp
 function text(tag,content,className){const node=document.createElement(tag);node.textContent=content;if(className)node.className=className;return node;}
 function alertError(error){announce(error?.message||'That action could not be completed. Please try again.');}
 
-async function api(path,payload,method='POST'){
-  const response=await fetch(path,{method,credentials:'same-origin',cache:'no-store',headers:payload!==undefined?{'Content-Type':'application/json','X-CSRF-Token':state?.csrfToken||''}:{},body:payload!==undefined?JSON.stringify(payload):undefined,signal:AbortSignal.timeout(45000)});
+async function api(path,payload,method='POST',options={}){
+  const response=await fetch(path,{method,credentials:'same-origin',cache:'no-store',headers:payload!==undefined?{'Content-Type':'application/json','X-CSRF-Token':state?.csrfToken||''}:{},body:payload!==undefined?JSON.stringify(payload):undefined,signal:AbortSignal.timeout(Math.min(options.timeoutMs||45000,120000))});
   const body=await response.json();
   if(!response.ok){const error=new Error(body.error||'ShipSimple could not complete this action.');error.fields=body.fields;error.code=body.code;error.status=response.status;throw error;}
   return body;
@@ -34,6 +34,8 @@ managerDialog.append(fragment(`<div class="dialog-heading"><div><p class="eyebro
 document.body.append(managerDialog);
 
 const connectionFields={dhl:[['username','MyDHL API username'],['password','MyDHL API password'],['accountNumber','DHL account number']],fedex:[['clientId','FedEx API key / client ID'],['clientSecret','FedEx secret key'],['accountNumber','Linked shipping account number']],ups:[['clientId','UPS client ID'],['clientSecret','UPS client secret'],['accountNumber','UPS shipping account number']],usps:[['clientId','USPS consumer key / client ID'],['clientSecret','USPS consumer secret'],['accountNumber','EPS account number (contract pricing only)']]};
+connectionFields.usps.push(['crid','USPS CRID (label enrollment)'],['mid','USPS MID (label enrollment)'],['manifestMid','USPS manifest MID (label enrollment)']);
+document.querySelector('.settings-grid').append(fragment(`<label class="span-two">Sender contact name <span class="optional-label">required for labels</span><input id="store-contact-name" maxlength="70" autocomplete="name"></label><label>Sender phone<input id="store-contact-phone" type="tel" maxlength="25" autocomplete="tel"></label><label>Sender email<input id="store-contact-email" type="email" maxlength="100" autocomplete="email"></label>`));
 for(const id of Object.keys(NAMES)){
   const details=document.createElement('details');details.className='connection-form';
   const summary=document.createElement('summary');summary.append(text('strong',NAMES[id]),text('span','Not connected'));details.append(summary);
@@ -41,7 +43,7 @@ for(const id of Object.keys(NAMES)){
   const link=document.createElement('a');link.href=DOCS[id];link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open the official developer portal ↗';link.className='developer-link';form.append(link);
   for(const [key,label]of connectionFields[id]){const l=text('label',label);const input=document.createElement('input');input.name=key;input.type='password';input.autocomplete='off';input.maxLength=4096;input.setAttribute('aria-label',`${NAMES[id]} ${label}`);l.append(input);form.append(l);}
   const envLabel=text('label','Connection environment');const env=document.createElement('select');env.name='environment';env.append(new Option('Production — real account rates','production'),new Option('Sandbox — testing only; no customer charges','sandbox'));envLabel.append(env);form.append(envLabel);
-  if(id==='usps'){const label=text('label','USPS pricing basis');const select=document.createElement('select');select.name='pricingType';select.append(new Option('Commercial — requires eligibility','COMMERCIAL'),new Option('Retail / public','RETAIL'),new Option('Contract — EPS authorization required','CONTRACT'));label.append(select);form.append(label);}
+  if(id==='usps'){const label=text('label','USPS pricing basis');const select=document.createElement('select');select.name='pricingType';select.append(new Option('Commercial — requires eligibility','COMMERCIAL'),new Option('Retail / public','RETAIL'),new Option('Contract — EPS authorization required','CONTRACT'));label.append(select);form.append(label);const billing=text('label','USPS approved billing account type');const accountType=document.createElement('select');accountType.name='accountType';accountType.append(new Option('No EPS approval configured',''),new Option('Approved EPS payment account','EPS'));billing.append(accountType);form.append(billing);}
   const hint=text('p','Save the credentials, then search a package to confirm this account can return rates. Saving alone does not verify carrier access.','field-hint');form.append(hint);
   const actions=document.createElement('div');actions.className='connection-actions';const save=text('button','Save connection','primary-button');save.type='submit';const remove=text('button','Remove connection','text-button');remove.type='button';remove.dataset.remove=id;remove.hidden=true;actions.append(save,remove);form.append(actions);details.append(form);$('connection-forms').append(details);
   form.addEventListener('submit',async event=>{event.preventDefault();if(managerBusy)return;managerBusy=true;save.disabled=true;$('manager-error').textContent='';try{const payload=Object.fromEntries(new FormData(form));state=await api(`/api/carriers/${id}`,payload);form.reset();invalidate();refreshState();renderManager();announce(`${NAMES[id]} credentials saved. Search a package to verify rate access.`);}catch(error){$('manager-error').textContent=error.message;}finally{managerBusy=false;save.disabled=false;}});
@@ -58,7 +60,7 @@ function showErrors(errors={}){
 function clearErrors(){document.querySelectorAll('#package-form .field-error').forEach(error=>error.textContent='');document.querySelectorAll('#package-form [aria-invalid]').forEach(field=>field.removeAttribute('aria-invalid'));}
 function shipmentPayload(){return {...packageData(),...Object.fromEntries(newFields.map(id=>[id,$(id).value.trim()])),customsConfirmed:$('customs-check').checked};}
 function fingerprint(){return JSON.stringify(shipmentPayload());}
-function invalidate(){generation++;controller?.abort();controller=null;search=null;selected=null;document.body.classList.remove('auto-selected');$('auto-price-content').hidden=true;$('rate-options').replaceChildren();$('carrier-health').replaceChildren();$('rates-error').hidden=true;$('rate-message').textContent='Your connected carriers will appear here.';setSearching(false);}
+function invalidate(){generation++;controller?.abort();controller=null;search=null;selected=null;document.body.classList.remove('auto-selected');$('auto-price-content').hidden=true;$('rate-options').replaceChildren();$('carrier-health').replaceChildren();$('rates-error').hidden=true;$('rate-message').textContent='Your connected carriers will appear here.';setSearching(false);document.dispatchEvent(new CustomEvent('shipsimple:invalidate'));}
 function setSearching(busy){const button=$('package-form').querySelector('[type=submit]');button.disabled=busy;button.textContent=busy?'Checking carriers…':state&&automatic?'Find shipping prices →':'Compare carrier quotes →';$('automatic-results').setAttribute('aria-busy',String(busy));}
 
 function refreshState(){
@@ -72,9 +74,11 @@ function refreshState(){
   const configured=state.carriers.filter(c=>c.configured).length;
   if($('local-connection-status'))$('local-connection-status').textContent=configured?`${configured} carrier connection${configured===1?'':'s'} configured. Search a package to confirm rate access.`:'No carrier API credentials saved yet.';
   const mode=document.querySelector('.mode-label div');mode.querySelector('strong').textContent='Windows counter';mode.querySelector('span').textContent=`${configured}/4 carriers configured · USD`;
-  document.querySelector('.intro-copy').textContent=automatic?'Enter the package once. Compare connected carriers. Copy the price for Silver.':'Compare carrier website quotes with the store’s saved markup.';
+  document.querySelector('.intro-copy').textContent=automatic?'Enter the package once. Compare prices. Confirm payment in Silver, then buy and print.':'Compare carrier website quotes with the store’s saved markup.';
+  $('step-three').lastChild.textContent=automatic?' Pay & print':' Price for POS';
   document.querySelector('.privacy-note').lastChild.textContent=' Destination details stay on this PC and go only to the carriers you connect.';
   setSearching(false);
+  document.dispatchEvent(new CustomEvent('shipsimple:state'));
 }
 
 function renderHealth(statuses){$('carrier-health').replaceChildren();for(const item of statuses){const box=document.createElement('div');box.className=`carrier-health-item ${item.status}`;box.append(text('strong',NAMES[item.id]),text('span',item.message));const link=document.createElement('a');link.href=LINKS[item.id];link.target='_blank';link.rel='noopener noreferrer';link.textContent='Carrier website ↗';box.append(link);$('carrier-health').append(box);}}
@@ -105,6 +109,7 @@ function renderSelected(){
   const flat=parseMoneyToCents(state.settings.flatFee)||0;$('auto-markup').textContent=formatMoney(q.markupCents-flat);$('auto-flat').textContent=formatMoney(flat);$('auto-flat-row').hidden=!flat;$('auto-total').textContent=formatMoney(q.totalCents);
   $('auto-warnings').replaceChildren();for(const warning of q.warnings||[])$('auto-warnings').append(text('p',warning));
   for(const id of ['auto-copy-total','auto-copy-note','print-quote'])$(id).disabled=q.environment==='sandbox';
+  document.dispatchEvent(new CustomEvent('shipsimple:selection'));
 }
 
 $('package-form').addEventListener('submit',async event=>{
@@ -137,12 +142,13 @@ function renderManager(){
   $('unlock-form').hidden=unlocked;$('manager-settings').hidden=!unlocked;$('new-manager-fields').hidden=!initial;
   $('manager-message').textContent=initial?'A manager sets the shipping address, markup, and PIN once. API credentials can be connected after this step.':unlocked?'Manager settings are open for five minutes. Close this window to lock them. Saved API secrets are never displayed.':'Enter the manager PIN or passphrase to change the store address, markup, or carrier connections.';
   const s=state.settings,o=s.origin||{};
-  const fields={'store-name':s.businessName||'','store-street':o.streetLines?.[0]||'','store-city':o.city||'','store-state':o.state||'','store-zip':o.postalCode||'','store-timezone':o.timeZone||Intl.DateTimeFormat().resolvedOptions().timeZone,'store-percent':s.markupPercent||'20','store-flat':s.flatFee||'0.00','store-pickup':s.pickupMethod||'dropoff'};
+  const fields={'store-name':s.businessName||'','store-street':o.streetLines?.[0]||'','store-city':o.city||'','store-state':o.state||'','store-zip':o.postalCode||'','store-timezone':o.timeZone||Intl.DateTimeFormat().resolvedOptions().timeZone,'store-percent':s.markupPercent||'20','store-flat':s.flatFee||'0.00','store-pickup':s.pickupMethod||'dropoff','store-contact-name':o.contact?.name||'','store-contact-phone':o.contact?.phone||'','store-contact-email':o.contact?.email||''};
   for(const [id,value]of Object.entries(fields))$(id).value=value;
   $('new-manager-pin').value='';$('confirm-manager-pin').value='';$('unlock-pin').value='';
   document.querySelector('.connection-settings').hidden=initial;
-  for(const carrier of state.carriers){const form=document.querySelector(`[data-carrier="${carrier.id}"]`);form.reset();form.elements.environment.value=carrier.environment;if(form.elements.pricingType)form.elements.pricingType.value=carrier.pricingType||'COMMERCIAL';form.closest('details').querySelector('summary span').textContent=carrier.configured?`${carrier.environment==='sandbox'?'Sandbox':'Production'} credentials saved`:'Not connected';for(const [key]of connectionFields[carrier.id])form.elements[key].placeholder=carrier.configured?'Saved — leave blank to keep':'Not saved';form.querySelector('[data-remove]').hidden=!carrier.configured;}
+  for(const carrier of state.carriers){const form=document.querySelector(`[data-carrier="${carrier.id}"]`);form.reset();form.elements.environment.value=carrier.environment;if(form.elements.pricingType)form.elements.pricingType.value=carrier.pricingType||'COMMERCIAL';if(form.elements.accountType)form.elements.accountType.value=carrier.accountType||'';form.closest('details').querySelector('summary span').textContent=carrier.configured?`${carrier.environment==='sandbox'?'Sandbox':'Production'} credentials saved`:'Not connected';for(const [key]of connectionFields[carrier.id])form.elements[key].placeholder=carrier.configured?'Saved — leave blank to keep':'Not saved';form.querySelector('[data-remove]').hidden=!carrier.configured;}
   updateExample();
+  document.dispatchEvent(new CustomEvent('shipsimple:manager'));
 }
 function updateExample(){const percent=Number($('store-percent').value),flat=Number($('store-flat').value);$('store-example').textContent=Number.isFinite(percent)&&Number.isFinite(flat)?`A $10.00 carrier quote → ${formatMoney(1000+Math.round(1000*percent/100)+Math.round(flat*100))} customer price.`:'Enter valid markup and handling amounts.';}
 $('store-percent').addEventListener('input',updateExample);$('store-flat').addEventListener('input',updateExample);
@@ -156,7 +162,7 @@ managerDialog.addEventListener('cancel',event=>{event.preventDefault();closeMana
 $('unlock-form').addEventListener('submit',async event=>{event.preventDefault();if(managerBusy)return;managerBusy=true;const button=event.submitter;button.disabled=true;$('manager-error').textContent='';try{state=await api('/api/unlock',{pin:$('unlock-pin').value});$('unlock-pin').value='';renderManager();}catch(error){$('manager-error').textContent=error.message;$('unlock-pin').value='';$('unlock-pin').focus();}finally{managerBusy=false;button.disabled=false;}});
 $('store-form').addEventListener('submit',async event=>{
   event.preventDefault();if(managerBusy)return;managerBusy=true;$('save-store').disabled=true;$('manager-error').textContent='';
-  const settings={businessName:$('store-name').value.trim(),origin:{streetLines:[$('store-street').value.trim()],city:$('store-city').value.trim(),state:$('store-state').value.trim(),postalCode:$('store-zip').value.trim(),timeZone:$('store-timezone').value,countryCode:'US'},markupPercent:$('store-percent').value.trim(),flatFee:$('store-flat').value.trim(),pickupMethod:$('store-pickup').value};
+  const settings={businessName:$('store-name').value.trim(),origin:{streetLines:[$('store-street').value.trim()],city:$('store-city').value.trim(),state:$('store-state').value.trim(),postalCode:$('store-zip').value.trim(),timeZone:$('store-timezone').value,countryCode:'US',contact:{name:$('store-contact-name').value.trim(),company:$('store-name').value.trim(),phone:$('store-contact-phone').value.trim(),email:$('store-contact-email').value.trim()}},markupPercent:$('store-percent').value.trim(),flatFee:$('store-flat').value.trim(),pickupMethod:$('store-pickup').value};
   try{const initial=!state.manager.configured;if(initial&&$('new-manager-pin').value!==$('confirm-manager-pin').value)throw new Error('The manager PINs do not match. Enter them again.');state=await api(initial?'/api/setup':'/api/settings',initial?{settings,pin:$('new-manager-pin').value}:settings);$('new-manager-pin').value='';$('confirm-manager-pin').value='';invalidate();refreshState();renderManager();announce('Store settings saved securely on this Windows PC.');}catch(error){$('manager-error').textContent=error.fields?Object.values(error.fields).join(' '):error.message;}
   finally{managerBusy=false;$('save-store').disabled=false;}
 });
@@ -172,3 +178,7 @@ try{if(location.hostname==='127.0.0.1'){
   }}}
 }catch{/* Hosted static previews retain the clearly labelled website/manual workflow. */}
 if(!state){const local=location.hostname==='127.0.0.1';const notice=text('p',local?'The local counter connection is unavailable. Reload the page or reopen Start ShipSimple before quoting.':'Web preview: carrier website quotes and markup work here. Automatic API rates and protected connections run in the Windows app.','preview-notice');document.querySelector('.intro').after(notice);if(local){document.querySelectorAll('#package-form input,#package-form select,#package-form button,#carrier-cards input,#carrier-cards select,#carrier-cards button').forEach(field=>field.disabled=true);$('settings-button').disabled=true;$('markup-button').disabled=true;}}
+
+export function getContext(){return {state,automatic,selected,shipment:state?shipmentPayload():null,generation};}
+export async function refreshConnectedState(){state=await api('/api/session',undefined,'GET');invalidate();refreshState();renderManager();return state;}
+export {api,openManager};

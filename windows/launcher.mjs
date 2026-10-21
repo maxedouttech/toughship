@@ -5,6 +5,7 @@ import path from 'node:path';
 
 const root = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
 const address = 'http://127.0.0.1:4173';
+const APP_VERSION='1.1.0';
 
 export function probeServer({port = 4173, timeoutMs = 1000} = {}) {
   return new Promise(resolve => {
@@ -17,7 +18,8 @@ export function probeServer({port = 4173, timeoutMs = 1000} = {}) {
       res.on('end', () => {
         try {
           const value = JSON.parse(body);
-          finish(res.statusCode === 200 && value.app === 'shipsimple' && value.protocol === 2 && value.status === 'ok' ? 'ready' : 'occupied');
+          const ours=res.statusCode===200&&value.app==='shipsimple'&&value.protocol===2&&value.status==='ok';
+          finish(ours?(value.version===APP_VERSION?'ready':'outdated'):'occupied');
         } catch {finish('occupied');}
       });
       res.on('error', () => finish('occupied'));
@@ -54,6 +56,7 @@ export async function createDesktopShortcut() {
 export async function launch({openBrowser = true} = {}) {
   if (Number(process.versions.node.split('.')[0]) < 22) throw new Error('ShipSimple needs its included Windows runtime or Node.js 22 or later. Please extract the complete ShipSimple download and try again.');
   const initial = await probeServer();
+  if (initial === 'outdated') throw new Error('Another ShipSimple version is still running. Finish any current shipment, restart Windows, then open this version of Start ShipSimple. Your saved settings and shipments stay on this Windows account.');
   if (initial === 'occupied') throw new Error('Another program is using ShipSimple’s local address (port 4173). Close that program or ask your administrator for help. ShipSimple has not changed or stopped it.');
   if (initial !== 'ready') {
     const child = spawn(process.execPath, [path.join(root, 'server.mjs')], {cwd: root, windowsHide: true, detached: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc']});
