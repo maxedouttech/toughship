@@ -5,7 +5,7 @@ The Windows software is ready for owner review. Live signed-in helper acceptance
 ## Verified software behavior
 
 - **201 automated tests passed**, with zero failures or skipped tests. They cover exact-cent pricing, the existing carrier integrations and purchase recovery, local customer/preset storage, optional address assistance, Silver ticket references, manual website records, complete-history reports, protected snapshots, CSV safety and browser-helper review.
-- **138 counter and shipping browser checks passed**, including 82 counter/privacy/race checks, 25 domestic/international shipping-flow checks, 9 manager/printer-policy checks, 13 complete UI-to-local-API reporting checks, and 9 uncertain-purchase/print checks. Carrier and printer dependencies were isolated fakes. Layout checks include 320, 390, 768 and 1440 pixels.
+- **142 counter and shipping browser checks passed**, including 86 counter/privacy/race/default-mode checks, 25 domestic/international shipping-flow checks, 9 manager/printer-policy checks, 13 complete UI-to-local-API reporting checks, and 9 uncertain-purchase/print checks. Carrier and printer dependencies were isolated fakes. Layout checks include 320, 390, 768 and 1440 pixels.
 - **11 helper browser fixture checks passed**, including loading the unpacked MV3 service worker, safe field filling, explicit units, no credential/payment changes or submission, ambiguous-price rejection, package mismatch rejection, stale-response handling, expiry and interrupted-import recovery. The helper retains existing local Origin and CSRF protection.
 - Actual Windows DPAPI roundtrips passed for settings, shipment records and report snapshots. Interrupted writes at each shipment/index phase were tested: complete originals repair the metadata index; unresolved records remain visible for review and cannot inflate confirmed report totals.
 - A live Photon lookup of a public sample address returned suggestions with city/state/ZIP. This verifies the connection only; suggestions are not postal delivery validation. Online lookup is disabled by default and requires manager opt-in.
@@ -13,6 +13,8 @@ The Windows software is ready for owner review. Live signed-in helper acceptance
 ## Reporting and counter checks
 
 An explicit-save customer with a separate suite line was selected through the keyboard-accessible chooser. Suggestions do not auto-select the first result. Saved boxes fill dimensions without inventing packed weight. A ticket edit does not invalidate the package price.
+
+A counter with no API connections starts in the carrier-website workflow. Connecting the first API selects automatic rates before any staff mode choice; an explicit staff choice survives settings and session refreshes.
 
 The complete browser-to-API flow imported a synthetic reviewed USPS price, applied the protected 20% markup, saved a staff-attested website completion, found its literal Silver reference in the complete journal, saved a local report and retrieved a CSV without recipient address data. The fixture has no route to a real carrier or printer. A ticket reference and payment checkbox do not verify a Silver sale.
 

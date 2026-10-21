@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 const NAMES={dhl:'DHL Express',fedex:'FedEx',ups:'UPS',usps:'USPS'};
 const LINKS={dhl:'https://mydhl.express.dhl/us/en/home.html',fedex:'https://www.fedex.com/en-us/online/rating.html',ups:'https://www.ups.com/us/en/shipping/quote',usps:'https://cns.usps.com/'};
 const DOCS={dhl:'https://developer.dhl.com/api-reference/mydhl-api-dhl-express',fedex:'https://developer.fedex.com/api/en-us/get-started.html',ups:'https://developer.ups.com/get-started?loc=en_US',usps:'https://developers.usps.com/getting-started'};
-let state=null,automatic=true,selected=null,search=null,generation=0,controller=null,managerBusy=false,selectionSequence=0,appliedStoreFingerprint='';
+let state=null,automatic=true,modeChosen=false,selected=null,search=null,generation=0,controller=null,managerBusy=false,selectionSequence=0,appliedStoreFingerprint='';
 const newFields=['destinationCity','destinationState','destinationStreet','destinationStreet2','contentsKind','customsValue','manufactureCountry'];
 
 function fragment(markup){const template=document.createElement('template');template.innerHTML=markup;return template.content;}
@@ -24,7 +24,7 @@ document.querySelector('.route-fields').after(fragment(`<div class="destination-
 $('destination-details').append(fragment(`<label>Apartment, suite, unit <span class="optional-label">if applicable</span><input id="destinationStreet2" name="destinationStreet2" maxlength="100" autocomplete="off" aria-describedby="destinationStreet2-error"><span class="field-error" id="destinationStreet2-error"></span></label>`));
 $('international-note').prepend(fragment(`<div class="customs-fields" id="customs-fields" hidden><label>Contents type<select id="contentsKind"><option value="goods">Goods / merchandise</option><option value="documents">Documents only</option></select></label><label>Customs value (USD)<input id="customsValue" inputmode="decimal" maxlength="12" placeholder="Actual goods value" aria-describedby="customsValue-error"><span class="field-error" id="customsValue-error"></span></label><label>Country of manufacture<select id="manufactureCountry"><option value="">Choose a country</option></select><span class="field-error" id="manufactureCountry-error"></span></label></div>`));
 for(const option of $('country').options){const copy=option.cloneNode(true);copy.selected=false;$('manufactureCountry').append(copy);}
-$('package-form').prepend(fragment(`<div class="search-mode" id="search-mode" hidden><label for="mode-select">How to get rates</label><select id="mode-select"><option value="automatic">Automatically from connected carriers</option><option value="manual">Use carrier websites and enter prices</option></select></div><div class="setup-needed notice" id="setup-needed" hidden><strong>Set up the store to get started.</strong><p>Save the shipping address and connect at least one carrier. A manager does this once; staff can then search rates without API credentials.</p><button type="button" class="primary-button" id="setup-start">Set up this store →</button></div>`));
+$('package-form').prepend(fragment(`<div class="search-mode" id="search-mode" hidden><label for="mode-select">How to get rates</label><select id="mode-select"><option value="automatic">Automatically from connected carriers</option><option value="manual">Use carrier websites and enter prices</option></select></div><div class="setup-needed notice" id="setup-needed" hidden><strong>Set up the store to get started.</strong><p>Save the store address, markup and manager PIN once. Carrier website quotes work without API connections; a manager can add optional API access later.</p><button type="button" class="primary-button" id="setup-start">Set up this store →</button></div>`));
 const resultSection=document.createElement('section');resultSection.id='automatic-results';resultSection.className='panel automatic-results';resultSection.hidden=true;
 resultSection.append(fragment(`<div class="section-heading"><div class="heading-with-number"><span class="step-number">02</span><div><h2 id="rates-title" tabindex="-1">Shipping options</h2><p id="rate-message">Your connected carriers will appear here.</p></div></div><span class="live-pill">API rates · USD</span></div><div id="carrier-health" class="carrier-health" aria-live="polite"></div><div id="rates-error" class="notice amber" role="alert" hidden></div><div id="rate-options" class="rate-options"></div><p class="quotes-footnote">Carrier estimates include the fees and extras returned by that carrier. Compare pickup basis, packaging and services. Final billing can change after carrier inspection.</p>`));
 document.querySelector('.carriers-panel').before(resultSection);
@@ -66,13 +66,15 @@ function setSearching(busy){const button=$('package-form').querySelector('[type=
 
 function refreshState(){
   if(!state)return;
+  const configured=state.carriers.filter(c=>c.configured).length;
+  if(!modeChosen&&automatic!==(configured>0)){automatic=configured>0;invalidate();clearQuotes();}
+  $('mode-select').value=automatic?'automatic':'manual';
   const settingsKey=JSON.stringify(state.settings);if(settingsKey!==appliedStoreFingerprint){applyStoreSettings(state);appliedStoreFingerprint=settingsKey;}
   document.body.classList.toggle('connected-auto',automatic);
   $('origin').readOnly=true;$('origin').setAttribute('aria-description','Store ZIP code. A manager can change the shipping address in Store setup.');
   $('search-mode').hidden=false;$('destination-details').hidden=false;$('customs-fields').hidden=!automatic;
   $('automatic-results').hidden=!automatic;document.querySelector('.carriers-panel').hidden=automatic;
   $('setup-needed').hidden=!!state.settings.configured;
-  const configured=state.carriers.filter(c=>c.configured).length;
   if($('local-connection-status'))$('local-connection-status').textContent=configured?`${configured} carrier connection${configured===1?'':'s'} configured. Search a package to confirm rate access.`:'No carrier API credentials saved yet.';
   const mode=document.querySelector('.mode-label div');mode.querySelector('strong').textContent='Windows counter';mode.querySelector('span').textContent=`${configured}/4 carriers configured · USD`;
   document.querySelector('.intro-copy').textContent=automatic?'Enter the package once. Compare prices. Confirm payment in Silver, then buy and print.':'Compare carrier website quotes with the store’s saved markup.';
@@ -127,7 +129,7 @@ $('package-form').addEventListener('submit',async event=>{
   finally{if(generation===requestGeneration)setSearching(false);}
 },true);
 for(const input of $('package-form').querySelectorAll('input,select'))input.addEventListener('input',()=>{if(state&&automatic&&input.id!=='mode-select')invalidate();});
-$('mode-select').addEventListener('change',()=>{automatic=$('mode-select').value==='automatic';invalidate();clearQuotes();refreshState();});
+$('mode-select').addEventListener('change',()=>{modeChosen=true;automatic=$('mode-select').value==='automatic';invalidate();clearQuotes();refreshState();});
 function updateCustomsVisibility(){$('manufactureCountry').closest('label').hidden=$('contentsKind').value==='documents';}
 $('contentsKind').addEventListener('change',updateCustomsVisibility);
 $('country').addEventListener('change',()=>{if(state&&automatic&&$('country').value!=='US'){$('contents').closest('details').open=true;$('contents').placeholder='Describe the actual goods or documents';}});
