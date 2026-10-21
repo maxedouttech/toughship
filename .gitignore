@@ -1,0 +1,6 @@
+output/
+node_modules/
+.sites-local/
+.playwright-cli/
+*.tar.gz
+*.log

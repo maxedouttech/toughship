@@ -1,0 +1,99 @@
+import {parseMoneyToCents, formatMoney, calculateQuote, validatePackage, sanitizeSettings} from './quote-core.mjs';
+
+const $ = id => document.getElementById(id);
+const CARRIERS = [
+  {id:'dhl',name:'DHL Express',short:'DHL',url:'https://mydhl.express.dhl/us/en/home.html',placeholder:'e.g. Express Worldwide'},
+  {id:'fedex',name:'FedEx',short:'FedEx',url:'https://www.fedex.com/en-us/online/rating.html',placeholder:'e.g. Ground'},
+  {id:'ups',name:'UPS',short:'UPS',url:'https://www.ups.com/us/en/shipping/quote',placeholder:'e.g. Ground'},
+  {id:'usps',name:'USPS',short:'USPS',url:'https://cns.usps.com/',placeholder:'e.g. Ground Advantage'}
+];
+const COUNTRY_CODES = 'AF AX AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BV BR IO BN BG BF BI CV KH CM CA KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HM VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA GS SS ES LK SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UM UY UZ VU VE VN VG VI WF EH YE ZM ZW'.split(' ');
+const countryNames = new Intl.DisplayNames(['en'],{type:'region'});
+const countryOptions = COUNTRY_CODES.map(code=>({code,name:countryNames.of(code)})).sort((a,b)=>a.name.localeCompare(b.name));
+for (const {code,name} of [{code:'US',name:'United States'},...countryOptions.filter(c=>c.code!=='US')]) {
+  const option = document.createElement('option'); option.value=code; option.textContent=name; $('country').append(option);
+}
+
+const SETTINGS_KEY='shipsimple.settings.v1';
+let storageAvailable=true;
+let settings;
+try {settings=sanitizeSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY)||'null'));} catch {settings=sanitizeSettings(null); storageAvailable=false;}
+let ready=false, attempted=false, selected=null, packageSnapshot='', toastTimeout;
+const quotes = Object.fromEntries(CARRIERS.map(c=>[c.id,{price:'',service:'',basis:'account',updatedAt:0}]));
+const EXPIRY_MS=20*60*1000;
+const PACKAGE_FIELDS=['origin','destination','country','weightLb','weightOz','length','width','height','shipDate','addressType','packaging','contents','declaredValue','signature'];
+// Keep field names stable when inline validation messages appear inside their labels.
+for(const [id,label] of Object.entries({origin:'From ZIP code',country:'Destination country',length:'Length',width:'Width',height:'Height',shipDate:'Ship date',declaredValue:'Declared value (USD)'}))$(id).setAttribute('aria-label',label);
+const localDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+const packageData=()=>Object.fromEntries(PACKAGE_FIELDS.map(key=>[key,$(key).value.trim()]));
+const snapshot=()=>JSON.stringify({...packageData(),customs:$('customs-check').checked});
+const announce=message=>{$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('toast').hidden=true,6000);};
+const international=()=>$('country').value!=='US';
+const quoteCents=q=>{const c=parseMoneyToCents(q.price);return c!==null&&c>0?c:null;};
+const fresh=q=>q.updatedAt>0 && Date.now()-q.updatedAt<EXPIRY_MS;
+const validQuote=q=>quoteCents(q)!==null&&q.service.trim().length>0&&q.service.length<=100&&fresh(q);
+function getSelection(){if(!selected||!ready||snapshot()!==packageSnapshot||!validatePackage(packageData()).valid||!settings.configured)return null;const q=quotes[selected];if(!validQuote(q))return null;const result=calculateQuote(quoteCents(q),settings.markupPercent,parseMoneyToCents(settings.flatFee));return result?{carrier:CARRIERS.find(c=>c.id===selected),q,result}:null;}
+
+function validate(show=false){const result=validatePackage(packageData());const value=$('declaredValue').value.trim();if(value!==''&&parseMoneyToCents(value)===null){result.errors.declaredValue='Enter a USD amount, such as 100.00.';result.valid=false;}if(international()&&!$('customs-check').checked){result.errors.customs='Confirm the customs and duty check below.';result.valid=false;}if(show){for(const key of PACKAGE_FIELDS){const e=$(key+'-error');if(e){e.textContent=result.errors[key]||'';$(key).setAttribute('aria-invalid',String(Boolean(result.errors[key])));}}$('customs-check').setAttribute('aria-invalid',String(Boolean(result.errors.customs)));}return result;}
+
+function renderCards(){
+  $('carrier-cards').replaceChildren();
+  for(const carrier of CARRIERS){
+    const card=document.createElement('article');card.className='carrier-card';card.id=`card-${carrier.id}`;
+    // This template contains fixed developer-owned labels only. User values use DOM properties below.
+    card.innerHTML=`<div class="carrier-topline"><span class="carrier-brand ${carrier.id}">${carrier.id==='fedex'?'Fed<span class="ex">Ex</span>':carrier.short}</span><a class="carrier-link" href="${carrier.url}" target="_blank" rel="noopener noreferrer" aria-label="Open ${carrier.name} website in a new tab">Open ${carrier.short} ↗</a></div><fieldset class="carrier-fieldset" id="fields-${carrier.id}" disabled><legend class="sr-only">${carrier.name} confirmed quote</legend><div class="carrier-entry"><label for="service-${carrier.id}">Service name<input id="service-${carrier.id}" maxlength="100" placeholder="${carrier.placeholder}" autocomplete="off"></label><label for="amount-${carrier.id}">Final total (USD)<input id="amount-${carrier.id}" inputmode="decimal" maxlength="12" placeholder="0.00" autocomplete="off" aria-describedby="status-${carrier.id}"></label></div><div class="quote-basis"><label for="basis-${carrier.id}">Price type</label><select id="basis-${carrier.id}"><option value="account">Business / account</option><option value="retail">Retail / public</option></select></div><div class="carrier-bottom"><span class="rate-status" id="status-${carrier.id}">Waiting for package</span><button class="select-quote" id="select-${carrier.id}" type="button" disabled>Select quote →</button></div></fieldset>`;
+    $('carrier-cards').append(card);
+    for(const key of ['service','price','basis']){const input=$((key==='price'?'amount':key)+'-'+carrier.id);input.addEventListener('input',()=>{quotes[carrier.id][key]=input.value;if(key==='price')quotes[carrier.id].updatedAt=quoteCents(quotes[carrier.id])!==null?Date.now():0;if(selected===carrier.id)selected=null;updateQuotes();renderReceipt();});}
+    $('select-'+carrier.id).addEventListener('click',()=>{if(!ready||!validQuote(quotes[carrier.id]))return;if(!settings.configured){openSettings();return;}selected=carrier.id;updateQuotes();renderReceipt();$('step-three').classList.add('active');const data=getSelection();if(data)announce(`${carrier.name} selected. Customer price ${formatMoney(data.result.totalCents)}, before POS tax.`);if(matchMedia('(max-width:650px)').matches)$('price-title').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});});
+  }
+}
+
+function updateQuotes(){
+  const available=CARRIERS.map(c=>({id:c.id,q:quotes[c.id]})).filter(c=>ready&&validQuote(c.q));
+  const min=available.length>1?Math.min(...available.map(c=>quoteCents(c.q))):null;
+  for(const {id} of CARRIERS){const q=quotes[id],valid=ready&&validQuote(q),cents=quoteCents(q);$('fields-'+id).disabled=!ready;const button=$('select-'+id);button.disabled=!valid;button.textContent=selected===id?'✓ Selected':'Select quote →';$('card-'+id).classList.toggle('chosen',selected===id&&valid);const status=$('status-'+id);status.classList.toggle('lowest',valid&&min!==null&&cents===min);status.textContent=!ready?'Waiting for package':q.price&&cents===null?'Enter a valid USD total':q.price&&q.service.trim()&&!fresh(q)?'Expired · check carrier again':valid&&min!==null&&cents===min?`Lowest of ${available.length} entered`:valid?'Staff-entered quote':'Enter service & price';}
+  $('copy-package').disabled=!ready;
+  $('carrier-instructions').textContent=ready?'Open a carrier. Enter its quote. Choose an option.':'Add the package details above to start comparing.';
+}
+
+function renderReceipt(){
+  const data=getSelection();$('price-empty').hidden=!!data;$('price-content').hidden=!data;
+  const flat=parseMoneyToCents(settings.flatFee)||0;
+  $('markup-button').textContent=settings.configured?`${settings.markupPercent}%${flat?' + '+formatMoney(flat):''} ↗`:'Set markup ↗';
+  if(!data){$('step-three').classList.remove('active');return;}
+  const {carrier,q,result}=data;
+  $('selected-carrier').textContent=carrier.name+' · '+(q.basis==='account'?'Business / account':'Retail / public');
+  $('selected-service').textContent=q.service.trim();
+  $('selected-time').textContent=`Staff-entered ${new Date(q.updatedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})} · expires after 20 min`;
+  $('base-price').textContent=formatMoney(result.baseCents);$('markup-label').textContent=`Store markup (${settings.markupPercent}%)`;$('markup-price').textContent=formatMoney(result.markupCents-flat);$('flat-row').hidden=flat===0;$('flat-price').textContent=formatMoney(flat);$('total-price').textContent=formatMoney(result.totalCents);$('duty-summary').hidden=!international();
+}
+
+function clearQuotes(){selected=null;ready=false;packageSnapshot='';for(const c of CARRIERS){quotes[c.id]={price:'',service:'',basis:'account',updatedAt:0};$('amount-'+c.id).value='';$('service-'+c.id).value='';$('basis-'+c.id).value='account';}$('step-two').classList.remove('active');updateQuotes();renderReceipt();}
+function invalidate(){const hadQuotes=ready;clearQuotes();if(hadQuotes)announce('Package changed. Check new carrier prices before quoting.');}
+
+function packageText(){const d=packageData();return ['SHIPPING PACKAGE — reference for carrier website',`From: ${d.origin}, United States`,`To: ${countryNames.of(d.country)}${d.destination?', '+d.destination:''}`,`Ship date: ${d.shipDate}`,`Packed weight: ${d.weightLb||0} lb ${d.weightOz||0} oz`,`Outside size: ${d.length} × ${d.width} × ${d.height} inches`,`Destination type: ${$('addressType').selectedOptions[0].textContent}`,`Packaging: ${$('packaging').selectedOptions[0].textContent}`,d.contents?`Contents: ${d.contents}`:'',d.declaredValue?`Declared value: ${d.declaredValue} USD`:'',`Signature: ${$('signature').selectedOptions[0].textContent}`,international()?'International: confirm customs information and duty payer on carrier site.':'','Match the full address and all carrier options. This is not a shipping label.'].filter(Boolean).join('\n');}
+
+async function copyText(value,message){try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(value);announce(message);}catch{let dialog=$('copy-dialog');if(!dialog){dialog=document.createElement('dialog');dialog.id='copy-dialog';dialog.setAttribute('aria-labelledby','copy-title');const title=document.createElement('h2');title.id='copy-title';title.textContent='Copy your text';const hint=document.createElement('p');hint.className='dialog-intro';hint.textContent='Automatic copying is unavailable in this browser. Select and copy the text below.';const area=document.createElement('textarea');area.id='copy-fallback';area.className='copy-fallback';area.readOnly=true;area.setAttribute('aria-label','Text to copy');const close=document.createElement('button');close.className='primary-button full-width';close.textContent='Done';close.onclick=()=>dialog.close();dialog.append(title,hint,area,close);document.body.append(dialog);}$('copy-fallback').value=value;dialog.showModal();$('copy-fallback').focus();$('copy-fallback').select();}}
+
+$('package-form').addEventListener('submit',event=>{event.preventDefault();attempted=true;const result=validate(true);if(!result.valid){const first=Object.keys(result.errors)[0];if(first==='customs'){$('customs-check').focus();announce(result.errors.customs);}else $(first)?.focus();return;}ready=true;packageSnapshot=snapshot();$('step-two').classList.add('active');updateQuotes();$('carrier-cards').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});$('card-dhl').querySelector('a').focus({preventScroll:true});announce('Package ready. Open a carrier website to get its final quote.');});
+
+for(const key of PACKAGE_FIELDS){$(key).addEventListener('input',()=>{invalidate();if(attempted)validate(true);if(key==='country')updateDestination();if(key==='addressType')$('po-box-note').hidden=$('addressType').value!=='poBox';});}
+$('customs-check').addEventListener('change',()=>{invalidate();if(attempted)validate(true);});
+function updateDestination(){$('international-note').hidden=!international();$('postal-label').textContent=international()?'To postal code (if used)':'To ZIP code';$('destination').setAttribute('aria-label',$('postal-label').textContent);$('destination').placeholder=international()?'Destination postal code':'Customer’s ZIP';$('destination').inputMode=international()?'text':'numeric';$('customs-check').checked=false;}
+$('copy-package').addEventListener('click',()=>{if(ready&&snapshot()===packageSnapshot)copyText(packageText(),'Package details copied. Use them as a reference on the carrier site.');});
+$('copy-total').addEventListener('click',()=>{const data=getSelection();if(!data){clearQuotes();announce('This quote is no longer current. Check the carrier price again.');return;}const cents=BigInt(data.result.totalCents);copyText(`${cents/100n}.${String(cents%100n).padStart(2,'0')}`,'Customer price copied. Enter it in the Silver shipping item.');});
+$('copy-summary').addEventListener('click',()=>{const data=getSelection();if(!data){clearQuotes();announce('Check a fresh carrier price first.');return;}const {carrier,q,result}=data;copyText(`${carrier.name} — ${q.service.trim()}\nShipping charge: ${formatMoney(result.totalCents)} USD before POS tax\n${$('origin').value} → ${countryNames.of($('country').value)} ${$('destination').value}\nShip date: ${$('shipDate').value}${international()?'\nImport duties/taxes may be additional; confirm payer with carrier.':''}\nStaff-entered quote; no label purchased by ShipSimple.`, 'Shipping note copied.');});
+
+function openSettings(){$('setting-origin').value=settings.origin;$('setting-percent').value=settings.markupPercent;$('setting-flat').value=settings.flatFee;$('settings-error').textContent='';example();$('settings-dialog').showModal();}
+function example(){const q=calculateQuote(1000,$('setting-percent').value,parseMoneyToCents($('setting-flat').value));$('markup-example').textContent=q?`A $10.00 carrier quote → ${formatMoney(q.totalCents)} customer price.`:'Enter a valid percentage and handling fee to see an example.';}
+$('setting-percent').addEventListener('input',example);$('setting-flat').addEventListener('input',example);
+$('settings-form').addEventListener('submit',e=>{e.preventDefault();const raw={origin:$('setting-origin').value.trim(),markupPercent:$('setting-percent').value.trim(),flatFee:$('setting-flat').value.trim()};const next=sanitizeSettings(raw);if(!next.configured||raw.origin&&!/^\d{5}(-\d{4})?$/.test(raw.origin)){$('settings-error').textContent='Use a valid US ZIP, a markup from 0 to 1,000%, and a nonnegative USD fee (up to 2 decimals).';return;}const originChanged=next.origin!==settings.origin;settings=next;try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));storageAvailable=true;}catch{storageAvailable=false;}if(originChanged){$('origin').value=settings.origin;invalidate();if(attempted)validate(true);}selected=null;updateQuotes();renderReceipt();$('settings-dialog').close();announce(storageAvailable?'Store settings saved in this browser.':'Settings applied for this tab. Browser storage is unavailable; settings will reset when you reload.');});
+for(const id of ['settings-button','markup-button'])$(id).addEventListener('click',openSettings);
+$('help-button').addEventListener('click',()=>$('help-dialog').showModal());$('connections-button').addEventListener('click',()=>$('connections-dialog').showModal());
+document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>button.closest('dialog').close()));
+$('new-package').addEventListener('click',()=>$('reset-dialog').showModal());
+$('confirm-reset').addEventListener('click',()=>{$('package-form').reset();$('origin').value=settings.origin;$('country').value='US';$('shipDate').value=localDate();$('shipDate').min=localDate();attempted=false;for(const key of PACKAGE_FIELDS){const el=$(key+'-error');if(el)el.textContent='';$(key).removeAttribute('aria-invalid');}clearQuotes();updateDestination();$('po-box-note').hidden=true;$('reset-dialog').close();$('origin').focus();announce('Ready for the next package.');});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!document.querySelector('dialog[open]')){e.preventDefault();$('package-form').requestSubmit();}});
+setInterval(()=>{if(ready&&(!validatePackage(packageData()).valid||snapshot()!==packageSnapshot)){clearQuotes();announce('Package details need checking. Please confirm the shipping date.');return;}if(selected&&!validQuote(quotes[selected])){selected=null;announce('The selected quote expired. Check the carrier price again.');}updateQuotes();renderReceipt();},15000);
+$('origin').value=settings.origin;$('shipDate').value=localDate();$('shipDate').min=localDate();renderCards();updateDestination();updateQuotes();renderReceipt();
+if(!storageAvailable)announce('Browser storage is unavailable. Store settings apply only in this tab.');
