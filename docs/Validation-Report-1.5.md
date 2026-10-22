@@ -1,6 +1,10 @@
-# ShipSimple 1.5 validation - October 21, 2026
+# ShipSimple 1.5 / 1.5.1 validation - October 21, 2026
 
 Ready for owner review on Windows 11. The store keeps using its existing carrier website logins. These additions require no carrier API account. No real carrier purchase, Silver payment/refund, physical print, customer notification or change to production customer records occurred during QA.
+
+## UI consistency update (1.5.1)
+
+Rate mode no longer changes page or dialog typography. Shared screen styles set 13 px action buttons, 14 px field text and 12 px labels/supporting text, with 44 px standard action heights. Titles, prices, compact icon controls and printed receipts retain their intentional sizes. Computed styles for 21 elements match across both modes at 320, 390, 768 and 1440 px, with no horizontal page overflow. Manual and automatic rate-selection controls match in font, minimum height, padding and radius. Desktop/mobile screenshots were reviewed; the existing 25-check shipping browser flow passed. The shared stylesheet applies to screen media only. The following feature/browser evidence is the 1.5 baseline; the 311 automated tests were also rerun for 1.5.1.
 
 ## Delivered
 

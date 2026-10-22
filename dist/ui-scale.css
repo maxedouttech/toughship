@@ -1,0 +1,85 @@
+/* Shared screen scale. Rate mode controls visibility, never typography. */
+@media screen {
+  :root {
+    --ui-font-label: 12px;
+    --ui-font-field: 14px;
+    --ui-font-action: 13px;
+    --ui-font-support: 12px;
+    --ui-control-height: 44px;
+    --ui-control-radius: 8px;
+  }
+
+  body :is(label, legend, .checkbox-label),
+  .manager-dialog label, .settings-grid label,
+  .packing-catalog-item label, .ops-dialog label,
+  .checkout-grid label, .customs-item-grid label,
+  .checkout-dialog .checkbox-label, .customer-save-row .checkbox-label {
+    font-size: var(--ui-font-label);
+  }
+
+  body :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    font-family: inherit;
+    font-size: var(--ui-font-field);
+    font-weight: 500;
+    line-height: 1.5;
+    border-radius: var(--ui-control-radius);
+  }
+
+  body :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+    height: var(--ui-control-height);
+    min-height: var(--ui-control-height);
+  }
+
+  body .primary-button, body .secondary-button, body .setup-button,
+  body .select-quote, body .danger-button,
+  body .rate-option .select-quote, body .report-actions > .secondary-button {
+    font-family: inherit;
+    font-size: var(--ui-font-action);
+    font-weight: 600;
+    line-height: 1.4;
+    min-height: var(--ui-control-height);
+    border-radius: var(--ui-control-radius);
+    padding: 10px 14px;
+  }
+
+  body .text-button {
+    font-family: inherit;
+    font-size: var(--ui-font-action);
+    font-weight: 600;
+    line-height: 1.4;
+    min-height: var(--ui-control-height);
+  }
+
+  .counter-primary-nav { align-items: stretch; }
+  .counter-primary-nav button { min-height: 48px; }
+
+  body .section-heading p, body .field-hint, body .quotes-footnote,
+  body .counter-status, body .counter-section-heading p, body .dialog-intro,
+  body .checkout-small, body .notice p, body .carrier-explainer p,
+  body .pos-note {
+    font-size: var(--ui-font-support);
+    line-height: 1.6;
+  }
+  body .intro-copy { font-size: 14px; line-height: 1.6; }
+  body .unit-pill { font-size: 11px; }
+
+  /* Icon controls have their own geometry; their sizes also stay mode-independent. */
+  body .packing-quantity button {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    font-size: 21px;
+    line-height: 1;
+  }
+  body .packing-quantity input {
+    height: 36px;
+    min-height: 36px;
+  }
+  .topbar .text-button > span { font-size: 12px; }
+  @media (max-width: 650px) {
+    .topbar .text-button { font-size: 0; }
+    .topbar .text-button > span { font-size: 12px; }
+    body .select-quote { white-space: normal; }
+  }
+}
