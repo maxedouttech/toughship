@@ -1,0 +1,30 @@
+@media screen {
+  .novice-next-step { padding:14px 18px; background:#edf3e6; border:1px solid #d5dfce; border-radius:10px; font-size:14px; line-height:1.6; margin:-6px 0 22px; }
+  .website-method-note { font-size:12px; color:var(--muted); margin:0 0 20px; }
+  .carrier-section-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px 14px; }
+  .counter-price-details,.counter-extra-actions { border-top:1px solid #d5dfcb; margin:16px 0; padding-top:8px; }
+  .counter-price-details>summary,.counter-extra-actions>summary,.manager-advanced>summary { min-height:44px; padding:10px 0; font-size:13px; font-weight:600; color:var(--green); cursor:pointer; }
+  .counter-extra-actions>.text-button { display:block; }
+  .website-finish-steps { border:1px solid #ccd9bd; border-radius:8px; background:#fff; padding:13px; margin:14px 0; }
+  .website-finish-steps h3 { font-size:13px; margin:0 0 8px; }
+  .counter-next-steps { padding-left:20px; margin:0; font-size:12px; line-height:1.6; }
+  .counter-next-steps li+li { margin-top:8px; }
+  .manager-advanced { margin:20px 0; border-top:1px solid var(--line); }
+  .manager-advanced .connection-settings { margin-top:0; padding-top:0; border-top:0; }
+  .counter-connection-details { margin:14px 0; }
+  .weight-group .sr-only { position:static; display:block; width:auto; height:auto; overflow:visible; clip:auto; white-space:normal; }
+  .weight-group .suffix-field>span:not(.sr-only) { top:38px; }
+  .dimension-fields label>span:first-child { position:static; display:block; color:var(--ink); font-weight:650; font-size:12px; }
+  .dimension-fields input { padding-top:0; }
+  .dimension-fields .times { margin-top:42px; }
+  .counter-primary-nav button,.primary-button,.secondary-button { scroll-margin-block:20px; }
+  .counter-manual-cancel { margin-top:12px; }
+  @media(max-width:650px) {
+    .topbar { height:auto; min-height:72px; padding-top:14px; padding-bottom:14px; flex-wrap:wrap; }
+    .topbar>nav { width:100%; justify-content:space-between; margin-left:0; }
+    .topbar .text-button { font-size:13px; }
+    .novice-next-step { font-size:13px; }
+    .carriers-panel .section-heading { align-items:stretch; }
+    .carrier-section-actions { width:100%; justify-content:space-between; }
+  }
+}

@@ -1,7 +1,7 @@
-SHIPSIMPLE 1.5 - WINDOWS 11 QUICK START
+SHIPSIMPLE 1.6 - WINDOWS 11 QUICK START
 
 OPEN
-Extract the COMPLETE ShipSimple-Windows-1.5.3.zip to a permanent folder.
+Extract the COMPLETE ShipSimple-Windows-1.6.0.zip to a permanent folder.
 Double-click Start ShipSimple.cmd. No separate Node.js installation or
 administrator access is needed. Use the SAME Windows account for upgrades.
 
@@ -9,10 +9,10 @@ SET UP ONCE
 Save the store's US address and 20% markup in Store setup.
 Create the manager PIN. Keep the Windows login private.
 Set actual store prices in Store setup > Packing items & prices; starter prices are unset.
-In Backups & recovery, choose a folder and a recovery phrase. Enable daily
+In Backups & recovery, choose a folder and a backup password. Enable daily
 backups if wanted. They run only while this local service is running.
-Keep a verified encrypted backup and its phrase off this PC.
-For existing carrier logins, choose Use carrier websites and enter prices.
+Keep a verified encrypted backup and its password off this PC.
+For existing carrier logins, choose Carrier websites - use existing logins.
 API accounts are OPTIONAL; they are needed only for direct API rates/buying.
 
 INSTALL / UPDATE THE OPTIONAL HELPER
@@ -25,26 +25,26 @@ Keep ONE local ShipSimple tab open at http://127.0.0.1:4173.
 QUOTE A SHIPMENT WITH EXISTING CARRIER LOGINS
 1. Enter destination and EACH box's actual packed weight/outside size.
    Add another box for groups (up to 20). Copy size never copies weight.
-2. Open Browser helper and Prepare this shipment.
+2. In Enter carrier prices, open Browser helper and Prepare this shipment.
 3. Sign in directly on the carrier website. Never send passwords to chat.
    In the extension choose All N boxes together if the site has clearly
    numbered rows for EVERY box. Add those carrier rows yourself first.
    Otherwise choose Box 1 of N to quote the boxes separately.
-4. Use Fill. Check EVERY field, unit, service and extra. Use the carrier's
+4. Use Fill package details. Check EVERY field, unit, service and extra. Use the carrier's
    own Get Quote button, then Read visible USD prices in the extension.
    Keep the selected package measurements visible for the read check.
 5. Return to ShipSimple. Review the final cost and account/retail price type.
    For separate quotes, Save Box 1 price; repeat steps 3-5 for every box
    using the SAME service, price type, date and extras.
-6. Review the combined total for ALL boxes, then Use combined shipment total.
+6. Review the combined total for ALL boxes, then Add combined price to carrier list.
    Select the carrier quote. Copy price for Silver and collect payment.
    Markup/handling apply ONCE: $10 carrier cost -> $12 before POS tax.
 7. Buy and print through the CARRIER WEBSITE after Silver payment. Use the
    same separate-box/grouped workflow you priced and check the final cost.
    Match each label and tracking number to its box. Inspect customs PDFs.
-8. Save completed website shipment in ShipSimple, with the Silver ticket
+8. Choose Save finished shipment in ShipSimple, with the Silver ticket
    and each box's tracking number. This saves a record; it does not buy/print.
-9. Open Customer receipt to print or save a customer shipment summary.
+9. Open Customer receipt, then Print receipt to print or save a customer shipment summary.
    It includes retail packing charges. Silver is the official tax/payment receipt.
 
 COUNTER WORK

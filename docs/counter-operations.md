@@ -42,25 +42,25 @@ A manager can record actual carrier invoice cost, packing cost and manually repo
 
 1. Open **Backups & recovery** and unlock manager access.
 2. Choose a normal absolute folder outside ShipSimple’s live data folder. The default is **ShipSimple Backups**, beside the local ShipSimple data folder. A connected backup drive is also suitable. Links, junctions and network-share paths are rejected.
-3. Create a recovery phrase with at least 12 characters and enter it twice. Keep the phrase somewhere safe, separately from this PC and the backup drive. It cannot be recovered for you. The phrase is different from the manager PIN.
-4. Optionally enable daily automatic backups. They run while the local ShipSimple service is running, after setup; there is no separate Windows scheduled task or backup while the PC is off. The phrase needed for automation is stored encrypted for this Windows user.
+3. Create a backup password with at least 12 characters and enter it twice. Keep the password somewhere safe, separately from this PC and the backup drive. It cannot be recovered for you. The backup password is different from the manager PIN.
+4. Optionally enable daily automatic backups. They run while the local ShipSimple service is running, after setup; there is no separate Windows scheduled task or backup while the PC is off. The password needed for automation is stored encrypted for this Windows user.
 5. Choose **Back up now**. Wait for the successful verification message and check the last successful backup time. Each completed backup is a new dated `.shipbackup` file. Older backup files are retained.
 6. Copy the encrypted file to another drive. A backup stored only on this PC does not protect against loss of that PC. Keep backup drives private: the backup can contain customer records, saved labels, settings, optional API credentials, claims, reports and internal cost records.
 
-Backups are encrypted and portable to another Windows PC using the recovery phrase. Browser website sessions/passwords are not included, so sign into each carrier again on a replacement PC. Copying the ordinary `.protected.json` data files to another Windows user is not a portable recovery method.
+Backups are encrypted and portable to another Windows PC using the backup password. Browser website sessions/passwords are not included, so sign into each carrier again on a replacement PC. Copying the ordinary `.protected.json` data files to another Windows user is not a portable recovery method.
 
 Backups stop safely if a label purchase/hold is unresolved, records are still being saved, storage is unreadable or limits are exceeded. Fix the visible error and confirm a new successful timestamp. A previous successful backup is retained when a later attempt fails. The supported limits are 64 MB of decrypted record data and a 96 MB encrypted backup file; individual protected stores also retain their existing size limits. Ask the setup person to archive records if those limits are reached.
 
 ## Recover on this PC or a replacement PC
 
 1. Install/open the local Windows counter. Set up manager access first if this is a new installation.
-2. Unlock **Backups & recovery → Recover records from a backup**. Select the encrypted `.shipbackup` file and enter its recovery phrase.
-3. Choose **Inspect backup** and review its date and shipment/report counts. Changing the selected file or phrase clears that inspection.
-4. Explicitly confirm recovery, then choose **Prepare recovery for restart**. This stages and verifies an encrypted recovery copy. It does not immediately overwrite the running records.
+2. Unlock **Backups & recovery → Restore an older backup - manager only**. Select the encrypted `.shipbackup` file and enter its backup password.
+3. Choose **Check this backup** and review its date and shipment/report counts. Changing the selected file or phrase clears that inspection.
+4. Explicitly confirm recovery, then choose **Use this backup after restart**. This stages and verifies an encrypted recovery copy. It does not immediately overwrite the running records.
 5. Wait for the ready message. **Restart this Windows PC**, then open ShipSimple from its shortcut. Closing only the browser tab does not restart the local service.
 6. After recovery, use the **manager PIN saved in the backup**. The manager PIN entered on a replacement PC before recovery is replaced by the backup’s original settings.
 7. Review restored shipments against the carrier accounts, especially pending or uncertain purchases and print results. Do not buy the same postage again. Resolve existing holds/unknown purchases, record the manager recovery review and retest the Zebra before enabling optional API purchases.
-8. Set up the backup folder, recovery phrase and daily-backup choice again. Automatic-backup settings are deliberately excluded from the portable backup.
+8. Set up the backup folder, backup password and daily-backup choice again. Automatic-backup settings are deliberately excluded from the portable backup.
 
 The previous live data folder is preserved with a **Previous** name beside the current data folder. Recovery re-protects restored records for the current Windows user. Carrier purchase permissions and printer acceptance are disabled, while uncertain original jobs and holds are preserved. The app does not silently retry a purchase or print after recovery.
 

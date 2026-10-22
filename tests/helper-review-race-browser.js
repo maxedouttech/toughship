@@ -44,7 +44,7 @@ async page=>{
   const pending={...capture('retail-recovery'),candidates:[candidate('FedEx Ground','12.34'),candidate('FedEx 2Day','25.01')]};
   await resolve(0,list([pending]));
   const secondCard=page.locator('.helper-rate-review').filter({has:page.getByText('FedEx 2Day · $25.01 USD',{exact:true})});
-  await secondCard.locator('select').selectOption('retail');await secondCard.getByRole('checkbox').check();await secondCard.getByRole('button',{name:'Use this reviewed quote',exact:true}).click();await waitPending(2);
+  await secondCard.locator('select').selectOption('retail');await secondCard.getByRole('checkbox').check();await secondCard.getByRole('button',{name:'Add this price to carrier list',exact:true}).click();await waitPending(2);
   const originalRequest=await page.evaluate(()=>window.pending[1].payload);
   assert(originalRequest.candidateIndex===1&&originalRequest.pricingBasis==='retail','The original review records the chosen service and retail price basis');
   await reject(1,'Simulated lost response');
@@ -74,7 +74,7 @@ async page=>{
   assert(await page.evaluate(expiry=>window.imports.length===2&&window.imports[1].expiresAt===expiry,expiresAt),'Recovery after an unchanged Prepare keeps the original quote deadline');
 
   await start();await resolve(0,list([capture('mid-review-change')]));
-  await page.locator('.helper-rate-review select').selectOption('account');await page.locator('.helper-rate-review').getByRole('checkbox').check();await page.getByRole('button',{name:'Use this reviewed quote',exact:true}).click();await waitPending(2);
+  await page.locator('.helper-rate-review select').selectOption('account');await page.locator('.helper-rate-review').getByRole('checkbox').check();await page.getByRole('button',{name:'Add this price to carrier list',exact:true}).click();await waitPending(2);
   await page.evaluate(()=>{window.fixtureSnapshot.fingerprint='changed-during-review';window.fixtureSnapshot.shipment.height='9';});
   await resolve(1,{...accepted,captureId:'mid-review-change',pricingBasis:'account',candidate:candidate()});
   assert(await page.evaluate(()=>window.imports.length)===0,'Changing shipment details while review is pending blocks the late quote import');

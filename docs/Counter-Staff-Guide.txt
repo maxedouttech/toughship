@@ -1,0 +1,61 @@
+SHIPSIMPLE - STAFF QUICK GUIDE
+For the store's existing carrier website logins
+
+OPEN
+Double-click ShipSimple on the Windows desktop.
+Click Quick guide at the top whenever you need help.
+
+1. START THE CUSTOMER
+Click New shipment. Enter who receives the package and the delivery address.
+Use a saved recipient only if it is the correct person and address.
+
+2. ENTER EVERY BOX
+Weigh each packed box. Enter pounds and ounces, then length, width and height.
+Use Add another box for more boxes going to the same person.
+If you need packing supplies or labor, open Add packing charges and add them.
+
+3. CHOOSE A SHIPPING PRICE
+Go to Enter carrier prices. Sign in on the carrier website as usual.
+Enter every box and get the final price for ALL the boxes.
+Type the service and that price into ShipSimple, or use Browser helper.
+Check the helper's results before adding them. Select the customer's service.
+
+4. TAKE PAYMENT IN SILVER
+Copy price for Silver copies the full customer total.
+That total ALREADY includes the store markup and selected packing charges.
+Do not add those packing charges to the total a second time.
+Enter the charge in Silver using the store's normal item/tax setup.
+Collect payment and keep the Silver receipt / ticket number.
+
+5. BUY AND CHECK THE LABELS
+On the chosen carrier website, buy and print the labels AFTER payment.
+Check the address, service and final cost before buying.
+Match each label to its box. Check the whole label and barcode printed clearly.
+For international shipments, check and print every required customs document.
+
+6. SAVE THE FINISHED SHIPMENT
+Return to ShipSimple. Click Save finished shipment.
+Enter the Silver ticket and each box's tracking number.
+Confirm payment and label completion, then Save shipment.
+Open Customer receipt if the customer needs a shipment summary.
+Silver supplies the official payment and tax receipt.
+
+7. HAND THE BOXES TO THE CARRIER
+Today's packages shows the store's package records.
+Record carrier handoff only after counting and checking EVERY physical box.
+Follow the carrier's normal pickup / acceptance process too.
+
+FIND AN EARLIER SHIPMENT
+Click Find shipment, then Saved labels & receipts.
+Search shipment history by the Silver ticket to reopen its saved shipment.
+Customer/prepaid-package search is also available on Find shipment.
+
+IF SOMETHING GOES WRONG
+Read the message on screen. Ask the manager if you are unsure.
+If a label was bought but did not print, reprint the SAME saved label.
+Do not buy it again to fix a printer problem.
+If you cannot tell whether a purchase succeeded, stop and have the manager
+check the carrier account before trying another purchase.
+
+Never guess a missing weight, box price or tracking number.
+Backups, store prices and other setup are manager tasks.

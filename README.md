@@ -1,8 +1,10 @@
-# ShipSimple 1.5 — Windows shipping counter
+# ShipSimple 1.6 — Windows shipping counter
+
+Version 1.6 simplifies the counter for first-time computer users: visible weight/size labels, a short next-step guide, plain action names, fewer optional controls, clear payment-before-label instructions, and prominent saved labels/receipts search. The [staff quick guide](docs/Counter-Staff-Guide.txt) covers existing carrier logins. See the [1.6 validation report](docs/Validation-Report-1.6.md) for isolated full-workflow checks and the remaining live carrier/printer acceptance.
 
 Version 1.5 adds optional packing materials/labor, customer shipment receipts, encrypted portable backups and recovery, customer intake, today's package queue, multi-box handoff, prepaid drop-offs, local problem/claims records, invoice/refund notes, manual stock counts and staff references. Daily staff navigation is **New shipment**, **Today's packages**, and **Find shipment**; management tools stay separate. Read the [counter operations guide](docs/counter-operations.md).
 
-**First-time setup:** packing prices start unset. A manager enters the store's prices in **Store setup → Packing items & prices**, then configures **Backups & recovery** with a recovery phrase and destination folder. Automatic daily backups run only after setup and while the local service is running. Keep a backup copy and its phrase off this PC. Existing carrier website logins continue to work through the optional helper/manual workflow; no API account is required for these new features.
+**First-time setup:** packing prices start unset. A manager enters the store's prices in **Store setup → Packing items & prices**, then configures **Backups & recovery** with a backup password and destination folder. Automatic daily backups run only after setup and while the local service is running. Keep a backup copy and its password off this PC. Existing carrier website logins continue to work through the optional helper/manual workflow; no API account is required for these new features.
 
 ShipSimple compares transportation rate estimates from **DHL Express, FedEx, UPS and USPS**, adds the store's markup, and provides a price to enter in **NCR Voyix Silver**. After staff confirm that the exact price was paid in Silver, approved connections can buy postage and send the saved carrier label to a **Zebra ZD421** Windows queue. Carrier website links remain available for unsupported shipments and manual confirmation.
 
@@ -14,7 +16,7 @@ This release is a local Windows 11 application with a browser interface. It adds
 
 ## Windows 11 quick start
 
-1. Extract the complete **ShipSimple-Windows-1.5.3.zip** to a permanent, normal folder, such as a ShipSimple folder in Documents. Open the extracted folder rather than running files inside the ZIP.
+1. Extract the complete **ShipSimple-Windows-1.6.0.zip** to a permanent, normal folder, such as a ShipSimple folder in Documents. Open the extracted folder rather than running files inside the ZIP.
 2. Double-click **Start ShipSimple.cmd** in the package root. It opens the local counter in the default browser at [http://127.0.0.1:4173](http://127.0.0.1:4173).
 3. Optionally open `windows` and run **Create Desktop Shortcut.cmd**. This creates a shortcut for the current Windows user only. Keep the extracted folder in its current location.
 4. Open **Store setup**, complete the manager setup below, and perform account verification before serving customers.

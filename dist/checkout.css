@@ -3,3 +3,11 @@
 @media(max-width:650px){.checkout-dialog,.history-dialog{padding:25px 18px}.checkout-grid{grid-template-columns:1fr;gap:15px}.checkout-grid .span-two{grid-column:auto}.customs-item{padding:15px 12px}.customs-item-grid{grid-template-columns:1fr 1fr;gap:12px}.customs-item-grid>label:first-child{grid-column:1/-1}.customs-item-grid>label:last-child{grid-column:1/-1}.checkout-summary{padding:15px}.checkout-summary b{font-size:22px}.checkout-pay-total>strong{font-size:35px}.checkout-pay-total>span{max-width:155px}.history-job{display:block}.history-job button{margin-top:12px;width:100%}.shipment-history-strip{display:block}.shipment-history-strip>span{display:block}.shipment-history-strip button{margin-top:8px}.manager-recovery{padding:3px 13px 16px}}
 @media print{.shipment-history-strip,.shipping-review,.checkout-small,.checkout-dialog,.history-dialog{display:none!important}}
 .checkout-summary{min-width:0;overflow-wrap:anywhere}
+/* Keep the current shipping action prominent; extra tools stay below it. */
+@media screen{
+  .checkout-dialog .dialog-heading>.close-button,.history-dialog .dialog-heading>.close-button{width:auto;min-width:72px;padding:8px 13px;flex-shrink:0;font-size:var(--ui-font-action,14px);font-weight:600}
+  .checkout-next-step{font-size:var(--ui-font-support,14px);line-height:1.7;margin:14px 0;color:var(--ink)}
+  .checkout-dialog .checkout-done{margin-top:20px}
+  .checkout-dialog .manager-tools>.manager-recovery{margin-top:12px}
+  .checkout-dialog .document-link{font-weight:600}
+}

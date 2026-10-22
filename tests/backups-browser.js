@@ -20,6 +20,9 @@ async page=>{
   await page.locator('#backup-pin').fill('ISOLATED-QA-MANAGER');await page.locator('#backup-unlock [type=submit]').click();await page.locator('#backup-tools').waitFor({state:'visible'});
   assert(unlockCalls===1&&await page.locator('#backup-pin').inputValue()==='','Manager PIN clears after unlock');
   assert(await page.locator('#backup-now').isDisabled()&&await page.locator('#backup-automatic').isChecked()===false,'A new counter requires backup setup and automatic backup is opt-in');
+  assert((await page.locator('#backup-next-step').innerText()).includes('First, choose a backup password'),'First-time backup setup gives the next action in plain language');
+  assert((await page.locator('#backup-password-help').innerText()).includes('different from the manager PIN'),'Backup password is clearly distinguished from the manager PIN');
+  assert(await page.locator('#backup-restore-actions').isHidden()&&await page.locator('#backup-recover-details').evaluate(element=>!element.open),'Advanced restore is closed and its confirmation is hidden before inspection');
   await page.locator('#backup-secret').fill('ISOLATED QA recovery phrase');await page.locator('#backup-secret-repeat').fill('does not match');await page.locator('#backup-config [type=submit]').click();await page.locator('#backup-message').filter({hasText:'do not match'}).waitFor();assert(!setupPayload,'Mismatched recovery phrases cannot configure backups');
   await page.locator('#backup-secret-repeat').fill('ISOLATED QA recovery phrase');await page.locator('#backup-automatic').check();await page.locator('#backup-config [type=submit]').click();await page.locator('#backup-message').filter({hasText:'settings saved'}).waitFor();
   assert(setupPayload.automatic===true&&setupPayload.passphrase==='ISOLATED QA recovery phrase','Explicit phrase and daily-backup choice go only to the local API');
@@ -30,6 +33,7 @@ async page=>{
   assert(!(await page.locator('#backup-last-success').innerText()).includes('No successful'),'The last verified success is shown prominently');
   await page.locator('#backup-recover-details summary').click();await page.locator('#backup-file').setInputFiles({name:'ISOLATED-FIXTURE.shipbackup',mimeType:'application/json',buffer:Buffer.from('{"fixture":"encrypted-only"}')});await page.locator('#backup-recover-secret').fill('ISOLATED QA recovery phrase');await page.locator('#backup-recover [type=submit]').click();await page.locator('#backup-inspection').filter({hasText:'3 saved shipments'}).waitFor();
   assert(inspectCalls===1&&inspectPayload.backup.includes('encrypted-only'),'Recovery inspects only the selected encrypted fixture file');
+  assert(await page.locator('#backup-restore-actions').isVisible(),'Restore confirmation appears only after a backup has been checked');
   assert(await page.locator('#backup-stage').isDisabled(),'An inspected backup still needs explicit recovery confirmation');
   await page.locator('#backup-restore-confirm').check();assert(await page.locator('#backup-stage').isEnabled(),'Explicit reviewed-backup confirmation enables prepare recovery');
   await page.locator('#backup-recover-secret').fill('Changed ISOLATED recovery phrase');assert(await page.locator('#backup-stage').isDisabled()&&await page.locator('#backup-inspection').innerText()==='','Changing the phrase clears inspection and recovery confirmation');
