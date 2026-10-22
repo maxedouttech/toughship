@@ -1,7 +1,7 @@
-SHIPSIMPLE 1.6.1 - WINDOWS 11 QUICK START
+SHIPSIMPLE 1.7.0 - WINDOWS 11 QUICK START
 
 OPEN
-Extract the COMPLETE ShipSimple-Windows-1.6.1.zip to a permanent folder.
+Extract the COMPLETE ShipSimple-Windows-1.7.0.zip to a permanent folder.
 Double-click Start ShipSimple.cmd. No separate Node.js installation or
 administrator access is needed. Use the SAME Windows account for upgrades.
 
@@ -19,11 +19,13 @@ INSTALL / UPDATE THE OPTIONAL HELPER
 Open chrome://extensions or edge://extensions. Turn on Developer mode.
 Choose Load unpacked and select this package's browser-helper folder.
 Pin its button. Existing installations: load the new folder or update the
-installed folder and Reload its card. Check version 0.2.0.
+installed folder and Reload its card. Check version 0.2.1. Older helpers cannot open customer-return shipments.
 Keep ONE local ShipSimple tab open at http://127.0.0.1:4173.
 
 QUOTE A SHIPMENT WITH EXISTING CARRIER LOGINS
-1. Enter destination and EACH box's actual packed weight/outside size.
+1. Fill CUSTOMER / SENDER with the customer's name, phone and US return address.
+   Fill SHIP TO / RECIPIENT with the delivery name, phone and full address.
+   Enter EACH box's actual packed weight/outside size.
    Add another box for groups (up to 20). Copy size never copies weight.
 2. In Enter carrier prices, open Browser helper and Prepare this shipment.
 3. Sign in directly on the carrier website. Never send passwords to chat.
@@ -37,11 +39,16 @@ QUOTE A SHIPMENT WITH EXISTING CARRIER LOGINS
    For separate quotes, Save Box 1 price; repeat steps 3-5 for every box
    using the SAME service, price type, date and extras.
 6. Review the combined total for ALL boxes, then Add combined price to carrier list.
+   Without the helper, choose the service from the carrier dropdown and type
+   the final carrier price. Choose Other service / type it for an unlisted name.
    Select the carrier quote. Copy price for Silver and collect payment.
    Markup/handling apply ONCE: $10 carrier cost -> $12 before POS tax.
 7. Buy and print through the CARRIER WEBSITE after Silver payment. Use the
    same separate-box/grouped workflow you priced and check the final cost.
    Match each label and tracking number to its box. Inspect customs PDFs.
+   Check the customer's return address and recipient delivery address separately.
+   Helper 0.2.1 leaves ship-from/return fields for staff to fill and check;
+   older helpers are blocked for shipments with customer return details.
 8. Choose Save finished shipment in ShipSimple, with the Silver ticket
    and each box's tracking number. This saves a record; it does not buy/print.
 9. Open Customer receipt, then Print receipt to print or save a customer shipment summary.

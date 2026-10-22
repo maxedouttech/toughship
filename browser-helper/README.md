@@ -2,7 +2,7 @@
 
 This optional local Edge/Chrome extension uses the carrier tabs where staff already signed in. It fills supported quote fields and sends clearly identified visible USD price candidates to the local ShipSimple counter for review. It does not submit any carrier form or buy a label.
 
-Version **0.2** supports **1–20 boxes using existing carrier website logins**, without API credentials or new carrier accounts. The local Windows ShipSimple app is required; the hosted preview does not expose the local helper connection.
+Version **0.2.1** supports **1–20 boxes using existing carrier website logins**, without API credentials or new carrier accounts. The local Windows ShipSimple app is required; the hosted preview does not expose the local helper connection.
 
 ## One-time setup on this PC
 
@@ -10,7 +10,7 @@ Version **0.2** supports **1–20 boxes using existing carrier website logins**,
 2. In Edge open `edge://extensions`, or in Chrome open `chrome://extensions`.
 3. Turn on **Developer mode**, choose **Load unpacked**, and select this `browser-helper` folder (the folder containing `manifest.json`). Pin the extension so its button is easy to find.
 
-For an update, load the `browser-helper` folder from the new permanent Windows package, or replace the existing installed folder and click **Reload** on its extension card. Check that the card shows **0.2.0**. Keep the installed folder in place. The update adds no permissions.
+For an update, load the `browser-helper` folder from the new permanent Windows package, or replace the existing installed folder and click **Reload** on its extension card. Check that the card shows **0.2.1**. Keep the installed folder in place. The update adds no permissions.
 
 No extension-store account is needed for this local installation. Browser policy may prevent unpacked extensions on a managed PC.
 
@@ -38,6 +38,14 @@ A new reviewed box cost invalidates an older imported combined price. **Start fr
 After the customer pays in Silver, buy and print on the carrier website. Save website completion in ShipSimple with one Silver ticket and a tracking reference for each box. The helper does not buy, pay, print or retrieve labels.
 
 The carrier-tab pairing is kept only in the extension worker's memory. If the browser suspends/restarts the worker, use **Fill package details** again and request a fresh quote. This intentionally fails closed without adding storage access. Where clearly labeled package fields remain visible on the results page, Read rejects mismatched ZIP codes, country, US-unit weight/dimensions and ship date. Hidden summaries and unsupported widgets still require staff review; the helper cannot prove that every visible rate was recalculated by the carrier.
+
+## Customer sender and return address
+
+When a customer sender or return address is entered in ShipSimple, the helper receives only a `customReturnAddress: true` flag. It never receives that customer's name, phone number, or return address. Store settings remain the physical shipping origin used for rates.
+
+The local app blocks older helpers from receiving these shipments. Reload/update the unpacked helper to **0.2.1** before using customer return details; replacing the Windows app alone does not reload an extension already open in the browser. Shipments without customer return details remain compatible with the older helper.
+
+**Enter/check store ship-from and customer return address separately on carrier website.** The helper leaves from/origin/sender/shipper fields untouched for these shipments, because carrier websites may use those labels for different address purposes. It can still fill supported destination and box fields. Read checks those supported fields; it does not claim to verify the manually entered ship-from or return address. Check both addresses yourself before requesting a fresh quote and again before purchasing the label.
 
 ## Access and limits
 

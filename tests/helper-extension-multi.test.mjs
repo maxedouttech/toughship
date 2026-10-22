@@ -37,21 +37,44 @@ test('isolated-world functions stay self contained and never click, submit, fetc
  const text=await readFile(new URL('../browser-helper/page-tools.mjs',import.meta.url),'utf8');assert.doesNotMatch(text,/\.click\(|\.submit\(|requestSubmit\(|\bfetch\(|\.cookie\b|chrome\.cookies/);assert.doesNotMatch(text,/^\s*import /m);
 });
 test('background binds only complete grouped fills and passes exact target and coverage to capture',async()=>{
- const snapshot={snapshotId:'mock-group',expiresAt:Date.now()+600000,shipment:{packages:[{weightLb:'2'},{weightLb:'7'}]}},calls=[],listeners=[];
- let complete=false;const coverage={packageCount:2,matchedSequenceNumbers:[2]};
+ const snapshot={snapshotId:'mock-group',expiresAt:Date.now()+600000,shipment:{customReturnAddress:true,packages:[{weightLb:'2'},{weightLb:'7'}]}},calls=[],listeners=[];
+ const returnWarning='Enter/check store ship-from and customer return address separately on carrier website.';let complete=false;const coverage={packageCount:2,matchedSequenceNumbers:[2]};
  globalThis.chrome={tabs:{query:async query=>query.url?[{id:2}]:[{id:1,url:'https://cns.usps.com/label-manager'}],onRemoved:{addListener(){}}},scripting:{executeScript:async request=>{
   calls.push(request);
   if(request.world==='MAIN')return [{result:request.args[0]==='/api/helper/package'?snapshot:{message:'Captured'} }];
-  return [{result:request.func.name==='fillQuoteFields'?{filled:['Box 2 weight'],complete,coverage,message:'Filled'}:{blocks:['USPS Ground Advantage Final total USD 8.50'],pageUrl:'https://cns.usps.com/label-manager',complete,coverage}}];
+  return [{result:request.func.name==='fillQuoteFields'?{filled:['Box 2 weight'],complete,coverage,message:'Filled'}:{blocks:['USPS Ground Advantage Final total USD 8.50'],pageUrl:'https://cns.usps.com/label-manager',complete,coverage,message:returnWarning}}];
  }},runtime:{id:'mock-extension',onMessage:{addListener(listener){listeners.push(listener);}}}};
  try{
   await import('../browser-helper/background.mjs?multi-test='+Date.now());const send=message=>new Promise(resolve=>listeners[0](message,{id:'mock-extension'},resolve));
   const first=await send({action:'fill',scope:'box',packageSequenceNumber:2});assert.equal(first.ok,false);assert.match(first.message,/Every selected box/);
   const unpaired=await send({action:'read',scope:'box',packageSequenceNumber:2});assert.equal(unpaired.ok,false);assert.match(unpaired.message,/Fill package details/);
   complete=true;assert.equal((await send({action:'fill',scope:'box',packageSequenceNumber:2})).ok,true);const status=await send({action:'status'});assert.deepEqual(status.status.activeTarget,{scope:'box',packageSequenceNumber:2});assert.equal(status.status.targets.length,3);
-  assert.equal((await send({action:'read',scope:'box',packageSequenceNumber:2})).ok,true);
+  const read=await send({action:'read',scope:'box',packageSequenceNumber:2});assert.equal(read.ok,true);assert.match(read.message,/Enter\/check store ship-from and customer return address separately/);assert.equal(calls.filter(call=>call.world==='ISOLATED').every(call=>call.args[0].customReturnAddress===true),true);
   const capture=calls.find(call=>call.world==='MAIN'&&call.args[0]==='/api/helper/capture').args[1];assert.equal(capture.scope,'box');assert.equal(capture.packageSequenceNumber,2);assert.deepEqual(capture.coverage,coverage);assert.equal(capture.candidates[0].packageSequenceNumber,2);
   assert.equal((await send({action:'read',scope:'shipment'})).ok,false);
  }finally{delete globalThis.chrome;}
+});
+
+test('new helper announces separate-sender capability before any carrier fields can be filled',async()=>{
+ const listeners=[],requests=[],snapshot={snapshotId:'sender-capability',expiresAt:Date.now()+600000,shipment:{customReturnAddress:true,weightLb:'2'}};
+ const originalFetch=globalThis.fetch,originalLocation=globalThis.location;let carrierExecutions=0;
+ globalThis.location={origin:'http://127.0.0.1:4173'};
+ globalThis.fetch=async(path,options)=>{
+  requests.push({path,options});
+  if(path==='/api/session')return new Response(JSON.stringify({csrfToken:'fixture-token'}),{headers:{'Content-Type':'application/json'}});
+  if(path==='/api/helper/package?senderSafety=separate-v1')return new Response(JSON.stringify(snapshot),{headers:{'Content-Type':'application/json'}});
+  return new Response(JSON.stringify({error:'Reload or update ShipSimple Carrier Helper to version 0.2.1.'}),{status:409,headers:{'Content-Type':'application/json'}});
+ };
+ globalThis.chrome={tabs:{query:async query=>query.url?[{id:2}]:[{id:1,url:'https://cns.usps.com/label-manager'}],onRemoved:{addListener(){}}},scripting:{executeScript:async request=>{
+  if(request.world==='MAIN')return [{result:await request.func(...request.args)}];
+  carrierExecutions++;assert.equal(request.args[0].customReturnAddress,true);
+  return [{result:{filled:['Box 1 weight'],complete:true,message:'Enter/check store ship-from and customer return address separately on carrier website.'}}];
+ }},runtime:{id:'sender-capability-extension',onMessage:{addListener(listener){listeners.push(listener);}}}};
+ try{
+  await import('../browser-helper/background.mjs?sender-capability='+Date.now());const send=message=>new Promise(resolve=>listeners[0](message,{id:'sender-capability-extension'},resolve));
+  assert.equal((await send({action:'fill'})).ok,true);assert.equal(carrierExecutions,1);
+  assert.deepEqual(requests.map(request=>request.path),['/api/session','/api/helper/package?senderSafety=separate-v1']);
+  assert.equal(requests[1].options.method,'GET');assert.equal(requests[1].options.body,undefined);
+ }finally{globalThis.fetch=originalFetch;if(originalLocation===undefined)delete globalThis.location;else globalThis.location=originalLocation;delete globalThis.chrome;}
 });
 

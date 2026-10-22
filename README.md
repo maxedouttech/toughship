@@ -1,6 +1,8 @@
-# ShipSimple 1.6.1 — Windows shipping counter
+# ShipSimple 1.7.0 — Windows shipping counter
 
-Version 1.6.1 adds a wider desktop layout, larger 16px form fields and 50px controls, and a soft blue-gray/slate screen palette. All quote methods share the same scale; narrower screens stack the form and customer price. Print styling and paper sizes are unchanged.
+Version 1.7 adds large, separate **Customer / sender** and **Ship to / recipient** sections, customer return-address capture, a dedicated copy action, separate sender/recipient receipts, and preloaded carrier service dropdowns with an **Other service / type it** option. Sender details are saved with the protected shipment; the store remains the physical shipping origin. Customer-return shipments finish labels on the carrier website. Browser helper **0.2.1** leaves ambiguous sender/origin fields for staff to check, and older helpers are blocked before receiving these shipments. Read the [1.7 validation report](docs/Validation-Report-1.7.md).
+
+Version 1.7.0 adds a wider desktop layout, larger 16px form fields and 50px controls, and a soft blue-gray/slate screen palette. All quote methods share the same scale; narrower screens stack the form and customer price. Print styling and paper sizes are unchanged.
 
 Version 1.6 simplifies the counter for first-time computer users: visible weight/size labels, a short next-step guide, plain action names, fewer optional controls, clear payment-before-label instructions, and prominent saved labels/receipts search. The [staff quick guide](docs/Counter-Staff-Guide.txt) covers existing carrier logins. See the [1.6 validation report](docs/Validation-Report-1.6.md) for isolated full-workflow checks and the remaining live carrier/printer acceptance.
 

@@ -20,6 +20,7 @@ function initialize(){
 }
 function showPackage(record){
   const area=$('helper-package-summary');area.replaceChildren();if(!record)return;
+  if(record.shipment?.customReturnAddress)area.append(node('p','CUSTOMER RETURN ADDRESS: Use helper version 0.2.1 or newer. Enter and check the store’s ship-from address and the customer’s return address separately on the carrier website. The helper leaves those fields for you to check. Use Copy customer & return address in the sender section.','notice'));
   const boxes=record.shipment?.packages||[record.shipment];area.append(node('h3',countOf(record)+' box'+(countOf(record)===1?'':'es')+' prepared'));
   const list=node('ul',undefined,'helper-box-progress');for(const[boxIndex,box]of boxes.entries())if(box)list.append(node('li','Box '+(boxIndex+1)+': '+(box.weightLb||0)+' lb '+(box.weightOz||0)+' oz · '+box.length+' × '+box.width+' × '+box.height+' inches'));area.append(list);
 }

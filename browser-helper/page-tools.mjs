@@ -1,6 +1,7 @@
 /** These functions run in the carrier isolated world and must remain self-contained. */
 export function fillQuoteFields(shipment,target={scope:'shipment'}){
   const verify=false;
+  const returnAddressNote=shipment?.customReturnAddress===true?'Enter/check store ship-from and customer return address separately on carrier website.':'';
 
   const visible=el=>{if(!el.getClientRects().length||el.closest('[hidden],[aria-hidden="true"],[inert]'))return false;for(let node=el;node;node=node.parentElement){const style=getComputedStyle(node);if(style.visibility==='hidden'||style.visibility==='collapse'||style.display==='none'||style.opacity==='0')return false;}return true;};
   const fail=error=>({error,filled:[],skipped:[],complete:false});
@@ -70,7 +71,7 @@ export function fillQuoteFields(shipment,target={scope:'shipment'}){
   function area(el){let parent=el.parentElement;for(let i=0;parent&&i<4;i++,parent=parent.parentElement){const heading=parent.querySelector(':scope > legend,:scope > h2,:scope > h3,:scope > h4,:scope > [role="heading"]'),value=norm([parent.id,parent.getAttribute('data-testid'),heading?.innerText].filter(Boolean).join(' '));if(/\b(from|origin|sender|shipper|to|destination|recipient|receiver)\b/.test(value))return value;}return '';}
   const origin=shipment.originDetails||{},addressValues={originZip:shipment.origin,originStreet:origin.streetLines?.[0],originCity:origin.city,originState:origin.state,destinationZip:shipment.destination,destinationStreet:shipment.destinationStreet,destinationStreet2:shipment.destinationStreet2,destinationCity:shipment.destinationCity,destinationState:shipment.destinationState,country:shipment.country,shipDate:shipment.shipDate},used=new Set();
   for(const el of fields){
-    if(kind(el))continue;const d=describe(el);if(denied(d))continue;const context=area(el),from=/\b(from|origin|sender|shipper)\b/.test(d+' '+context),to=/\b(to|destination|recipient|receiver)\b/.test(d+' '+context);if(from&&to)continue;let key=null;
+    if(kind(el))continue;const d=describe(el);if(denied(d))continue;const context=area(el),from=/\b(from|origin|sender|shipper)\b/.test(d+' '+context),to=/\b(to|destination|recipient|receiver)\b/.test(d+' '+context);if(from&&to)continue;if(returnAddressNote&&/\b(from|origin|sender|shipper|return)\b/.test(d+' '+context))continue;let key=null;
     if(/\b(ship|shipping|shipment)\s*date\b/.test(d))key='shipDate';
     else if(/\b(zip|postal|postcode)\b/.test(d)&&from)key='originZip';else if(/\b(zip|postal|postcode)\b/.test(d)&&to)key='destinationZip';
     else if(/\b(city|town)\b/.test(d)&&from)key='originCity';else if(/\b(city|town)\b/.test(d)&&to)key='destinationCity';
@@ -84,17 +85,18 @@ export function fillQuoteFields(shipment,target={scope:'shipment'}){
     const mismatched=[];for(const task of tasks){const actual=String(task.el.value??'').trim();if(task.numeric?actual===''||!Number.isFinite(Number(actual))||Math.abs(Number(actual)-Number(task.value))>0.0001:norm(actual)!==norm(task.value))mismatched.push(task.label);else checkedFields.push(task.label);}
     if(mismatched.length)return fail('Visible carrier details differ: '+[...new Set(mismatched)].join(', ')+'. Fill this selection again and request fresh carrier prices before reading.');
     const blocks=[];for(const el of document.querySelectorAll('[data-testid*="rate" i],[data-testid*="service" i],[class*="rate" i],[class*="service" i],[class*="quote" i],[role="row"],article,li,tr,section')){if(blocks.length>=250)break;if(!visible(el))continue;const text=(el.innerText||'').trim();if(text.length>=10&&text.length<=1600&&/\bUSD\b|US\$/.test(text)&&/\d[.,]\d{2}/.test(text))blocks.push(text);}
-    return {pageUrl:location.origin+location.pathname,blocks,checkedFields,coverage,complete:coverage.matchedSequenceNumbers.length===selected.length};
+    return {pageUrl:location.origin+location.pathname,blocks,checkedFields,coverage,complete:coverage.matchedSequenceNumbers.length===selected.length,...(returnAddressNote?{message:returnAddressNote}:{})};
   }
   const filled=[];function set(el,value){if(el.tagName==='SELECT'){const option=[...el.options].find(item=>norm(item.value)===norm(value)||norm(item.textContent)===norm(value));if(!option)return false;el.value=option.value;}else{const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set;if(!setter)return false;setter.call(el,value);}el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));return true;}
   for(const task of tasks){if(set(task.el,task.value))filled.push(task.label);else skipped.push(task.label);}
   const complete=coverage.matchedSequenceNumbers.length===selected.length&&tasks.filter(task=>task.numeric).every(task=>task.el.isConnected&&visible(task.el)&&String(task.el.value).trim()!==''&&Number.isFinite(Number(task.el.value))&&Math.abs(Number(task.el.value)-Number(task.value))<=0.0001);
   if(group&&!complete)return {error:'The carrier form did not retain every selected box value. Check the form and Fill again; reading prices is blocked.',filled,skipped,coverage,complete:false};
-  return {filled,skipped,coverage,complete,message:filled.length?'Filled '+(scope==='box'?'Box '+sequence+' of '+count:count>1?'all '+count+' boxes':'the package')+'. Check every field, unit, service and extra, then use the carrier’s own Get Quote button. Nothing was submitted.'+(skipped.length?' Enter/check manually: '+skipped.join(', ')+'.':''):'No supported, clearly labeled quote fields were found. Enter this form manually; nothing was submitted.'};
+  return {filled,skipped,coverage,complete,message:(returnAddressNote?returnAddressNote+' ':'')+(filled.length?'Filled '+(scope==='box'?'Box '+sequence+' of '+count:count>1?'all '+count+' boxes':'the package')+'. Check every field, unit, service and extra, then use the carrier’s own Get Quote button. Nothing was submitted.'+(skipped.length?' Enter/check manually: '+skipped.join(', ')+'.':''):'No supported, clearly labeled quote fields were found. Enter this form manually; nothing was submitted.')};
 }
 
 export function collectVisibleRateBlocks(shipment,target={scope:'shipment'}){
   const verify=true;
+  const returnAddressNote=shipment?.customReturnAddress===true?'Enter/check store ship-from and customer return address separately on carrier website.':'';
 
   const visible=el=>{if(!el.getClientRects().length||el.closest('[hidden],[aria-hidden="true"],[inert]'))return false;for(let node=el;node;node=node.parentElement){const style=getComputedStyle(node);if(style.visibility==='hidden'||style.visibility==='collapse'||style.display==='none'||style.opacity==='0')return false;}return true;};
   const fail=error=>({error,filled:[],skipped:[],complete:false});
@@ -164,7 +166,7 @@ export function collectVisibleRateBlocks(shipment,target={scope:'shipment'}){
   function area(el){let parent=el.parentElement;for(let i=0;parent&&i<4;i++,parent=parent.parentElement){const heading=parent.querySelector(':scope > legend,:scope > h2,:scope > h3,:scope > h4,:scope > [role="heading"]'),value=norm([parent.id,parent.getAttribute('data-testid'),heading?.innerText].filter(Boolean).join(' '));if(/\b(from|origin|sender|shipper|to|destination|recipient|receiver)\b/.test(value))return value;}return '';}
   const origin=shipment.originDetails||{},addressValues={originZip:shipment.origin,originStreet:origin.streetLines?.[0],originCity:origin.city,originState:origin.state,destinationZip:shipment.destination,destinationStreet:shipment.destinationStreet,destinationStreet2:shipment.destinationStreet2,destinationCity:shipment.destinationCity,destinationState:shipment.destinationState,country:shipment.country,shipDate:shipment.shipDate},used=new Set();
   for(const el of fields){
-    if(kind(el))continue;const d=describe(el);if(denied(d))continue;const context=area(el),from=/\b(from|origin|sender|shipper)\b/.test(d+' '+context),to=/\b(to|destination|recipient|receiver)\b/.test(d+' '+context);if(from&&to)continue;let key=null;
+    if(kind(el))continue;const d=describe(el);if(denied(d))continue;const context=area(el),from=/\b(from|origin|sender|shipper)\b/.test(d+' '+context),to=/\b(to|destination|recipient|receiver)\b/.test(d+' '+context);if(from&&to)continue;if(returnAddressNote&&/\b(from|origin|sender|shipper|return)\b/.test(d+' '+context))continue;let key=null;
     if(/\b(ship|shipping|shipment)\s*date\b/.test(d))key='shipDate';
     else if(/\b(zip|postal|postcode)\b/.test(d)&&from)key='originZip';else if(/\b(zip|postal|postcode)\b/.test(d)&&to)key='destinationZip';
     else if(/\b(city|town)\b/.test(d)&&from)key='originCity';else if(/\b(city|town)\b/.test(d)&&to)key='destinationCity';
@@ -178,11 +180,11 @@ export function collectVisibleRateBlocks(shipment,target={scope:'shipment'}){
     const mismatched=[];for(const task of tasks){const actual=String(task.el.value??'').trim();if(task.numeric?actual===''||!Number.isFinite(Number(actual))||Math.abs(Number(actual)-Number(task.value))>0.0001:norm(actual)!==norm(task.value))mismatched.push(task.label);else checkedFields.push(task.label);}
     if(mismatched.length)return fail('Visible carrier details differ: '+[...new Set(mismatched)].join(', ')+'. Fill this selection again and request fresh carrier prices before reading.');
     const blocks=[];for(const el of document.querySelectorAll('[data-testid*="rate" i],[data-testid*="service" i],[class*="rate" i],[class*="service" i],[class*="quote" i],[role="row"],article,li,tr,section')){if(blocks.length>=250)break;if(!visible(el))continue;const text=(el.innerText||'').trim();if(text.length>=10&&text.length<=1600&&/\bUSD\b|US\$/.test(text)&&/\d[.,]\d{2}/.test(text))blocks.push(text);}
-    return {pageUrl:location.origin+location.pathname,blocks,checkedFields,coverage,complete:coverage.matchedSequenceNumbers.length===selected.length};
+    return {pageUrl:location.origin+location.pathname,blocks,checkedFields,coverage,complete:coverage.matchedSequenceNumbers.length===selected.length,...(returnAddressNote?{message:returnAddressNote}:{})};
   }
   const filled=[];function set(el,value){if(el.tagName==='SELECT'){const option=[...el.options].find(item=>norm(item.value)===norm(value)||norm(item.textContent)===norm(value));if(!option)return false;el.value=option.value;}else{const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set;if(!setter)return false;setter.call(el,value);}el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));return true;}
   for(const task of tasks){if(set(task.el,task.value))filled.push(task.label);else skipped.push(task.label);}
   const complete=coverage.matchedSequenceNumbers.length===selected.length&&tasks.filter(task=>task.numeric).every(task=>task.el.isConnected&&visible(task.el)&&String(task.el.value).trim()!==''&&Number.isFinite(Number(task.el.value))&&Math.abs(Number(task.el.value)-Number(task.value))<=0.0001);
   if(group&&!complete)return {error:'The carrier form did not retain every selected box value. Check the form and Fill again; reading prices is blocked.',filled,skipped,coverage,complete:false};
-  return {filled,skipped,coverage,complete,message:filled.length?'Filled '+(scope==='box'?'Box '+sequence+' of '+count:count>1?'all '+count+' boxes':'the package')+'. Check every field, unit, service and extra, then use the carrier’s own Get Quote button. Nothing was submitted.'+(skipped.length?' Enter/check manually: '+skipped.join(', ')+'.':''):'No supported, clearly labeled quote fields were found. Enter this form manually; nothing was submitted.'};
+  return {filled,skipped,coverage,complete,message:(returnAddressNote?returnAddressNote+' ':'')+(filled.length?'Filled '+(scope==='box'?'Box '+sequence+' of '+count:count>1?'all '+count+' boxes':'the package')+'. Check every field, unit, service and extra, then use the carrier’s own Get Quote button. Nothing was submitted.'+(skipped.length?' Enter/check manually: '+skipped.join(', ')+'.':''):'No supported, clearly labeled quote fields were found. Enter this form manually; nothing was submitted.')};
 }

@@ -58,3 +58,27 @@ test('extension permissions are temporary and local; no network bypass, cookies 
   const manifest=JSON.parse(await readFile(new URL('../browser-helper/manifest.json',import.meta.url),'utf8'));assert.deepEqual(manifest.permissions,['activeTab','scripting']);assert.deepEqual(manifest.host_permissions,['http://127.0.0.1:4173/*']);assert.equal(manifest.externally_connectable,undefined);
   const tools=await readFile(new URL('../browser-helper/page-tools.mjs',import.meta.url),'utf8');assert.doesNotMatch(tools,/\.click\(|\.submit\(|requestSubmit\(|\bfetch\(|\.cookie\b|chrome\.cookies/);assert.equal(carrierForUrl('https://www.ups.com/us/en/shipping/quote'),'ups');assert.equal(carrierForUrl('https://ups.com.evil.test'),null);assert.equal(carrierForUrl('http://www.fedex.com'),null);
 });
+
+
+test('helper retains only a strict customer-return flag and never sender identity or address',()=>{
+  const sender={name:'PRIVATE CUSTOMER',phone:'2095550199',address:{streetLines:['987 PRIVATE RETURN','Unit 8'],city:'Private City',state:'CA',postalCode:'90210',countryCode:'US'}};
+  const normalized=normalizeHelperShipment({...shipment,sender,customReturnAddress:false});
+  assert.equal(normalized.customReturnAddress,true);assert.equal(normalized.origin,shipment.origin);
+  for(const value of ['PRIVATE CUSTOMER','2095550199','987 PRIVATE RETURN','Unit 8','Private City','90210'])assert.equal(JSON.stringify(normalized).includes(value),false,value);
+  assert.equal(Object.hasOwn(normalized,'sender'),false);
+  assert.equal(normalizeHelperShipment({...shipment,customReturnAddress:true}).customReturnAddress,true);
+  for(const value of ['true','false',1,0,{},null])assert.equal(normalizeHelperShipment({...shipment,customReturnAddress:value}).customReturnAddress,false);
+  assert.equal(normalizeHelperShipment({...shipment,sender:{address:{countryCode:'US'}}}).customReturnAddress,false,'Default country alone is not an entered sender');
+  for(const senderPart of [{name:'Name'},{phone:'2095550100'},{address:{streetLines:['Street']}},{address:{city:'City'}},{address:{state:'CA'}},{address:{postalCode:'90210'}}])assert.equal(normalizeHelperShipment({...shipment,sender:senderPart}).customReturnAddress,true);
+});
+
+test('customer-return flag survives normalization and snapshot fingerprint for one or multiple boxes',()=>{
+  const helper=createBrowserHelper(),first=helper.setPackage(session,{shipment}),withSender=helper.setPackage(session,{shipment:{...shipment,sender:{name:'PRIVATE CUSTOMER'}}});
+  assert.equal(first.shipment.customReturnAddress,false);assert.equal(withSender.shipment.customReturnAddress,true);
+  assert.notEqual(first.snapshotId,withSender.snapshotId);assert.notEqual(first.fingerprint,withSender.fingerprint);
+  assert.equal(helper.getPackage(session).shipment.customReturnAddress,true);
+  assert.equal(helper.setPackage(session,{shipment:withSender.shipment}).snapshotId,withSender.snapshotId,'Normalized requests retain the flag');
+  const multi=helper.setPackage(session,{shipment:{...shipment,customReturnAddress:true,packages:[shipment,{...shipment,weightLb:'7',height:'10'}]}});
+  assert.equal(multi.packageCount,2);assert.equal(multi.shipment.customReturnAddress,true);
+  assert.equal(helper.setPackage(session,{shipment:multi.shipment}).snapshotId,multi.snapshotId);
+});

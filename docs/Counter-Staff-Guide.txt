@@ -6,8 +6,13 @@ Double-click ShipSimple on the Windows desktop.
 Click Quick guide at the top whenever you need help.
 
 1. START THE CUSTOMER
-Click New shipment. Enter who receives the package and the delivery address.
-Use a saved recipient only if it is the correct person and address.
+Click New shipment.
+In 1 CUSTOMER / SENDER, enter the customer in front of you: their name,
+phone number and US return address. This is where an undeliverable box
+should come back. Copy customer & return address copies just these details.
+In 2 SHIP TO / RECIPIENT, enter the person receiving the box and their
+delivery address. Use a saved recipient only for the correct person.
+The store shipping ZIP stays separate: the boxes leave from the store.
 
 2. ENTER EVERY BOX
 Weigh each packed box. Enter pounds and ounces, then length, width and height.
@@ -17,8 +22,13 @@ If you need packing supplies or labor, open Add packing charges and add them.
 3. CHOOSE A SHIPPING PRICE
 Go to Enter carrier prices. Sign in on the carrier website as usual.
 Enter every box and get the final price for ALL the boxes.
-Type the service and that price into ShipSimple, or use Browser helper.
+Choose the service from the carrier dropdown and enter its final price,
+or use Browser helper. For an unlisted service, choose Other service / type it.
+Only choose a service actually offered for this shipment on the carrier site.
 Check the helper's results before adding them. Select the customer's service.
+Customer-return shipments require helper 0.2.1 or newer. Ask the manager to
+update/reload it if prompted. Check the store ship-from and customer return
+address separately on the carrier website; the helper leaves them for you.
 
 4. TAKE PAYMENT IN SILVER
 Copy price for Silver copies the full customer total.
@@ -29,7 +39,8 @@ Collect payment and keep the Silver receipt / ticket number.
 
 5. BUY AND CHECK THE LABELS
 On the chosen carrier website, buy and print the labels AFTER payment.
-Check the address, service and final cost before buying.
+Check BOTH the customer return address and delivery address, the service
+and final cost before buying.
 Match each label to its box. Check the whole label and barcode printed clearly.
 For international shipments, check and print every required customs document.
 

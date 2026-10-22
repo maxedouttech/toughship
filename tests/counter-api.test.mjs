@@ -71,3 +71,25 @@ test('browser helper review is session-bound and rejects changed package or stor
   await app.store.update(d=>{d.settings.origin.streetLines=['456 Changed Origin'];});assert.equal((await staff.request('/api/helper/accept',review)).status,409);
   await app.store.update(d=>{d.settings.origin.streetLines=['123 Origin Street'];});const accepted=await staff.request('/api/helper/accept',review);assert.equal(accepted.status,200,JSON.stringify(accepted.body));assert.equal(accepted.body.candidate.baseCents,1000);const repeated=await staff.request('/api/helper/accept',review);assert.equal(repeated.status,200);assert.deepEqual(repeated.body,accepted.body);
 });
+
+
+test('helper API keeps store origin while removing customer sender and preserving manual-return flag',async t=>{
+  const app=await start(t),staff=app.client();await staff.request('/api/session');
+  const sender={name:'PRIVATE CUSTOMER NAME',phone:'2095550199',address:{streetLines:['987 PRIVATE RETURN','Unit 8'],city:'Private City',state:'CA',postalCode:'90210',countryCode:'US'}};
+  const prepared=await staff.request('/api/helper/package',{shipment:{...SHIPMENT,origin:'90210',originDetails:sender.address,sender,customReturnAddress:false}});
+  assert.equal(prepared.status,200,JSON.stringify(prepared.body));assert.equal(prepared.body.shipment.customReturnAddress,true);
+  assert.equal(prepared.body.shipment.origin,'95354');assert.equal(prepared.body.shipment.originDetails.streetLines[0],'123 Origin Street');
+  for(const value of ['PRIVATE CUSTOMER NAME','2095550199','987 PRIVATE RETURN','Unit 8','Private City','90210'])assert.equal(JSON.stringify(prepared.body).includes(value),false,value);
+  for(const suffix of ['', '?senderSafety=separate-v0','?senderSafety=true']){
+    const legacy=await staff.request('/api/helper/package'+suffix);assert.equal(legacy.status,409);assert.equal(legacy.body.code,'HELPER_UPDATE_REQUIRED');assert.match(legacy.body.error,/0\.2\.1/);
+    assert.equal(legacy.body.shipment,undefined,'Legacy helper receives no snapshot to fill');assert.equal(JSON.stringify(legacy.body).includes('123 Origin Street'),false);assert.equal(JSON.stringify(legacy.body).includes('PRIVATE'),false);
+  }
+  const capable=await staff.request('/api/helper/package?senderSafety=separate-v1');assert.equal(capable.status,200);assert.deepEqual(capable.body,prepared.body);
+  const captured=await staff.request('/api/helper/capture',{snapshotId:prepared.body.snapshotId,carrier:'ups',pageUrl:'https://www.ups.com/us/en/shipping/quote',candidates:[{serviceName:'Ground',baseAmountUSD:'10.00',evidenceText:'UPS Ground USD 10.00 total'}]});assert.equal(captured.status,200);
+  const review={snapshotId:prepared.body.snapshotId,captureId:captured.body.capture.id,candidateIndex:0,confirmed:true,pricingBasis:'account',shipment:{...SHIPMENT,sender}};
+  const changed=await staff.request('/api/helper/accept',{...review,shipment:SHIPMENT});assert.equal(changed.status,409);assert.equal(changed.body.code,'STALE_HELPER_PACKAGE');
+  const accepted=await staff.request('/api/helper/accept',review);assert.equal(accepted.status,200,JSON.stringify(accepted.body));assert.equal(accepted.body.candidate.baseCents,1000);
+  assert.equal(app.requests.length,0,'Helper and customer details make no outbound service requests');
+  await staff.request('/api/helper/package',{shipment:SHIPMENT});
+  const ordinaryLegacy=await staff.request('/api/helper/package');assert.equal(ordinaryLegacy.status,200);assert.equal(ordinaryLegacy.body.shipment.customReturnAddress,false,'Old helper still supports shipments without customer return details');
+});

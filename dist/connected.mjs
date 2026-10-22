@@ -2,6 +2,7 @@ import {applyStoreSettings,packageData,copyText,announce,clearQuotes} from './ap
 import {packageCount,packageLabel,packageDetailsLines,packageField,showPackageErrors} from './packages-ui.mjs';
 import {formatMoney,parseMoneyToCents} from './quote-core.mjs';
 import {retailQuote,getPackingSelection} from './packing-state.mjs';
+import {getSenderInput,validateSenderFields} from './sender-ui.mjs';
 
 const $=id=>document.getElementById(id);
 const NAMES={dhl:'DHL Express',fedex:'FedEx',ups:'UPS',usps:'USPS'};
@@ -61,7 +62,7 @@ function showErrors(errors={}){
   if(first==='setup')openManager();else if(first==='customs')$('customs-check').focus();else packageField(first)?.focus();
 }
 function clearErrors(){document.querySelectorAll('#package-form .field-error').forEach(error=>error.textContent='');document.querySelectorAll('#package-form [aria-invalid]').forEach(field=>field.removeAttribute('aria-invalid'));}
-function shipmentPayload(){return {...packageData(),...Object.fromEntries(newFields.map(id=>[id,$(id).value.trim()])),customsConfirmed:$('customs-check').checked};}
+function shipmentPayload(){return {...packageData(),...Object.fromEntries(newFields.map(id=>[id,$(id).value.trim()])),customsConfirmed:$('customs-check').checked,...(getSenderInput()?{sender:getSenderInput()}:{})};}
 function fingerprint(){return JSON.stringify(shipmentPayload());}
 function invalidate(){generation++;controller?.abort();controller=null;search=null;selected=null;document.body.classList.remove('auto-selected');$('auto-price-content').hidden=true;$('rate-options').replaceChildren();$('carrier-health').replaceChildren();$('rates-error').hidden=true;$('rate-message').textContent='Your connected carriers will appear here.';setSearching(false);document.dispatchEvent(new CustomEvent('shipsimple:invalidate'));}
 function setSearching(busy){const button=$('package-form').querySelector('[type=submit]');button.disabled=busy;button.textContent=busy?'Checking carriers…':state&&automatic?'Find shipping prices →':'Continue to shipping prices →';$('automatic-results').setAttribute('aria-busy',String(busy));}
@@ -120,6 +121,7 @@ function renderSelected(){
 
 $('package-form').addEventListener('submit',async event=>{
   if(!state||!automatic)return;event.preventDefault();event.stopImmediatePropagation();
+  if(!validateSenderFields({show:true,focus:true}).valid){announce('Finish the highlighted customer and return-address fields first.');return;}
   clearErrors();const payload=shipmentPayload();invalidate();const requestGeneration=generation;const key=fingerprint();
   if(!state.settings.configured){openManager();return;}
   setSearching(true);$('automatic-results').hidden=false;$('rates-error').hidden=true;$('rate-message').textContent='Checking connected carriers. This usually takes a few seconds…';
@@ -190,7 +192,7 @@ try{if(location.hostname==='127.0.0.1'){
     document.querySelector('footer').lastElementChild.textContent='Shipment details stay in memory. Carrier API requests go directly to official carrier endpoints.';
   }}}
 }catch{/* Hosted static previews retain the clearly labelled website/manual workflow. */}
-if(!state){const local=location.hostname==='127.0.0.1';const notice=text('p',local?'The local counter connection is unavailable. Reload the page or reopen Start ShipSimple before quoting.':'ShipSimple 1.6.1 web preview. Packing charges, customer receipts, counter records and encrypted backups run in the local Windows app. Website quote comparison is available here.','preview-notice');if(!local){const link=text('a','Open installed Windows counter ↗');link.href='http://127.0.0.1:4173';link.target='_blank';link.rel='noopener noreferrer';notice.append(document.createTextNode(' '),link);}document.querySelector('.intro').after(notice);if(local){document.querySelectorAll('#package-form input,#package-form select,#package-form button,#carrier-cards input,#carrier-cards select,#carrier-cards button').forEach(field=>field.disabled=true);$('settings-button').disabled=true;$('markup-button').disabled=true;}}
+if(!state){const local=location.hostname==='127.0.0.1';const notice=text('p',local?'The local counter connection is unavailable. Reload the page or reopen Start ShipSimple before quoting.':'ShipSimple 1.7.0 web preview. Packing charges, customer receipts, counter records and encrypted backups run in the local Windows app. Website quote comparison is available here.','preview-notice');if(!local){const link=text('a','Open installed Windows counter ↗');link.href='http://127.0.0.1:4173';link.target='_blank';link.rel='noopener noreferrer';notice.append(document.createTextNode(' '),link);}document.querySelector('.intro').after(notice);if(local){document.querySelectorAll('#package-form input,#package-form select,#package-form button,#carrier-cards input,#carrier-cards select,#carrier-cards button').forEach(field=>field.disabled=true);$('settings-button').disabled=true;$('markup-button').disabled=true;}}
 
 export function getContext(){return {state,automatic,selected:retailQuote(selected),shipment:state?shipmentPayload():null,generation};}
 export async function refreshConnectedState({invalidateQuotes=true}={}){state=await api('/api/session',undefined,'GET');if(invalidateQuotes)invalidate();refreshState();renderManager();return state;}

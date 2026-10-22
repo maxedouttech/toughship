@@ -1,0 +1,58 @@
+@media screen {
+  .shipping-people { display:grid; grid-template-columns:minmax(0,1fr); gap:26px; margin:8px 0 24px; }
+  .people-card { min-width:0; border:2px solid #93adbf; border-radius:14px; padding:26px; background:#f6f9fc; margin:0; }
+  .people-card .people-heading { display:flex; align-items:flex-start; justify-content:flex-start; gap:16px; margin:-26px -26px 22px; padding:24px 26px; background:#284e65; border-radius:11px 11px 0 0; color:#fff; }
+  .people-recipient .people-heading { background:#263c50; }
+  .people-number { display:grid; place-items:center; width:46px; height:46px; flex-shrink:0; border:2px solid #bcd0df; border-radius:50%; font-size:25px; font-weight:800; }
+  body .people-heading h3 { font-size:clamp(28px,2vw,34px); font-weight:800; line-height:1.15; letter-spacing:.2px; margin:0 0 9px; color:#fff; }
+  body .people-heading p { color:#fff; font-size:18px; font-weight:600; line-height:1.45; margin:0; }
+  .people-explanation { font-size:16px; line-height:1.6; color:#334e63; margin:0 0 22px; }
+  .people-card h4 { font-size:18px; font-weight:800; margin:26px 0 14px; color:#263c50; }
+  .people-contact-grid,.people-street-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .people-town-grid { display:grid; grid-template-columns:1.5fr .8fr 1fr; gap:16px; margin-top:18px; }
+  .people-card label { font-size:15px; }
+  .people-card .route-fields { display:grid; grid-template-columns:1.2fr 1fr; gap:18px; margin-top:22px; }
+  .people-card .route-fields>label { grid-column:auto; grid-row:auto; }
+  .people-card .destination-details { margin-top:18px; gap:18px; }
+  .people-card .counter-contact-grid { gap:18px; }
+  .people-card .counter-contact-extras { margin-bottom:0; }
+  .people-card .customer-save-row { border-bottom:0; padding-bottom:0; }
+  .people-card .counter-section-heading { margin:0; }
+  .people-return-instruction { font-size:14px; line-height:1.65; border-left:4px solid #6f94ad; padding:12px 15px; margin:18px 0 0; background:#e4edf4; }
+  .people-tools { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; }
+  .people-store-origin { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px 24px; background:#e6edf3; border:1px solid #bacbda; border-radius:10px; padding:18px 22px; margin:0 0 28px; }
+  .people-store-origin>div { flex:1 1 240px; }
+  .people-store-origin strong { font-size:16px; font-weight:800; }
+  .people-store-origin p { font-size:14px; color:var(--muted); margin:6px 0 0; }
+  .people-store-origin>label { width:200px; flex-shrink:0; }
+  .people-package-title { font-size:24px; font-weight:800; line-height:1.35; margin:24px 0 18px; color:#263c50; }
+  .people-sender .field-error { margin:7px 0 0; }
+  .service-picker { display:block; width:100%; }
+  .service-picker-hint { display:block; font-size:13px; color:var(--muted); line-height:1.6; margin-top:8px; }
+  .service-custom { margin-top:12px; }
+  .sender-completion-summary { border:2px solid #93adbf; border-radius:10px; padding:16px; background:#edf3f8; margin:18px 0; font-size:15px; line-height:1.6; }
+  .sender-completion-summary strong { display:block; font-size:18px; margin-bottom:8px; }
+  @media(min-width:1700px) {
+    .shipping-people { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:22px; }
+    .people-card { padding:24px; }
+    .people-card .people-heading { margin:-24px -24px 22px; padding:23px 24px; gap:12px; }
+    body .people-heading h3 { font-size:29px; }
+    .people-number { width:40px; height:40px; font-size:22px; }
+    .people-contact-grid,.people-street-grid { grid-template-columns:1fr; gap:16px; }
+  }
+  @media(max-width:650px) {
+    .people-card { padding:20px 16px; }
+    .people-card .people-heading { margin:-20px -16px 20px; padding:20px 16px; gap:12px; }
+    body .people-heading h3 { font-size:26px; overflow-wrap:normal; }
+    body .people-heading p { font-size:16px; }
+    .people-number { width:34px; height:34px; font-size:20px; }
+    .people-contact-grid,.people-street-grid,.people-town-grid { grid-template-columns:1fr; gap:16px; }
+    .people-card .counter-contact-grid,.people-card .route-fields { grid-template-columns:1fr; }
+    .people-card .route-fields>label { grid-column:auto; grid-row:auto; }
+    .people-card .people-explanation { font-size:15px; }
+    .people-tools button { width:100%; }
+    .people-store-origin { padding:16px; }
+    .people-store-origin>label { width:100%; }
+    .people-package-title { font-size:22px; }
+  }
+}

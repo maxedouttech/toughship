@@ -8,9 +8,10 @@ const bindings=createTabBindings();
 async function localRequest(path,body){
   if(location.origin!=='http://127.0.0.1:4173')throw Error('Open the local ShipSimple counter.');
   const allowed=['/api/helper/package','/api/helper/capture'];if(!allowed.includes(path))throw Error('Unsupported helper action.');
+  const endpoint=path==='/api/helper/package'&&body===undefined?path+'?senderSafety=separate-v1':path;
   const sessionResponse=await fetch('/api/session',{credentials:'same-origin',cache:'no-store'});if(!sessionResponse.ok)throw Error('Open ShipSimple and refresh its session.');
   const session=await sessionResponse.json();
-  const response=await fetch(path,{method:body===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',headers:body===undefined?{}:{'Content-Type':'application/json','X-CSRF-Token':session.csrfToken},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
+  const response=await fetch(endpoint,{method:body===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',headers:body===undefined?{}:{'Content-Type':'application/json','X-CSRF-Token':session.csrfToken},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
   const result=await response.json();if(!response.ok)throw Error(result.error||'ShipSimple could not confirm this helper action.');return result;
 }
 async function appRequest(path,body){const tabs=await chrome.tabs.query({url:APP+'/*'});if(!tabs.length)throw Error('Keep ShipSimple open at http://127.0.0.1:4173, and prepare the boxes in Browser helper.');if(tabs.length!==1)throw Error('Keep one ShipSimple counter tab open so the shipment cannot be confused.');const [result]=await chrome.scripting.executeScript({target:{tabId:tabs[0].id},world:'MAIN',func:localRequest,args:body===undefined?[path]:[path,body]});if(result?.error)throw Error('ShipSimple could not confirm this helper action.');return result.result;}
@@ -41,7 +42,7 @@ async function run(message){
   const candidates=parseRateBlocks(result.result?.blocks,carrier,{...target,packageCount});
   if(!candidates.length)throw Error(packageCount>1&&target.scope==='shipment'?'No clear whole-shipment USD total with exactly '+packageCount+' boxes was found. Use separate Box 1, Box 2 quotes, or enter the final combined carrier price manually. The helper will not use a first-box price.':'No unambiguous visible service and USD price was found. The helper will not guess a currency or choose between different prices.');
   const capture=await appRequest('/api/helper/capture',{snapshotId:snapshot.snapshotId,carrier,candidates,pageUrl:result.result.pageUrl,...target,coverage:result.result.coverage});
-  return {ok:true,message:capture.message||candidates.length+' price option(s) sent to ShipSimple. Open Browser helper there to review each selected box, service and final total.'};
+  return {ok:true,message:(capture.message||candidates.length+' price option(s) sent to ShipSimple. Open Browser helper there to review each selected box, service and final total.')+(result.result.message?' '+result.result.message:'')};
 }
 chrome.runtime.onMessage.addListener((message,sender,respond)=>{if(sender.id!==chrome.runtime.id||sender.tab||!['status','fill','read'].includes(message?.action))return false;run(message).then(respond,error=>respond({ok:false,message:error?.message||'The helper could not confirm that action.'}));return true;});
 chrome.tabs.onRemoved.addListener(tabId=>bindings.clear(tabId));
