@@ -1,4 +1,6 @@
-# ShipSimple 1.10.0 — Windows shipping counter
+# ShipSimple 1.11.0 — Windows shipping counter
+
+Version 1.11 extends optional automatic copying to **DHL, FedEx, UPS and USPS** with helper **0.6.0**. On a supported quote screen, the helper copies visible box details and complete USD service estimates into the matching carrier card; ShipSimple adds the saved 20% markup and packing charges once. Missing or mismatched route, date, address type, package or price proof pauses copying and clears old automatic prices. Carrier account layouts still need live acceptance; a fixture test does not certify a business login. See [automatic carrier prices](docs/Automatic-Carrier-Prices.md) and the [1.11 validation report](docs/Validation-Report-1.11.md) for supported screens and remaining checks.
 
 Version 1.10 adds optional **automatic DHL website prices** with browser helper **0.5.0**. Keep your existing DHL login, turn on **Automatically fill ShipSimple from this DHL tab**, then separately enable **Also copy DHL prices and show our 20% markup**. The helper reads supported visible delivery options and their complete shipment summary. ShipSimple shows the raw DHL cost, applies the saved store markup once, and adds selected packing charges once. A matching shipment can use the copied price; a mismatch stays a clearly labeled estimate until corrected and requoted. Multiple services require a choice, and staff still select the quote before taking payment. This feature never buys or prints a label. Read [automatic DHL prices](docs/DHL-Automatic-Prices.md) and the [1.10 validation report](docs/Validation-Report-1.10.md).
 
@@ -28,7 +30,7 @@ This release is a local Windows 11 application with a browser interface. It adds
 
 ## Windows 11 quick start
 
-1. Extract the complete **ShipSimple-Windows-1.10.0.zip** to a permanent, normal folder, such as a ShipSimple folder in Documents. Open the extracted folder rather than running files inside the ZIP.
+1. Extract the complete **ShipSimple-Windows-1.11.0.zip** to a permanent, normal folder, such as a ShipSimple folder in Documents. Open the extracted folder rather than running files inside the ZIP.
 2. Double-click **Start ShipSimple.cmd** in the package root. It opens the local counter in the default browser at [http://127.0.0.1:4173](http://127.0.0.1:4173).
 3. Optionally open `windows` and run **Create Desktop Shortcut.cmd**. This creates a shortcut for the current Windows user only. Keep the extracted folder in its current location.
 4. Open **Store setup**, complete the manager setup below, and perform account verification before serving customers.

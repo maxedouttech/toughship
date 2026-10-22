@@ -1,8 +1,8 @@
 # ShipSimple Carrier Helper
 
-This optional local Edge/Chrome extension uses the carrier tabs where staff already signed in. **Get prices** fills supported quote fields and sends clearly identified visible USD price candidates to ShipSimple. It can also copy already entered **DHL package weights and sizes back into ShipSimple**, without first preparing a shipment. A separate optional switch automatically copies supported **DHL website estimates**, with the store markup calculated in ShipSimple. **Buy & print** fills supported shipping details after Silver payment is confirmed, reads clearly labeled purchase-confirmation tracking candidates for review, and explains Zebra printing. Staff use the carrier's own purchase and print buttons. The helper does not submit any carrier form or buy a label.
+This optional local Edge/Chrome extension uses the carrier tabs where staff already signed in. **Get prices** fills supported quote fields and sends clearly identified visible USD price candidates to ShipSimple. Separate optional switches automatically copy supported package measurements and website estimates, with the store markup calculated once in ShipSimple. **Buy & print** fills supported shipping details after Silver payment is confirmed, reads clearly labeled purchase-confirmation tracking candidates for review, and explains Zebra printing. Staff use the carrier's own purchase and print buttons. The helper does not submit any carrier form or buy a label.
 
-Version **0.5.0** supports **1–20 boxes using existing DHL Express, FedEx, UPS and USPS website logins**, without API credentials or new carrier accounts. Automatic DHL prices require local ShipSimple **1.10.0 or later**. Box-only copying requires local ShipSimple **1.9.0 or later** and helper **0.4.0 or later**. The hosted preview does not expose the local helper connection.
+Version **0.6.0** supports **1–20 boxes using existing DHL Express, FedEx, UPS and USPS website logins**, without API credentials or new carrier accounts. The new carrier-bound automatic workflow requires local ShipSimple **1.11.0 or later**. The hosted preview does not expose the local helper connection. A carrier button being available does not mean every carrier page can supply the proof required for automatic prices.
 
 ## One-time setup on this PC
 
@@ -10,9 +10,21 @@ Version **0.5.0** supports **1–20 boxes using existing DHL Express, FedEx, UPS
 2. In Edge open `edge://extensions`, or in Chrome open `chrome://extensions`.
 3. Turn on **Developer mode**, choose **Load unpacked**, and select this `browser-helper` folder (the folder containing `manifest.json`). Pin the extension so its button is easy to find.
 
-For an update, load the `browser-helper` folder from the new permanent Windows package, or replace the existing installed folder and click **Reload** on its extension card. Check that the card shows **0.5.0**. Keep the installed folder in place. Update the local Windows app too; reloading the helper does not update a running older app. The update adds no permissions.
+For an update, load the `browser-helper` folder from the new permanent Windows package, or replace the existing installed folder and click **Reload** on its extension card. Check that the card shows **0.6.0**. Keep the installed folder in place. Update the local Windows app too; reloading the helper does not update a running older app. The update adds no permissions.
 
 No extension-store account is needed for this local installation. Browser policy may prevent unpacked extensions on a managed PC.
+
+## Automatically copy carrier prices
+
+Keep exactly one local ShipSimple counter tab open in the same Chrome or Edge profile as the carrier. On the carrier's quote page, open the helper and turn on **Also copy [carrier] prices and show our 20% markup**. This also enables box copying. Check the resulting service, carrier cost and customer estimate in ShipSimple, choose the service and select the quote. Packing charges are added once separately. A changed customer or shipment stops the old connection; restart it explicitly on the correct carrier tab when needed.
+
+Automatic prices need visible proof of both countries/cities/postal codes, complete ship date, delivery address type for FedEx/UPS/USPS, every box's packed lb/in measurements, declared goods value, supported options and a clear whole-shipment USD estimate. Missing, conflicting or unsupported proof clears the previous estimate and leaves copying paused. The helper does not guess a carrier service from a delivery time, use a bare dollar amount without USD proof, or use a first-box price as a multi-box shipment total. If shipment details change while an old price remains visible, get fresh carrier rates. When recalculation returns the same amount, explicitly stop and restart copying after checking the new result.
+
+- **DHL:** supports the inspected MyDHL package editor and delivery-options summary described below.
+- **FedEx:** supports the inspected US guest rating form with **Your Packaging**, pickup off, added liability off, signature options off and non-standard packaging off. Residence/commercial selection is copied as proof and must match ShipSimple. A single or multi-box estimate needs the visible **Packages** count and **Total weight** to match every box. An unchecked added-liability control corresponds to declared value **$0.00** in this baseline; nonzero declared values and extra services need a manually checked price. Visible `magr-rate-price` text is used, never an old amount in a toggle button's accessibility label.
+- **UPS and USPS:** the guarded visible-label adapter supports complete quote forms/summaries with the proof above. Their signed-in business-account layouts still need acceptance on the store PC. UPS's inspected public estimator hides required service/route proof; USPS's inspected page requires sign-in. Those pages remain paused rather than importing an unverified amount. Continue with the existing reviewed manual workflow when proof is unavailable.
+
+Automated tests use offline carrier fixtures as well as the separately documented live checks. Fixture checks do not establish business-account compatibility. No extra permissions, carrier account, password access, cookie access or private carrier API is used. Automatic copying never pays, submits, buys or prints.
 
 ## Automatically copy DHL prices
 
@@ -37,7 +49,7 @@ See [the simple staff price guide](../docs/DHL-Automatic-Prices.md). For unsuppo
 
 DHL preset packaging dimensions are read from their visible text. For quantity greater than one, each copied box retains that row's full per-box packed weight and dimensions. Different rows retain their own measurements. The whole copy is refused when any visible row is incomplete or ambiguous, units are missing/mixed/metric, or quantities expand beyond 20 boxes. Change DHL to lb/in rather than relying on a guessed conversion. Hidden summary rows are ignored. A results page without editable structured package rows needs **Edit package details** before copying.
 
-Box-only copying does not copy addresses, customer details, packaging names, prices, credentials or payment information. It does not prepare or pair a carrier quote automatically, submit a carrier form, or buy a label. The manual review expires after 10 minutes and is tied to the current ShipSimple session. Automatic consent is kept only in memory; a suspended/restarted helper cannot silently restore it. A short connection watchdog stops automatic filling if the helper disappears. Turn the option on again when needed. Shipping holds and an active paid Buy & print workflow block box copying. Other carriers' package copying remains manual until their individual adapters are validated.
+Box-only copying does not copy addresses, customer details, packaging names, prices, credentials or payment information. It does not prepare or pair a carrier quote automatically, submit a carrier form, or buy a label. The manual review expires after 10 minutes and is tied to the current ShipSimple session. Automatic consent is kept only in memory; a suspended/restarted helper cannot silently restore it. A short connection watchdog stops automatic filling if the helper disappears. Turn the option on again when needed. Shipping holds and an active paid Buy & print workflow block box copying. FedEx automatic package copying uses the inspected fdk fields; UPS/USPS require the complete visible labelled fields described above. Their signed-in layouts still need store-account acceptance.
 
 ## Quote one box
 
@@ -81,7 +93,7 @@ The extension's **How to print on the Zebra** button only displays instructions.
 
 In **Get prices**, when a customer sender or return address is entered in ShipSimple, the helper receives only a `customReturnAddress: true` flag. It does not receive that customer's name, phone number, or return address. Store settings remain the physical shipping origin used for rates.
 
-The local app blocks older helpers from receiving these quote shipments. Reload/update the unpacked helper to **0.5.0** for automatic DHL prices, and use local app **1.10.0**. Box-only copying needs helper **0.4.0** and app **1.9.0** or later. Replacing the Windows app alone does not reload an extension already open in the browser. Paid workflow access requires the paid helper capability and durable Silver payment confirmation.
+The local app blocks older helpers from receiving these quote shipments. Reload/update the unpacked helper to **0.6.0** for automatic carrier prices, and use local app **1.11.0**. Box-only copying needs helper **0.4.0** and app **1.9.0** or later. Replacing the Windows app alone does not reload an extension already open in the browser. Paid workflow access requires the paid helper capability and durable Silver payment confirmation.
 
 **Enter/check store ship-from and customer return address separately on carrier website.** The helper leaves from/origin/sender/shipper fields untouched for these shipments, because carrier websites may use those labels for different address purposes. It can still fill supported destination and box fields. Read checks those supported fields; it does not claim to verify the manually entered ship-from or return address. Check both addresses yourself before requesting a fresh quote and again before purchasing the label.
 

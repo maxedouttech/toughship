@@ -61,7 +61,7 @@ test('guided isolated-world functions never click, submit, print, download, fetc
   assert.doesNotMatch(source,/\.click\(|\.submit\(|requestSubmit\(|\bfetch\(|\.print\(|chrome\.(?:downloads|cookies)|\.cookie\b/);
   assert.doesNotMatch(source,/^\s*import /m);
   const manifest=JSON.parse(await readFile(new URL('../browser-helper/manifest.json',import.meta.url),'utf8'));
-  assert.equal(manifest.version,'0.5.0');assert.deepEqual(manifest.permissions,['activeTab','scripting']);assert.deepEqual(manifest.host_permissions,['http://127.0.0.1:4173/*']);
+  assert.equal(manifest.version,'0.6.0');assert.deepEqual(manifest.permissions,['activeTab','scripting']);assert.deepEqual(manifest.host_permissions,['http://127.0.0.1:4173/*']);
 });
 
 async function workerFixture({value=packet(),failPaid=false,race=false}={}){

@@ -17,7 +17,7 @@ async function fixture({carrierUrl='https://mydhl.express.dhl/us/en/home.html#/s
 
 test('DHL import availability is independent of an absent prepared shipment',async()=>{
   const run=await fixture();try{
-    const status=await run.send({action:'package-status'});assert.deepEqual(status,{ok:true,packageStatus:{carrier:'dhl',canImport:true}});assert.equal(run.calls.length,0);
+    const status=await run.send({action:'package-status'});assert.deepEqual(status,{ok:true,packageStatus:{carrier:'dhl',canImport:true,canAuto:true}});assert.equal(run.calls.length,0);
     assert.equal((await run.send({action:'status'})).ok,false);
     const copied=await run.send({action:'read-package'});assert.equal(copied.ok,true);assert.match(copied.message,/copied boxes/);
     const capture=run.calls.find(call=>call.world==='MAIN'&&call.args[0]==='/api/helper/box-import');assert.deepEqual(capture.args[1],{carrier:'dhl',pageUrl:'https://mydhl.express.dhl/us/en/home.html',packages});
@@ -30,7 +30,7 @@ test('box import does not bind price reading or bypass prepared package checks',
 });
 
 test('other carriers cannot invoke DHL import and no external data is captured on parsing failure',async()=>{
-  const wrong=await fixture({carrierUrl:'https://www.fedex.com/shipping'});try{assert.equal((await wrong.send({action:'package-status'})).packageStatus.canImport,false);assert.equal((await wrong.send({action:'read-package'})).ok,false);assert.equal(wrong.calls.length,0);}finally{wrong.finish();}
+  const wrong=await fixture({carrierUrl:'https://www.fedex.com/shipping'});try{assert.deepEqual((await wrong.send({action:'package-status'})).packageStatus,{carrier:'fedex',canImport:false,canAuto:true});assert.equal((await wrong.send({action:'read-package'})).ok,false);assert.equal(wrong.calls.length,0);}finally{wrong.finish();}
   const bad=await fixture({readError:'Package row 2 has incomplete dimensions.'});try{const result=await bad.send({action:'read-package'});assert.equal(result.ok,false);assert.match(result.message,/incomplete dimensions/);assert.equal(bad.calls.filter(call=>call.world==='MAIN').length,0);}finally{bad.finish();}
 });
 
@@ -42,5 +42,5 @@ test('DHL measurement reader is self-contained, read-only, bounded and excludes 
   const source=await readFile(new URL('../browser-helper/dhl-package-import.mjs',import.meta.url),'utf8');
   assert.doesNotMatch(source,/^\s*import /m);assert.doesNotMatch(source,/\.click\(|\.submit\(|requestSubmit\(|\bfetch\(|dispatchEvent\(|\.cookie\b|localStorage|sessionStorage|angular\.|\.scope\(|\.value\s*=/);
   assert.doesNotMatch(source,/destination|recipient|sender|street|postal|\.innerHTML|outerHTML|document\.body/);
-  const manifest=JSON.parse(await readFile(new URL('../browser-helper/manifest.json',import.meta.url),'utf8'));assert.equal(manifest.version,'0.5.0');assert.deepEqual(manifest.permissions,['activeTab','scripting']);assert.deepEqual(manifest.host_permissions,['http://127.0.0.1:4173/*']);
+  const manifest=JSON.parse(await readFile(new URL('../browser-helper/manifest.json',import.meta.url),'utf8'));assert.equal(manifest.version,'0.6.0');assert.deepEqual(manifest.permissions,['activeTab','scripting']);assert.deepEqual(manifest.host_permissions,['http://127.0.0.1:4173/*']);
 });

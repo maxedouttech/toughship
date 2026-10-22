@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Synthetic labelled carrier quote fixture</title></head><body>
+<p>OFFLINE TEST FIXTURE — not a carrier page or business-account acceptance.</p><div id="quote-fixture">
+<fieldset><legend>Ship from</legend><dl><dt>Country</dt><dd>United States</dd><dt>Postal code</dt><dd>95324</dd><dt>City</dt><dd>Hilmar</dd></dl></fieldset>
+<fieldset><legend>Ship to</legend><dl><dt>Country</dt><dd>United States</dd><dt>Postal code</dt><dd>68134</dd><dt>City</dt><dd>Omaha</dd></dl></fieldset>
+<fieldset class="box"><legend>Box 1</legend><label>Weight lb<input name="weight" value="2.2"></label><label>Length inches<input name="length" value="10.08"></label><label>Width inches<input name="width" value="5.55"></label><label>Height inches<input name="height" value="5.47"></label></fieldset>
+<label>Delivery address type<select name="address-type"><option>Commercial</option><option>Residential</option></select></label>
+<label>Ship date<input type="date" name="ship-date" value="2026-10-21"></label>
+<label>Declared value USD<input name="declared-value" value="50.00"></label>
+<label>Shipment protection<select name="protection"><option>No insurance</option><option>Insurance</option></select></label>
+<label>Signature option<select name="signature"><option>No signature required</option><option>Signature required</option></select></label>
+<label>Packaging type<select name="packaging"><option>Your Packaging</option><option>Carrier box</option></select></label>
+<article class="service-card"><h2>FedEx Ground</h2><p>Shipment total for 1 package: USD 40.25</p></article>
+</div><script type="module">import {readCarrierQuoteDetails} from '../carrier-quote-import.mjs';window.readCarrierQuoteDetails=readCarrierQuoteDetails;</script></body></html>

@@ -16,11 +16,11 @@ foreach ($item in $sourceItems) { Copy-Item -LiteralPath (Join-Path $projectDire
 $helperDirectory = Join-Path $packageDirectory 'browser-helper'
 New-Item -ItemType Directory -Path $helperDirectory -Force | Out-Null
 # Only production extension files belong in the staff download.
-foreach ($item in @('manifest.json','background.mjs','popup.html','popup.mjs','popup.css','page-tools.mjs','website-tools.mjs','dhl-package-import.mjs','dhl-auto-sync.mjs','dhl-quote-import.mjs','rate-parser.mjs','tab-bindings.mjs','README.md')) {
+foreach ($item in @('manifest.json','background.mjs','popup.html','popup.mjs','popup.css','page-tools.mjs','website-tools.mjs','dhl-package-import.mjs','dhl-auto-sync.mjs','dhl-quote-import.mjs','carrier-quote-import.mjs','rate-parser.mjs','tab-bindings.mjs','README.md')) {
   Copy-Item -LiteralPath (Join-Path $projectDirectory ('browser-helper\' + $item)) -Destination $helperDirectory
 }
 New-Item -ItemType Directory -Path (Join-Path $packageDirectory 'docs') -Force | Out-Null
-foreach ($item in @('Windows-Quick-Start.txt','Counter-Staff-Guide.txt','fedex-ups-api.md','dhl-usps-api.md','fedex-ups-shipping.md','dhl-usps-shipping.md','multi-box-carriers.md','zebra-printing.md','Validation-Report-1.5.md','Validation-Report-1.6.md','Validation-Report-1.7.md','Validation-Report-1.7.1.md','Validation-Report-1.8.md','Validation-Report-1.9.md','Validation-Report-1.10.md','DHL-Box-Import.md','DHL-Automatic-Prices.md','Guided-Buy-Print.md','Carrier-Service-Names.md','counter-operations.md')) { Copy-Item -LiteralPath (Join-Path $projectDirectory ('docs\' + $item)) -Destination (Join-Path $packageDirectory 'docs') }
+foreach ($item in @('Windows-Quick-Start.txt','Counter-Staff-Guide.txt','fedex-ups-api.md','dhl-usps-api.md','fedex-ups-shipping.md','dhl-usps-shipping.md','multi-box-carriers.md','zebra-printing.md','Validation-Report-1.5.md','Validation-Report-1.6.md','Validation-Report-1.7.md','Validation-Report-1.7.1.md','Validation-Report-1.8.md','Validation-Report-1.9.md','Validation-Report-1.10.md','Validation-Report-1.11.md','DHL-Box-Import.md','DHL-Automatic-Prices.md','Automatic-Carrier-Prices.md','Guided-Buy-Print.md','Carrier-Service-Names.md','counter-operations.md')) { Copy-Item -LiteralPath (Join-Path $projectDirectory ('docs\' + $item)) -Destination (Join-Path $packageDirectory 'docs') }
 Copy-Item -LiteralPath (Join-Path $projectDirectory 'docs\Windows-Quick-Start.txt') -Destination (Join-Path $packageDirectory 'READ FIRST.txt')
 # Batch files use Windows line endings in the release, without changing source files.
 Get-ChildItem -LiteralPath $packageDirectory -Filter '*.cmd' -File -Recurse | ForEach-Object {

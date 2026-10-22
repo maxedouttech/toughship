@@ -66,7 +66,7 @@ async function run(message){
   if(message.action==='auto-status')return autoSync.status(tab);
   if(message.action==='auto-start')return autoSync.start(tab,{includeRates:message.includeRates??false});
   if(message.action==='auto-stop')return autoSync.stop(tab);
-  if(message.action==='package-status')return {ok:true,packageStatus:{carrier,canImport:carrier==='dhl'}};
+  if(message.action==='package-status')return {ok:true,packageStatus:{carrier,canImport:carrier==='dhl',canAuto:true}};
   if(message.action==='read-package'){
     if(carrier!=='dhl')throw Error('Box copying currently supports the official MyDHL Express package form. Other carriers stay manual.');
     const [result]=await chrome.scripting.executeScript({target:{tabId:tab.id},world:'ISOLATED',func:readDhlPackageDetails});
