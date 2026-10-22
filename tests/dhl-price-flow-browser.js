@@ -59,8 +59,8 @@ async page=>{
   assert((await selection()).shippingCustomerTotalCents===15931,'$132.76 plus 20% rounds once to $159.31 before packing');
   await capture(lease,await quote([one],[candidate('110.00'),candidate('130.00','DHL EXPRESS 12:00')]));
   assert(await main()===''&&await page.locator('#price-content').isHidden()&&!(await selection()),'A new multi-service list removes an old single-service cost and selected price');
-  assert(await page.locator('#dhl-auto-price-options button').count()===2,'Multiple DHL services offer two plainly named choices');
-  await page.getByRole('button',{name:'Use DHL EXPRESS DOMESTIC',exact:true}).click();assert(await main()==='110.00','Choosing a service copies only its $110 carrier cost');await select('$135.50');
+  assert(await page.locator('#dhl-auto-price-service option').count()===3,'Multiple DHL services offer a clearly priced dropdown with an explicit choice');
+  await page.locator('#dhl-auto-price-service').selectOption('DHL EXPRESS DOMESTIC');assert(await main()==='110.00','Choosing a service copies only its $110 carrier cost');await select('$135.50');
   await capture(lease,await quote([one,two],[candidate('300.00')]));
   const boxes=(await snapshot()).shipment.packages;assert(boxes.length===2&&boxes[1].weightLb==='7'&&boxes[1].weightOz==='4'&&boxes[1].length==='20','Whole-shipment quote copies two unequal boxes without losing per-box measurements');
   assert(await page.locator('#all-boxes-dhl').isChecked()&&await main()==='300.00','Complete two-box proof imports one whole-shipment carrier total');await select('$363.50');

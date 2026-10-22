@@ -154,6 +154,24 @@ test('a paid shipment revokes pending automatic DHL prices and stops late price 
   await app.store.update(data=>{data.shippingHold={id:randomUUID(),type:'website_workflow'};});const state=(await staff.request(base+'/status')).body;assert.equal(state.lease,null);assert.equal(state.pending,null);assert.equal((await staff.request(base+'/ack',{leaseId:lease.id,draftId,captureId:capture.body.pending.id})).status,409);assert.equal((await staff.request(base+'/start',{draftId,includeRates:true})).status,409);assert.equal((await app.jobs.listAll()).length,0);assert.equal(app.requests.length,0);
 });
 
+test('parallel four-carrier HTTP comparison keeps exact session and CSRF boundaries and independently acknowledges full multi-box quotes',async t=>{
+  const app=await start(t),staff=app.client(),other=app.client(),base='/api/helper/box-sync',draftId=randomUUID();await staff.request('/api/session');await other.request('/api/session');await staff.request(base+'/register',{previousDraftId:null,draftId,protocolVersion:2});
+  const sources={dhl:['https://mydhl.express.dhl/us/en/shipment.html','DHL EXPRESS DOMESTIC','104.73'],fedex:['https://www.fedex.com/en-us/online/rating.html','FedEx Ground','52.29'],ups:['https://www.ups.com/ship/guided/origin','UPS Ground','67.44'],usps:['https://cns.usps.com/label-manager','USPS Ground Advantage','34.12']},leases={};
+  for(const carrier of Object.keys(sources)){
+    const payload={draftId,carrier,includeRates:true,comparison:true};assert.equal((await staff.request(base+'/start',payload,{headers:{'x-csrf-token':'0'.repeat(64)}})).status,403);
+    const result=await staff.request(base+'/start',payload);assert.equal(result.status,200);assert.equal(result.body.protocolVersion,2);assert.equal(result.body.lease.carrier,carrier);leases[carrier]=result.body.lease;
+  }
+  for(const[carrier,[pageUrl,serviceName,amount]]of Object.entries(sources)){
+    const payload={leaseId:leases[carrier].id,draftId,sequence:1,state:'quote',carrier,pageUrl:pageUrl+'?account=PRIVATE',packages:[{weightLb:2.2,weightOz:0,length:11,width:6,height:6},{weightLb:4,weightOz:0,length:12,width:8,height:7}],quote:{origin:{countryName:'United States',postalCode:'95354',city:'Modesto'},destination:{countryName:'United States',postalCode:'10001',city:'New York'},shipDate:'2026-10-21',goodsValueUSD:'0.00',shipmentProtection:false,...(carrier==='dhl'?{}:{addressType:'commercial'}),scope:'shipment',packageCount:2,pricingBasis:'website',candidates:[{serviceName,baseAmountUSD:amount,evidenceText:serviceName+' Whole shipment total USD '+amount+' for 2 boxes.'}]}};
+    assert.equal((await staff.request(base+'/capture',payload,{headers:{'x-csrf-token':'0'.repeat(64)}})).status,403);assert.equal((await other.request(base+'/capture',payload)).status,409);assert.equal((await staff.request(base+'/capture',payload)).status,200);
+  }
+  let state=(await staff.request(base+'/status')).body;assert.equal(state.connections.length,4);assert.equal(state.lease.id,leases.usps.id);assert.equal(JSON.stringify(state).includes('PRIVATE'),false);
+  for(const source of state.connections){assert.equal(source.pending.packageCount,2);assert.equal(source.pending.packages[1].weightLb,4);assert.equal(source.pending.quote.candidates[0].baseCents,Math.round(Number(sources[source.carrier][2])*100));}
+  const fedex=state.connections.find(value=>value.carrier==='fedex'),ack={leaseId:fedex.lease.id,draftId,captureId:fedex.pending.id};assert.equal((await staff.request(base+'/ack',ack,{headers:{'x-csrf-token':'0'.repeat(64)}})).status,403);assert.equal((await staff.request(base+'/ack',ack)).status,200);
+  state=(await staff.request(base+'/status')).body;assert.equal(state.connections.find(value=>value.carrier==='fedex').pending,null);for(const carrier of['dhl','ups','usps'])assert.equal(state.connections.find(value=>value.carrier===carrier).pending.state,'quote');
+  await app.store.update(data=>{data.shippingHold={id:randomUUID(),type:'website_workflow'};});state=(await staff.request(base+'/status')).body;assert.deepEqual(state.connections,[]);assert.equal(state.lease,null);assert.equal(state.pending,null);assert.equal((await app.jobs.listAll()).length,0);assert.equal(app.requests.length,0,'Comparing website quotes never calls carrier APIs or purchases a label');
+});
+
 
 test('helper API keeps store origin while removing customer sender and preserving manual-return flag',async t=>{
   const app=await start(t),staff=app.client();await staff.request('/api/session');

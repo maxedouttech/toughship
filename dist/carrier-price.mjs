@@ -35,13 +35,16 @@ export function carrierQuoteMismatch(shipment,pending,origin={}){
   if(!validatePackage(shipment).valid||shipment.country!=='US'&&!shipment.customsConfirmed)return `Finish the shipment details above before using this ${name} estimate.`;
   return '';
 }
-let record=null,recordFingerprint='',chosenService=null;
+const records=new Map();
 const panels=new Map();
 const panelId=carrier=>carrier==='dhl'?'dhl-auto-price':`carrier-auto-price-${carrier}`;
-export function clearAutomaticCarrierPrices(){
-  record=null;recordFingerprint='';chosenService=null;
-  for(const carrier of Object.keys(carriers))clearAutomaticCarrierQuote(carrier);
-  for(const {root,list}of panels.values()){root.hidden=true;list.replaceChildren();}
+const notify=(carrier,state,message,price={})=>document.dispatchEvent(new CustomEvent('shipsimple:carrier-price-status',{detail:{carrier,state,message,...price}}));
+export function clearAutomaticCarrierPrices(carrier){
+  for(const id of carrier?[carrier]:Object.keys(carriers)){
+    records.delete(id);clearAutomaticCarrierQuote(id);
+    const panel=panels.get(id);if(panel){panel.root.hidden=true;panel.list.replaceChildren();}
+    notify(id,'waiting','Waiting for a fresh website quote.');
+  }
 }
 function ensure(carrier){
   if(panels.has(carrier))return panels.get(carrier);
@@ -49,31 +52,42 @@ function ensure(carrier){
   const panel={root,status,list};panels.set(carrier,panel);return panel;
 }
 export function showAutomaticCarrierPrices(pending){
-  if(!Object.hasOwn(carriers,pending?.carrier)){clearAutomaticCarrierPrices();return;}
-  const current=getPackageSnapshot(),old=record;
-  if(!old||old.carrier!==pending.carrier||JSON.stringify(old.quote)!==JSON.stringify(pending.quote)||recordFingerprint!==current.fingerprint)clearAutomaticCarrierPrices();
-  ensure(pending.carrier);record=pending;recordFingerprint=current.fingerprint;render();
+  if(!Object.hasOwn(carriers,pending?.carrier))return;
+  const current=getPackageSnapshot(),old=records.get(pending.carrier),unchanged=old&&JSON.stringify([old.pending.quote,old.pending.packages])===JSON.stringify([pending.quote,pending.packages])&&old.fingerprint===current.fingerprint;
+  if(!unchanged)clearAutomaticCarrierPrices(pending.carrier);
+  records.set(pending.carrier,{pending,fingerprint:current.fingerprint,chosenService:unchanged?old.chosenService:null});renderCarrier(pending.carrier);
 }
-function render(){
-  if(!record)return;
+function renderCarrier(carrier){
+  const entry=records.get(carrier);if(!entry)return;
+  const {pending:record,fingerprint:recordFingerprint}=entry;
   const current=getPackageSnapshot(),context=getContext(),settings=context.state?.settings;
-  if(current.fingerprint!==recordFingerprint||record.expiresAt<=Date.now()||context.state?.shipping?.hold){clearAutomaticCarrierPrices();return;}
+  if(current.fingerprint!==recordFingerprint||record.expiresAt<=Date.now()||context.state?.shipping?.hold){clearAutomaticCarrierPrices(carrier);return;}
   const {root,status,list}=ensure(record.carrier),name=carriers[record.carrier];
   root.hidden=false;list.replaceChildren();const mismatch=carrierQuoteMismatch(current.shipment,record,settings?.origin),candidates=record.quote.candidates;
-  status.textContent=mismatch?`Check shipment — ${mismatch}`:candidates.length===1?`${name} cost copied below. Select quote to use the customer price.`:`Choose the ${name} service the customer wants. Your store markup is already included below.`;
+  status.textContent=mismatch?`Check shipment — ${mismatch}`:candidates.length===1?`Total for all ${record.packageCount} ${record.packageCount===1?'box':'boxes'}. Select quote to use this price.`:`Choose a service. Every price below includes all ${record.packageCount} ${record.packageCount===1?'box':'boxes'} and your store charges.`;
   root.dataset.matched=String(!mismatch);
   if(mismatch)clearAutomaticCarrierQuote(record.carrier);
   const packing=getPackingSelection().packingTotalCents;
-  for(const candidate of candidates){
-    const baseCents=parseMoneyToCents(candidate.baseAmountUSD),price=calculateQuote(baseCents,settings?.markupPercent,parseMoneyToCents(settings?.flatFee));if(!price)continue;
-    const item=node('article',undefined,'dhl-auto-price-option');item.append(node('strong',candidate.serviceName));
+  const priced=candidates.map(candidate=>({candidate,baseCents:parseMoneyToCents(candidate.baseAmountUSD),price:calculateQuote(parseMoneyToCents(candidate.baseAmountUSD),settings?.markupPercent,parseMoneyToCents(settings?.flatFee))})).filter(item=>item.price);
+  if(candidates.length>1){
+    const label=node('label','Choose '+name+' service'),select=node('select');select.id=panelId(carrier)+'-service';select.dataset.autoService=carrier;label.htmlFor=select.id;select.disabled=!!mismatch;select.append(new Option('Choose a service — customer prices below',''));
+    for(const{candidate,price}of priced)select.append(new Option(`${formatMoney(price.totalCents+packing)} — ${candidate.serviceName}`,candidate.serviceName));
+    select.value=entry.chosenService||'';select.addEventListener('change',()=>{const live=records.get(carrier);if(live!==entry||getPackageSnapshot().fingerprint!==recordFingerprint||record.expiresAt<=Date.now()||carrierQuoteMismatch(getPackageSnapshot().shipment,record,getContext().state?.settings?.origin))return;entry.chosenService=select.value||null;renderCarrier(carrier);});list.append(label,select);
+  }
+  const chosen=priced.find(item=>candidates.length===1||item.candidate.serviceName===entry.chosenService);
+  if(!chosen&&priced.length){const lowest=Math.min(...priced.map(item=>item.price.totalCents+packing));const preview=node('div',undefined,'carrier-customer-preview');preview.append(node('span','Customer prices from'),node('strong',formatMoney(lowest)),node('small','Choose a service above to compare its full total.'));list.append(preview);}
+  if(chosen){
+    const {candidate,baseCents,price}=chosen,item=node('article',undefined,'dhl-auto-price-option');item.append(node('strong',candidate.serviceName));
     const breakdown=node('dl');for(const[label,value]of [[`${name} cost`,baseCents],[`Store markup (${settings.markupPercent}%)`,price.markupCents-(parseMoneyToCents(settings.flatFee)||0)],...(Number(settings.flatFee)?[['Handling fee',parseMoneyToCents(settings.flatFee)]]:[]),...(packing?[['Packing',packing]]:[]),['Customer estimate',price.totalCents+packing]]){const row=node('div');row.append(node('dt',label),node('dd',formatMoney(value)));breakdown.append(row);}item.append(breakdown);
-    if(candidates.length>1){const use=node('button',chosenService===candidate.serviceName?'✓ Copied below':`Use ${candidate.serviceName}`,'secondary-button');use.type='button';use.disabled=!!mismatch;use.addEventListener('click',()=>{if(!record||getPackageSnapshot().fingerprint!==recordFingerprint||record.expiresAt<=Date.now()||carrierQuoteMismatch(getPackageSnapshot().shipment,record,getContext().state?.settings?.origin))return;chosenService=candidate.serviceName;apply(candidate);render();});item.append(use);}
     list.append(item);
   }
-  if(!mismatch){const candidate=candidates.length===1?candidates[0]:candidates.find(item=>item.serviceName===chosenService);if(candidate)apply(candidate);else clearAutomaticCarrierQuote(record.carrier);}
+  let unavailable=mismatch;
+  if(!mismatch){if(chosen)unavailable=apply(entry,chosen.candidate);else clearAutomaticCarrierQuote(record.carrier);}
+  root.dataset.matched=String(!unavailable);
+  notify(carrier,unavailable?'check':'ready',unavailable||`${priced.length} ${priced.length===1?'service':'services'} ready · all ${record.packageCount} ${record.packageCount===1?'box':'boxes'}`,!unavailable&&priced.length?{totalCents:chosen?chosen.price.totalCents+packing:Math.min(...priced.map(item=>item.price.totalCents+packing)),from:!chosen,service:chosen?.candidate.serviceName||'Choose a service below'}:{});
 }
-function apply(candidate){try{importAutomaticCarrierQuote({carrier:record.carrier,candidate,pricingBasis:record.quote.pricingBasis,packageFingerprint:recordFingerprint,coveredCount:record.packageCount,expiresAt:record.expiresAt});}catch(error){clearAutomaticCarrierQuote(record.carrier);ensure(record.carrier).status.textContent=`Check shipment — ${error.message}`;}}
+function apply(entry,candidate){const record=entry.pending;try{importAutomaticCarrierQuote({carrier:record.carrier,candidate,pricingBasis:record.quote.pricingBasis,packageFingerprint:entry.fingerprint,coveredCount:record.packageCount,expiresAt:record.expiresAt});return '';}catch(error){clearAutomaticCarrierQuote(record.carrier);ensure(record.carrier).status.textContent=`Check shipment — ${error.message}`;return error.message;}}
+const render=()=>{for(const carrier of [...records.keys()])renderCarrier(carrier);};
 document.addEventListener('shipsimple:packing-changed',render);
-document.addEventListener('shipsimple:state',()=>{if(record)render();});
-setInterval(()=>{if(record&&record.expiresAt<=Date.now())clearAutomaticCarrierPrices();},1000);
+document.addEventListener('shipsimple:state',render);
+setInterval(()=>{for(const[carrier,entry]of records)if(entry.pending.expiresAt<=Date.now()){clearAutomaticCarrierPrices(carrier);notify(carrier,'expired','Price expired — get a fresh quote.');}},1000);

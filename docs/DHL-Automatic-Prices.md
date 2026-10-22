@@ -1,6 +1,6 @@
 # Automatically copy DHL shipping prices
 
-For **ShipSimple 1.11.0 / helper 0.6.0**, use [Copy carrier prices into ShipSimple](Automatic-Carrier-Prices.md), which includes DHL, FedEx, UPS and USPS. The instructions below describe the original DHL release.
+For **ShipSimple 1.12.0 / helper 0.7.0**, use [the four-carrier comparison guide](Automatic-Carrier-Prices.md). Enter or copy the boxes into ShipSimple first, then enable price copying. Comparison checks each carrier against the existing ShipSimple boxes and does not replace them. To copy measurements from DHL first, use box-only copying before turning on prices. The instructions below describe the original DHL release.
 
 Use local **ShipSimple 1.10.0** and **Carrier Helper 0.5.0**. Your existing DHL website login is enough. You do not need a new account or an API key for this feature.
 

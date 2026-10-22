@@ -65,6 +65,7 @@ function updateQuotes(){
   for(const {id} of CARRIERS){const q=quotes[id],valid=packageReady&&validQuote(q),cents=quoteCents(q);$('fields-'+id).disabled=false;$('box-price-confirmation-'+id).hidden=packageCount()===1;$('card-'+id).querySelector('.group-total-label').textContent=packageCount()>1?`Carrier total for all ${packageLabel()} (USD)`:'Final total (USD)';const button=$('select-'+id);button.disabled=!valid;button.textContent=selected===id?'✓ Selected':'Select quote →';$('card-'+id).classList.toggle('chosen',selected===id&&valid);const status=$('status-'+id);status.classList.toggle('lowest',valid&&min!==null&&cents===min);status.textContent=!packageReady?'Complete package details to select':q.price&&cents===null?'Enter a valid USD total':q.price&&q.service.trim()&&!fresh(q)?'Expired · check carrier again':valid&&min!==null&&cents===min?`Lowest of ${available.length} entered`:valid?(automaticCarrier(q)?`Copied from ${automaticCarrier(q).short} · estimate`:'Staff-entered quote'):packageCount()>1&&q.price&&q.service.trim()&&!q.allBoxesConfirmed?'Confirm every box is included':'Enter service & price';}
   $('copy-package').disabled=!packageReady;
   $('carrier-instructions').textContent=packageReady?`Enter the carrier’s total for all ${packageLabel()}, then select a quote.`:'Enter carrier quotes here. Complete the package details above before selecting a quote.';
+  document.dispatchEvent(new CustomEvent('shipsimple:carrier-quotes-changed'));
 }
 
 function renderReceipt(){
@@ -120,6 +121,11 @@ export function applyStoreSettings(state){
 }
 export function getManualSelection(){const data=getSelection();if(!data)return null;data.q.requestId??=crypto.randomUUID();const packing=getPackingSelection();return {carrier:data.carrier.id,serviceName:data.q.service.trim(),carrierCostCents:data.result.baseCents,customerTotalCents:data.result.totalCents,shippingCustomerTotalCents:data.result.shippingCustomerTotalCents,packingLines:packing.packingLines,packingCatalogRevision:packing.catalogRevision,packingTotalCents:packing.packingTotalCents,pricingBasis:data.q.basis,fingerprint:JSON.stringify([snapshot(),packing.fingerprint]),requestId:data.q.requestId};}
 export function getPackageSnapshot(){return {shipment:extendedPackage(),fingerprint:snapshot(),ready:ready&&snapshot()===packageSnapshot};}
+/** Read the same checked quote totals used for selection, without changing the shipment. */
+export function getCarrierComparisonQuotes(){
+  const usable=currentPackageReady()&&settings.configured,packing=packingTotal();
+  return CARRIERS.map(({id})=>{const q=quotes[id],price=usable&&validQuote(q)?calculateQuote(quoteCents(q),settings.markupPercent,parseMoneyToCents(settings.flatFee)):null,total=price?price.totalCents+packing:null,valid=Number.isSafeInteger(total)&&total<=1000000000;return{carrier:id,source:q.source||'manual',serviceName:q.service.trim(),valid,customerTotalCents:valid?total:null,packageCount:packageCount()};});
+}
 /** Keep the carrier cost unmarked-up; the normal quote model adds store charges once. */
 export function importAutomaticCarrierQuote({carrier='dhl',candidate,pricingBasis='website',packageFingerprint,coveredCount,expiresAt}){
   const metadata=CARRIERS.find(item=>item.id===carrier);if(!metadata)throw Error('Choose a supported shipping carrier.');
@@ -157,6 +163,7 @@ export function importHelperQuote({carrier,serviceName,baseAmount,pricingBasis,p
   if(packageCount()>1&&(coveredCount!==packageCount()||allBoxesConfirmed!==true))throw Error('Review the full total for every box before importing.');
   const amount=`${Math.floor(cents/100)}.${String(cents%100).padStart(2,'0')}`;
   if(expiresAt!==undefined&&(!Number.isFinite(expiresAt)||expiresAt<=Date.now()))throw Error('The helper quote expired. Get fresh carrier prices.');
+  document.dispatchEvent(new CustomEvent('shipsimple:helper-quote-used',{detail:{carrier}}));
   quotes[carrier]={price:amount,service:serviceName.trim(),basis:pricingBasis,updatedAt:Date.now(),source:'browser_helper',helperReference,expiresAt,allBoxesConfirmed:packageCount()>1,requestId:crypto.randomUUID()};
   $('all-boxes-'+carrier).checked=packageCount()>1;
   $('amount-'+carrier).value=amount;$('service-'+carrier).value=serviceName.trim();$('basis-'+carrier).value=pricingBasis;selected=null;updateQuotes();renderReceipt();announce('Reviewed website quote added. Select the service to calculate the customer price.');

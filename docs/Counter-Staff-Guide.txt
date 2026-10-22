@@ -1,6 +1,6 @@
 SHIPSIMPLE - STAFF QUICK GUIDE
 For the store's existing carrier website logins
-Current release: local app 1.11.0 and helper 0.6.0
+Current release: local app 1.12.0 and helper 0.7.0
 
 OPEN
 Double-click ShipSimple on the Windows desktop.
@@ -29,10 +29,25 @@ check every box and click Use these box details. Names and addresses stay separa
 For automatic updates, turn on Automatically fill ShipSimple from this DHL
 tab in the extension. Complete DHL box changes then fill the current shipment
 without another Copy click. Starting a new customer or taking payment stops it.
-Stop automatic updates on the counter stops it immediately.
+Stop all automatic updates on the counter stops it immediately.
 If you need packing supplies or labor, open Add packing charges and add them.
 
 3. CHOOSE A SHIPPING PRICE
+To compare carriers together, finish every box in ShipSimple first.
+Open each carrier in the SAME Chrome/Edge profile and get the same shipment's
+quote. In EACH tab, open the helper and turn on its price copying switch.
+Leave the other carriers on. Return to Compare all 4 carriers in ShipSimple.
+Each carrier shows its own status, services and customer total with 20% markup.
+Choose a service from its dropdown, check the price and Select quote.
+Packing is included once. Do not add it again in Silver.
+Every carrier must match ALL the boxes; comparison never replaces your boxes.
+Waiting means that carrier needs attention; the other matching quotes stay.
+Manual price edits stop that carrier only. New customer, shipment edits,
+payment or Stop all automatic updates stops all connected carriers.
+Carrier websites still need their quote button; the helper does not press it.
+UPS/USPS business-login screens still need the store's test; use manual prices
+when proof is missing. Read Automatic-Carrier-Prices.md for the full guide.
+
 Go to Enter carrier prices. Sign in on the carrier website as usual.
 Enter every box and get the final price for ALL the boxes.
 For FedEx, UPS or USPS automatic prices, open the helper on its quote tab
@@ -43,7 +58,7 @@ manager to check the store's business-account screen before relying on it.
 Read Automatic-Carrier-Prices.md for the supported screens.
 For automatic DHL prices, leave Delivery options and its complete shipment
 summary visible. Open the helper, turn on Automatically fill ShipSimple from
-this DHL tab, then separately Also copy DHL prices and show our 20% markup.
+this DHL tab, then separately Compare DHL prices with our 20% markup.
 In ShipSimple, check Prices copied from DHL. $100 DHL cost becomes $120 at
 20%, plus packing and any Silver tax. Markup and packing are added once.
 Check shipment means the route, date, boxes or goods value does not match;
@@ -54,14 +69,14 @@ Check the final total and account on DHL before buying; this is a website estima
 Use manual prices for signatures, documents, PO Boxes, carrier packaging,
 extra protection or any unsupported page. Editing the shipment or DHL
 price/service in ShipSimple stops automatic copying. Each new customer needs
-a new connection. The price switch needs app 1.11.0 and helper 0.6.0.
+a new connection. Parallel prices need app 1.12.0 and helper 0.7.0.
 
 For manual entry on any carrier:
 Choose the service from the carrier dropdown and enter its final price,
 or use Browser helper. For an unlisted service, choose Other service / type it.
 Only choose a service actually offered for this shipment on the carrier site.
 Check the helper's results before adding them. Select the customer's service.
-For guided labels, ask the manager to install/reload helper 0.6.0.
+For guided labels, ask the manager to install/reload helper 0.7.0.
 Always check store ship-from and customer return addresses separately.
 The helper fills only clearly identified fields; enter the rest yourself.
 
@@ -75,7 +90,7 @@ Collect payment and keep the Silver receipt / ticket number.
 5. FOLLOW BUY & PRINT LABELS
 In ShipSimple, choose Buy & print labels. Confirm the exact Silver payment
 and enter its ticket number. Use the carrier tab already open.
-In helper 0.6.0, choose Buy & print and the correct box / group, then Fill.
+In helper 0.7.0, choose Buy & print and the correct box / group, then Fill.
 Check both addresses, every box, service, date, extras and final total.
 Check carrier history if a purchase may already exist. Click the carrier's
 Buy / Pay / Ship button ONCE. Return and record the confirmation.

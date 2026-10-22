@@ -38,3 +38,39 @@
   .website-begin-button{margin-top:14px;width:100%;}
   @media(max-width:650px){.website-guide-dialog{padding:22px 16px;}.website-addresses,.website-fields-grid{grid-template-columns:1fr;}.website-paid-summary{padding:16px;}.website-guide-actions>*{flex-basis:100%;}.website-resume{padding:16px;}}
 }
+
+/* Keep simultaneous carrier prices aligned and readable at the counter. */
+@media screen {
+  .carrier-cards{align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+  .carrier-card{min-width:0;}
+  .carrier-comparison-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 24px;}
+  .carrier-comparison-summary{padding:18px 14px;border:2px solid #b5c4d0;border-radius:10px;background:#f4f7fa;min-width:0;}
+  .carrier-comparison-summary h3{font-size:23px;line-height:1.2;margin:0 0 12px;}
+  .comparison-customer-price{display:block;font-size:clamp(27px,2.2vw,39px);font-weight:850;line-height:1.2;color:#284a60;overflow-wrap:anywhere;}
+  .carrier-comparison-summary p{font-size:15px;line-height:1.5;margin:8px 0;overflow-wrap:anywhere;}
+  .carrier-comparison-summary .comparison-status{font-weight:700;}
+  .carrier-comparison-summary a{display:inline-flex;align-items:center;min-height:48px;font-size:16px;font-weight:750;}
+  .carrier-comparison-summary[data-state=ready]{background:#edf6f0;border-color:#80a18d;}
+  .carrier-comparison-summary[data-state=manual],.carrier-connection-state[data-state=manual]{background:#eef3fa;border-color:#7d99b7;color:#29465f;}
+  .carrier-comparison-summary[data-state=check],.carrier-comparison-summary[data-state=expired]{background:#fff6e5;border-color:#bda36d;}
+  .dhl-auto-sync .carrier-compare-steps{flex-basis:100%;font-weight:650;color:#314d61;}
+  .carrier-connection-state{padding:12px 14px;margin:8px 0 16px;background:#edf1f5;border-left:5px solid #92a6b8;border-radius:5px;font-size:16px;font-weight:750;line-height:1.5;overflow-wrap:anywhere;}
+  .carrier-connection-state[data-state=connected]{background:#e8f0f8;border-color:#5f88ab;color:#294c69;}
+  .carrier-connection-state[data-state=ready]{background:#e7f3ec;border-color:#538367;color:#254f37;}
+  .carrier-connection-state[data-state=check],.carrier-connection-state[data-state=expired]{background:#fff4dd;border-color:#bd8c32;color:#60491f;}
+  .dhl-auto-price{margin:14px 0 18px;padding:16px;}
+  .dhl-auto-price h3{font-size:20px;}
+  .dhl-auto-price label{font-size:17px;font-weight:750;}
+  .dhl-auto-price select{font-size:17px;min-height:56px;height:auto;padding:12px 32px 12px 12px;max-width:100%;margin:7px 0 16px;}
+  .dhl-auto-price-option>strong{font-size:19px;}
+  .dhl-auto-price-option dl>div{align-items:baseline;}
+  .dhl-auto-price-option dl>div:last-child{display:block;font-size:18px;}
+  .dhl-auto-price-option dl>div:last-child dd{font-size:clamp(30px,2.6vw,40px);line-height:1.2;margin-top:6px;color:#254f37;}
+  .carrier-customer-preview{padding:16px 0;border-top:1px solid #bdcfc4;}
+  .carrier-customer-preview span,.carrier-customer-preview small{display:block;font-size:16px;line-height:1.5;}
+  .carrier-customer-preview strong{display:block;font-size:clamp(30px,2.6vw,40px);line-height:1.2;margin:6px 0;color:#254f37;}
+  .dhl-auto-price[data-matched=false] .carrier-customer-preview strong,.dhl-auto-price[data-matched=false] .dhl-auto-price-option dl>div:last-child dd{color:#60491f;}
+  @media(min-width:2100px){.carrier-cards{grid-template-columns:repeat(4,minmax(0,1fr));}.carrier-entry{grid-template-columns:1fr;}.carrier-topline{flex-wrap:wrap;}.carrier-bottom{flex-direction:column;align-items:stretch;}.carrier-bottom button{width:100%;}}
+  @media(max-width:1000px){.carrier-cards{grid-template-columns:1fr;}.carrier-comparison-overview{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media(max-width:550px){.carrier-comparison-overview{grid-template-columns:1fr;}}
+}
