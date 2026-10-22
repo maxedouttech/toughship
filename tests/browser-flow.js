@@ -43,7 +43,7 @@ async (page) => {
   await page.getByRole('combobox',{name:'Destination country',exact:true}).selectOption('CA');
   await page.getByRole('textbox',{name:'To postal code (if used)',exact:true}).fill('M5V 2T6');
   await page.getByRole('button',{name:'Compare carrier quotes',exact:true}).click();
-  assert(await fedex.getByRole('textbox',{name:'Final total (USD)',exact:true}).isDisabled(),'International rates stay blocked until customs check is acknowledged');
+  assert(await fedex.getByRole('textbox',{name:'Final total (USD)',exact:true}).isEnabled()&&await fedex.getByRole('button',{name:'Select quote →',exact:true}).isDisabled(),'International quote entry is editable but selection waits for customs confirmation');
   await page.getByRole('checkbox',{name:'I’ll confirm customs details and the duty payer on the carrier site.',exact:true}).check();
   await page.getByRole('button',{name:'Compare carrier quotes',exact:true}).click();
   await fedex.getByRole('textbox',{name:'Service name',exact:true}).fill('International Economy');

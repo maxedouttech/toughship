@@ -1,7 +1,7 @@
 SHIPSIMPLE 1.5 - WINDOWS 11 QUICK START
 
 OPEN
-Extract the COMPLETE ShipSimple-Windows-1.5.1.zip to a permanent folder.
+Extract the COMPLETE ShipSimple-Windows-1.5.2.zip to a permanent folder.
 Double-click Start ShipSimple.cmd. No separate Node.js installation or
 administrator access is needed. Use the SAME Windows account for upgrades.
 

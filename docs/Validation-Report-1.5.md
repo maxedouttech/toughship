@@ -1,6 +1,12 @@
-# ShipSimple 1.5 / 1.5.1 validation - October 21, 2026
+# ShipSimple 1.5 / 1.5.2 validation - October 21, 2026
 
 Ready for owner review on Windows 11. The store keeps using its existing carrier website logins. These additions require no carrier API account. No real carrier purchase, Silver payment/refund, physical print, customer notification or change to production customer records occurred during QA.
+
+## Direct website quote entry (1.5.2)
+
+All four carrier service/price fields are immediately editable. Staff can fill the package, enter a fresh carrier total and select it without clicking Compare. Selection still requires the complete current package, international customs confirmation, an unexpired positive USD quote and explicit all-box coverage for groups. Package changes clear old quotes; editing a service cannot revive an expired price. The optional Compare button still validates details and scrolls to the carrier section. Helper preparation and its fingerprint checks are retained.
+
+The 24-check isolated direct-entry browser flow passed at 320, 390, 768 and 1440 px, including zero package-form submissions. The full 311 automated tests were rerun.
 
 ## UI consistency update (1.5.1)
 
