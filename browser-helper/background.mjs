@@ -64,7 +64,7 @@ async function runWebsite(message,tab,carrier){
 async function run(message){
   const [tab]=await chrome.tabs.query({active:true,currentWindow:true}),carrier=carrierForUrl(tab?.url);if(!carrier)throw Error('Open an official DHL Express, FedEx, UPS or USPS quote tab, then click the helper again.');
   if(message.action==='auto-status')return autoSync.status(tab);
-  if(message.action==='auto-start')return autoSync.start(tab);
+  if(message.action==='auto-start')return autoSync.start(tab,{includeRates:message.includeRates??false});
   if(message.action==='auto-stop')return autoSync.stop(tab);
   if(message.action==='package-status')return {ok:true,packageStatus:{carrier,canImport:carrier==='dhl'}};
   if(message.action==='read-package'){

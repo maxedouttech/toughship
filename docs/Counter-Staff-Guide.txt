@@ -1,5 +1,6 @@
 SHIPSIMPLE - STAFF QUICK GUIDE
 For the store's existing carrier website logins
+Current release: local app 1.10.0 and helper 0.5.0
 
 OPEN
 Double-click ShipSimple on the Windows desktop.
@@ -34,11 +35,27 @@ If you need packing supplies or labor, open Add packing charges and add them.
 3. CHOOSE A SHIPPING PRICE
 Go to Enter carrier prices. Sign in on the carrier website as usual.
 Enter every box and get the final price for ALL the boxes.
+For automatic DHL prices, leave Delivery options and its complete shipment
+summary visible. Open the helper, turn on Automatically fill ShipSimple from
+this DHL tab, then separately Also copy DHL prices and show our 20% markup.
+In ShipSimple, check Prices copied from DHL. $100 DHL cost becomes $120 at
+20%, plus packing and any Silver tax. Markup and packing are added once.
+Check shipment means the route, date, boxes or goods value does not match;
+you cannot select that estimate. Correct it, get a fresh DHL quote, then
+turn copying on again. Missing proof clears the earlier automatic price.
+If several services appear, choose one, then Select quote.
+Check the final total and account on DHL before buying; this is a website estimate.
+Use manual prices for signatures, documents, PO Boxes, carrier packaging,
+extra protection or any unsupported page. Editing the shipment or DHL
+price/service in ShipSimple stops automatic copying. Each new customer needs
+a new connection. The price switch needs app 1.10.0 and helper 0.5.0.
+
+For manual entry or another carrier:
 Choose the service from the carrier dropdown and enter its final price,
 or use Browser helper. For an unlisted service, choose Other service / type it.
 Only choose a service actually offered for this shipment on the carrier site.
 Check the helper's results before adding them. Select the customer's service.
-For guided labels, ask the manager to install/reload helper 0.4.0.
+For guided labels, ask the manager to install/reload helper 0.5.0.
 Always check store ship-from and customer return addresses separately.
 The helper fills only clearly identified fields; enter the rest yourself.
 
@@ -52,7 +69,7 @@ Collect payment and keep the Silver receipt / ticket number.
 5. FOLLOW BUY & PRINT LABELS
 In ShipSimple, choose Buy & print labels. Confirm the exact Silver payment
 and enter its ticket number. Use the carrier tab already open.
-In helper 0.4.0, choose Buy & print and the correct box / group, then Fill.
+In helper 0.5.0, choose Buy & print and the correct box / group, then Fill.
 Check both addresses, every box, service, date, extras and final total.
 Check carrier history if a purchase may already exist. Click the carrier's
 Buy / Pay / Ship button ONCE. Return and record the confirmation.

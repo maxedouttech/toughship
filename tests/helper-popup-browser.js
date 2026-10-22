@@ -13,7 +13,7 @@ async page=>{
       return {ok:true,status:{carrier:'usps',packageCount,activeTarget:window.__helperBoundTarget||null,expiresAt:Date.now()+600000,targets:[{scope:'shipment'},...(packageCount===3?[1,2,3].map(packageSequenceNumber=>({scope:'box',packageSequenceNumber})):[])]}};
     }}};
   });
-  await page.goto('http://127.0.0.1:4194/popup.html');await page.setViewportSize({width:380,height:900});
+  await page.goto('http://127.0.0.1:4191/popup.html');await page.setViewportSize({width:380,height:900});
   await page.locator('#fill').waitFor({state:'visible'});await page.waitForFunction(()=>!document.getElementById('fill').disabled);
   assert((await page.locator('#prepared').innerText())==='USPS · 3 boxes prepared','Popup identifies the prepared carrier and every box');
   assert(await page.locator('#target option').count()===4&&await page.locator('#target').inputValue()==='0','Multi-box target defaults to all boxes and offers every individual box');

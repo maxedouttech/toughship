@@ -4,7 +4,7 @@ const fill=document.getElementById('fill'),read=document.getElementById('read'),
 const quoteMode=document.getElementById('mode-quote'),websiteMode=document.getElementById('mode-website'),steps=document.getElementById('steps'),printGuide=document.getElementById('print-guide'),printHelp=document.getElementById('print-help');
 const carrierNames={dhl:'DHL Express',fedex:'FedEx',ups:'UPS',usps:'USPS'};
 const packageImport=document.getElementById('package-import'),readPackage=document.getElementById('read-package'),packageImportStatus=document.getElementById('package-import-status');
-const autoFill=document.getElementById('auto-fill'),autoFillStatus=document.getElementById('auto-fill-status');
+const autoFill=document.getElementById('auto-fill'),autoPrices=document.getElementById('auto-prices'),autoFillStatus=document.getElementById('auto-fill-status');
 let snapshot=null,busy=false,mode='quote',generation=0,canImportPackages=false,autoEnabled=false;
 
 function selectedTarget(){return snapshot?.targets[Number(targetSelect.value)||0]||null;}
@@ -13,7 +13,7 @@ function updateControls(){
   const target=selectedTarget(),count=snapshot?.packageCount||1,multiple=count>1;
   fill.disabled=busy||!target;read.disabled=busy||!target||!sameTarget(target,snapshot?.activeTarget);refresh.disabled=busy;targetSelect.disabled=busy;
   quoteMode.disabled=busy;websiteMode.disabled=busy;
-  packageImport.hidden=!canImportPackages||mode!=='quote';readPackage.disabled=busy||!canImportPackages||autoEnabled;autoFill.disabled=busy||!canImportPackages;
+  packageImport.hidden=!canImportPackages||mode!=='quote';readPackage.disabled=busy||!canImportPackages||autoEnabled;autoFill.disabled=busy||!canImportPackages;autoPrices.disabled=busy||!canImportPackages;
   if(mode==='website'){
     fill.textContent=target?.scope==='box'?`Fill Box ${target.packageSequenceNumber} shipping details`:'Fill paid shipment details';
     read.textContent=target?.scope==='box'?`Read Box ${target.packageSequenceNumber} tracking`:'Read purchased label tracking';
@@ -72,8 +72,10 @@ readPackage.addEventListener('click',async()=>{
   if(busy||!canImportPackages)return;busy=true;updateControls();packageImportStatus.textContent='Reading the visible DHL package weights and sizes…';
   try{const result=await chrome.runtime.sendMessage({action:'read-package'});packageImportStatus.textContent=result?.message||'The box details could not be copied. Check that every package has its weight, size and units visible.';}catch{packageImportStatus.textContent='Keep one local ShipSimple tab open in this browser, then try copying the boxes again.';}finally{busy=false;updateControls();packageImportStatus.scrollIntoView({block:'nearest'});}
 });
-function showAutoStatus(value,message){autoEnabled=value?.enabled===true;autoFill.checked=autoEnabled;autoFillStatus.textContent=message||(autoEnabled?'Automatic filling is ON for this DHL tab and current customer. Changed complete box measurements appear in ShipSimple automatically. It stops after 10 minutes, when this page reloads, or when you start another customer.':value?.otherTabActive?'Automatic filling is active in another DHL tab. Turn it off there first.':'Automatic filling is OFF. This option applies only to this tab and current customer for up to 10 minutes.');}
-autoFill.addEventListener('change',async()=>{if(busy)return;const wanted=autoFill.checked;busy=true;updateControls();autoFillStatus.textContent=wanted?'Starting automatic filling for this DHL tab…':'Stopping automatic filling…';try{const result=await chrome.runtime.sendMessage({action:wanted?'auto-start':'auto-stop'});if(!result?.ok){showAutoStatus({enabled:false},result?.message||'Automatic filling could not be confirmed. Check ShipSimple and try again.');return;}showAutoStatus(result.autoStatus,result.message);}catch{showAutoStatus({enabled:false},'Keep the same ShipSimple counter tab open, then turn automatic filling on again.');}finally{busy=false;updateControls();}});
+function showAutoStatus(value,message){autoEnabled=value?.enabled===true;autoFill.checked=autoEnabled;autoPrices.checked=autoEnabled&&value?.includeRates===true;autoFillStatus.textContent=message||(autoEnabled?(value?.includeRates?'Automatic DHL boxes and USD rate estimates are ON for this tab and current customer. Check the matching shipment and marked-up customer price in ShipSimple.':'Automatic filling is ON for this DHL tab and current customer. Changed complete box measurements appear in ShipSimple automatically.')+' It stops after 10 minutes, when this page reloads, or when you start another customer.':value?.otherTabActive?'Automatic filling is active in another DHL tab. Turn it off there first.':'Automatic filling is OFF. This option applies only to this tab and current customer for up to 10 minutes.');}
+async function setAutomatic(wanted,includeRates){if(busy)return;busy=true;updateControls();autoFillStatus.textContent=wanted?'Starting automatic filling for this DHL tab…':'Stopping automatic filling…';try{const result=await chrome.runtime.sendMessage({action:wanted?'auto-start':'auto-stop',...(wanted&&includeRates?{includeRates:true}:{})});if(!result?.ok){showAutoStatus({enabled:false},result?.message||'Automatic filling could not be confirmed. Check ShipSimple and try again.');return;}showAutoStatus(result.autoStatus,result.message);}catch{showAutoStatus({enabled:false},'Keep the same ShipSimple counter tab open, then turn automatic filling on again.');}finally{busy=false;updateControls();}}
+autoFill.addEventListener('change',()=>setAutomatic(autoFill.checked,autoPrices.checked));
+autoPrices.addEventListener('change',()=>setAutomatic(autoEnabled||autoPrices.checked,autoPrices.checked));
 try{const result=await chrome.runtime.sendMessage({action:'package-status'});canImportPackages=result?.ok===true&&result.packageStatus?.carrier==='dhl'&&result.packageStatus?.canImport===true;}catch{canImportPackages=false;}
 if(canImportPackages)try{const result=await chrome.runtime.sendMessage({action:'auto-status'});showAutoStatus(result?.autoStatus,result?.ok===false?result.message:undefined);}catch{showAutoStatus({enabled:false});}
 await loadStatus();

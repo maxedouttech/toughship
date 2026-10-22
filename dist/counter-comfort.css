@@ -261,4 +261,16 @@
   .dhl-auto-sync button{min-height:50px;font-size:16px;}
   .dhl-auto-sync.is-on{border-color:#739b7f;background:#e9f4ec;}
   .dhl-auto-sync.is-on h2{color:#254d32;}
+  .dhl-auto-price{margin:16px 0 22px;padding:18px;border:2px solid #8aa69b;border-radius:10px;background:#edf5f0;}
+  .dhl-auto-price[hidden]{display:none;}
+  .dhl-auto-price h3{margin:0 0 10px;font-size:21px;color:#254d32;}
+  .dhl-auto-price p{font-size:16px;line-height:1.55;margin:10px 0;}
+  .dhl-auto-price[data-matched=false]{border-color:#bb9b5c;background:#fff8e9;}
+  .dhl-auto-price-option{padding:14px 0;border-top:1px solid #bdcfc4;}
+  .dhl-auto-price-option>strong{font-size:18px;overflow-wrap:anywhere;}
+  .dhl-auto-price-option dl{margin:12px 0;}
+  .dhl-auto-price-option dl>div{display:flex;justify-content:space-between;gap:12px;margin:7px 0;}
+  .dhl-auto-price-option dd{margin:0;font-weight:700;white-space:nowrap;}
+  .dhl-auto-price-option dl>div:last-child{border-top:1px solid #bdcfc4;padding-top:10px;font-size:20px;font-weight:800;}
+  .dhl-auto-price-option button{min-height:50px;width:100%;white-space:normal;}
 }

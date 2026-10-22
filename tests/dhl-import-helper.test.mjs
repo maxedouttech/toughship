@@ -42,5 +42,5 @@ test('DHL measurement reader is self-contained, read-only, bounded and excludes 
   const source=await readFile(new URL('../browser-helper/dhl-package-import.mjs',import.meta.url),'utf8');
   assert.doesNotMatch(source,/^\s*import /m);assert.doesNotMatch(source,/\.click\(|\.submit\(|requestSubmit\(|\bfetch\(|dispatchEvent\(|\.cookie\b|localStorage|sessionStorage|angular\.|\.scope\(|\.value\s*=/);
   assert.doesNotMatch(source,/destination|recipient|sender|street|postal|\.innerHTML|outerHTML|document\.body/);
-  const manifest=JSON.parse(await readFile(new URL('../browser-helper/manifest.json',import.meta.url),'utf8'));assert.equal(manifest.version,'0.4.0');assert.deepEqual(manifest.permissions,['activeTab','scripting']);assert.deepEqual(manifest.host_permissions,['http://127.0.0.1:4173/*']);
+  const manifest=JSON.parse(await readFile(new URL('../browser-helper/manifest.json',import.meta.url),'utf8'));assert.equal(manifest.version,'0.5.0');assert.deepEqual(manifest.permissions,['activeTab','scripting']);assert.deepEqual(manifest.host_permissions,['http://127.0.0.1:4173/*']);
 });

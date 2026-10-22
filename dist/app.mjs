@@ -37,7 +37,7 @@ const snapshot=()=>JSON.stringify(extendedPackage());
 const announce=message=>{$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('toast').hidden=true,6000);};
 const international=()=>$('country').value!=='US';
 const quoteCents=q=>{const c=parseMoneyToCents(q.price);return c!==null&&c>0?c:null;};
-const fresh=q=>q.updatedAt>0 && Date.now()-q.updatedAt<EXPIRY_MS && (q.source!=='browser_helper'||!q.expiresAt||Date.now()<q.expiresAt);
+const fresh=q=>q.updatedAt>0 && Date.now()-q.updatedAt<EXPIRY_MS && (!q.expiresAt||Date.now()<q.expiresAt);
 const validQuote=q=>quoteCents(q)!==null&&q.service.trim().length>0&&q.service.length<=100&&fresh(q)&&(packageCount()===1||q.allBoxesConfirmed===true);
 const currentPackageReady=()=>ready&&snapshot()===packageSnapshot&&validate(false).valid;
 function armManualEntry(){if(ready&&snapshot()!==packageSnapshot)clearQuotes();ready=validate(false).valid;packageSnapshot=ready?snapshot():'';$('step-two').classList.toggle('active',ready);}
@@ -52,7 +52,7 @@ function renderCards(){
     // This template contains fixed developer-owned labels only. User values use DOM properties below.
     card.innerHTML=`<div class="carrier-topline"><span class="carrier-brand ${carrier.id}">${carrier.id==='fedex'?'Fed<span class="ex">Ex</span>':carrier.short}</span><a class="carrier-link" href="${carrier.url}" target="_blank" rel="noopener noreferrer" aria-label="Open ${carrier.name} website in a new tab">Open ${carrier.short} ↗</a></div><fieldset class="carrier-fieldset" id="fields-${carrier.id}"><legend class="sr-only">${carrier.name} confirmed quote</legend><div class="carrier-entry"><label for="service-${carrier.id}">Service name<input id="service-${carrier.id}" maxlength="100" placeholder="${carrier.placeholder}" autocomplete="off"></label><label for="amount-${carrier.id}"><span class="group-total-label">Final total (USD)</span><input id="amount-${carrier.id}" inputmode="decimal" maxlength="12" placeholder="0.00" autocomplete="off" aria-describedby="status-${carrier.id}"></label></div><div class="quote-basis"><label for="basis-${carrier.id}">Price type</label><select id="basis-${carrier.id}"><option value="account">Business / account</option><option value="retail">Retail / public</option></select></div><div class="box-price-confirmation" id="box-price-confirmation-${carrier.id}" hidden><label class="checkbox-label"><input type="checkbox" id="all-boxes-${carrier.id}"><span>I checked the carrier total includes every box in this shipment.</span></label></div><div class="carrier-bottom"><span class="rate-status" id="status-${carrier.id}">Waiting for package</span><button class="select-quote" id="select-${carrier.id}" type="button" disabled>Select quote →</button></div></fieldset>`;
     $('carrier-cards').append(card);$('all-boxes-'+carrier.id).addEventListener('change',()=>{const checked=$('all-boxes-'+carrier.id).checked;armManualEntry();$('all-boxes-'+carrier.id).checked=checked;quotes[carrier.id].allBoxesConfirmed=checked;selected=null;updateQuotes();renderReceipt();});
-    for(const key of ['service','price','basis']){const input=$((key==='price'?'amount':key)+'-'+carrier.id);input.addEventListener('input',()=>{const value=input.value;armManualEntry();input.value=value;quotes[carrier.id][key]=value;quotes[carrier.id].source='manual';delete quotes[carrier.id].helperReference;quotes[carrier.id].allBoxesConfirmed=false;$('all-boxes-'+carrier.id).checked=false;delete quotes[carrier.id].requestId;if(key==='price')quotes[carrier.id].updatedAt=quoteCents(quotes[carrier.id])!==null?Date.now():0;if(selected===carrier.id)selected=null;updateQuotes();renderReceipt();});}
+    for(const key of ['service','price','basis']){const input=$((key==='price'?'amount':key)+'-'+carrier.id);input.addEventListener('input',()=>{const value=input.value;armManualEntry();input.value=value;quotes[carrier.id][key]=value;quotes[carrier.id].source='manual';delete quotes[carrier.id].helperReference;delete quotes[carrier.id].expiresAt;delete quotes[carrier.id].packageFingerprint;quotes[carrier.id].allBoxesConfirmed=false;$('all-boxes-'+carrier.id).checked=false;delete quotes[carrier.id].requestId;if(key==='price')quotes[carrier.id].updatedAt=quoteCents(quotes[carrier.id])!==null?Date.now():0;if(selected===carrier.id)selected=null;updateQuotes();renderReceipt();});}
     $('select-'+carrier.id).addEventListener('click',()=>{if(!currentPackageReady()||!validQuote(quotes[carrier.id]))return;if(!settings.configured){openSettings();return;}selected=carrier.id;updateQuotes();renderReceipt();$('step-three').classList.add('active');const data=getSelection();if(data)announce(`${carrier.name} selected. Customer price ${formatMoney(data.result.totalCents)}, before POS tax.`);if(matchMedia('(max-width:650px)').matches)$('price-title').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});});
   }
 }
@@ -61,7 +61,7 @@ function updateQuotes(){
   const packageReady=currentPackageReady();
   const available=CARRIERS.map(c=>({id:c.id,q:quotes[c.id]})).filter(c=>packageReady&&validQuote(c.q));
   const min=available.length>1?Math.min(...available.map(c=>quoteCents(c.q))):null;
-  for(const {id} of CARRIERS){const q=quotes[id],valid=packageReady&&validQuote(q),cents=quoteCents(q);$('fields-'+id).disabled=false;$('box-price-confirmation-'+id).hidden=packageCount()===1;$('card-'+id).querySelector('.group-total-label').textContent=packageCount()>1?`Carrier total for all ${packageLabel()} (USD)`:'Final total (USD)';const button=$('select-'+id);button.disabled=!valid;button.textContent=selected===id?'✓ Selected':'Select quote →';$('card-'+id).classList.toggle('chosen',selected===id&&valid);const status=$('status-'+id);status.classList.toggle('lowest',valid&&min!==null&&cents===min);status.textContent=!packageReady?'Complete package details to select':q.price&&cents===null?'Enter a valid USD total':q.price&&q.service.trim()&&!fresh(q)?'Expired · check carrier again':valid&&min!==null&&cents===min?`Lowest of ${available.length} entered`:valid?'Staff-entered quote':packageCount()>1&&q.price&&q.service.trim()&&!q.allBoxesConfirmed?'Confirm every box is included':'Enter service & price';}
+  for(const {id} of CARRIERS){const q=quotes[id],valid=packageReady&&validQuote(q),cents=quoteCents(q);$('fields-'+id).disabled=false;$('box-price-confirmation-'+id).hidden=packageCount()===1;$('card-'+id).querySelector('.group-total-label').textContent=packageCount()>1?`Carrier total for all ${packageLabel()} (USD)`:'Final total (USD)';const button=$('select-'+id);button.disabled=!valid;button.textContent=selected===id?'✓ Selected':'Select quote →';$('card-'+id).classList.toggle('chosen',selected===id&&valid);const status=$('status-'+id);status.classList.toggle('lowest',valid&&min!==null&&cents===min);status.textContent=!packageReady?'Complete package details to select':q.price&&cents===null?'Enter a valid USD total':q.price&&q.service.trim()&&!fresh(q)?'Expired · check carrier again':valid&&min!==null&&cents===min?`Lowest of ${available.length} entered`:valid?(q.source==='dhl_auto'?'Copied from DHL · estimate':'Staff-entered quote'):packageCount()>1&&q.price&&q.service.trim()&&!q.allBoxesConfirmed?'Confirm every box is included':'Enter service & price';}
   $('copy-package').disabled=!packageReady;
   $('carrier-instructions').textContent=packageReady?`Enter the carrier’s total for all ${packageLabel()}, then select a quote.`:'Enter carrier quotes here. Complete the package details above before selecting a quote.';
 }
@@ -74,9 +74,9 @@ function renderReceipt(){
   if(!data){$('step-three').classList.remove('active');return;}
   const {carrier,q,result}=data;
   if($('manual-packing-row')){$('manual-packing-row').hidden=!result.packingTotalCents;$('manual-packing-total').textContent=formatMoney(result.packingTotalCents);}
-  $('selected-carrier').textContent=carrier.name+' · '+(q.basis==='account'?'Business / account':'Retail / public');
+  $('selected-carrier').textContent=carrier.name+' · '+(q.basis==='website'?'Website estimate':q.basis==='account'?'Business / account':'Retail / public');
   $('selected-service').textContent=q.service.trim();$('manual-box-summary').textContent=`Total for ${packageLabel()}`;
-  $('selected-time').textContent=q.source==='browser_helper'?`Reviewed website price · recheck by ${new Date(q.expiresAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`:`Price entered ${new Date(q.updatedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})} · recheck within 20 minutes`;
+  $('selected-time').textContent=q.source==='dhl_auto'?'Copied from DHL · confirm the final total on DHL before buying':q.source==='browser_helper'?`Reviewed website price · recheck by ${new Date(q.expiresAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`:`Price entered ${new Date(q.updatedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})} · recheck within 20 minutes`;
   $('base-price').textContent=formatMoney(result.baseCents);$('markup-label').textContent=`Store markup (${settings.markupPercent}%)`;$('markup-price').textContent=formatMoney(result.markupCents-flat);$('flat-row').hidden=flat===0;$('flat-price').textContent=formatMoney(flat);$('total-price').textContent=formatMoney(result.totalCents);$('duty-summary').hidden=!international();
 }
 
@@ -119,6 +119,24 @@ export function applyStoreSettings(state){
 }
 export function getManualSelection(){const data=getSelection();if(!data)return null;data.q.requestId??=crypto.randomUUID();const packing=getPackingSelection();return {carrier:data.carrier.id,serviceName:data.q.service.trim(),carrierCostCents:data.result.baseCents,customerTotalCents:data.result.totalCents,shippingCustomerTotalCents:data.result.shippingCustomerTotalCents,packingLines:packing.packingLines,packingCatalogRevision:packing.catalogRevision,packingTotalCents:packing.packingTotalCents,pricingBasis:data.q.basis,fingerprint:JSON.stringify([snapshot(),packing.fingerprint]),requestId:data.q.requestId};}
 export function getPackageSnapshot(){return {shipment:extendedPackage(),fingerprint:snapshot(),ready:ready&&snapshot()===packageSnapshot};}
+/** Keep the carrier cost unmarked-up; the normal quote model adds store charges once. */
+export function importAutomaticDhlQuote({candidate,pricingBasis='website',packageFingerprint,coveredCount,expiresAt}){
+  if(!helperBoxImportAllowed()||packageFingerprint!==snapshot()||!validate(false).valid)throw Error('Complete and check the current shipment before using this DHL estimate.');
+  const cents=parseMoneyToCents(candidate?.baseAmountUSD);
+  if(!Number.isSafeInteger(cents)||cents<=0||cents>100000000||typeof candidate.serviceName!=='string'||!candidate.serviceName.trim()||candidate.serviceName.length>100||/[\u0000-\u001f<>]/.test(candidate.serviceName)||!['account','retail','website'].includes(pricingBasis)||coveredCount!==packageCount()||!Number.isFinite(expiresAt)||expiresAt<=Date.now())throw Error('Read a fresh, complete DHL shipment total.');
+  const amount=(cents/100).toFixed(2),old=quotes.dhl;
+  if(old.source==='dhl_auto'&&old.price===amount&&old.service===candidate.serviceName&&old.basis===pricingBasis&&old.packageFingerprint===packageFingerprint){old.expiresAt=expiresAt;return;}
+  ready=true;packageSnapshot=snapshot();$('step-two').classList.add('active');
+  quotes.dhl={price:amount,service:candidate.serviceName,basis:pricingBasis,source:'dhl_auto',packageFingerprint,updatedAt:Date.now(),expiresAt,allBoxesConfirmed:packageCount()>1,requestId:crypto.randomUUID()};
+  if(![...$('basis-dhl').options].some(option=>option.value==='website'))$('basis-dhl').append(new Option('Website estimate','website'));
+  $('amount-dhl').value=amount;$('service-dhl').value=candidate.serviceName;$('basis-dhl').value=pricingBasis;$('all-boxes-dhl').checked=packageCount()>1;
+  if(selected==='dhl')selected=null;updateQuotes();renderReceipt();
+}
+export function clearAutomaticDhlQuote(){
+  if(quotes.dhl.source!=='dhl_auto')return;
+  quotes.dhl={price:'',service:'',basis:'account',updatedAt:0};$('amount-dhl').value='';$('service-dhl').value='';$('basis-dhl').value='account';$('all-boxes-dhl').checked=false;
+  if(selected==='dhl')selected=null;updateQuotes();renderReceipt();
+}
 export function importHelperBoxDetails({packages,automatic=false}){
   if(!helperBoxImportAllowed())throw Error('Finish or resolve the paid shipment before replacing box details.');
   replacePackageMeasurements(packages);clearQuotes();

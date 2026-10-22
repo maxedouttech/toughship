@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {randomUUID} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
 import {createAppServer} from '../server.mjs';
 import {createApi} from '../lib/api.mjs';
 import {createMemoryStore} from '../lib/store.mjs';
@@ -26,7 +27,8 @@ async function start(t){
 }
 
 test('counter APIs keep private address book out of session and protect writes with CSRF',async t=>{
-  const app=await start(t),staff=app.client();await staff.request('/api/session');
+  const app=await start(t),staff=app.client();const session=await staff.request('/api/session'),health=await staff.request('/api/health'),metadata=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'));
+  assert.equal(session.body.version,health.body.version,'Installed session and launcher health must identify the same release');assert.equal(session.body.version,metadata.version,'Both APIs must match the installed package version');
   const initial=await staff.request('/api/counter');assert.equal(initial.body.onlineAddressSuggestions,false);assert.deepEqual(initial.body.boxPresets,[]);
   const rejected=await staff.request('/api/counter/contacts',CONTACT,{headers:{'x-csrf-token':'0'.repeat(64)}});assert.equal(rejected.status,403);
   const saved=await staff.request('/api/counter/contacts',CONTACT);assert.equal(saved.status,200);assert.equal(saved.body.contact.address.streetLines[1],'Suite 2');
@@ -116,6 +118,20 @@ test('automatic DHL HTTP transport requires CSRF and the registered customer, ke
   const first=await staff.request('/api/helper/box-sync/start',{draftId});assert.equal(first.status,200);const lease=first.body.lease,payload={leaseId:lease.id,draftId,sequence:1,carrier:'dhl',pageUrl:'https://mydhl.express.dhl/shipment',packages:[{weightLb:2.2,weightOz:0,length:12,width:9,height:6}]},captured=await staff.request('/api/helper/box-sync/capture',payload);assert.equal(captured.status,200);assert.equal(captured.body.draftId,draftId);assert.equal(captured.body.lease.id,lease.id);assert.equal(captured.body.pending.packages[0].weightLb,2.2);assert.equal((await staff.request('/api/helper/package')).status,409,'Auto measurements do not prepare a quote');
   const other=app.client();await other.request('/api/session');assert.equal((await other.request('/api/helper/box-sync/status')).body.lease,null);assert.equal((await other.request('/api/helper/box-sync/capture',payload)).status,409);
   await app.store.update(data=>{data.shippingHold={id:randomUUID(),type:'website_workflow'};});const held=await staff.request('/api/helper/box-sync/status');assert.equal(held.body.lease,null);assert.equal(held.body.pending,null);assert.equal((await staff.request('/api/helper/box-sync/ack',{leaseId:lease.id,draftId,captureId:captured.body.pending.id})).status,409);assert.equal((await staff.request('/api/helper/box-sync/start',{draftId})).status,409);await app.store.update(data=>{delete data.shippingHold;});assert.equal((await staff.request('/api/helper/box-sync/status')).body.lease,null);assert.equal((await app.jobs.listAll()).length,0);assert.equal(app.requests.length,0);
+});
+
+test('automatic DHL price HTTP transport needs explicit consent and CSRF and never prepares, chooses, rates or buys a shipment',async t=>{
+  const app=await start(t),staff=app.client();await staff.request('/api/session');const draftId=randomUUID(),base='/api/helper/box-sync';await staff.request(base+'/register',{previousDraftId:null,draftId});let lease=(await staff.request(base+'/start',{draftId})).body.lease;
+  const quote={origin:{countryName:'United States',postalCode:'95354',city:'Modesto'},destination:{countryName:'United States',postalCode:'10001',city:'New York'},shipDate:'2026-10-21',goodsValueUSD:'50.00',shipmentProtection:false,scope:'shipment',packageCount:1,pricingBasis:'website',candidates:[{serviceName:'DHL EXPRESS DOMESTIC',baseAmountUSD:'132.76',evidenceText:'DHL EXPRESS DOMESTIC · Whole shipment total 132.76 USD for 1 box.'}]};
+  const capture=sequence=>({leaseId:lease.id,draftId,sequence,state:'quote',carrier:'dhl',pageUrl:'https://mydhl.express.dhl/us/en/shipment.html?secret=PRIVATE',packages:[{weightLb:2.2,weightOz:0,length:10.08,width:5.55,height:5.47}],quote});
+  assert.equal((await staff.request(base+'/capture',capture(1))).status,409);assert.equal((await staff.request(base+'/start',{draftId,includeRates:'true'})).status,400);assert.equal((await staff.request(base+'/start',{draftId,includeRates:true},{headers:{'x-csrf-token':'0'.repeat(64)}})).status,403);
+  lease=(await staff.request(base+'/start',{draftId,includeRates:true})).body.lease;assert.equal(lease.includeRates,true);assert.equal((await staff.request(base+'/capture',capture(1),{headers:{'x-csrf-token':'0'.repeat(64)}})).status,403);const captured=await staff.request(base+'/capture',capture(1));assert.equal(captured.status,200,JSON.stringify(captured.body));assert.equal(captured.body.pending.quote.candidates[0].baseCents,13276);assert.equal(captured.body.pending.quote.totalCents,undefined);assert.equal(captured.body.pending.expiresAt,lease.expiresAt);assert.ok(!JSON.stringify(captured.body).includes('PRIVATE'));assert.equal((await staff.request('/api/helper/package')).status,409);
+  const other=app.client();await other.request('/api/session');assert.equal((await other.request(base+'/status')).body.pending,null);assert.equal((await other.request(base+'/capture',capture(2))).status,409);const ack=await staff.request(base+'/ack',{leaseId:lease.id,draftId,captureId:captured.body.pending.id});assert.equal(ack.status,200);assert.equal(ack.body.pending,null);assert.equal((await app.jobs.listAll()).length,0);assert.equal(app.requests.length,0);
+});
+test('a paid shipment revokes pending automatic DHL prices and stops late price acknowledgement',async t=>{
+  const app=await start(t),staff=app.client();await staff.request('/api/session');const draftId=randomUUID(),base='/api/helper/box-sync';await staff.request(base+'/register',{previousDraftId:null,draftId});const lease=(await staff.request(base+'/start',{draftId,includeRates:true})).body.lease;
+  const capture=await staff.request(base+'/capture',{leaseId:lease.id,draftId,sequence:1,state:'quote',carrier:'dhl',pageUrl:'https://mydhl.express.dhl/us/en/shipment.html',packages:[{weightLb:2.2,weightOz:0,length:10.08,width:5.55,height:5.47}],quote:{origin:{countryName:'United States',postalCode:'95354',city:'Modesto'},destination:{countryName:'United States',postalCode:'10001',city:'New York'},shipDate:'2026-10-21',goodsValueUSD:'50.00',shipmentProtection:false,scope:'shipment',packageCount:1,pricingBasis:'website',candidates:[{serviceName:'DHL EXPRESS DOMESTIC',baseAmountUSD:'132.76',evidenceText:'DHL EXPRESS DOMESTIC · Whole shipment total 132.76 USD for 1 box.'}]}});assert.equal(capture.status,200);
+  await app.store.update(data=>{data.shippingHold={id:randomUUID(),type:'website_workflow'};});const state=(await staff.request(base+'/status')).body;assert.equal(state.lease,null);assert.equal(state.pending,null);assert.equal((await staff.request(base+'/ack',{leaseId:lease.id,draftId,captureId:capture.body.pending.id})).status,409);assert.equal((await staff.request(base+'/start',{draftId,includeRates:true})).status,409);assert.equal((await app.jobs.listAll()).length,0);assert.equal(app.requests.length,0);
 });
 
 

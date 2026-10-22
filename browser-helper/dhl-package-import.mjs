@@ -1,5 +1,9 @@
 /** Read only visible MyDHL package measurements. Runs self-contained in the isolated world. */
 export function readDhlPackageDetails(options=null){
+  if(options?.mode==='install'){
+    globalThis.__shipSimpleDhlReadPackages=readDhlPackageDetails;
+    return {installed:true};
+  }
   if(options?.mode==='watch'){
     if(typeof options.leaseId!=='string'||typeof options.draftId!=='string'||!Number.isFinite(options.expiresAt)||options.expiresAt<=Date.now())return {error:'Start automatic filling again from the helper.'};
     if(typeof globalThis.chrome?.runtime?.connect!=='function')return {error:'Reload the helper extension before starting automatic filling.'};
