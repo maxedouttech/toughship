@@ -1,8 +1,8 @@
 # ShipSimple Carrier Helper
 
-This optional local Edge/Chrome extension uses the carrier tabs where staff already signed in. **Get prices** fills supported quote fields and sends clearly identified visible USD price candidates to ShipSimple. **Buy & print** fills supported shipping details after Silver payment is confirmed, reads clearly labeled purchase-confirmation tracking candidates for review, and explains Zebra printing. Staff use the carrier's own purchase and print buttons. The helper does not submit any carrier form or buy a label.
+This optional local Edge/Chrome extension uses the carrier tabs where staff already signed in. **Get prices** fills supported quote fields and sends clearly identified visible USD price candidates to ShipSimple. It can also copy already entered **DHL package weights and sizes back into ShipSimple**, without first preparing a shipment. **Buy & print** fills supported shipping details after Silver payment is confirmed, reads clearly labeled purchase-confirmation tracking candidates for review, and explains Zebra printing. Staff use the carrier's own purchase and print buttons. The helper does not submit any carrier form or buy a label.
 
-Version **0.3.0** supports **1–20 boxes using existing DHL Express, FedEx, UPS and USPS website logins**, without API credentials or new carrier accounts. The local Windows ShipSimple app is required; the hosted preview does not expose the local helper connection.
+Version **0.4.0** supports **1–20 boxes using existing DHL Express, FedEx, UPS and USPS website logins**, without API credentials or new carrier accounts. Copying package measurements from DHL requires local ShipSimple **1.9.0 or later**. The hosted preview does not expose the local helper connection.
 
 ## One-time setup on this PC
 
@@ -10,9 +10,20 @@ Version **0.3.0** supports **1–20 boxes using existing DHL Express, FedEx, UPS
 2. In Edge open `edge://extensions`, or in Chrome open `chrome://extensions`.
 3. Turn on **Developer mode**, choose **Load unpacked**, and select this `browser-helper` folder (the folder containing `manifest.json`). Pin the extension so its button is easy to find.
 
-For an update, load the `browser-helper` folder from the new permanent Windows package, or replace the existing installed folder and click **Reload** on its extension card. Check that the card shows **0.3.0**. Keep the installed folder in place. The update adds no permissions.
+For an update, load the `browser-helper` folder from the new permanent Windows package, or replace the existing installed folder and click **Reload** on its extension card. Check that the card shows **0.4.0**. Keep the installed folder in place. The update adds no permissions.
 
 No extension-store account is needed for this local installation. Browser policy may prevent unpacked extensions on a managed PC.
+
+## Already entered the boxes in DHL?
+
+1. Keep one local ShipSimple tab open in the same browser. On MyDHL Express, open or edit the package details so every package row shows its **quantity, packed weight, length, width and height**. Use **lb** and **in** units.
+2. Open the extension and choose **Get prices**. For automatic filling, check **Automatically fill ShipSimple from this DHL tab** once. Complete, stable DHL box measurements will appear in the current customer's ShipSimple form automatically, and earlier prices are cleared. No Copy button or review click is needed for each change. This replaces the current box measurements; check them before quoting or buying.
+3. Keep the same DHL page and one local ShipSimple tab open in this browser. Automatic filling applies only to this DHL document and current customer for up to **10 minutes**. It stops when turned off, when either page reloads/closes, when the customer changes, when staff manually change the ShipSimple boxes, or when a shipping hold or paid label workflow begins. A paused/incomplete DHL row clears old prices and waits for complete measurements. Other fields, addresses, markup, packing charges and prices are not copied.
+4. For a single manual copy instead, leave automatic filling off and choose **Copy DHL box details to ShipSimple**. Return to ShipSimple, review the boxes and choose whether to use them. This manual button also works without a prepared shipment. Applying a manual copy replaces only current box measurements after your confirmation; enter/check customer and shipping details separately.
+
+DHL preset packaging dimensions are read from their visible text. For quantity greater than one, each copied box retains that row's full per-box packed weight and dimensions. Different rows retain their own measurements. The whole copy is refused when any visible row is incomplete or ambiguous, units are missing/mixed/metric, or quantities expand beyond 20 boxes. Change DHL to lb/in rather than relying on a guessed conversion. Hidden summary rows are ignored. A results page without editable structured package rows needs **Edit package details** before copying.
+
+This does not copy addresses, customer details, packaging names, prices, credentials or payment information. It does not prepare or pair a carrier quote automatically, submit a carrier form, or buy a label. The manual review expires after 10 minutes and is tied to the current ShipSimple session. Automatic consent is kept only in memory; a suspended/restarted helper cannot silently restore it. A short connection watchdog stops automatic filling if the helper disappears. Turn the option on again when needed. Shipping holds and an active paid Buy & print workflow block box copying. Other carriers' package copying remains manual until their individual adapters are validated.
 
 ## Quote one box
 
@@ -56,7 +67,7 @@ The extension's **How to print on the Zebra** button only displays instructions.
 
 In **Get prices**, when a customer sender or return address is entered in ShipSimple, the helper receives only a `customReturnAddress: true` flag. It does not receive that customer's name, phone number, or return address. Store settings remain the physical shipping origin used for rates.
 
-The local app blocks older helpers from receiving these quote shipments. Reload/update the unpacked helper to **0.3.0** before using the paid Buy & print workflow; replacing the Windows app alone does not reload an extension already open in the browser. Paid workflow access requires the new helper capability and durable Silver payment confirmation.
+The local app blocks older helpers from receiving these quote shipments. Reload/update the unpacked helper to **0.4.0** before using DHL box copying; replacing the Windows app alone does not reload an extension already open in the browser. Paid workflow access requires the paid helper capability and durable Silver payment confirmation.
 
 **Enter/check store ship-from and customer return address separately on carrier website.** The helper leaves from/origin/sender/shipper fields untouched for these shipments, because carrier websites may use those labels for different address purposes. It can still fill supported destination and box fields. Read checks those supported fields; it does not claim to verify the manually entered ship-from or return address. Check both addresses yourself before requesting a fresh quote and again before purchasing the label.
 

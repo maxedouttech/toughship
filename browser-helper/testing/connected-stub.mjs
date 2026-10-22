@@ -1,1 +1,3 @@
-export function api(path,payload,method){return new Promise((resolve,reject)=>window.pending.push({path,payload,method,resolve,reject}));}
+export function api(path,payload,method){if(path==='/api/helper/box-import'&&payload===undefined)return Promise.resolve({pending:null});if(path==='/api/website-workflows'&&payload===undefined)return Promise.resolve({workflows:[]});if(path.startsWith('/api/helper/box-sync/'))return Promise.resolve({draftId:'fixture-box-sync-draft',lease:null,pending:null});return new Promise((resolve,reject)=>window.pending.push({path,payload,method,resolve,reject}));}
+export function getContext(){return {state:{app:'shipsimple',shipping:{hold:null},manager:{unlocked:false}}};}
+export async function refreshConnectedState(){return getContext().state;}

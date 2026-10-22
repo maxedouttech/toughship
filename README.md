@@ -1,4 +1,6 @@
-# ShipSimple 1.8.0 — Windows shipping counter
+# ShipSimple 1.9.0 — Windows shipping counter
+
+Version 1.9 adds DHL-to-ShipSimple box copying in browser helper **0.4.0**, with an optional **Automatically fill ShipSimple from this DHL tab** switch. Start on DHL or ShipSimple: the helper can read the weight, inches and quantity already shown in DHL's package editor without a prepared ShipSimple shipment. Automatic mode updates the current customer's box measurements after complete, stable DHL changes. It stops for the next customer, local box edits, payment protection or expiry. Manual **Copy DHL box details to ShipSimple** remains available with a review step. Sender, recipient, store origin, packing charges and ticket stay separate. Changed measurements clear earlier prices. See [DHL import instructions](docs/DHL-Box-Import.md).
 
 Version 1.8 adds **Buy & print labels**, a guided workflow for existing DHL, FedEx, UPS and USPS website accounts. Staff confirm payment in Silver, check and buy on the carrier website, record each tracking number, print the original carrier labels, then confirm every physical label before saving. Paid progress is protected on this PC and resumes after reopening. Separate box purchases are checkpointed individually. The optional helper **0.3.0** fills recognized label fields and captures confirmation candidates for review; it never presses Buy or Print and uses the same limited browser permissions. See the [guided workflow guide](docs/Guided-Buy-Print.md) and [1.8 validation report](docs/Validation-Report-1.8.md).
 

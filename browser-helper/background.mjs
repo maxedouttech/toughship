@@ -2,24 +2,29 @@ import {carrierForUrl,parseRateBlocks} from './rate-parser.mjs';
 import {fillQuoteFields,collectVisibleRateBlocks} from './page-tools.mjs';
 import {createTabBindings} from './tab-bindings.mjs';
 import {websiteWorkflowStatus,checkWebsiteFillPage,fillWebsiteAddressFields,readPurchasedConfirmation} from './website-tools.mjs';
+import {readDhlPackageDetails} from './dhl-package-import.mjs';
+import {createDhlAutoSync} from './dhl-auto-sync.mjs';
 const APP='http://127.0.0.1:4173';
 const bindings=createTabBindings();
 const websiteBindings=new Map();
+const autoSync=createDhlAutoSync({requestAt:appRequestAt});
 
 // Runs only in the exact local counter's MAIN world. Its CSRF token remains there.
 async function localRequest(path,body){
   if(location.origin!=='http://127.0.0.1:4173')throw Error('Open the local ShipSimple counter.');
-  const allowed=['/api/helper/package','/api/helper/capture'];
+  const allowed=['/api/helper/package','/api/helper/capture','/api/helper/box-import'];
   const websiteRead=/^\/api\/website-workflows\/helper\?carrier=(?:dhl|fedex|ups|usps)&capability=website-label-v1$/.test(path)&&body===undefined;
   const websiteCapture=/^\/api\/website-workflows\/[a-zA-Z0-9_-]{1,100}\/capture$/.test(path)&&body!==undefined;
-  if(!allowed.includes(path)&&!websiteRead&&!websiteCapture)throw Error('Unsupported helper action.');
+  const autoRequest=path==='/api/helper/box-sync/status'&&body===undefined||/^\/api\/helper\/box-sync\/(?:start|capture|stop|ping)$/.test(path)&&body!==undefined;
+  if(!allowed.includes(path)&&!websiteRead&&!websiteCapture&&!autoRequest)throw Error('Unsupported helper action.');
   const endpoint=path==='/api/helper/package'&&body===undefined?path+'?senderSafety=separate-v1':path;
   const sessionResponse=await fetch('/api/session',{credentials:'same-origin',cache:'no-store'});if(!sessionResponse.ok)throw Error('Open ShipSimple and refresh its session.');
   const session=await sessionResponse.json();
   const response=await fetch(endpoint,{method:body===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',headers:body===undefined?{}:{'Content-Type':'application/json','X-CSRF-Token':session.csrfToken},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
-  const result=await response.json();if(!response.ok)throw Error(result.error||'ShipSimple could not confirm this helper action.');return result;
+  const result=await response.json();if(!response.ok){if(path==='/api/helper/box-import'&&response.status===404)throw Error('Update the local ShipSimple Windows app to version 1.9.0, then reopen it and try copying the DHL boxes again.');throw Error(result.error||'ShipSimple could not confirm this helper action.');}return result;
 }
-async function appRequest(path,body){const tabs=await chrome.tabs.query({url:APP+'/*'});if(!tabs.length)throw Error('Keep ShipSimple open at http://127.0.0.1:4173, and prepare the boxes in Browser helper.');if(tabs.length!==1)throw Error('Keep one ShipSimple counter tab open so the shipment cannot be confused.');const [result]=await chrome.scripting.executeScript({target:{tabId:tabs[0].id},world:'MAIN',func:localRequest,args:body===undefined?[path]:[path,body]});if(result?.error)throw Error('ShipSimple could not confirm this helper action.');return result.result;}
+async function appRequest(path,body){const tabs=await chrome.tabs.query({url:APP+'/*'});if(!tabs.length)throw Error('Keep ShipSimple open at http://127.0.0.1:4173 in one tab in this browser, then try again.');if(tabs.length!==1)throw Error('Keep one ShipSimple counter tab open so the shipment cannot be confused.');const [result]=await chrome.scripting.executeScript({target:{tabId:tabs[0].id},world:'MAIN',func:localRequest,args:body===undefined?[path]:[path,body]});if(result?.error)throw Error('ShipSimple could not confirm this helper action.');return result.result;}
+async function appRequestAt(tabId,path,body){const tabs=await chrome.tabs.query({url:APP+'/*'});if(tabs.length!==1||tabs[0].id!==tabId)throw Error('Keep the same single ShipSimple counter tab open. Automatic filling has stopped.');const [result]=await chrome.scripting.executeScript({target:{tabId},world:'MAIN',func:localRequest,args:body===undefined?[path]:[path,body]});if(result?.error)throw Error('ShipSimple could not confirm automatic filling.');return result.result;}
 async function runWebsite(message,tab,carrier){
   const workflow=await appRequest('/api/website-workflows/helper?carrier='+carrier+'&capability=website-label-v1');
   const status=websiteWorkflowStatus(workflow,carrier),binding=websiteBindings.get(tab.id);
@@ -58,6 +63,18 @@ async function runWebsite(message,tab,carrier){
 }
 async function run(message){
   const [tab]=await chrome.tabs.query({active:true,currentWindow:true}),carrier=carrierForUrl(tab?.url);if(!carrier)throw Error('Open an official DHL Express, FedEx, UPS or USPS quote tab, then click the helper again.');
+  if(message.action==='auto-status')return autoSync.status(tab);
+  if(message.action==='auto-start')return autoSync.start(tab);
+  if(message.action==='auto-stop')return autoSync.stop(tab);
+  if(message.action==='package-status')return {ok:true,packageStatus:{carrier,canImport:carrier==='dhl'}};
+  if(message.action==='read-package'){
+    if(carrier!=='dhl')throw Error('Box copying currently supports the official MyDHL Express package form. Other carriers stay manual.');
+    const [result]=await chrome.scripting.executeScript({target:{tabId:tab.id},world:'ISOLATED',func:readDhlPackageDetails});
+    if(result.result?.error)throw Error(result.result.error);
+    if(!Array.isArray(result.result?.packages)||!result.result.packages.length)throw Error('No complete DHL box details were found. Keep the package form visible and try again.');
+    const imported=await appRequest('/api/helper/box-import',{carrier:'dhl',pageUrl:result.result.pageUrl,packages:result.result.packages});
+    return {ok:true,message:imported.message||'DHL box details copied. Return to ShipSimple to check and use the copied weights and sizes. No addresses or prices were copied.'};
+  }
   if(message.action.startsWith('website-'))return runWebsite(message,tab,carrier);
   const snapshot=await appRequest('/api/helper/package');if(!snapshot?.snapshotId||Date.now()>=snapshot.expiresAt)throw Error('Prepare the current shipment in ShipSimple again.');
   const packageCount=Array.isArray(snapshot.shipment?.packages)?snapshot.shipment.packages.length:1;
@@ -86,5 +103,5 @@ async function run(message){
   const capture=await appRequest('/api/helper/capture',{snapshotId:snapshot.snapshotId,carrier,candidates,pageUrl:result.result.pageUrl,...target,coverage:result.result.coverage});
   return {ok:true,message:(capture.message||candidates.length+' price option(s) sent to ShipSimple. Open Browser helper there to review each selected box, service and final total.')+(result.result.message?' '+result.result.message:'')};
 }
-chrome.runtime.onMessage.addListener((message,sender,respond)=>{if(sender.id!==chrome.runtime.id||sender.tab||!['status','fill','read','website-status','website-fill','website-read'].includes(message?.action))return false;run(message).then(respond,error=>respond({ok:false,message:error?.message||'The helper could not confirm that action.'}));return true;});
+chrome.runtime.onMessage.addListener((message,sender,respond)=>{if(sender.id!==chrome.runtime.id||sender.tab||!['status','fill','read','website-status','website-fill','website-read','package-status','read-package','auto-status','auto-start','auto-stop'].includes(message?.action))return false;run(message).then(respond,error=>respond({ok:false,message:error?.message||'The helper could not confirm that action.'}));return true;});
 chrome.tabs.onRemoved.addListener(tabId=>{bindings.clear(tabId);websiteBindings.delete(tabId);});

@@ -22,6 +22,13 @@ Typed city/state entries stay as entered. Ask the manager if help is off.
 2. ENTER EVERY BOX
 Weigh each packed box. Enter pounds and ounces, then length, width and height.
 Use Add another box for more boxes going to the same person.
+Already entered the box in DHL? Open the helper near the address bar and
+click Copy DHL box details to ShipSimple. In ShipSimple, open Browser helper,
+check every box and click Use these box details. Names and addresses stay separate.
+For automatic updates, turn on Automatically fill ShipSimple from this DHL
+tab in the extension. Complete DHL box changes then fill the current shipment
+without another Copy click. Starting a new customer or taking payment stops it.
+Stop automatic updates on the counter stops it immediately.
 If you need packing supplies or labor, open Add packing charges and add them.
 
 3. CHOOSE A SHIPPING PRICE
@@ -31,7 +38,7 @@ Choose the service from the carrier dropdown and enter its final price,
 or use Browser helper. For an unlisted service, choose Other service / type it.
 Only choose a service actually offered for this shipment on the carrier site.
 Check the helper's results before adding them. Select the customer's service.
-For guided labels, ask the manager to install/reload helper 0.3.0.
+For guided labels, ask the manager to install/reload helper 0.4.0.
 Always check store ship-from and customer return addresses separately.
 The helper fills only clearly identified fields; enter the rest yourself.
 
@@ -45,7 +52,7 @@ Collect payment and keep the Silver receipt / ticket number.
 5. FOLLOW BUY & PRINT LABELS
 In ShipSimple, choose Buy & print labels. Confirm the exact Silver payment
 and enter its ticket number. Use the carrier tab already open.
-In helper 0.3.0, choose Buy & print and the correct box / group, then Fill.
+In helper 0.4.0, choose Buy & print and the correct box / group, then Fill.
 Check both addresses, every box, service, date, extras and final total.
 Check carrier history if a purchase may already exist. Click the carrier's
 Buy / Pay / Ship button ONCE. Return and record the confirmation.

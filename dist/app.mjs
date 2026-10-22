@@ -1,4 +1,4 @@
-import {getPackageInputs,packageCount,packageLabel,packageDetailsLines,packageField,showPackageErrors} from './packages-ui.mjs';
+import {getPackageInputs,packageCount,packageLabel,packageDetailsLines,packageField,showPackageErrors,replacePackageMeasurements} from './packages-ui.mjs';
 import {parseMoneyToCents, formatMoney, calculateQuote, validatePackage, sanitizeSettings} from './quote-core.mjs';
 import {getPackingSelection,packingTotal,resetPacking} from './packing-state.mjs';
 import {getSenderInput,validateSenderFields,senderLines} from './sender-ui.mjs';
@@ -23,6 +23,7 @@ let storageAvailable=true;
 let settings;
 try {settings=sanitizeSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY)||'null'));} catch {settings=sanitizeSettings(null); storageAvailable=false;}
 let ready=false, attempted=false, selected=null, packageSnapshot='', toastTimeout;
+let helperBoxImportAllowed=()=>false;
 const quotes = Object.fromEntries(CARRIERS.map(c=>[c.id,{price:'',service:'',basis:'account',updatedAt:0}]));
 const EXPIRY_MS=20*60*1000;
 const PACKAGE_FIELDS=['origin','destination','country','weightLb','weightOz','length','width','height','shipDate','addressType','packaging','contents','declaredValue','signature'];
@@ -118,6 +119,13 @@ export function applyStoreSettings(state){
 }
 export function getManualSelection(){const data=getSelection();if(!data)return null;data.q.requestId??=crypto.randomUUID();const packing=getPackingSelection();return {carrier:data.carrier.id,serviceName:data.q.service.trim(),carrierCostCents:data.result.baseCents,customerTotalCents:data.result.totalCents,shippingCustomerTotalCents:data.result.shippingCustomerTotalCents,packingLines:packing.packingLines,packingCatalogRevision:packing.catalogRevision,packingTotalCents:packing.packingTotalCents,pricingBasis:data.q.basis,fingerprint:JSON.stringify([snapshot(),packing.fingerprint]),requestId:data.q.requestId};}
 export function getPackageSnapshot(){return {shipment:extendedPackage(),fingerprint:snapshot(),ready:ready&&snapshot()===packageSnapshot};}
+export function importHelperBoxDetails({packages,automatic=false}){
+  if(!helperBoxImportAllowed())throw Error('Finish or resolve the paid shipment before replacing box details.');
+  replacePackageMeasurements(packages);clearQuotes();
+  $('weightLb').dispatchEvent(new Event('input',{bubbles:true}));
+  if(!automatic){document.dispatchEvent(new CustomEvent('shipsimple:box-import-used'));announce(`${packageLabel()} copied from the carrier. Check these weights and sizes, then get fresh prices. Addresses and declared values were kept.`);}
+}
+export function setHelperBoxImportGuard(check){if(typeof check!=='function')throw Error('A current-shipment check is required.');helperBoxImportAllowed=check;}
 export function importHelperQuote({carrier,serviceName,baseAmount,pricingBasis,packageFingerprint,packageCount:coveredCount=1,allBoxesConfirmed=false,helperReference,expiresAt}){
   if(!CARRIERS.some(c=>c.id===carrier)||!ready||packageSnapshot!==snapshot()||packageFingerprint!==snapshot())throw Error('The package changed. Prepare the package and get fresh carrier prices.');
   if(typeof serviceName!=='string'||!serviceName.trim()||serviceName.length>100||/[\u0000-\u001f<>]/.test(serviceName))throw Error('Select a clearly named carrier service.');

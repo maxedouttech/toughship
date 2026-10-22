@@ -43,7 +43,7 @@ test('background binds only complete grouped fills and passes exact target and c
   calls.push(request);
   if(request.world==='MAIN')return [{result:request.args[0]==='/api/helper/package'?snapshot:{message:'Captured'} }];
   return [{result:request.func.name==='fillQuoteFields'?{filled:['Box 2 weight'],complete,coverage,message:'Filled'}:{blocks:['USPS Ground Advantage Final total USD 8.50'],pageUrl:'https://cns.usps.com/label-manager',complete,coverage,message:returnWarning}}];
- }},runtime:{id:'mock-extension',onMessage:{addListener(listener){listeners.push(listener);}}}};
+ }},runtime:{id:'mock-extension',onConnect:{addListener(){}},onMessage:{addListener(listener){listeners.push(listener);}}}};
  try{
   await import('../browser-helper/background.mjs?multi-test='+Date.now());const send=message=>new Promise(resolve=>listeners[0](message,{id:'mock-extension'},resolve));
   const first=await send({action:'fill',scope:'box',packageSequenceNumber:2});assert.equal(first.ok,false);assert.match(first.message,/Every selected box/);
@@ -69,7 +69,7 @@ test('new helper announces separate-sender capability before any carrier fields 
   if(request.world==='MAIN')return [{result:await request.func(...request.args)}];
   carrierExecutions++;assert.equal(request.args[0].customReturnAddress,true);
   return [{result:{filled:['Box 1 weight'],complete:true,message:'Enter/check store ship-from and customer return address separately on carrier website.'}}];
- }},runtime:{id:'sender-capability-extension',onMessage:{addListener(listener){listeners.push(listener);}}}};
+ }},runtime:{id:'sender-capability-extension',onConnect:{addListener(){}},onMessage:{addListener(listener){listeners.push(listener);}}}};
  try{
   await import('../browser-helper/background.mjs?sender-capability='+Date.now());const send=message=>new Promise(resolve=>listeners[0](message,{id:'sender-capability-extension'},resolve));
   assert.equal((await send({action:'fill'})).ok,true);assert.equal(carrierExecutions,1);

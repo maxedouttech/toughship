@@ -1,6 +1,7 @@
 // Shared DOM access only: quoting modules consume the same ordered box list.
 const $=id=>document.getElementById(id);
 const FIELDS=['weightLb','weightOz','length','width','height','declaredValue'];
+for(const name of FIELDS.filter(name=>name!=='declaredValue'))$(name).step='any';
 const extra=[];
 let nextKey=2;
 const node=(tag,text,css)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(css)el.className=css;return el;};
@@ -36,4 +37,15 @@ function addBox(){
 }
 add.addEventListener('click',addBox);
 export function resetPackages(){for(const box of extra)box.row.remove();extra.length=0;showPackageErrors();changed();}
+/** Replace only measurements after an explicit carrier review, retaining each existing Box N value. */
+export function replacePackageMeasurements(packages){
+  if(!Array.isArray(packages)||packages.length<1||packages.length>20)throw Error('Use between one and twenty reviewed boxes.');
+  const fields=['weightLb','weightOz','length','width','height'];
+  for(const box of packages)if(!box||fields.some(key=>typeof box[key]!=='number'||!Number.isFinite(box[key])||box[key]<0||!/^\d+(?:\.\d{1,6})?$/.test(String(box[key])))||box.weightOz>=16||box.weightLb+box.weightOz/16<=0||box.weightLb+box.weightOz/16>10000||['length','width','height'].some(key=>box[key]<=0||box[key]>1000))throw Error('Check the reviewed box weights and sizes.');
+  const previous=getPackageInputs();
+  for(const box of extra)box.row.remove();extra.length=0;
+  for(let index=1;index<packages.length;index++)addBox();
+  packages.forEach((box,index)=>{const inputs=index===0?Object.fromEntries(FIELDS.map(key=>[key,$(key)])):extra[index-1].inputs;for(const key of fields)inputs[key].value=String(box[key]);inputs.declaredValue.value=previous[index]?.declaredValue||'';});
+  showPackageErrors();changed();
+}
 $('confirm-reset').addEventListener('click',resetPackages);

@@ -61,7 +61,7 @@ test('guided isolated-world functions never click, submit, print, download, fetc
   assert.doesNotMatch(source,/\.click\(|\.submit\(|requestSubmit\(|\bfetch\(|\.print\(|chrome\.(?:downloads|cookies)|\.cookie\b/);
   assert.doesNotMatch(source,/^\s*import /m);
   const manifest=JSON.parse(await readFile(new URL('../browser-helper/manifest.json',import.meta.url),'utf8'));
-  assert.equal(manifest.version,'0.3.0');assert.deepEqual(manifest.permissions,['activeTab','scripting']);assert.deepEqual(manifest.host_permissions,['http://127.0.0.1:4173/*']);
+  assert.equal(manifest.version,'0.4.0');assert.deepEqual(manifest.permissions,['activeTab','scripting']);assert.deepEqual(manifest.host_permissions,['http://127.0.0.1:4173/*']);
 });
 
 async function workerFixture({value=packet(),failPaid=false,race=false}={}){
@@ -76,7 +76,7 @@ async function workerFixture({value=packet(),failPaid=false,race=false}={}){
     if(name==='checkWebsiteFillPage')return [{result:{ok:true}}];
     if(name==='readPurchasedConfirmation')return [{result:{pageUrl:'https://www.ups.com/confirmation',trackingNumbers:[tracking.ups[1]],totalUSD:'15.00',evidenceText:'Visible carrier confirmation.'}}];
     return [{result:{filled:['Box 2 weight'],complete:true,message:'Details filled.'}}];
-  }},runtime:{id:'guided-fixture',onMessage:{addListener(listener){listeners.push(listener);}}}};
+  }},runtime:{id:'guided-fixture',onConnect:{addListener(){}},onMessage:{addListener(listener){listeners.push(listener);}}}};
   await import('../browser-helper/background.mjs?guided-test='+Date.now()+'-'+Math.random());
   return {calls,send:message=>new Promise(resolve=>listeners[0](message,{id:'guided-fixture'},resolve)),finish:()=>{delete globalThis.chrome;}};
 }
