@@ -29,7 +29,7 @@ async page=>{
     assert(JSON.stringify(await page.evaluate(()=>window.__permissionCalls.filter(call=>call.type==='request').at(-1).options.origins))===JSON.stringify(expected),'The '+carrier+' selection requests only that carrier’s exact official websites');
   }
   await page.locator('#enter-once-carrier').selectOption('dhl');await page.waitForFunction(()=>document.getElementById('enter-once-enable').hidden);
-  assert((await page.locator('#enter-once-status').textContent()).includes('Fill carrier forms & get quotes'),'Successful user-selected access directs staff back to the one ShipSimple button');
+  assert((await page.locator('#enter-once-status').textContent()).includes('Prices load automatically'),'Successful user-selected access directs staff back to automatic ShipSimple prices');
   assert(await page.evaluate(()=>!window.__popupMessages.some(message=>message.action==='quote-all-start')),'Permission setup does not start filling or request a quote by itself');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Enter-once setup fits the extension width without horizontal scrolling');
   await page.screenshot({path:'output/playwright/quote-entry-helper-setup.png',fullPage:true});

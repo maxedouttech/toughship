@@ -1,0 +1,68 @@
+@media screen {
+  .simple-counter .intro { margin-bottom:20px; }
+  .simple-counter .intro .eyebrow,.simple-counter .workspace-label,.simple-counter .mode-label,
+  .simple-counter #novice-next-step,.simple-counter #website-method-note,
+  .simple-counter .carrier-explainer,.simple-counter .carriers-panel>.quotes-footnote,
+  .simple-counter #carrier-comparison-overview,.simple-counter #carrier-cards,
+  .simple-counter .quiet-card,.simple-counter .people-explanation,
+  .simple-counter .people-return-instruction,.simple-counter .local-only-tag,
+  .simple-counter .people-tools,.simple-counter .website-finish-steps,
+  .simple-counter .simple-manual-options>.field-hint,
+  .simple-counter .carrier-connection-state { display:none; }
+  .simple-counter .workflow,.simple-counter .section-heading .step-number,.simple-counter .receipt-heading .step-number { display:none; }
+  .simple-counter .panel { padding:28px; }
+  .simple-counter .section-heading { margin-bottom:22px; }
+  .simple-counter .section-heading h2 { font-size:28px; line-height:1.2; }
+  .simple-counter .people-card { padding:22px; border:1px solid #b6c9d2; background:#fff; }
+  .simple-counter .people-card .people-heading { margin:-22px -22px 20px; padding:22px; }
+  .simple-counter .people-heading h3 { font-size:28px; }
+  .simple-counter .people-heading p { font-size:16px; font-weight:500; }
+  .simple-counter .people-card label { font-size:17px; }
+  .simple-counter .people-store-origin { padding:12px 18px; margin-bottom:22px; font-size:15px; }
+  .simple-counter .people-store-origin button { display:none; }
+  .simple-counter .people-store-origin strong { font-size:15px; }
+  .simple-counter .people-package-title { font-size:28px; }
+  .simple-counter .carriers-panel>.section-heading { margin-bottom:0; }
+  .simple-counter .carriers-panel .heading-with-number p { margin-top:8px; }
+  .simple-counter .quote-entry { margin:18px 0; padding:18px 20px; background:#edf4f6; border-color:#bacdd4; }
+  .simple-counter .quote-entry>h2 { display:none; }
+  .simple-counter .quote-entry .quote-entry-choice { margin-top:0; }
+  .simple-counter .quote-entry .quote-entry-carrier[data-state=copied] { display:none; }
+  .simple-counter .simple-price-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:18px; margin:24px 0; }
+  .simple-counter .carrier-card { min-width:0; margin:0; padding:22px; background:#fff; }
+  .simple-counter .carrier-card .carrier-topline { margin-bottom:12px; }
+  .simple-counter .carrier-card .carrier-link { font-size:14px; }
+  .simple-counter .dhl-auto-price { border:0; background:transparent; padding:0; margin:0 0 18px; }
+  .simple-counter .dhl-auto-price>h3,.simple-counter .dhl-auto-price>.field-hint,
+  .simple-counter .dhl-auto-price-option dl>div:not(:last-child) { display:none; }
+  .simple-counter .dhl-auto-price-option { border:0; padding:0; }
+  .simple-counter .dhl-auto-price-option dl>div:last-child { display:flex; align-items:center; justify-content:space-between; border:0; margin:12px 0; }
+  .simple-counter .dhl-auto-price-option dl>div:last-child dd { font-size:32px; font-weight:800; color:#234c5e; }
+  .simple-counter .carrier-bottom { margin-top:16px; flex-direction:column; align-items:stretch; gap:8px; }
+  .simple-counter .carrier-bottom .select-quote { width:100%; min-height:54px; font-size:18px; }
+  .simple-counter .simple-manual-fields { margin:12px 0; }
+  .simple-counter .simple-manual-fields summary { font-size:15px; color:#536577; cursor:pointer; }
+  .simple-counter .simple-manual-fields[open] { padding-bottom:12px; }
+  .simple-counter .simple-manual-fields .carrier-entry { margin-top:20px; }
+  .simple-counter .simple-manual-options,.simple-counter .simple-counter-tools { margin-top:22px; border-top:1px solid #d0dce1; padding-top:18px; }
+  .simple-counter .simple-manual-options>summary,.simple-counter .simple-counter-tools>summary { cursor:pointer; font-size:16px; font-weight:600; color:#536577; }
+  .simple-counter .simple-already-shipped,.simple-counter .simple-customer-options { margin-top:20px; }
+  .simple-counter .simple-already-shipped>summary,.simple-counter .simple-customer-options>summary { font-size:15px; color:#536577; cursor:pointer; }
+  .simple-counter .simple-manual-options[open] .carrier-card { margin-top:18px; }
+  .simple-counter .simple-counter-tools>section,.simple-counter .simple-counter-tools>div,.simple-counter .simple-counter-tools>details { margin-top:18px; }
+  .simple-counter .simple-lowest-price { padding:24px 0; border-top:1px solid #cbd5df; }
+  .simple-counter .simple-lowest-price>span { display:block; font-size:18px; }
+  .simple-counter .simple-lowest-price>strong { display:block; font-size:48px; line-height:1.3; color:#234c5e; }
+  .simple-counter .simple-lowest-price>p { margin-bottom:0; font-size:16px; }
+  .simple-counter #price-empty.simple-has-prices { display:none; }
+  .simple-counter .counter-ticket { display:block; margin-top:22px; padding-top:20px; border-top:1px solid #cbd5df; }
+  .simple-counter .counter-ticket p { font-size:14px; }
+  .simple-counter .counter-ticket input { width:100%; min-height:52px; }
+  .simple-counter .next-package-row { border:0; justify-content:flex-start; padding:24px 0; }
+  .simple-counter .next-package-row span { display:none; }
+  .simple-counter .next-package-row button { padding:14px 22px; border:1px solid #9db5c3; border-radius:9px; }
+  .simple-counter .quote-sidebar { top:24px; }
+  .simple-website-counter .form-actions { display:none; }
+  @media(min-width:1600px) { .simple-counter .shipping-people { grid-template-columns:1fr 1fr; align-items:start; gap:22px; } }
+  @media(max-width:700px) { .simple-counter .panel { padding:20px; } .simple-counter .people-heading h3 { font-size:25px; } }
+}

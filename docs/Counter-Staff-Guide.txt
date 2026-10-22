@@ -1,6 +1,6 @@
 SHIPSIMPLE - STAFF QUICK GUIDE
 For the store's existing carrier website logins
-Current release: local app 1.14.0 and helper 0.9.0
+Current release: local app 1.14.1 and helper 0.9.1
 
 OPEN
 Double-click ShipSimple on the Windows desktop.
@@ -34,32 +34,29 @@ If you need packing supplies or labor, open Add packing charges and add them.
 
 3. CHOOSE A SHIPPING PRICE
 Finish the addresses, date and EVERY box in ShipSimple first.
-In Get quotes from, choose DHL for a DHL-only check or All four carriers.
-Use the large Fill button. DHL shows Fill DHL form & get quote.
-The helper works on the supported carrier forms and requests their prices.
+Under Shipping prices, Compare prices from chooses DHL or All four carriers.
+When the shipment is complete, pause typing. Quotes start automatically.
+The helper works on supported carrier forms and requests their prices.
 Keep one ShipSimple tab and the carrier tabs in the SAME Chrome/Edge profile.
 
-First time? Ask the manager to install/reload helper 0.9.0, then choose
-In its button beside the browser address bar, choose Allow automatic quotes
-for DHL (or the other required carriers), then Enable enter-once quotes.
-Chrome/Edge asks for access only to the selected carrier websites.
-The browser remembers that optional setup. You do not need a new carrier account.
+First time? Ask the manager to use Carrier setup. You do not need to change
+browser settings during the normal customer routine or create a new account.
 
 Watch each carrier's message in ShipSimple.
 Needs attention: open that carrier tab. Sign in or complete its security
 check directly there. Choose/check an address suggestion or finish any
-unsupported fields. Return to ShipSimple and ask for fresh quotes again.
+unsupported fields. Return to ShipSimple and choose Try again.
 Never type a carrier password into ShipSimple or send it to chat.
 The new form automation still needs the store's business-account trial.
 Some carrier screens will require the manual method below.
 
 Compare the matching carrier prices. Choose a service from its dropdown,
-check the complete cost and Select quote.
+check the complete cost and choose Use this price.
 The customer total ALREADY includes 20% markup and selected packing once.
 Example: $100 carrier cost + $20 markup + $5 packing = $125 before Silver tax.
 Check that EVERY box, shipping date and address matches the customer's shipment.
-Stop getting quotes stops form entry. New shipment, changed shipment details,
-payment protection or expiry also stop it. Start again for the next customer.
+Pause quotes stops form entry. Try again resumes after you check the shipment.
+New shipment, changed details, payment protection or expiry stop old work.
 
 IF A CARRIER NEEDS MANUAL QUOTING
 Enter/check every box on that carrier site and use its own quote button.
@@ -84,7 +81,7 @@ Collect payment and keep the Silver receipt / ticket number.
 5. FOLLOW BUY & PRINT LABELS
 In ShipSimple, choose Buy & print labels. Confirm the exact Silver payment
 and enter its ticket number. Use the carrier tab already open.
-In helper 0.9.0, choose Buy & print and the correct box / group, then Fill.
+In helper 0.9.1, choose Buy & print and the correct box / group, then Fill.
 Check both addresses, every box, service, date, extras and final total.
 Check carrier history if a purchase may already exist. Click the carrier's
 Buy / Pay / Ship button ONCE. Return and record the confirmation.

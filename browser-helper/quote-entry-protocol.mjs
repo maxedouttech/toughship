@@ -16,5 +16,5 @@ export function publicQuoteEntryStatus(value){
   const carriers=['dhl','fedex','ups','usps'],states=['waiting','filling','getting_quote','copied','needs_attention','stopped'],phases=['idle','running','finished','stopped','setup_needed'];
   if(!value||!phases.includes(value.phase)||!Array.isArray(value.carriers)||value.carriers.length!==4)return null;
   if(!value.carriers.every((item,index)=>item?.carrier===carriers[index]&&states.includes(item.state)&&typeof item.message==='string'&&item.message.length<=240&&!/[\u0000-\u001f\u007f-\u009f<>]/.test(item.message)))return null;
-  return {helperVersion:'0.9.0',permissionsReady:value.permissionsReady===true,runId:typeof value.runId==='string'&&uuid.test(value.runId)?value.runId:null,phase:value.phase,carriers:value.carriers.map(({carrier,state,message})=>({carrier,state,message})),expiresAt:Number.isFinite(value.expiresAt)?value.expiresAt:null};
+  return {helperVersion:'0.9.1',permissionsReady:value.permissionsReady===true,runId:typeof value.runId==='string'&&uuid.test(value.runId)?value.runId:null,phase:value.phase,carriers:value.carriers.map(({carrier,state,message})=>({carrier,state,message})),expiresAt:Number.isFinite(value.expiresAt)?value.expiresAt:null};
 }

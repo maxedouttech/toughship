@@ -13,7 +13,7 @@ function updateGuide(){
   document.querySelector('.quiet-card p').textContent=websiteCompletion?'Choose Buy & print labels. Confirm payment in Silver, then follow the saved steps on the carrier website. Check every printed label before saving.':'Check the shipment, confirm payment in Silver, then buy and print. Reprint an existing label from shipment history.';
   document.querySelector('#auto-price-content .pos-note').textContent=websiteCompletion?'Enter this total in Silver and collect payment. Choose Buy & print on carrier website, then follow the saved steps. Save finished shipment is for labels already completed outside the guide.':'First choose Check shipment before payment. After checking the details, collect payment in Silver, then confirm buying and printing the label.';
   const guide=$('help-dialog').querySelector('.guide-list');guide.replaceChildren();
-  const copy=automatic?[
+  let copy=automatic?[
     ['Enter the package','Fill in Customer / sender and their return address, then Ship to / recipient and the delivery address. Enter every box’s packed weight and outside size.'],
     ['Choose a shipping price','Click Find shipping prices. Choose the service the customer wants. The total includes the store markup and selected packing charges.'],
     websiteCompletion?['Finish on the carrier website','Enter the displayed total in Silver and collect payment. Buy and print every box’s label on the selected carrier website. Return here and choose Save finished shipment.']:['Check, take payment, then buy','Click Check shipment before payment. Check the details, enter the total in Silver and collect payment. Only then confirm buying and printing the label.'],
@@ -23,6 +23,12 @@ function updateGuide(){
     ['Enter prices from the carrier websites','Click Continue to shipping prices to check your package, or go straight to the price fields. Sign in on the carrier website in another browser tab and get a final total for every box. Type the service and price here, or use Browser helper. Select the quote the customer wants.'],
     ['Take payment, then buy the labels','Choose Buy & print labels. Confirm the displayed payment was collected in Silver. Follow the guide on the selected carrier website and record each purchase before continuing. The carrier purchase button stays a staff action.'],
     ['Save the finished shipment','In Buy & print labels, check each tracking number and every physical label, then Save finished shipment. Print a customer receipt if needed. Already bought and printed outside the guide? Use Save finished shipment below the guide button.']
+  ];
+  if(document.body.classList.contains('simple-counter')&&websiteCompletion)copy=[
+    ['Enter the customer and delivery address','The customer / sender section is for the person sending the package and their return address. The ship-to section is for the person receiving it.'],
+    ['Enter each packed box','Enter the weight, outside measurements and contents value. Prices load automatically when the details are complete.'],
+    ['Choose a price and collect payment','Choose the service the customer wants. The displayed customer price includes your store markup and packing. Collect that amount in Silver.'],
+    ['Buy, print and finish','Choose Buy & print labels, confirm payment, then follow the label steps. Check every printed label and save the finished shipment.']
   ];
   copy.forEach(([title,description],index)=>{const li=node('li'),body=node('div');body.append(node('strong',title),node('p',description));li.append(node('b',String(index+1)),body);guide.append(li);});
   $('website-finish-steps').hidden=automatic;
@@ -42,5 +48,5 @@ export function initCounterGuide(){
   const connections=document.querySelector('.connection-settings');if(connections){const details=node('details',undefined,'manager-advanced');details.append(node('summary','Advanced: automatic carrier connections'));connections.before(details);details.append(connections);}
   const note=document.querySelector('.connection-note');if(note){const details=node('details',undefined,'manager-advanced counter-connection-details');details.append(node('summary','Manager: carrier connections'));note.before(details);details.append(note);}
   document.querySelector('footer').lastElementChild.textContent='Saved shipments and receipts stay on this Windows PC.';
-  for(const event of ['shipsimple:state','shipsimple:selection','shipsimple:manual-selection','shipsimple:invalidate'])document.addEventListener(event,updateGuide);updateGuide();
+  for(const event of ['shipsimple:state','shipsimple:selection','shipsimple:manual-selection','shipsimple:invalidate','shipsimple:simple-ready'])document.addEventListener(event,updateGuide);updateGuide();
 }

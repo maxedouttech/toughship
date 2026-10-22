@@ -64,13 +64,20 @@ export async function advanceDhlQuickQuote(shipment, options={}){
       routeProof();
       const estimate=one('[aqa-id="rateEstimate"]'),stamp=text(estimate).match(/^DHL rate estimate as of ([A-Za-z]+) (\d{1,2}), (\d{4}),/),months=['january','february','march','april','may','june','july','august','september','october','november','december'];
       if(!stamp)return result('waiting','Waiting for DHL to show its shipping dates.');
-      const year=Number(stamp[3]),tabs=all('.delivery-tabs__item');if(!tabs.length||tabs.length>62)return attention('DHL’s shipping dates are missing or unclear. Choose and check the requested date on DHL.');
+      const year=Number(stamp[3]),dateSelector='.delivery-tabs__item[ng-repeat="date in deliveryDateTabsCtrl.getShipmentDates() track by date.toString()"]',tabs=all(dateSelector);
+      if(tabs.length>62||year<2000||year>2100)return attention('DHL’s shipping dates are unclear. Choose and check the requested date on DHL.');
+      if(!tabs.length)return result('waiting','Waiting for DHL to show its shipping dates.');
+      // Angular creates the visible date rows before their bo-bind labels have
+      // rendered. An empty or partial row is loading, not an unavailable day.
+      // The separate More control is outside this observed date-row template.
+      const rendered=tab=>{const month=norm(text(one('.delivery-date__month',tab))),dayText=text(one('.delivery-date__date',tab));return months.includes(month)&&/^\d{1,2}$/.test(dayText)&&Number(dayText)>=1&&Number(dayText)<=31;};
+      if(tabs.some(tab=>!rendered(tab)))return result('waiting','Waiting for DHL to finish showing its shipping dates.');
       const matchesDate=tab=>norm(text(one('.delivery-date__month',tab)))===months[date.getUTCMonth()]&&Number(text(one('.delivery-date__date',tab)))===date.getUTCDate()&&year===date.getUTCFullYear();const matching=tabs.filter(matchesDate);
       if(matching.length!==1)return attention('The requested ShipSimple shipping date is not offered clearly by DHL. Choose the same available date in ShipSimple and DHL.');
       const tab=matching[0],active=all('.delivery-tabs__item.is-active');
       if(active.length===1&&active[0]===tab){coverage.matchedSequenceNumbers=boxes.map((_,index)=>index+1);return result('filled','DHL shows the requested ship date. Checking the complete quote next.',{complete:true});}
       const control=one('.delivery-tabs__item-content',tab);if(!control)return attention('DHL’s shipping date control is unclear. Choose the requested date directly.');
-      const denied=await click(control,()=>locationStage()==='delivery-options'&&tabs.includes(tab)&&all('.delivery-tabs__item').filter(matchesDate).length===1&&matchesDate(tab)&&all('.delivery-tabs__item').includes(tab));if(denied)return denied;await wait();return result('progress','DHL is refreshing prices for the requested shipping date.');
+      const denied=await click(control,()=>locationStage()==='delivery-options'&&tabs.includes(tab)&&all(dateSelector).every(rendered)&&all(dateSelector).filter(matchesDate).length===1&&matchesDate(tab)&&all(dateSelector).includes(tab));if(denied)return denied;await wait();return result('progress','DHL is refreshing prices for the requested shipping date.');
     }
     if(locationStage()==='address-details'){
       if(phase!=='fill')return attention('Finish filling DHL’s route before requesting its quote.');
