@@ -10,7 +10,7 @@ async page=>{
   },message);
   const ping={source:'shipsimple-counter',type:'quote-entry-ping',requestId:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'},response=await request(ping);
   assert(response?.ok===true&&response.type==='quote-entry-response','The actual local content script reaches its own MV3 background worker');
-  assert(response.status.helperVersion==='0.8.0'&&response.status.permissionsReady===false&&response.status.phase==='setup_needed','A clean helper reports its version and missing optional access before any shipment work');
+  assert(response.status.helperVersion==='0.9.0'&&response.status.permissionsReady===false&&response.status.phase==='setup_needed','A clean helper reports its version and missing optional access before any shipment work');
   assert(response.status.carriers.length===4&&response.status.carriers.every(item=>item.state==='waiting'),'Actual helper progress includes all four carrier states');
   assert(!/shipment|csrf|token|password|pageUrl|baseAmount|originPostalCode/i.test(JSON.stringify(response)),'Real bridge response contains only public progress');
   const bad=await request({...ping,requestId:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',shipment:{private:'PRIVATE'}});assert(bad===null,'Unexpected shipment payloads cannot cross the real bridge');

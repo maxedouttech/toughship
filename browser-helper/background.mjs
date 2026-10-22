@@ -114,7 +114,7 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
   }
   if(validQuoteEntryAction(message)){
     if(!sender.tab||!Number.isInteger(sender.tab.id)||!isCounterUrl(sender.tab.url)||!isCounterUrl(sender.url)||sender.frameId!==0)return false;
-    const action=message.action==='quote-all-start'?quoteRunner.start(message,sender.tab.id):message.action==='quote-all-stop'?quoteRunner.stop(sender.tab.id):quoteRunner.status(sender.tab.id);
+    const action=message.action==='quote-all-start'?quoteRunner.start(message,sender.tab.id):message.action==='quote-all-stop'?quoteRunner.stop(sender.tab.id):quoteRunner.status(sender.tab.id,message.carrier);
     action.then(respond,()=>respond({ok:false,message:'The carrier quote check stopped. Return to ShipSimple and try again.'}));return true;
   }
   if(sender.tab||!['status','fill','read','website-status','website-fill','website-read','package-status','read-package','auto-status','auto-start','auto-stop'].includes(message?.action))return false;

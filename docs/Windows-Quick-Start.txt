@@ -1,7 +1,7 @@
-SHIPSIMPLE 1.13.0 - WINDOWS 11 QUICK START
+SHIPSIMPLE 1.14.0 - WINDOWS 11 QUICK START
 
 OPEN
-Extract the COMPLETE ShipSimple-Windows-1.13.0.zip to a permanent folder.
+Extract the COMPLETE ShipSimple-Windows-1.14.0.zip to a permanent folder.
 Double-click Start ShipSimple.cmd. No separate Node.js installation or
 administrator access is needed. Use the SAME Windows account for upgrades.
 
@@ -19,7 +19,7 @@ INSTALL / UPDATE THE OPTIONAL HELPER
 Open chrome://extensions or edge://extensions. Turn on Developer mode.
 Choose Load unpacked and select this package's browser-helper folder.
 Pin its button. Existing installations: load the new folder or update the
-installed folder and Reload its card. Check helper 0.8.0 and app 1.13.0.
+installed folder and Reload its card. Check helper 0.9.0 and app 1.14.0.
 Updating the helper does not update an older running app.
 After starting the new app, reload the ShipSimple counter tab too.
 Keep ONE local ShipSimple tab open at http://127.0.0.1:4173.
@@ -27,10 +27,15 @@ Use the SAME Chrome or Edge profile for ShipSimple and every carrier tab.
 
 ENABLE ENTER-ONCE QUOTES - MANAGER SETUP
 Click the ShipSimple helper beside the browser address bar.
-Choose Enable enter-once quotes. Chrome/Edge asks to allow access to:
-  mydhl.express.dhl, www.fedex.com, www.ups.com, wwwapps.ups.com,
-  cns.usps.com and cnsb.usps.com (HTTPS websites only).
-Approve those exact carrier sites to use the counter's fill-and-quote button.
+Under Allow automatic quotes for, choose DHL only for a DHL trial, or
+All four carriers to compare all carriers. Choose Enable enter-once quotes.
+Chrome/Edge asks to allow access to only the chosen carrier's websites:
+  DHL: mydhl.express.dhl
+  FedEx: www.fedex.com
+  UPS: www.ups.com and wwwapps.ups.com
+  USPS: cns.usps.com and cnsb.usps.com (HTTPS websites only).
+Approve those exact sites. In ShipSimple, match this choice under Get quotes
+from: DHL for a DHL trial, or All four carriers for the full comparison.
 This optional choice is remembered by the browser. It does not add password,
 cookie, downloads, printer or all-websites access. Declining leaves the
 manual/per-tab helper workflows available. No new carrier account is needed.
@@ -53,9 +58,17 @@ ENTER ONCE AND GET CARRIER PRICES
 1. Enter the customer/sender and recipient separately in ShipSimple.
    Check the shipping date, home/business choice and EVERY packed box.
    Add any packing charges. The store remains the physical shipping origin.
-2. Choose Fill carrier forms & get quotes.
+   For DHL, enter the actual declared goods value for each box. The helper
+   combines these values; the complete goods value must be greater than zero.
+   For international shipments, check the confirmed customs goods value.
+2. Under Get quotes from, choose DHL to test it first. Choose
+   Fill DHL form & get quote. Choose All four carriers and
+   Fill carrier forms & get quotes when ready for the full comparison.
    The helper fills supported carrier quote forms, can add clear numbered
    package rows, and uses only a recognized quote button to request prices.
+   DHL QuickQuote uses the route/address fields available on that quote
+   screen, every box, goods value and shipping day. Names and phone numbers
+   stay ready for the later label workflow; a quote is not a completed label.
 3. Follow Needs attention on each carrier. Sign in or finish CAPTCHA directly
    there. Check address suggestions and complete unsupported fields manually.
    Return to ShipSimple and request fresh quotes, or use manual quoting below.
@@ -66,6 +79,8 @@ ENTER ONCE AND GET CARRIER PRICES
 
 Stop getting quotes stops form entry. New customer, shipment changes,
 payment protection, permission removal or expiry also stop it.
+Changing Get quotes from stops the current request. Use the button again
+to start the newly selected carrier; changing the list alone starts nothing.
 The new form automation has NOT been verified on the store's business logins.
 Carrier layouts and extra services can require manual entry. Never guess.
 Unsupported multi-box forms use reviewed per-box quotes or a checked final
@@ -125,7 +140,7 @@ MANUAL FALLBACK WITH EXISTING CARRIER LOGINS
    Select the carrier quote. Copy price for Silver and collect payment.
    Markup/handling apply ONCE: $10 carrier cost -> $12 before POS tax.
 7. Choose Buy & print labels. Confirm Silver payment and its ticket in the guide.
-   On the selected carrier tab, helper 0.8.0 > Buy & print fills recognized
+   On the selected carrier tab, helper 0.9.0 > Buy & print fills recognized
    label fields. Check store ship-from and customer return separately.
    Buy on the CARRIER WEBSITE once; record its tracking and actual charge.
    For separate boxes, save each box purchase before continuing to the next.

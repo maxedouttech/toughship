@@ -1,6 +1,6 @@
 SHIPSIMPLE - STAFF QUICK GUIDE
 For the store's existing carrier website logins
-Current release: local app 1.13.0 and helper 0.8.0
+Current release: local app 1.14.0 and helper 0.9.0
 
 OPEN
 Double-click ShipSimple on the Windows desktop.
@@ -34,13 +34,15 @@ If you need packing supplies or labor, open Add packing charges and add them.
 
 3. CHOOSE A SHIPPING PRICE
 Finish the addresses, date and EVERY box in ShipSimple first.
-Choose Fill carrier forms & get quotes.
+In Get quotes from, choose DHL for a DHL-only check or All four carriers.
+Use the large Fill button. DHL shows Fill DHL form & get quote.
 The helper works on the supported carrier forms and requests their prices.
 Keep one ShipSimple tab and the carrier tabs in the SAME Chrome/Edge profile.
 
-First time? Ask the manager to install/reload helper 0.8.0, then choose
-Enable enter-once quotes in its button beside the browser address bar.
-Chrome/Edge asks for access only to the listed DHL, FedEx, UPS and USPS sites.
+First time? Ask the manager to install/reload helper 0.9.0, then choose
+In its button beside the browser address bar, choose Allow automatic quotes
+for DHL (or the other required carriers), then Enable enter-once quotes.
+Chrome/Edge asks for access only to the selected carrier websites.
 The browser remembers that optional setup. You do not need a new carrier account.
 
 Watch each carrier's message in ShipSimple.
@@ -82,7 +84,7 @@ Collect payment and keep the Silver receipt / ticket number.
 5. FOLLOW BUY & PRINT LABELS
 In ShipSimple, choose Buy & print labels. Confirm the exact Silver payment
 and enter its ticket number. Use the carrier tab already open.
-In helper 0.8.0, choose Buy & print and the correct box / group, then Fill.
+In helper 0.9.0, choose Buy & print and the correct box / group, then Fill.
 Check both addresses, every box, service, date, extras and final total.
 Check carrier history if a purchase may already exist. Click the carrier's
 Buy / Pay / Ship button ONCE. Return and record the confirmation.

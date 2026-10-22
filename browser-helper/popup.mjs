@@ -1,13 +1,16 @@
-import {ENTER_ONCE_ORIGINS} from './quote-entry-protocol.mjs';
+import {quoteEntryOrigins} from './quote-entry-protocol.mjs';
 const status=document.getElementById('status'),prepared=document.getElementById('prepared');
-const enterOnceEnable=document.getElementById('enter-once-enable'),enterOnceStatus=document.getElementById('enter-once-status');
-function showEnterOnceAccess(ready){enterOnceEnable.hidden=ready;enterOnceStatus.textContent=ready?'Ready. Return to ShipSimple and choose Fill carrier forms & get quotes. Keep one quote tab per carrier.':'Enter-once quotes are off. Use Enable above to allow access to the four carrier websites. The existing manual helper still works.';}
+const enterOnceEnable=document.getElementById('enter-once-enable'),enterOnceStatus=document.getElementById('enter-once-status'),enterOnceCarrier=document.getElementById('enter-once-carrier');
+const selectedOrigins=()=>quoteEntryOrigins(enterOnceCarrier.value==='all'?undefined:enterOnceCarrier.value);
+function showEnterOnceAccess(ready){const label=enterOnceCarrier.selectedOptions[0].textContent;enterOnceEnable.hidden=ready;enterOnceStatus.textContent=ready?'Ready for '+label+'. Return to ShipSimple and choose Fill carrier forms & get quotes. Keep one quote tab per selected carrier.':'Enter-once quotes are off for '+label+'. Use Enable above to allow access to the selected carrier websites. The existing manual helper still works.';}
+enterOnceCarrier.addEventListener('change',async()=>{const selected=enterOnceCarrier.value;try{const ready=await chrome.permissions.contains({origins:selectedOrigins()});if(enterOnceCarrier.value===selected)showEnterOnceAccess(ready);}catch{if(enterOnceCarrier.value===selected)showEnterOnceAccess(false);}});
 enterOnceEnable.addEventListener('click',()=>{
   // permissions.request must run directly from this user click, before an await.
-  enterOnceEnable.disabled=true;enterOnceStatus.textContent='Choose Allow in the browser website-access prompt, or Cancel to keep manual quoting.';
-  try{Promise.resolve(chrome.permissions.request({origins:[...ENTER_ONCE_ORIGINS]})).then(showEnterOnceAccess,()=>{enterOnceStatus.textContent='Website access was not enabled. You can keep using manual carrier quotes.';}).finally(()=>{enterOnceEnable.disabled=false;});}catch{enterOnceEnable.disabled=false;enterOnceStatus.textContent='Reload the updated ShipSimple helper, then try again.';}
+  enterOnceEnable.disabled=true;enterOnceCarrier.disabled=true;enterOnceStatus.textContent='Choose Allow in the browser website-access prompt, or Cancel to keep manual quoting.';
+  try{Promise.resolve(chrome.permissions.request({origins:selectedOrigins()})).then(showEnterOnceAccess,()=>{enterOnceStatus.textContent='Website access was not enabled. You can keep using manual carrier quotes.';}).finally(()=>{enterOnceEnable.disabled=false;enterOnceCarrier.disabled=false;});}catch{enterOnceEnable.disabled=false;enterOnceCarrier.disabled=false;enterOnceStatus.textContent='Reload the updated ShipSimple helper, then try again.';}
 });
-try{showEnterOnceAccess(await chrome.permissions.contains({origins:[...ENTER_ONCE_ORIGINS]}));}catch{showEnterOnceAccess(false);}
+const initialEnterOnceCarrier=enterOnceCarrier.value;
+try{const ready=await chrome.permissions.contains({origins:selectedOrigins()});if(enterOnceCarrier.value===initialEnterOnceCarrier)showEnterOnceAccess(ready);}catch{if(enterOnceCarrier.value===initialEnterOnceCarrier)showEnterOnceAccess(false);}
 const targetField=document.getElementById('target-field'),targetSelect=document.getElementById('target'),targetHelp=document.getElementById('target-help');
 const fill=document.getElementById('fill'),read=document.getElementById('read'),refresh=document.getElementById('refresh');
 const quoteMode=document.getElementById('mode-quote'),websiteMode=document.getElementById('mode-website'),steps=document.getElementById('steps'),printGuide=document.getElementById('print-guide'),printHelp=document.getElementById('print-help');

@@ -1,4 +1,6 @@
-# ShipSimple 1.13.0 — Windows shipping counter
+# ShipSimple 1.14.0 — Windows shipping counter
+
+Version 1.14 adds a **Get quotes from** choice and a dedicated MyDHL QuickQuote sequence with helper **0.9.0**. Choose **DHL** to fill its route, own-box rows, combined goods value, basic options and offered shipping date before requesting and comparing its final USD estimate. A DHL-only run needs only DHL website access and leaves other carrier tabs alone. QuickQuote does not collect every label contact field; label names, phone numbers, final addresses and shipping documents remain part of the paid label workflow. See [1.14 verification and live-test limits](docs/Validation-Report-1.14.md).
 
 Version 1.13 adds **Fill carrier forms & get quotes** with Carrier Helper **0.8.0**. Enter the shipment once in ShipSimple, then start the supported quote forms for DHL, FedEx, UPS and USPS together using existing browser sign-ins. A one-time, optional browser permission grants access only to the listed carrier websites. Supported forms can receive the route, date and each box's actual packed weight/size; the helper can add clearly identified package rows and press an exact supported quote button. A sign-in, CAPTCHA, unfamiliar field, unsupported option or missing proof pauses that carrier for staff attention. **The new form automation has not been accepted on the store's business-account layouts.** Read [enter-once setup and limits](docs/Enter-Once-Carrier-Quotes.md) and the [1.13 validation report](docs/Validation-Report-1.13.md). The existing manual and reviewed separate-box workflows remain available.
 
@@ -34,7 +36,7 @@ This release is a local Windows 11 application with a browser interface. It adds
 
 ## Windows 11 quick start
 
-1. Extract the complete **ShipSimple-Windows-1.13.0.zip** to a permanent, normal folder, such as a ShipSimple folder in Documents. Open the extracted folder rather than running files inside the ZIP.
+1. Extract the complete **ShipSimple-Windows-1.14.0.zip** to a permanent, normal folder, such as a ShipSimple folder in Documents. Open the extracted folder rather than running files inside the ZIP.
 2. Double-click **Start ShipSimple.cmd** in the package root. It opens the local counter in the default browser at [http://127.0.0.1:4173](http://127.0.0.1:4173).
 3. Optionally open `windows` and run **Create Desktop Shortcut.cmd**. This creates a shortcut for the current Windows user only. Keep the extracted folder in its current location.
 4. Open **Store setup**, complete the manager setup below, and perform account verification before serving customers.
@@ -74,7 +76,7 @@ For label purchases, select an installed **Zebra ZD421 ZPL** queue with its expl
 
 ## Counter workflow
 
-**Using existing carrier website logins:** enter the sender, recipient, shipping date, options and every packed box in ShipSimple, then choose **Fill carrier forms & get quotes**. Use one local counter tab and one quote tab per carrier in the same Chrome or Edge profile. First enable **enter-once quotes** in helper 0.8.0 and approve its exact carrier website permissions. Follow any **Needs attention** message: sign in or complete unsupported carrier fields directly, then request fresh quotes. Matching results appear side by side with the saved 20% markup and packing added once. Choose the service, collect the customer total in Silver, then confirm its ticket and exact payment before following **Buy & print labels**. The helper does not buy or print. For a one-box-only or unsupported multi-box carrier form, use the reviewed per-box/manual workflow below. No new carrier or API account is needed. See [the enter-once guide](docs/Enter-Once-Carrier-Quotes.md).
+**Using existing carrier website logins:** enter the sender, recipient, shipping date, options and every packed box in ShipSimple, then choose **Fill carrier forms & get quotes**. Use one local counter tab and one quote tab per carrier in the same Chrome or Edge profile. First choose **Get quotes from** (DHL or all four), then enable **enter-once quotes** for that choice in helper 0.9.0 and approve its exact carrier website permissions. Follow any **Needs attention** message: sign in or complete unsupported carrier fields directly, then request fresh quotes. Matching results appear side by side with the saved 20% markup and packing added once. Choose the service, collect the customer total in Silver, then confirm its ticket and exact payment before following **Buy & print labels**. The helper does not buy or print. For a one-box-only or unsupported multi-box carrier form, use the reviewed per-box/manual workflow below. No new carrier or API account is needed. See [the enter-once guide](docs/Enter-Once-Carrier-Quotes.md).
 
 **Using approved direct carrier APIs:** the following connected-rate and direct-purchase steps require separate approved API access and manager printer setup.
 

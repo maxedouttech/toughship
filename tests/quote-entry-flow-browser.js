@@ -1,5 +1,5 @@
 // ISOLATED UI QA. A fresh headless context proxies every 4173 request to the
-// memory-only 4195 fixture. The installed counter, carrier sites and Chrome
+// memory-only 4196 fixture. The installed counter, carrier sites and Chrome
 // profiles are never contacted. The helper bridge below is a synthetic peer.
 async page=>{
   const checks=[],errors=[],requests=[],blocked=[],assert=(value,label)=>{if(!value)throw Error(label);checks.push(label);};
@@ -8,17 +8,17 @@ async page=>{
   await page.route('**/*',async route=>{
     const request=route.request(),url=new URL(request.url());
     if(url.origin!=='http://127.0.0.1:4173'){blocked.push(url.origin);return route.abort();}
-    const headers={...request.headers(),host:'127.0.0.1:4195'};
-    if(headers.origin)headers.origin='http://127.0.0.1:4195';if(headers.referer)headers.referer=headers.referer.replace('127.0.0.1:4173','127.0.0.1:4195');
+    const headers={...request.headers(),host:'127.0.0.1:4196'};
+    if(headers.origin)headers.origin='http://127.0.0.1:4196';if(headers.referer)headers.referer=headers.referer.replace('127.0.0.1:4173','127.0.0.1:4196');
     if(request.method()==='POST')requests.push({path:url.pathname,body:request.postDataJSON()});
-    const response=await route.fetch({url:'http://127.0.0.1:4195'+url.pathname+url.search,headers});
+    const response=await route.fetch({url:'http://127.0.0.1:4196'+url.pathname+url.search,headers});
     if(holdPackage&&request.method()==='POST'&&url.pathname==='/api/helper/package'){holdPackage=false;packageHeld?.();await new Promise(resolve=>releasePackage=resolve);}
     await route.fulfill({response});
   });
   await page.addInitScript(()=>{
     const mock=window.__quoteEntryMock={mode:'missing',messages:[],plans:[],phase:'idle',delayStart:false,delayStop:false,pendingStart:null,pendingStop:null,runId:crypto.randomUUID(),expiresAt:Date.now()+600000,carriers:['dhl','fedex','ups','usps'].map(carrier=>({carrier,state:'waiting',message:'Waiting for its quote form.'}))};
-    const status=()=>({helperVersion:mock.mode==='old'?'0.7.0':'0.8.0',permissionsReady:mock.mode!=='permissions',phase:mock.mode==='permissions'?'setup_needed':mock.phase,runId:mock.runId,expiresAt:mock.expiresAt,carriers:structuredClone(mock.carriers)});
-    const reply=(message,value=status())=>window.postMessage({source:'shipsimple-helper',type:'quote-entry-response',requestId:message.requestId,ok:true,status:value},location.origin);
+    const status=message=>({helperVersion:mock.mode==='old'?'0.8.0':'0.9.0',permissionsReady:mock.mode!=='permissions'||message?.carrier==='dhl',phase:mock.mode==='permissions'&&message?.carrier!=='dhl'?'setup_needed':mock.phase,runId:mock.runId,expiresAt:mock.expiresAt,carriers:structuredClone(mock.carriers)});
+    const reply=(message,value=status(message))=>window.postMessage({source:'shipsimple-helper',type:'quote-entry-response',requestId:message.requestId,ok:true,status:value},location.origin);
     mock.release=()=>{const pending=mock.pendingStart;mock.pendingStart=null;if(pending)reply(pending.message,pending.status);};
     mock.releaseStop=()=>{const pending=mock.pendingStop;mock.pendingStop=null;mock.delayStop=false;if(pending)reply(pending.message,pending.status);};
     window.addEventListener('message',async event=>{
@@ -28,10 +28,10 @@ async page=>{
         const response=await fetch('/api/helper/quote-entry?planId='+message.planId+'&capability=enter-once-v1'),plan=await response.json();mock.plans.push({status:response.status,plan});
         if(!response.ok)return window.postMessage({source:'shipsimple-helper',type:'quote-entry-response',requestId:message.requestId,ok:false,message:'The prepared shipment changed.'},location.origin);
         if(mock.mode==='reject')return window.postMessage({source:'shipsimple-helper',type:'quote-entry-response',requestId:message.requestId,ok:false,message:'Carrier helper could not start this quote run.'},location.origin);
-        mock.phase='running';mock.expiresAt=plan.expiresAt;mock.runId=crypto.randomUUID();mock.carriers=mock.carriers.map(item=>({...item,state:'filling',message:'Filling supported quote fields.'}));
-        if(mock.delayStart){mock.pendingStart={message,status:status()};return;}
+        mock.phase='running';mock.expiresAt=plan.expiresAt;mock.runId=crypto.randomUUID();mock.carriers=mock.carriers.map(item=>({...item,state:!message.carrier||message.carrier===item.carrier?'filling':'stopped',message:!message.carrier||message.carrier===item.carrier?'Filling supported quote fields.':'Not selected for this quote request.'}));
+        if(mock.delayStart){mock.pendingStart={message,status:status(message)};return;}
       }
-      if(message.type==='quote-entry-stop'){mock.phase='stopped';mock.carriers=mock.carriers.map(item=>({...item,state:'stopped',message:'Stopped by the counter.'}));if(mock.delayStop){mock.pendingStop={message,status:status()};return;}}
+      if(message.type==='quote-entry-stop'){mock.phase='stopped';mock.carriers=mock.carriers.map(item=>({...item,state:'stopped',message:'Stopped by the counter.'}));if(mock.delayStop){mock.pendingStop={message,status:status(message)};return;}}
       reply(message);
     });
   });
@@ -44,10 +44,13 @@ async page=>{
   const start=()=>page.locator('#quote-entry-start').click(),stopped=()=>page.locator('#quote-entry-stop').isHidden(),notice=()=>page.locator('#quote-entry-status').innerText();
   assert((await page.locator('#quote-entry-title').innerText()).includes('Enter once'),'One clear heading describes the enter-once action');
   assert((await page.locator('#quote-entry-start').innerText()).includes('Fill carrier forms'),'Main action describes form filling and quotes');
+  assert(await page.locator('#quote-entry-carrier').inputValue()==='all','All four carriers remain the clear default');
+  assert((await page.locator('#quote-entry-carrier option').allTextContents()).join('|')==='All four carriers|DHL|FedEx|UPS|USPS','The carrier choice lists all four familiar carrier names');
   assert(await stopped(),'Stop action stays hidden before a quote run');
   assert(await page.locator('#quote-entry-status').getAttribute('role')==='status'&&await page.locator('#quote-entry-status').getAttribute('aria-live')==='polite','Progress is announced without interrupting keyboard input');
   assert((await page.locator('#quote-entry').innerText()).includes('Silver payment confirmation'),'The quote section explains payment still comes before labels');
   assert((await page.locator('#quote-entry-setup').textContent()).includes('Never send passwords'),'Setup tells staff to sign in on the carrier website');
+  assert((await page.locator('#quote-entry-setup').textContent()).includes('0.9.0')&&(await page.locator('#quote-entry-setup').textContent()).includes('DHL-only'),'Setup names the current helper and the matching DHL-only choices');
   assert(!(await page.locator('#quote-entry-setup').getAttribute('open')),'Manager setup starts collapsed');
   assert((await sync()).comparisonReady===true,'The current page registers the comparison protocol before entry');
   assert(await page.locator('#mode-select').inputValue()==='manual','Existing-logins quote mode is already the default');
@@ -62,7 +65,7 @@ async page=>{
   assert(postCount('/api/helper/package')===initialPackagePosts&&postCount('/api/helper/quote-entry')===initialPlans,'Missing helper sends no package or new quote plan');
   await setMode('permissions');await start();await until(async()=>(await notice()).includes('One-time manager setup'),'permission explanation');
   assert(await page.locator('#amount-fedex').inputValue()==='25.00','Unapproved browser permissions preserve the current carrier price');assert(postCount('/api/helper/package')===initialPackagePosts&&postCount('/api/helper/quote-entry')===initialPlans,'Permission setup is checked before changing existing quotes');
-  await setMode('old');await start();await until(async()=>(await notice()).includes('version 0.8.0'),'old helper notice');assert(postCount('/api/helper/quote-entry')===initialPlans,'An older helper cannot create an enter-once plan');
+  await setMode('old');await start();await until(async()=>(await notice()).includes('version 0.9.0'),'old helper notice');assert(postCount('/api/helper/quote-entry')===initialPlans,'An older helper cannot create an enter-once plan');
   await setMode('ready');await page.locator('#weightLb').fill('');const beforeInvalid=await messageCount('quote-entry-start');await start();await until(async()=>(await notice()).includes('highlighted shipment'),'invalid shipment notice');
   assert(await page.locator('#weightLb').getAttribute('aria-invalid')==='true','The invalid package field is clearly identified');assert(postCount('/api/helper/package')===initialPackagePosts&&await messageCount('quote-entry-start')===beforeInvalid,'Invalid boxes do not reach helper preparation or the start bridge');
   await page.locator('#weightLb').fill('2.2');await page.locator('#carriers-title').click();await page.waitForTimeout(350);const canonical=(await snapshot()).fingerprint;
@@ -87,6 +90,21 @@ async page=>{
   const beforeStop=await messageCount('quote-entry-stop'),oldDraft=plan.plan.draftId;await page.locator('#quote-entry-stop').click();await until(async()=>await stopped()&&(await sync()).draftId!==oldDraft,'explicit stop rotates customer capability');
   assert(await messageCount('quote-entry-stop')>beforeStop,'Stop reaches the helper');assert((await notice()).includes('stopped')&&(await snapshot()).fingerprint===canonical,'Stop plainly confirms completion and preserves local details');
   assert((await request('/api/helper/quote-entry?planId='+plan.plan.id+'&capability=enter-once-v1')).status===409,'Stopping revokes the prepared plan through its old draft');
+  await page.locator('#quote-entry-carrier').selectOption('dhl');
+  assert(await page.locator('#quote-entry-start').innerText()==='Fill DHL form & get quote','Choosing DHL gives one explicit DHL form-and-quote action');
+  await setMode('permissions');const scopedBefore=await messageCount('quote-entry-start');await start();await until(async()=>await page.locator('#quote-entry').getAttribute('data-state')==='running','DHL-only permission run');
+  const scoped=await page.evaluate(()=>window.__quoteEntryMock.messages.filter(item=>item.type==='quote-entry-ping'||item.type==='quote-entry-start').slice(-2));
+  assert(scoped.length===2&&scoped.every(item=>item.carrier==='dhl'),'A DHL-only start sends only the DHL scope on permission check and start');
+  assert(Object.keys(scoped[0]).sort().join(',')==='carrier,requestId,source,type'&&Object.keys(scoped[1]).sort().join(',')==='carrier,draftId,planId,requestId,source,type','Scoped messages add only the carrier code to the strict bridge payload');
+  assert(await messageCount('quote-entry-start')===scopedBefore+1,'DHL can start with only its website permission approved');
+  assert((await page.locator('#quote-entry-progress li').allTextContents()).filter(text=>text.includes('Not selected')).length===3,'The other three carriers clearly stay unselected in a DHL-only run');
+  await until(async()=>await page.evaluate(()=>window.__quoteEntryMock.messages.some(item=>item.type==='quote-entry-status'&&item.carrier==='dhl')),'scoped DHL polling');
+  assert((await snapshot()).fingerprint===canonical,'Selecting one carrier keeps every entered shipment detail unchanged');
+  const scopeStops=await messageCount('quote-entry-stop'),scopeStarts=await messageCount('quote-entry-start');await page.locator('#quote-entry-carrier').selectOption('fedex');await until(async()=>await stopped()&&await page.locator('#quote-entry-start').isEnabled(),'carrier change cancels DHL');
+  assert(await messageCount('quote-entry-stop')>scopeStops&&(await notice()).includes('carrier choice changed'),'Changing carrier during a run stops the previous request with an explanation');
+  const scopeStop=await page.evaluate(()=>window.__quoteEntryMock.messages.filter(item=>item.type==='quote-entry-stop').at(-1));assert(Object.keys(scopeStop).sort().join(',')==='requestId,source,type','Stop remains unscoped so it cannot leave an older carrier running');
+  assert(await messageCount('quote-entry-start')===scopeStarts&&await page.locator('#quote-entry-start').innerText()==='Fill FedEx form & get quote','Changing to FedEx never starts it automatically');
+  await page.locator('#quote-entry-carrier').selectOption('all');await setMode('ready');
   await page.evaluate(()=>{window.__quoteEntryMock.delayStart=true;});const startsBeforeDelay=await messageCount('quote-entry-start');await start();await until(async()=>await page.evaluate(()=>!!window.__quoteEntryMock.pendingStart),'delayed start response');
   const delayedPlan=await page.evaluate(()=>window.__quoteEntryMock.plans.at(-1).plan),stopsBeforeEdit=await messageCount('quote-entry-stop');await page.locator('#destinationStreet').fill('11 Changed Example Street');await until(async()=>await messageCount('quote-entry-stop')>stopsBeforeEdit,'edit cancels outstanding start');await page.evaluate(()=>window.__quoteEntryMock.release());await page.waitForTimeout(150);
   assert(await stopped()&&(await notice()).includes('shipment changed'),'A late successful helper response cannot restart an edited shipment');assert(await page.locator('#destinationStreet').inputValue()==='11 Changed Example Street','Manual address edits survive the delayed response');assert(await messageCount('quote-entry-start')===startsBeforeDelay+1,'One click issues one start request even while delayed');assert((await request('/api/helper/quote-entry?planId='+delayedPlan.id+'&capability=enter-once-v1')).status===409,'The delayed plan also becomes invalid in the backend');
