@@ -1,0 +1,26 @@
+// Isolated popup permissions fixtures only. No browser permission is granted.
+async page=>{
+  const checks=[],errors=[],assert=(value,message)=>{if(!value)throw Error(message);checks.push(message);};page.on('pageerror',error=>errors.push(error.message));
+  await page.addInitScript(()=>{
+    window.__permissionCalls=[];window.__popupMessages=[];window.__grant=false;window.__permissionAnswer=false;
+    window.chrome={permissions:{contains:async options=>{window.__permissionCalls.push({type:'contains',options});return window.__grant;},request:async options=>{window.__permissionCalls.push({type:'request',options,active:navigator.userActivation.isActive});window.__grant=window.__permissionAnswer;return window.__grant;}},runtime:{sendMessage:async message=>{window.__popupMessages.push(message);return {ok:false,message:'Open a carrier quote tab for the manual helper.'};}}};
+  });
+  await page.goto('http://127.0.0.1:4191/popup.html');await page.waitForFunction(()=>document.getElementById('enter-once-status').textContent.includes('quotes are off'));await page.setViewportSize({width:390,height:1100});
+  assert(await page.locator('#enter-once-enable').isVisible(),'Enter-once setup is available even while no carrier tab is selected');
+  assert(await page.evaluate(()=>window.__permissionCalls.filter(call=>call.type==='request').length===0),'Opening the popup never requests carrier access automatically');
+  assert((await page.locator('#enter-once-setup').textContent()).includes('existing browser sign-ins'),'Setup describes using the existing sign-ins');
+  assert((await page.locator('#enter-once-setup').textContent()).includes('No labels are bought'),'Setup states that enabling quotes does not buy labels');
+  await page.locator('#enter-once-enable').click();await page.waitForFunction(()=>!document.getElementById('enter-once-enable').disabled);
+  assert(await page.evaluate(()=>window.__permissionCalls.filter(call=>call.type==='request').length===1),'Only an explicit setup-button click requests optional website access');
+  assert(await page.evaluate(()=>window.__permissionCalls.find(call=>call.type==='request').active===true),'Website access request runs directly during the user click');
+  assert(await page.locator('#enter-once-enable').isVisible()&&(await page.locator('#enter-once-status').textContent()).includes('manual helper still works'),'Cancel keeps enter-once off and explains that manual quotes remain usable');
+  const origins=await page.evaluate(()=>window.__permissionCalls.find(call=>call.type==='request').options.origins);
+  assert(JSON.stringify(origins)===JSON.stringify(['https://mydhl.express.dhl/*','https://www.fedex.com/*','https://www.ups.com/*','https://wwwapps.ups.com/*','https://cns.usps.com/*','https://cnsb.usps.com/*']),'Setup requests only the six exact official carrier origins');
+  await page.evaluate(()=>window.__permissionAnswer=true);await page.locator('#enter-once-enable').click();await page.waitForFunction(()=>document.getElementById('enter-once-enable').hidden);
+  assert((await page.locator('#enter-once-status').textContent()).includes('Fill carrier forms & get quotes'),'Successful user-selected access directs staff back to the one ShipSimple button');
+  assert(await page.evaluate(()=>!window.__popupMessages.some(message=>message.action==='quote-all-start')),'Permission setup does not start filling or request a quote by itself');
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Enter-once setup fits the extension width without horizontal scrolling');
+  await page.screenshot({path:'output/playwright/quote-entry-helper-setup.png',fullPage:true});
+  assert(errors.length===0,'Popup setup raises no browser exceptions');
+  return {passed:checks.length,checks};
+}

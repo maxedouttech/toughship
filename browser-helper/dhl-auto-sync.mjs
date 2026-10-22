@@ -46,6 +46,7 @@ export function createDhlAutoSync({requestAt,chromeApi=globalThis.chrome,now=Dat
     const result=await requestAt(binding.counterTabId,base+'capture',payload);
     if(!isActive(binding))return;
     if(!validLease(result,binding))throw Error('Automatic filling was stopped by ShipSimple.');
+    if(result.accepted!==false)binding.quoteReceipt=quote?{draftId:binding.draftId,sequence:message.sequence,packageCount:message.packages.length}:null;
   };
   chromeApi.runtime.onConnect.addListener(port=>{
     const sender=port.sender,binding=active.get(carrierForUrl(sender?.tab?.url));
@@ -59,6 +60,7 @@ export function createDhlAutoSync({requestAt,chromeApi=globalThis.chrome,now=Dat
   chromeApi.tabs.onUpdated?.addListener((tabId,change)=>{if(change.status==='loading'||change.url){for(const attempt of starting.values())if(attempt.tabId===tabId||attempt.counterTabId===tabId)attempt.cancelled=true;for(const binding of active.values())if((binding.tabId===tabId||binding.counterTabId===tabId)&&!(tabId===binding.tabId&&change.status!=='loading'&&approvedHashChange(binding,change.url)))void stop(binding);}});
   chromeApi.tabs.onRemoved.addListener(tabId=>{for(const attempt of starting.values())if(attempt.tabId===tabId||attempt.counterTabId===tabId)attempt.cancelled=true;for(const binding of active.values())if(binding.tabId===tabId||binding.counterTabId===tabId)void stop(binding);});
   return {
+    async receipt(tab,{draftId}={}){const binding=active.get(carrierForUrl(tab?.url));if(!binding||binding.tabId!==tab?.id||binding.draftId!==draftId)return null;try{await current(binding);}catch{await stop(binding);return null;}return binding.quoteReceipt?{...binding.quoteReceipt}:null;},
     async status(tab){await Promise.all([...active.values()].map(async binding=>{try{await current(binding);}catch{await stop(binding);}}));return {ok:true,autoStatus:statusFor(tab)};},
     async start(tab,{includeRates=false}={}){
       if(typeof includeRates!=='boolean')throw Error('Choose whether to copy carrier price estimates using the helper checkbox.');

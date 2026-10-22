@@ -147,4 +147,21 @@ document.addEventListener('shipsimple:helper-open',()=>{if(!$('helper-prepare'))
 document.addEventListener('shipsimple:invalidate',()=>{if(preparedFingerprint&&getPackageSnapshot().fingerprint!==preparedFingerprint)clearReview('The shipment changed. Prepare it again and request fresh carrier prices.');});
 document.addEventListener('shipsimple:state',()=>{if(!getContext().state?.shipping?.hold)boxImportsHeld=false;updateBoxImportButtons();});
 $('confirm-reset')?.addEventListener('click',resetBoxImport);
-if($('weightLb'))import('./box-sync.mjs').then(module=>module.initDhlAutoSync()).catch(()=>{});
+/** Prepare the same reviewed-helper snapshot without opening its manual dialog. */
+export async function prepareEnterOnceShipment(){
+  if(busy)throw Error('Finish the current helper action, then try again.');
+  if(!$('helper-prepare'))initialize();
+  busy=true;$('helper-prepare').disabled=true;
+  try{
+    await checkBoxImportAccess();
+    clearReview();
+    const current=getPackageSnapshot();
+    if(!current.ready)throw Error('Finish the highlighted shipment details before getting carrier quotes.');
+    const prepared=await api('/api/helper/package',{shipment:current.shipment,reset:true});
+    if(getPackageSnapshot().fingerprint!==current.fingerprint||!getPackageSnapshot().ready)throw Error('The shipment changed. Check it and get quotes again.');
+    packageRecord=prepared;preparedFingerprint=current.fingerprint;listSignature='';showPackage(prepared);
+    status('This shipment is ready for enter-once quotes. Any separate-box prices still need review here.');
+    return prepared;
+  }finally{busy=false;$('helper-prepare').disabled=false;}
+}
+if($('weightLb'))import('./box-sync.mjs').then(module=>{module.initDhlAutoSync();return import('./quote-entry.mjs');}).then(module=>module.initQuoteEntry()).catch(()=>{});

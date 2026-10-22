@@ -1,6 +1,6 @@
 SHIPSIMPLE - STAFF QUICK GUIDE
 For the store's existing carrier website logins
-Current release: local app 1.12.0 and helper 0.7.0
+Current release: local app 1.13.0 and helper 0.8.0
 
 OPEN
 Double-click ShipSimple on the Windows desktop.
@@ -26,59 +26,51 @@ Use Add another box for more boxes going to the same person.
 Already entered the box in DHL? Open the helper near the address bar and
 click Copy DHL box details to ShipSimple. In ShipSimple, open Browser helper,
 check every box and click Use these box details. Names and addresses stay separate.
-For automatic updates, turn on Automatically fill ShipSimple from this DHL
-tab in the extension. Complete DHL box changes then fill the current shipment
+For automatic updates, turn on Connect this DHL tab
+in the extension. Complete DHL box changes then fill the current shipment
 without another Copy click. Starting a new customer or taking payment stops it.
 Stop all automatic updates on the counter stops it immediately.
 If you need packing supplies or labor, open Add packing charges and add them.
 
 3. CHOOSE A SHIPPING PRICE
-To compare carriers together, finish every box in ShipSimple first.
-Open each carrier in the SAME Chrome/Edge profile and get the same shipment's
-quote. In EACH tab, open the helper and turn on its price copying switch.
-Leave the other carriers on. Return to Compare all 4 carriers in ShipSimple.
-Each carrier shows its own status, services and customer total with 20% markup.
-Choose a service from its dropdown, check the price and Select quote.
-Packing is included once. Do not add it again in Silver.
-Every carrier must match ALL the boxes; comparison never replaces your boxes.
-Waiting means that carrier needs attention; the other matching quotes stay.
-Manual price edits stop that carrier only. New customer, shipment edits,
-payment or Stop all automatic updates stops all connected carriers.
-Carrier websites still need their quote button; the helper does not press it.
-UPS/USPS business-login screens still need the store's test; use manual prices
-when proof is missing. Read Automatic-Carrier-Prices.md for the full guide.
+Finish the addresses, date and EVERY box in ShipSimple first.
+Choose Fill carrier forms & get quotes.
+The helper works on the supported carrier forms and requests their prices.
+Keep one ShipSimple tab and the carrier tabs in the SAME Chrome/Edge profile.
 
-Go to Enter carrier prices. Sign in on the carrier website as usual.
-Enter every box and get the final price for ALL the boxes.
-For FedEx, UPS or USPS automatic prices, open the helper on its quote tab
-and enable automatic filling and the separate price switch. The matching
-carrier card shows the copied cost and customer price. Missing proof or an
-unsupported screen pauses copying; use manual entry if needed. Ask the
-manager to check the store's business-account screen before relying on it.
-Read Automatic-Carrier-Prices.md for the supported screens.
-For automatic DHL prices, leave Delivery options and its complete shipment
-summary visible. Open the helper, turn on Automatically fill ShipSimple from
-this DHL tab, then separately Compare DHL prices with our 20% markup.
-In ShipSimple, check Prices copied from DHL. $100 DHL cost becomes $120 at
-20%, plus packing and any Silver tax. Markup and packing are added once.
-Check shipment means the route, date, boxes or goods value does not match;
-you cannot select that estimate. Correct it, get a fresh DHL quote, then
-turn copying on again. Missing proof clears the earlier automatic price.
-If several services appear, choose one, then Select quote.
-Check the final total and account on DHL before buying; this is a website estimate.
-Use manual prices for signatures, documents, PO Boxes, carrier packaging,
-extra protection or any unsupported page. Editing the shipment or DHL
-price/service in ShipSimple stops automatic copying. Each new customer needs
-a new connection. Parallel prices need app 1.12.0 and helper 0.7.0.
+First time? Ask the manager to install/reload helper 0.8.0, then choose
+Enable enter-once quotes in its button beside the browser address bar.
+Chrome/Edge asks for access only to the listed DHL, FedEx, UPS and USPS sites.
+The browser remembers that optional setup. You do not need a new carrier account.
 
-For manual entry on any carrier:
-Choose the service from the carrier dropdown and enter its final price,
-or use Browser helper. For an unlisted service, choose Other service / type it.
-Only choose a service actually offered for this shipment on the carrier site.
-Check the helper's results before adding them. Select the customer's service.
-For guided labels, ask the manager to install/reload helper 0.7.0.
-Always check store ship-from and customer return addresses separately.
-The helper fills only clearly identified fields; enter the rest yourself.
+Watch each carrier's message in ShipSimple.
+Needs attention: open that carrier tab. Sign in or complete its security
+check directly there. Choose/check an address suggestion or finish any
+unsupported fields. Return to ShipSimple and ask for fresh quotes again.
+Never type a carrier password into ShipSimple or send it to chat.
+The new form automation still needs the store's business-account trial.
+Some carrier screens will require the manual method below.
+
+Compare the matching carrier prices. Choose a service from its dropdown,
+check the complete cost and Select quote.
+The customer total ALREADY includes 20% markup and selected packing once.
+Example: $100 carrier cost + $20 markup + $5 packing = $125 before Silver tax.
+Check that EVERY box, shipping date and address matches the customer's shipment.
+Stop getting quotes stops form entry. New shipment, changed shipment details,
+payment protection or expiry also stop it. Start again for the next customer.
+
+IF A CARRIER NEEDS MANUAL QUOTING
+Enter/check every box on that carrier site and use its own quote button.
+Choose the offered service in ShipSimple and type the FINAL ALL-BOXES USD cost.
+Confirm that the entered price covers every box. Never multiply Box 1's price.
+For a carrier that quotes only one box at a time, use Browser helper:
+prepare the shipment, choose Box 1, Fill, get fresh prices, Read, then review
+and save that box's cost. Repeat for EVERY box with the SAME service/price type.
+Check each component before using the combined shipment price.
+You can also use per-tab price copying for a supported completed quote.
+Ask the manager when the total, account, extras or supported screen is unclear.
+Always keep store ship-from and customer return addresses separate.
+See Enter-Once-Carrier-Quotes.md for manager setup and supported-form limits.
 
 4. TAKE PAYMENT IN SILVER
 Copy price for Silver copies the full customer total.
@@ -90,7 +82,7 @@ Collect payment and keep the Silver receipt / ticket number.
 5. FOLLOW BUY & PRINT LABELS
 In ShipSimple, choose Buy & print labels. Confirm the exact Silver payment
 and enter its ticket number. Use the carrier tab already open.
-In helper 0.7.0, choose Buy & print and the correct box / group, then Fill.
+In helper 0.8.0, choose Buy & print and the correct box / group, then Fill.
 Check both addresses, every box, service, date, extras and final total.
 Check carrier history if a purchase may already exist. Click the carrier's
 Buy / Pay / Ship button ONCE. Return and record the confirmation.

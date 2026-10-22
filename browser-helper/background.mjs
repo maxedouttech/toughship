@@ -4,10 +4,13 @@ import {createTabBindings} from './tab-bindings.mjs';
 import {websiteWorkflowStatus,checkWebsiteFillPage,fillWebsiteAddressFields,readPurchasedConfirmation} from './website-tools.mjs';
 import {readDhlPackageDetails} from './dhl-package-import.mjs';
 import {createDhlAutoSync} from './dhl-auto-sync.mjs';
+import {createQuoteRunner} from './quote-runner.mjs';
+import {isCounterUrl,validQuoteEntryAction,validQuoteRunnerCheck} from './quote-entry-protocol.mjs';
 const APP='http://127.0.0.1:4173';
 const bindings=createTabBindings();
 const websiteBindings=new Map();
 const autoSync=createDhlAutoSync({requestAt:appRequestAt});
+const quoteRunner=createQuoteRunner({requestAt:appRequestAt,autoSync});
 
 // Runs only in the exact local counter's MAIN world. Its CSRF token remains there.
 async function localRequest(path,body){
@@ -16,7 +19,8 @@ async function localRequest(path,body){
   const websiteRead=/^\/api\/website-workflows\/helper\?carrier=(?:dhl|fedex|ups|usps)&capability=website-label-v1$/.test(path)&&body===undefined;
   const websiteCapture=/^\/api\/website-workflows\/[a-zA-Z0-9_-]{1,100}\/capture$/.test(path)&&body!==undefined;
   const autoRequest=path==='/api/helper/box-sync/status'&&body===undefined||/^\/api\/helper\/box-sync\/(?:start|capture|stop|ping)$/.test(path)&&body!==undefined;
-  if(!allowed.includes(path)&&!websiteRead&&!websiteCapture&&!autoRequest)throw Error('Unsupported helper action.');
+  const quoteEntryRead=/^\/api\/helper\/quote-entry\?planId=[a-f0-9]{48}&capability=enter-once-v1$/.test(path)&&body===undefined;
+  if(!allowed.includes(path)&&!websiteRead&&!websiteCapture&&!autoRequest&&!quoteEntryRead)throw Error('Unsupported helper action.');
   const endpoint=path==='/api/helper/package'&&body===undefined?path+'?senderSafety=separate-v1':path;
   const sessionResponse=await fetch('/api/session',{credentials:'same-origin',cache:'no-store'});if(!sessionResponse.ok)throw Error('Open ShipSimple and refresh its session.');
   const session=await sessionResponse.json();
@@ -103,5 +107,17 @@ async function run(message){
   const capture=await appRequest('/api/helper/capture',{snapshotId:snapshot.snapshotId,carrier,candidates,pageUrl:result.result.pageUrl,...target,coverage:result.result.coverage});
   return {ok:true,message:(capture.message||candidates.length+' price option(s) sent to ShipSimple. Open Browser helper there to review each selected box, service and final total.')+(result.result.message?' '+result.result.message:'')};
 }
-chrome.runtime.onMessage.addListener((message,sender,respond)=>{if(sender.id!==chrome.runtime.id||sender.tab||!['status','fill','read','website-status','website-fill','website-read','package-status','read-package','auto-status','auto-start','auto-stop'].includes(message?.action))return false;run(message).then(respond,error=>respond({ok:false,message:error?.message||'The helper could not confirm that action.'}));return true;});
+chrome.runtime.onMessage.addListener((message,sender,respond)=>{
+  if(sender.id!==chrome.runtime.id)return false;
+  if(validQuoteRunnerCheck(message)){
+    quoteRunner.authorizeMutation(message,sender).then(respond,()=>respond({ok:false}));return true;
+  }
+  if(validQuoteEntryAction(message)){
+    if(!sender.tab||!Number.isInteger(sender.tab.id)||!isCounterUrl(sender.tab.url)||!isCounterUrl(sender.url)||sender.frameId!==0)return false;
+    const action=message.action==='quote-all-start'?quoteRunner.start(message,sender.tab.id):message.action==='quote-all-stop'?quoteRunner.stop(sender.tab.id):quoteRunner.status(sender.tab.id);
+    action.then(respond,()=>respond({ok:false,message:'The carrier quote check stopped. Return to ShipSimple and try again.'}));return true;
+  }
+  if(sender.tab||!['status','fill','read','website-status','website-fill','website-read','package-status','read-package','auto-status','auto-start','auto-stop'].includes(message?.action))return false;
+  run(message).then(respond,error=>respond({ok:false,message:error?.message||'The helper could not confirm that action.'}));return true;
+});
 chrome.tabs.onRemoved.addListener(tabId=>{bindings.clear(tabId);websiteBindings.delete(tabId);});

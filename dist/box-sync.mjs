@@ -27,9 +27,9 @@ function updateManualOverviews(){
   }
 }
 function render(text){
-  if(!root)return;const count=leases.size;root.classList.toggle('is-on',count>0);root.dataset.state=count?'on':'off';stop.hidden=!count;message.textContent=text||(count?`ON — ${[...leases.keys()].map(id=>carriers[id]).join(', ')} connected (${count} of 4). Prices appear below as each carrier finishes its quote.`:'OFF — Open each carrier website below. Get a quote, then turn on automatic prices in the ShipSimple helper on that carrier tab.');
+  if(!root)return;const count=leases.size;root.classList.toggle('is-on',count>0);root.dataset.state=count?'on':'off';stop.hidden=!count;message.textContent=text||(count?`ON — ${[...leases.keys()].map(id=>carriers[id]).join(', ')} connected (${count} of 4). Prices appear below as each carrier finishes its quote.`:'Waiting for prices — use Fill carrier forms & get quotes above, or enter checked carrier prices below.');
 }
-function forget(carrier){const previous=leases.get(carrier);if(previous)blockedLeases.add(previous.id);leases.delete(carrier);pendingSequences.delete(carrier);clearAutomaticCarrierPrices(carrier);carrierStatus(carrier,'waiting','Waiting — open carrier and enable helper');updateManualOverviews();}
+function forget(carrier){const previous=leases.get(carrier);if(previous)blockedLeases.add(previous.id);leases.delete(carrier);pendingSequences.delete(carrier);clearAutomaticCarrierPrices(carrier);carrierStatus(carrier,'waiting','Waiting for a checked carrier quote');updateManualOverviews();}
 async function stopLease(reason='OFF — Automatic carrier updates stopped. Your current box details were kept.'){
   const expectedDraft=draftId||(registering?wantedDraft:null);generation++;statusSequence++;for(const carrier of Object.keys(carriers))forget(carrier);blockedCarriers.clear();render(reason);
   if(expectedDraft)await registerDraft({expectedDraft,offText:reason});
@@ -112,11 +112,11 @@ async function poll(){
 }
 export function initCarrierAutoSync(){
   if(initialized||!$('weightLb'))return;initialized=true;
-  root=node('section',undefined,'dhl-auto-sync');root.id='dhl-auto-sync';root.setAttribute('aria-labelledby','dhl-auto-sync-title');const heading=node('h2','Compare all 4 carriers');heading.id='dhl-auto-sync-title';message=node('p');message.id='dhl-auto-sync-status';message.setAttribute('role','status');stop=node('button','Stop all automatic updates','secondary-button');stop.id='dhl-auto-sync-stop';stop.type='button';stop.addEventListener('click',()=>stopLease());root.append(heading,message,stop,node('p','Keep ShipSimple and all carrier tabs in the same Chrome or Edge profile. 1. Enter the same shipment on each carrier website. 2. Turn on automatic prices in its helper. 3. Compare the prices here and choose one.','carrier-compare-steps'));
+  root=node('section',undefined,'dhl-auto-sync');root.id='dhl-auto-sync';root.setAttribute('aria-labelledby','dhl-auto-sync-title');const heading=node('h2','Compare all 4 carriers');heading.id='dhl-auto-sync-title';message=node('p');message.id='dhl-auto-sync-status';message.setAttribute('role','status');stop=node('button','Stop all automatic updates','secondary-button');stop.id='dhl-auto-sync-stop';stop.type='button';stop.addEventListener('click',()=>stopLease());root.append(heading,message,stop,node('p','Compare the matching customer totals here, then choose a shipping option below. If a carrier needs attention, finish its quote on the carrier website and enable automatic prices in its helper, or enter its checked total below.','carrier-compare-steps'));
   root.append(node('p','If a carrier prices one box at a time, use Browser helper to review each box, then compare the combined price. UPS and USPS account screens still need a store check; enter the checked price if copying waits.','carrier-compare-steps'));
   $('carrier-cards').before(root);
   const overview=node('div',undefined,'carrier-comparison-overview');overview.id='carrier-comparison-overview';overview.setAttribute('aria-label','Customer prices for all carriers');root.after(overview);
-  for(const[carrier,name]of Object.entries(carriers)){const badge=node('p','Waiting — open carrier and enable helper','carrier-connection-state');badge.id='carrier-connection-'+carrier;badge.dataset.state='waiting';badges.set(carrier,badge);$('card-'+carrier).querySelector('.carrier-topline').after(badge);const summary=node('article',undefined,'carrier-comparison-summary');summary.id='compare-'+carrier;summary.dataset.state='waiting';const title=node('h3',name),price=node('strong','—','comparison-customer-price'),service=node('p',''),status=node('p','Waiting for a carrier quote.','comparison-status'),link=node('a','See '+name+' prices ↓');link.href='#card-'+carrier;summary.append(title,price,service,status,link);overview.append(summary);summaries.set(carrier,{root:summary,price,service,status});}
+  for(const[carrier,name]of Object.entries(carriers)){const badge=node('p','Waiting for a checked carrier quote','carrier-connection-state');badge.id='carrier-connection-'+carrier;badge.dataset.state='waiting';badges.set(carrier,badge);$('card-'+carrier).querySelector('.carrier-topline').after(badge);const summary=node('article',undefined,'carrier-comparison-summary');summary.id='compare-'+carrier;summary.dataset.state='waiting';const title=node('h3',name),price=node('strong','—','comparison-customer-price'),service=node('p',''),status=node('p','Waiting for a carrier quote.','comparison-status'),link=node('a','See '+name+' prices ↓');link.href='#card-'+carrier;summary.append(title,price,service,status,link);overview.append(summary);summaries.set(carrier,{root:summary,price,service,status});}
   render();const form=$('package-form');
   const boot=()=>{if(!booted&&getContext().state){booted=true;registerDraft();}};document.addEventListener('shipsimple:state',()=>{boot();if(getContext().state?.shipping?.hold&&leases.size)stopLease('OFF — Payment / shipping is in progress. Automatic updates stopped.');});boot();
   let observedMeasurements=fingerprint();observedShipment=shipmentFingerprint();
@@ -136,3 +136,13 @@ export function initCarrierAutoSync(){
   setInterval(poll,1500);
 }
 export const initDhlAutoSync=initCarrierAutoSync;
+
+/** Rotate the customer-bound connections before sending an immutable quote plan. */
+export async function prepareQuoteEntryDraft(){
+  if(!initialized||!booted)throw Error('Wait for ShipSimple to connect, then try again.');
+  await refreshConnectedState({invalidateQuotes:false});
+  if(getContext().state?.shipping?.hold)throw Error('Finish the paid shipment before getting new quotes.');
+  await stopLease('OFF — Preparing the carrier forms for this shipment.');
+  if(!draftId||registering)throw Error('ShipSimple could not prepare this customer. Reload and try again.');
+  return draftId;
+}
