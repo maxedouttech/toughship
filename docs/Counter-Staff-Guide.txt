@@ -13,6 +13,11 @@ should come back. Copy customer & return address copies just these details.
 In 2 SHIP TO / RECIPIENT, enter the person receiving the box and their
 delivery address. Use a saved recipient only for the correct person.
 The store shipping ZIP stays separate: the boxes leave from the store.
+With online address help enabled, enter the ZIP code first. City and state
+can fill in for you. If several cities appear, choose the right one. Then
+type the street number/name and choose the matching address if shown.
+Check the full address and apartment/suite. No suggestion? Type it yourself.
+Typed city/state entries stay as entered. Ask the manager if help is off.
 
 2. ENTER EVERY BOX
 Weigh each packed box. Enter pounds and ounces, then length, width and height.

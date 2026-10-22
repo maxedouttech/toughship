@@ -16,7 +16,7 @@ async function start(t){
   const clock={value:Date.UTC(2026,9,21,18)},requests=[];
   const store=createMemoryStore({managerPinHash:await hashPin(PIN),settings:{configured:true,businessName:'Counter fixture',markupPercent:'20',flatFee:'0.00',pickupMethod:'dropoff',origin:{streetLines:['123 Origin Street'],city:'Modesto',state:'CA',postalCode:'95354',countryCode:'US',timeZone:'America/Los_Angeles',contact:{name:'PRIVATE SENDER',phone:'PRIVATE PHONE'}}}});
   const jobs=createMemoryShipmentStore(),reports=createMemoryReportStore(),security=createSecurity({store,now:()=>clock.value});
-  const fetchImpl=async(url,options)=>{requests.push({url,options});return new Response(JSON.stringify({features:[{properties:{housenumber:'1600',street:'Pennsylvania Avenue Northwest',city:'Washington',state:'District of Columbia',postcode:'20500',countrycode:'us'}}]}),{headers:{'Content-Type':'application/json'}});};
+  const fetchImpl=async(url,options)=>{requests.push({url,options});return new Response(JSON.stringify(new URL(url).hostname==='api.zippopotam.us'?{'country abbreviation':'US','post code':'95354',places:[{'place name':'Modesto','state abbreviation':'CA'}]}:{features:[{properties:{housenumber:'1600',street:'Pennsylvania Avenue Northwest',city:'Washington',state:'District of Columbia',postcode:'20500',countrycode:'us'}}]}),{headers:{'Content-Type':'application/json'}});};
   const apiHandler=createApi({store,security,now:()=>clock.value,fetchImpl,shipmentStore:jobs,reportStore:reports});
   const server=await createAppServer({store,security,apiHandler});server.listen(0,'127.0.0.1');await once(server,'listening');
   const base=`http://127.0.0.1:${server.address().port}`;
@@ -37,17 +37,42 @@ test('counter APIs keep private address book out of session and protect writes w
   assert.equal(app.requests.length,0,'Local customers never need an external request');
 });
 
-test('online address assistance requires manager opt-in and sends only query and country',async t=>{
+test('online address assistance requires manager opt-in and sends only street/locality fields',async t=>{
   const app=await start(t),staff=app.client();await staff.request('/api/session');
   assert.equal((await staff.request('/api/address/suggest',{query:'1600 Pennsylvania Avenue',country:'US'})).status,409);assert.equal(app.requests.length,0);
   assert.equal((await staff.request('/api/counter/preferences',{onlineAddressSuggestions:true})).status,401);
   const manager=app.client(),unlocked=await manager.unlock();assert.equal(unlocked.body.manager.expiresAt,app.clock.value+300000);
   assert.equal((await manager.request('/api/counter/preferences',{onlineAddressSuggestions:true,weightLb:'2'})).status,400);
   assert.equal((await manager.request('/api/counter/preferences',{onlineAddressSuggestions:true})).status,200);
-  const response=await staff.request('/api/address/suggest',{query:'1600 Pennsylvania Avenue',country:'US',name:'PRIVATE RECIPIENT',email:'PRIVATE EMAIL'});
+  const response=await staff.request('/api/address/suggest',{query:'1600 Pennsylvania Avenue',country:'US',postalCode:'20500',name:'PRIVATE RECIPIENT',email:'PRIVATE EMAIL',street2:'PRIVATE UNIT'});
   assert.equal(response.status,200);assert.equal(response.body.suggestions[0].address.state,'DC');assert.equal(app.requests.length,1);
-  const url=new URL(app.requests[0].url);assert.equal(url.origin,'https://photon.komoot.io');assert.deepEqual([...url.searchParams.keys()].sort(),['countrycode','lang','limit','q']);assert.ok(!JSON.stringify(app.requests).includes('PRIVATE'));
+  const url=new URL(app.requests[0].url);assert.equal(url.origin,'https://photon.komoot.io');assert.equal(url.pathname,'/structured');assert.deepEqual([...url.searchParams.keys()].sort(),['countrycode','housenumber','lang','layer','limit','postcode','street']);assert.ok(!JSON.stringify(app.requests).includes('PRIVATE'));
   app.clock.value+=300001;assert.equal((await manager.request('/api/counter/preferences',{onlineAddressSuggestions:false})).status,401);assert.equal((await manager.request('/api/session')).body.manager.expiresAt,0);
+});
+
+test('address-only local API filters aliases before its cap and returns no contact identity or external requests',async t=>{
+  const app=await start(t),staff=app.client();await staff.request('/api/session');
+  for(let i=0;i<10;i++)await staff.request('/api/counter/contacts',{...CONTACT,name:`1010 Tenth Street identity ${i}`,address:{...CONTACT.address,streetLines:['1010 10th Street'],city:'Modesto',state:'CA',postalCode:'95351'}});
+  const correct=await staff.request('/api/counter/contacts',{...CONTACT,name:'PRIVATE MATCHING CUSTOMER',address:{...CONTACT.address,streetLines:['1010 10th Street','Suite 3'],city:'Modesto',state:'CA',postalCode:'95354'}});
+  const found=await staff.request('/api/counter/suggest',{query:'1010 Tenth St',country:'US',postalCode:'95354',city:'Modesto',state:'CA',addressOnly:true});assert.equal(found.status,200);assert.deepEqual(found.body.contacts,[{id:correct.body.contact.id,address:correct.body.contact.address}]);
+  for(const privateValue of ['PRIVATE MATCHING CUSTOMER',CONTACT.email,CONTACT.phone])assert.equal(JSON.stringify(found.body).includes(privateValue),false);
+  assert.deepEqual((await staff.request('/api/counter/suggest',{query:'PRIVATE MATCHING CUSTOMER',country:'US',postalCode:'95354',addressOnly:true})).body.contacts,[]);
+  assert.equal((await staff.request('/api/counter/suggest',{query:'PRIVATE MATCHING CUSTOMER'})).body.contacts[0].name,'PRIVATE MATCHING CUSTOMER');
+  assert.equal(app.requests.length,0,'Both address-only and ordinary local searches remain entirely offline');
+});
+
+test('postal city/state API preserves opt-in, CSRF, private fields and independent retry hints',async t=>{
+  const app=await start(t),staff=app.client();await staff.request('/api/session');
+  assert.equal((await staff.request('/api/address/postal',{country:'US',postalCode:'95354'})).status,409);assert.equal(app.requests.length,0);
+  const manager=app.client();await manager.unlock();await manager.request('/api/counter/preferences',{onlineAddressSuggestions:true});
+  assert.equal((await staff.request('/api/address/postal',{country:'US',postalCode:'95354'},{headers:{'x-csrf-token':'0'.repeat(64)}})).status,403);
+  const postal=await staff.request('/api/address/postal',{country:'US',postalCode:'95354-1234',street:'PRIVATE STREET',name:'PRIVATE CUSTOMER',phone:'PRIVATE PHONE'});
+  assert.equal(postal.status,200);assert.deepEqual(postal.body.places,[{city:'Modesto',state:'CA',postalCode:'95354',countryCode:'US'}]);assert.equal(app.requests.length,1);assert.equal(app.requests[0].url,'https://api.zippopotam.us/us/95354');assert.ok(!JSON.stringify(app.requests).includes('PRIVATE'));
+  const cached=await staff.request('/api/address/postal',{country:'US',postalCode:'95354'});assert.equal(cached.status,200);assert.equal(app.requests.length,1);
+  const busy=await staff.request('/api/address/postal',{country:'US',postalCode:'95351'});assert.equal(busy.status,429);assert.equal(busy.body.code,'ADDRESS_LOOKUP_BUSY');assert.equal(busy.body.retryAfterMs,1100);
+  const street=await staff.request('/api/address/suggest',{query:'1600 Pennsylvania Avenue',country:'US',postalCode:'20500'});assert.equal(street.status,200);assert.equal(street.body.suggestions.length,1);assert.equal(app.requests.length,2);
+  const streetBusy=await staff.request('/api/address/suggest',{query:'1601 Pennsylvania Avenue',country:'US',postalCode:'20500'});assert.equal(streetBusy.status,429);assert.equal(streetBusy.body.retryAfterMs,1100);
+  await manager.request('/api/counter/preferences',{onlineAddressSuggestions:false});assert.equal((await staff.request('/api/address/postal',{country:'US',postalCode:'95354'})).status,409);assert.equal(app.requests.length,2);
 });
 
 test('reports cover all history, save a local snapshot and protect CSV after manager expiry',async t=>{

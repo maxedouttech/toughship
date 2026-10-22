@@ -9,7 +9,7 @@
   .people-explanation { font-size:16px; line-height:1.6; color:#334e63; margin:0 0 22px; }
   .people-card h4 { font-size:18px; font-weight:800; margin:26px 0 14px; color:#263c50; }
   .people-contact-grid,.people-street-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
-  .people-town-grid { display:grid; grid-template-columns:1.5fr .8fr 1fr; gap:16px; margin-top:18px; }
+  .people-town-grid { display:grid; grid-template-columns:1fr 1.5fr .8fr; gap:16px; margin-top:18px; }
   .people-card label { font-size:15px; }
   .people-card .route-fields { display:grid; grid-template-columns:1.2fr 1fr; gap:18px; margin-top:22px; }
   .people-card .route-fields>label { grid-column:auto; grid-row:auto; }

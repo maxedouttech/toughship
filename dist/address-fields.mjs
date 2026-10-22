@@ -1,0 +1,86 @@
+// Shared address help for the customer return address and the delivery address.
+// Contact names, phone numbers, email and apartment numbers never enter lookup payloads.
+const node=(tag,copy,css)=>{const el=document.createElement(tag);if(copy!==undefined)el.textContent=copy;if(css)el.className=css;return el;};
+const clean=value=>String(value||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const zip=value=>/^\d{5}(?:-\d{4})?$/.test(value.trim())?value.trim().slice(0,5):'';
+export function createAddressFields({street,unit,city,state,postal,country,status,postalStatusId,api,enabled,onChange,onApply,announce}){
+  const countryCode=()=>typeof country==='string'?country:country.value;
+  const values=()=>({query:street.value.trim(),postalCode:postal.value.trim(),city:city.value.trim(),state:state.value.trim(),country:countryCode()});
+  const fingerprint=()=>JSON.stringify(values());
+  const postalFingerprint=()=>JSON.stringify([postal.value.trim(),countryCode(),city.value.trim(),state.value.trim()]);
+  const wrap=node('div',undefined,'suggestion-anchor');street.after(wrap);wrap.append(street);
+  const list=node('ul',undefined,'counter-suggestions');list.id=street.id+'-suggestions';list.setAttribute('role','listbox');list.hidden=true;wrap.append(list);
+  street.setAttribute('role','combobox');street.setAttribute('aria-autocomplete','list');street.setAttribute('aria-controls',list.id);street.setAttribute('aria-expanded','false');
+  const streetStatus=status||node('p',undefined,'counter-status');if(!status){streetStatus.id=street.id+'-search-status';street.closest('label').append(streetStatus);}streetStatus.setAttribute('role','status');
+  street.setAttribute('aria-describedby',[street.getAttribute('aria-describedby'),streetStatus.id].filter(Boolean).join(' '));
+  const postalStatus=node('p',undefined,'counter-status');postalStatus.id=postalStatusId;postalStatus.setAttribute('role','status');postal.closest('label').append(postalStatus);postal.setAttribute('aria-describedby',[postal.getAttribute('aria-describedby'),postalStatus.id].filter(Boolean).join(' '));
+  const placeLabel=node('label','Choose the city for this ZIP code'),placeSelect=node('select');placeSelect.id=postal.id+'-city-choice';placeLabel.append(placeSelect);placeLabel.hidden=true;postal.closest('label').after(placeLabel);
+  let streetTimer,postalTimer,streetSequence=0,postalSequence=0,candidates=[],places=[],postalResult=null,active=-1,generated={city:null,state:null},generatedPostal='',preference=!!enabled();
+
+  function defaults(){streetStatus.textContent=enabled()?(countryCode()==='US'?'Enter the ZIP code first, then the street address. Choose a matching address below.':'Enter the postal code or city first, then choose a matching street address.'):'No saved match yet. Online address help is off; enter the address yourself.';postalStatus.textContent=countryCode()==='US'?(enabled()?'Enter ZIP code first to fill city and state.':'Online address help is off. Enter the city and state yourself.'):'Enter the postal code, city and state / province from the address.';}
+  function closeStreet(){clearTimeout(streetTimer);streetSequence++;list.hidden=true;street.setAttribute('aria-expanded','false');street.removeAttribute('aria-activedescendant');active=-1;}
+  function closePostal(){clearTimeout(postalTimer);postalSequence++;placeLabel.hidden=true;places=[];}
+  function close(){closeStreet();closePostal();}
+  const stillCurrent=(kind,own,key)=>own===(kind==='street'?streetSequence:postalSequence)&&key===(kind==='postal'?postalFingerprint():fingerprint())&&!!enabled();
+  async function request(path,payload,current){
+    try{return await api(path,payload,'POST',{timeoutMs:9000});}catch(error){
+      if(error.status!==429||!current())throw error;
+      await new Promise(resolve=>setTimeout(resolve,1250));if(!current())return null;
+      return api(path,payload,'POST',{timeoutMs:9000});
+    }
+  }
+  function attribution(target,result){if(!result?.attribution?.text)return;try{const url=new URL(result.attribution.url);if(url.protocol!=='https:')return;const link=node('a',result.attribution.text);link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';target.append(document.createTextNode(' '),link);}catch{}}
+  function changed(){for(const field of [street,city,state,postal]){field.removeAttribute('aria-invalid');const error=document.getElementById(field.id+'-error');if(error)error.textContent='';}onChange?.();onApply?.();}
+  function chooseAddress(index){
+    const candidate=candidates[index],address=candidate?.address;if(!address)return;
+    const oldUnit=unit.value.trim(),newUnit=address.streetLines?.slice(1).join(', ')||'';
+    if(oldUnit&&newUnit&&oldUnit!==newUnit&&!confirm(`This address already has apartment / suite “${oldUnit}”. Replace it with “${newUnit}”?`))return;
+    close();street.value=address.streetLines[0]||'';unit.value=newUnit||oldUnit;city.value=address.city||'';state.value=address.state||'';postal.value=address.postalCode||'';
+    generated={city:city.value,state:state.value};generatedPostal=zip(postal.value);changed();streetStatus.textContent='Address filled in. Check the street, apartment / suite, city and ZIP before making the label.';postalStatus.textContent='City and state filled from the address you chose. Check them before shipping.';announce?.('Address filled in. Check the apartment or suite and delivery details.');
+  }
+  function highlight(index){active=index;[...list.children].forEach((option,i)=>option.setAttribute('aria-selected',String(i===index)));if(index>=0){street.setAttribute('aria-activedescendant',list.id+'-'+index);list.children[index]?.scrollIntoView({block:'nearest'});}else street.removeAttribute('aria-activedescendant');}
+  function renderAddresses(items){candidates=items;active=-1;list.replaceChildren();for(const[index,candidate]of items.entries()){const address=candidate.address,option=node('li');option.id=list.id+'-'+index;option.setAttribute('role','option');option.setAttribute('aria-selected','false');option.append(node('strong',address.streetLines[0]),node('span',[address.city,address.state,address.postalCode,address.countryCode].filter(Boolean).join(' · ')),node('small',candidate.source==='local'?'Saved on this PC':'Online suggestion · check before shipping'));option.addEventListener('pointerdown',event=>event.preventDefault());option.addEventListener('click',()=>chooseAddress(index));list.append(option);}list.hidden=!items.length;street.setAttribute('aria-expanded',String(!!items.length));}
+  function localityReady(fields){return fields.country==='US'?!!zip(fields.postalCode)||!!(fields.city&&fields.state):!!(fields.postalCode||fields.city);}
+  async function searchStreet(){
+    const fields=values(),own=++streetSequence,key=fingerprint();if(fields.query.length<5){streetStatus.textContent=fields.country==='US'?'Enter ZIP code first, then the street number and street name.':'Enter the postal code or city, then the street number and name.';return;}
+    if(!localityReady(fields)){streetStatus.textContent=fields.country==='US'?'Enter the ZIP code first so street suggestions stay in the right area.':'Enter a postal code or city first so suggestions stay in the right area.';return;}
+    streetStatus.textContent='Looking for this street in the entered area…';
+    const online=!!enabled(),current=()=>own===streetSequence&&key===fingerprint()&&online===!!enabled();
+    const results=await Promise.allSettled([api('/api/counter/suggest',{...fields,addressOnly:true}),...(online?[request('/api/address/suggest',fields,current)]:[])]);
+    if(!current())return;
+    const local=results[0].status==='fulfilled'?(results[0].value.contacts||[]).map(contact=>({...contact,source:'local'})):[];
+    const remote=online&&results[1].status==='fulfilled'?results[1].value:null;
+    // Both endpoints validate matches against house number, street and locality.
+    // Keep their international, partial-word and city-alias handling intact here.
+    const all=[...local,...(remote?.suggestions||[]).map(candidate=>({...candidate,source:'online'}))].filter(candidate=>candidate.address?.streetLines?.length);
+    const seen=new Set(),unique=all.filter(candidate=>{const key=JSON.stringify([candidate.address.streetLines,clean(candidate.address.city),candidate.address.state,candidate.address.postalCode]);if(seen.has(key))return false;seen.add(key);return true;}).slice(0,8);
+    renderAddresses(unique);streetStatus.textContent=unique.length?`${unique.length} matching address${unique.length===1?'':'es'}. Choose one to fill the complete address.`:!online?'No saved match. Enter the full address, city and state yourself.':results[1].status==='rejected'||remote?.available===false?'Online address help is unavailable. Enter the full address, city and state yourself.':'No matching address found in this area. Enter the full address, city and state yourself.';attribution(streetStatus,remote);
+  }
+  function scheduleStreet(){closeStreet();if(street.value.trim())streetTimer=setTimeout(searchStreet,350);}
+  function applyPlace(place,{explicit=false}={}){
+    let kept=false,filled=false;for(const[key,field]of [['city',city],['state',state]]){const current=field.value.trim();if(explicit||!current||current===generated[key]){field.value=place[key]||'';generated[key]=field.value;filled=true;}else kept=true;}
+    generatedPostal=zip(postal.value);closePostal();changed();postalStatus.textContent=kept?'ZIP found. Kept the city / state you entered. Check that they match this ZIP code.':filled?'City and state filled from ZIP code. Check them before shipping.':'Check the city and state for this ZIP code.';attribution(postalStatus,postalResult);scheduleStreet();
+  }
+  async function lookupPostal(){
+    const postalCode=zip(postal.value),own=++postalSequence,key=postalFingerprint();if(!enabled()||countryCode()!=='US'||!postalCode)return;
+    postalStatus.textContent='Looking up city and state…';const current=()=>stillCurrent('postal',own,key);
+    try{const result=await request('/api/address/postal',{postalCode,country:'US'},current);if(!current()||!result)return;
+      postalResult=result;places=(result.places||[]).filter(place=>place.countryCode==='US'&&zip(place.postalCode||'')===postalCode&&place.city&&place.state);
+      if(places.length===1){applyPlace(places[0]);return;}
+      if(places.length>1){placeSelect.replaceChildren(new Option('Choose the correct city…',''),...places.map((place,index)=>new Option(`${place.city}, ${place.state}`,String(index))));placeLabel.hidden=false;postalStatus.textContent='This ZIP code has more than one city. Choose the correct city below.';attribution(postalStatus,result);return;}
+      postalStatus.textContent=result.available===false?'City lookup is unavailable. Enter the city and state yourself.':'ZIP code not found. Enter the city and state yourself.';attribution(postalStatus,result);
+    }catch{if(current())postalStatus.textContent='City lookup is unavailable. Enter the city and state yourself.';}
+  }
+  function postalChanged(){closePostal();postalResult=null;const next=zip(postal.value);if(generatedPostal&&generatedPostal!==next){for(const[key,field]of [['city',city],['state',state]])if(generated[key]!==null&&field.value.trim()===generated[key])field.value='';generated={city:null,state:null};generatedPostal='';}
+    scheduleStreet();if(!enabled()||countryCode()!=='US'){defaults();return;}if(!next){postalStatus.textContent='Enter all 5 ZIP-code digits to fill city and state.';return;}postalTimer=setTimeout(lookupPostal,300);
+  }
+  street.addEventListener('input',scheduleStreet);postal.addEventListener('input',postalChanged);postal.addEventListener('change',postalChanged);
+  for(const[key,field]of [['city',city],['state',state]])field.addEventListener('input',()=>{generated[key]=null;closePostal();scheduleStreet();postalStatus.textContent='Using the city and state you entered. Check them before shipping.';});
+  if(typeof country!=='string')country.addEventListener('change',()=>{close();generated={city:null,state:null};generatedPostal='';defaults();postalChanged();});
+  placeSelect.addEventListener('change',()=>{const place=places[Number(placeSelect.value)];if(placeSelect.value!==''&&place)applyPlace(place,{explicit:true});});
+  street.addEventListener('keydown',event=>{if(event.key==='Escape'){closeStreet();return;}if(list.hidden)return;if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();highlight((active+(event.key==='ArrowDown'?1:-1)+candidates.length)%candidates.length);}else if(event.key==='Enter'){event.preventDefault();if(active>=0)chooseAddress(active);else streetStatus.textContent='Click a matching address, or use the arrow keys and Enter.';}else if(event.key==='Tab')closeStreet();});
+  street.addEventListener('blur',()=>setTimeout(()=>{if(!wrap.contains(document.activeElement))closeStreet();},0));
+  function reset(){close();generated={city:null,state:null};generatedPostal='';postalResult=null;defaults();}
+  function refresh(){const next=!!enabled();if(next!==preference){preference=next;reset();if(next)postalChanged();}}
+  defaults();return {close,reset,refresh};
+}

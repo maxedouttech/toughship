@@ -52,6 +52,43 @@ test('local customer matching normalizes phone punctuation and matches email pre
   const matches = await data.suggestContacts('2025550111', 'US');matches[0].phone='CHANGED';assert.equal((await data.getContact(first.id)).phone,'(202) 555-0111');
 });
 
+test('address-only saved suggestions normalize street aliases and filter every contact before the eight-result cap',async()=>{
+  const data=createCounterData({store:createMemoryStore()});
+  for(let i=0;i<12;i++)await data.saveContact(customer(`1010 Tenth Street name-only customer ${i}`,{address:{...customer().address,streetLines:['1010 10th Street'],postalCode:'95351'}}));
+  const correct=await data.saveContact(customer('Private correct customer',{address:{...customer().address,streetLines:['1010 10th Street','Suite 4']}}));
+  await data.saveContact(customer('Wrong house',{address:{...customer().address,streetLines:['1011 10th Street']}}));
+  await data.saveContact(customer('Wrong street',{address:{...customer().address,streetLines:['1010 4th Street']}}));
+  const options={addressOnly:true,postalCode:'95354-1234',city:'Modesto',state:'ca'};
+  const found=await data.suggestContacts('1010 Tenth St','US',options);assert.equal(found.length,1);assert.deepEqual(found[0],{id:correct.id,address:correct.address});
+  assert.deepEqual(Object.keys(found[0]).sort(),['address','id']);assert.ok(!JSON.stringify(found).includes('Private correct customer'));assert.ok(!JSON.stringify(found).includes('fixture@example.test'));assert.ok(!JSON.stringify(found).includes('209 555 0100'));
+  found[0].address.city='Changed';assert.equal((await data.getContact(correct.id)).address.city,'Modesto');
+  assert.equal((await data.suggestContacts('1010 Tenth Street','US')).length,8,'Ordinary saved-recipient search keeps its existing cap and behavior');
+});
+
+test('address-only suggestions never match contact identity and require the entered locality',async()=>{
+  const store=createMemoryStore(),data=createCounterData({store});
+  await data.saveContact(customer('123 N McHenry Ave identity only'));
+  const correct=await data.saveContact(customer('Street contact',{address:{...customer().address,streetLines:['123 North McHenry Avenue']}}));
+  const partial=await data.saveContact(customer('Partial suffix contact',{address:{...customer().address,streetLines:['88 Recipient Court']}}));
+  await data.saveContact(customer('Another city',{address:{...customer().address,streetLines:['123 North McHenry Avenue'],city:'Manteca',postalCode:'95336'}}));
+  await data.saveContact(customer('Another state',{address:{...customer().address,streetLines:['123 North McHenry Avenue'],city:'Modesto',state:'WA',postalCode:'98001'}}));
+  assert.deepEqual((await data.suggestContacts('123 N McHenry Ave','US',{addressOnly:true,city:'Modes',state:'CA'})).map(value=>value.id),[correct.id]);
+  assert.deepEqual((await data.suggestContacts('88 Recipient Co','US',{addressOnly:true,postalCode:'95354'})).map(value=>value.id),[partial.id]);
+  for(const [query,country,options]of [['123 N McHenry Ave','US',{}],['123 N McHenry Ave','US',{city:'Modesto'}],['123 N McHenry Ave','US',{postalCode:'953'}],['123 N McHenry Ave','CA',{postalCode:'K1A 0B1'}],['Street contact','US',{postalCode:'95354'}],['fixture@example.test','US',{postalCode:'95354'}],['2095550100','US',{postalCode:'95354'}]])assert.deepEqual(await data.suggestContacts(query,country,{...options,addressOnly:true}),[]);
+  assert.equal((await data.preferences()).onlineAddressSuggestions,false,'Local matching does not enable online lookup');
+  await assert.rejects(data.suggestContacts('123 N McHenry Ave','US',{addressOnly:true,postalCode:'<script>'}),error=>error.code==='INVALID_CONTACT');
+});
+
+test('address-only matching respects ZIP city aliases and Unicode international street names',async()=>{
+  const data=createCounterData({store:createMemoryStore()});
+  const alias=await data.saveContact(customer('Private Utah customer',{address:{...customer().address,streetLines:['123 Example Street'],city:'North Logan',state:'UT',postalCode:'84341'}}));
+  assert.deepEqual((await data.suggestContacts('123 Example St','US',{addressOnly:true,postalCode:'84341',city:'Logan',state:'UT'})).map(value=>value.id),[alias.id]);
+  const unicode=await data.saveContact(customer('Private international customer',{address:{streetLines:['123 渋谷通り'],city:'東京',state:'東京',postalCode:'100-0001',countryCode:'JP',residential:true}}));
+  assert.deepEqual((await data.suggestContacts('123 渋谷','JP',{addressOnly:true,postalCode:'100-0001',city:'東京'})).map(value=>value.id),[unicode.id]);
+  const german=await data.saveContact(customer('Private German customer',{address:{streetLines:['Unter den Linden 12'],city:'Berlin',state:'Berlin',postalCode:'10117',countryCode:'DE',residential:true}}));
+  assert.deepEqual((await data.suggestContacts('12 Unter den Lin','DE',{addressOnly:true,postalCode:'10117',state:'berlin'})).map(value=>value.id),[german.id]);
+});
+
 test('repeated explicit saves update the same customer address; returned contacts cannot mutate stored data', async () => {
   const store = createMemoryStore({carriers: {ups: {clientSecret: 'PRIVATE API SECRET'}}}), data = createCounterData({store});
   const first = await data.saveContact(customer());
