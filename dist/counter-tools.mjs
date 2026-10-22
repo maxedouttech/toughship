@@ -11,7 +11,8 @@ function button(label,action,css='secondary-button'){const result=node('button',
 export function initCounterTools(){
   if(initialized||!getContext().state)return;initialized=true;
   const nav=node('nav',undefined,'counter-primary-nav');nav.setAttribute('aria-label','Counter tasks');nav.append(button('New shipment',()=>{const hasWork=['destination','destinationStreet','weightLb','length','width','height','silver-ticket','counter-recipient-name'].some(id=>$(id)?.value.trim())||getPackingSelection().packingLines.length||$('ops-active-intake')&&!$('ops-active-intake').hidden;if(hasWork){$('reset-dialog').showModal();return;}$('package-form').scrollIntoView({behavior:'smooth',block:'start'});$('destination').focus();},'primary-button'),button('Today’s packages',openToday),button('Find shipment',openFind));document.querySelector('.intro').after(nav);
-  const manager=node('div',undefined,'counter-manager-tools');manager.append(node('span','Manager tools'),button('Packing prices',openPackingSetup,'text-button'),button('Backups & recovery',openBackups,'text-button'));document.querySelector('.counter-tools').after(manager);
+  const manager=node('div',undefined,'counter-manager-tools');manager.append(node('span','Manager tools'),button('Backups & recovery',openBackups,'text-button'));document.querySelector('.counter-tools').after(manager);
+  const packingSettings=node('section',undefined,'counter-packing-settings');packingSettings.append(node('h3','Packing items & prices'),node('p','Add, rename or remove materials and labor charges.','field-hint'),button('Manage packing items',openPackingSetup));$('manager-settings').prepend(packingSettings);
   initPacking();initBackups();initOperations();createReceiptDialog();
   document.addEventListener('shipsimple:packing-changed',()=>document.dispatchEvent(new CustomEvent('shipsimple:invalidate')));
   document.addEventListener('shipsimple:receipt-open',event=>openReceipt(event.detail?.jobId));

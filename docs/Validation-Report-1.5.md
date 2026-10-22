@@ -1,6 +1,12 @@
-# ShipSimple 1.5 / 1.5.2 validation - October 21, 2026
+# ShipSimple 1.5 / 1.5.3 validation - October 21, 2026
 
 Ready for owner review on Windows 11. The store keeps using its existing carrier website logins. These additions require no carrier API account. No real carrier purchase, Silver payment/refund, physical print, customer notification or change to production customer records occurred during QA.
+
+## Packing management and beginner controls (1.5.3)
+
+Packing management is in Store setup and next to the customer packing list. Manager rows have explicit Remove item and Undo actions; Add item stays above the list and Cancel / Save changes stay visible below. Removal is staged until save and can be cancelled. More options contains private cost and temporary visibility. Counter controls use the words Add, Remove and Quantity, with a whole-shipment hint. Saved history retains original items, and removal blocks stale prepared purchases. Rows are inert during a slow save so late edits cannot be mistaken for saved changes.
+
+The existing 33 packing browser checks and 26 new management checks passed, including empty catalogs, invalid-draft removal, Undo, Cancel, locking privacy, slow saves and visible actions at 320/390/768/1440 px. Two new backend removal regressions bring the automated suite to 313 passing tests.
 
 ## Direct website quote entry (1.5.2)
 

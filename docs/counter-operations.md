@@ -6,7 +6,7 @@ ShipSimple runs on this Windows PC. Staff keep using the store’s existing DHL,
 
 1. Choose **New shipment**. An optional customer intake records the sender bringing the item, phone number, contents, requested delivery date, who packed it and customer approval notes. Enter staff initials so later entries have a reference. A staff name is an audit label, not a separate secure login.
 2. Enter the destination. Add every box and enter its actual packed weight and outside dimensions. Boxes in one group share the recipient, ship date and carrier service. Copying a box size never supplies its weight.
-3. Expand **Packing & materials** if needed. Tap the supplies or labor being charged and choose quantities. A manager must set prices before those items can be sold. The app does not guess initial prices.
+3. Expand **Add packing charges** if needed. Tap the supplies or labor being charged and choose quantities. A manager must set prices before those items can be sold. The app does not guess initial prices.
 4. Get prices from the carrier websites and review them. For several boxes, use a final combined carrier total covering every box, or use the helper’s reviewed same-service box totals. The saved shipping markup and handling fee apply once to that combined shipping total. Packing charges are added separately and do not receive the postage markup.
 5. Enter the charge in **NCR Voyix Silver**, with separate packing items as appropriate for the store’s tax/accounting setup. ShipSimple does not take payment, calculate POS tax, integrate with Silver or verify payment. Save the Silver ticket number and explicitly confirm payment was checked.
 6. Complete the carrier shipment and print its label(s) on the carrier site. Save the completed website shipment in ShipSimple, including one tracking number per known box. Leave an unknown number blank rather than inventing one. If using optional API purchases, the app retains its separate printer setup, payment and purchase confirmation gates.
@@ -26,7 +26,7 @@ When an intake is selected, a saved shipment can be linked to it. The box counts
 
 ## Packing prices, stock and staff
 
-Managers use **Packing prices** to set retail prices and optional internal costs. Shipping markup and packing prices are distinct. Existing saved charges retain their original amounts when the catalog changes. ShipSimple does not configure Silver items or decide which charges are taxable.
+Managers open **Store setup → Packing items & prices → Manage packing items**, or **Manager: edit items & prices** inside **Add packing charges**. Choose **Add item** above the list, edit the item name and customer price, or choose **Remove item** beside that item. **Undo** cancels a staged removal. **Save changes** applies the list; **Cancel** discards edits. Removing an item preserves past shipments, receipts and reports. Optional internal costs and the Show checkbox are under **More options**. Use the counter’s separate **Add / Remove** buttons to change only this customer’s quantities. Shipping markup and packing prices are distinct. Existing saved charges retain their original amounts when the catalog changes. ShipSimple does not configure Silver items or decide which charges are taxable.
 
 Under **Today’s packages → More tools → Stock & staff settings**, a manager can record shelf counts, reorder points and reasons for stock adjustments. These are manual counts: recording a packing sale does not automatically subtract supplies. Staff display names help identify local entries and do not replace the manager PIN.
 

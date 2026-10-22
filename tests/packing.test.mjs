@@ -59,6 +59,21 @@ test('website record retries remain idempotent after catalog edits and different
   const repeat=await f.request('/api/shipments/manual',payload);assert.equal(repeat.status,200);assert.equal(repeat.body.id,first.body.id);
   const changed=await f.request('/api/shipments/manual',{...payload,packingLines:[{itemId:'box-small',quantity:1}]});assert.equal(changed.status,409);assert.equal(changed.body.code,'MANUAL_REQUEST_CONFLICT');assert.equal((await f.shipmentStore.listAll()).length,1);
 });
+test('removing every packing item saves an empty catalog and preserves completed receipt and reporting snapshots',async t=>{
+  const f=await fixture(t),payload=f.manualPayload(),saved=await f.request('/api/shipments/manual',payload);assert.equal(saved.status,200);
+  const recordBefore=await f.shipmentStore.get(saved.body.id),receiptBefore=(await f.request(`/api/shipments/${saved.body.id}/receipt`)).body;
+  const removed=await savePackingCatalog(f.store,{expectedRevision:1,items:[]});assert.deepEqual(removed,{revision:2,items:[]});assert.deepEqual(getPackingCatalog(f.store),{revision:2,items:[]});assert.deepEqual(calculatePackingTotals([],getPackingCatalog(f.store,{includeCosts:true})).lines,[]);
+  assert.deepEqual(await f.shipmentStore.get(saved.body.id),recordBefore);assert.deepEqual((await f.request(`/api/shipments/${saved.body.id}/receipt`)).body,receiptBefore);
+  const report=buildReport({records:await f.shipmentStore.listAll()});assert.equal(report.totals.packingRevenueCents,975);assert.equal(report.rows[0].customerChargeCents,2175);assert.equal(report.rows[0].packingChargeCents,975);assert.equal(receiptBefore.packingLines[0].name,'Small box');
+  const repeat=await f.request('/api/shipments/manual',payload);assert.equal(repeat.status,200);assert.equal(repeat.body.id,saved.body.id);assert.equal((await f.shipmentStore.listAll()).length,1);assert.equal(f.counters.purchases,0);assert.equal(f.counters.prints,0);
+});
+test('removing an item blocks an unpaid prepared purchase until the remaining packing total is reviewed',async t=>{
+  const f=await fixture(t),quote=await f.quote(),payload=f.preparePayload(quote),prepared=await f.request('/api/shipments/prepare',payload);assert.equal(prepared.status,200);
+  await savePackingCatalog(f.store,{expectedRevision:1,items:[catalog.items[1]]});
+  const purchasePath=`/api/shipments/${prepared.body.id}/purchase`,stale=await f.request(purchasePath,{paymentConfirmed:true,customerTotalCents:prepared.body.customerTotalCents});assert.equal(stale.status,409);assert.equal(stale.body.code,'PACKING_ITEM_UNAVAILABLE');assert.equal(f.counters.purchases,0);assert.equal(f.counters.prints,0);assert.equal(f.store.read().shippingHold,undefined);assert.equal((await f.shipmentStore.get(prepared.body.id)).status,'prepared');
+  const reviewed=await f.request('/api/shipments/prepare',{...payload,packingLines:[lines[1]],packingCatalogRevision:2,expectedCustomerTotalCents:quote.totalCents+425});assert.equal(reviewed.status,200);assert.equal(reviewed.body.id,prepared.body.id);assert.equal(reviewed.body.customerTotalCents,quote.totalCents+425);assert.equal(reviewed.body.packingLines.length,1);assert.equal(reviewed.body.packingLines[0].name,'Packing labor');
+  const purchased=await f.request(purchasePath,{paymentConfirmed:true,customerTotalCents:reviewed.body.customerTotalCents});assert.equal(purchased.body.status,'purchased');assert.equal(f.counters.purchases,1);assert.equal(f.counters.prints,2);
+});
 test('stale website packing total is rejected before saving a completed record',async t=>{
   const f=await fixture(t);await f.store.update(data=>{data.packingCatalog.items[0].unitPriceCents++;});
   const result=await f.request('/api/shipments/manual',f.manualPayload());assert.equal(result.status,409);assert.equal(result.body.code,'MANUAL_PRICE_CHANGED');assert.equal((await f.shipmentStore.listAll()).length,0);
