@@ -31,9 +31,9 @@ Choose the service from the carrier dropdown and enter its final price,
 or use Browser helper. For an unlisted service, choose Other service / type it.
 Only choose a service actually offered for this shipment on the carrier site.
 Check the helper's results before adding them. Select the customer's service.
-Customer-return shipments require helper 0.2.1 or newer. Ask the manager to
-update/reload it if prompted. Check the store ship-from and customer return
-address separately on the carrier website; the helper leaves them for you.
+For guided labels, ask the manager to install/reload helper 0.3.0.
+Always check store ship-from and customer return addresses separately.
+The helper fills only clearly identified fields; enter the rest yourself.
 
 4. TAKE PAYMENT IN SILVER
 Copy price for Silver copies the full customer total.
@@ -42,19 +42,28 @@ Do not add those packing charges to the total a second time.
 Enter the charge in Silver using the store's normal item/tax setup.
 Collect payment and keep the Silver receipt / ticket number.
 
-5. BUY AND CHECK THE LABELS
-On the chosen carrier website, buy and print the labels AFTER payment.
-Check BOTH the customer return address and delivery address, the service
-and final cost before buying.
-Match each label to its box. Check the whole label and barcode printed clearly.
-For international shipments, check and print every required customs document.
+5. FOLLOW BUY & PRINT LABELS
+In ShipSimple, choose Buy & print labels. Confirm the exact Silver payment
+and enter its ticket number. Use the carrier tab already open.
+In helper 0.3.0, choose Buy & print and the correct box / group, then Fill.
+Check both addresses, every box, service, date, extras and final total.
+Check carrier history if a purchase may already exist. Click the carrier's
+Buy / Pay / Ship button ONCE. Return and record the confirmation.
+For separate purchases, save each box's tracking and cost BEFORE buying
+another box. A saved box must not be bought again.
 
-6. SAVE THE FINISHED SHIPMENT
-Return to ShipSimple. Click Save finished shipment.
-Enter the Silver ticket and each box's tracking number.
-Confirm payment and label completion, then Save shipment.
-Open Customer receipt if the customer needs a shipment summary.
-Silver supplies the official payment and tax receipt.
+6. PRINT, CHECK AND SAVE
+Print the EXISTING labels on the carrier website. Select Zebra ZD421 and
+the supported 4 x 6 format. If the carrier needs another format, ask the
+manager; never crop or shrink a label to force it onto the wrong stock.
+Match each complete printed label to its box and tracking number.
+For international shipping, print/check every required customs document.
+In ShipSimple, tick each physical label check, then Save finished shipment.
+Open the customer receipt if needed. Silver is the payment/tax receipt.
+Closing the guide saves paid progress; Continue buy & print resumes it.
+If the result is unclear, STOP and check carrier history. Reprint an existing
+label when printing fails; do not buy it again. Ask the manager to cancel /
+reconcile a shipment the customer no longer wants.
 
 7. HAND THE BOXES TO THE CARRIER
 Today's packages shows the store's package records.

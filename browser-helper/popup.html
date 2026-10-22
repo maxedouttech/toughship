@@ -1,12 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ShipSimple helper</title><link rel="stylesheet" href="popup.css"><script type="module" src="popup.mjs"></script></head><body>
 <header><strong>ShipSimple<span>.</span></strong><p>Use your signed-in carrier tab</p></header>
-<ol><li>Prepare your shipment in ShipSimple.</li><li>Open a carrier’s quote page and sign in.</li><li>Fill the details, check them, then use the carrier’s button to get a quote.</li></ol>
+<div class="modes" role="group" aria-label="What are you doing?"><button id="mode-quote" type="button" aria-pressed="true">Get prices</button><button id="mode-website" type="button" aria-pressed="false">Buy &amp; print</button></div>
+<ol id="steps"><li>Prepare your shipment in ShipSimple.</li><li>Open a carrier’s quote page and sign in.</li><li>Fill the details, check them, then use the carrier’s button to get a quote.</li></ol>
 <p id="prepared" class="prepared" hidden></p>
 <div id="target-field" hidden><label for="target">What does this quote cover?</label><select id="target" aria-describedby="target-help"></select></div>
 <p id="target-help" class="help">Check every field before requesting a quote. When prices appear, choose Read below.</p>
 <button id="fill" type="button" disabled>Fill package details</button><button id="read" type="button" class="secondary" disabled>Read visible USD prices</button>
 <p id="status" role="status" aria-live="polite">Checking your prepared shipment…</p>
 <button id="refresh" type="button" class="refresh">Check prepared shipment again</button>
-<p class="small">This helper never signs in, reads passwords, buys postage, pays, prints, or submits carrier forms. Some fields and prices will need manual entry.</p>
+<button id="print-guide" type="button" class="secondary" hidden aria-expanded="false" aria-controls="print-help">How to print on the Zebra</button>
+<aside id="print-help" hidden><strong>Print one label for each box</strong><ol><li>Use the carrier’s own Print or Download label button after purchasing.</li><li>Choose its thermal / 4 × 6 inch format when offered.</li><li>In Windows, choose the installed Zebra ZD421 printer and the matching 4 × 6 inch label size. Print at actual size.</li><li>Match each printed label’s address and tracking number to its box. Then confirm printing in ShipSimple.</li></ol><p>If the carrier’s label or international paperwork needs another size, stop and use the carrier’s supported printer/format. Do not crop, shrink or stretch a label to fit.</p><p>The helper opens no printer dialog and cannot confirm a physical print. USB or Bluetooth must already work through the Windows printer driver.</p></aside>
+<p class="small">Purchase only after ShipSimple confirms the Silver payment. You click the carrier’s purchase and print buttons yourself. The helper never signs in, reads passwords, pays, or submits carrier forms. Some fields need manual entry.</p>
 </body></html>

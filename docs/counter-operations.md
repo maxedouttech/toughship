@@ -2,6 +2,8 @@
 
 ShipSimple runs on this Windows PC. Staff keep using the store’s existing DHL, FedEx, UPS and USPS website logins. Sign in directly on those sites; never put website passwords into ShipSimple. The optional browser helper assists with supported quote forms, including multiple boxes. Staff must review the carrier’s completed form, service and final price. Buying and printing on a carrier website remain staff actions. API accounts are optional.
 
+For carrier websites, use **Buy & print labels** after choosing the price. Confirm payment in Silver before the guide releases label details. The guide saves each box purchase and asks staff to check every printed label; it uses the carrier website's own purchase and print buttons. See [the guided workflow](Guided-Buy-Print.md) for the Zebra, resuming, reprints and manager cancellation.
+
 ## Start a normal shipment
 
 1. Choose **New shipment**. An optional customer intake records the sender bringing the item, phone number, contents, requested delivery date, who packed it and customer approval notes. Enter staff initials so later entries have a reference. A staff name is an audit label, not a separate secure login.

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "ShipSimple Carrier Helper",
-  "version": "0.2.1",
-  "description": "Fill quote fields and read visible USD rates from your signed-in carrier tabs for review in the local ShipSimple counter.",
+  "version": "0.3.0",
+  "description": "Help with quotes and paid shipment details in signed-in carrier tabs, then review tracking and Zebra printing steps in ShipSimple.",
   "permissions": ["activeTab", "scripting"],
   "host_permissions": ["http://127.0.0.1:4173/*"],
   "background": {"service_worker": "background.mjs", "type": "module"},

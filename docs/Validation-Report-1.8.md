@@ -1,0 +1,25 @@
+# ShipSimple 1.8 guided website shipping — October 21, 2026
+
+The existing-login workflow now has a large **Buy & print labels** entry point. Staff confirm the frozen customer charge in Silver, review the carrier form, record the purchased tracking numbers, print through the carrier's own screen, and check each physical label before finishing. Carrier-specific instructions cover DHL Express, FedEx, UPS and USPS; the helper is now 0.3.0 with unchanged browser permissions.
+
+Paid progress is stored in the protected shipment journal, including the original physical store origin, separate customer return and recipient addresses, packing snapshot, Silver ticket and a revision. One active paid workflow holds further purchases and backups. Starting, retrying local actions and completing are idempotent; revisions prevent stale windows from overwriting another step. Separate purchases checkpoint each box and exclude purchased boxes from helper fill targets. Uncertain purchases retain a hold and require a carrier-account check; single-box recovery can preserve the rest of a multi-box group. Manager cancellation preserves the original record and requires account, label and Silver correction attestations without claiming an automatic void or refund.
+
+The helper fills only recognized label fields on the selected official carrier page after the server payment gate. It does not automate sign-in, card fields, carrier Buy / Print buttons or downloads. Visible confirmation capture returns bounded candidates for staff review. Manual entry remains available. A resumed purchase step requires a carrier history check; lack of a local tracking record never proves a label was not bought.
+
+## Verification
+
+- **375 Node tests passed**, with no failures, cancellations or skips. The new coverage includes 21 backend workflow checks and 10 helper checks: payment-first policy, all four carriers, 1–20 boxes, frozen totals, stale / duplicate local requests, per-box persistence, capture privacy, uncertain outcomes, manager cancellation, protected reopen, portable encrypted backup compatibility and terminal hold cleanup after a simulated persistence interruption.
+- **224 new guided browser checks passed**: eight completed single / unequal two-box flows across all four carriers, manager cancellation, three-box recovery of a lost middle confirmation, saved receipts/reports, and reopening carrier history to reprint existing labels. Tests independently check both the UI and local server gates, original versus actual costs, physical-label attestations, customs documents, reload and double-click behavior. No browser exceptions occurred.
+- **86 helper browser checks passed**, including 25 new guided DOM / popup checks, 22 existing popup checks, 37 existing grouped-box checks and two checks using an actual unpacked Chromium extension worker. Version 0.3.0 retains exactly `activeTab`, `scripting` and the original loopback host permission. Tests reject hidden / ambiguous fields, wrong carrier, stale revision and already purchased targets, and exercise bounded confirmation capture without clicking submit or print.
+- **85 existing counter browser checks passed**: 30 sender / recipient checks, 28 address-entry checks and the 27-check website/helper-to-receipt-to-handoff workflow. Existing markup, packing, saved recipients, service selection, addresses, tracking and Silver references remain intact.
+- Desktop / mobile views were reviewed at 320, 390, 768, 1366 and 1920px as applicable. The guide uses large headings, fixed paid totals, distinct purchased / uncertain messages, confirmation-gated next buttons and a hidden manager exception section. Every test fixture's carrier API, purchase, Windows print and external-network counters stayed zero.
+
+## Operational limits
+
+The guide confirms staff attestations, not a Silver API result or a carrier purchase response. It cannot stop staff independently buying on a carrier site outside the guide. Website print actions happen in the carrier's own print screen; ticking a label checkbox does not print. No silent PDF printing or automatic website-label archive is supplied. The separate API/ZPL path keeps its existing guards.
+
+The ZD421 must have a working Windows driver and matching stock. USB and printing-capable Bluetooth use a Windows printer queue. Some MyDHL+ native formats differ from 4 × 6; the guide offers a native carrier format / another printer path and prohibits forcing an original label onto incompatible stock. All required international documents must be checked separately.
+
+All development checks use isolated memory / temporary protected stores, invented addresses and labels, blocked carrier network, or synthetic carrier pages. No real Silver payments/refunds, carrier purchases/voids, Windows print jobs, production customer records, backup configuration or live recovery were performed. Live signed-in carrier-account trials and physical ZD421 barcode/label acceptance remain unperformed, as previously deferred by the user.
+
+See [the staff and manager guide](Guided-Buy-Print.md) for setup, reprinting and recovery instructions and official carrier references.

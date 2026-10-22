@@ -1,0 +1,40 @@
+@media screen {
+  .website-guide-dialog{width:min(1100px,calc(100% - 28px));max-height:94vh;padding:28px;}
+  .website-guide-dialog h2{font-size:clamp(26px,3vw,34px);line-height:1.2;}
+  .website-guide-dialog h3{font-size:23px;line-height:1.3;margin:22px 0 12px;}
+  .website-guide-dialog p,.website-guide-dialog li{font-size:16px;line-height:1.65;}
+  .website-guide-dialog label{font-size:16px;font-weight:700;}
+  .website-guide-dialog input,.website-guide-dialog select{font-size:17px;min-height:50px;}
+  .website-guide-dialog input[type=checkbox]{min-height:24px;width:24px;flex-shrink:0;}
+  .website-guide-dialog .checkbox-label{align-items:flex-start;font-size:16px;line-height:1.6;gap:12px;margin:18px 0;}
+  .website-guide-dialog button,.website-guide-dialog .website-link{min-height:50px;font-size:16px;white-space:normal;}
+  .website-guide-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;}
+  .website-guide-actions>*{flex:1 1 250px;}
+  .website-paid-summary{background:#e6eff6;border:2px solid #91acbf;border-radius:10px;padding:20px;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;}
+  .website-paid-summary strong{display:block;font-size:20px;line-height:1.4;}
+  .website-paid-summary b{font-size:32px;display:block;color:#214a61;}
+  .website-paid-summary small{display:block;font-size:14px;line-height:1.5;}
+  .website-step-status{font-size:18px!important;font-weight:800;padding:14px 18px;border-radius:8px;background:#e7edf2;}
+  .website-step-status.is-bought{background:#e1f0e7;color:#204d37;}
+  .website-steps{display:flex;gap:12px;list-style:none;padding:0;margin:18px 0;flex-wrap:wrap;}
+  .website-steps li{flex:1 1 180px;padding:10px 12px;border-bottom:4px solid #b4c3ce;color:#455e71;font-weight:700;}
+  .website-steps li[aria-current=step]{border-color:#235c7d;color:#173f57;background:#e7f0f6;}
+  .website-addresses,.website-fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0;}
+  .website-addresses>section,.website-box{border:1px solid #aebfcd;border-radius:10px;padding:18px;background:#f7fafc;min-width:0;}
+  .website-addresses h4,.website-box h4{font-size:17px;margin:0 0 10px;}
+  .website-addresses p{margin:0;white-space:pre-line;overflow-wrap:anywhere;}
+  .website-box{margin:16px 0;}
+  .website-box p{margin:6px 0;}
+  .website-box.is-bought{border:2px solid #80a88e;background:#edf6ef;}
+  .website-box label{display:block;margin-top:12px;}
+  .website-box input{width:100%;}
+  .website-link{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border:1px solid #8aa4b8;border-radius:8px;color:#214b65;text-decoration:none;background:#f6f9fc;font-weight:700;}
+  .website-guide-notice{border-left:5px solid #a97924;background:#fff5df;padding:16px 18px;color:#503d19;}
+  .website-resume{padding:20px 24px;border:2px solid #8faabd;border-radius:12px;background:#e6eff6;margin:20px 0;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;}
+  .website-resume strong{font-size:21px;display:block;}
+  .website-resume p{margin:6px 0 0;font-size:16px;}
+  .website-resume[hidden]{display:none;}
+  #website-guide-error:not(:empty){padding:14px;border:2px solid #b55e51;background:#fff3f1;margin:16px 0;}
+  .website-begin-button{margin-top:14px;width:100%;}
+  @media(max-width:650px){.website-guide-dialog{padding:22px 16px;}.website-addresses,.website-fields-grid{grid-template-columns:1fr;}.website-paid-summary{padding:16px;}.website-guide-actions>*{flex-basis:100%;}.website-resume{padding:16px;}}
+}

@@ -1,7 +1,7 @@
-SHIPSIMPLE 1.7.1 - WINDOWS 11 QUICK START
+SHIPSIMPLE 1.8.0 - WINDOWS 11 QUICK START
 
 OPEN
-Extract the COMPLETE ShipSimple-Windows-1.7.1.zip to a permanent folder.
+Extract the COMPLETE ShipSimple-Windows-1.8.0.zip to a permanent folder.
 Double-click Start ShipSimple.cmd. No separate Node.js installation or
 administrator access is needed. Use the SAME Windows account for upgrades.
 
@@ -19,7 +19,7 @@ INSTALL / UPDATE THE OPTIONAL HELPER
 Open chrome://extensions or edge://extensions. Turn on Developer mode.
 Choose Load unpacked and select this package's browser-helper folder.
 Pin its button. Existing installations: load the new folder or update the
-installed folder and Reload its card. Check version 0.2.1. Older helpers cannot open customer-return shipments.
+installed folder and Reload its card. Check version 0.3.0 for guided Buy & print. The update adds no permissions.
 Keep ONE local ShipSimple tab open at http://127.0.0.1:4173.
 
 QUOTE A SHIPMENT WITH EXISTING CARRIER LOGINS
@@ -46,14 +46,17 @@ QUOTE A SHIPMENT WITH EXISTING CARRIER LOGINS
    the final carrier price. Choose Other service / type it for an unlisted name.
    Select the carrier quote. Copy price for Silver and collect payment.
    Markup/handling apply ONCE: $10 carrier cost -> $12 before POS tax.
-7. Buy and print through the CARRIER WEBSITE after Silver payment. Use the
-   same separate-box/grouped workflow you priced and check the final cost.
-   Match each label and tracking number to its box. Inspect customs PDFs.
-   Check the customer's return address and recipient delivery address separately.
-   Helper 0.2.1 leaves ship-from/return fields for staff to fill and check;
-   older helpers are blocked for shipments with customer return details.
-8. Choose Save finished shipment in ShipSimple, with the Silver ticket
-   and each box's tracking number. This saves a record; it does not buy/print.
+7. Choose Buy & print labels. Confirm Silver payment and its ticket in the guide.
+   On the selected carrier tab, helper 0.3.0 > Buy & print fills recognized
+   label fields. Check store ship-from and customer return separately.
+   Buy on the CARRIER WEBSITE once; record its tracking and actual charge.
+   For separate boxes, save each box purchase before continuing to the next.
+8. Print the EXISTING carrier labels. Select the installed Zebra ZD421 and
+   supported 4 x 6 format. Use the native carrier format / another printer
+   if required; never crop or shrink labels. Check each physical label and
+   every required international document, then Save finished shipment.
+   Continue buy & print resumes the same saved paid record after reopening.
+   For an unclear purchase, check carrier history before buying again.
 9. Open Customer receipt, then Print receipt to print or save a customer shipment summary.
    It includes retail packing charges. Silver is the official tax/payment receipt.
 
@@ -65,6 +68,7 @@ claims/follow-ups, manual stock counts, staff references and scale readings.
 Add packing charges is optional; tap only the items this customer needs.
 Markup applies once to postage; packing is added separately without markup.
 Record carrier handoff only after counting and checking every physical box.
+See docs\Guided-Buy-Print.md for the guided workflow and problem handling.
 See docs\counter-operations.md for the complete simple manager guide.
 
 IF THE HELPER CANNOT READ A PAGE

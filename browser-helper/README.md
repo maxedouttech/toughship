@@ -1,8 +1,8 @@
 # ShipSimple Carrier Helper
 
-This optional local Edge/Chrome extension uses the carrier tabs where staff already signed in. It fills supported quote fields and sends clearly identified visible USD price candidates to the local ShipSimple counter for review. It does not submit any carrier form or buy a label.
+This optional local Edge/Chrome extension uses the carrier tabs where staff already signed in. **Get prices** fills supported quote fields and sends clearly identified visible USD price candidates to ShipSimple. **Buy & print** fills supported shipping details after Silver payment is confirmed, reads clearly labeled purchase-confirmation tracking candidates for review, and explains Zebra printing. Staff use the carrier's own purchase and print buttons. The helper does not submit any carrier form or buy a label.
 
-Version **0.2.1** supports **1–20 boxes using existing carrier website logins**, without API credentials or new carrier accounts. The local Windows ShipSimple app is required; the hosted preview does not expose the local helper connection.
+Version **0.3.0** supports **1–20 boxes using existing DHL Express, FedEx, UPS and USPS website logins**, without API credentials or new carrier accounts. The local Windows ShipSimple app is required; the hosted preview does not expose the local helper connection.
 
 ## One-time setup on this PC
 
@@ -10,7 +10,7 @@ Version **0.2.1** supports **1–20 boxes using existing carrier website logins*
 2. In Edge open `edge://extensions`, or in Chrome open `chrome://extensions`.
 3. Turn on **Developer mode**, choose **Load unpacked**, and select this `browser-helper` folder (the folder containing `manifest.json`). Pin the extension so its button is easy to find.
 
-For an update, load the `browser-helper` folder from the new permanent Windows package, or replace the existing installed folder and click **Reload** on its extension card. Check that the card shows **0.2.1**. Keep the installed folder in place. The update adds no permissions.
+For an update, load the `browser-helper` folder from the new permanent Windows package, or replace the existing installed folder and click **Reload** on its extension card. Check that the card shows **0.3.0**. Keep the installed folder in place. The update adds no permissions.
 
 No extension-store account is needed for this local installation. Browser policy may prevent unpacked extensions on a managed PC.
 
@@ -35,21 +35,36 @@ ShipSimple cannot import an incomplete group. After every box has a reviewed cos
 
 A new reviewed box cost invalidates an older imported combined price. **Start fresh helper quotes** in the setup details clears the current capture list, reviews and totals. Changing shipment details or expiry also requires fresh quotes. The bounded list holds up to 80 captures per prepared shipment.
 
-After the customer pays in Silver, buy and print on the carrier website. Save website completion in ShipSimple with one Silver ticket and a tracking reference for each box. The helper does not buy, pay, print or retrieve labels.
+After the customer pays in Silver, follow **Buy & print** below. Save completion in ShipSimple with one Silver ticket and a tracking reference for each box.
 
 The carrier-tab pairing is kept only in the extension worker's memory. If the browser suspends/restarts the worker, use **Fill package details** again and request a fresh quote. This intentionally fails closed without adding storage access. Where clearly labeled package fields remain visible on the results page, Read rejects mismatched ZIP codes, country, US-unit weight/dimensions and ship date. Hidden summaries and unsupported widgets still require staff review; the helper cannot prove that every visible rate was recalculated by the carrier.
 
+## Buy and print after Silver payment
+
+1. In ShipSimple, check the selected quote and packing charges. Collect payment in Silver, enter its ticket number, and explicitly confirm that payment was received. Start **Buy & print** for that paid shipment.
+2. Open the selected carrier's official shipping page and sign in directly there. In the extension, choose **Buy & print**. It will only connect to the carrier selected in the paid shipment. Choose the exact box when boxes are purchased separately; already recorded purchased boxes are excluded.
+3. Choose **Fill paid shipment details** (or **Fill Box N shipping details**). Check the recipient, physical store origin, any separate customer return address, every weight and size, service, extras, customs details and final carrier cost. Unrecognized or ambiguous fields stay manual. Grouped shipments require exactly numbered package rows. The helper does not add rows or choose a service, declare contents, or complete customs questions.
+4. On the carrier website, use its own purchase button **once**. If a request is uncertain, check carrier shipping history before trying again. Do not buy another label to recover a failed print.
+5. On the visible purchase-confirmation page, choose **Read purchased label tracking** (or the exact box's tracking button). Return to ShipSimple to check each tracking number, its box, and actual cost. Captured values are only candidates: the helper does not mark anything purchased. If the page cannot be read clearly, enter the tracking and cost in ShipSimple yourself. For separate purchases, record the purchased box before starting the next one.
+6. Use the carrier's **Print** or **Download label** control. Choose a supported thermal / **4 × 6 inch** format when available. Select the installed **Zebra ZD421** in Windows, use matching label stock and actual size, and print one label for each box. Match every printed address and tracking number to its box, then explicitly confirm printing in ShipSimple.
+
+USPS multi-box purchases use a separate label for each box in this guided workflow. Other carriers may provide a grouped shipment or separate purchases; use the same arrangement that was quoted and check the final cost. Durable per-box purchase records prevent a previously recorded box from being offered for filling again. A worker restart or changed shipment clears the tab pairing; use the counter's manual tracking entry if you are already on a confirmation page.
+
+The extension's **How to print on the Zebra** button only displays instructions. It does not open a print dialog, download a PDF, send raw ZPL, or verify a physical print. USB or Bluetooth must already work through the Windows Zebra driver. If a carrier label, international document, or customs form needs another paper size, use its supported format/printer. **Do not crop, shrink or stretch a carrier label to fit 4 × 6 stock.** Use the carrier's reprint control for the same purchased label if printing fails.
+
 ## Customer sender and return address
 
-When a customer sender or return address is entered in ShipSimple, the helper receives only a `customReturnAddress: true` flag. It never receives that customer's name, phone number, or return address. Store settings remain the physical shipping origin used for rates.
+In **Get prices**, when a customer sender or return address is entered in ShipSimple, the helper receives only a `customReturnAddress: true` flag. It does not receive that customer's name, phone number, or return address. Store settings remain the physical shipping origin used for rates.
 
-The local app blocks older helpers from receiving these shipments. Reload/update the unpacked helper to **0.2.1** before using customer return details; replacing the Windows app alone does not reload an extension already open in the browser. Shipments without customer return details remain compatible with the older helper.
+The local app blocks older helpers from receiving these quote shipments. Reload/update the unpacked helper to **0.3.0** before using the paid Buy & print workflow; replacing the Windows app alone does not reload an extension already open in the browser. Paid workflow access requires the new helper capability and durable Silver payment confirmation.
 
 **Enter/check store ship-from and customer return address separately on carrier website.** The helper leaves from/origin/sender/shipper fields untouched for these shipments, because carrier websites may use those labels for different address purposes. It can still fill supported destination and box fields. Read checks those supported fields; it does not claim to verify the manually entered ship-from or return address. Check both addresses yourself before requesting a fresh quote and again before purchasing the label.
 
+In **Buy & print**, the paid shipment includes its recipient contact, the protected store physical origin, and any separate customer sender/return address so recognized shipping fields can be filled. Only clearly identified **recipient / ship to**, **physical origin / ship from**, and **return address** sections are eligible. Bare sender, shipper, from, or origin labels remain manual. Store origin is never replaced with the customer's return address. Check all three roles yourself on the carrier page.
+
 ## Access and limits
 
-The extension has `activeTab` and `scripting` permissions for the carrier tab only when staff click its button, plus access to the exact local counter at `http://127.0.0.1:4173`. It reads visible quote-card text, not passwords, cookies, tokens, or private carrier APIs. Communication with ShipSimple runs inside that local page and retains its session and CSRF checks. No external service receives data from this extension except the carrier pages staff are already using.
+The extension has `activeTab` and `scripting` permissions for the carrier tab only when staff click its button, plus access to the exact local counter at `http://127.0.0.1:4173`. It reads visible quote-card text or clearly labeled tracking numbers and USD totals on purchase-confirmation pages, not passwords, cookies, tokens, or private carrier APIs. Confirmation capture returns only bounded tracking/cost candidates, a fixed nonpersonal explanation, and the official URL's origin/path; it excludes query strings, HTML, addresses and page text. Communication with ShipSimple runs inside that local page and retains its session and CSRF checks. No external service receives data from this extension except the carrier pages staff are already using.
 
 It never clicks login, get-quote, purchase, payment, checkout, print, or label buttons. Its read step does not establish account-rate eligibility or guarantee the captured number is a final total: staff must check it. Foreign/ambiguous currencies and cards with multiple different prices are rejected.
 

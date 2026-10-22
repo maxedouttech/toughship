@@ -1,14 +1,22 @@
 const status=document.getElementById('status'),prepared=document.getElementById('prepared');
 const targetField=document.getElementById('target-field'),targetSelect=document.getElementById('target'),targetHelp=document.getElementById('target-help');
 const fill=document.getElementById('fill'),read=document.getElementById('read'),refresh=document.getElementById('refresh');
+const quoteMode=document.getElementById('mode-quote'),websiteMode=document.getElementById('mode-website'),steps=document.getElementById('steps'),printGuide=document.getElementById('print-guide'),printHelp=document.getElementById('print-help');
 const carrierNames={dhl:'DHL Express',fedex:'FedEx',ups:'UPS',usps:'USPS'};
-let snapshot=null,busy=false;
+let snapshot=null,busy=false,mode='quote',generation=0;
 
 function selectedTarget(){return snapshot?.targets[Number(targetSelect.value)||0]||null;}
 function sameTarget(left,right){return !!left&&!!right&&left.scope===right.scope&&(left.scope==='shipment'||left.packageSequenceNumber===right.packageSequenceNumber);}
 function updateControls(){
   const target=selectedTarget(),count=snapshot?.packageCount||1,multiple=count>1;
   fill.disabled=busy||!target;read.disabled=busy||!target||!sameTarget(target,snapshot?.activeTarget);refresh.disabled=busy;targetSelect.disabled=busy;
+  quoteMode.disabled=busy;websiteMode.disabled=busy;
+  if(mode==='website'){
+    fill.textContent=target?.scope==='box'?`Fill Box ${target.packageSequenceNumber} shipping details`:'Fill paid shipment details';
+    read.textContent=target?.scope==='box'?`Read Box ${target.packageSequenceNumber} tracking`:'Read purchased label tracking';
+    targetHelp.textContent=target?.scope==='box'?`Work only on Box ${target.packageSequenceNumber} of ${count}. Check its final cost, buy it once on the carrier site, then read its confirmation. Record this box in ShipSimple before starting the next box.`:multiple?`The carrier must have exactly ${count} clearly numbered package rows. Check every box before buying once. If unsupported, enter details and tracking manually in ShipSimple.`:'Check the addresses, package, service, extras and final cost. Buy once on the carrier site, then read its confirmation.';
+    return;
+  }
   if(!multiple){fill.textContent='Fill package details';read.textContent='Read visible USD prices';targetHelp.textContent='Check every field before requesting a quote. When prices appear, choose Read below.';return;}
   if(target?.scope==='box'){
     fill.textContent=`Fill Box ${target.packageSequenceNumber} details`;
@@ -24,33 +32,37 @@ function validStatus(value){
   return value&&Number.isInteger(value.packageCount)&&value.packageCount>=1&&value.packageCount<=20&&Array.isArray(value.targets)&&value.targets.length>0&&value.targets.every(target=>target?.scope==='shipment'||target?.scope==='box'&&Number.isInteger(target.packageSequenceNumber)&&target.packageSequenceNumber>=1&&target.packageSequenceNumber<=value.packageCount);
 }
 async function loadStatus(){
+  const requestGeneration=++generation,currentMode=mode;
   busy=true;snapshot=null;prepared.hidden=true;targetField.hidden=true;updateControls();status.textContent='Checking your prepared shipment…';
   try{
-    const result=await chrome.runtime.sendMessage({action:'status'});
+    const result=await chrome.runtime.sendMessage({action:currentMode==='website'?'website-status':'status'});
+    if(requestGeneration!==generation||currentMode!==mode)return;
     if(!result?.ok||!validStatus(result.status)){status.textContent=result?.message||'Prepare your shipment in ShipSimple, then check again.';return;}
     snapshot=result.status;targetSelect.replaceChildren();
-    snapshot.targets.forEach((target,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=target.scope==='shipment'?(snapshot.packageCount>1?`All ${snapshot.packageCount} boxes together`:'This package'):`Box ${target.packageSequenceNumber} of ${snapshot.packageCount} (quote separately)`;targetSelect.append(option);});
+    snapshot.targets.forEach((target,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=target.scope==='shipment'?(snapshot.packageCount>1?`All ${snapshot.packageCount} boxes together`:'This package'):`Box ${target.packageSequenceNumber} of ${snapshot.packageCount} (${currentMode==='website'?'buy separately':'quote separately'})`;targetSelect.append(option);});
     const activeIndex=snapshot.targets.findIndex(target=>sameTarget(target,snapshot.activeTarget));
     const allIndex=snapshot.targets.findIndex(target=>target.scope==='shipment');targetSelect.value=String(activeIndex>=0?activeIndex:Math.max(0,allIndex));
-    prepared.textContent=`${carrierNames[snapshot.carrier]||'Carrier'} · ${snapshot.packageCount} ${snapshot.packageCount===1?'box':'boxes'} prepared`;
+    prepared.textContent=`${carrierNames[snapshot.carrier]||'Carrier'} · ${snapshot.packageCount} ${snapshot.packageCount===1?'box':'boxes'} ${currentMode==='website'?'· Silver payment confirmed':'prepared'}`;
     prepared.hidden=false;targetField.hidden=snapshot.packageCount===1;
-    status.textContent=activeIndex>=0?'Details were filled in this tab. Check them, get a fresh carrier quote, then read its visible prices.':snapshot.packageCount>1?'Choose what this carrier form covers, then fill the details.':'Ready. Fill the package details, then get a quote on the carrier site.';
-  }catch{status.textContent=connectionMessage();}
-  finally{busy=false;updateControls();}
+    status.textContent=currentMode==='website'?(activeIndex>=0?'This tab is paired with the paid shipment. After you buy once, use Read tracking on the carrier confirmation page.':'Silver payment is confirmed. Fill/check the shipment details before using the carrier’s purchase button. Already purchased boxes are excluded.'):activeIndex>=0?'Details were filled in this tab. Check them, get a fresh carrier quote, then read its visible prices.':snapshot.packageCount>1?'Choose what this carrier form covers, then fill the details.':'Ready. Fill the package details, then get a quote on the carrier site.';
+  }catch{if(requestGeneration===generation)status.textContent=connectionMessage();}
+  finally{if(requestGeneration===generation){busy=false;updateControls();}}
 }
 async function runAction(action){
   const target=selectedTarget();if(busy||!target)return;
   if(action==='read'&&!sameTarget(target,snapshot.activeTarget))return;
   if(action==='fill')snapshot.activeTarget=null;
-  busy=true;updateControls();status.textContent=action==='fill'?'Filling supported quote fields…':'Reading clearly identified visible USD prices…';
+  busy=true;updateControls();status.textContent=action==='fill'?(mode==='website'?'Filling supported shipping fields. Nothing will be submitted…':'Filling supported quote fields…'):(mode==='website'?'Reading labeled tracking numbers from the visible purchase confirmation…':'Reading clearly identified visible USD prices…');
   try{
-    const message={action,scope:target.scope};if(target.scope==='box')message.packageSequenceNumber=target.packageSequenceNumber;
+    const message={action:mode==='website'?'website-'+action:action,scope:target.scope};if(target.scope==='box')message.packageSequenceNumber=target.packageSequenceNumber;
     const result=await chrome.runtime.sendMessage(message);
     if(action==='fill'&&result?.ok)snapshot.activeTarget={...target};
     status.textContent=result?.message||'The helper could not confirm the action. Check the carrier page and try again.';
   }catch{status.textContent=connectionMessage();}
   finally{busy=false;updateControls();status.scrollIntoView({block:'nearest'});}
 }
-targetSelect.addEventListener('change',()=>{updateControls();status.textContent=sameTarget(selectedTarget(),snapshot?.activeTarget)?'Details were filled for this selection. Check them and get a fresh quote before reading its prices.':'Fill this selection before reading its prices. Check the details and use the carrier’s button to get a quote.';});
+targetSelect.addEventListener('change',()=>{updateControls();status.textContent=mode==='website'?(sameTarget(selectedTarget(),snapshot?.activeTarget)?'After you buy once on the carrier site, read this selection’s tracking from its confirmation page.':'Fill this selected box first. Check the details, buy it once on the carrier site, then return to ShipSimple to record it.'):sameTarget(selectedTarget(),snapshot?.activeTarget)?'Details were filled for this selection. Check them and get a fresh quote before reading its prices.':'Fill this selection before reading its prices. Check the details and use the carrier’s button to get a quote.';});
 fill.addEventListener('click',()=>runAction('fill'));read.addEventListener('click',()=>runAction('read'));refresh.addEventListener('click',loadStatus);
+async function setMode(next){if(busy||next===mode)return;mode=next;quoteMode.setAttribute('aria-pressed',String(mode==='quote'));websiteMode.setAttribute('aria-pressed',String(mode==='website'));printGuide.hidden=mode!=='website';printHelp.hidden=true;printGuide.setAttribute('aria-expanded','false');refresh.textContent=mode==='website'?'Check paid shipment again':'Check prepared shipment again';document.querySelector('label[for="target"]').textContent=mode==='website'?'Which box are you buying?':'What does this quote cover?';steps.replaceChildren();for(const text of mode==='website'?['Confirm customer payment and open Buy & print in ShipSimple.','Fill/check the selected carrier’s shipping details. You buy once using its own button.','Read tracking from its confirmation, review it in ShipSimple, then print/check each label.']:['Prepare your shipment in ShipSimple.','Open a carrier’s quote page and sign in.','Fill the details, check them, then use the carrier’s button to get a quote.']){const li=document.createElement('li');li.textContent=text;steps.append(li);}await loadStatus();}
+quoteMode.addEventListener('click',()=>setMode('quote'));websiteMode.addEventListener('click',()=>setMode('website'));printGuide.addEventListener('click',()=>{printHelp.hidden=!printHelp.hidden;printGuide.setAttribute('aria-expanded',String(!printHelp.hidden));if(!printHelp.hidden)printHelp.scrollIntoView({block:'nearest'});});
 await loadStatus();
