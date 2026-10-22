@@ -1,4 +1,12 @@
-# ShipSimple 1.6 validation — October 21, 2026
+# ShipSimple 1.6 / 1.6.1 validation — October 21, 2026
+
+## Larger desktop layout and screen palette (1.6.1)
+
+The counter uses up to 1880px of desktop width, with a 400px customer-price sidebar at 1920px. Form fields use 16px text, action buttons 15px, and labels/supporting text 14px; standard controls are 50px high. Soft blue-gray surfaces, slate text and navy actions replace the green/chartreuse screen palette. Carrier brand colors and warning/error meanings remain distinct. At 1100px and below, the form and price panel stack; phones use one carrier card per row.
+
+The new stylesheet is entirely screen-only. A browser comparison with that stylesheet enabled/disabled in print media confirms identical receipt, price-panel and field geometry, colors and type. No printer was contacted.
+
+Verification for 1.6.1: 313 Node tests, 88 shipping/packing browser checks, 36 layout/print checks at 320–1920px, and 13 static-preview checks passed. All 21 sampled interface styles match between rate methods at 320/390/768/1440px, including quote selection buttons. Seventeen sampled text/background combinations exceed 4.5:1 contrast (lowest 5.06:1). This is a targeted readability check, not a complete accessibility certification. Management, customer intake and history/checkout dialogs were reviewed for overflow. The following full-workflow and store-acceptance evidence remains the 1.6 baseline.
 
 The counter has been reviewed and simplified for an operator with only one or two hours of computer experience. This release is ready for the owner's review. The store's existing carrier logins remain the normal workflow. No real carrier purchase, Silver payment/refund, physical print or production customer-record change was part of the tests below.
 

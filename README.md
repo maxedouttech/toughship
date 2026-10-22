@@ -1,4 +1,6 @@
-# ShipSimple 1.6 — Windows shipping counter
+# ShipSimple 1.6.1 — Windows shipping counter
+
+Version 1.6.1 adds a wider desktop layout, larger 16px form fields and 50px controls, and a soft blue-gray/slate screen palette. All quote methods share the same scale; narrower screens stack the form and customer price. Print styling and paper sizes are unchanged.
 
 Version 1.6 simplifies the counter for first-time computer users: visible weight/size labels, a short next-step guide, plain action names, fewer optional controls, clear payment-before-label instructions, and prominent saved labels/receipts search. The [staff quick guide](docs/Counter-Staff-Guide.txt) covers existing carrier logins. See the [1.6 validation report](docs/Validation-Report-1.6.md) for isolated full-workflow checks and the remaining live carrier/printer acceptance.
 
