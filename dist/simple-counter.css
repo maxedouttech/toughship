@@ -63,6 +63,17 @@
   .simple-counter .next-package-row button { padding:14px 22px; border:1px solid #9db5c3; border-radius:9px; }
   .simple-counter .quote-sidebar { top:24px; }
   .simple-website-counter .form-actions { display:none; }
+  .simple-launch-profile .simple-price-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .simple-launch-profile .carrier-topline { flex-wrap:wrap; gap:14px; }
+  .simple-launch-profile .carrier-card .carrier-link { display:inline-flex; align-items:center; justify-content:center; min-height:50px; padding:10px 16px; background:#28556a; color:#fff; border-radius:8px; font-size:16px; font-weight:700; text-decoration:none; }
+  .simple-launch-profile .carrier-card .carrier-entry { grid-template-columns:1fr; gap:18px; }
+  .simple-launch-profile .simple-cost-note { font-size:16px; line-height:1.6; margin:20px 0 0; max-width:78ch; }
+  .simple-launch-profile .carrier-card .group-total-label { font-weight:800; }
+  .simple-launch-profile .simple-rate-details { margin-top:14px; }
+  .simple-launch-profile .simple-rate-details>summary { min-height:44px; padding:10px 0; font-size:15px; color:#536577; cursor:pointer; }
+  .simple-launch-profile #simple-manual-options,.simple-launch-profile #quote-entry,.simple-launch-profile #dhl-auto-sync { display:none; }
+  .simple-launch-profile .preview-notice { font-size:15px; line-height:1.6; }
   @media(min-width:1600px) { .simple-counter .shipping-people { grid-template-columns:1fr 1fr; align-items:start; gap:22px; } }
   @media(max-width:700px) { .simple-counter .panel { padding:20px; } .simple-counter .people-heading h3 { font-size:25px; } }
+  @media(max-width:760px) { .simple-launch-profile .simple-price-options { grid-template-columns:1fr; } }
 }

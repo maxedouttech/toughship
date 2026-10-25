@@ -2,6 +2,7 @@ import {api,getContext,refreshConnectedState,invalidatePackage} from './connecte
 import {getPackageSnapshot,getCarrierComparisonQuotes,importHelperBoxDetails} from './app.mjs';
 import {showAutomaticCarrierPrices,clearAutomaticCarrierPrices} from './carrier-price.mjs';
 import {formatMoney} from './quote-core.mjs';
+import {COUNTER_PROFILE} from './counter-profile.mjs';
 
 const $=id=>document.getElementById(id);
 const carriers={dhl:'DHL',fedex:'FedEx',ups:'UPS',usps:'USPS'};
@@ -111,7 +112,7 @@ async function poll(){
   finally{polling=false;}
 }
 export function initCarrierAutoSync(){
-  if(initialized||!$('weightLb'))return;initialized=true;
+  if(initialized||!$('weightLb')||!getContext().state||!COUNTER_PROFILE.automaticQuotes)return;initialized=true;
   root=node('section',undefined,'dhl-auto-sync');root.id='dhl-auto-sync';root.setAttribute('aria-labelledby','dhl-auto-sync-title');const heading=node('h2','Compare all 4 carriers');heading.id='dhl-auto-sync-title';message=node('p');message.id='dhl-auto-sync-status';message.setAttribute('role','status');stop=node('button','Stop all automatic updates','secondary-button');stop.id='dhl-auto-sync-stop';stop.type='button';stop.addEventListener('click',()=>stopLease());root.append(heading,message,stop,node('p','Compare the matching customer totals here, then choose a shipping option below. If a carrier needs attention, finish its quote on the carrier website and enable automatic prices in its helper, or enter its checked total below.','carrier-compare-steps'));
   root.append(node('p','If a carrier prices one box at a time, use Browser helper to review each box, then compare the combined price. UPS and USPS account screens still need a store check; enter the checked price if copying waits.','carrier-compare-steps'));
   $('carrier-cards').before(root);

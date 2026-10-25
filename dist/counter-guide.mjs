@@ -1,5 +1,6 @@
 import {getContext} from './connected.mjs';
 import {getManualSelection} from './app.mjs';
+import {COUNTER_PROFILE} from './counter-profile.mjs';
 const $=id=>document.getElementById(id),node=(tag,value,css)=>{const el=document.createElement(tag);if(value!==undefined)el.textContent=value;if(css)el.className=css;return el;};
 let initialized=false;
 function steps(parent,copy){const list=node('ol',undefined,'counter-next-steps');for(const line of copy)list.append(node('li',line));parent.append(list);return list;}
@@ -29,6 +30,11 @@ function updateGuide(){
     ['Enter each packed box','Enter the weight, outside measurements and contents value. Prices load automatically when the details are complete.'],
     ['Choose a price and collect payment','Choose the service the customer wants. The displayed customer price includes your store markup and packing. Collect that amount in Silver.'],
     ['Buy, print and finish','Choose Buy & print labels, confirm payment, then follow the label steps. Check every printed label and save the finished shipment.']
+  ];
+  if(!COUNTER_PROFILE.automaticQuotes)copy=[
+    ['Enter the shipment','Enter the customer, delivery address and each packed box.'],
+    ['Get the carrier cost',`Open ${COUNTER_PROFILE.activeCarriers.map(id=>id==='fedex'?'the store’s FedEx portal':id==='ups'?'UPS':id).join(' or ')}. Enter the service and what the carrier charges the store, before your markup.`],
+    ['Collect payment and finish','Use the customer total in Silver. After payment, complete labels in the store’s usual shipping system. Save the finished shipment and tracking here.']
   ];
   copy.forEach(([title,description],index)=>{const li=node('li'),body=node('div');body.append(node('strong',title),node('p',description));li.append(node('b',String(index+1)),body);guide.append(li);});
   $('website-finish-steps').hidden=automatic;

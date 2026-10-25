@@ -1,5 +1,10 @@
-# ShipSimple 1.14.1 — Windows shipping counter
+# ShipSimple 1.15 — Windows shipping counter
 
+The current store profile uses **FedEx through the FASCnet portal and UPS**. DHL and USPS are hidden from the daily counter. Automatic quote collection is off in this profile while the actual FedEx shipping system and the meaning of its displayed price are identified. FASCnet is a member resource portal; it is not assumed to be the shipment form. The helper's existing official carrier permissions have not been expanded to FASCnet.
+
+Use the carrier's actual cost **before store markup** when comparing prices here. The saved 20% markup and packing apply once. If the shipping system already gives a marked-up customer price, use that customer price in Silver; do not add another 20%. FedEx RetailShip can already rate, create labels and apply markup or margin. See [FedEx's approved shipping systems](https://fascnet.com/application/about_fasc/shipping_automations.php). The actual signed-in shipping screen remains to be identified.
+
+The simplified carrier view is available in both the hosted preview and the Windows counter. Saved customer records, reporting, packing settings and protected backups still use the Windows app. See [current verification and limits](docs/Validation-Report-1.15.md).
 Version **1.14.1** and helper **0.9.1** start supported website quotes automatically when the shipment is complete and typing pauses. **Shipping prices** shows progress and matching customer prices; staff can choose the carriers, pause quotes or retry after attention. Manager instructions stay in **Carrier setup**. This patch also corrects the inspected MyDHL shipping-date control. The live public DHL QuickQuote trial completed automatically for two unequal boxes: $187.55 carrier cost became $225.06 with the saved 20% markup. Signed-in account rates and other carriers still need their own live acceptance checks. See [1.14.1 verification and live limits](docs/Validation-Report-1.14.1.md).
 
 Version 1.14 adds a **Get quotes from** choice and a dedicated MyDHL QuickQuote sequence with helper **0.9.0**. Choose **DHL** to fill its route, own-box rows, combined goods value, basic options and offered shipping date before requesting and comparing its final USD estimate. A DHL-only run needs only DHL website access and leaves other carrier tabs alone. QuickQuote does not collect every label contact field; label names, phone numbers, final addresses and shipping documents remain part of the paid label workflow. See [1.14 verification and live-test limits](docs/Validation-Report-1.14.md).
@@ -38,7 +43,7 @@ This release is a local Windows 11 application with a browser interface. It adds
 
 ## Windows 11 quick start
 
-1. Extract the complete **ShipSimple-Windows-1.14.1.zip** to a permanent, normal folder, such as a ShipSimple folder in Documents. Open the extracted folder rather than running files inside the ZIP.
+1. Extract the complete **ShipSimple-Windows-1.15.0.zip** to a permanent, normal folder, such as a ShipSimple folder in Documents. Open the extracted folder rather than running files inside the ZIP.
 2. Double-click **Start ShipSimple.cmd** in the package root. It opens the local counter in the default browser at [http://127.0.0.1:4173](http://127.0.0.1:4173).
 3. Optionally open `windows` and run **Create Desktop Shortcut.cmd**. This creates a shortcut for the current Windows user only. Keep the extracted folder in its current location.
 4. Open **Store setup**, complete the manager setup below, and perform account verification before serving customers.

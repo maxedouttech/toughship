@@ -1,195 +1,44 @@
-SHIPSIMPLE 1.14.1 - WINDOWS 11 QUICK START
+SHIPSIMPLE 1.15 - WINDOWS 11 QUICK START
 
 OPEN
-Extract the COMPLETE ShipSimple-Windows-1.14.1.zip to a permanent folder.
-Double-click Start ShipSimple.cmd. No separate Node.js installation or
-administrator access is needed. Use the SAME Windows account for upgrades.
+Double-click the ShipSimple desktop shortcut or Start ShipSimple.cmd.
+For a new PC, extract the complete ShipSimple-Windows-1.15.0.zip first.
+Use the same Windows account to retain the store's protected data.
 
-SET UP ONCE
-Save the store's US address and 20% markup in Store setup.
-Create the manager PIN. Keep the Windows login private.
-Set actual store prices in Store setup > Packing items & prices; starter prices are unset.
-In Backups & recovery, choose a folder and a backup password. Enable daily
-backups if wanted. They run only while this local service is running.
-Keep a verified encrypted backup and its password off this PC.
-For existing carrier logins, choose Carrier websites - use existing logins.
-API accounts are OPTIONAL; they are needed only for direct API rates/buying.
+DAILY COUNTER
+1. Enter the customer, recipient and each packed box as needed.
+2. Open FedEx (FASCnet) or UPS using the store's existing sign-in.
+3. Enter the service and the carrier's actual cost BEFORE store markup.
+   ShipSimple adds the saved 20% markup and selected packing once.
+4. Use the displayed customer total in Silver and collect payment.
+5. Finish labels in the store's shipping system. Save the completed
+   shipment and Silver ticket in ShipSimple if a local record is needed.
 
-INSTALL / UPDATE THE OPTIONAL HELPER
-Open chrome://extensions or edge://extensions. Turn on Developer mode.
-Choose Load unpacked and select this package's browser-helper folder.
-Pin its button. Existing installations: load the new folder or update the
-installed folder and Reload its card. Check helper 0.9.1 and app 1.14.1.
-Updating the helper does not update an older running app.
-After starting the new app, reload the ShipSimple counter tab too.
-Keep ONE local ShipSimple tab open at http://127.0.0.1:4173.
-Use the SAME Chrome or Edge profile for ShipSimple and every carrier tab.
+IMPORTANT PRICE CHECK
+If the shipping system already gives a marked-up customer price, use that
+price in Silver. Do not enter it here as carrier cost and add 20% again.
 
-ENABLE ENTER-ONCE QUOTES - MANAGER SETUP
-Click the ShipSimple helper beside the browser address bar.
-Under Allow automatic quotes for, choose DHL only for a DHL trial, or
-All four carriers to compare all carriers. Choose Enable enter-once quotes.
-Chrome/Edge asks to allow access to only the chosen carrier's websites:
-  DHL: mydhl.express.dhl
-  FedEx: www.fedex.com
-  UPS: www.ups.com and wwwapps.ups.com
-  USPS: cns.usps.com and cnsb.usps.com (HTTPS websites only).
-Approve those exact sites. In ShipSimple, match this choice under Compare
-prices from: DHL for a DHL trial, or All four carriers for the full comparison.
-This optional choice is remembered by the browser. It does not add password,
-cookie, downloads, printer or all-websites access. Declining leaves the
-manual/per-tab helper workflows available. No new carrier account is needed.
-See docs\Enter-Once-Carrier-Quotes.md for setup and supported-form limits.
+CURRENT CARRIERS
+FedEx opens https://www.fascnet.com/index.php. FASCnet is the ShipCenter
+resource portal; the actual screen used for FedEx prices and labels still
+needs to be identified. FedEx RetailShip and other approved shipping
+systems may already handle rates, labels and markup.
+UPS remains available. DHL and USPS are hidden from the daily counter.
 
-ALREADY ENTERED THE BOXES IN DHL?
-Leave the package editor open in DHL. Click the ShipSimple helper beside
-the browser address bar, then Copy DHL box details to ShipSimple.
-In ShipSimple, open Browser helper. Check every box and click Use these box
-details. This fills weights and sizes only. You do not need to prepare the
-shipment first. Complete the addresses and remaining details below.
-Copies expire after ten minutes. Only clearly identified lb/in are supported.
-For your own box, choose My Own Package in DHL and use its actual dimensions.
-Want changes to fill ShipSimple without Copy clicks? In the extension, turn
-on Connect this DHL tab. It updates only complete
-box measurements for this customer. New shipment, local box edits, payment,
-page reload or ten-minute expiry stop it. Enable again for the next customer.
+ONE-TIME STORE SETUP
+Use Store setup for the store address, markup and manager PIN.
+Set the actual packing-item prices. Use manager tools for protected
+reports and encrypted local backups. Keep the backup password safe.
 
-ENTER ONCE AND GET CARRIER PRICES
-1. Enter the customer/sender and recipient separately in ShipSimple.
-   Check the shipping date, home/business choice and EVERY packed box.
-   Add any packing charges. The store remains the physical shipping origin.
-   For DHL, enter the actual declared goods value for each box. The helper
-   combines these values; the complete goods value must be greater than zero.
-   For international shipments, check the confirmed customs goods value.
-2. Under Shipping prices, use Compare prices from to choose DHL first,
-   or All four carriers for the full comparison. Complete shipment details
-   start quotes automatically after a short pause in typing.
-   The helper fills supported carrier quote forms, can add clear numbered
-   package rows, and uses only a recognized quote button to request prices.
-   DHL QuickQuote uses the route/address fields available on that quote
-   screen, every box, goods value and shipping day. Names and phone numbers
-   stay ready for the later label workflow; a quote is not a completed label.
-3. Follow Needs attention on each carrier. Sign in or finish CAPTCHA directly
-   there. Check address suggestions and complete unsupported fields manually.
-   Return to ShipSimple and choose Try again, or use manual quoting below.
-4. Compare the matching services and customer prices side by side.
-   The saved 20% markup and packing are added ONCE. Choose Use this price.
-5. Collect the displayed total in Silver, then follow Buy & print labels.
-   You still click the carrier's own Buy/Pay and Print buttons after payment.
+AUTOMATION AND LABELS
+Automatic carrier-form requests are off in this launch profile. No new
+API account is required to use the existing shipping websites. The
+browser helper has not been connected to FASCnet and has no new website
+permissions. Identify the real shipping screen before adding automation.
+Keep label buying after confirmed payment in Silver. Real Zebra ZD421
+4 x 6 label output still needs a test on the store's printer.
 
-Pause quotes stops form entry. Try again resumes after checking the details.
-New customer, shipment changes,
-payment protection, permission removal or expiry also stop it.
-Changing Compare prices from stops the old request. The current complete
-shipment can request the newly selected carrier after a short pause.
-The new form automation has NOT been verified on the store's business logins.
-Carrier layouts and extra services can require manual entry. Never guess.
-Unsupported multi-box forms use reviewed per-box quotes or a checked final
-ALL-BOXES total. Never multiply the first box's price.
-
-COPY EXISTING CARRIER QUOTES - OPTIONAL FALLBACK
-You can still enter the same shipment on each carrier and get its quote.
-In each tab's helper, turn on its separate price copying switch. Leave the
-other carriers on. Compare the matching results back in ShipSimple.
-This copying-only mode does not request prices or fill the carrier form.
-Missing proof clears only that carrier. Read Automatic-Carrier-Prices.md.
-
-AUTOMATIC DHL PRICES
-Use your existing DHL login. No new account or API key is needed.
-1. Check the destination city/ZIP, ship date, every box and declared/customs
-   value in ShipSimple. Get the same shipment's quote on the DHL website.
-2. Leave DHL's Delivery options and complete shipment summary visible.
-   In the helper, turn on Connect this DHL tab.
-   Then separately turn on Compare DHL prices with our 20% markup.
-3. Return to Prices copied from DHL in ShipSimple. It shows DHL cost,
-   store markup and packing separately. $100 DHL cost -> $120 at 20%,
-   plus selected packing and any Silver tax. Do not add those charges twice.
-4. Check shipment means the details do not match; the estimate cannot be
-   selected. Correct the details, get a fresh DHL quote, and reconnect.
-   Missing proof clears earlier automatic prices. Use manual entry for
-   signatures, documents, PO Boxes, carrier packaging or unsupported extras.
-5. If several DHL services appear, choose one. Choose Use this price, collect the
-   displayed customer total in Silver, then follow Buy & print labels.
-   You still use the carrier's own Buy and Print buttons after payment.
-These are website estimates. Check the final DHL total and account before
-buying. Editing the shipment or its DHL price/service stops automatic copying.
-Stop all automatic updates turns it off. A new customer needs a new connection.
-See docs\DHL-Automatic-Prices.md for details and the manual fallback.
-
-MANUAL FALLBACK WITH EXISTING CARRIER LOGINS
-1. Fill CUSTOMER / SENDER with the customer's name, phone and US return address.
-   Fill SHIP TO / RECIPIENT with the delivery name, phone and full address.
-   With online address help on, enter the ZIP first to fill city/state.
-   Choose the correct city if offered, then type the street and choose a
-   matching suggestion. Check all fields and apartment/suite yourself.
-   Enter EACH box's actual packed weight/outside size.
-   Add another box for groups (up to 20). Copy size never copies weight.
-2. In Enter carrier prices, open Browser helper and Prepare this shipment.
-3. Sign in directly on the carrier website. Never send passwords to chat.
-   In the extension choose All N boxes together if the site has clearly
-   numbered rows for EVERY box. Add those carrier rows yourself first.
-   Otherwise choose Box 1 of N to quote the boxes separately.
-4. Use Fill package details. Check EVERY field, unit, service and extra. Use the carrier's
-   own Get Quote button, then Read visible USD prices in the extension.
-   Keep the selected package measurements visible for the read check.
-5. Return to ShipSimple. Review the final cost and account/retail price type.
-   For separate quotes, Save Box 1 price; repeat steps 3-5 for every box
-   using the SAME service, price type, date and extras.
-6. Review the combined total for ALL boxes, then Add combined price to carrier list.
-   Without the helper, choose the service from the carrier dropdown and type
-   the final carrier price. Choose Other service / type it for an unlisted name.
-   Choose Use this price. Copy price for Silver and collect payment.
-   Markup/handling apply ONCE: $10 carrier cost -> $12 before POS tax.
-7. Choose Buy & print labels. Confirm Silver payment and its ticket in the guide.
-   On the selected carrier tab, helper 0.9.1 > Buy & print fills recognized
-   label fields. Check store ship-from and customer return separately.
-   Buy on the CARRIER WEBSITE once; record its tracking and actual charge.
-   For separate boxes, save each box purchase before continuing to the next.
-8. Print the EXISTING carrier labels. Select the installed Zebra ZD421 and
-   supported 4 x 6 format. Use the native carrier format / another printer
-   if required; never crop or shrink labels. Check each physical label and
-   every required international document, then Save finished shipment.
-   Continue buy & print resumes the same saved paid record after reopening.
-   For an unclear purchase, check carrier history before buying again.
-9. Open Customer receipt, then Print receipt to print or save a customer shipment summary.
-   It includes retail packing charges. Silver is the official tax/payment receipt.
-
-COUNTER WORK
-New shipment begins a fresh customer. Today's packages opens intake,
-packing status, prepaid drop-offs and handoff. Find shipment searches local
-work; saved shipment history contains labels and receipts. More tools holds
-claims/follow-ups, manual stock counts, staff references and scale readings.
-Add packing charges is optional; tap only the items this customer needs.
-Markup applies once to postage; packing is added separately without markup.
-Record carrier handoff only after counting and checking every physical box.
-See docs\Guided-Buy-Print.md for the guided workflow and problem handling.
-See docs\counter-operations.md for the complete simple manager guide.
-
-IF THE HELPER CANNOT READ A PAGE
-Some carrier layouts hide required details or use unsupported widgets.
-Enter every box on the carrier site and enter its final ALL-BOXES USD total
-yourself. Never multiply the first box's price. The helper will not guess.
-Real signed-in pages still need a trial on EACH store carrier account.
-
-CHANGES / PROBLEMS
-Helper captures expire in 10 minutes. A box edit or replaced reviewed price
-invalidates the old total. Start fresh helper quotes clears captured prices.
-The extension remembers the filled box while its worker stays active;
-after a worker restart, Fill again before Read.
-A carrier multi-piece discount may differ from separately quoted postage.
-Verify the final website cost before buying.
-
-PRINTING / DIRECT API OPTION
-Zebra ZD421 uses 4 x 6 stock and an installed working Windows ZPL queue.
-USB is the initial setup path. Bluetooth needs a working Windows queue.
-Direct API buying/printing needs approved credentials and manager printer
-testing; see README.md and docs\zebra-printing.md. Queued does NOT prove
-physical printing. Reprint saved labels only; never buy again to fix paper.
-If a purchase is uncertain, have the manager reconcile the carrier account.
-
-UPGRADES / LOCAL DATA
-Finish/reconcile active shipments, restart Windows, then open the NEW
-package with the SAME Windows account. Settings/history stay encrypted
-for that Windows user. Recreate the shortcut if the folder changed.
-Use protected backups for settings, shipment journal and saved reports.
-Do not reset protected data to clear a hold.
+WEB PREVIEW
+The private web link shows the same focused carrier view. Protected
+customer records, packing settings, reports and backups use the Windows
+counter. The preview does not connect to their signed-in carrier tabs.

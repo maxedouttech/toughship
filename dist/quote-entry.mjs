@@ -4,6 +4,7 @@ import {validatePackage,parseMoneyToCents} from './quote-core.mjs';
 import {validateSenderFields} from './sender-ui.mjs';
 import {prepareQuoteEntryDraft} from './box-sync.mjs';
 import {prepareEnterOnceShipment} from './helper.mjs';
+import {COUNTER_PROFILE} from './counter-profile.mjs';
 
 const $=id=>document.getElementById(id);
 const names={dhl:'DHL',fedex:'FedEx',ups:'UPS',usps:'USPS'};
@@ -119,6 +120,7 @@ async function poll(){
   finally{polling=false;}
 }
 export function initQuoteEntry(){
+  if(!COUNTER_PROFILE.automaticQuotes)return;
   if(initialized||!$('dhl-auto-sync'))return;initialized=true;
   root=node('section',undefined,'quote-entry');root.id='quote-entry';root.setAttribute('aria-labelledby','quote-entry-title');const heading=node('h2','Shipping prices');heading.id='quote-entry-title';root.append(heading);
   const carrierField=node('div',undefined,'quote-entry-choice'),carrierLabel=node('label','Compare prices from');carrierLabel.htmlFor='quote-entry-carrier';choice=node('select');choice.id='quote-entry-carrier';for(const[value,label]of [['all','All four carriers'],...Object.entries(names)]){const option=node('option',label);option.value=value;choice.append(option);}

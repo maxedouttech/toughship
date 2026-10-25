@@ -1,122 +1,27 @@
-SHIPSIMPLE - STAFF QUICK GUIDE
-For the store's existing carrier website logins
-Current release: local app 1.14.1 and helper 0.9.1
+SHIPSIMPLE - SIMPLE COUNTER ROUTINE
+Current release: 1.15.0. The optional legacy helper remains 0.9.1.
 
-OPEN
-Double-click ShipSimple on the Windows desktop.
-Click Quick guide at the top whenever you need help.
+1. Enter the customer and who receives the package.
+2. Enter the packed weight and outside measurements for every box.
+3. Open FedEx (FASCnet) or UPS. Get the service and carrier's actual cost.
+4. Enter the service and cost before store markup in ShipSimple.
+5. Use the customer total in Silver and collect payment.
+6. Finish labels in the store's shipping system. Save the shipment here
+   if you need a local record, tracking number or receipt summary.
 
-1. START THE CUSTOMER
-Click New shipment.
-In 1 CUSTOMER / SENDER, enter the customer in front of you: their name,
-phone number and US return address. This is where an undeliverable box
-should come back. Copy customer & return address copies just these details.
-In 2 SHIP TO / RECIPIENT, enter the person receiving the box and their
-delivery address. Use a saved recipient only for the correct person.
-The store shipping ZIP stays separate: the boxes leave from the store.
-With online address help enabled, enter the ZIP code first. City and state
-can fill in for you. If several cities appear, choose the right one. Then
-type the street number/name and choose the matching address if shown.
-Check the full address and apartment/suite. No suggestion? Type it yourself.
-Typed city/state entries stay as entered. Ask the manager if help is off.
+ShipSimple adds the saved 20% markup once, then packing once.
+A shipping system may already include the store's markup in its customer
+price. Use that customer price in Silver without adding another 20%.
+Only an actual pre-markup carrier cost belongs in ShipSimple's cost field.
 
-2. ENTER EVERY BOX
-Weigh each packed box. Enter pounds and ounces, then length, width and height.
-Use Add another box for more boxes going to the same person.
-Already entered the box in DHL? Open the helper near the address bar and
-click Copy DHL box details to ShipSimple. In ShipSimple, open Browser helper,
-check every box and click Use these box details. Names and addresses stay separate.
-For automatic updates, turn on Connect this DHL tab
-in the extension. Complete DHL box changes then fill the current shipment
-without another Copy click. Starting a new customer or taking payment stops it.
-Stop all automatic updates on the counter stops it immediately.
-If you need packing supplies or labor, open Add packing charges and add them.
+DHL and USPS are not part of the current daily counter.
+FASCnet opens the FedEx ShipCenter portal. We still need to identify the
+actual shipping screen reached after sign-in; automatic quote collection
+is off until it can be tested against that system. Ask the manager about
+sign-in or shipping-system questions. Never enter passwords in ShipSimple.
 
-3. CHOOSE A SHIPPING PRICE
-Finish the addresses, date and EVERY box in ShipSimple first.
-Under Shipping prices, Compare prices from chooses DHL or All four carriers.
-When the shipment is complete, pause typing. Quotes start automatically.
-The helper works on supported carrier forms and requests their prices.
-Keep one ShipSimple tab and the carrier tabs in the SAME Chrome/Edge profile.
-
-First time? Ask the manager to use Carrier setup. You do not need to change
-browser settings during the normal customer routine or create a new account.
-
-Watch each carrier's message in ShipSimple.
-Needs attention: open that carrier tab. Sign in or complete its security
-check directly there. Choose/check an address suggestion or finish any
-unsupported fields. Return to ShipSimple and choose Try again.
-Never type a carrier password into ShipSimple or send it to chat.
-The new form automation still needs the store's business-account trial.
-Some carrier screens will require the manual method below.
-
-Compare the matching carrier prices. Choose a service from its dropdown,
-check the complete cost and choose Use this price.
-The customer total ALREADY includes 20% markup and selected packing once.
-Example: $100 carrier cost + $20 markup + $5 packing = $125 before Silver tax.
-Check that EVERY box, shipping date and address matches the customer's shipment.
-Pause quotes stops form entry. Try again resumes after you check the shipment.
-New shipment, changed details, payment protection or expiry stop old work.
-
-IF A CARRIER NEEDS MANUAL QUOTING
-Enter/check every box on that carrier site and use its own quote button.
-Choose the offered service in ShipSimple and type the FINAL ALL-BOXES USD cost.
-Confirm that the entered price covers every box. Never multiply Box 1's price.
-For a carrier that quotes only one box at a time, use Browser helper:
-prepare the shipment, choose Box 1, Fill, get fresh prices, Read, then review
-and save that box's cost. Repeat for EVERY box with the SAME service/price type.
-Check each component before using the combined shipment price.
-You can also use per-tab price copying for a supported completed quote.
-Ask the manager when the total, account, extras or supported screen is unclear.
-Always keep store ship-from and customer return addresses separate.
-See Enter-Once-Carrier-Quotes.md for manager setup and supported-form limits.
-
-4. TAKE PAYMENT IN SILVER
-Copy price for Silver copies the full customer total.
-That total ALREADY includes the store markup and selected packing charges.
-Do not add those packing charges to the total a second time.
-Enter the charge in Silver using the store's normal item/tax setup.
-Collect payment and keep the Silver receipt / ticket number.
-
-5. FOLLOW BUY & PRINT LABELS
-In ShipSimple, choose Buy & print labels. Confirm the exact Silver payment
-and enter its ticket number. Use the carrier tab already open.
-In helper 0.9.1, choose Buy & print and the correct box / group, then Fill.
-Check both addresses, every box, service, date, extras and final total.
-Check carrier history if a purchase may already exist. Click the carrier's
-Buy / Pay / Ship button ONCE. Return and record the confirmation.
-For separate purchases, save each box's tracking and cost BEFORE buying
-another box. A saved box must not be bought again.
-
-6. PRINT, CHECK AND SAVE
-Print the EXISTING labels on the carrier website. Select Zebra ZD421 and
-the supported 4 x 6 format. If the carrier needs another format, ask the
-manager; never crop or shrink a label to force it onto the wrong stock.
-Match each complete printed label to its box and tracking number.
-For international shipping, print/check every required customs document.
-In ShipSimple, tick each physical label check, then Save finished shipment.
-Open the customer receipt if needed. Silver is the payment/tax receipt.
-Closing the guide saves paid progress; Continue buy & print resumes it.
-If the result is unclear, STOP and check carrier history. Reprint an existing
-label when printing fails; do not buy it again. Ask the manager to cancel /
-reconcile a shipment the customer no longer wants.
-
-7. HAND THE BOXES TO THE CARRIER
-Today's packages shows the store's package records.
-Record carrier handoff only after counting and checking EVERY physical box.
-Follow the carrier's normal pickup / acceptance process too.
-
-FIND AN EARLIER SHIPMENT
-Click Find shipment, then Saved labels & receipts.
-Search shipment history by the Silver ticket to reopen its saved shipment.
-Customer/prepaid-package search is also available on Find shipment.
-
-IF SOMETHING GOES WRONG
-Read the message on screen. Ask the manager if you are unsure.
-If a label was bought but did not print, reprint the SAME saved label.
-Do not buy it again to fix a printer problem.
-If you cannot tell whether a purchase succeeded, stop and have the manager
-check the carrier account before trying another purchase.
-
-Never guess a missing weight, box price or tracking number.
-Backups, store prices and other setup are manager tasks.
+Store setup and extra tools stay out of the normal workflow. Existing
+customer records, shipment history, packing items and encrypted backups
+stay on this Windows PC. A ShipSimple summary does not replace the Silver
+payment/tax receipt. Check the return and delivery addresses and each
+physical label before handing the package to the carrier.
