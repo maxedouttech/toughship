@@ -1,164 +1,88 @@
 # PostalPoint feature coverage
 
-Reviewed against public PostalPoint documentation on 2026-10-27 and updated for the ShipSimple 2.0 source build. This is a bounded implementation inventory, not a claim of complete parity or independent acceptance of PostalPoint's advertised features. ShipSimple retains its own branding and independently implemented code.
+This inventory describes **ShipSimple 2.1.0**, based on local source and isolated tests. The original public-product review was on 2026-10-27. This is not a claim of complete PostalPoint parity. ShipSimple retains its own branding and independently implemented code.
 
-## Current scope and status
+**Implemented** means working source exists. **Bounded** identifies a useful path with the stated restriction. **Unavailable** means no usable equivalent. None establishes live carrier/card-account, legal or physical hardware acceptance. Saved-box barcode and mail forwarding/renewal integrations passed isolated verification, including two-box paid website forwarding and independent refund/void race checks. Combined package validation is recorded separately.
 
-- The operator's daily shipping flow remains four steps: Addresses, Boxes, Shipping options, Payment & labels.
-- ShipSimple's standalone cash/check register replaces Silver for new sales. Existing Silver ticket references remain historical. An exact saved paid register source line is required before purchasing postage; a typed number or client checkbox is not payment proof.
-- Local register, incoming-package/mailbox, handling-label, product CSV and customer-display modules are implemented with the boundaries below. Source code and isolated tests are not proof that a store has completed setup or that physical hardware has passed acceptance.
-- Real card payments remain unavailable until the business selects and connects a processor and terminal. No accounts, terminals, real charges or emails were created by implementing these screens.
-- No paid-status claim may come from a client checkbox, typed transaction number or a mock. A charge must match a durable, completed, unrefunded register source line.
+The daily flow stays **Addresses → Boxes → Shipping options → Payment & labels**. ShipSimple's cash/check Register replaces Silver for new sales. An outside ticket number is only a reference. Postage requires the exact saved, paid, unrefunded shipment source; an unpaid invoice, typed number, checkbox or unrelated sale cannot authorize it.
 
-Status definitions: **Existing** means implemented source, **Partial** means bounded functionality or acceptance still outstanding, **Missing** means no equivalent implementation. “Local” means no mandatory external service for that feature; it does not mean development/support requires no work. See [staff routine](Counter-Staff-Guide.txt), [provider setup](EasyPost-Setup.md) and [counter utilities](Counter-Utilities.md).
+## Shipping
 
-## Shipping and postal services
-
-| Capability | Current status | Remaining dependency or boundary |
+| Capability | Status | Working behavior and boundary |
 | --- | --- | --- |
-| Clear shipping wizard and sender/recipient distinction | Existing | Keep the customer return address separate from the physical store origin. |
-| FedEx/UPS own-account comparison | Partial | EasyPost connection, carrier eligibility and live account acceptance required. |
-| Genuine multi-box quoting/labels | Existing source | Per-box mapping and original labels must pass live acceptance. No multiplying one box's price. |
-| DHL/USPS and broader carriers | Partial/dormant | Existing direct adapters are not all active/accepted in the daily profile. |
-| Price ordering | Existing | Speed/carrier filters and richer comparisons remain. |
-| Global markup, handling and packing | Existing | Integer cents, once per appropriate total. |
-| Per-carrier/per-service pricing rules | Missing | Local pricing-rule engine and controlled overrides. |
-| Saved store box sizes | Existing | Presets never fabricate measured weight. |
-| Envelope/pouch/irregular package classification | Missing | Carrier-compatible request and classification rules. |
-| Carrier/store packaging barcode lookup | Missing | Maintained catalogs, supported scanner capture and compatible-service enforcement. |
-| Signature options | Partial | Only requested options confirmed by the provider may be offered. |
-| Declared-value/insurance purchase | Missing in current automatic path | Explicitly blocked; needs insurer/carrier support. |
-| International shipping | Partial | Website fallback and earlier direct foundations exist. Automatic EasyPost international orders are blocked until full per-box customs data participates in quoting. |
-| Itemized customs and duties | Partial | Complete immutable quote-to-label contract, goods totals, export statements and duty payer handling remain. |
-| HS-code lookup and suggested codes | Missing | Local authoritative search possible; optional AI suggestions cannot substitute for confirmation. |
-| Military/territory mailing | Missing as a complete path | Postal classifications, customs/address rules and supported provider services. |
-| Freight | Missing | Freight account and complete rating/fulfillment path. |
-| Third-party billing | Missing | Authorization and provider/carrier support; own-account restrictions remain. |
-| Address book | Existing/partial | Consented local records exist; no global customer cloud or customer portal. |
-| Address suggestions/locality help | Partial | Suggestions are not confirmed deliverability; complete offline street data is not bundled. |
-| Online address verification | Missing | Requires a verification-capable provider and visible correction review. |
-| Live tracking events and delivery alerts | Missing | Current receipts link to tracking websites; no polling/webhooks or notification delivery. |
-| Restricted-content screening | Partial | Ordinary-parcel declaration exists. Complete HAZMAT shipping is not supported. |
-| Stamp/First-Class bulk printing | Missing | Mailing rules, appropriate label stock, provider and printer acceptance. |
-| Certified Mail and electronic return receipt | Missing | Complete service/label/receipt workflow required. |
-| USPS Label Broker QR redemption | Missing | Authorized prepaid-label retrieval; barcode capture optional. |
-| Postage-difference calculator/USPS retail tables | Missing | Versioned official rates and mail-category rules; never guess current postage. |
-| Store branding on USPS labels | Missing | Use only provider-permitted branding space; preserve original barcodes/geometry. |
+| Four-step counter and unequal boxes | Implemented | Large sender/recipient sections, separate return address and physical store origin, per-box measurements and packing charges. Owner setup is outside the main flow. |
+| FedEx/UPS own-account rates and labels | Bounded | Eligible EasyPost/carrier connection, resale authorization and live acceptance required. FASCnet access alone is not an established rate/label integration. No real account was created or accepted here. |
+| Existing website logins | Bounded | Guided manual quote/label recording remains available. Browser-helper automation depends on supported page layouts and sessions; it is not a universal API replacement. |
+| DHL/USPS | Bounded/dormant | Earlier adapters and website support remain; not claimed as accepted automatic carriers in the active FedEx/UPS profile. |
+| Genuine multi-box fulfillment | Implemented | Each physical box retains its own measurements and original label/tracking association. No multiplying one box's rate. Live multi-piece eligibility is carrier/account/service dependent. |
+| Markup, handling and packing | Implemented | Default 20% shipping markup unless changed; integer cents and canonical packing applied once. |
+| Carrier/service pricing rules | Implemented | Owner carrier or exact normalized service rules replace global markup/flat fee and may set a minimum shipping price. These are store retail rules, not carrier charges. |
+| Saved sizes/box barcodes | Implemented/bounded | Owner-maintained unique codes fill outside dimensions on the selected box only. Weight stays manual; no stock sale, packing charge or carrier-packaging eligibility is inferred. Keyboard entry works without a new scanner. Isolated browser verification is complete. |
+| Suggestions and delivery-address verification | Bounded | Suggestions help typing. Optional connected EasyPost verification shows results/corrections for review; no silent replacement or delivery guarantee. No complete offline street database. |
+| Tracking | Bounded | On-demand tracking for supported saved EasyPost shipments using the original account, plus carrier links. No customer notification or background webhook service. |
+| International customs | Bounded | Checked per-box contents, HS code, manufacture country, quantity, unit value/net weight, signer and actual export statement are entered before rates and frozen into quote/label details. Changes invalidate prices. Recipient-paid duties/taxes only. |
+| Customs documents and options | Bounded | Returned documents remain with the shipment and require physical review. No HS classification, export filing, duty calculation or customs acceptance guarantee. Only confirmed supported extra services; current automatic insurance/declared-value purchase remains blocked. |
+| Recovery and reprint | Implemented | Original purchased labels can be recovered/reprinted without repurchase. Unknown purchases and queue uncertainty require review first. |
 
-## Register and sales
+Complete paths still unavailable: freight; third-party billing; military/territory mailing; HAZMAT; certified/electronic return receipt; USPS SCAN/carrier closeout; Label Broker redemption; stamps/bulk-mail printing; maintained USPS retail-rate tables; automatic HS lookup; full carrier-packaging catalogs and irregular/envelope classification. Local custody/handoff reports are not carrier acceptance or closeout documents.
 
-| Capability | Current status | Remaining dependency or boundary |
+## Register, customers and services
+
+| Capability | Status | Working behavior and boundary |
 | --- | --- | --- |
-| Standalone cart and general merchandise/service sale | Existing/local | Protected drafts, paid receipts, products/services and canonical shipping/packing charges replace Silver for new sales. |
-| Cash/check and change | Existing/local | Cash or manager-enabled checks in the counter UI; check entry does not verify bank clearance. Split tender is backend-only, not exposed in the current counter UI. |
-| Paid sale linked to postage purchase | Existing/local | Server validates the exact saved paid, unrefunded shipment source and price; unrelated sales, typed IDs and checkboxes cannot establish payment. |
-| Card terminal | Missing connection | Selected processor/terminal, credentials and live acceptance required. |
-| Saved payment methods | Missing | Processor tokens/consent; no raw card details in ShipSimple. |
-| Returns/refunds | Existing/partial | Manager cash refund on original sale, exact remaining quantities/tax and optional tracked-item restock. Does not cancel postage or issue a carrier/processor refund. |
-| Discounts/promotions | Missing | No complete discount rule, coupon or promotion workflow. |
-| Tax/cash rounding | Existing/partial | Manager must explicitly configure an approved rate or exempt treatment for every category; integer-cent calculations. No general currency/cash-rounding rules engine. |
-| Merchandise catalog/barcodes | Existing/local | Products/services, prices, optional manager costs, barcode lookup, inactive history and saved sale price snapshots. No broad supplier/catalog feed. |
-| Automatic stock deduction/reversal | Existing/local | Tracked catalog stock deducts on saved sale; manager refunds explicitly choose restock. This is separate from older manual packing-stock counts. |
-| Till opening/closing | Partial/local | Date-range sales/refund totals plus saved opening cash/count/difference comparison. No shift lock, paid-in/out cash movements or bank settlement workflow. |
-| Customer receipts | Existing/local | Saved retail items, tender, tax, change and refund history; ordinary browser printing on standard paper or 4 × 6. Physical receipt output still needs acceptance. |
-| Print/fax/scan pricing | Missing | Local pricing tool possible; sending a fax requires another service. |
-| Customer charge accounts/invoices | Missing | Local receivables possible; online portal/payment needs another service. |
-| Accounting integration | Missing | CSV reporting exists; no InvoiceNinja/other live accounting posting. |
-| Cryptocurrency | Missing | Separate optional wallet/provider module. |
+| Standalone Register/catalog | Implemented/local | Protected carts, barcode/name lookup, products/packing/services, inactive history, optional owner costs and canonical shipping charges. No supplier feed or purchase-order system. |
+| Cash/check and split payment | Implemented/local | Cash and owner-enabled checks, mixed cash/check tender, cash-only change and rejected check overpayment. Recorded checks are not verified bank clearance. |
+| Cards/saved cards | Unavailable connection | No processor/terminal, saved-card token vault or live card charge/refund. Card selection cannot fabricate a paid record. Never enter card numbers. |
+| Discounts | Bounded | Authorized per-unit discounts with a reason on independent product/service lines. Canonical shipping, packing and linked account groups cannot be discounted. No coupon/loyalty/promotion engine. |
+| Tax and refunds | Implemented/bounded | Owner-approved rate/exemption for each category; exact saved tax and original-receipt remaining-quantity refunds. Product restock is explicit. No jurisdiction lookup, broad currency/cash-rounding engine or carrier/card refund. |
+| Counted till | Implemented/local | Optional required open till, opening/count, immutable cash in/out and closing differences. Cash-out/refunds cannot exceed recorded cash. No electronic drawer or bank settlement. |
+| Customer receipts/display | Implemented/bounded | Saved business/time/items/tender/change/refunds, browser-print paper or 4×6 layouts and existing-second-monitor display. Physical output unaccepted; no payment/signature kiosk. |
+| Consented customer profiles | Implemented/local | Contact/billing details, permission, search and stopping new saved work while retaining history. Separate from shipping parties; no cloud customer portal. |
+| Invoices/statements/installments | Implemented/local | Approved catalog/service lines freeze prices, tax, customer and business. Exact Register proofs reduce balances; lost callbacks recover. Full installment-source refunds restore exact balance/dates. Pending carts and invoices are not payments; postage stays in New shipment. |
+| Invoice stock | Implemented/local | Stock deducted once at issue, never again at installment collection. Durable issuing/voiding recovery and cancellation markers handle lost/late responses. Stock release requires all payments refunded. Unissued work creates no balance due. |
+| Print/copy/scan calculator | Implemented/local | Explicit owner prices, pages×copies, approved tax, linked payment and staff completion. Explicit free jobs retain no-charge status. Does not operate copier/scanner, receive files or send faxes. |
 
-## Incoming packages and mailboxes
+Still unavailable: online customer/card payments, credit underwriting/limits, interest/late-fee automation, accounting/payroll posting, gift cards, loyalty, cryptocurrency and unattended kiosks. CSV exports are not live accounting integration.
 
-| Capability | Current status | Remaining dependency or boundary |
+## Receiving and mailboxes
+
+| Capability | Status | Working behavior and boundary |
 | --- | --- | --- |
-| Outbound intake/prepaid drop-off records | Existing/partial | Staff custody records and keyboard tracking entry; no carrier acceptance proof. |
-| Incoming receiving, shelf/bin location and duplicate protection | Existing/local | Protected customer receiving records, tracking/location, request idempotency and custody event history; separate from outbound handoff. |
-| Time-based receiving/storage charges | Existing/local | Explicit manager free days/initial/daily prices, calendar days and receipt-time price snapshot. Positive charges require an exact paid register source; refunds are rechecked before release. |
-| Authorized customer pickup and signature | Existing/local | Staff authorization/identity check, optional consented signature points and one custody release. Signature capture is not automated identity verification. |
-| Shelf/custody receipt labels | Existing/partial | Browser-print shelf cards and custody receipts; physical output unverified. These are not postage or carrier acceptance documents. |
-| Package notification queue | Partial scaffold | Entries explicitly remain not connected. No email is sent or marked sent. |
-| Mailbox inventory, sizes, occupants and authorized people | Existing/local | Protected inventory/customer/occupant records, lease status and charge-linked assignments. No raw identity-document images by default. |
-| Rental rate plans/manual renewals/proration | Existing/local | Explicit day/month plans, integer-cent proration and exclusive end dates. Positive renewals do not extend a lease until verified payment; due/delinquent indicators are local. |
-| Automatic card renewal | Missing/disabled | Requires a connected processor, saved tokens, consent and reliable scheduling. |
-| Rental agreement references | Existing/partial | Manager references/dates/checklists, not generated or legally completed agreements. No automatic document submission. |
-| Form 1583/ID dates and expiry references | Existing/partial | Protected manager references, expiry/no-expiry checklist and official-form link. No raw ID images by default; USPS registration and agency procedures remain external. |
-| Full official Form 1583 generation/submission | Missing | Do not modify the official form or claim automatic CMRA compliance. |
-| Mail forwarding/shipping shortcut | Missing | Must preserve proper sender, recipient, charges and current authorization. |
-| Mailbox renewal reminders/customer export | Missing | Local reports possible; outbound messages need a connected service. |
-| Carrier manifest/USPS SCAN/closeout | Missing | Local handoff count/report does not create a carrier closeout document. |
-| Claims and follow-up notes/photos | Existing/partial | No automatic carrier claim submission or messaging. |
-| Invoice/refund reconciliation notes | Existing/partial | Manual recorded amounts are distinct from actual carrier billing/refunds. |
+| Intake, locations and custody | Implemented/local | Incoming receiving and outbound/prepaid drop-off records, duplicates and release checks. No carrier acceptance proof. |
+| Storage charges/pickup | Implemented/local | Explicit free-day/initial/daily prices and receipt-time snapshot, exact paid source before charged release, staff identity/authorization checks and one handover. Optional consented signature is not automated identity verification. |
+| Inventory/rentals/renewals | Implemented/local | Sizes, occupants/authorized people, day/month plans, proration, exclusive end dates and paid-source assignment/renewal. Positive renewal extends only after payment. |
+| Agreement/Form 1583/ID references | Bounded | Owner references, review/expiry checks; no raw ID images by default, official form generation/submission or CMRA certification. |
+| Forwarding | Implemented/bounded | Current paid rental/authorization, written instruction reference and approved recipient/destination prepare the ordinary shipment. Exact paid completed matching shipment/all box label checks precede a separate physical handoff that closes custody. Unequal two-box website forwarding, automatic linkage, lost-response recovery and refund/void races passed isolated verification. No inferred authorization or carrier acceptance. |
+| Renewal follow-up/export | Implemented/bounded | Local upcoming/due/overdue list, manual-contact notes and owner CSV; ordinary paid renewal flow. No sent reminder, automatic card renewal or assumed payment. |
+| Notifications/claims | Unconnected/bounded | Local pending lists, follow-up and claim/billing notes do not send email/text, file claims or obtain carrier refunds. |
 
-## Hardware and customer-facing tools
+Automatic card renewals, delivered notifications, complete official Form 1583 processing, electronic lockers/locks, carrier claim submission and manifests remain unavailable.
 
-| Capability | Current status | Remaining dependency or boundary |
+## People, hardware and administration
+
+| Capability | Status | Working behavior and boundary |
 | --- | --- | --- |
-| Zebra ZD421 shipping labels | Partial | Windows RAW ZPL source and test gate exist. Physical store acceptance remains required. |
-| Original label recovery/reprints | Existing source | No repeat purchase; check print queue and physical output before reprinting. |
-| Broader ZPL/EPL/TSPL/Brother/Dymo printers | Missing | Each protocol/resolution/stock needs implementation and physical tests. |
-| Native ESC/POS receipts/cash drawer | Missing | Browser receipt printing is not a native hardware integration. |
-| Automatic USB/serial scale and tare | Missing | Current manual/keyboard reading is not a driver. |
-| Dedicated scanner/global barcode routing | Partial | Keyboard entry exists; HID/serial/camera and full carrier decoding remain. |
-| Parcel dimensioner | Missing | Device, protocol and measurement acceptance. |
-| Fragile/custom text/barcode label maker | Existing/partial | Independent 4 × 6 handling text templates and optional firmware Code 128 ZPL for a verified ZD421. Browser preview is approximate; browser printing is text-only. Physical output/scanning unverified; process-memory attempt tracking is not durable print audit. |
-| Existing PDF/image/ZPL label import | Missing | Preview/print path must not buy postage or damage barcode geometry. |
-| Customer-facing display/idle branding | Existing/partial | Register opens a same-origin browser display for retail items, totals and paid receipt. Move it to a second monitor; no payment, signature or kiosk control and no full idle-media system. |
-| Electronic form signing | Partial | Optional pickup signature is bound to local custody; general agreement/forms signing, official submissions and legal acceptance remain outside this module. |
-| Self-service kiosk | Missing | Restricted UI, customer payments, device health, safe recovery and unattended custody. |
-| Parcel lockers/electronic locks | Missing | Tested hardware access controls and audit trail. |
+| Staff/permissions | Implemented/local | Optional individual PINs, Counter/Supervisor roles, owner controls, lockout, idle/absolute expiry and trusted audit actors. Free-text initials are not authentication. |
+| Time clock | Implemented/local | Clock in/out, breaks, owner corrections retaining originals/reasons and CSV. Recorded duration is not payroll or attendance certification. |
+| Existing scale/Zebra | Bounded | Keep manual packed-weight entry and existing ZD421/4×6 Windows queue. RAW ZPL/test gate exists; automatic EasyPost uses accepted 203 DPI path. No new device required. Store USB/Bluetooth/output/scanning acceptance remains. |
+| Handling labels | Bounded | FRAGILE/custom text and optional Code 128 templates; not postage. Physical output/scanning unaccepted. |
+| Existing label import | Bounded | Original portrait 4 × 6 PDF/PNG/JPEG, up to 2 MiB; PDF 1–8 pages, exact DPI bitmap preview, controlled Zebra raster queueing, protected originals/hash/attempt history and explicit queue check after prior attempts. Local parser, no CDN. No postage purchase, raw ZPL, Letter-page crop, barcode decoding or paid-postage validity guarantee. |
+| Product CSV | Implemented/local | Owner template/export, strict add/update preview, ID/barcode matching and concurrency checks. 128 KiB / 500 CSV rows, 500 saved catalog items. No guessed tax changes. |
+| Reports | Implemented/local | Sales/tender/tax/refund/stock/paid-unfinished-shipping records, cash counts and CSV; owner-sensitive data stays protected. No accounting/payroll posting. |
+| Backups/restore | Implemented/local | Encrypted archives and staged validation include register, staff, customers/invoices, mail and label records, with cross-file invoice receipt/stock checks. Separate verified copy needed. Automatic backups run only while service runs. |
+| Store readiness | Bounded | Owner saved-state checklist/direct actions for storage, taxes, till, staff, carrier setup, prior printer test, backup freshness and unresolved work. Does not contact hardware/carriers, verify tax rules or certify business readiness. |
+| Local history | Bounded | Original immutable events retained, encrypted multipart checkpoints and validated tail replay. Finite capacity and store-PC startup acceptance remain. |
 
-## Administration and platform
+Unavailable: native ESC/POS/drawer commands, automatic scale/tare/dimensioner drivers, non-Zebra printer protocols, camera/serial scanner routing, unattended kiosks, simultaneous networked registers, multi-store/cloud sync, general plugins and automatic Windows updates. Keyboard entry and the current Zebra/manual scale do not require new hardware.
 
-| Capability | Current status | Remaining dependency or boundary |
-| --- | --- | --- |
-| Manager lock/protected settings | Existing | Staff initials are not authenticated identities. |
-| Individual staff users/permissions | Missing | Authentication, roles, session locking and audit attribution. |
-| Employee time clock | Missing | Local shift/break/edit/payroll report module. |
-| Local shipping reports/CSV | Existing/partial | Estimated, staff-reported and carrier-confirmed costs remain distinguished. |
-| Full sales/tender/tax reporting | Existing/partial | Date-range saved sales, cash/check, tax, refunds, source provenance, low stock and unfulfilled paid shipping with CSV export. No full accounting/payroll/shift reconciliation suite. |
-| Encrypted portable backup/staged restore | Existing | Optional daily backup only runs while the service runs; an off-PC destination is still needed. |
-| Backup coverage for new register/mail-services files | Existing/local | Protected register journals and mail-service state participate in archive validation/staged restore. Restore acceptance and an off-PC copy remain store responsibilities. |
-| Multiple networked registers | Missing | Current loopback-only design needs deliberate authentication/concurrency/storage changes. |
-| Cloud/multi-store sync | Missing by design | Optional infrastructure and explicit data-sharing rules required. |
-| General plugin framework | Missing | Browser helper is not a plugin host. |
-| Configurable branding/dark mode/keypads/shortcuts | Partial | Main counter is readable; wider settings/tooling remain. |
-| Languages/units/country locales | Partial | Primarily US-origin English/imperial. |
-| Setup readiness checklist/diagnostics | Partial | Connection status and physical printer test exist; complete readiness checks remain. |
-| Product CSV import/export | Existing/local | Manager template/export, strict validation and add/update preview before save; matches ID/barcode, preserves omitted items and checks catalog/stock concurrency. 128 KiB/500 CSV rows, 500 saved items. No guessed tax changes. |
-| Other data import/migration | Partial | Reporting exports exist; bulk customer/mailbox/prior-system history import remains. |
-| Automatic Windows software/data updates | Missing | Provider rate calls are not a full updater or maintained postal/news catalog. |
-| Customer mobile address QR handoff | Missing | Must be independently designed; no dependency on PostalPoint's private app/protocol. |
+## Measured growth and acceptance
 
-## Local deployment and growth limits
+`output/register-history-performance-sharded.json` records actual Windows CurrentUser-DPAPI reopening of 500 synthetic sales in **2.553 s**, and 5,000 sales / 15,242 original events in **14.558 s**, with 127 validated tail events. At 5,000 sales, ordinary payment measured **473 ms**, while a checkpoint-boundary payment measured **3,436 ms**. About 8.99 MiB derived state spanned 3 protected parts; originals were retained.
 
-The hosted preview demonstrates layout/manual calculation and does not access local protected APIs or keys. The Windows app is loopback-only and per Windows user. Real account, card, notification and physical hardware acceptance are distinct from isolated software tests.
+These are development-PC measurements, not store-PC speed promises. Register capacity is bounded at 100,000 journal events and 64 MiB derived state; backup and customer-state bounds also apply. No unlimited-history or enterprise-accounting claim is made.
 
-A measured Windows startup with 500 saved sales and 1,501 protected register events took 10.4 seconds. Register history is replayed at startup, so growing history increases cost; compaction and large-store load acceptance remain work. This is a measured snapshot, not a production throughput or startup guarantee.
+Local evidence includes `output/customer-accounts-final-report.md` (42 Node cases and 55 browser assertions), `output/box-barcodes-browser-result.json` (18 browser checks), `output/imported-labels-browser-result.json`, `output/readiness-browser-result.json`, customs regression results and the history benchmark. Mail extras passed 43 Node cases and 23 isolated main-app browser checks, recorded in `output/mail-services-extras-browser-result.json`. The independent five-scenario refund/void race recheck is in `output/forwarding-race-recheck.json`. Combined release/package validation is recorded separately.
 
-## Source evidence and meaningful differences
+Original public inventory references: [features](https://postalpoint.app/features), [FAQ](https://postalpoint.app/faq), [shipping manual](https://docs.postalpoint.app/screens/ship/), [settings](https://docs.postalpoint.app/setup/settings/), [hardware](https://docs.postalpoint.app/setup/supported_hardware/) and [developer documentation](https://dev.postalpoint.app/next/). This does not certify PostalPoint's implementation or copy private code/assets.
 
-Public primary sources reviewed:
-
-- https://postalpoint.app/features
-- https://postalpoint.app/faq
-- https://postalpoint.app/plugins
-- https://postalpoint.app/posts/mailbox-management-software
-- https://docs.postalpoint.app/screens/ship/
-- https://docs.postalpoint.app/screens/dropoff/
-- https://docs.postalpoint.app/screens/home/
-- https://docs.postalpoint.app/screens/systemmenu/
-- https://docs.postalpoint.app/setup/settings/
-- https://docs.postalpoint.app/setup/supported_hardware/
-- https://dev.postalpoint.app/next/
-- https://dev.postalpoint.app/next/Plugin%20API/pos/
-- https://about.usps.com/forms/ps1583.pdf
-- https://pe.usps.com/text/dmm300/508.htm
-
-PostalPoint's published shipping instructions describe purchasing a label before proceeding to Checkout. ShipSimple deliberately preserves this user's payment-before-postage requirement. PostalPoint's FAQ also places recurring carrier pickup scheduling outside the application; it should not become a parity claim.
-
-PostalPoint's marketing and manual differ about some stamp-printer arrangements. Actual provider and printer documentation plus physical acceptance determine what ShipSimple may claim.
-
-An official Form 1583 reference, expiry reminder or scanned signature does not establish full CMRA compliance. Current USPS requirements include the agency's own procedures and registration-database obligations. No USPS form submission, identity-document upload or automatic compliance certification is implemented by the local checklist.
-
-## Acceptance before store use
-
-Each module needs its own real-world acceptance: live own-account rates, a store-reviewed paid-sale-to-postage workflow, purchased/recovered original labels and complete Zebra output. Card payment/refund, scale hardware and delivered notifications remain unavailable until separately implemented, connected and accepted. Test fixtures must remain clearly identified. Unsupported or unconnected features must stay unavailable or state exactly what remains manual. See [2.0 verification](Validation-Report-2.0.md); no production account purchase or physical printer acceptance was performed during implementation.
+No real EasyPost/card account, carrier purchase or physical printer acceptance was performed here. Live own-account/resale eligibility, purchase/recovery/refund behavior, complete customs output and readable/scannable physical labels require store acceptance. No customer message was sent. See [staff routine](Counter-Staff-Guide.txt), [2.1 feature guide](Counter-Features-2.1.md) and [provider setup](EasyPost-Setup.md).

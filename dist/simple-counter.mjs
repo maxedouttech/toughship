@@ -5,6 +5,8 @@ import {initSenderSection,validateSenderFields} from './sender-ui.mjs';
 import {packageLabel,packageDetailsLines} from './packages-ui.mjs';
 import {COUNTER_PROFILE,isCounterCarrierActive,carrierPortal} from './counter-profile.mjs';
 import {displayServiceName} from './service-label.mjs';
+import {deliveryAddressNeedsReview} from './shipping-assistance-ui.mjs';
+import {validateCustomsEntry} from './customs-entry.mjs';
 
 const $=id=>document.getElementById(id);
 const node=(tag,text,css)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(css)el.className=css;return el;};
@@ -24,6 +26,7 @@ function previewIntake(){
 function selectedQuote(){const ctx=getContext();return ctx.state&&ctx.automatic?ctx.selected:getManualSelection();}
 function fieldError(input,message){input.setAttribute('aria-invalid','true');let error=$(input.id+'-error');if(!error){error=node('span',undefined,'field-error');error.id=input.id+'-error';input.after(error);input.setAttribute('aria-describedby',error.id);}error.textContent=message;}
 function checkAddresses(){
+  if(deliveryAddressNeedsReview()){setStep(0);document.getElementById('delivery-address-check')?.scrollIntoView({block:'center'});announce('Review the delivery address suggestion, then continue.');return false;}
   if(!validateSenderFields({show:true,focus:false}).valid){setStep(0);const field=addresses.querySelector('[aria-invalid=true]');field?.focus();announce('Finish the customer’s name, phone and return address.');return false;}
   const required=[['counter-sender-name','Enter the customer’s full name.'],['counter-sender-phone','Enter the customer’s phone number.'],['counter-sender-street','Enter the return street address.'],['counter-sender-city','Enter the return city.'],['counter-sender-state','Enter the return state.'],['counter-sender-zip','Enter the return ZIP code.'],['counter-recipient-name','Enter the recipient’s full name.'],['counter-recipient-phone','Enter the recipient’s phone number.'],['destinationStreet','Enter the delivery street address.'],['destinationCity','Enter the delivery city.'],['destination','Enter the destination postal code.']];
   if(!['US','CA'].includes($('country').value))required.splice(required.findIndex(([id])=>id==='destination'),1);
@@ -31,7 +34,7 @@ function checkAddresses(){
   let missing=null;for(const[id,message]of required){const input=$(id);if(input&&!input.value.trim()){fieldError(input,message);missing??=input;}}
   if(missing){setStep(0);missing.focus();announce('Finish the highlighted address fields.');return false;}return true;
 }
-function checkBoxes(){const result=validateCounterFields();if(result.valid)return true;const first=document.querySelector('#package-form [aria-invalid=true]');if(first){setStep(addresses.contains(first)?0:1);first.focus();}else setStep(1);announce('Check the highlighted box or shipping details.');return false;}
+function checkBoxes(){const result=validateCounterFields();if(result.valid){if(validateCustomsEntry())return true;setStep(1,{focus:false});document.getElementById('itemized-customs-error')?.focus();return false;}const first=document.querySelector('#package-form [aria-invalid=true]');if(first){setStep(addresses.contains(first)?0:1);first.focus();}else setStep(1);announce('Check the highlighted box or shipping details.');return false;}
 function goToStep(index){
   if(index<activeStep){setStep(index);return;}
   if(index>0&&!checkAddresses())return;
@@ -67,7 +70,7 @@ function refresh(){
   status.querySelector('span').textContent=!ctx.state?'This is the web preview. Automatic prices, labels and saved records run in the Windows app.':automatic?'Enter the shipment once. Only the store’s selected carrier accounts are used.':'Automatic shipping is not connected yet. Use the store’s FedEx and UPS websites to enter a carrier cost.';
   $('station-open-setup').hidden=!ctx.state||automatic;$('station-open-setup').textContent=provider?.configured?'Use automatic shipping':'Set up automatic shipping';$('station-history').disabled=!ctx.state;$('station-history').title=ctx.state?'Open saved shipments':'Saved shipments are available in the Windows app';
   $('settings-button').disabled=!ctx.state;
-  document.querySelector('.station-nav-caption').textContent=`${ctx.state?.settings?.markupPercent||'20'}% markup · USD`;
+  document.querySelector('.station-nav-caption').textContent=`${ctx.state?.shippingPricing?.rules?.some(rule=>rule.enabled)?'Default ':''}${ctx.state?.settings?.markupPercent||'20'}% markup · USD`;
   $('station-payment-summary').replaceChildren();if(selection){const carrier=typeof selection.carrier==='object'?selection.carrier.id:selection.carrier,total=selection.customerTotalCents??selection.totalCents;$('station-payment-summary').append(node('strong',`${carrier==='fedex'?'FedEx':'UPS'} · ${displayServiceName(selection.serviceName)}`),node('p',`${packageLabel(selection.packageCount)} · ${formatMoney(total)} before register tax`));}
   $('station-auto-payment').hidden=!automatic;$('station-manual-payment').hidden=automatic;$('station-test-note').hidden=!(automatic&&selection?.environment==='sandbox');
   const portal=carrierPortal(typeof selection?.carrier==='object'?selection.carrier.id:selection?.carrier);$('station-carrier-link').href=portal?.url||'#';$('station-carrier-link').textContent=portal?.label||'Open selected carrier';$('station-carrier-link').hidden=!selection;
@@ -109,6 +112,7 @@ export function initSimpleCounter(){
   move(tools,$('manager-settings'));buildShell();
   $('checkout-dialog')?.addEventListener('close',()=>{if(activeStep===3&&!selectedQuote())setStep(2);});
   for(const event of ['shipsimple:state','shipsimple:selection','shipsimple:manual-selection','shipsimple:boxes-changed','shipsimple:invalidate','shipsimple:packing-changed'])document.addEventListener(event,()=>{refresh();const quote=selectedQuote(),key=quote?`${quote.id||quote.carrier}|${quote.serviceName}|${quote.totalCents||quote.customerTotalCents}`:'';if(key&&key!==selectionKey&&activeStep===2)setStep(3);selectionKey=key;});
+  document.addEventListener('shipsimple:address-review',event=>{if(event.detail?.requiresReview&&activeStep>0){setStep(0);announce('Check the delivery address suggestion before continuing.');}});
   $('confirm-reset').addEventListener('click',()=>{selectionKey='';setStep(0);refresh();});
   const observer=new MutationObserver(()=>{const error=document.querySelector('#package-form [aria-invalid=true]');if(error&&getContext().automatic){const step=addresses.contains(error)?0:1;if(activeStep===2){setStep(step);error.focus();}}});observer.observe($('package-form'),{subtree:true,attributes:true,attributeFilter:['aria-invalid']});
   refresh();setStep(0,{focus:false});document.dispatchEvent(new CustomEvent('shipsimple:simple-ready'));updateHelp();

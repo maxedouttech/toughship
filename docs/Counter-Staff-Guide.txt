@@ -1,84 +1,88 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Current release: 2.0.0
+Version 2.1.0
 
-BEFORE THE FIRST CUSTOMER
-The manager must finish store prices, tax settings and backup setup.
-Use ShipSimple's register for new sales. Silver is now a historical reference.
-Do not take the same customer payment in both programs.
+START HERE
+Open the installed Windows app. Use Who's working? if sign-in is required.
+Clock in there if the store uses the time clock. Sign-in and clock-in are
+separate actions. The owner handles Store setup.
+
+Use ShipSimple Register for new payments. Do not also charge in Silver.
+An outside ticket number is only an optional reference.
+
+SHIP A PACKAGE
 
 1. ADDRESSES
-Enter the customer who is sending the package, their phone number and return
-address. Enter the person receiving it and the delivery address separately.
-Check house number, apartment/suite, city, state and ZIP with the customer.
-Address suggestions help typing; they do not prove that an address delivers.
+Enter the sender's name, phone and return address.
+Enter the recipient's name, phone and delivery address separately.
+Check the house number, apartment, city, state and ZIP with the customer.
+Suggestions help typing. Review any proposed address-check correction.
 
 2. BOXES
-Weigh and measure every packed box. Use the outside measurements.
-Choose Add another box for each additional box.
-Add any packing supplies or labor used for this customer.
+Read the existing scale and type each packed box's actual weight.
+Type the outside measurements. Add another box for every extra box.
+A saved size or box barcode fills dimensions only. Always weigh the box.
+If the store saved box codes, type or scan the code and press Enter to use it.
+Add the packing supplies and labor used for this customer.
+For international shipments, enter each box's actual contents before prices.
+Ask the owner when unsure about customs information.
 
 3. SHIPPING OPTIONS
-If automatic shipping is connected, choose an available FedEx or UPS service.
-The shipping customer price includes the saved store markup and packing once.
-Register tax is shown when you take payment.
-Test prices are marked and cannot be used to charge a customer.
+Compare the available services and the customer's total.
+Automatic prices need the owner's carrier connection. Otherwise use the
+carrier website with the existing store login and enter its final price.
+Choose the customer's service. Markup and packing are already included.
 
-With a carrier website, enter its service and actual carrier cost BEFORE
-store markup. Confirm the cost covers ALL boxes. Do not enter an already
-marked-up customer price as carrier cost. FedEx opens FASCnet; UPS opens UPS.
-International or unsupported automatic services use the carrier website.
+4. PAYMENT & LABELS
+Open Register and collect the shown amount once.
+Choose cash, or a check only if the store has enabled it. Give the shown change.
+Cards are not connected. Never type a card number into ShipSimple.
+After the paid receipt is saved, return to the shipment and finish the labels.
+For website shipping, finish labels on the carrier's site after payment,
+then record every tracking number and save the completed shipment here.
 
-4. PAYMENT AND LABELS
-Review the addresses, box count, service and price with the customer.
-Open the linked ShipSimple register sale. Check its items and tax.
-For cash, enter the amount handed to you and choose Finish cash sale.
-Give the exact change shown. If checks are enabled, use Customer is paying
-by check and enter the check number according to the store's policy.
-Card payments are not connected. Never type a card number into ShipSimple.
-
-Wait for the saved PAID receipt, then return to the shipping labels.
-A typed receipt number or checked box cannot replace a paid register sale.
-For automatic labels, buy only the reviewed shipment after payment.
-For website labels, complete the labels in the carrier's shipping system
-after payment, then record each tracking number and save the shipment here.
-
-Check that EVERY box has its own complete, readable physical label, the
-correct delivery address and the matching tracking number. Attach the right
-label to the right box. A print-queue message is not proof of a printed label.
-Print the customer receipt from the saved sale when requested.
+Check the physical label for EVERY box: full print, correct address and its own
+matching tracking number. Attach each label to the correct box.
+Check required customs documents too. A queue message is not a printed label.
+Print the saved customer receipt if requested.
 
 IF SOMETHING STOPS
-Read the message and ask the manager if needed.
-If payment was interrupted or a paid shipment changed, check Register > Saved
-sales before taking money again. Ask the manager to recover or reconcile the
-original paid sale first.
-If postage purchase was interrupted, check Shipment history and the actual
-carrier account before buying again. A manager can retrieve original labels.
-If printing stopped, check the printer and Windows queue before retrying.
-Reprint the saved original label when postage has already been bought.
+Payment unclear: check Register > Saved sales before taking money again.
+Postage unclear: open Shipment history; ask the owner to check the original
+carrier account. A lost response does not mean another purchase is needed.
+Printing unclear: check the Zebra and Windows queue before retrying.
+Reprint the saved original label. Never buy postage again just to reprint.
+Never delete records to clear an error or purchase hold.
 
-OTHER SALES AND RECEIPTS
-Use Register for products and one-time services.
-Resume a sale returns to unfinished work; Saved sales opens completed receipts.
-A manager handles cash refunds and chooses whether returned products restock.
+OTHER COUNTER WORK
+Register sells products and one-time services. Resume a sale opens unfinished
+work. Saved sales finds receipts. Authorized staff handle discounts/refunds.
 A register refund does not cancel postage or obtain a carrier refund.
 
-INCOMING PACKAGES AND MAILBOXES
-Receive incoming customer packages in Incoming packages & mailboxes.
-Record the tracking number, customer and exact shelf/location.
-At pickup, verify the person and authorization using store policy, collect any
-shown charge through the linked register sale, then record the handover once.
-Optional signatures require consent. A shelf card is not a postage label.
-Mailbox setup, rates, document checks and changes belong to the manager.
-Notifications are not connected: ShipSimple has not emailed or texted anyone.
+Customers & invoices saves details only with permission. Open an invoice to
+see the balance, enter today's payment amount, and take it through Register.
+An invoice is not payment and cannot buy postage. If it says Finish saving or
+Finish cancelling, follow the message or ask the owner before taking money.
 
-EXTRA TOOLS
-Labels & product import makes handling labels such as FRAGILE, not postage.
-Only managers import products or change prices, taxes and stock settings.
-Inside Register, Customer display opens a separate window for a second monitor.
-It displays retail totals only; it does not accept payments or signatures.
+Print / copy / scan shows prices from pages and copies. Take payment, do the
+work on the store's existing equipment, then mark it finished. This calculator
+does not send files, operate a scanner or send a fax.
 
-END OF DAY
-Ask the manager to review sales/refunds and count the actual cash in the till.
-Keep the encrypted backup copy in the manager's agreed location.
-Never delete protected records to clear an error or purchase hold.
+Incoming packages & mailboxes records receiving, shelf location and pickup.
+Check identity and authorization using store policy. Take any shown charge
+through the linked Register sale before handover. Record the handover once.
+Mailbox documents, renewals and forwarding follow owner procedures.
+Start forwarding from the active mailbox record and check the customer's
+written instructions. Finish the ordinary paid shipment, return to the mailbox
+record, check every box and record the actual physical handoff separately.
+Renewal follow-up is local. ShipSimple has not emailed or texted anyone.
+
+Labels & product import makes handling labels and can print a supported label
+file already obtained elsewhere. Importing never buys postage. Use an original
+4 x 6 PDF/PNG/JPEG and inspect the preview and physical output. Ask the owner
+if a file is rejected or the queue result is unclear.
+
+END OF SHIFT
+Count the actual till cash when asked and save the closing count.
+Clock out, then sign out if staff sign-in is used.
+The owner reviews reports, unfinished paid work and the encrypted backup.
+Keep the current manual scale and Zebra. No new device is needed for this routine.

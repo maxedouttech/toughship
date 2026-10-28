@@ -1,6 +1,6 @@
 import {openSavedShipment} from './checkout.mjs';
 import './helper.mjs';
-import {api,getContext,refreshConnectedState,invalidatePackage} from './connected.mjs';
+import {api,getContext,getConnectionAccess,refreshConnectedState,invalidatePackage,openManager} from './connected.mjs';
 import {announce} from './app.mjs';
 import * as manual from './app.mjs';
 import {getPackageInputs,packageLabel,packageCount,packageDetailsLines} from './packages-ui.mjs';
@@ -14,6 +14,19 @@ import {initSimpleCounter} from './simple-counter.mjs';
 import {initRegisterUI,openRegister,getManualRegisterPayment} from './register-ui.mjs';
 import {initMailServices} from './mail-services-ui.mjs';
 import {initCounterUtilities} from './counter-utilities-ui.mjs';
+import {initShippingPricing} from './shipping-pricing-ui.mjs';
+import {initStaff} from './staff-ui.mjs';
+import {initShippingAssistance} from './shipping-assistance-ui.mjs';
+import {initCustomerAccounts} from './customer-accounts-ui.mjs';
+import {initImportedLabels} from './imported-labels-ui.mjs';
+import {initCustomsEntry} from './customs-entry.mjs';
+import {initReadiness} from './readiness-ui.mjs';
+import {openBackups} from './backup-ui.mjs';
+import {openHistory} from './checkout.mjs';
+import {initMailServicesExtras} from './mail-services-extras-ui.mjs';
+import {prefillForwardingShipment} from './shipment-prefill.mjs';
+import {setShipmentReview} from './shipment-guards.mjs';
+import {initBoxBarcodes} from './box-barcodes-ui.mjs';
 
 const $=id=>document.getElementById(id);
 const node=(tag,value,css)=>{const n=document.createElement(tag);if(value!==undefined)n.textContent=value;if(css)n.className=css;return n;};
@@ -86,7 +99,7 @@ function createCounterSettings(){
   const section=node('section',undefined,'counter-settings');section.id='counter-settings';section.append(fixed(`<h3>Counter shortcuts & privacy</h3><form id="address-preferences-form"><label class="checkbox-label"><input id="online-address-enabled" type="checkbox"> Enable online address help</label><p class="field-hint">Off by default. When enabled, street searches plus ZIP / postal code, city, state and country go to Photon / OpenStreetMap. US ZIP codes alone go to Zippopotam.us to fill city and state. Names, phone numbers, email and apartment / suite entries stay local. Check every address before making a label; suggestions do not verify delivery.</p><button class="secondary-button" type="submit">Save suggestion preference</button></form><h4>Saved outside box sizes</h4><p class="field-hint">Staff choose a size explicitly. Weight and contents value are always entered for the actual packed package.</p><div id="saved-box-list"></div><form id="box-preset-form" class="box-preset-form"><label>Box name<input id="box-preset-name" maxlength="50" placeholder="e.g. Small store box" required></label><div class="box-preset-dimensions"><label>Length (in)<input id="box-preset-length" inputmode="decimal" required></label><label>Width (in)<input id="box-preset-width" inputmode="decimal" required></label><label>Height (in)<input id="box-preset-height" inputmode="decimal" required></label></div><button class="secondary-button" type="submit">Save box size</button></form><p id="counter-settings-status" role="status" class="counter-status"></p>`));$('manager-lock').before(section);
   $('address-preferences-form').addEventListener('submit',async event=>{event.preventDefault();await settingAction(event.submitter,()=>api('/api/counter/preferences',{onlineAddressSuggestions:$('online-address-enabled').checked}),'Suggestion preference saved.');});
   const remove=node('button','Remove selected saved customer','text-button');remove.type='button';remove.id='remove-selected-customer';remove.hidden=true;$('address-preferences-form').before(remove);remove.addEventListener('click',async()=>{if(!localCustomer?.id||!context().state.manager.unlocked)return;if(!confirm(`Remove ${localCustomer.name||'this customer'} from the encrypted local address book? The current package details will stay on screen.`))return;remove.disabled=true;try{await api('/api/counter/contacts/'+encodeURIComponent(localCustomer.id),{},'DELETE');localCustomer=null;$('counter-customer-search').value='';suggestionControllers.forEach(controller=>controller.close());$('save-customer-status').textContent='Saved customer removed. Current package details are unchanged.';$('counter-settings-status').textContent='Saved customer removed from this PC.';renderCounterState();}catch(error){$('counter-settings-status').textContent=error.message;}finally{remove.disabled=false;}});
-  $('box-preset-form').addEventListener('submit',async event=>{event.preventDefault();await settingAction(event.submitter,()=>api('/api/counter/presets',{name:$('box-preset-name').value.trim(),length:Number($('box-preset-length').value),width:Number($('box-preset-width').value),height:Number($('box-preset-height').value)}),'Box size saved.');});
+  $('box-preset-form').addEventListener('submit',async event=>{event.preventDefault();await settingAction(event.submitter,()=>api('/api/counter/presets',{name:$('box-preset-name').value.trim(),length:Number($('box-preset-length').value),width:Number($('box-preset-width').value),height:Number($('box-preset-height').value),barcode:$('box-preset-barcode')?.value||''}),'Box size saved.');});
 }
 async function settingAction(button,request,message){button.disabled=true;try{await request();await refreshConnectedState({invalidateQuotes:false});$('counter-settings-status').textContent=message;}catch(error){$('counter-settings-status').textContent=error.message;}finally{button.disabled=false;}}
 function renderCounterState(){
@@ -159,11 +172,29 @@ async function saveManualCompletion(event){
 
 if(context().state){initialize();initCounterTools();initWebsiteWorkflow({getWebsiteSelection});}
 initSimpleCounter();
+initCustomsEntry({getContext:getConnectionAccess});
+initBoxBarcodes({api,getContext,refreshContext:refreshConnectedState,invalidatePackage,announce});
 initRegisterUI();
-const mailServices=initMailServices({api,getContext,openRegister});
+const staffTools=initStaff({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false})});
+const staffButton=node('button','Who’s working?','secondary-button');staffButton.id='station-staff';staffButton.type='button';staffButton.addEventListener('click',()=>staffTools.open());document.querySelector('.station-nav-bottom')?.prepend(staffButton);
+const staffSetup=node('section',undefined,'counter-manager-section');staffSetup.append(node('h3','Staff & time clock'),node('p','Add people, choose their access and review time records. Staff sign-in is optional until you enable it.'));const staffManage=node('button','Open staff setup','secondary-button');staffManage.type='button';staffManage.id='manager-staff';staffManage.addEventListener('click',()=>staffTools.openManager());staffSetup.append(staffManage);$('manager-lock')?.before(staffSetup);
+function reflectStaffAccess(){const access=context().state?.staff,required=!!access?.signInRequired;staffButton.hidden=!access?.enabled&&!access?.people?.length;staffButton.disabled=!context().state;staffButton.textContent=access?.current?'Working as '+access.current.name:'Who’s working?';document.body.classList.toggle('staff-access-required',required);document.querySelector('main').inert=required;for(const button of document.querySelectorAll('.station-navigation>.station-nav-button'))button.disabled=required||!context().state;let hint=$('staff-access-hint');if(!hint){hint=node('p','Sign in to start the counter. Your customer’s unfinished details stay here.','notice');hint.id='staff-access-hint';document.querySelector('.intro').after(hint);}hint.hidden=!required;if(required)for(const open of document.querySelectorAll('dialog[open]'))if(!['staff-dialog','manager-dialog'].includes(open.id)&&open.getAttribute('aria-busy')!=='true')open.close();const signed=access?.current?.name||(access?.ownerUnlocked?'Owner':null);if(signed){const initials=$('ms-staff');if(initials){initials.value=signed.slice(0,40);initials.readOnly=true;initials.closest('.ms-identity').hidden=true;}}else if($('ms-staff')){$('ms-staff').readOnly=false;$('ms-staff').closest('.ms-identity').hidden=false;}}
+document.addEventListener('shipsimple:state',()=>queueMicrotask(reflectStaffAccess));document.addEventListener('shipsimple:manager',()=>queueMicrotask(reflectStaffAccess));document.addEventListener('shipsimple:staff-needed',async()=>{await refreshConnectedState({invalidateQuotes:false});await staffTools.open();});
+initShippingPricing({api,getContext,refreshContext:refreshConnectedState});
+initShippingAssistance({api,getContext,refreshContext:refreshConnectedState});
+const readiness=initReadiness({api,getContext,actions:{setup:openManager,register:()=>openRegister({manager:true}),staff:()=>staffTools.openManager(),printer:async()=>{await openManager();$('shipping-setup')?.scrollIntoView({block:'start'});},backups:openBackups,history:openHistory}}),readinessButton=node('button','Check store readiness','secondary-button');readinessButton.id='manager-readiness';readinessButton.type='button';readinessButton.addEventListener('click',()=>readiness.open());$('manager-settings')?.prepend(readinessButton);
+let mailExtras;
+const mailServices=initMailServices({api,getContext,openRegister,openExtras:options=>mailExtras.open(options)});
+mailExtras=initMailServicesExtras({api,getContext,openNewShipment:prefill=>prefillForwardingShipment(prefill,{getContext:getConnectionAccess,announce}),openMailbox:options=>mailServices.open(options)});
+setShipmentReview('mail-forwarding',shipment=>mailExtras.checkActiveShipment(shipment));
 const mailButton=node('button','Incoming packages & mailboxes','station-nav-button');mailButton.id='station-mail-services';mailButton.type='button';mailButton.disabled=!context().state;mailButton.addEventListener('click',()=>mailServices.open());$('station-history')?.after(mailButton);
 const managerMail=node('section',undefined,'counter-manager-section');managerMail.append(node('h3','Incoming packages & mailboxes'),node('p','Set storage charges, add mailboxes and choose rental prices.'));const mailSetup=node('button','Open mailbox & receiving setup','secondary-button');mailSetup.id='manager-mail-services';mailSetup.type='button';mailSetup.addEventListener('click',()=>mailServices.open());managerMail.append(mailSetup);$('manager-lock')?.before(managerMail);
 const utilities=initCounterUtilities({api,getContext,openRegister}),toolsButton=node('button','Labels & product import','station-nav-button');toolsButton.id='station-utilities';toolsButton.type='button';toolsButton.disabled=!context().state;toolsButton.addEventListener('click',()=>utilities.open());mailButton.after(toolsButton);
+const importedLabels=initImportedLabels({api,getContext}),importButton=node('button','Print an existing shipping label','cu-tab');importButton.id='cu-import-label';importButton.type='button';importButton.addEventListener('click',()=>{document.getElementById('cu-dialog')?.close();importedLabels.open();});document.querySelector('#cu-dialog .cu-tabs')?.append(importButton);
+const customers=initCustomerAccounts({api,getContext,openRegister}),customerButton=node('button','Customers & invoices','station-nav-button');customerButton.id='station-customers';customerButton.type='button';customerButton.disabled=!context().state;customerButton.addEventListener('click',()=>customers.open());$('station-register')?.after(customerButton);const customerSetup=node('section',undefined,'counter-manager-section');customerSetup.append(node('h3','Customers, invoices & service prices'));const customerSettings=node('button','Open customer & service setup','secondary-button');customerSettings.id='manager-customers';customerSettings.type='button';customerSettings.addEventListener('click',()=>customers.open({settings:true}));customerSetup.append(customerSettings);$('manager-lock')?.before(customerSetup);document.addEventListener('shipsimple:open-service-prices',()=>customers.open({tab:'services'}));
 const managerTools=node('section',undefined,'counter-manager-section');managerTools.append(node('h3','Handling labels & product import'));const toolsSetup=node('button','Open labels & product import','secondary-button');toolsSetup.id='manager-counter-utilities';toolsSetup.type='button';toolsSetup.addEventListener('click',()=>utilities.open());managerTools.append(toolsSetup);$('manager-lock')?.before(managerTools);
 if($('manual-payment-confirmed')){$('manual-payment-confirmed').required=false;$('manual-payment-confirmed').disabled=true;$('manual-payment-confirmed').closest('label').hidden=true;}
 if($('manual-complete-button'))$('manual-complete-button').addEventListener('click',event=>{if(getManualRegisterPayment())return;event.preventDefault();event.stopImmediatePropagation();announce('Take payment in the register before saving the finished shipment.');$('station-manual-register')?.click();},true);
+
+reflectStaffAccess();
+if(context().state)staffTools.refresh().catch(()=>{});

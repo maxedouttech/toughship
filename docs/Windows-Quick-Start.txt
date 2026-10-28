@@ -1,13 +1,13 @@
-SHIPSIMPLE 2.0 - WINDOWS 11 QUICK START
+SHIPSIMPLE 2.1 - WINDOWS 11 QUICK START
 
 OPEN THE APP
-1. Extract the complete ShipSimple-Windows-2.0.0.zip into a permanent folder.
+1. Extract the complete ShipSimple-Windows-2.1.0.zip into a permanent folder.
 2. Double-click Start ShipSimple.cmd.
 3. Use the same Windows account each day to access the protected records.
    Staff do not need to install anything else or use a terminal.
 
 ONE-TIME MANAGER SETUP
-Open Store setup and create manager access.
+Open Store setup and create manager access. Choose Check store readiness.
 Save the store's actual shipping origin, business name and contact details.
 Check the default 20% markup and enter actual packing prices.
 Choose Open register setup. For EVERY tax category, enter the approved

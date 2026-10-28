@@ -48,7 +48,7 @@ export function clearAutomaticCarrierPrices(carrier){
 }
 function ensure(carrier){
   if(panels.has(carrier))return panels.get(carrier);
-  const id=panelId(carrier),name=carriers[carrier],root=node('section',undefined,'dhl-auto-price');root.id=id;root.hidden=true;root.dataset.autoCarrier=carrier;root.setAttribute('aria-labelledby',id+'-title');const title=node('h3',`Prices copied from ${name}`);title.id=id+'-title';const status=node('p');status.id=id+'-status';status.setAttribute('role','status');const list=node('div');list.id=id+'-options';root.append(title,status,list,node('p',`${name} website estimate. Check the final carrier total and extras before buying the label. Silver adds any sales tax.`,'field-hint'));$('fields-'+carrier).before(root);
+  const id=panelId(carrier),name=carriers[carrier],root=node('section',undefined,'dhl-auto-price');root.id=id;root.hidden=true;root.dataset.autoCarrier=carrier;root.setAttribute('aria-labelledby',id+'-title');const title=node('h3',`Prices copied from ${name}`);title.id=id+'-title';const status=node('p');status.id=id+'-status';status.setAttribute('role','status');const list=node('div');list.id=id+'-options';root.append(title,status,list,node('p',`${name} website estimate. Check the final carrier total and extras before buying the label. The ShipSimple register applies approved sales tax.`,'field-hint'));$('fields-'+carrier).before(root);
   const panel={root,status,list};panels.set(carrier,panel);return panel;
 }
 export function showAutomaticCarrierPrices(pending){

@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes,randomUUID,createCipheriv,createDecipheriv} from 'node:crypto';
+import {mkdtemp,rm,readFile,writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {createStore} from '../lib/store.mjs';
+import {createBackupService,applyPendingRestore} from '../lib/backups.mjs';
+import {createImportedLabelsStore} from '../lib/imported-labels-store.mjs';
+import {normalizeImportedLabel,importedLabelFingerprint,publicImportedLabel} from '../lib/imported-labels.mjs';
+import {importedLabelInput} from './imported-labels-fixtures.mjs';
+const SECRET='Synthetic label recovery phrase only';
+function cipher(id){const key=randomBytes(32);return {id,encrypt:async value=>{const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',key,iv);return Buffer.concat([iv,c.update(value),c.final(),c.getAuthTag()]).toString('base64');},decrypt:async value=>{const bytes=Buffer.from(value,'base64'),c=createDecipheriv('aes-256-gcm',key,bytes.subarray(0,12));c.setAuthTag(bytes.subarray(-16));return Buffer.concat([c.update(bytes.subarray(12,-16)),c.final()]).toString('utf8');}};}
+test('encrypted portable backup restores the original label and ambiguous print audit under another Windows-user cipher',async t=>{
+  const root=await mkdtemp(path.join(tmpdir(),'shipsimple-import-backup-'));t.after(async()=>{assert.ok(path.basename(root).startsWith('shipsimple-import-backup-'));await rm(root,{recursive:true,force:true});});
+  const firstCipher=cipher('explicit-isolated-user-A'),directory=path.join(root,'Source'),store=await createStore({directory,cipher:firstCipher,restrictPermissions:false}),labels=await createImportedLabelsStore({directory:path.join(directory,'imported-labels'),cipher:firstCipher,restrictPermissions:false}),normalized=normalizeImportedLabel(importedLabelInput(),{dpi:203}),stamp='2026-10-27T12:00:00.000Z',record={version:1,id:randomUUID(),createdAt:stamp,updatedAt:stamp,actorName:'Synthetic operator',fingerprint:importedLabelFingerprint(normalized),...normalized,attempts:[]};
+  await store.update(data=>{data.settings.businessName='ISOLATED LABEL BACKUP';});record.attempts.push({id:randomUUID(),fingerprint:'f'.repeat(64),startedAt:stamp,actorName:'Synthetic operator',printerName:'QA Zebra',dpi:203,reprint:false,status:'printing',pages:[{sequenceNumber:1,status:'printing',windowsJobId:null}]});await labels.create(record);
+  const backup=await createBackupService({store,cipher:firstCipher,restrictPermissions:false});await backup.setup({folder:path.join(root,'Backups'),passphrase:SECRET,automatic:false});const metadata=await backup.create(),download=await backup.download(metadata.id);assert.equal(metadata.counts.importedLabels,1);assert.equal(download.bytes.includes(Buffer.from('Synthetic-label.pdf')),false);
+  const secondCipher=cipher('explicit-isolated-user-B'),target=path.join(root,'Recovered'),targetStore=await createStore({directory:target,cipher:secondCipher,restrictPermissions:false}),restore=await createBackupService({store:targetStore,cipher:secondCipher,restrictPermissions:false}),input={backup:download.bytes.toString('utf8'),passphrase:SECRET},inspection=await restore.inspect(input);await restore.stageRestore({...input,inspectionDigest:inspection.inspectionDigest,confirmed:true});await applyPendingRestore({directory:target,cipher:secondCipher,restrictPermissions:false});
+  const reopened=await createImportedLabelsStore({directory:path.join(target,'imported-labels'),cipher:secondCipher,restrictPermissions:false}),saved=reopened.get(record.id);assert.equal(saved.originalBase64,record.originalBase64);assert.deepEqual(saved.pages,record.pages);assert.equal(publicImportedLabel(saved).status,'unknown');assert.equal(publicImportedLabel(saved).requiresQueueCheck,true);assert.equal((await createStore({directory:target,cipher:secondCipher,restrictPermissions:false})).read().restoreReviewRequired!==undefined,true);
+  const filename=path.join(directory,'imported-labels',record.id+'.protected.json'),envelope=JSON.parse(await readFile(filename,'utf8')),tampered=JSON.parse(await firstCipher.decrypt(envelope.ciphertext));tampered.originalSha256='0'.repeat(64);envelope.ciphertext=await firstCipher.encrypt(JSON.stringify(tampered));await writeFile(filename,JSON.stringify(envelope));await assert.rejects(backup.create(),e=>e.code==='BACKUP_INVALID_DATA');
+});

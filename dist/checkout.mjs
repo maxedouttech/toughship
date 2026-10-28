@@ -1,3 +1,4 @@
+import {createTrackingPanel} from './shipping-assistance-ui.mjs';
 import {api,getContext,openManager,refreshConnectedState} from './connected.mjs';
 import {formatMoney,parseMoneyToCents} from './quote-core.mjs';
 import {packageCount,packageLabel,packageDetailsLines} from './packages-ui.mjs';
@@ -106,7 +107,9 @@ async function openCheckout(){
   for(const key of ['name','company','phone','email'])$('recipient-'+key).value=$('counter-recipient-'+key)?.value.trim()||'';
   $('checkout-title').textContent='Check. Charge. Print.';$('checkout-summary').replaceChildren(node('strong',`${NAMES[quote.carrier]} · ${displayServiceName(quote.serviceName)}`),node('span',`${[c.shipment.destinationStreet||'Street address required',c.shipment.destinationStreet2].filter(Boolean).join(', ')} · ${c.shipment.destinationCity}, ${c.shipment.destinationState} ${c.shipment.destination} · ${c.shipment.country}`),node('b',`${formatMoney(quote.totalCents)} customer total before register tax`));
   addBoxesSummary($('checkout-summary'),c.shipment);$('checkout-summary').append(node('span',`This total covers ${quote.packageCount>1?'all ':''}${packageLabel(quote.packageCount||packageCount())} and any selected packing.`,'group-price-label'));$('buy-label').textContent=(quote.packageCount||packageCount())>1?`Buy & print ${quote.packageCount||packageCount()} labels`:'Buy carrier label & print';
-  $('checkout-customs').hidden=c.shipment.country==='US';$('customs-items').replaceChildren();
+  const quotedCustoms=quote.provider==='easypost'&&c.shipment.customs?.version===2;
+  $('checkout-customs').hidden=c.shipment.country==='US'||quotedCustoms;$('customs-items').replaceChildren();
+  if(quotedCustoms){const customs=c.shipment.customs,review=node('section',undefined,'checkout-customs-review');review.append(node('h3','Customs details included in this price'),node('p',`Signer: ${customs.signer} · Recipient pays import duties and taxes.`),node('p',`Export filing / exemption: ${customs.exportStatement}`));for(const box of customs.boxes){review.append(node('strong',`Box ${box.sequenceNumber}`));if(customs.reason==='DOCUMENTS')review.append(node('p','Documents only — no goods'));else for(const item of box.items)review.append(node('p',`${item.quantity} × ${item.description} · ${formatMoney((parseMoneyToCents(item.unitValue)||0)*Number(item.quantity))} total · HS ${item.hsCode} · made in ${item.countryOfManufacture}`));}review.append(node('p','To change these details, close this review, return to Boxes, and find fresh prices.','field-hint'));$('checkout-summary').append(review);}
   $('checkout-payment').querySelector('.checkout-step').firstChild.textContent=c.shipment.country==='US'?'2 ':'3 ';
   const goods=c.shipment.contentsKind!=='documents';$('customs-items').hidden=!goods;$('add-customs-item').hidden=!goods;$('export-reason').closest('label').hidden=!goods;$('invoice-number').closest('label').hidden=!goods;
   if(c.shipment.country!=='US'&&goods)addCustomsRow({description:c.shipment.contents,countryOfManufacture:c.shipment.manufactureCountry});
@@ -134,7 +137,7 @@ async function prepareLabel(event){
   if(context().generation!==quoteGeneration||context().selected?.id!==quote.id){setError('Find and select a fresh quote before preparing a label.');return;}
   if(!$('ordinary-parcel').checked){setError('Check the parcel contents confirmation before continuing.');$('ordinary-parcel').focus();return;}
   const packing=getPackingSelection(),payload={quoteId:quote.id,ticketNumber:$('silver-ticket')?.value.trim()||'',packingLines:packing.packingLines,packingCatalogRevision:packing.catalogRevision,expectedCustomerTotalCents:quote.totalCents,contentsAllowed:true,recipientContact:{name:$('recipient-name').value.trim(),company:$('recipient-company').value.trim(),phone:$('recipient-phone').value.trim(),email:$('recipient-email').value.trim()}};
-  if(isInternational())payload.customs={items:rows.map(({inputs})=>Object.fromEntries(Object.entries(inputs).map(([key,input])=>[key,input.value.trim()]))),reason:$('export-reason').value,invoiceNumber:$('invoice-number').value.trim(),exportComplianceStatement:$('export-statement').value.trim(),aesItn:$('aes-itn').value.trim(),confirmed:$('declaration-confirmed').checked};
+  if(isInternational()&&quote.provider!=='easypost')payload.customs={items:rows.map(({inputs})=>Object.fromEntries(Object.entries(inputs).map(([key,input])=>[key,input.value.trim()]))),reason:$('export-reason').value,invoiceNumber:$('invoice-number').value.trim(),exportComplianceStatement:$('export-statement').value.trim(),aesItn:$('aes-itn').value.trim(),confirmed:$('declaration-confirmed').checked};
   setError('');setBusy(true);
   try{
     job=await api('/api/shipments/prepare',payload);
@@ -176,7 +179,6 @@ function renderJob(value){
   const area=$('shipment-result');area.replaceChildren(node('p',job.message||'Review the saved shipment status.','job-message'));
   if(job.packingLines?.length){const packing=node('ul',undefined,'packing-receipt-lines');for(const line of job.packingLines)packing.append(node('li',`${line.name} × ${line.quantity} · ${formatMoney(line.lineTotalCents)}`));$('checkout-summary').append(packing);}
   if(job.carrierChargeCents!==null&&job.carrierChargeCents!==undefined&&job.carrierChargeCents!==job.carrierEstimateCents)area.append(node('p',`Carrier returned ${formatMoney(job.carrierChargeCents)} after creation; the earlier carrier estimate was ${formatMoney(job.carrierEstimateCents)}. Review the difference on the carrier account. Customer payment remains ${formatMoney(job.customerTotalCents)}.`,'notice amber'));
-  for(const warning of job.warnings||[])area.append(node('p',warning,'checkout-small'));
   if(job.status==='purchased')renderPurchased(area);
   if(['purchasing','purchase_unknown'].includes(job.status)||context().state?.shipping?.hold?.id===job.id||job.status==='prepared'&&job.registerPayment?.fulfillmentStatus==='reserved')renderRecovery(area);
   if(job.status==='purchase_rejected')area.append(node('p',job.paymentSource==='shipsimple_register'?'The payment receipt stays saved. A manager must review the existing payment and rejected shipment before continuing. Do not charge the customer again.':'No automatic second purchase will be attempted. Review the saved shipment and any existing payment before continuing.','notice amber'));
@@ -188,6 +190,8 @@ function renderJob(value){
   if(['void_requested','voided','handled_on_carrier'].includes(job.status))area.append(node('p','Check the carrier account for the final shipment status and any billing adjustment. Do not attach a voided label.','notice amber'));
   if(['purchased','external_completed'].includes(job.status)){const receipt=node('button','View customer receipt','secondary-button full-width');receipt.type='button';receipt.id='customer-receipt-button';receipt.addEventListener('click',()=>document.dispatchEvent(new CustomEvent('shipsimple:receipt-open',{detail:{jobId:job.id}})));area.append(receipt);}
   if(!['purchasing','purchase_unknown'].includes(job.status))renderTicket(area);
+  const trackingPanel=createTrackingPanel(job);if(trackingPanel)area.append(trackingPanel);
+  if(job.warnings?.length){const notes=node('details',undefined,'job-tools');notes.append(node('summary','Shipping notes'));for(const warning of job.warnings)notes.append(node('p',warning,'checkout-small'));area.append(notes);}
   const refresh=node('button','Check for an updated status','text-button');refresh.type='button';refresh.addEventListener('click',()=>loadJob(job.id));area.append(refresh);
   const checked=job.status==='external_completed'||(job.status==='purchased'&&job.physicalLabelConfirmed&&(!job.documents?.length||job.documentsConfirmed));
   if(checked)area.append(node('p','Label checks are saved. Match each label to its box and put the package in the correct carrier collection area.','notice checkout-next-step'));
@@ -210,7 +214,7 @@ function renderTicket(area){
 
 function checkbox(label){const wrapper=node('label',undefined,'checkbox-label');const input=document.createElement('input');input.type='checkbox';wrapper.append(input,node('span',label));return {wrapper,input};}
 function action(label,fn,css='secondary-button full-width'){const button=node('button',label,css);button.type='button';button.addEventListener('click',fn);return button;}
-async function jobAction(path,payload){if(busy)return;setError('');setBusy(true);try{const value=await api(`/api/shipments/${job.id}/${path}`,payload,'POST',{timeoutMs:120000});renderJob(value);await refreshConnectedState();renderJob(job);}catch(error){setError(errorMessage(error));}finally{setBusy(false);}}
+async function jobAction(path,payload){if(busy)return;setError('');setBusy(true);try{const value=await api(`/api/shipments/${job.id}/${path}`,payload,'POST',{timeoutMs:120000});renderJob(value);if(path==='confirm'&&value.status==='purchased'&&value.physicalLabelConfirmed&&value.documentsConfirmed)document.dispatchEvent(new CustomEvent('shipsimple:job-saved',{detail:{jobId:value.id,job:value}}));await refreshConnectedState();renderJob(job);}catch(error){setError(errorMessage(error));}finally{setBusy(false);}}
 
 function renderPurchased(area){
   const count=jobBoxCount(job);area.append(node('h3',count>1?`Check all ${count} printed labels`:'Check the printed label'));if(count>1)area.append(node('p',`${job.labelCount||count} saved labels belong to this shipment. Match each tracking number to the correct box.`,'notice'));if(job.printProgress?.boxes?.length){const printNames={queued:'Sent to printer — check the printed label',printing:'Sending to printer',not_printed:'Not yet sent to printer',print_unknown:'Check printer before trying again',failed:'Could not send to printer'};const progress=node('ul',undefined,'tracking-list');for(const box of job.printProgress.boxes)progress.append(node('li',`Box ${box.sequenceNumber}: ${printNames[box.status]||box.status}`));area.append(progress);}
@@ -275,4 +279,4 @@ function renderPrinterSetup(){if(!$('shipping-setup'))return;const c=context(),s
 
 if(context().state)initialize();
 
-export {loadJob as openSavedShipment};
+export {loadJob as openSavedShipment,openHistory};
