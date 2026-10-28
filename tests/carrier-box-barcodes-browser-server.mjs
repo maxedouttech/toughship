@@ -1,0 +1,12 @@
+// Isolated actual main app. Memory-only settings/ledger and synthetic carriers/printer.
+import {hashPin,createSecurity} from '../lib/security.mjs';
+import {createMemoryStore} from '../lib/store.mjs';
+import {createMemoryShipmentStore} from '../lib/shipment-store.mjs';
+import {createCounterData} from '../lib/counter-data.mjs';
+import {createApi} from '../lib/api.mjs';
+import {createAppServer} from '../server.mjs';
+import {createEasyPostFixture,settings,shipping,readyPrinter,liveKey,accountIds} from './easypost-fixture.mjs';
+const now=()=>Date.UTC(2099,0,2,16),store=createMemoryStore({settings,shipping,easypost:{apiKey:liveKey,environment:'production',carrierAccounts:accountIds,resaleConfirmed:true},managerPinHash:await hashPin('824691')}),shipmentStore=createMemoryShipmentStore([],{now}),security=createSecurity({store,now}),counter=createCounterData({store,now});let prints=0;
+await counter.savePreset({name:'REVIEWED UPS PAK',barcode:'000-UPS-PAK',length:12.125,width:9,height:1,carrierPackaging:{version:1,carrier:'ups',predefinedPackage:'Pak',actualStockConfirmed:true}});await counter.savePreset({name:'REVIEWED UPS BOX',barcode:'000-UPS-BOX',length:18,width:13,height:10,carrierPackaging:{version:1,carrier:'ups',predefinedPackage:'UPSExpressBox',actualStockConfirmed:true}});await counter.savePreset({name:'DORMANT USPS STOCK',barcode:'000-USPS-OFF',length:12.5,width:9.5,height:1,carrierPackaging:{version:1,carrier:'usps',predefinedPackage:'FlatRateEnvelope',actualStockConfirmed:true}});await counter.savePreset({name:'OWN SMALL BOX',barcode:'OWN-BOX',length:8,width:6,height:4});
+const provider=createEasyPostFixture(),api=createApi({store,security,shipmentStore,fetchImpl:provider.fetchImpl,now,printer:{listPrinters:async()=>[readyPrinter],printZpl:async()=>({status:'queued',windowsJobId:++prints}),createTestLabel:()=>''}});
+const handler=async(req,res,url,context)=>{if(url.pathname==='/api/carrier-stock-qa/status'){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({isolated:true,prints,buyCount:provider.buyCount(),calls:provider.calls,presets:await counter.listPresets()}));return true;}return api(req,res,url,context);};const server=await createAppServer({store,security,apiHandler:handler,fetchImpl:async()=>{throw Error('External requests forbidden in carrier stock QA');}});server.listen(4299,'127.0.0.1',()=>console.log('ISOLATED carrier stock QA4299: memory-only, synthetic carrier/printer; zero real account/device access.'));

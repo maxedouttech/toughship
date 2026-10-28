@@ -23,26 +23,29 @@ const json=value=>new Response(JSON.stringify(value),{status:200,headers:{'conte
 
 export function createEasyPostFixture(options={}){
   const objects=new Map(),calls=[];let counter=0,buyCount=0,labelCount=0;
+  const selectedAccounts=options.accountIds||accountIds,names={fedex:'FedEx',ups:'UPS',usps:'USPS',dhl:'DHLExpress'},types={fedex:'FedexAccount',ups:'UpsAccount',usps:'UspsAccount',dhl:'DhlExpressAccount'};
   const environment=options.environment||'production',providerMode=environment==='sandbox'?'test':'production';
-  const service=carrier=>carrier==='fedex'?'FEDEX_GROUND':'Ground';
-  const rate=(carrier,index=0)=>({id:`rate_fixture${String(++counter).padStart(8,'0')}`,mode:providerMode,carrier:carrier==='fedex'?'FedEx':'UPS',carrier_account_id:accountIds[carrier],service:service(carrier),currency:'USD',rate:index?'40.00':'100.00',delivery_days:3});
+  const service=carrier=>options.services?.[carrier]||({fedex:'FEDEX_GROUND',ups:'Ground',usps:'Priority',dhl:'ExpressWorldwide'}[carrier]);
+  const rate=(carrier,index=0)=>({id:`rate_fixture${String(++counter).padStart(8,'0')}`,mode:providerMode,carrier:names[carrier],carrier_account_id:selectedAccounts[carrier],service:service(carrier),currency:'USD',rate:index?'40.00':'100.00',delivery_days:3});
   const fetchImpl=async(url,init={})=>{
     const target=new URL(url);calls.push({url:target.href,method:init.method||'GET',...(init.body?{body:JSON.parse(init.body)}:{})});
     if(target.hostname.startsWith('easypost-files.')){
       assert.equal(init.headers?.Authorization,undefined);assert.equal(init.redirect,'error');labelCount++;
       if(options.labelFailure)throw Error('Synthetic label download interruption');
+      if(target.pathname.endsWith('.png')&&options.postagePng)return new Response(options.postagePng,{status:200,headers:{'content-type':'image/png'}});
+      if(target.pathname.endsWith('.pdf')&&options.documentPdf)return new Response(options.documentPdf,{status:200,headers:{'content-type':'application/pdf'}});
       const box=target.pathname.match(/box(\d+)\.zpl$/)?.[1]||'1';return new Response(`^XA^PW812^LL1218^FO20,20^FDISOLATED TEST BOX ${box} - NOT POSTAGE^FS^PQ1^XZ`,{status:200});
     }
     assert.equal(target.origin,'https://api.easypost.com');assert.equal(init.redirect,'error');assert.equal(init.headers.Authorization,`Basic ${Buffer.from(`${environment==='sandbox'?testKey:liveKey}:`).toString('base64')}`);
     const route=target.pathname.replace(/^\/v2/,'');
     if(route.startsWith('/carrier_accounts')){
-      const accounts=Object.entries(accountIds).map(([carrier,id])=>({id,type:carrier==='fedex'?'FedexAccount':'UpsAccount',billing_type:'carrier',description:`Test ${carrier}`,credentials:{VERY_PRIVATE:'NEVER EXPOSE THIS'},test_credentials:{SECRET:'NO'}}));
+      const accounts=Object.entries(selectedAccounts).map(([carrier,id])=>({id,type:types[carrier],billing_type:'carrier',description:`Test ${carrier}`,credentials:{VERY_PRIVATE:'NEVER EXPOSE THIS'},test_credentials:{SECRET:'NO'}}));
       accounts.push({id:'ca_defaultfixture01',type:'UpsDapAccount',billing_type:'easypost',description:'UPS Default',credentials:{SECRET:'NO'}});
       if(options.accountMutation)accounts.forEach(options.accountMutation);
       const id=route.split('/')[2];return json(id?accounts.find(a=>a.id===id)||{}:accounts);
     }
     if(init.method==='POST'&&['/shipments','/orders'].includes(route)){
-      const kind=route==='/orders'?'order':'shipment',body=JSON.parse(init.body)[kind],carrier=Object.keys(accountIds).find(c=>accountIds[c]===body.carrier_accounts[0]);assert.ok(carrier);
+      const kind=route==='/orders'?'order':'shipment',body=JSON.parse(init.body)[kind],carrier=Object.keys(selectedAccounts).find(c=>selectedAccounts[c]===body.carrier_accounts[0]);assert.ok(carrier);
       const root={...copy(body),id:`${kind==='order'?'order':'shp'}_fixture${String(++counter).padStart(8,'0')}`,mode:providerMode};
       if(kind==='order')root.shipments=body.shipments.map(child=>({...copy(child),id:`shp_fixture${String(++counter).padStart(8,'0')}`,mode:providerMode,to_address:copy(body.to_address),from_address:copy(body.from_address),return_address:copy(body.return_address),rates:[],selected_rate:null,postage_label:null,tracking_code:null}));
       else Object.assign(root,{selected_rate:null,postage_label:null,tracking_code:null});
@@ -69,12 +72,12 @@ export function createEasyPostFixture(options={}){
 }
 
 export async function easyPostApiFixture(t,options={}){
-  const network=createEasyPostFixture(options),clock={value:Date.UTC(2099,0,2,16)},store=createMemoryStore({settings:copy(settings),shipping:copy(shipping)}),shipmentStore=createMemoryShipmentStore([], {now:()=>clock.value}),security=createSecurity({store,now:()=>clock.value});let prints=0;
-  const api=createApi({paymentLedger:options.useRealRegister?undefined:fixturePaymentLedger,store,security,shipmentStore,now:()=>clock.value,fetchImpl:network.fetchImpl,printer:{listPrinters:async()=>[readyPrinter],printZpl:async()=>({status:'queued',windowsJobId:++prints}),createTestLabel:()=>''},adapters:Object.fromEntries(['fedex','ups','dhl','usps'].map(carrier=>[carrier,async()=>{throw Error('Direct carrier fallback must never run for EasyPost');}]))});
+  const network=createEasyPostFixture(options),clock={value:Date.UTC(2099,0,2,16)},store=createMemoryStore({settings:copy(settings),shipping:{...copy(shipping),...(options.enabledCarriers?{enabledCarriers:options.enabledCarriers}:{})}}),shipmentStore=createMemoryShipmentStore([], {now:()=>clock.value}),security=createSecurity({store,now:()=>clock.value});let prints=0;
+  const api=createApi({paymentLedger:options.useRealRegister?undefined:fixturePaymentLedger,store,security,shipmentStore,now:()=>clock.value,fetchImpl:network.fetchImpl,printer:options.printer||{listPrinters:async()=>[readyPrinter],printZpl:async()=>({status:'queued',windowsJobId:++prints}),createTestLabel:()=>''},adapters:Object.fromEntries(['fedex','ups','dhl','usps'].map(carrier=>[carrier,async()=>{throw Error('Direct carrier fallback must never run for EasyPost');}]))});
   const server=await createAppServer({store,security,apiHandler:api});server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>{server.closeAllConnections();server.close(resolve);}));const base=`http://127.0.0.1:${server.address().port}`;let cookie='',csrf='';
   const request=async(path,payload,overrides={})=>{const method=overrides.method||(payload===undefined?'GET':'POST'),response=await fetch(base+path,{method,headers:{cookie,...(method==='GET'?{}:{origin:base,'content-type':'application/json','x-csrf-token':csrf}),...overrides.headers},...(method==='GET'?{}:{body:JSON.stringify(payload??{})})});if(response.headers.get('set-cookie'))cookie=response.headers.get('set-cookie').split(';')[0];const body=await response.json();if(body.csrfToken)csrf=body.csrfToken;return {status:response.status,body,headers:Object.fromEntries(response.headers)};};
   await request('/api/session');assert.equal((await request('/api/setup',{pin:'824691',settings})).status,200);
-  const configuration={apiKey:options.environment==='sandbox'?testKey:liveKey,environment:options.environment||'production',carrierAccounts:accountIds,resaleConfirmed:true};
+  const configuration={apiKey:options.environment==='sandbox'?testKey:liveKey,environment:options.environment||'production',carrierAccounts:options.accountIds||accountIds,resaleConfirmed:true,...(options.optionalCarriers?{optionalCarriers:options.optionalCarriers}:{})};
   const configure=()=>request('/api/providers/easypost',configuration);
   const quote=async(details=packageDetails)=>{const response=await request('/api/rates',details);assert.equal(response.status,200,JSON.stringify(response.body));return response;};
   const prepare=async({details=packageDetails,carrier='ups',payload={}}={})=>{const result=await quote(details),q=result.body.quotes.find(q=>q.carrier===carrier);assert.ok(q,JSON.stringify(result.body));const response=await request('/api/shipments/prepare',{quoteId:q.id,recipientContact,contentsAllowed:true,...payload});assert.equal(response.status,200,JSON.stringify(response.body));return response.body;};

@@ -1,0 +1,34 @@
+{
+  "format": "shipsimple-postal-data-v1",
+  "retrievedAt": "2026-10-28T04:35:11.735Z",
+  "source": "https://download.geonames.org/export/zip/",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "GeoNames",
+  "attributionUrl": "https://www.geonames.org/",
+  "purpose": "Postal-code city/state suggestions only; no street address or delivery verification.",
+  "files": {
+    "US": {
+      "filename": "us.postal.gz",
+      "compressedBytes": 276917,
+      "clearBytes": 833363,
+      "sha256": "a1ac86b84bf36cf9bbe4a970e6b2aa7f822a1e697160f4e830c7ce13588d2a13",
+      "recordCount": 40979,
+      "placeCount": 29542,
+      "rejectedRows": 511,
+      "source": "https://download.geonames.org/export/zip/US.zip",
+      "sourceSha256": "f609a76cda56cd00dc5a8aad090087f092d6294b3ce6e9c6671b14f74006bbc4"
+    },
+    "CA": {
+      "filename": "ca.postal.gz",
+      "compressedBytes": 2121825,
+      "clearBytes": 7357108,
+      "sha256": "df5b43b538ec951b45eed9152180eb7e98e264635a425b018a0017c1ec73ed1d",
+      "recordCount": 900676,
+      "placeCount": 7324,
+      "rejectedRows": 0,
+      "source": "https://download.geonames.org/export/zip/CA_full.csv.zip",
+      "sourceSha256": "fa53e0ab283dd89f4b41025ccc2391727a1cda79e79c61071673beb01c83f574"
+    }
+  }
+}

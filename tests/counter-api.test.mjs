@@ -27,6 +27,8 @@ async function start(t){
   return {clock,store,jobs,reports,requests,client};
 }
 
+test('offline locality API works with online help off, preserves store data and never sends a lookup outside the PC',async t=>{const app=await start(t),staff=app.client();await staff.request('/api/session');const before=app.store.read();const blocked=await staff.request('/api/address/postal/local',{country:'US',postalCode:'95354'},{headers:{'x-csrf-token':'0'.repeat(64)}});assert.equal(blocked.status,403);for(const [country,postalCode,city]of [['US','95354','Modesto'],['CA','M5V2T6','Toronto']]){const result=await staff.request('/api/address/postal/local',{country,postalCode});assert.equal(result.status,200);assert.equal(result.body.source,'offline');assert.ok(result.body.places.some(row=>row.city===city));}assert.equal((await staff.request('/api/address/postal/local',{country:'US',postalCode:'95354',email:'PRIVATE_EMAIL'})).status,400);const unknown=await staff.request('/api/address/postal/local',{country:'US',postalCode:'00000'});assert.equal(unknown.status,200);assert.deepEqual(unknown.body.places,[]);assert.deepEqual(app.store.read(),before);assert.equal(app.requests.length,0);});
+
 test('counter APIs keep private address book out of session and protect writes with CSRF',async t=>{
   const app=await start(t),staff=app.client();const session=await staff.request('/api/session'),health=await staff.request('/api/health'),metadata=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'));
   assert.equal(session.body.version,health.body.version,'Installed session and launcher health must identify the same release');assert.equal(session.body.version,metadata.version,'Both APIs must match the installed package version');

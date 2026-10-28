@@ -31,7 +31,7 @@ html[data-counter-large=true] .counter-station :is(h2,h3){font-size:26px!importa
 html[data-counter-large=true] .counter-station :is(.station-nav-button,.station-nav-bottom button){font-size:18px!important;white-space:normal}
 html[data-counter-large=true] .counter-station .station-step-navigation button{min-height:88px!important;flex-wrap:wrap;gap:6px}
 html[data-counter-large=true] .counter-station dialog{max-width:calc(100vw - 24px)}
-html[data-counter-theme=dark]{color-scheme:dark;--ink:#e5eeef;--muted:#bbcccf;--green:#75d4bc;--green-dark:#97e3cf;--line:#52696f;--white:#20353b;--lime:#234a43}
+html[data-counter-theme=dark]{color-scheme:dark;--ink:#e5eeef;--muted:#bbcccf;--green:#75d4bc;--green-dark:#97e3cf;--line:#52696f;--white:#20353b;--lime:#234a43;--surface:#20353b;--border:#52696f;--teal:#75d4bc}
 html[data-counter-theme=dark] body.counter-station{background:#15282e;color:#e5eeef}
 html[data-counter-theme=dark] .counter-station :is(dialog,.panel,.price-panel,.people-card,.station-connection,.station-step-navigation,.station-step-navigation button,.station-payment,.station-manual-payment,.station-auto-payment,.notice,.quiet-card,.counter-number-pad){background:#20353b;color:#e5eeef;border-color:#52696f}
 html[data-counter-theme=dark] .counter-station :is(.station-mini-summary,.people-store-origin,.package-box,.box-legend,.carrier-card,.rate-option,.carrier-health-item,.register-surface,.register-sale-row,.register-discount-controls,.register-card-unavailable,.register-dialog>.dialog-heading,.ca-panel,.ca-record,.ca-check,.ms-summary>div,.ms-tabs,.ms-panel,.ms-notice,.ms-connection-note,.ms-record,.ms-charge,.me-row,.me-panel,.cu-panel,.cu-label-picture,.cu-barcode-note,.cu-import-counts>div,.cu-table,.cu-table caption,.checkout-summary,.manager-recovery,.printer-test,.ops-filter,.ops-empty,.ops-inline-form,.ops-handover,.ops-claim,.ops-form-actions,.backup-inspection-summary,.readiness-heading,.readiness-summary>div,.readiness-item,.box-preset-form,.report-table th,.customs-entry,.packaging-choice){background:#20353b!important;color:#e5eeef!important;border-color:#52696f!important}
@@ -43,6 +43,9 @@ html[data-counter-theme=dark] .counter-station :is(input,textarea)::placeholder{
 html[data-counter-theme=dark] .counter-station button{background:#2b454b;color:#e5eeef;border-color:#789399}
 html[data-counter-theme=dark] .counter-station button[class*=primary]{background:#277c6e;color:#fff;border-color:#6bc0aa}
 html[data-counter-theme=dark] .counter-station button:hover:not(:disabled){background:#365b60}
+html[data-counter-theme=dark] .counter-station :is(.packing-section,.box-count){background:#20353b!important;color:#e5eeef!important;border-color:#52696f!important}
+html[data-counter-theme=dark] .counter-station :is(.secondary-button,.setup-button,.packing-quantity button){background:#2b454b!important;color:#e5eeef!important;border-color:#789399!important}
+html[data-counter-theme=dark] .counter-station :is(.secondary-button,.setup-button,.packing-quantity button):hover:not(:disabled){background:#365b60!important}
 html[data-counter-theme=dark] .counter-station :is(.people-heading,.people-recipient .people-heading,.station-step-navigation .is-current,.counter-number-pad output,.display-preference-check){background:#25473f;color:#e1f5ee;border-color:#6a9a8b}
 html[data-counter-theme=dark] .counter-station :is(.notice.amber,.field-error,[role=alert],.register-error,.register-card-unavailable,.ca-error,.ms-error,.me-error,.cu-error,.ms-badge.is-attention,.ca-badge.is-attention,.readiness-badge){color:#ffd6a3!important;background:#443927!important}
 html[data-counter-theme=dark] .counter-station #price-empty{color:#bbcccf}

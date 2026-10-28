@@ -12,6 +12,10 @@ function runner(result = {success: true, started: true, jobId: 42, errorCode: 0}
   execute.calls = calls; return execute;
 }
 
+test('private final print guard runs after inventory and rejects expired or asynchronous proof before spool entry',async()=>{
+  for(const variant of ['throw','async','valid']){const calls=[],execute=async call=>{calls.push(call.operation);return JSON.stringify(call.operation==='list'?[QUEUE]:{success:true,started:true,jobId:77});},guard=()=>{assert.deepEqual(calls,['list']);if(variant==='throw')throw new Error('Saved payment was refunded');if(variant==='async')return Promise.resolve(true);};const request=printZpl({printerName:QUEUE.name,dataBase64:createTestLabel()},{runner:execute,assertCurrent:guard});if(variant==='valid'){assert.equal((await request).windowsJobId,77);assert.deepEqual(calls,['list','print']);}else{await assert.rejects(request);assert.deepEqual(calls,['list']);}}
+});
+
 test('installed queue discovery returns bounded metadata and explicitly reported DPI', async () => {
   const execute = runner(null, [QUEUE, {...QUEUE, name: 'Unknown resolution', driverName: 'ZDesigner ZD421 ZPL'}, {...QUEUE, name: 'Conflicting resolution', horizontalResolution: 300}, {name: 'Office', driverName: 'Office laser', portName: 'PORT1', status: '3'}, {name: 'Injected\nname', driverName: 'Zebra'}]);
   const printers = await listPrinters({runner: execute});

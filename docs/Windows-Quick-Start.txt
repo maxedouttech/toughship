@@ -1,7 +1,7 @@
-SHIPSIMPLE 2.2 - WINDOWS 11 QUICK START
+SHIPSIMPLE 2.3 - WINDOWS 11 QUICK START
 
 OPEN THE APP
-1. Extract the complete ShipSimple-Windows-2.2.0.zip into a permanent folder.
+1. Extract the complete ShipSimple-Windows-2.3.0.zip into a permanent folder.
 2. Double-click Start ShipSimple.cmd.
 3. Use the same Windows account each day to access the protected records.
    Staff do not need to install anything else or use a terminal.
@@ -49,6 +49,12 @@ program still needs to be identified. Finish website labels there AFTER the
 linked ShipSimple sale is paid. Save each box's tracking number here.
 International and unsupported automatic options use the carrier website.
 
+PRACTICE FIRST
+Quick guide > Open practice workspace opens a separate temporary counter.
+Use Fill a sample two-box shipment and follow the same four steps.
+Sample prices, pretend cash and sample labels never charge accounts or print.
+Close practice when finished. The original counter records stay unchanged.
+
 OTHER COUNTER TOOLS
 Register: products/services, cash and change, optional checks, saved receipts.
 Incoming packages & mailboxes: receiving, shelf locations, authorized pickups,
@@ -56,7 +62,8 @@ explicit storage fees and manual mailbox rentals/renewals.
 Labels & product import: handling labels and manager-reviewed product CSV.
 Customer display: open it inside Register and move it to the customer monitor.
 Manager setup shortcuts open register, mailbox and product-import settings.
-Notifications are not connected; nothing is emailed. No card is charged.
+Email starts off. The owner must connect and approve it before any message
+can be sent. Card payments and automatic card renewals are not connected.
 
 IF SOMETHING STOPS
 Open the original saved sale or shipment first. If a paid shipment changed,
@@ -74,4 +81,4 @@ The hosted preview shows the layout and manual calculations. Protected sales,
 records, keys, labels, backups and printing use the Windows app.
 No production account purchase or physical printer acceptance was performed
 during implementation. Complete the store's live checks before customer use.
-See docs/Validation-Report-2.0.md and docs/Counter-Staff-Guide.txt.
+See docs/Validation-Report-2.3.md and docs/Counter-Staff-Guide.txt.

@@ -1,0 +1,14 @@
+GeoNames postal-code data
+Source: https://download.geonames.org/export/zip/
+Attribution: GeoNames, https://www.geonames.org/
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+ShipSimple adapts the US and full Canadian postal-code tables into compact,
+sorted city/state lookup files. The manifest identifies the exact source
+archives, download date and SHA-256 values. Coordinates are not included.
+
+The data is provided as is, without a guarantee of accuracy, currency or
+completeness. This is a typing aid, not USPS/Canada Post address validation,
+delivery confirmation, or an offline street-address database. Check the
+actual complete mailing address with the customer before shipping.

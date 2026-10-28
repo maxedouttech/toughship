@@ -1,16 +1,16 @@
-# ShipSimple 2.2 — Windows pack-and-ship counter
+# ShipSimple 2.3 — Windows pack-and-ship counter
 
 ShipSimple is a local Windows 11 shipping counter and cash/check register for a small pack-and-ship store. Its daily workflow is **Addresses → Boxes → Shipping options → Payment & labels**, with large controls and separate customer return and delivery addresses. **ShipSimple's saved paid receipt replaces Silver as the payment record for new shipments.** Old Silver ticket references remain historical.
 
-FedEx and UPS are the active carriers. A manager can connect EasyPost to explicitly selected, resale-approved store carrier accounts for supported domestic and international rates and labels. Without that connection, staff use existing FedEx/FASCnet and UPS shipping websites and enter the actual carrier cost before markup. FASCnet's underlying shipping program still needs store confirmation. Website sign-in alone does not guarantee automatic rates.
+FedEx and UPS are the daily defaults; the owner can explicitly enable supported USPS/DHL accounts. A manager can connect EasyPost to explicitly selected, resale-approved store carrier accounts for supported domestic and international rates and labels. Without that connection, staff use existing FedEx/FASCnet and UPS shipping websites and enter the actual carrier cost before markup. FASCnet's underlying shipping program still needs store confirmation. Website sign-in alone does not guarantee automatic rates.
 
 The default 20% markup is applied once to carrier cost; selected packing charges are added once. The register applies the manager's approved tax settings. Multi-box shipments retain every box's own weight, dimensions, tracking number and label. Test prices cannot be sold. New postage purchases require an exact saved, paid and unrefunded register source line.
 
-Version 2.2 adds per-package packing classification and approved FedEx/UPS packaging choices, reviewed contact CSV migration, local supplier orders and counted stock deliveries, reviewed mailbox number/size changes, and optional dark/larger display, number pad and keyboard shortcuts. Optional tools stay outside the four shipping steps. See the [current feature guide](docs/Counter-Features-2.2.md).
+Version 2.3 adds friendly identifying icons, a separate practice counter, offline US/Canadian city lookup, a store-label designer, consented customer email, protected Form 1583 drafts and ID reminders, carrier paperwork, optional USPS/DHL paths, reviewed carrier-stock barcode aliases, a checked stamp-balance calculator and bookkeeper exports. Optional tools stay outside the four shipping steps. See the [current feature guide](docs/Counter-Features-2.3.md).
 
 ## Start on Windows
 
-1. Extract the complete **ShipSimple-Windows-2.2.0.zip** into a permanent folder.
+1. Extract the complete **ShipSimple-Windows-2.3.0.zip** into a permanent folder.
 2. Double-click **Start ShipSimple.cmd** using the store's usual Windows account. The supplied runtime starts the local app; staff do not need to install Node or use a terminal.
 3. Open **Store setup → Check store readiness**. Finish the store contact/origin, access, pricing, approved tax treatment and backups before the first sale.
 4. For automatic labels, complete [EasyPost setup](docs/EasyPost-Setup.md) and physically accept the store's Zebra ZD421 before serving customers.
@@ -21,13 +21,13 @@ Use [Windows quick start](docs/Windows-Quick-Start.txt) for installation and upg
 
 | Workspace | What it does | Important boundary |
 | --- | --- | --- |
-| New shipment | Separate parties, unequal boxes, packing, own-account comparison, carrier/speed/price filters, pricing rules and paid-linked labels | Supported ordinary own-packaging parcels only; carrier eligibility and live acceptance remain necessary. |
+| New shipment | Separate parties, unequal boxes, packing, own-account comparison, carrier/speed/price filters, pricing rules and paid-linked labels | Supported parcel/mailing and packaging paths only; carrier eligibility and live acceptance remain necessary. |
 | International shipping | Per-box itemized goods before rates, checked values/weights/HS codes/origin, explicit export statement, recipient-paid duties and original carrier documents | No guessed classification/exemption or extra insurance purchase. Missing required forms retain a review hold. |
 | Register | Products/services, cash/change, enabled checks, split cash/check, audited discounts, saved receipts, draft recovery and stock | Cards are unconnected. A recorded check is not bank clearance. A register refund does not cancel postage. |
 | Customers & invoices | Consented profiles, frozen taxes, partial payments, statements, refund reconciliation and tracked-stock issue/void recovery | An invoice is not postage payment. Stock deducts at issue once, not at every installment. |
 | Print/copy/scan prices | Owner-approved per-page prices, copies, tax and paid/no-charge work records | Uses existing store equipment; does not operate a copier/scanner or send faxes. |
 | Staff & owner tools | Optional staff PINs/roles, time clock/breaks/corrections, till shifts/counts/cash movements, readiness and reports | Time records are not payroll calculations. No cash drawer, bank settlement or card-terminal connection. |
-| Incoming packages & mailboxes | Receiving/shelves, authorized pickup, storage fees, rentals, renewal follow-up/CSV, reviewed forwarding and document-reference checklists | Paid sources must match the register. Forwarding needs a separate actual outgoing handoff; drafting/printing alone keeps custody. No email/SMS is sent, and no automatic card renewal or CMRA certification is provided. |
+| Incoming packages & mailboxes | Receiving/shelves, authorized pickup, storage fees, rentals, renewal follow-up/CSV, reviewed forwarding and document-reference checklists | Paid sources must match the register. Forwarding needs a separate actual outgoing handoff; drafting/printing alone keeps custody. Email requires explicit SMTP setup, reviewed templates and permission; SMS, automatic card renewal and CMRA certification are unavailable. |
 | Labels & product import | Handling labels, product CSV preview/import/export, existing 4 × 6 PDF/PNG/JPEG label preview and Zebra printing | Import buys no postage. Raw ZPL and wrong-size/Letter files are rejected. Interrupted printing requires a queue check before another copy. |
 | Customer display | Retail items, quantities, tax, total and paid receipt on a second browser window/monitor | A display only; no customer payment, kiosk, card or signature connection. |
 | Shipment history & extra tools | Saved originals/reprints, tracking links, local shipment reports, custody/drop-off and follow-up records | Local notes do not prove carrier acceptance, an approved claim or a carrier refund. |
@@ -44,14 +44,14 @@ If payment, postage purchase or printing is interrupted, reopen the saved sale/s
 
 ## Setup and acceptance limits
 
-The connection requires EasyPost terms/fees and store-owned carrier eligibility. Automatic labels require tested **203 DPI ZPL, 4 × 6 Zebra ZD421** output. Physical USB/Bluetooth behavior, negotiated rates, actual postage/refunds, international paperwork and barcode readability need store acceptance. Automatic extra declared-value/insurance purchase remains unavailable. See the [2.1 feature guide](docs/Counter-Features-2.2.md).
+The connection requires EasyPost terms/fees and store-owned carrier eligibility. Automatic labels require tested **203 DPI ZPL, 4 × 6 Zebra ZD421** output. Physical USB/Bluetooth behavior, negotiated rates, actual postage/refunds, international paperwork and barcode readability need store acceptance. Automatic extra declared-value/insurance purchase remains unavailable. See the [current feature guide](docs/Counter-Features-2.3.md).
 
 No live card processor, customer notification delivery, unattended kiosk, scale driver, broad printer support or multi-store sync is connected. The hosted link previews layout and manual calculations; it cannot use protected Windows records, production provider keys, carrier logins or local printing APIs.
 
-Original financial events are retained. Authenticated sharded checkpoints speed replay without deleting receipts. A measured Windows fixture with **5,000 sales reopened in 14.56 seconds**; an ordinary payment took 473 ms and a checkpoint-boundary payment 3.44 seconds. These are finite-capacity measurements, not a general speed guarantee. Portable recovery permits 100,000 records, 64 MiB clear data and 96 MiB encrypted input across modules. Never delete records to make a backup fit. See [2.2 validation](docs/Validation-Report-2.2.md).
+Original financial events are retained. Authenticated sharded checkpoints speed replay without deleting receipts. A measured Windows fixture with **5,000 sales reopened in 14.56 seconds**; an ordinary payment took 473 ms and a checkpoint-boundary payment 3.44 seconds. These are finite-capacity measurements, not a general speed guarantee. Portable recovery permits 100,000 records, 64 MiB clear data and 96 MiB encrypted input across modules. Never delete records to make a backup fit. See [current validation](docs/Validation-Report-2.3.md).
 
 ## Development and history
 
 Source use requires Node 22 or newer: `npm test` runs checks and `npm start` starts the app. Windows needs no separate package installation; PDF.js and its licenses are bundled locally. Isolated fixtures do not establish live account, payment, message or physical printer acceptance. Never put production keys or customer data in source, test fixtures, screenshots or chat.
 
-Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current 2.2 validation](docs/Validation-Report-2.2.md).
+Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current 2.3 validation](docs/Validation-Report-2.3.md).

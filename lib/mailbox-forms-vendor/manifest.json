@@ -1,0 +1,68 @@
+{
+  "builtAt": "2026-10-28T04:48:51.387Z",
+  "entry": "@cantoo/pdf-lib@2.11.1",
+  "serverOnly": true,
+  "buildTool": "esbuild@0.28.2",
+  "sha256": "9fb280009d173c3acad863f5b1c5e3ba213d970c7ba7057b6e2a68815bcb3099",
+  "bytes": 721133,
+  "overrides": {
+    "fflate": "0.8.3"
+  },
+  "packages": [
+    {
+      "name": "@cantoo/pdf-lib",
+      "version": "2.11.1",
+      "integrity": "sha512-lYuRJFfXgoP8WVE8HYSeoLfDcnSXmjMLmdZS7YvmYHngbcZfiqDOruHrZBqjYizkrNa4ad1yW4WCrPYyb26T3Q==",
+      "license": "MIT",
+      "licenses": [
+        "LICENSE.md"
+      ]
+    },
+    {
+      "name": "culori",
+      "version": "4.0.2",
+      "integrity": "sha512-1+BhOB8ahCn4O0cep0Sh2l9KCOfOdY+BXJnKMHFFzDEouSr/el18QwXEMRlOj9UY5nCeA8UN3a/82rUWRBeyBw==",
+      "license": "MIT",
+      "licenses": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "fflate",
+      "version": "0.8.3",
+      "integrity": "sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==",
+      "license": "MIT",
+      "licenses": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "html-entities",
+      "version": "2.6.0",
+      "integrity": "sha512-kig+rMn/QOVRvr7c86gQ8lWXq+Hkv6CbAH1hLu+RG338StTpE8Z0b44SDVaqVu7HGKf27frdmUYEs9hTUX/cLQ==",
+      "license": "MIT",
+      "licenses": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "node-html-better-parser",
+      "version": "1.5.9",
+      "integrity": "sha512-z1I5UINMezJXYL9cH3h0a9KBth2G978gSLlfkpQ+CQzzVHVQy9gpARgm9eDsz1O4gn1HtgUqjdAIYxKFZm6uHQ==",
+      "license": "MIT",
+      "licenses": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "tslib",
+      "version": "2.8.1",
+      "integrity": "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==",
+      "license": "0BSD",
+      "licenses": [
+        "CopyrightNotice.txt",
+        "LICENSE.txt"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.2.0
+Version 2.3.0
 
 START HERE
 Open the installed Windows app. Use Who's working? if sign-in is required.
@@ -74,7 +74,9 @@ Mailbox documents, renewals and forwarding follow owner procedures.
 Start forwarding from the active mailbox record and check the customer's
 written instructions. Finish the ordinary paid shipment, return to the mailbox
 record, check every box and record the actual physical handoff separately.
-Renewal follow-up is local. ShipSimple has not emailed or texted anyone.
+Customer messages send email only after owner setup and explicit permission.
+Review the recipient and message. An uncertain send needs owner review; do
+not resend it yourself. Text messages and automatic card renewals are unavailable.
 
 Labels & product import makes handling labels and can print a supported label
 file already obtained elsewhere. Importing never buys postage. Use an original
@@ -94,3 +96,22 @@ Labels & product import > Stock & orders records supplier orders and deliveries.
 Count accepted and damaged items separately. Nothing is ordered from a supplier.
 Ask the owner to import customer contacts or change a rented mailbox number/size.
 These tools do not change the four everyday shipping steps.
+
+OPTIONAL TOOLS ADDED IN 2.3
+Quick guide > Open practice workspace lets you learn with sample shipments,
+pretend payments and on-screen labels. It never contacts a real printer or
+carrier. Close practice to discard its temporary records.
+US ZIP and full Canadian postal codes can fill city/state from this PC.
+Check them with the customer; this does not verify a street address.
+Labels & product import > Make a store label previews saved non-postage designs.
+Customers & invoices > Customer messages uses only owner-approved email.
+Shipment history > Prepare carrier paperwork uses eligible completed labels.
+Owner setup contains Form 1583 drafts, ID review dates and bookkeeper files.
+Ask the owner before enabling optional USPS/DHL or plain untracked postage.
+The four everyday shipping steps stay the same.
+
+Clear icons identify each section and box type; the words stay beside them.
+A saved carrier-stock barcode may fill the exact packaging and measured size.
+Weigh the actual package and check its stock before prices.
+Postage still needed is a separate checked-retail stamp calculator.
+It does not buy postage, change a sale or give a credit.
