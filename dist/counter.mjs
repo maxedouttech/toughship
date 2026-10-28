@@ -37,6 +37,8 @@ import {initNotifications} from './notifications-ui.mjs';
 import {initPractice} from './practice-ui.mjs';
 import {initMailboxForms} from './mailbox-forms-ui.mjs';
 import {initAccountingExport} from './accounting-export-ui.mjs';
+import {initShippingOverview} from './shipping-overview-ui.mjs';
+import {initPackageShelfLabels} from './package-shelf-labels-ui.mjs';
 import {initMailboxIdReport} from './mailbox-id-report-ui.mjs';
 import {initCounterIcons} from './counter-icons.mjs';
 import {initPostageBalance} from './postage-balance-ui.mjs';
@@ -198,7 +200,8 @@ initShippingPricing({api,getContext,refreshContext:refreshConnectedState});
 initShippingAssistance({api,getContext,refreshContext:refreshConnectedState});
 const readiness=initReadiness({api,getContext,actions:{setup:openManager,register:()=>openRegister({manager:true}),staff:()=>staffTools.openManager(),printer:async()=>{await openManager();$('shipping-setup')?.scrollIntoView({block:'start'});},backups:openBackups,history:openHistory}}),readinessButton=node('button','Check store readiness','secondary-button');readinessButton.id='manager-readiness';readinessButton.type='button';readinessButton.addEventListener('click',()=>readiness.open());$('manager-settings')?.prepend(readinessButton);
 let mailExtras;
-const mailServices=initMailServices({api,getContext,openRegister,openExtras:options=>mailExtras.open(options)});
+const mailServices=initMailServices({api,getContext,openRegister,openExtras:options=>mailExtras.open(options),openShelfLabel:id=>shelfLabels.open({packageId:id}),lookupShelfCode:code=>shelfLabels.lookup(code)});
+const shelfLabels=initPackageShelfLabels({api,getContext,openPackage:id=>mailServices.open({packageId:id})});
 mailExtras=initMailServicesExtras({api,getContext,openNewShipment:prefill=>prefillForwardingShipment(prefill,{getContext:getConnectionAccess,announce}),openMailbox:options=>mailServices.open(options)});
 setShipmentReview('mail-forwarding',shipment=>mailExtras.checkActiveShipment(shipment));
 const mailButton=node('button','Incoming packages & mailboxes','station-nav-button');mailButton.id='station-mail-services';mailButton.type='button';mailButton.disabled=!context().state;mailButton.addEventListener('click',()=>mailServices.open());$('station-history')?.after(mailButton);
@@ -216,6 +219,7 @@ const customerMessages=initNotifications({api,getContext}),messageTool=node('but
 const mailboxForms=initMailboxForms({api,getContext}),mailboxFormSetup=node('button','Prepare a mailbox Form 1583 draft','secondary-button');mailboxFormSetup.id='manager-mailbox-forms';mailboxFormSetup.type='button';mailboxFormSetup.addEventListener('click',()=>mailboxForms.open());managerMail.append(mailboxFormSetup);
 const mailboxIds=initMailboxIdReport({api,getContext,openMailbox:options=>mailServices.open(options)}),mailboxIdButton=node('button','Check mailbox ID review dates','secondary-button');mailboxIdButton.id='manager-mailbox-id-report';mailboxIdButton.type='button';mailboxIdButton.addEventListener('click',()=>mailboxIds.open());managerMail.append(mailboxIdButton);
 const bookkeeper=initAccountingExport({api,getContext}),bookkeeperButton=node('button','Download records for the bookkeeper','secondary-button');bookkeeperButton.id='manager-bookkeeper-export';bookkeeperButton.type='button';bookkeeperButton.addEventListener('click',()=>bookkeeper.open());managerTools.append(bookkeeperButton);
+const shippingOverview=initShippingOverview({api,getContext}),shippingReportButton=node('button','Shipping sales & costs','secondary-button');shippingReportButton.id='manager-shipping-overview';shippingReportButton.type='button';shippingReportButton.addEventListener('click',()=>shippingOverview.open());managerTools.append(shippingReportButton);
 if($('manual-payment-confirmed')){$('manual-payment-confirmed').required=false;$('manual-payment-confirmed').disabled=true;$('manual-payment-confirmed').closest('label').hidden=true;}
 if($('manual-complete-button'))$('manual-complete-button').addEventListener('click',event=>{if(getManualRegisterPayment())return;event.preventDefault();event.stopImmediatePropagation();announce('Take payment in the register before saving the finished shipment.');$('station-manual-register')?.click();},true);
 

@@ -1,5 +1,5 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.3.0
+Version 2.4.0
 
 START HERE
 Open the installed Windows app. Use Who's working? if sign-in is required.
@@ -115,3 +115,22 @@ A saved carrier-stock barcode may fill the exact packaging and measured size.
 Weigh the actual package and check its stock before prices.
 Postage still needed is a separate checked-retail stamp calculator.
 It does not buy postage, change a sale or give a credit.
+
+OPTIONAL TOOLS ADDED IN 2.4
+Shipment history: search a customer, phone, email, tracking or receipt.
+Use Narrow by date, carrier or status only when needed. More shipments
+shows older matches. Searching does not buy or print anything.
+
+Incoming packages: open a received package and choose Make shelf label.
+Preview it, then deliberately print one label. Scan/type its shelf code
+in the existing package search to open the current package record.
+A shelf code does not release a package or confirm a pickup person.
+
+Store setup: Shipping sales & costs shows paid-sale dates, refunds and
+known/missing costs separately. Use Register daily reports for money
+received/refunded on a particular day. This is not complete business profit.
+
+The owner can optionally link an ordinary saved box code to one current
+packing item. Its price is visible before payment. Repeat scans do not
+add duplicate charges. Dimension-only saved codes still work as before.
+See docs/Counter-Features-2.4.md for details and limits.

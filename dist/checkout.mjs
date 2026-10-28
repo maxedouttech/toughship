@@ -10,8 +10,8 @@ import {openRegister} from './register-ui.mjs';
 
 const $=id=>document.getElementById(id);
 const NAMES={dhl:'DHL Express',fedex:'FedEx',ups:'UPS',usps:'USPS'};
-const STATUS={website_in_progress:'Paid website shipment in progress',website_cancelled:'Closed by manager · carrier refund needs review',prepared:'Details checked · not purchased',purchasing:'Purchase in progress · do not buy again',purchased:'Postage purchased',external_completed:'Completed on carrier website · staff recorded',purchase_unknown:'Carrier account check required',purchase_rejected:'Label was not purchased',purchase_not_created:'Manager confirmed no shipment was created',handled_on_carrier:'Completed or resolved on carrier website',void_requested:'Void request needs carrier confirmation',voided:'Carrier confirmed void'};
-let dialog,historyDialog,job=null,quote=null,quoteGeneration=0,busy=false,stale=false,rows=[],printers=[],latestTest=null,setupBusy=false,buttonStates=new Map(),inlineManager=false,jobLoadSequence=0,paidSaleId=null;
+const STATUS={manual_recorded:'Saved carrier website record',website_in_progress:'Paid website shipment in progress',website_cancelled:'Closed by manager · carrier refund needs review',prepared:'Details checked · not purchased',purchasing:'Purchase in progress · do not buy again',purchased:'Postage purchased',external_completed:'Completed on carrier website · staff recorded',purchase_unknown:'Carrier account check required',purchase_rejected:'Label was not purchased',purchase_not_created:'Manager confirmed no shipment was created',handled_on_carrier:'Completed or resolved on carrier website',void_requested:'Void request needs carrier confirmation',voided:'Carrier confirmed void'};
+let dialog,historyDialog,job=null,quote=null,quoteGeneration=0,busy=false,stale=false,rows=[],printers=[],latestTest=null,setupBusy=false,buttonStates=new Map(),inlineManager=false,jobLoadSequence=0,paidSaleId=null,historySequence=0,historyOffset=0;
 const uncertainQuotes=new Set();
 function template(markup){const t=document.createElement('template');t.innerHTML=markup;return t.content;}
 function node(tag,value,css){const n=document.createElement(tag);if(value!==undefined)n.textContent=value;if(css)n.className=css;return n;}
@@ -93,8 +93,11 @@ function createCheckoutDialog(){
 function createHistoryDialog(){
   historyDialog=document.createElement('dialog');historyDialog.id='history-dialog';historyDialog.className='history-dialog';historyDialog.setAttribute('aria-labelledby','history-title');
   historyDialog.append(template(`<div class="dialog-heading"><div><p class="eyebrow">SAVED ON THIS WINDOWS PC</p><h2 id="history-title">Shipment history</h2></div><button class="close-button" type="button" id="history-close" aria-label="Close shipment history">Close</button></div><p class="dialog-intro">Open a saved shipment to check its status, print the original label again, or review required documents. Reprinting never buys another label.</p><p id="history-message" role="status"></p><div id="shipment-history-list"></div><button type="button" id="refresh-history" class="secondary-button full-width">Refresh saved status</button>`));
-  document.body.append(historyDialog);$('history-close').addEventListener('click',()=>{jobLoadSequence++;historyDialog.close();});historyDialog.addEventListener('cancel',()=>{jobLoadSequence++;});$('refresh-history').addEventListener('click',loadHistory);
-  const search=node('form',undefined,'history-ticket-search');search.append(template(`<label>Find by Receipt / external ticket<input id="history-ticket" type="search" maxlength="64" autocomplete="off" placeholder="Search all saved shipments"></label><button type="submit" class="secondary-button">Find ticket</button>`));$('history-message').before(search);search.addEventListener('submit',event=>{event.preventDefault();loadHistory();});
+  document.body.append(historyDialog);$('history-close').addEventListener('click',()=>{jobLoadSequence++;historyDialog.close();});historyDialog.addEventListener('cancel',()=>{jobLoadSequence++;});historyDialog.addEventListener('close',()=>{historySequence++;$('shipment-history-list').replaceChildren();});$('refresh-history').addEventListener('click',()=>loadHistory());
+  const search=node('form',undefined,'history-search');search.id='history-search';search.append(template(`<label>Find a shipment<input id="history-ticket" type="search" maxlength="160" autocomplete="off" placeholder="Customer, phone, tracking or receipt number"></label><details class="history-filters"><summary>Narrow by date, carrier or status</summary><div class="history-filter-grid"><label>First date<input id="history-from" type="date"></label><label>Last date<input id="history-to" type="date"></label><label>Carrier<select id="history-carrier"><option value="">All carriers</option><option value="fedex">FedEx</option><option value="ups">UPS</option><option value="usps">USPS</option><option value="dhl">DHL Express</option></select></label><label>Shipment status<select id="history-status"><option value="">All saved shipments</option>${Object.entries(STATUS).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label></div><p class="checkout-small">Dates use the store’s time zone. Searching does not contact a carrier.</p></details><div class="history-search-actions"><button type="submit" id="history-find" class="primary-button">Find shipments</button><button type="button" id="history-clear" class="secondary-button">Clear search</button></div>`));$('history-message').before(search);search.addEventListener('submit',event=>{event.preventDefault();loadHistory();});$('history-clear').addEventListener('click',()=>{search.reset();loadHistory();});
+  const pages=node('nav',undefined,'history-page-actions');pages.setAttribute('aria-label','Shipment search pages');pages.append(template('<button type="button" id="history-previous" class="secondary-button" disabled>Previous shipments</button><span id="history-page-count" role="status"></span><button type="button" id="history-next" class="secondary-button" disabled>More shipments</button>'));$('refresh-history').before(pages);$('history-previous').addEventListener('click',()=>loadHistory({offset:Math.max(0,historyOffset-25)}));$('history-next').addEventListener('click',()=>loadHistory({offset:historyOffset+25}));
+  search.addEventListener('input',()=>{historySequence++;historyOffset=0;$('shipment-history-list').replaceChildren();$('history-page-count').textContent='';$('history-message').textContent='Search changed. Choose Find shipments.';for(const id of ['history-next','history-previous'])$(id).disabled=true;for(const id of ['history-find','refresh-history'])$(id).disabled=false;});
+  for(const eventName of ['shipsimple:state','shipsimple:staff'])document.addEventListener(eventName,()=>{if(context().state?.staff?.signInRequired){historySequence++;search.reset();$('shipment-history-list').replaceChildren();if(historyDialog.open)historyDialog.close();}});
 }
 
 async function openCheckout(){
@@ -159,13 +162,34 @@ async function purchaseLabel(){
   finally{setBusy(false);$('buy-label').textContent='Buy carrier label & print';}
 }
 
-async function openHistory(){await loadHistory();if(!historyDialog.open)historyDialog.showModal();}
-async function loadHistory(){
-  $('history-message').textContent='Loading saved shipments…';$('refresh-history').disabled=true;
-  try{const ticket=$('history-ticket').value.trim(),data=await api('/api/shipments'+(ticket?'?ticket='+encodeURIComponent(ticket):''),undefined,'GET');$('shipment-history-list').replaceChildren();$('history-message').textContent=data.shipping?.hold?'Purchases are on hold. Open the affected shipment and have a manager check the carrier account.':ticket?(data.shipments.length?'Saved shipments matching this Receipt / external ticket.':'No saved shipments match this Receipt / external ticket.'):data.shipments.length?'Latest 50 saved shipments.':'No shipments have been prepared on this PC yet.';
-    if(data.limited)$('history-message').append(document.createTextNode(` Showing ${data.shipments.length} of ${data.totalMatches} matching saved shipments. Narrow the Receipt / external ticket search to see other matches.`));
-    for(const saved of data.shipments){const card=node('article',undefined,'history-job');const info=node('div');info.append(node('strong',`${NAMES[saved.carrier]||'Carrier'} · ${saved.serviceName||'Shipment'}`),node('span',`${new Date(saved.createdAt).toLocaleString()} · ${packageLabel(jobBoxCount(saved))} · ${STATUS[saved.status]||saved.status}`),node('small',saved.kind==='untracked_postage'?`No tracking included · Postage reference ${saved.carrierReference||saved.id}`:saved.trackingNumber?`Tracking ${saved.trackingNumber}`:`Job ${saved.id}`));if(saved.storageStatus)info.append(node('strong','Protected record needs review · do not buy again','purchase-hold'));if(saved.ticketNumber)info.append(node('small',`Receipt / external ticket ${saved.ticketNumber}`));const open=node('button','Open status →','secondary-button');open.type='button';open.addEventListener('click',()=>loadJob(saved.id));card.append(info,open);$('shipment-history-list').append(card);}
-  }catch(error){$('history-message').textContent=errorMessage(error);}finally{$('refresh-history').disabled=false;}
+async function openHistory(){if(!historyDialog.open)historyDialog.showModal();await loadHistory();}
+async function loadHistory({offset=0}={}){
+  const own=++historySequence;historyOffset=offset;
+  $('history-message').textContent='Finding saved shipments…';$('shipment-history-list').replaceChildren();
+  for(const id of ['refresh-history','history-find','history-previous','history-next'])$(id).disabled=true;
+  $('history-page-count').textContent='';
+  try{
+    const params=new URLSearchParams({query:$('history-ticket').value.trim(),limit:'25',offset:String(offset)});
+    for(const field of ['from','to','carrier','status'])if($('history-'+field).value)params.set(field,$('history-'+field).value);
+    const data=await api('/api/shipments?'+params,undefined,'GET');
+    if(own!==historySequence||!historyDialog.open)return;
+    const total=data.totalMatches??data.shipments.length;
+    $('history-message').textContent=data.shipping?.hold?'Purchases are on hold. Open the affected shipment and have a manager check the carrier account.':total?`${total} saved shipment${total===1?'':'s'} found.`:'No shipments match. Check the spelling or clear the search.';
+    for(const saved of data.shipments){
+      const card=node('article',undefined,'history-job'),info=node('div');
+      info.append(node('strong',`${NAMES[saved.carrier]||'Carrier'} · ${saved.serviceName||'Shipment'}`));
+      const parties=[saved.senderName?'From '+saved.senderName:'',saved.recipientName?'To '+saved.recipientName:''].filter(Boolean);
+      if(parties.length)info.append(node('span',parties.join(' · ')));
+      info.append(node('span',`${new Date(saved.createdAt).toLocaleString(undefined,data.timeZone?{timeZone:data.timeZone}:{})} · ${packageLabel(jobBoxCount(saved))} · ${STATUS[saved.status]||saved.status}`),node('small',saved.kind==='untracked_postage'?`No tracking included · Postage reference ${saved.carrierReference||saved.id}`:saved.trackingNumber?`Tracking ${saved.trackingNumber}`:`Job ${saved.id}`));
+      if(saved.storageStatus)info.append(node('strong','Protected record needs review · do not buy again','purchase-hold'));
+      if(saved.receiptNumber||saved.ticketNumber)info.append(node('small',`Receipt / external ticket ${saved.receiptNumber||saved.ticketNumber}`));
+      const open=node('button','Open shipment','secondary-button');open.type='button';open.addEventListener('click',()=>loadJob(saved.id));card.append(info,open);$('shipment-history-list').append(card);
+    }
+    $('history-page-count').textContent=total?`${offset+1}–${offset+data.shipments.length} of ${total}`:'';
+    $('history-previous').disabled=offset===0;
+    $('history-next').disabled=!(data.hasMore??offset+data.shipments.length<total);
+  }catch(error){if(own===historySequence&&historyDialog.open)$('history-message').textContent=errorMessage(error);}
+  finally{if(own===historySequence){$('refresh-history').disabled=false;$('history-find').disabled=false;}}
 }
 async function loadJob(id){
   if(busy)return;const sequence=++jobLoadSequence;

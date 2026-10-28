@@ -9,4 +9,5 @@ function attest(job,_saleId,payload={}){
   return {saleId:null,receiptNumber:payload.ticketNumber||job.ticketNumber||'',paymentSource:'test_fixture'};
 }
 export const fixturePaymentLedger={verifyPaidShipment:attest,reservePaidShipment:attest,fulfillmentResult:async()=>null,
+  async getPaidShipmentGuard(job){if(job.paymentSource!=='test_fixture')throw new ShippingError('REGISTER_PAID_SALE_REQUIRED','This private fixture can print only its explicit test payment source.');return {proof:{testFixture:true},assertCurrent:()=>({testFixture:true})};},
   async verifyPaidManualShipment(payload){if(payload.paymentConfirmed!==true||payload.externalCompletionConfirmed!==true)throw new ShippingError('MANUAL_CONFIRMATION_REQUIRED','Fixture payment and external completion must be confirmed.',400);return {saleId:null,receiptNumber:payload.ticketNumber||'',manualId:null,paymentSource:'test_fixture'};},reservePaidManualShipment:async()=>null,completePaidManualShipment:async()=>null};

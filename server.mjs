@@ -6,7 +6,7 @@ import {createStore} from './lib/store.mjs';
 import {createSecurity, SecurityError} from './lib/security.mjs';
 
 const defaultRoot = fileURLToPath(new URL('./dist/', import.meta.url));
-const APP_VERSION='2.3.0';
+const APP_VERSION='2.4.0';
 const types = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.pfb':'application/octet-stream', '.ttf':'font/ttf'};
 const policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'";
 

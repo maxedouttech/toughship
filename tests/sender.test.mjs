@@ -85,6 +85,7 @@ test('website completion saves sender separately, enforces replay identity and k
   const retry=await f.request('/api/shipments/manual',payload);assert.equal(retry.body.id,saved.body.id);
   const changed=structuredClone(payload);changed.shipment.sender.address.postalCode='93723';const conflict=await f.request('/api/shipments/manual',changed);assert.equal(conflict.status,409);assert.equal(conflict.body.code,'MANUAL_REQUEST_CONFLICT');
   noSenderData((await f.request('/api/shipments')).body);const report=buildReport({records:await f.shipmentStore.listAll()});noSenderData(report);noSenderData(reportToCsv(report));assert.equal((await f.shipmentStore.listAll()).length,1);assert.equal(f.sideEffects(),0);
+  const search=await f.request('/api/shipments?query='+encodeURIComponent(sender.name));assert.equal(search.status,200);assert.equal(search.body.shipments[0].senderName,sender.name);assert.equal(search.body.shipments[0].recipientName,recipientContact.name);for(const secret of [sender.phone,sender.address.streetLines[0],sender.address.postalCode])assert.equal(JSON.stringify(search.body).includes(secret),false,'Enhanced search exposes names without contact details');
 });
 
 test('partially entered customer sender cannot be recorded as a completed website shipment',async t=>{
