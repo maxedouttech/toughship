@@ -225,3 +225,141 @@ body.counter-station{background:#f2f5f6;color:var(--ink);font-family:'Segoe UI',
 
 /* A staff lock hides customer work while preserving its in-memory draft. */
 .staff-access-required main{visibility:hidden}.staff-access-required dialog[open]:not(#staff-dialog):not(#manager-dialog){visibility:hidden}#station-staff{width:100%;margin-bottom:10px;overflow-wrap:anywhere}#staff-access-hint{font-size:18px;font-weight:700}
+
+/* One-screen desktop counter. Controls stay large; optional work stays in More tools. */
+@media screen{
+ body.counter-station.fast-counter{font-size:17px}
+ .fast-counter.counter-station .station-navigation{position:relative;inset:auto;width:100%;padding:12px 20px;display:flex;flex-direction:row;align-items:center;gap:10px;min-height:76px;z-index:20;border:0;flex-wrap:wrap}
+ .fast-counter.counter-station .station-navigation .brand{font-size:24px;min-height:50px;margin:0 16px 0 0;padding:0}
+ .fast-counter.counter-station .station-nav-label,.fast-counter.counter-station .station-nav-caption{display:none}
+ .fast-counter.counter-station .station-nav-button{width:auto;min-height:50px;font-size:17px;margin:0;padding:12px 15px}
+ .fast-counter.counter-station .station-nav-button.ss-icon-label{padding-inline-start:47px}
+ .fast-counter.counter-station #station-staff{width:auto;min-height:50px;font-size:17px;padding:10px 14px;background:transparent;border-color:#7ca3a5;color:#fff;margin-left:auto}
+ .fast-counter.counter-station .station-nav-bottom{margin:0;padding:0;gap:8px}
+ .fast-counter.counter-station .station-nav-bottom button{min-height:50px;font-size:17px;width:100%}
+ .fast-counter.counter-station .fast-more-tools{margin-left:auto;position:relative;border:0;padding:0}
+ .fast-counter.counter-station #station-staff:not([hidden])+.fast-more-tools{margin-left:0}
+ .fast-counter.counter-station .fast-more-tools>summary{font-size:17px;color:#fff;min-height:50px;display:flex;align-items:center;gap:10px;padding:10px 15px;border:1px solid #799fa1;border-radius:8px;list-style:none}
+ .fast-counter.counter-station .fast-more-tools>summary:after{content:'▾';font-size:17px}
+ .fast-counter.counter-station .fast-more-content{position:absolute;right:0;top:calc(100% + 10px);width:310px;max-width:calc(100vw - 32px);padding:14px;background:#173a41;border:1px solid #799fa1;border-radius:10px;box-shadow:0 8px 24px #0c25283d;display:grid;gap:8px;max-height:75vh;overflow:auto;z-index:30}
+ .fast-counter.counter-station .fast-more-content .station-nav-button{width:100%;text-align:left;white-space:normal}
+ .fast-counter.counter-station .shell{max-width:2100px;margin:0 auto;padding:18px 20px 0}
+ .fast-counter.counter-station .intro{margin:0 0 12px;align-items:center}
+ .fast-counter.counter-station h1{font-size:29px;margin:0;line-height:1.25}
+ .fast-counter.counter-station .station-kicker{display:none}
+ .fast-counter.counter-station .intro-copy{font-size:17px;margin:3px 0 0}
+ .fast-counter.counter-station .station-connection{padding:10px 14px;margin-bottom:16px;gap:14px}
+ .fast-counter.counter-station .station-connection :is(strong,span){font-size:17px;line-height:1.4}
+ .fast-counter.counter-station .station-connection button{font-size:17px;min-height:50px}
+ .fast-counter.counter-station :is(.station-step-navigation,.station-step-actions #station-back,.station-step-actions #station-next,.station-step-count){display:none!important}
+ .fast-counter.counter-station .counter-layout{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr) 310px;gap:18px;align-items:start}
+ .fast-counter.counter-station :is(.working-area,.package-panel,#package-form){display:contents}
+ .fast-counter.counter-station .package-panel>.section-heading{display:none}
+ .fast-counter.counter-station #station-addresses{grid-column:1/-1;grid-row:1}
+ .fast-counter.counter-station #station-boxes{grid-column:1;grid-row:2;min-width:0;padding:18px;background:#fff;border:1px solid #cfdee3;border-radius:12px}
+ .fast-counter.counter-station :is(.carriers-panel,#automatic-results){grid-column:2;grid-row:2;min-width:0;padding:18px}
+ .fast-counter.counter-station .quote-sidebar{grid-column:3;grid-row:2;min-width:0;position:sticky;top:18px;display:grid;gap:14px}
+ .fast-counter.counter-station .station-mini-summary{display:none}
+ .fast-counter.counter-station .panel{padding:18px}
+ .fast-counter.counter-station .station-addresses .shipping-people{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+ .fast-counter.counter-station .people-card{padding:16px}
+ .fast-counter.counter-station .people-card .people-heading{padding:10px 16px;margin:-16px -16px 14px;min-height:50px;gap:10px}
+ .fast-counter.counter-station .people-heading h3{font-size:24px!important;margin:0;line-height:1.25;color:inherit}
+ .fast-counter.counter-station .people-heading p{display:none}
+ .fast-counter.counter-station .people-sender>h4,.fast-counter.counter-station .people-sender>.field-hint{display:none}
+ .fast-counter.counter-station :is(label,legend){font-size:17px;line-height:1.35}
+ .fast-counter.counter-station :is(input:not([type=checkbox]):not([type=radio]),select){font-size:18px;min-height:50px;height:50px;margin-top:5px;padding:10px}
+ .fast-counter.counter-station :is(button,.primary-button,.secondary-button,.carrier-link){font-size:17px;min-height:50px;line-height:1.4}
+ .fast-counter.counter-station :is(.field-hint,.counter-status,.optional-label,.people-explanation,.station-panel-intro,.station-payment p,.rate-description>small,.rate-price>small,.rate-carrier,.rate-status,.simple-cost-note,.service-picker-hint,.quotes-footnote){font-size:17px;line-height:1.45}
+ .fast-counter.counter-station .field-error{font-size:17px;line-height:1.4}
+ .fast-counter.counter-station .people-contact-grid,.fast-counter.counter-station .people-recipient>.counter-contact-grid{grid-template-columns:1.2fr 1fr;gap:12px;margin:0 0 12px;align-items:end}
+ .fast-counter.counter-station .counter-contact-extras{grid-column:1/-1;margin:0}
+ .fast-counter.counter-station .counter-contact-extras summary{font-size:17px;padding:4px 0;min-height:34px}
+ .fast-counter.counter-station .people-street-grid,.fast-counter.counter-station .fast-delivery-street{display:grid;grid-template-columns:1.8fr 1fr;gap:12px;margin:0 0 12px;align-items:end}
+ .fast-counter.counter-station .people-town-grid{grid-template-columns:130px minmax(0,1fr) 100px;gap:12px;margin:0}
+ .fast-counter.counter-station .people-town-grid>label:nth-child(2){grid-column:auto;grid-row:auto}
+ .fast-counter.counter-station .fast-delivery-town{display:grid;grid-template-columns:120px minmax(0,1fr) 115px 150px;gap:12px;margin:0;align-items:end}
+ .fast-counter.counter-station .fast-delivery-town>label:has(#destination-city-choice){grid-column:1/-1}
+ .fast-counter.counter-station .fast-postal-status{grid-column:1/-1;margin:0;font-size:17px;line-height:1.4}
+ .fast-counter.counter-station .fast-default-guidance{display:none}
+ .fast-counter.counter-station .fast-delivery-street>label>.optional-label{display:none}
+ .fast-counter.counter-station .recipient-search-wrap{padding:0;margin:0 0 12px}
+ .fast-counter.counter-station .recipient-search-wrap label{font-size:17px}
+ .fast-counter.counter-station .recipient-search-wrap input{min-height:50px}
+ .fast-counter.counter-station .recipient-search-wrap .counter-status:empty{display:none}
+ .fast-counter.counter-station .recipient-search-wrap .counter-status{margin:3px 0 0;font-size:17px}
+ .fast-counter.counter-station .fast-contact-tools{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px}
+ .fast-counter.counter-station .fast-contact-tools>label{grid-column:1;grid-row:1;min-width:0}
+ .fast-counter.counter-station .fast-contact-tools>button{grid-column:2;grid-row:1;min-height:50px}
+ .fast-counter.counter-station .fast-contact-tools>.counter-status{grid-column:1/-1;grid-row:2;margin:0}
+ .fast-counter.counter-station .simple-customer-options{margin:10px 0 0;padding:0;border-top:1px solid #d4e1e3}
+ .fast-counter.counter-station .simple-customer-options>summary{min-height:42px;font-size:17px;padding:8px 0}
+ .fast-counter.counter-station :is(.route-fields,.destination-details):empty{display:none}
+ .fast-counter.counter-station .people-store-origin{margin:12px 0 0;padding:10px 14px;font-size:17px;gap:14px}
+ .fast-counter.counter-station .people-store-origin strong{font-size:17px;letter-spacing:0}
+ .fast-counter.counter-station .people-store-origin p{font-size:17px;margin:0}
+ .fast-counter.counter-station .people-store-origin label{font-size:17px;width:160px}
+ .fast-counter.counter-station .fast-store-origin{margin-top:12px;border:1px solid #cfdee3;border-radius:8px;background:var(--surface,#fff)}
+ .fast-counter.counter-station .fast-store-origin>summary{font-size:17px;font-weight:700;min-height:50px;padding:12px 14px}
+ .fast-counter.counter-station .fast-store-origin .people-store-origin{border:0;margin:0;padding-top:0}
+ .fast-counter.counter-station .package-box{padding:14px;margin:0}
+ .fast-counter.counter-station .package-box .box-legend{font-size:24px}
+ .fast-counter.counter-station .package-box .measurements{grid-template-columns:1fr;gap:14px;margin:4px 0 12px}
+ .fast-counter.counter-station .field-pair{gap:12px}
+ .fast-counter.counter-station .dimension-fields label>span:first-child{font-size:17px}
+ .fast-counter.counter-station .times{margin-top:35px}
+ .fast-counter.counter-station .box-value{max-width:none}
+ .fast-counter.counter-station .box-barcode-scan{padding:12px;margin:12px 0}
+ .fast-counter.counter-station .box-barcode-controls{flex-direction:column;align-items:stretch}
+ .fast-counter.counter-station .box-barcode-controls button{width:100%}
+ .fast-counter.counter-station .package-box-controls{margin:12px 0;gap:12px;flex-wrap:wrap}
+ .fast-counter.counter-station .package-box-controls button{width:auto}
+ .fast-counter.counter-station .box-count{font-size:17px}
+ .fast-counter.counter-station .detail-fields{grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+ .fast-counter.counter-station .detail-fields>label:last-child{grid-column:1/-1}
+ .fast-counter.counter-station .packing-section{margin:12px 0 0;padding:0 12px}
+ .fast-counter.counter-station .packing-section>summary{min-height:50px;padding:10px 0;font-size:18px}
+ .fast-counter.counter-station .station-step-actions{margin:14px 0 0;display:flex;justify-content:stretch;padding:0}
+ .fast-counter.counter-station #station-find-prices{width:100%;min-height:54px}
+ .fast-counter.counter-station .section-heading{margin-bottom:14px;display:block}
+ .fast-counter.counter-station :is(#carriers-title,#rates-title,.station-payment>h2){font-size:25px;line-height:1.25}
+ .fast-counter.counter-station .copy-package{font-size:17px;margin-top:8px}
+ .fast-counter.counter-station .carriers-panel :is(#simple-cost-note,.quotes-footnote){display:none}
+ .fast-counter.counter-station .simple-price-options{grid-template-columns:1fr;gap:14px;margin:14px 0 0}
+ .fast-counter.counter-station .carrier-card{padding:14px}
+ .fast-counter.counter-station .carrier-card.chosen{padding:13px}
+ .fast-counter.counter-station .carrier-topline{margin-bottom:12px;gap:10px}
+ .fast-counter.counter-station .carrier-brand{font-size:23px}
+ .fast-counter.counter-station .carrier-entry{grid-template-columns:1fr;gap:12px}
+ .fast-counter.counter-station .carrier-bottom{margin-top:12px;gap:10px}
+ .fast-counter.counter-station .rate-option{grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:14px}
+ .fast-counter.counter-station .rate-option.chosen{padding:13px}
+ .fast-counter.counter-station .rate-option .select-quote{grid-column:1/-1;width:100%;justify-self:stretch}
+ .fast-counter.counter-station .rate-description>strong{font-size:20px}
+ .fast-counter.counter-station .rate-price>strong{font-size:29px}
+ .fast-counter.counter-station .carrier-health{grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+ .fast-counter.counter-station .carrier-health-item :is(strong,span,a){font-size:17px}
+ .fast-counter.counter-station .price-panel{padding:16px 16px 0}
+ .fast-counter.counter-station .price-panel h2{font-size:25px}
+ .fast-counter.counter-station .receipt-subtitle{font-size:17px;line-height:1.4}
+ .fast-counter.counter-station .total-line>strong{font-size:40px}
+ .fast-counter.counter-station .station-payment{padding:16px}
+ .fast-counter.counter-station .station-payment h3{font-size:19px;margin:12px 0 8px}
+ .fast-counter.counter-station .station-payment p{margin:8px 0}
+ .fast-counter.counter-station .station-payment-summary{padding:12px;margin:12px 0}
+ .fast-counter.counter-station .station-payment-summary>strong{font-size:19px}
+ .fast-counter.counter-station .station-payment .primary-button,.fast-counter.counter-station .station-payment .secondary-button{min-width:0;width:100%;margin:8px 0}
+ .fast-counter.counter-station #station-checkout-empty{font-size:17px;color:#5d7078}
+ .fast-counter.counter-station .station-manual-finish summary{font-size:17px;min-height:50px}
+ .fast-counter.counter-station [hidden]{display:none!important}
+ html[data-counter-theme=dark] .fast-counter.counter-station #station-boxes{background:#20353b;border-color:#52696f}
+ html[data-counter-theme=dark] .fast-counter.counter-station .fast-more-content{background:#18373d;border-color:#6b9197}
+ html[data-counter-theme=dark] .fast-counter.counter-station .counter-suggestions{background:#20353b;color:#e5eeef;border-color:#789399}
+ html[data-counter-theme=dark] .fast-counter.counter-station .counter-suggestions li:is(:hover,[aria-selected=true]){background:#2b5057}
+ html[data-counter-theme=dark] .fast-counter.counter-station #station-checkout-empty{color:#c1d2d5}
+}
+@media screen and (min-width:1450px){.fast-counter.counter-station .counter-layout{grid-template-columns:repeat(3,minmax(0,1fr))}.fast-counter.counter-station #station-addresses{grid-column:1/3;grid-row:1}.fast-counter.counter-station #station-boxes{grid-column:3;grid-row:1}.fast-counter.counter-station :is(.carriers-panel,#automatic-results){grid-column:1/3;grid-row:2}.fast-counter.counter-station .quote-sidebar{grid-column:3;grid-row:2}.fast-counter.counter-station .fast-delivery-town{grid-template-columns:95px minmax(0,1fr) 80px 145px;gap:8px}.fast-counter.counter-station .people-town-grid{grid-template-columns:110px minmax(0,1fr) 80px;gap:8px}.fast-counter.counter-station .simple-price-options{grid-template-columns:repeat(2,minmax(0,1fr))}.fast-counter.counter-station .package-box .measurements{grid-template-columns:1fr}}
+@media screen and (min-width:1750px){.fast-counter.counter-station .package-box .measurements{grid-template-columns:1fr 1.5fr;gap:14px}}
+@media screen and (max-width:1250px){.fast-counter.counter-station .counter-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fast-counter.counter-station .quote-sidebar{grid-column:1/-1;grid-row:3;position:static;grid-template-columns:1fr 1fr}.fast-counter.counter-station .fast-delivery-town{grid-template-columns:100px minmax(0,1fr) 90px}.fast-counter.counter-station .fast-delivery-town>label:has(#country){grid-column:1/-1}.fast-counter.counter-station .people-town-grid{grid-template-columns:105px minmax(0,1fr) 85px}}
+@media screen and (max-width:800px){.fast-counter.counter-station .station-navigation{padding:10px 12px;gap:8px}.fast-counter.counter-station .station-navigation .brand{font-size:22px;margin-right:auto}.fast-counter.counter-station .station-nav-button{font-size:17px;min-height:50px}.fast-counter.counter-station #station-staff{margin-left:0;order:5;width:100%}.fast-counter.counter-station .station-navigation .fast-more-tools{margin-left:0}.fast-counter.counter-station .shell{padding:14px 12px 0}.fast-counter.counter-station .station-connection{align-items:stretch;flex-direction:column}.fast-counter.counter-station .counter-layout{grid-template-columns:minmax(0,1fr);gap:14px}.fast-counter.counter-station .station-addresses .shipping-people{grid-template-columns:1fr;gap:14px}.fast-counter.counter-station #station-addresses{grid-column:1;grid-row:1}.fast-counter.counter-station #station-boxes{grid-column:1;grid-row:2}.fast-counter.counter-station :is(.carriers-panel,#automatic-results){grid-column:1;grid-row:3}.fast-counter.counter-station .quote-sidebar{grid-column:1;grid-row:4;grid-template-columns:1fr}.fast-counter.counter-station .people-contact-grid,.fast-counter.counter-station .people-recipient>.counter-contact-grid{grid-template-columns:1fr;gap:12px}.fast-counter.counter-station .people-street-grid,.fast-counter.counter-station .fast-delivery-street{grid-template-columns:1fr}.fast-counter.counter-station .people-town-grid{grid-template-columns:100px minmax(0,1fr) 80px;gap:8px}.fast-counter.counter-station .fast-delivery-town{grid-template-columns:100px minmax(0,1fr) 80px;gap:8px}.fast-counter.counter-station .people-store-origin{align-items:start;flex-direction:column}.fast-counter.counter-station .people-store-origin label{width:100%}.fast-counter.counter-station .fast-more-content{position:fixed;right:12px;top:80px}.fast-counter.counter-station .station-payment{padding:16px}.fast-counter.counter-station .package-box-controls button{width:100%}}
+@media screen and (max-width:420px){.fast-counter.counter-station .people-town-grid,.fast-counter.counter-station .fast-delivery-town{grid-template-columns:1fr 1fr}.fast-counter.counter-station .people-town-grid>label:nth-child(2),.fast-counter.counter-station .fast-delivery-town>label:nth-child(2){grid-column:1/-1;grid-row:2}.fast-counter.counter-station .fast-delivery-town>label:has(#country){grid-column:1/-1}.fast-counter.counter-station .station-navigation .brand{width:100%}.fast-counter.counter-station .station-nav-button{flex:1}.fast-counter.counter-station .fast-more-tools{flex:1}.fast-counter.counter-station .fast-more-tools>summary{justify-content:center}}

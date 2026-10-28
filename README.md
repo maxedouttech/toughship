@@ -1,16 +1,16 @@
-# ShipSimple 2.4 — Windows pack-and-ship counter
+# ShipSimple 2.5 — Windows pack-and-ship counter
 
-ShipSimple is a local Windows 11 shipping counter and cash/check register for a small pack-and-ship store. Its daily workflow is **Addresses → Boxes → Shipping options → Payment & labels**, with large controls and separate customer return and delivery addresses. **ShipSimple's saved paid receipt replaces Silver as the payment record for new shipments.** Old Silver ticket references remain historical.
+ShipSimple is a local Windows 11 shipping counter and cash/check register for a small pack-and-ship store. Its daily counter shows **sender, recipient, boxes and shipping options together**, with large controls and separate customer return and delivery addresses. **ShipSimple's saved paid receipt replaces Silver as the payment record for new shipments.** Old Silver ticket references remain historical.
 
 FedEx and UPS are the daily defaults; the owner can explicitly enable supported USPS/DHL accounts. A manager can connect EasyPost to explicitly selected, resale-approved store carrier accounts for supported domestic and international rates and labels. Without that connection, staff use existing FedEx/FASCnet and UPS shipping websites and enter the actual carrier cost before markup. FASCnet's underlying shipping program still needs store confirmation. Website sign-in alone does not guarantee automatic rates.
 
 The default 20% markup is applied once to carrier cost; selected packing charges are added once. The register applies the manager's approved tax settings. Multi-box shipments retain every box's own weight, dimensions, tracking number and label. Test prices cannot be sold. New postage purchases require an exact saved, paid and unrefunded register source line.
 
-Version 2.4 adds customer/tracking/date shipment search, an owner shipping-sales and cost overview, scannable incoming-package shelf labels, and optional ordinary-box packing charges. The existing icons, separate practice counter, offline locality lookup, mailbox tools, label design, customer messages and bookkeeper exports remain. Occasional tools stay outside the four shipping steps. See the [current feature guide](docs/Counter-Features-2.4.md).
+Version 2.5 removes the wizard navigation, starts valid automatic pricing after a short pause, shows each carrier as it finishes, and opens compact cash checkout from an explicit service choice. Reviewed address paste and consented saved-sender lookup reduce entry. One clearly labeled cash action saves the exact paid receipt before buying and printing; other payments still use the full Register. The Windows DPAPI helper is reused over private pipes, preserving encryption and durable original writes. A first-time shipment from a blank screen is not guaranteed in 15 seconds: typing, weighing, real cash handling, carrier and physical-printer time remain. See the [current feature guide](docs/Counter-Features-2.5.md).
 
 ## Start on Windows
 
-1. Extract the complete **ShipSimple-Windows-2.4.0.zip** into a permanent folder.
+1. Extract the complete **ShipSimple-Windows-2.5.0.zip** into a permanent folder.
 2. Double-click **Start ShipSimple.cmd** using the store's usual Windows account. The supplied runtime starts the local app; staff do not need to install Node or use a terminal.
 3. Open **Store setup → Check store readiness**. Finish the store contact/origin, access, pricing, approved tax treatment and backups before the first sale.
 4. For automatic labels, complete [EasyPost setup](docs/EasyPost-Setup.md) and physically accept the store's Zebra ZD421 before serving customers.
@@ -44,14 +44,14 @@ If payment, postage purchase or printing is interrupted, reopen the saved sale/s
 
 ## Setup and acceptance limits
 
-The connection requires EasyPost terms/fees and store-owned carrier eligibility. Automatic labels require tested **203 DPI ZPL, 4 × 6 Zebra ZD421** output. Physical USB/Bluetooth behavior, negotiated rates, actual postage/refunds, international paperwork and barcode readability need store acceptance. Automatic extra declared-value/insurance purchase remains unavailable. See the [current feature guide](docs/Counter-Features-2.4.md).
+The connection requires EasyPost terms/fees and store-owned carrier eligibility. Automatic labels require tested **203 DPI ZPL, 4 × 6 Zebra ZD421** output. Physical USB/Bluetooth behavior, negotiated rates, actual postage/refunds, international paperwork and barcode readability need store acceptance. Automatic extra declared-value/insurance purchase remains unavailable. See the [current feature guide](docs/Counter-Features-2.5.md).
 
 No live card processor, customer notification delivery, unattended kiosk, scale driver, broad printer support or multi-store sync is connected. The hosted link previews layout and manual calculations; it cannot use protected Windows records, production provider keys, carrier logins or local printing APIs.
 
-Original financial events are retained. Authenticated sharded checkpoints speed replay without deleting receipts. A measured Windows fixture with **5,000 sales reopened in 14.56 seconds**; an ordinary payment took 473 ms and a checkpoint-boundary payment 3.44 seconds. These are finite-capacity measurements, not a general speed guarantee. Portable recovery permits 100,000 records, 64 MiB clear data and 96 MiB encrypted input across modules. Never delete records to make a backup fit. See [current validation](docs/Validation-Report-2.4.md).
+Original financial events are retained. Authenticated sharded checkpoints speed replay without deleting receipts. A measured Windows fixture with **5,000 sales reopened in 14.56 seconds**; an ordinary payment took 473 ms and a checkpoint-boundary payment 3.44 seconds. These are finite-capacity measurements, not a general speed guarantee. Portable recovery permits 100,000 records, 64 MiB clear data and 96 MiB encrypted input across modules. Never delete records to make a backup fit. See [current validation](docs/Validation-Report-2.5.md).
 
 ## Development and history
 
 Source use requires Node 22 or newer: `npm test` runs checks and `npm start` starts the app. Windows needs no separate package installation; PDF.js and its licenses are bundled locally. Isolated fixtures do not establish live account, payment, message or physical printer acceptance. Never put production keys or customer data in source, test fixtures, screenshots or chat.
 
-Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current 2.4 validation](docs/Validation-Report-2.4.md).
+Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current 2.5 validation](docs/Validation-Report-2.5.md).

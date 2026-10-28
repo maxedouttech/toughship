@@ -1,5 +1,5 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.4.0
+Version 2.5.0
 
 START HERE
 Open the installed Windows app. Use Who's working? if sign-in is required.
@@ -9,41 +9,44 @@ separate actions. The owner handles Store setup.
 Use ShipSimple Register for new payments. Do not also charge in Silver.
 An outside ticket number is only an optional reference.
 
-SHIP A PACKAGE
+SHIP A PACKAGE - ONE COUNTER SCREEN
 
-1. ADDRESSES
-Enter the sender's name, phone and return address.
-Enter the recipient's name, phone and delivery address separately.
-Check the house number, apartment, city, state and ZIP with the customer.
-Suggestions help typing. Review any proposed address-check correction.
+Enter the sender's name, phone and return address, then the separate
+recipient and delivery address. Returning customer search can fill a saved
+sender; the recipient lookup fills saved delivery details. Paste address
+opens a review when the customer has supplied copied address text.
+Check the house number, apartment, city, state, ZIP and contact with them.
+Remember sender is optional and requires the customer's permission.
 
-2. BOXES
-Read the existing scale and type each packed box's actual weight.
-Type the outside measurements. Add another box for every extra box.
-A saved size or box barcode fills dimensions only. Always weigh the box.
-If the store saved box codes, type or scan the code and press Enter to use it.
-Add the packing supplies and labor used for this customer.
-For international shipments, enter each box's actual contents before prices.
-Ask the owner when unsure about customs information.
+Read the existing scale and enter each packed box's actual weight and
+outside measurements. Add another physical box for every extra box.
+Saved sizes/barcodes fill dimensions; reviewed ordinary box codes may also
+add their displayed packing charge once. Always weigh every packed box.
+Enter actual per-box contents for international shipments before prices.
 
-3. SHIPPING OPTIONS
-Compare the available services and the customer's total.
-Automatic prices need the owner's carrier connection. Otherwise use the
-carrier website with the existing store login and enter its final price.
-Choose the customer's service. Markup and packing are already included.
+With a connected carrier account, valid details automatically start prices.
+Choose the actual service the customer wants. Slower carriers may still be
+checking; no carrier rate or delivery time is invented. Find prices is also
+available. Store markup and selected packing are already included once.
+Without that connection, use the existing carrier website and enter its
+final actual cost for every box before store markup.
 
-4. PAYMENT & LABELS
-Open Register and collect the shown amount once.
-Choose cash, or a check only if the store has enabled it. Give the shown change.
-Cards are not connected. Never type a card number into ShipSimple.
-After the paid receipt is saved, return to the shipment and finish the labels.
-For website shipping, finish labels on the carrier's site after payment,
-then record every tracking number and save the completed shipment here.
+Automatic cash shipping: choosing a service opens compact review.
+Check the actual contents confirmation, enter the real cash handed over,
+review tax/total/change, then choose Record cash & buy + print labels.
+That action saves the canonical cash receipt first; only then can it charge
+the carrier account. Use Other payment for checks, split payments or shop
+items. No card terminal is connected. Never type a card number here.
 
-Check the physical label for EVERY box: full print, correct address and its own
-matching tracking number. Attach each label to the correct box.
-Check required customs documents too. A queue message is not a printed label.
+Check EVERY physical label before the finish action: full print, correct
+address, correct box and its own tracking number (plain postage has none).
+International documents still require their separate print/review checks.
+A Windows queue message does not mean the physical label printed correctly.
 Print the saved customer receipt if requested.
+
+For website shipping, take payment through Register, finish the labels on
+the carrier's site, then record every box's tracking and save completion.
+Do not also charge the same customer in Silver.
 
 IF SOMETHING STOPS
 Payment unclear: check Register > Saved sales before taking money again.
@@ -134,3 +137,9 @@ The owner can optionally link an ordinary saved box code to one current
 packing item. Its price is visible before payment. Repeat scans do not
 add duplicate charges. Dimension-only saved codes still work as before.
 See docs/Counter-Features-2.4.md for details and limits.
+
+SPEED
+The fast automatic cash path removes extra screens; it does not type unknown
+addresses or measure a package. Fifteen seconds from a blank counter is not
+a store-accepted promise. Saved/pasted details are faster; carrier and actual
+printer/cash/inspection time still apply. See Counter-Features-2.5.md.

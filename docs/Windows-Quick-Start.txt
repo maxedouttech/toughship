@@ -1,13 +1,13 @@
-SHIPSIMPLE 2.4 - WINDOWS 11 QUICK START
+SHIPSIMPLE 2.5 - WINDOWS 11 QUICK START
 
 OPEN THE APP
-1. Extract the complete ShipSimple-Windows-2.4.0.zip into a permanent folder.
+1. Extract the complete ShipSimple-Windows-2.5.0.zip into a permanent folder.
 2. Double-click Start ShipSimple.cmd.
 3. Use the same Windows account each day to access the protected records.
    Staff do not need to install anything else or use a terminal.
 
 ONE-TIME MANAGER SETUP
-Open Store setup and create manager access. Choose Check store readiness.
+Open More tools > Store setup and create manager access. Choose Check store readiness.
 Save the store's actual shipping origin, business name and contact details.
 Check the default 20% markup and enter actual packing prices.
 Choose Open register setup. For EVERY tax category, enter the approved
@@ -28,15 +28,20 @@ Print and inspect the setup test before enabling automatic label purchases.
 Automatic EasyPost labels initially support 203 DPI ZPL. Physical output,
 barcodes and Bluetooth operation still need a test on this store's equipment.
 
-DAILY SHIPPING
-1. Addresses: enter the customer/sender and return address, then the separate
-   recipient and delivery address. The store shipping origin stays separate.
-2. Boxes: weigh and measure EVERY packed box; add packing used for the customer.
-3. Shipping options: choose a supported automatic price, or enter a carrier
-   website's service and actual carrier cost BEFORE markup for ALL boxes.
-4. Payment & labels: review the shipment and collect payment in the ShipSimple
-   register. A saved paid receipt is required before buying postage. Then buy
-   the labels, check every physical label and save the completed shipment.
+DAILY SHIPPING - ONE SCREEN
+Enter or choose the sender and recipient, then weigh/measure every box.
+Paste address can read copied address text locally for explicit field review.
+The existing optional online address-help setting still applies after entry.
+With a connected account, prices start automatically when details are valid;
+each carrier appears as it finishes. Choose a real shipping service.
+Review the contents. For cash, enter the money actually handed over and use
+Record cash & buy + print labels. The exact paid receipt is saved first.
+Check every physical label, then finish; required customs documents retain
+separate review. Other payment opens the full Register for checks/shop items.
+Without an automatic carrier connection, enter the actual website cost for
+ALL boxes, take the linked Register payment and finish labels on that site.
+Fifteen seconds from blank, including unknown addresses, cash and printing,
+is not guaranteed. Saved details and fewer screens make routine work faster.
 
 ShipSimple's register replaces Silver for new sales. Old Silver ticket numbers
 are historical references. Do not take the same payment in both systems.
@@ -50,8 +55,8 @@ linked ShipSimple sale is paid. Save each box's tracking number here.
 International and unsupported automatic options use the carrier website.
 
 PRACTICE FIRST
-Quick guide > Open practice workspace opens a separate temporary counter.
-Use Fill a sample two-box shipment and follow the same four steps.
+More tools > Quick guide > Open practice workspace opens a separate temporary counter.
+Use Fill a sample two-box shipment and use the same counter and explicit payment/label checks.
 Sample prices, pretend cash and sample labels never charge accounts or print.
 Close practice when finished. The original counter records stay unchanged.
 
@@ -81,7 +86,7 @@ The hosted preview shows the layout and manual calculations. Protected sales,
 records, keys, labels, backups and printing use the Windows app.
 No production account purchase or physical printer acceptance was performed
 during implementation. Complete the store's live checks before customer use.
-See docs/Validation-Report-2.4.md and docs/Counter-Staff-Guide.txt.
+See docs/Validation-Report-2.5.md and docs/Counter-Staff-Guide.txt.
 
 OPTIONAL TOOLS ADDED IN 2.4
 Shipment history: search a customer, phone, email, tracking or receipt.

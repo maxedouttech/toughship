@@ -9,12 +9,15 @@ import {getCustomsInput} from './customs-entry.mjs';
 import {getPackagingInput} from './packaging-ui.mjs';
 import {filterCarrierRates} from './rate-filter.mjs';
 import {reviewShipment} from './shipment-guards.mjs';
+import {automaticShipmentReady,createAutoQuoteScheduler} from './auto-quote-core.mjs';
+import {deliveryAddressNeedsReview} from './shipping-assistance-ui.mjs';
 
 const $=id=>document.getElementById(id);
 const NAMES={dhl:'DHL Express',fedex:'FedEx',ups:'UPS',usps:'USPS'};
 const LINKS={dhl:'https://mydhl.express.dhl/us/en/home.html',fedex:'https://www.fedex.com/en-us/online/rating.html',ups:'https://www.ups.com/us/en/shipping/quote',usps:'https://cns.usps.com/'};
 const DOCS={dhl:'https://developer.dhl.com/api-reference/mydhl-api-dhl-express',fedex:'https://developer.fedex.com/api/en-us/get-started.html',ups:'https://developer.ups.com/get-started?loc=en_US',usps:'https://developers.usps.com/getting-started'};
-let state=null,automatic=true,modeChosen=false,selected=null,search=null,generation=0,controller=null,managerBusy=false,selectionSequence=0,appliedStoreFingerprint='';
+let state=null,automatic=true,modeChosen=false,selected=null,search=null,generation=0,controller=null,activeRateSearch=null,activeRateFingerprint='',managerBusy=false,selectionSequence=0,appliedStoreFingerprint='';
+let autoQuotes;
 const newFields=['destinationCity','destinationState','destinationStreet','destinationStreet2','contentsKind','customsValue','manufactureCountry'];
 const rateFilters={carrier:'all',sort:'price',maxDays:0};
 
@@ -23,7 +26,7 @@ function text(tag,content,className){const node=document.createElement(tag);node
 function alertError(error){announce(error?.message||'That action could not be completed. Please try again.');}
 
 async function api(path,payload,method='POST',options={}){
-  const response=await fetch(path,{method,credentials:'same-origin',cache:'no-store',headers:payload!==undefined?{'Content-Type':'application/json','X-CSRF-Token':state?.csrfToken||''}:{},body:payload!==undefined?JSON.stringify(payload):undefined,signal:AbortSignal.timeout(Math.min(options.timeoutMs||45000,path.startsWith('/api/backups/')?600000:120000))});
+  const response=await fetch(path,{method,credentials:'same-origin',cache:'no-store',headers:payload!==undefined?{'Content-Type':'application/json','X-CSRF-Token':state?.csrfToken||''}:{},body:payload!==undefined?JSON.stringify(payload):undefined,signal:options.signal?AbortSignal.any([options.signal,AbortSignal.timeout(Math.min(options.timeoutMs||45000,path.startsWith('/api/backups/')?600000:120000))]):AbortSignal.timeout(Math.min(options.timeoutMs||45000,path.startsWith('/api/backups/')?600000:120000))});
   const body=await response.json();
   if(!response.ok){const error=new Error(body.error||'ShipSimple could not complete this action.');error.fields=body.fields;error.code=body.code;error.status=response.status;if(error.code==='STAFF_SIGN_IN_REQUIRED')queueMicrotask(()=>document.dispatchEvent(new CustomEvent('shipsimple:staff-needed')));throw error;}
   const staffId=response.headers.get('X-ShipSimple-Staff'),expiresAt=Number(response.headers.get('X-ShipSimple-Staff-Until'));
@@ -102,7 +105,7 @@ function showErrors(errors={}){
 function clearErrors(){document.querySelectorAll('#package-form .field-error').forEach(error=>error.textContent='');document.querySelectorAll('#package-form [aria-invalid]').forEach(field=>field.removeAttribute('aria-invalid'));}
 function shipmentPayload(){return {...packageData(),...Object.fromEntries(newFields.map(id=>[id,$(id).value.trim()])),customsConfirmed:$('customs-check').checked,...(getCustomsInput()?{customs:getCustomsInput()}:{}),...(getPackagingInput()?{packagingDetails:getPackagingInput()}:{}),recipientContact:Object.fromEntries(['name','phone','company','email'].map(key=>[key,$('counter-recipient-'+key)?.value.trim()||''])),...(getSenderInput()?{sender:getSenderInput()}:{})};}
 function fingerprint(){return JSON.stringify(shipmentPayload());}
-function invalidate(){generation++;controller?.abort();controller=null;search=null;selected=null;document.body.classList.remove('auto-selected');$('auto-price-content').hidden=true;$('rate-options').replaceChildren();$('rate-filters').hidden=true;$('carrier-health').replaceChildren();$('rates-error').hidden=true;$('rate-message').textContent='Your connected carriers will appear here.';setSearching(false);document.dispatchEvent(new CustomEvent('shipsimple:invalidate'));}
+function invalidate(){generation++;autoQuotes?.reset();controller?.abort();controller=null;activeRateFingerprint='';const obsolete=activeRateSearch||search?.requestId;activeRateSearch=null;if(obsolete)api('/api/rate-searches/'+encodeURIComponent(obsolete),{},'DELETE').catch(()=>{});search=null;selected=null;document.body.classList.remove('auto-selected');$('auto-price-content').hidden=true;$('rate-options').replaceChildren();$('rate-filters').hidden=true;$('carrier-health').replaceChildren();$('rates-error').hidden=true;$('rate-message').textContent='Your connected carriers will appear here.';setSearching(false);document.dispatchEvent(new CustomEvent('shipsimple:invalidate'));}
 function setSearching(busy){const button=$('package-form').querySelector('[type=submit]');button.disabled=busy;button.textContent=busy?'Checking carriers…':state&&automatic?'Find shipping prices →':'Continue to shipping prices →';$('automatic-results').setAttribute('aria-busy',String(busy));}
 
 function refreshState(){
@@ -124,15 +127,17 @@ function refreshState(){
   $('step-three').lastChild.textContent=automatic?' Payment & labels':' Pay & save';
   document.querySelector('.privacy-note').lastChild.textContent=' Online address help shares address searches when enabled. Saved customer records stay on this PC.';
   setSearching(false);
-  document.dispatchEvent(new CustomEvent('shipsimple:state'));
+  document.dispatchEvent(new CustomEvent('shipsimple:state'));autoQuotes?.schedule();
 }
 
 function renderHealth(statuses){$('carrier-health').replaceChildren();for(const item of (statuses||[]).filter(value=>isCounterCarrierActive(value.id))){const box=document.createElement('div');box.className=`carrier-health-item ${item.status}`;box.append(text('strong',NAMES[item.id]),text('span',item.message));const link=document.createElement('a');link.href=carrierPortal(item.id)?.url||LINKS[item.id];link.target='_blank';link.rel='noopener noreferrer';link.textContent='Carrier website ↗';box.append(link);$('carrier-health').append(box);}}
 function renderRates(data){
   renderHealth(data.carriers);$('rate-options').replaceChildren();
   const eligible=data.quotes.filter(q=>isCounterCarrierActive(q.carrier)).map(retailQuote),shown=filterCarrierRates(eligible,rateFilters),lowest=Math.min(...shown.map(q=>q.totalCents));$('rate-filters').hidden=!eligible.length;
-  $('rate-message').textContent=data.quotes.length?`${shown.length} of ${eligible.length} option${eligible.length===1?'':'s'} for all ${packageLabel(data.packageCount||packageCount())} · ${rateFilters.sort==='fastest'?'fastest available carrier estimate first':'lowest customer price first'} · valid for 15 minutes`:'No automatic prices returned. Check the carrier messages below.';
-  if(!data.quotes.length){$('rates-error').hidden=false;$('rates-error').textContent='No supported rate was returned. Check the shipment and API access, or switch to carrier websites. No payment or booking was made.';}
+  const pending=data.completed===false;
+  $('rates-error').hidden=true;
+  $('rate-message').textContent=data.quotes.length?`${shown.length} of ${eligible.length} option${eligible.length===1?'':'s'} for all ${packageLabel(data.packageCount||packageCount())} · ${rateFilters.sort==='fastest'?'fastest available carrier estimate first':'lowest customer price first'} · valid for 15 minutes${pending?' · still checking other carriers':''}`:pending?'Checking connected carriers. Prices appear as each carrier replies…':'No automatic prices returned. Check the carrier messages below.';
+  if(!data.quotes.length&&!pending){$('rates-error').hidden=false;$('rates-error').textContent='No supported rate was returned. Check the shipment and API access, or switch to carrier websites. No payment or booking was made.';}
   if(eligible.length&&!shown.length)$('rate-options').append(text('p','No options match these filters. Choose Show all options above to see the returned prices.','rate-filter-empty'));
   shown.forEach(quote=>{
     const card=document.createElement('article');card.className='rate-option';card.dataset.quote=quote.id;card.classList.toggle('chosen',selected?.id===quote.id);
@@ -147,7 +152,7 @@ function renderRates(data){
 async function selectRate(quote,button){
   if(!search||search.fingerprint!==fingerprint()||Date.now()>=quote.expiresAt){invalidate();announce('Find fresh rates for this package before selecting a price.');return;}
   button.disabled=true;const requestGeneration=generation,requestFingerprint=fingerprint(),requestId=search.requestId,sequence=++selectionSequence,packing=getPackingSelection();
-  try{const verified=quote.environment==='sandbox'?quote:await api('/api/quote',{id:quote.id,packingLines:packing.packingLines,packingCatalogRevision:packing.catalogRevision});if(generation!==requestGeneration||fingerprint()!==requestFingerprint||search?.requestId!==requestId||selectionSequence!==sequence||packing.fingerprint!==getPackingSelection().fingerprint||!automatic)return;selected=verified;renderSelected();document.querySelectorAll('.rate-option').forEach(card=>card.classList.toggle('chosen',card.dataset.quote===quote.id));$('step-three').classList.add('active');announce(quote.environment==='sandbox'?'Sandbox test rate selected. Customer charging is disabled.':`${NAMES[quote.carrier]} selected. Customer price ${formatMoney(retailQuote(verified).totalCents)}, before POS tax.`);if(matchMedia('(max-width:650px)').matches)$('price-title').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}catch(error){if(generation!==requestGeneration||selectionSequence!==sequence)return;alertError(error);if(error.code==='STALE_QUOTE')invalidate();}finally{button.disabled=false;}
+  try{const verified=quote.environment==='sandbox'?quote:await api('/api/quote',{id:quote.id,packingLines:packing.packingLines,packingCatalogRevision:packing.catalogRevision});if(generation!==requestGeneration||fingerprint()!==requestFingerprint||search?.requestId!==requestId||selectionSequence!==sequence||packing.fingerprint!==getPackingSelection().fingerprint||!automatic)return;selected=verified;renderSelected();document.dispatchEvent(new CustomEvent('shipsimple:rate-picked',{detail:{quoteId:verified.id,generation:requestGeneration,sequence}}));document.querySelectorAll('.rate-option').forEach(card=>card.classList.toggle('chosen',card.dataset.quote===quote.id));$('step-three').classList.add('active');announce(quote.environment==='sandbox'?'Sandbox test rate selected. Customer charging is disabled.':`${NAMES[quote.carrier]} selected. Customer price ${formatMoney(retailQuote(verified).totalCents)}, before POS tax.`);if(matchMedia('(max-width:650px)').matches)$('price-title').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}catch(error){if(generation!==requestGeneration||selectionSequence!==sequence)return;alertError(error);if(error.code==='STALE_QUOTE')invalidate();}finally{button.disabled=false;}
 }
 function renderSelected(){
   if(!selected)return;const q=retailQuote(selected);
@@ -161,24 +166,41 @@ function renderSelected(){
   document.dispatchEvent(new CustomEvent('shipsimple:selection'));
 }
 
-$('package-form').addEventListener('submit',async event=>{
-  if(!state||!automatic)return;event.preventDefault();event.stopImmediatePropagation();
-  if(!validateSenderFields({show:true,focus:true}).valid){announce('Finish the highlighted customer and return-address fields first.');return;}
-  clearErrors();const payload=shipmentPayload();invalidate();const requestGeneration=generation;const key=fingerprint();
-  if(!state.settings.configured){openManager();return;}
-  setSearching(true);$('automatic-results').hidden=false;$('rates-error').hidden=true;$('rate-message').textContent='Checking connected carriers. This usually takes a few seconds…';
-  $('rates-title').focus({preventScroll:true});$('automatic-results').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+function automaticReady(){if(!state||!automatic||document.querySelector('dialog[open]'))return false;let today;try{const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:state.settings.origin?.timeZone||'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(part=>[part.type,part.value]));today=`${parts.year}-${parts.month}-${parts.day}`;}catch{return false;}return automaticShipmentReady(shipmentPayload(),state,{addressReviewRequired:deliveryAddressNeedsReview(),today});}
+function pollPause(signal){return new Promise((resolve,reject)=>{const stop=()=>{clearTimeout(timer);reject(signal.reason||new DOMException('Aborted','AbortError'));},timer=setTimeout(()=>{signal.removeEventListener('abort',stop);resolve();},350);if(signal.aborted)stop();else signal.addEventListener('abort',stop,{once:true});});}
+async function findRates({quiet=false}={}){
+  if(!state||!automatic||quiet&&!automaticReady())return;
+  if(!quiet&&!validateSenderFields({show:true,focus:true}).valid){announce('Finish the highlighted customer and return-address fields first.');return;}
+  const payload=shipmentPayload(),key=JSON.stringify(payload);if(controller&&!controller.signal.aborted&&activeRateFingerprint===key||search&&Date.now()<search.expiresAt&&search.fingerprint===key)return;
+  if(!state.settings.configured){if(!quiet)openManager();return;}
+  if(!quiet)clearErrors();invalidate();const requestGeneration=generation,own=new AbortController();controller=own;activeRateFingerprint=key;setSearching(true);$('automatic-results').hidden=false;$('rates-error').hidden=true;$('rate-message').textContent='Checking connected carriers. Prices appear as each carrier replies…';
+  if(!quiet){$('rates-title').focus({preventScroll:true});$('automatic-results').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});}
+  let announced=false;
   try{
-    await reviewShipment(payload);if(generation!==requestGeneration||key!==fingerprint())return;
-    const data=await api('/api/rates',payload);
-    if(generation!==requestGeneration||key!==fingerprint())return;
-    resetRateFilters();search={...data,fingerprint:key};renderRates(data);$('step-two').classList.add('active');announce(`${data.quotes.length} shipping options returned. Review the carrier messages and choose a service.`);
-  }catch(error){if(generation!==requestGeneration)return;$('rates-error').hidden=false;$('rates-error').textContent=error.name==='TimeoutError'?'The rate search took too long. Check your connection and try again.':error.message;showErrors(error.fields);if(error.code==='NO_CARRIERS')openManager();}
-  finally{if(generation===requestGeneration)setSearching(false);}
-},true);
-document.addEventListener('shipsimple:boxes-changed',()=>{if(state&&automatic)invalidate();});
-$('package-form').addEventListener('input',event=>{if(state&&automatic&&event.target.matches('input,select,#itemized-customs')&&event.target.id!=='mode-select')invalidate();});
-$('mode-select').addEventListener('change',()=>{modeChosen=true;automatic=$('mode-select').value==='automatic';invalidate();clearQuotes();refreshState();});
+    await reviewShipment(payload);if(generation!==requestGeneration||key!==fingerprint()||own.signal.aborted)return;
+    let data=await api('/api/rate-searches',payload,'POST',{signal:own.signal});if(generation!==requestGeneration||key!==fingerprint()||own.signal.aborted){api('/api/rate-searches/'+encodeURIComponent(data.requestId),{},'DELETE').catch(()=>{});return;}activeRateSearch=data.requestId;
+    while(true){
+      if(generation!==requestGeneration||key!==fingerprint()||own.signal.aborted)return;
+      if(!search)resetRateFilters();search={...data,fingerprint:key};renderRates(data);document.dispatchEvent(new CustomEvent('shipsimple:rates',{detail:{completed:data.completed,count:data.quotes.length}}));
+      if(data.quotes.length&&!announced){announced=true;announce('Shipping prices are ready. Choose the service the customer wants.');}
+      if(data.completed)break;
+      await pollPause(own.signal);data=await api('/api/rate-searches/'+encodeURIComponent(data.requestId),undefined,'GET',{signal:own.signal});
+    }
+    $('step-two').classList.add('active');if(!announced&&!quiet)announce('No automatic prices returned. Check the carrier messages.');
+  }catch(error){if(generation!==requestGeneration||own.signal.aborted||error.name==='AbortError')return;$('rates-error').hidden=false;$('rates-error').textContent=error.name==='TimeoutError'?'The carrier is taking longer than usual. Find prices again or use its website.':error.message;if(!quiet)showErrors(error.fields);if(error.code==='NO_CARRIERS'&&!quiet)openManager();}
+  finally{if(generation===requestGeneration){controller=null;setSearching(false);}}
+}
+autoQuotes=createAutoQuoteScheduler({ready:automaticReady,getKey:fingerprint,run:()=>findRates({quiet:true}),delay:600});
+$('package-form').addEventListener('submit',event=>{if(!state||!automatic)return;event.preventDefault();event.stopImmediatePropagation();findRates();},true);
+function sourceChanged(){if(state&&automatic){const key=fingerprint();if(controller&&!controller.signal.aborted&&activeRateFingerprint===key||search?.fingerprint===key&&Date.now()<search.expiresAt)return;invalidate();autoQuotes.schedule();}}
+document.addEventListener('shipsimple:boxes-changed',sourceChanged);
+document.addEventListener('shipsimple:packaging-changed',sourceChanged);
+$('package-form').addEventListener('input',event=>{if(event.target.matches('input,select,#itemized-customs')&&event.target.id!=='mode-select')sourceChanged();});
+$('package-form').addEventListener('change',event=>{if(event.target.matches('input,select')&&event.target.id!=='mode-select')sourceChanged();});
+document.addEventListener('shipsimple:address-review',event=>{if(event.detail?.requiresReview)sourceChanged();else autoQuotes.schedule();});
+document.addEventListener('close',()=>autoQuotes.schedule(),true);
+for(const name of ['shipsimple:staff','shipsimple:fast-counter-ready'])document.addEventListener(name,()=>autoQuotes.schedule());
+$('mode-select').addEventListener('change',()=>{modeChosen=true;automatic=$('mode-select').value==='automatic';invalidate();clearQuotes();refreshState();autoQuotes.schedule();});
 function updateCustomsVisibility(){$('manufactureCountry').closest('label').hidden=$('contentsKind').value==='documents';}
 $('contentsKind').addEventListener('change',updateCustomsVisibility);
 $('country').addEventListener('change',()=>{if(!state)return;const international=$('country').value!=='US';$('customs-fields').hidden=!international;const details=$('contents').closest('details');if(international){details.open=true;$('contents').placeholder='Describe the actual goods or documents';}const summary=details.querySelector('summary');summary.childNodes[0].textContent=international?'Contents & customs ':'Contents & extra services ';const optional=summary.querySelector('.optional-label');if(optional)optional.textContent=international?'required for international':'optional';});
