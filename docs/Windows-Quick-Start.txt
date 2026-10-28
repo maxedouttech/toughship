@@ -1,7 +1,7 @@
-SHIPSIMPLE 2.5 - WINDOWS 11 QUICK START
+SHIPSIMPLE 2.6 - WINDOWS 11 QUICK START
 
 OPEN THE APP
-1. Extract the complete ShipSimple-Windows-2.5.0.zip into a permanent folder.
+1. Extract the complete ShipSimple-Windows-2.6.0.zip into a permanent folder.
 2. Double-click Start ShipSimple.cmd.
 3. Use the same Windows account each day to access the protected records.
    Staff do not need to install anything else or use a terminal.
@@ -86,7 +86,7 @@ The hosted preview shows the layout and manual calculations. Protected sales,
 records, keys, labels, backups and printing use the Windows app.
 No production account purchase or physical printer acceptance was performed
 during implementation. Complete the store's live checks before customer use.
-See docs/Validation-Report-2.5.md and docs/Counter-Staff-Guide.txt.
+See docs/Validation-Report-2.6.md and docs/Counter-Staff-Guide.txt.
 
 OPTIONAL TOOLS ADDED IN 2.4
 Shipment history: search a customer, phone, email, tracking or receipt.
@@ -106,3 +106,8 @@ The owner can optionally link an ordinary saved box code to one current
 packing item. Its price is visible before payment. Repeat scans do not
 add duplicate charges. Dimension-only saved codes still work as before.
 See docs/Counter-Features-2.4.md for details and limits.
+
+ITEMS, SETTINGS AND MAILBOXES
+More tools > Items & stock: download the inventory template, fill in the CSV, upload it and review before saving. Scan an existing barcode or create a store barcode; save the item before making its barcode label.
+More tools > Store settings: choose one category at a time. Close stays at the top of the window while the contents scroll.
+More tools > Mailboxes: choose Mailbox setup to add mailbox numbers and rental prices. Rent the mailbox and collect the saved charge in Register. Renewals are manual; automatic card billing is not connected.

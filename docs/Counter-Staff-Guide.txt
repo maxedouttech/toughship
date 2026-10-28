@@ -143,3 +143,20 @@ The fast automatic cash path removes extra screens; it does not type unknown
 addresses or measure a package. Fifteen seconds from a blank counter is not
 a store-accepted promise. Saved/pasted details are faster; carrier and actual
 printer/cash/inspection time still apply. See Counter-Features-2.5.md.
+
+ITEMS & STOCK
+1. More tools > Items & stock. Unlock Store settings if asked.
+2. Add an item, scan or type its barcode, enter its selling price and save. Create a store barcode if it has no existing code. Save before making a barcode label.
+3. For many items, choose Import inventory > Download inventory template. Fill it in, save as CSV, choose the file, review every change, then save. Keep barcode cells as Text in Excel.
+4. To update existing items, export inventory first and keep Item IDs. Missing items stay saved; blank optional cells keep existing values.
+5. Stock numbers are actual counts. If a sale or delivery changed them, reopen inventory before saving.
+
+SIMPLER STORE SETTINGS
+Choose one category from the Store settings home screen. Unfinished values stay while switching categories. Close remains visible without scrolling up. Owner access locks when Store settings closes.
+
+MAILBOX SETUP AND RENTALS
+1. More tools > Mailboxes > Mailbox setup (owner). Add physical mailbox numbers, one size at a time. A range such as 101-120 is allowed; review it before saving.
+2. Add a rental price for each mailbox size. Choose month/year periods and enter the full-period price.
+3. Rent a mailbox, enter the customer, then pay its saved charge in Register. Unpaid rentals stay reserved.
+4. Review the signed agreement and identity paperwork separately; payment does not complete the paperwork.
+5. Renewals due lists customers to follow up with. Preparing renewal does not extend the paid period until its Register charge is paid. Automatic card billing is not connected.

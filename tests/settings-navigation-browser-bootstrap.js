@@ -1,0 +1,5 @@
+async page=>{
+ const context=page.context();context.__settingsErrors=[];context.__settingsBlocked=[];page.on('pageerror',error=>context.__settingsErrors.push(error.message));context.on('page',created=>created.on('pageerror',error=>context.__settingsErrors.push(error.message)));
+ await context.route('**/*',async route=>{const request=route.request(),url=new URL(request.url());if(url.origin!=='http://127.0.0.1:4173'){context.__settingsBlocked.push(url.origin);return route.abort();}const headers={...request.headers(),host:'127.0.0.1:53026'};if(headers.origin)headers.origin='http://127.0.0.1:53026';if(headers.referer)headers.referer=headers.referer.replace(url.origin,'http://127.0.0.1:53026');await route.fulfill({response:await route.fetch({url:'http://127.0.0.1:53026'+url.pathname+url.search,headers})});});
+ await page.setViewportSize({width:1366,height:900});await page.goto('http://127.0.0.1:4173/');await page.locator('#fast-more-summary').waitFor();await page.evaluate(async()=>{const module=await import('./settings-navigation.mjs'),connected=await import('./connected.mjs');module.initSettingsNavigation({getContext:connected.getContext});});
+}

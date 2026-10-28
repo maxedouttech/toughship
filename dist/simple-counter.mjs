@@ -150,7 +150,7 @@ function compactFastAddresses(){
 }
 function buildFastNavigation(){
   const nav=document.querySelector('.station-navigation');if(!nav)return;const more=node('details',undefined,'fast-more-tools');more.id='fast-more-tools';const summary=node('summary','More tools'),content=node('div',undefined,'fast-more-content');summary.id='fast-more-summary';more.append(summary,content);nav.append(more);move(nav.querySelector('.station-nav-bottom'),content);more.addEventListener('click',event=>{if(event.target.closest('button'))more.open=false;});more.addEventListener('keydown',event=>{if(event.key==='Escape'){more.open=false;summary.focus();}});
-  const update=()=>{for(const id of ['station-customers','station-mail-services','station-utilities']){const button=$(id);if(button)move(button,content);}const staff=$('station-staff');if(staff&&staff.parentElement!==nav)more.before(staff);reflectFastNavigation();};
+  const update=()=>{for(const id of ['station-customers','station-mail-services','station-mailboxes','station-inventory','station-utilities']){const button=$(id);if(button)move(button,content);}const staff=$('station-staff');if(staff&&staff.parentElement!==nav)more.before(staff);reflectFastNavigation();};
   const observer=new MutationObserver(()=>queueMicrotask(update));observer.observe(nav,{childList:true,subtree:true});queueMicrotask(update);
 }
 function reflectFastNavigation(){const state=getContext().state;for(const button of document.querySelectorAll('.station-navigation .station-nav-button'))button.disabled=!state||state.staff?.signInRequired===true;}
