@@ -1,3 +1,4 @@
+import {fixturePaymentLedger} from './register-test-ledger.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
@@ -28,7 +29,7 @@ const noSenderData=value=>{const text=JSON.stringify(value);for(const secret of 
 async function fixture(t){
   const queue={name:'Fixture ZD421',driverName:'ZDesigner ZD421-203dpi ZPL',dpi:203,isZebra:true,model:'ZD421'},store=createMemoryStore({settings,carriers:{ups:{environment:'production',clientId:'FAKE-ID',clientSecret:'FAKE-SECRET',accountNumber:'FAKE-ACCOUNT'}},shipping:{printerName:queue.name,dpi:203,widthInches:4,heightInches:6,enabledCarriers:['ups'],verifiedAt:'2026-01-01'}}),shipmentStore=createMemoryShipmentStore(),security=createSecurity({store});
   let rateShipment,sideEffects=0;const forbidden=async()=>{sideEffects++;throw Error('No actual purchase, printing or external fetch is allowed in this test.');};
-  const api=createApi({store,shipmentStore,security,fetchImpl:forbidden,printer:{listPrinters:async()=>[queue],printZpl:forbidden},shippingAdapters:{ups:{createShipment:forbidden}},adapters:{ups:async shipment=>{rateShipment=structuredClone(shipment);return {rates:[{carrier:'ups',serviceCode:'03',serviceName:'Fixture Ground',baseCents:1000,currency:'USD'}]};}}});
+  const api=createApi({paymentLedger:fixturePaymentLedger,store,shipmentStore,security,fetchImpl:forbidden,printer:{listPrinters:async()=>[queue],printZpl:forbidden},shippingAdapters:{ups:{createShipment:forbidden}},adapters:{ups:async shipment=>{rateShipment=structuredClone(shipment);return {rates:[{carrier:'ups',serviceCode:'03',serviceName:'Fixture Ground',baseCents:1000,currency:'USD'}]};}}});
   const server=await createAppServer({store,security,apiHandler:api});server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>{server.closeAllConnections();server.close(resolve);}));
   const base=`http://127.0.0.1:${server.address().port}`;let cookie='',csrf='';
   const request=async(route,payload)=>{const response=await fetch(base+route,{method:payload===undefined?'GET':'POST',headers:{cookie,...(payload===undefined?{}:{origin:base,'content-type':'application/json','x-csrf-token':csrf})},body:payload===undefined?undefined:JSON.stringify(payload)});if(response.headers.get('set-cookie'))cookie=response.headers.get('set-cookie').split(';')[0];const body=await response.json();if(body.csrfToken)csrf=body.csrfToken;return {status:response.status,body};};

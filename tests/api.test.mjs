@@ -1,3 +1,4 @@
+import {fixturePaymentLedger} from './register-test-ledger.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -40,7 +41,7 @@ function rate(carrier = 'ups', baseCents = 1000, extra = {}) {
 async function start(t, { adapters = {}, clock = { value: Date.now() } } = {}) {
   const store = createMemoryStore();
   const security = createSecurity({ store, now: () => clock.value });
-  const api = createApi({
+  const api = createApi({paymentLedger:fixturePaymentLedger,
     store, security, now: () => clock.value,
     fetchImpl: async () => { throw new Error('Unexpected outbound network request in an API test'); },
     adapters: Object.fromEntries(['dhl', 'fedex', 'ups', 'usps'].map(id => [id, adapters[id] ?? (async () => ({ rates: [rate(id)], warnings: [] }))])),

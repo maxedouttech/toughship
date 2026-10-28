@@ -1,3 +1,4 @@
+import {fixturePaymentLedger} from './register-test-ledger.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -23,7 +24,7 @@ function fixture({result=completeResult,printFailureAt=0}={}){
   const shipmentStore=createMemoryShipmentStore();let purchases=0,prints=0,preparedId='';
   const quoteId=randomUUID(),shipment={shipDate:'2099-01-01',origin,destination,...pieces[0],packages:pieces,contents:{kind:'goods',description:'Fixture contents',valueCents:3000},packaging:'CUSTOM',signature:'none'};
   const quoteRecord={quote:{id:quoteId,carrier:'ups',serviceCode:'03',serviceName:'Fixture Ground',baseCents:3000,totalCents:3800},shipment};
-  const service=createShippingService({store,security:createSecurity({store}),shipmentStore,getQuote:id=>{assert.equal(id,quoteId);return structuredClone(quoteRecord);},shippingAdapters:{ups:{createShipment:async()=>{purchases++;return result();}}},printer:{listPrinters:async()=>[queue],printZpl:async request=>{
+  const service=createShippingService({paymentLedger:fixturePaymentLedger,store,security:createSecurity({store}),shipmentStore,getQuote:id=>{assert.equal(id,quoteId);return structuredClone(quoteRecord);},shippingAdapters:{ups:{createShipment:async()=>{purchases++;return result();}}},printer:{listPrinters:async()=>[queue],printZpl:async request=>{
     prints++;
     const saved=await shipmentStore.get(preparedId),current=saved.printProgress.boxes.find(box=>box.status==='printing');
     assert.equal(saved.printStatus,'printing');assert.ok(current,'A box print is durably reserved before entering Windows');

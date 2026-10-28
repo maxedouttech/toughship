@@ -1,3 +1,4 @@
+import {fixturePaymentLedger} from './register-test-ledger.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -200,7 +201,7 @@ test('protected record format survives reopen while ordinary metadata and report
 });
 
 test('real HTTP integration applies CSRF and blocks legacy actions or manual duplicate records for a paid guided job',async t=>{
-  const store=createMemoryStore(),jobs=createMemoryShipmentStore([],{now}),security=createSecurity({store,now}),api=createApi({store,security,shipmentStore:jobs,now,fetchImpl:async()=>{throw Error('No carrier call allowed');}}),server=await createAppServer({store,security,apiHandler:api});server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>{server.closeAllConnections();server.close(resolve);}));const base=`http://127.0.0.1:${server.address().port}`;let cookie='',csrf='';
+  const store=createMemoryStore(),jobs=createMemoryShipmentStore([],{now}),security=createSecurity({store,now}),api=createApi({paymentLedger:fixturePaymentLedger,store,security,shipmentStore:jobs,now,fetchImpl:async()=>{throw Error('No carrier call allowed');}}),server=await createAppServer({store,security,apiHandler:api});server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>{server.closeAllConnections();server.close(resolve);}));const base=`http://127.0.0.1:${server.address().port}`;let cookie='',csrf='';
   async function request(route,body,{omitCsrf=false}={}){const response=await fetch(base+route,{method:body?'POST':'GET',headers:{...(cookie?{cookie}:{}),...(body?{origin:base,'content-type':'application/json',...(omitCsrf?{}:{'x-csrf-token':csrf})}:{})},...(body?{body:JSON.stringify(body)}:{})});if(response.headers.get('set-cookie'))cookie=response.headers.get('set-cookie').split(';')[0];const value=await response.json();if(value.csrfToken)csrf=value.csrfToken;return{status:response.status,body:value};}
   await request('/api/session');assert.equal((await request('/api/setup',{pin:'824691',settings})).status,200);assert.equal((await request('/api/website-workflows',payload(),{omitCsrf:true})).status,403);
   const begun=await request('/api/website-workflows',payload());assert.equal(begun.status,200,JSON.stringify(begun.body));const w=begun.body.workflow;

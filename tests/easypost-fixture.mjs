@@ -1,3 +1,4 @@
+import {fixturePaymentLedger} from './register-test-ledger.mjs';
 // Entirely synthetic provider/printer fixture. No network, disk or postage.
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
@@ -69,7 +70,7 @@ export function createEasyPostFixture(options={}){
 
 export async function easyPostApiFixture(t,options={}){
   const network=createEasyPostFixture(options),clock={value:Date.UTC(2099,0,2,16)},store=createMemoryStore({settings:copy(settings),shipping:copy(shipping)}),shipmentStore=createMemoryShipmentStore([], {now:()=>clock.value}),security=createSecurity({store,now:()=>clock.value});let prints=0;
-  const api=createApi({store,security,shipmentStore,now:()=>clock.value,fetchImpl:network.fetchImpl,printer:{listPrinters:async()=>[readyPrinter],printZpl:async()=>({status:'queued',windowsJobId:++prints}),createTestLabel:()=>''},adapters:Object.fromEntries(['fedex','ups','dhl','usps'].map(carrier=>[carrier,async()=>{throw Error('Direct carrier fallback must never run for EasyPost');}]))});
+  const api=createApi({paymentLedger:options.useRealRegister?undefined:fixturePaymentLedger,store,security,shipmentStore,now:()=>clock.value,fetchImpl:network.fetchImpl,printer:{listPrinters:async()=>[readyPrinter],printZpl:async()=>({status:'queued',windowsJobId:++prints}),createTestLabel:()=>''},adapters:Object.fromEntries(['fedex','ups','dhl','usps'].map(carrier=>[carrier,async()=>{throw Error('Direct carrier fallback must never run for EasyPost');}]))});
   const server=await createAppServer({store,security,apiHandler:api});server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>{server.closeAllConnections();server.close(resolve);}));const base=`http://127.0.0.1:${server.address().port}`;let cookie='',csrf='';
   const request=async(path,payload,overrides={})=>{const method=overrides.method||(payload===undefined?'GET':'POST'),response=await fetch(base+path,{method,headers:{cookie,...(method==='GET'?{}:{origin:base,'content-type':'application/json','x-csrf-token':csrf}),...overrides.headers},...(method==='GET'?{}:{body:JSON.stringify(payload??{})})});if(response.headers.get('set-cookie'))cookie=response.headers.get('set-cookie').split(';')[0];const body=await response.json();if(body.csrfToken)csrf=body.csrfToken;return {status:response.status,body};};
   await request('/api/session');assert.equal((await request('/api/setup',{pin:'824691',settings})).status,200);

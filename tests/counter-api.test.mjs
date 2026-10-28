@@ -1,3 +1,4 @@
+import {fixturePaymentLedger} from './register-test-ledger.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
@@ -18,7 +19,7 @@ async function start(t){
   const store=createMemoryStore({managerPinHash:await hashPin(PIN),settings:{configured:true,businessName:'Counter fixture',markupPercent:'20',flatFee:'0.00',pickupMethod:'dropoff',origin:{streetLines:['123 Origin Street'],city:'Modesto',state:'CA',postalCode:'95354',countryCode:'US',timeZone:'America/Los_Angeles',contact:{name:'PRIVATE SENDER',phone:'PRIVATE PHONE'}}}});
   const jobs=createMemoryShipmentStore(),reports=createMemoryReportStore(),security=createSecurity({store,now:()=>clock.value});
   const fetchImpl=async(url,options)=>{requests.push({url,options});return new Response(JSON.stringify(new URL(url).hostname==='api.zippopotam.us'?{'country abbreviation':'US','post code':'95354',places:[{'place name':'Modesto','state abbreviation':'CA'}]}:{features:[{properties:{housenumber:'1600',street:'Pennsylvania Avenue Northwest',city:'Washington',state:'District of Columbia',postcode:'20500',countrycode:'us'}}]}),{headers:{'Content-Type':'application/json'}});};
-  const apiHandler=createApi({store,security,now:()=>clock.value,fetchImpl,shipmentStore:jobs,reportStore:reports});
+  const apiHandler=createApi({paymentLedger:fixturePaymentLedger,store,security,now:()=>clock.value,fetchImpl,shipmentStore:jobs,reportStore:reports});
   const server=await createAppServer({store,security,apiHandler});server.listen(0,'127.0.0.1');await once(server,'listening');
   const base=`http://127.0.0.1:${server.address().port}`;
   t.after(()=>new Promise(resolve=>{server.closeAllConnections();server.close(resolve);}));

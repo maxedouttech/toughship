@@ -196,7 +196,7 @@ test('legacy index metadata is atomically backfilled once from protected origina
   envelope.ciphertext = await secure.encrypt(JSON.stringify(legacy)); await writeFile(filename, JSON.stringify(envelope));
   const reopened = await createShipmentStore({directory, cipher: counted, restrictPermissions: false});
   const before = decryptions, metadata = await reopened.listAll();
-  assert.equal(decryptions, before + 2); assert.equal(metadata[0].reportSchemaVersion, 1);
+  assert.equal(decryptions, before + 2); assert.equal(metadata[0].reportSchemaVersion, 2);
   const ticketed = metadata.find(value => value.id === saved.id), privateOnly = metadata.find(value => value.id === unticketed.id);
   assert.deepEqual(ticketed.payment, {confirmed: true}); assert.equal(ticketed.ticketNumber, 'SILVER-LEGACY');
   assert.equal(privateOnly.ticketNumber, undefined); assert.deepEqual(privateOnly.payment, {confirmed: true});

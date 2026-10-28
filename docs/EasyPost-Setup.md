@@ -1,35 +1,51 @@
 # Automatic FedEx and UPS shipping
 
-ShipSimple 1.16 adds a connection to EasyPost alongside the existing carrier-website option. This is an independent ShipSimple implementation inspired by a simpler shipping workflow; it does not contain PostalPoint code, branding or services.
+ShipSimple 2.0 connects EasyPost to the store's explicitly selected FedEx and/or UPS accounts. The daily counter stays four steps, and its local cash/check register replaces Silver for new sales. This implementation uses ShipSimple branding and code; it does not contain PostalPoint software or services.
 
 ## Before connecting
 
-The store must have its own approved carrier accounts connected in EasyPost. Confirm that EasyPost and the carrier agreements permit this pack-and-ship business to resell shipping using those accounts. Never substitute EasyPost's default discount or Wallet accounts when marking up shipping for customers.
+The store must have its own carrier accounts linked in EasyPost, and its carrier/provider arrangements must permit this pack-and-ship business to resell shipping. Confirm eligibility directly. ShipSimple does not substitute default discount/Wallet accounts for a selected store account, create an account, enroll in a plan or accept terms for the owner.
 
-EasyPost currently publishes a bring-your-own-account baseline of $20 per month plus $0.08 per label, with postage separate. A store's resale arrangement can require different terms. Confirm eligibility and the applicable price directly before enabling live use. ShipSimple does not create an account, enroll in a plan or accept an agreement on the owner's behalf.
+EasyPost publishes a bring-your-own-account baseline of **$20 per month plus $0.08 per label**, with postage separate. A resale arrangement may require different terms. Confirm the applicable price and approval before enabling production use.
 
-Sources checked October 27, 2026: [EasyPost plans](https://learn.easypost.com/choose-your-plan), [API terms](https://legal.easypost.com/), [FedEx account setup](https://docs.easypost.com/carriers/fedex-byoca-guide), [UPS account setup](https://docs.easypost.com/carriers/ups-byoca-guide).
+Primary sources checked October 27, 2026: [EasyPost plans](https://learn.easypost.com/choose-your-plan), [terms](https://legal.easypost.com/), [FedEx account setup](https://docs.easypost.com/carriers/fedex-byoca-guide), [UPS account setup](https://docs.easypost.com/carriers/ups-byoca-guide).
 
 ## One-time manager setup
 
-Use the Windows app's Store setup. Save the store's actual shipping location and contact details. Connect EasyPost using the store's API key and explicitly choose the store's FedEx and/or UPS carrier account IDs. These IDs identify linked accounts; they are not the carrier's website username or shipping account number.
+1. Open the **Windows app → Store setup**. Save the actual store shipping location and business contact details. The customer's return address remains separate.
+2. Choose **Open register setup**. For products, packing, postage and services, enter the store's approved tax percentage or explicitly choose **No tax / exempt**. Save the register settings. Checks are optional; card payments are not connected.
+3. In the EasyPost section, choose test mode first and enter the store's EasyPost API key. Choose the linked store-owned FedEx/UPS carrier accounts, or enter their EasyPost carrier account IDs. These IDs are not a carrier website username or the printed shipping account number. Complete the provider's current carrier-linking steps, including FedEx verification where required.
+4. Confirm that the selected accounts are approved for resale, then save. Only the selected supported carriers are used. A manager can disconnect the provider to return to the carrier-website workflow.
+5. Test a complete shipment and compare the returned service, package count and cost. Test results are marked and cannot be used for customer payment or postage purchase. Production negotiated rates require a later check against the store's actual accounts; a simulated/test result does not prove FASC/ASO price parity.
+6. Select the Zebra's Windows print queue, actual resolution and **4 × 6 inch** stock. Print and inspect the setup test. Automatic EasyPost labels initially require **203 DPI ZPL**. Check physical output and barcode readability before enabling purchases. Begin with USB; Bluetooth needs its own successful installed Windows queue and physical test.
+7. Set encrypted backups and retain an off-PC copy. Switch to production only after the account/printer acceptance checks are complete.
 
-Use a test connection first. Test results are marked and cannot be used to charge a customer or buy postage. FedEx and UPS negotiated account pricing requires production access, so passing simulated or test checks does not establish live FASC/ASO price parity.
-
-Keys remain in the local Windows protected settings. They are never returned in the public session response, placed in browser storage or sent to the hosted preview. Encrypted backups include protected settings; keep the backup password safe.
-
-Select the Zebra's Windows print queue, its actual resolution and 4 by 6 inch stock. Print and inspect the existing setup test before enabling purchases. Initial EasyPost label support is for 203 DPI ZPL. Bluetooth operation and physical ZD421 acceptance require a store test.
+Keys are saved in local Windows-protected settings. The app does not return them in public session data, store them in browser storage or send them to the hosted preview. Protected backups include settings; keep the backup password separately. Never paste keys into chat, source files or screenshots.
 
 ## Daily use
 
-Enter the sender, recipient and every box. When automatic shipping is connected, ShipSimple requests eligible FedEx/UPS prices using only the chosen store accounts. The customer price adds the saved markup once and packing once. Select the service, check details, collect payment in Silver, then confirm payment to buy and print. Save the Silver ticket number for reporting.
+1. **Addresses:** enter the sender's name, phone and return address, then the separate recipient's name, phone and delivery address. Complete the contacts before requesting rates.
+2. **Boxes:** enter every packed box's own weight and outside dimensions, then any packing charges.
+3. **Shipping options:** choose a returned service. ShipSimple applies the saved markup once and packing once. A relevant shipment change invalidates old prices and requires fresh rates.
+4. **Payment & labels:** review the shipment, open its linked ShipSimple register sale and collect cash or a manager-enabled check. The register applies the saved approved tax rules. Wait for the durable **PAID** receipt, then return to buy and print the reviewed labels. A checkbox, typed transaction number or unrelated sale cannot authorize postage purchase. A refunded source charge cannot authorize a new purchase.
+5. Check the correct physical label for every box, attach it to the matching box and save the finished shipment. Print the saved register receipt for the customer when needed.
 
-A multi-box quote uses a real grouped EasyPost Order and each box's own weight and dimensions. It does not multiply the first box's rate. Each purchased box must have its own tracking number and saved label. See [EasyPost Orders](https://docs.easypost.com/docs/orders).
+The register receives canonical shipment/packing charges, so they are not marked up again there. Silver ticket numbers on old records remain historical. Do not collect a second payment in Silver for a new ShipSimple sale.
 
-This first connection handles ordinary domestic parcels in your own packaging. Declared value or extra insurance, international customs and 300 DPI labels currently use the carrier website. International shipments require itemized customs per box before EasyPost creates its immutable quote object. Unsupported services or options show a clear explanation rather than quietly omitting them.
+A multi-box request uses a real grouped EasyPost Order with each box's measurements; it does not multiply the first box's price. Each purchased box needs its own tracking number and original label. See [EasyPost Orders](https://docs.easypost.com/docs/orders).
 
-If a purchase is interrupted, check the saved shipment and the carrier account before creating another label. A manager can retrieve the original EasyPost labels for the exact saved shipment without buying postage or printing again. Only a complete, checked label group clears its hold. Original labels are saved locally for reprinting. A sent print job does not prove a physical label printed, and a submitted refund does not prove the carrier approved it.
+## Supported boundaries and website fallback
+
+This connection currently handles supported ordinary domestic US parcels in the store's own packaging. International/customs, extra declared-value/insurance purchase, unsupported services and automatic 300 DPI labels are blocked in this provider path. A complete per-box customs and value contract is required before adding international automation.
+
+Use the carrier website for those shipments. The FedEx button opens FASCnet, whose actual shipping program still needs to be identified; UPS opens its website. Enter the actual carrier cost before store markup for all boxes, collect the linked ShipSimple register payment, then complete the carrier purchase/labels there and save the tracking here. Existing website logins do not by themselves provide automatic account access in this connection.
+
+## Interrupted payment, purchase or printing
+
+Open the original saved sale/shipment before retrying. Check whether the sale is already paid, whether the carrier already purchased the shipment, and what remains in the Windows print queue. Never delete protected records to clear a hold.
+
+A manager can retrieve original EasyPost labels for the exact saved shipment without buying or printing again. Only a complete checked label group clears a recovery hold. Saved originals can then be reprinted deliberately. A queued print does not prove physical output. A register cash refund does not cancel a carrier label, and a requested carrier refund does not establish approval.
 
 ## Verification limits
 
-No production EasyPost key, linked store account, real purchase or physical printer test was available during this implementation. Automated fixtures prove application behavior under controlled responses. They do not establish account eligibility, actual negotiated prices, carrier acceptance or successful physical printing. The hosted link is a layout/price-entry preview; protected records and provider connections use the Windows app.
+No production EasyPost account purchase or physical ZD421 acceptance was performed during implementation. Isolated fixtures verify controlled application behavior, not eligibility, actual negotiated rates, carrier acceptance, barcode scanning or physical printing. Card processing and delivered email/SMS are not connected. The hosted link previews the layout and manual calculations; provider connections, saved sales, protected records and printing require the Windows app. See [2.0 verification](Validation-Report-2.0.md).

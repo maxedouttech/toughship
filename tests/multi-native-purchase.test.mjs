@@ -1,3 +1,4 @@
+import {fixturePaymentLedger} from './register-test-ledger.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -29,7 +30,7 @@ for(const [carrier,definition]of Object.entries(definitions))for(const packageCo
   const store=createMemoryStore({settings:{origin,configured:true,markupPercent:'20',flatFee:'1.23',pickupMethod:'dropoff'},shipping:{printerName:queue.name,dpi:203,widthInches:4,heightInches:6,verifiedAt:'2026-10-21T19:00:00.000Z',enabledCarriers:[carrier],dhl4x6Validated:true},carriers:{[carrier]:definition.credentials}});
   const shipmentStore=createMemoryShipmentStore(),calls=[],printed=[];let preparedId='';
   const quoteRecord={quote:{id:quoteId,carrier,serviceCode:definition.serviceCode,serviceName:'Isolated native group',baseCents:4237,totalCents:5207},shipment,carrierOptions:{}};
-  const service=createShippingService({store,security:createSecurity({store}),shipmentStore,now,getQuote:id=>{assert.equal(id,quoteId);return structuredClone(quoteRecord);},shippingAdapters:{[carrier]:definition.adapter},fetchImpl:async(url,init)=>{
+  const service=createShippingService({paymentLedger:fixturePaymentLedger,store,security:createSecurity({store}),shipmentStore,now,getQuote:id=>{assert.equal(id,quoteId);return structuredClone(quoteRecord);},shippingAdapters:{[carrier]:definition.adapter},fetchImpl:async(url,init)=>{
     calls.push({url,...init});
     if(url===definition.authUrl){assert.equal(init.method,'POST');return json({access_token:'fixture-token'});}
     // No network fallback: every unexpected host or endpoint fails this fixture.

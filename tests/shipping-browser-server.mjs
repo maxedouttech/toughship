@@ -1,3 +1,4 @@
+import {fixturePaymentLedger} from './register-test-ledger.mjs';
 /**
  * ISOLATED BROWSER QA ONLY.
  * All settings/jobs are in memory. All carrier and printer dependencies are fake.
@@ -112,7 +113,7 @@ export async function createShippingBrowserFixture({
     },
   };
   const fetchImpl=async()=>{counters.blockedExternalRequests++;throw new Error('EXTERNAL NETWORK DISABLED IN ISOLATED SHIPPING QA');};
-  const apiHandler=createApi({store,security,shipmentStore,reportStore:createMemoryReportStore(),adapters,shippingAdapters,printer,fetchImpl});
+  const apiHandler=createApi({paymentLedger:fixturePaymentLedger,store,security,shipmentStore,reportStore:createMemoryReportStore(),adapters,shippingAdapters,printer,fetchImpl});
   const server=await createAppServer({store,security,apiHandler,fetchImpl});
   return {server,store,shipmentStore,counters,security,printer,adapters,shippingAdapters};
 }

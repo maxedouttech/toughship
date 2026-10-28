@@ -1,3 +1,4 @@
+import {fixturePaymentLedger} from './register-test-ledger.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
@@ -22,7 +23,7 @@ async function fixture(t,{shipmentStore=createMemoryShipmentStore(),flatFee='0.0
   const security=createSecurity({store});let sideEffects=0;
   const forbidden=async()=>{sideEffects++;throw new Error('Unexpected real shipment or print action');};
   const printer={listPrinters:async()=>[queue],printZpl:forbidden,createTestLabel:forbidden};
-  const api=createApi({store,security,shipmentStore,printer,fetchImpl:forbidden,shippingAdapters:{ups:{createShipment:forbidden,voidShipment:forbidden}},adapters:{ups:async()=>({rates:[{carrier:'ups',serviceCode:'03',serviceName:'Fixture Ground',baseCents:1000,currency:'USD'}]})}});
+  const api=createApi({paymentLedger:fixturePaymentLedger,store,security,shipmentStore,printer,fetchImpl:forbidden,shippingAdapters:{ups:{createShipment:forbidden,voidShipment:forbidden}},adapters:{ups:async()=>({rates:[{carrier:'ups',serviceCode:'03',serviceName:'Fixture Ground',baseCents:1000,currency:'USD'}]})}});
   const server=await createAppServer({store,security,apiHandler:api});server.listen(0,'127.0.0.1');await once(server,'listening');
   t.after(()=>new Promise(resolve=>{server.closeAllConnections();server.close(resolve);}));
   const base=`http://127.0.0.1:${server.address().port}`;let cookie='',csrf='';
@@ -34,7 +35,7 @@ test('completed website records use protected markup and preserve staff reported
   const f=await fixture(t),result=await f.request('/api/shipments/manual',manual());
   assert.equal(result.status,200,JSON.stringify(result.body));assert.equal(result.body.status,'external_completed');assert.equal(result.body.source,'website');assert.equal(result.body.ticketNumber,'SILVER-123');
   assert.equal(result.body.customerTotalCents,1200);assert.equal(result.body.carrierEstimateCents,1000);assert.equal(result.body.staffReportedCarrierCostCents,1000);assert.equal(result.body.carrierChargeCents,null);assert.equal(result.body.externalCompletionConfirmed,true);
-  const saved=await f.shipmentStore.get(result.body.id);assert.equal(saved.shipment.origin,'95354');assert.deepEqual(saved.payment,{confirmed:true});assert.deepEqual(saved.labels,[]);assert.deepEqual(saved.documents,[]);
+  const saved=await f.shipmentStore.get(result.body.id);assert.equal(saved.shipment.origin,'95354');assert.deepEqual(saved.payment,{confirmed:true,source:'test_fixture',saleId:null});assert.deepEqual(saved.labels,[]);assert.deepEqual(saved.documents,[]);
   assert.equal(saved.pricingRule.markupPercent,'20');assert.equal(saved.manualInputFingerprint.length,64);assert.equal(JSON.stringify(result.body).includes('Example St'),false);
   const report=buildReport({records:await f.shipmentStore.listAll()});assert.equal(report.totals.confirmedCount,0);assert.equal(report.totals.staffReportedCount,1);assert.equal(report.totals.staffReportedDifferenceCents,200);
   for(const action of ['purchase','print'])assert.equal((await f.request(`/api/shipments/${result.body.id}/${action}`,{paymentConfirmed:true,customerTotalCents:1200,confirmed:true,printerChecked:true})).status,409);

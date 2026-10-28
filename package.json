@@ -1,9 +1,9 @@
 {
   "name": "shipsimple-counter",
-  "version": "1.16.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "A Windows shipping counter with carrier rates, paid-confirmed label purchases, and saved Zebra labels.",
+  "description": "A local Windows pack-and-ship counter with a cash/check register, paid-linked labels, receiving and mailbox rentals.",
   "scripts": {"start": "node server.mjs", "test": "node --test tests/*.test.mjs", "test:browser:server":"node tests/browser-server.mjs"},
   "engines": {"node": ">=22"}
 }
