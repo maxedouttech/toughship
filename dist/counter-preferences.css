@@ -1,0 +1,55 @@
+.display-preferences{border-top:2px solid var(--line,#d8e2e5);margin-top:28px;padding-top:24px;display:grid;gap:18px;text-align:left}
+.display-preferences h3{font:800 24px/1.25 'Segoe UI',sans-serif;margin:0}
+.display-preferences p{margin:0;line-height:1.6}
+.display-preferences>label:not(.display-preference-check){display:grid;gap:8px;font-weight:700}
+.display-preferences select{width:100%;min-height:52px;padding:10px;border-radius:8px;font:inherit}
+.display-preference-check{display:flex!important;align-items:flex-start;gap:14px;padding:14px;border:1px solid var(--line,#d8e2e5);border-radius:8px;cursor:pointer}
+.display-preference-check input{width:24px!important;height:24px!important;min-height:0!important;flex:0 0 24px;margin:3px 0 0;accent-color:#176b65}
+.display-preference-check strong,.display-preference-check small{display:block;line-height:1.5}
+.display-preference-check small{font-size:15px;font-weight:400;margin-top:4px}
+.display-preferences-status{min-height:24px;font-size:15px}
+.display-shortcut-help{font-size:15px;display:none}
+html[data-counter-shortcuts=true] .display-shortcut-help{display:block}
+.counter-number-pad{position:fixed;z-index:1500;right:18px;bottom:18px;width:min(330px,calc(100vw - 28px));padding:16px;border-radius:14px;border:2px solid #176b65;background:#fff;color:#20343b;box-shadow:0 8px 40px #102e4140;max-height:calc(100dvh - 28px);overflow:auto}
+.counter-number-pad-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px;font-size:16px;line-height:1.3}
+.counter-number-pad-heading strong{max-width:210px;overflow-wrap:anywhere}
+.counter-number-pad button{font:700 21px/1.1 'Segoe UI',sans-serif;border:1px solid #9db4ba;background:#f2f7f7;color:#20343b;border-radius:8px;min-height:54px;padding:10px;cursor:pointer}
+.counter-number-pad-heading button{font-size:17px;background:#176b65;color:#fff;border-color:#176b65}
+.counter-number-pad output{display:block;font:700 27px/1.3 'Segoe UI',sans-serif;padding:10px 12px;background:#edf5f3;border:1px solid #a6c5bf;border-radius:8px;overflow-wrap:anywhere;margin-bottom:12px}
+.counter-number-pad-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.counter-number-pad .number-pad-clear{grid-column:1/-1;font-size:17px}
+.counter-number-pad button:disabled{opacity:.45;cursor:default}
+.counter-number-pad button:focus-visible,.display-preferences :focus-visible{outline:3px solid #a45a0a;outline-offset:3px}
+.counter-station .skip{top:10px;transform:translateY(-200%)}
+.counter-station .skip:focus{transform:none;background:#176b65;color:#fff}
+@media screen{
+html[data-counter-large=true] body.counter-station{font-size:20px}
+html[data-counter-large=true] .counter-station :is(button,input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:20px!important;min-height:56px!important}
+html[data-counter-large=true] .counter-station :is(label,legend){font-size:19px!important}
+html[data-counter-large=true] .counter-station :is(p,small,dt,dd,th,td){font-size:18px!important;line-height:1.55!important}
+html[data-counter-large=true] .counter-station :is(h2,h3){font-size:26px!important;line-height:1.3!important}
+html[data-counter-large=true] .counter-station :is(.station-nav-button,.station-nav-bottom button){font-size:18px!important;white-space:normal}
+html[data-counter-large=true] .counter-station .station-step-navigation button{min-height:88px!important;flex-wrap:wrap;gap:6px}
+html[data-counter-large=true] .counter-station dialog{max-width:calc(100vw - 24px)}
+html[data-counter-theme=dark]{color-scheme:dark;--ink:#e5eeef;--muted:#bbcccf;--green:#75d4bc;--green-dark:#97e3cf;--line:#52696f;--white:#20353b;--lime:#234a43}
+html[data-counter-theme=dark] body.counter-station{background:#15282e;color:#e5eeef}
+html[data-counter-theme=dark] .counter-station :is(dialog,.panel,.price-panel,.people-card,.station-connection,.station-step-navigation,.station-step-navigation button,.station-payment,.station-manual-payment,.station-auto-payment,.notice,.quiet-card,.counter-number-pad){background:#20353b;color:#e5eeef;border-color:#52696f}
+html[data-counter-theme=dark] .counter-station :is(.station-mini-summary,.people-store-origin,.package-box,.box-legend,.carrier-card,.rate-option,.carrier-health-item,.register-surface,.register-sale-row,.register-discount-controls,.register-card-unavailable,.register-dialog>.dialog-heading,.ca-panel,.ca-record,.ca-check,.ms-summary>div,.ms-tabs,.ms-panel,.ms-notice,.ms-connection-note,.ms-record,.ms-charge,.me-row,.me-panel,.cu-panel,.cu-label-picture,.cu-barcode-note,.cu-import-counts>div,.cu-table,.cu-table caption,.checkout-summary,.manager-recovery,.printer-test,.ops-filter,.ops-empty,.ops-inline-form,.ops-handover,.ops-claim,.ops-form-actions,.backup-inspection-summary,.readiness-heading,.readiness-summary>div,.readiness-item,.box-preset-form,.report-table th,.customs-entry,.packaging-choice){background:#20353b!important;color:#e5eeef!important;border-color:#52696f!important}
+html[data-counter-theme=dark] .counter-station :is(section,article,fieldset,details,summary,table,tr,thead,tbody,th,td,dl,dt,dd){border-color:#52696f}
+html[data-counter-theme=dark] .counter-station :is(p,label,legend,small,dt,dd,td,th,h1,h2,h3,h4,strong,span,summary){color:inherit!important}
+html[data-counter-theme=dark] .counter-station :is(.intro-copy,.field-hint,.dialog-intro,.station-panel-intro,.counter-status){color:#bbcccf}
+html[data-counter-theme=dark] .counter-station :is(input,select,textarea){background:#172a30!important;color:#f0f5f5!important;border-color:#789399!important}
+html[data-counter-theme=dark] .counter-station :is(input,textarea)::placeholder{color:#aebfc3;opacity:1}
+html[data-counter-theme=dark] .counter-station button{background:#2b454b;color:#e5eeef;border-color:#789399}
+html[data-counter-theme=dark] .counter-station button[class*=primary]{background:#277c6e;color:#fff;border-color:#6bc0aa}
+html[data-counter-theme=dark] .counter-station button:hover:not(:disabled){background:#365b60}
+html[data-counter-theme=dark] .counter-station :is(.people-heading,.people-recipient .people-heading,.station-step-navigation .is-current,.counter-number-pad output,.display-preference-check){background:#25473f;color:#e1f5ee;border-color:#6a9a8b}
+html[data-counter-theme=dark] .counter-station :is(.notice.amber,.field-error,[role=alert],.register-error,.register-card-unavailable,.ca-error,.ms-error,.me-error,.cu-error,.ms-badge.is-attention,.ca-badge.is-attention,.readiness-badge){color:#ffd6a3!important;background:#443927!important}
+html[data-counter-theme=dark] .counter-station #price-empty{color:#bbcccf}
+html[data-counter-theme=dark] .counter-station :is(a,.text-button){color:#9adfcf}
+html[data-counter-theme=dark] .counter-station .station-navigation{background:#122228}
+html[data-counter-theme=dark] .counter-station :focus-visible{outline:3px solid #ffce8c!important;outline-offset:3px}
+html[data-counter-theme=dark] .counter-station :is(.display-preferences,.counter-number-pad){color:#e5eeef}
+}
+@media(max-width:640px){.counter-number-pad{right:10px;bottom:10px;width:min(300px,calc(100vw - 20px));padding:12px}.counter-number-pad button{min-height:48px}.display-preference-check{padding:10px}}
+@media print{.counter-number-pad,.display-preferences{display:none!important}}

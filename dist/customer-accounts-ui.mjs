@@ -2,7 +2,7 @@
 const node=(tag,text,css)=>{const value=document.createElement(tag);if(text!==undefined)value.textContent=String(text);if(css)value.className=css;return value;};
 const money=value=>Number.isSafeInteger(value)?new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(value/100):'Not set';
 const dollars=value=>Number.isSafeInteger(value)?(value/100).toFixed(2):'';
-const paymentNames={unpaid:'Unpaid',part_paid:'Part paid',paid:'Paid in register',void:'Void',issuing:'Saving invoice — not ready for payment',voiding:'Cancelling invoice — payments stopped'};
+const paymentNames={unpaid:'Unpaid',part_paid:'Part paid',paid:'Paid in register',void:'Void',issuing:'Saving invoice â€” not ready for payment',voiding:'Cancelling invoice â€” payments stopped'};
 function amount(raw){const text=String(raw).trim();if(!/^(?:0|[1-9]\d{0,6})(?:\.\d{1,2})?$/.test(text))throw Error('Enter a dollar amount such as 25.00.');const[whole,fraction='']=text.split('.');return Number(BigInt(whole)*100n+BigInt(fraction.padEnd(2,'0')));}
 function count(raw){if(!/^[1-9]\d{0,6}$/.test(String(raw))||Number(raw)>1000000)throw Error('Enter a whole number from 1 to 1,000,000.');return Number(raw);}
 

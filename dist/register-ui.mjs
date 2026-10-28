@@ -182,6 +182,13 @@ export function initRegisterUI(){
   document.addEventListener('shipsimple:manager',()=>{staffAccess=null;armManagerExpiry();expireManagerView();});
   document.addEventListener('shipsimple:staff',event=>{staffAccess=event.detail||null;armManagerExpiry();expireManagerView();});
   document.addEventListener('shipsimple:state',()=>{staffAccess=null;armManagerExpiry();if(dialog.open)expireManagerView();});
+  document.addEventListener('shipsimple:inventory-updated',()=>{
+    if(!dialog.open)return;
+    // Keep a catalog editor's original revision: refreshing only its revision
+    // would allow its older quantity fields to overwrite a received delivery.
+    if(currentView==='settings'||busy){notice('Stock changed after a counted delivery. Close and reopen this screen to review the current counts before saving.');return;}
+    run(async()=>{await load();if(currentView==='sale'&&cart&&cart.status==='open'){const saved=await api(`/api/register/carts/${encodeURIComponent(cart.id)}`,undefined,'GET');cart=saved.cart||saved;renderSale();publishDisplay();}});
+  });
   document.addEventListener('shipsimple:manual-selection',()=>{const selection=getManualSelection();if(manualSale&&manualSale.fingerprint!==selection?.fingerprint){$('station-manual-register').textContent='Open register & take payment';}});
   $('confirm-reset')?.addEventListener('click',()=>{manualSale=null;if($('station-manual-register'))$('station-manual-register').textContent='Open register & take payment';});
 }

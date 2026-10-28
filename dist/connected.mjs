@@ -6,6 +6,7 @@ import {getSenderInput,validateSenderFields} from './sender-ui.mjs';
 import {isCounterCarrierActive,carrierPortal} from './counter-profile.mjs';
 import {displayServiceName} from './service-label.mjs';
 import {getCustomsInput} from './customs-entry.mjs';
+import {getPackagingInput} from './packaging-ui.mjs';
 import {filterCarrierRates} from './rate-filter.mjs';
 import {reviewShipment} from './shipment-guards.mjs';
 
@@ -98,7 +99,7 @@ function showErrors(errors={}){
   if(first==='setup')openManager();else if(first==='customs')$('customs-check').focus();else packageField(first)?.focus();
 }
 function clearErrors(){document.querySelectorAll('#package-form .field-error').forEach(error=>error.textContent='');document.querySelectorAll('#package-form [aria-invalid]').forEach(field=>field.removeAttribute('aria-invalid'));}
-function shipmentPayload(){return {...packageData(),...Object.fromEntries(newFields.map(id=>[id,$(id).value.trim()])),customsConfirmed:$('customs-check').checked,...(getCustomsInput()?{customs:getCustomsInput()}:{}),recipientContact:Object.fromEntries(['name','phone','company','email'].map(key=>[key,$('counter-recipient-'+key)?.value.trim()||''])),...(getSenderInput()?{sender:getSenderInput()}:{})};}
+function shipmentPayload(){return {...packageData(),...Object.fromEntries(newFields.map(id=>[id,$(id).value.trim()])),customsConfirmed:$('customs-check').checked,...(getCustomsInput()?{customs:getCustomsInput()}:{}),...(getPackagingInput()?{packagingDetails:getPackagingInput()}:{}),recipientContact:Object.fromEntries(['name','phone','company','email'].map(key=>[key,$('counter-recipient-'+key)?.value.trim()||''])),...(getSenderInput()?{sender:getSenderInput()}:{})};}
 function fingerprint(){return JSON.stringify(shipmentPayload());}
 function invalidate(){generation++;controller?.abort();controller=null;search=null;selected=null;document.body.classList.remove('auto-selected');$('auto-price-content').hidden=true;$('rate-options').replaceChildren();$('rate-filters').hidden=true;$('carrier-health').replaceChildren();$('rates-error').hidden=true;$('rate-message').textContent='Your connected carriers will appear here.';setSearching(false);document.dispatchEvent(new CustomEvent('shipsimple:invalidate'));}
 function setSearching(busy){const button=$('package-form').querySelector('[type=submit]');button.disabled=busy;button.textContent=busy?'Checking carriers…':state&&automatic?'Find shipping prices →':'Continue to shipping prices →';$('automatic-results').setAttribute('aria-busy',String(busy));}
@@ -234,7 +235,7 @@ try{if(location.hostname==='127.0.0.1'){
     document.querySelector('footer').lastElementChild.textContent='Shipment details stay in memory. Carrier API requests go directly to official carrier endpoints.';
   }}}
 }catch{/* Hosted static previews retain the clearly labelled website/manual workflow. */}finally{if(openingRecords){openingRecords.remove();document.querySelector('main').inert=false;document.querySelector('.topbar').inert=false;}}
-if(!state){const local=location.hostname==='127.0.0.1';const notice=text('p',local?'The local counter connection is unavailable. Reload the page or reopen Start ShipSimple before quoting.':'ShipSimple 2.1.0 web preview. The register, mailbox records, protected reports and backups run in the Windows app. This page previews shipping details and manual price comparison.','preview-notice');if(!local){const link=text('a','Open installed Windows counter ↗');link.href='http://127.0.0.1:4173';link.target='_blank';link.rel='noopener noreferrer';notice.append(document.createTextNode(' '),link);}document.querySelector('.intro').after(notice);if(local){document.querySelectorAll('#package-form input,#package-form select,#package-form button,#carrier-cards input,#carrier-cards select,#carrier-cards button').forEach(field=>field.disabled=true);$('settings-button').disabled=true;$('markup-button').disabled=true;}}
+if(!state){const local=location.hostname==='127.0.0.1';const notice=text('p',local?'The local counter connection is unavailable. Reload the page or reopen Start ShipSimple before quoting.':'ShipSimple 2.2.0 web preview. The register, mailbox records, protected reports and backups run in the Windows app. This page previews shipping details and manual price comparison.','preview-notice');if(!local){const link=text('a','Open installed Windows counter ↗');link.href='http://127.0.0.1:4173';link.target='_blank';link.rel='noopener noreferrer';notice.append(document.createTextNode(' '),link);}document.querySelector('.intro').after(notice);if(local){document.querySelectorAll('#package-form input,#package-form select,#package-form button,#carrier-cards input,#carrier-cards select,#carrier-cards button').forEach(field=>field.disabled=true);$('settings-button').disabled=true;$('markup-button').disabled=true;}}
 
 export function getContext(){return {state,automatic,selected:retailQuote(selected),shipment:state?shipmentPayload():null,generation};}
 export function getConnectionAccess(){return {state,automatic};}

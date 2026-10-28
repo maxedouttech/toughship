@@ -7,6 +7,7 @@ import {COUNTER_PROFILE,isCounterCarrierActive,carrierPortal} from './counter-pr
 import {displayServiceName} from './service-label.mjs';
 import {deliveryAddressNeedsReview} from './shipping-assistance-ui.mjs';
 import {validateCustomsEntry} from './customs-entry.mjs';
+import {validatePackagingEntry} from './packaging-ui.mjs';
 
 const $=id=>document.getElementById(id);
 const node=(tag,text,css)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(css)el.className=css;return el;};
@@ -34,7 +35,7 @@ function checkAddresses(){
   let missing=null;for(const[id,message]of required){const input=$(id);if(input&&!input.value.trim()){fieldError(input,message);missing??=input;}}
   if(missing){setStep(0);missing.focus();announce('Finish the highlighted address fields.');return false;}return true;
 }
-function checkBoxes(){const result=validateCounterFields();if(result.valid){if(validateCustomsEntry())return true;setStep(1,{focus:false});document.getElementById('itemized-customs-error')?.focus();return false;}const first=document.querySelector('#package-form [aria-invalid=true]');if(first){setStep(addresses.contains(first)?0:1);first.focus();}else setStep(1);announce('Check the highlighted box or shipping details.');return false;}
+function checkBoxes(){const result=validateCounterFields();if(result.valid){setStep(1,{focus:false});if(!validatePackagingEntry())return false;if(validateCustomsEntry())return true;document.getElementById('itemized-customs-error')?.focus();return false;}const first=document.querySelector('#package-form [aria-invalid=true]');if(first){setStep(addresses.contains(first)?0:1);first.focus();}else setStep(1);announce('Check the highlighted box or shipping details.');return false;}
 function goToStep(index){
   if(index<activeStep){setStep(index);return;}
   if(index>0&&!checkAddresses())return;

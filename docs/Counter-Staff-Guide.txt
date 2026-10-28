@@ -1,5 +1,5 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.1.0
+Version 2.2.0
 
 START HERE
 Open the installed Windows app. Use Who's working? if sign-in is required.
@@ -86,3 +86,11 @@ Count the actual till cash when asked and save the closing count.
 Clock out, then sign out if staff sign-in is used.
 The owner reviews reports, unfinished paid work and the encrypted backup.
 Keep the current manual scale and Zebra. No new device is needed for this routine.
+
+OPTIONAL TOOLS ADDED IN 2.2
+Quick guide > Make this screen comfortable changes screen colors and text size.
+The number pad and keyboard shortcuts are optional and off until enabled.
+Labels & product import > Stock & orders records supplier orders and deliveries.
+Count accepted and damaged items separately. Nothing is ordered from a supplier.
+Ask the owner to import customer contacts or change a rented mailbox number/size.
+These tools do not change the four everyday shipping steps.
