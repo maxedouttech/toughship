@@ -3,6 +3,8 @@ import {packageCount,packageLabel,packageDetailsLines,packageField,showPackageEr
 import {formatMoney,parseMoneyToCents} from './quote-core.mjs';
 import {retailQuote,getPackingSelection} from './packing-state.mjs';
 import {getSenderInput,validateSenderFields} from './sender-ui.mjs';
+import {isCounterCarrierActive,carrierPortal} from './counter-profile.mjs';
+import {displayServiceName} from './service-label.mjs';
 
 const $=id=>document.getElementById(id);
 const NAMES={dhl:'DHL Express',fedex:'FedEx',ups:'UPS',usps:'USPS'};
@@ -54,6 +56,29 @@ for(const id of Object.keys(NAMES)){
   remove.addEventListener('click',async()=>{if(!confirm(`Remove the saved ${NAMES[id]} API connection from this Windows user?`))return;try{state=await api(`/api/carriers/${id}`,{},'DELETE');form.reset();invalidate();refreshState();renderManager();announce(`${NAMES[id]} connection removed.`);}catch(error){$('manager-error').textContent=error.message;}});
 }
 
+const providerSection=document.createElement('section');providerSection.id='easypost-setup';providerSection.className='provider-setup';providerSection.hidden=true;
+providerSection.append(fragment(`<h3>Automatic FedEx & UPS prices</h3><p class="field-hint">Connect EasyPost to the store’s approved carrier accounts once. Staff then enter a shipment here, choose a price, and confirm payment in Silver before buying labels. Only the carrier accounts you select below are used.</p><p id="easypost-setup-status" role="status"></p><form id="easypost-form" autocomplete="off"><label>EasyPost API key<input type="password" id="easypost-key" autocomplete="off" maxlength="4096" placeholder="Not connected"></label><p class="field-hint">The key is saved securely for this Windows user. A saved key is never shown again. Leave it blank to keep the existing key.</p><label>Connection mode<select id="easypost-environment"><option value="sandbox">Test mode — no customer charges or label purchases</option><option value="production">Live mode — real store shipping account</option></select></label><div class="provider-account-grid"><label>FedEx carrier account ID<input id="easypost-fedex" maxlength="128" autocomplete="off" list="easypost-fedex-accounts" placeholder="ca_… or leave blank"><datalist id="easypost-fedex-accounts"></datalist></label><label>UPS carrier account ID<input id="easypost-ups" maxlength="128" autocomplete="off" list="easypost-ups-accounts" placeholder="ca_… or leave blank"><datalist id="easypost-ups-accounts"></datalist></label></div><button type="button" class="secondary-button" id="easypost-load-accounts">Find saved carrier accounts</button><p class="field-hint">Choose the store’s own carrier account IDs from EasyPost. Leave a carrier blank to leave it off. For a new key, save its account IDs first; account discovery uses the saved key.</p><label class="checkbox-label"><input type="checkbox" id="easypost-resale"><span>I confirmed that these carrier accounts may be used for this store’s resale shipping and label purchases.</span></label><p class="field-error" id="easypost-error" role="alert"></p><button class="primary-button full-width" id="easypost-save" type="submit">Save automatic shipping connection</button></form><p class="field-hint">Automatic shipping currently supports ordinary domestic US parcels in your own boxes. Use the carrier website for international shipments or other unsupported options. Real labels also require a completed Zebra printer test.</p>`));
+$('manager-lock').before(providerSection);
+const providerFees=text('p','EasyPost is a separate paid service. Its published Bring Your Own Carrier Account plan is $20/month plus $0.08 per label. Confirm current pricing and the store’s carrier resale eligibility before live use. ','field-hint');const providerDocs=document.createElement('a');providerDocs.href='https://www.easypost.com/pricing';providerDocs.target='_blank';providerDocs.rel='noopener noreferrer';providerDocs.textContent='EasyPost pricing & plan details';providerFees.append(providerDocs);providerSection.append(providerFees);
+const disconnectProvider=text('button','Disconnect automatic shipping','text-button');disconnectProvider.type='button';disconnectProvider.id='easypost-disconnect';disconnectProvider.hidden=true;providerSection.append(disconnectProvider);
+disconnectProvider.addEventListener('click',async()=>{if(managerBusy||!confirm('Disconnect EasyPost and return to entering carrier website prices? Saved shipments and original labels stay on this PC.'))return;managerBusy=true;disconnectProvider.disabled=true;$('easypost-error').textContent='';try{state=await api('/api/providers/easypost',{},'DELETE');modeChosen=false;invalidate();clearQuotes();refreshState();renderManager();announce('Automatic shipping disconnected. Saved shipments are kept. Use carrier website prices.');}catch(error){$('easypost-error').textContent=error.message;}finally{managerBusy=false;disconnectProvider.disabled=false;}});
+$('easypost-form').addEventListener('submit',async event=>{
+  event.preventDefault();if(managerBusy)return;managerBusy=true;$('easypost-save').disabled=true;$('easypost-error').textContent='';
+  try{state=await api('/api/providers/easypost',{apiKey:$('easypost-key').value.trim(),environment:$('easypost-environment').value,carrierAccounts:{fedex:$('easypost-fedex').value.trim(),ups:$('easypost-ups').value.trim()},resaleConfirmed:$('easypost-resale').checked});invalidate();clearQuotes();refreshState();renderManager();announce(state.easypost?.configured?'Automatic shipping connection saved. Find a price to check account access.':'Connection saved. Finish the carrier account setup to get automatic prices.');}
+  catch(error){$('easypost-error').textContent=error.message;}finally{$('easypost-key').value='';managerBusy=false;$('easypost-save').disabled=false;}
+});
+$('easypost-load-accounts').addEventListener('click',async()=>{
+  if(managerBusy)return;managerBusy=true;$('easypost-load-accounts').disabled=true;$('easypost-error').textContent='';
+  try{const result=await api('/api/providers/easypost/accounts',undefined,'GET');for(const id of ['fedex','ups']){const list=$('easypost-'+id+'-accounts');list.replaceChildren();for(const account of result.accounts||[]){const carrier=String(account.carrier||'').toLowerCase();if(!carrier.includes(id))continue;list.append(new Option([account.name,account.carrier].filter(Boolean).join(' · '),account.id));}}$('easypost-setup-status').textContent=`${(result.accounts||[]).length} carrier accounts found. Choose the store’s FedEx and UPS account IDs below.`;}
+  catch(error){$('easypost-error').textContent=error.message;}finally{managerBusy=false;$('easypost-load-accounts').disabled=false;}
+});
+function renderEasyPostSetup(){
+  const provider=state?.easypost||{};providerSection.hidden=!state?.manager?.configured||!state?.manager?.unlocked;
+  disconnectProvider.hidden=!provider.configured;
+  $('easypost-key').value='';$('easypost-key').placeholder=provider.configured?'Saved — leave blank to keep':'Paste the EasyPost key';$('easypost-environment').value=provider.environment||'sandbox';for(const id of ['fedex','ups'])$('easypost-'+id).value=provider.carrierAccounts?.[id]||'';$('easypost-resale').checked=provider.resaleConfirmed===true;
+  $('easypost-setup-status').textContent=provider.configured?(provider.environment==='production'?'Live connection saved. Verify a real account quote before customer use.':'Test connection saved. Test prices cannot be charged or purchased.'):'Not connected. Carrier website price entry is available.';
+}
+
 function showErrors(errors={}){
   for(const [id,message]of Object.entries(errors)){
     const field=packageField(id),error=field?document.getElementById(field.getAttribute('aria-describedby')?.split(' ')[0]):$(id+'-error');if(error)error.textContent=message;if(field){field.setAttribute('aria-invalid','true');if(!field.getAttribute('aria-label'))field.setAttribute('aria-label',field.closest('label')?.childNodes[0]?.textContent?.trim()||id);}
@@ -62,14 +87,14 @@ function showErrors(errors={}){
   if(first==='setup')openManager();else if(first==='customs')$('customs-check').focus();else packageField(first)?.focus();
 }
 function clearErrors(){document.querySelectorAll('#package-form .field-error').forEach(error=>error.textContent='');document.querySelectorAll('#package-form [aria-invalid]').forEach(field=>field.removeAttribute('aria-invalid'));}
-function shipmentPayload(){return {...packageData(),...Object.fromEntries(newFields.map(id=>[id,$(id).value.trim()])),customsConfirmed:$('customs-check').checked,...(getSenderInput()?{sender:getSenderInput()}:{})};}
+function shipmentPayload(){return {...packageData(),...Object.fromEntries(newFields.map(id=>[id,$(id).value.trim()])),customsConfirmed:$('customs-check').checked,recipientContact:Object.fromEntries(['name','phone','company','email'].map(key=>[key,$('counter-recipient-'+key)?.value.trim()||''])),...(getSenderInput()?{sender:getSenderInput()}:{})};}
 function fingerprint(){return JSON.stringify(shipmentPayload());}
 function invalidate(){generation++;controller?.abort();controller=null;search=null;selected=null;document.body.classList.remove('auto-selected');$('auto-price-content').hidden=true;$('rate-options').replaceChildren();$('carrier-health').replaceChildren();$('rates-error').hidden=true;$('rate-message').textContent='Your connected carriers will appear here.';setSearching(false);document.dispatchEvent(new CustomEvent('shipsimple:invalidate'));}
 function setSearching(busy){const button=$('package-form').querySelector('[type=submit]');button.disabled=busy;button.textContent=busy?'Checking carriers…':state&&automatic?'Find shipping prices →':'Continue to shipping prices →';$('automatic-results').setAttribute('aria-busy',String(busy));}
 
 function refreshState(){
   if(!state)return;
-  const configured=state.carriers.filter(c=>c.configured).length;
+  const configured=state.easypost?.configured?1:0;
   if((!modeChosen||configured===0)&&automatic!==(configured>0)){automatic=configured>0;invalidate();clearQuotes();}
   $('mode-select').value=automatic?'automatic':'manual';
   const settingsKey=JSON.stringify(state.settings);if(settingsKey!==appliedStoreFingerprint){applyStoreSettings(state);appliedStoreFingerprint=settingsKey;}
@@ -79,7 +104,7 @@ function refreshState(){
   $('automatic-results').hidden=!automatic;document.querySelector('.carriers-panel').hidden=automatic;
   $('setup-needed').hidden=!!state.settings.configured;
   if($('local-connection-status'))$('local-connection-status').textContent=configured?`${configured} carrier connection${configured===1?'':'s'} configured. Search a package to confirm rate access.`:'Use the store’s existing carrier website logins.';
-  const mode=document.querySelector('.mode-label div');mode.querySelector('strong').textContent='Windows counter';mode.querySelector('span').textContent=`${configured}/4 carriers configured · USD`;
+  const mode=document.querySelector('.mode-label div');if(mode){mode.querySelector('strong').textContent='Windows counter';mode.querySelector('span').textContent=configured?'Shipping connection saved · USD':'Carrier website quotes · USD';}
   document.querySelector('.intro-copy').textContent=automatic?'Enter the package once. Compare prices. Confirm payment in Silver, then buy and print.':'Compare carrier website quotes with the store’s saved markup.';
   $('step-three').lastChild.textContent=automatic?' Payment & labels':' Pay & save';
   document.querySelector('.privacy-note').lastChild.textContent=' Online address help shares address searches when enabled. Saved customer records stay on this PC.';
@@ -87,17 +112,17 @@ function refreshState(){
   document.dispatchEvent(new CustomEvent('shipsimple:state'));
 }
 
-function renderHealth(statuses){$('carrier-health').replaceChildren();for(const item of statuses){const box=document.createElement('div');box.className=`carrier-health-item ${item.status}`;box.append(text('strong',NAMES[item.id]),text('span',item.message));const link=document.createElement('a');link.href=LINKS[item.id];link.target='_blank';link.rel='noopener noreferrer';link.textContent='Carrier website ↗';box.append(link);$('carrier-health').append(box);}}
+function renderHealth(statuses){$('carrier-health').replaceChildren();for(const item of (statuses||[]).filter(value=>isCounterCarrierActive(value.id))){const box=document.createElement('div');box.className=`carrier-health-item ${item.status}`;box.append(text('strong',NAMES[item.id]),text('span',item.message));const link=document.createElement('a');link.href=carrierPortal(item.id)?.url||LINKS[item.id];link.target='_blank';link.rel='noopener noreferrer';link.textContent='Carrier website ↗';box.append(link);$('carrier-health').append(box);}}
 function renderRates(data){
   renderHealth(data.carriers);$('rate-options').replaceChildren();
   $('rate-message').textContent=data.quotes.length?`${data.quotes.length} option${data.quotes.length===1?'':'s'} for all ${packageLabel(data.packageCount||packageCount())} · sorted by customer price · valid for 15 minutes`:'No automatic prices returned. Check the carrier messages below.';
   if(!data.quotes.length){$('rates-error').hidden=false;$('rates-error').textContent='No supported rate was returned. Check the shipment and API access, or switch to carrier websites. No payment or booking was made.';}
-  data.quotes.forEach((rawQuote,index)=>{
+  data.quotes.filter(q=>isCounterCarrierActive(q.carrier)).forEach((rawQuote,index)=>{
     const quote=retailQuote(rawQuote),card=document.createElement('article');card.className='rate-option';card.dataset.quote=quote.id;card.classList.toggle('chosen',selected?.id===quote.id);
-    const info=document.createElement('div');info.className='rate-description';info.append(text('span',NAMES[quote.carrier],'rate-carrier'),text('strong',quote.serviceName),text('small',`${quote.pricingBasis==='account'?'Account rate':quote.pricingBasis==='commercial'?'Commercial rate':quote.pricingBasis==='contract'?'Contract rate':'Retail rate'}${quote.deliveryText?' · '+quote.deliveryText:quote.deliveryDate?' · carrier date '+quote.deliveryDate:''}`));
+    const info=document.createElement('div');info.className='rate-description';info.append(text('span',NAMES[quote.carrier],'rate-carrier'),text('strong',displayServiceName(quote.serviceName)),text('small',`${quote.pricingBasis==='account'?'Account rate':quote.pricingBasis==='commercial'?'Commercial rate':quote.pricingBasis==='contract'?'Contract rate':'Retail rate'}${quote.deliveryText?' · '+quote.deliveryText:quote.deliveryDate?' · carrier date '+quote.deliveryDate:''}`));
     if(quote.environment==='sandbox')info.append(text('span','SANDBOX TEST · do not charge','sandbox-label'));else if(index===0)info.append(text('span','Lowest returned customer price','lowest-tag'));
     const price=document.createElement('div');price.className='rate-price';price.append(text('small',`${formatMoney(quote.baseCents)} carrier estimate`),text('strong',formatMoney(quote.totalCents)),text('small',`all ${packageLabel(quote.packageCount||packageCount())} · with markup${quote.packingTotalCents?' + packing':''} · before POS tax`));
-    const button=text('button',quote.environment==='sandbox'?'View test result':'Select quote →','select-quote');button.type='button';button.setAttribute('aria-label',`${quote.environment==='sandbox'?'View test':'Select'} ${NAMES[quote.carrier]} ${quote.serviceName}, customer price ${formatMoney(quote.totalCents)}`);button.addEventListener('click',()=>selectRate(quote,button));
+    const button=text('button',quote.environment==='sandbox'?'View test result':'Select quote →','select-quote');button.type='button';button.setAttribute('aria-label',`${quote.environment==='sandbox'?'View test':'Select'} ${NAMES[quote.carrier]} ${displayServiceName(quote.serviceName)}, customer price ${formatMoney(quote.totalCents)}`);button.addEventListener('click',()=>selectRate(quote,button));
     card.append(info,price,button);$('rate-options').append(card);
   });
 }
@@ -110,7 +135,7 @@ async function selectRate(quote,button){
 function renderSelected(){
   if(!selected)return;const q=retailQuote(selected);
   document.body.classList.add('auto-selected');$('auto-price-content').hidden=false;
-  $('auto-carrier').textContent=`${NAMES[q.carrier]} · ${q.pricingBasis} rate`;$('auto-service').textContent=q.serviceName;$('auto-box-summary').textContent=`Total for ${packageLabel(q.packageCount||packageCount())}`;$('auto-time').textContent=`Quoted ${new Date(q.createdAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})} · valid for 15 minutes`;
+  $('auto-carrier').textContent=`${NAMES[q.carrier]} · ${q.pricingBasis} rate`;$('auto-service').textContent=displayServiceName(q.serviceName);$('auto-box-summary').textContent=`Total for ${packageLabel(q.packageCount||packageCount())}`;$('auto-time').textContent=`Quoted ${new Date(q.createdAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})} · valid for 15 minutes`;
   $('auto-base').textContent=formatMoney(q.baseCents);$('auto-markup-label').textContent=`Store markup (${state.settings.markupPercent}%)`;
   const flat=parseMoneyToCents(state.settings.flatFee)||0;$('auto-markup').textContent=formatMoney(q.markupCents-flat);$('auto-flat').textContent=formatMoney(flat);$('auto-flat-row').hidden=!flat;$('auto-total').textContent=formatMoney(q.totalCents);
   if($('auto-packing-row')){$('auto-packing-row').hidden=!q.packingTotalCents;$('auto-packing-total').textContent=formatMoney(q.packingTotalCents);}
@@ -134,7 +159,7 @@ $('package-form').addEventListener('submit',async event=>{
   finally{if(generation===requestGeneration)setSearching(false);}
 },true);
 document.addEventListener('shipsimple:boxes-changed',()=>{if(state&&automatic)invalidate();});
-for(const input of $('package-form').querySelectorAll('input,select'))input.addEventListener('input',()=>{if(state&&automatic&&input.id!=='mode-select')invalidate();});
+$('package-form').addEventListener('input',event=>{if(state&&automatic&&event.target.matches('input,select')&&event.target.id!=='mode-select')invalidate();});
 $('mode-select').addEventListener('change',()=>{modeChosen=true;automatic=$('mode-select').value==='automatic';invalidate();clearQuotes();refreshState();});
 function updateCustomsVisibility(){$('manufactureCountry').closest('label').hidden=$('contentsKind').value==='documents';}
 $('contentsKind').addEventListener('change',updateCustomsVisibility);
@@ -157,6 +182,7 @@ function renderManager(){
   document.querySelector('.connection-settings').hidden=initial;
   for(const carrier of state.carriers){const form=document.querySelector(`[data-carrier="${carrier.id}"]`);form.reset();form.elements.environment.value=carrier.environment;if(form.elements.pricingType)form.elements.pricingType.value=carrier.pricingType||'COMMERCIAL';if(form.elements.accountType)form.elements.accountType.value=carrier.accountType||'';form.closest('details').querySelector('summary span').textContent=carrier.configured?`${carrier.environment==='sandbox'?'Sandbox':'Production'} credentials saved`:'Not connected';for(const [key]of connectionFields[carrier.id])form.elements[key].placeholder=carrier.configured?'Saved — leave blank to keep':'Not saved';form.querySelector('[data-remove]').hidden=!carrier.configured;}
   updateExample();
+  renderEasyPostSetup();
   document.dispatchEvent(new CustomEvent('shipsimple:manager'));
 }
 function updateExample(){const percent=Number($('store-percent').value),flat=Number($('store-flat').value);$('store-example').textContent=Number.isFinite(percent)&&Number.isFinite(flat)?`A $10.00 carrier quote → ${formatMoney(1000+Math.round(1000*percent/100)+Math.round(flat*100))} customer price.`:'Enter valid markup and handling amounts.';}
@@ -192,7 +218,7 @@ try{if(location.hostname==='127.0.0.1'){
     document.querySelector('footer').lastElementChild.textContent='Shipment details stay in memory. Carrier API requests go directly to official carrier endpoints.';
   }}}
 }catch{/* Hosted static previews retain the clearly labelled website/manual workflow. */}
-if(!state){const local=location.hostname==='127.0.0.1';const notice=text('p',local?'The local counter connection is unavailable. Reload the page or reopen Start ShipSimple before quoting.':'ShipSimple 1.15.0 web preview. Packing charges, customer receipts, counter records and encrypted backups run in the local Windows app. Website quote comparison is available here.','preview-notice');if(!local){const link=text('a','Open installed Windows counter ↗');link.href='http://127.0.0.1:4173';link.target='_blank';link.rel='noopener noreferrer';notice.append(document.createTextNode(' '),link);}document.querySelector('.intro').after(notice);if(local){document.querySelectorAll('#package-form input,#package-form select,#package-form button,#carrier-cards input,#carrier-cards select,#carrier-cards button').forEach(field=>field.disabled=true);$('settings-button').disabled=true;$('markup-button').disabled=true;}}
+if(!state){const local=location.hostname==='127.0.0.1';const notice=text('p',local?'The local counter connection is unavailable. Reload the page or reopen Start ShipSimple before quoting.':'ShipSimple 1.16.0 web preview. Packing charges, customer receipts, counter records and encrypted backups run in the local Windows app. Website quote comparison is available here.','preview-notice');if(!local){const link=text('a','Open installed Windows counter ↗');link.href='http://127.0.0.1:4173';link.target='_blank';link.rel='noopener noreferrer';notice.append(document.createTextNode(' '),link);}document.querySelector('.intro').after(notice);if(local){document.querySelectorAll('#package-form input,#package-form select,#package-form button,#carrier-cards input,#carrier-cards select,#carrier-cards button').forEach(field=>field.disabled=true);$('settings-button').disabled=true;$('markup-button').disabled=true;}}
 
 export function getContext(){return {state,automatic,selected:retailQuote(selected),shipment:state?shipmentPayload():null,generation};}
 export async function refreshConnectedState({invalidateQuotes=true}={}){state=await api('/api/session',undefined,'GET');if(invalidateQuotes)invalidate();refreshState();renderManager();return state;}

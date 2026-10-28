@@ -1,44 +1,47 @@
-SHIPSIMPLE 1.15 - WINDOWS 11 QUICK START
+SHIPSIMPLE 1.16 - WINDOWS 11 QUICK START
 
 OPEN
-Double-click the ShipSimple desktop shortcut or Start ShipSimple.cmd.
-For a new PC, extract the complete ShipSimple-Windows-1.15.0.zip first.
-Use the same Windows account to retain the store's protected data.
+Extract the complete ShipSimple-Windows-1.16.0.zip into a new folder.
+Double-click Start ShipSimple.cmd. Use the same Windows account to keep
+the store's protected records. Keep the previous release folder.
 
 DAILY COUNTER
-1. Enter the customer, recipient and each packed box as needed.
-2. Open FedEx (FASCnet) or UPS using the store's existing sign-in.
-3. Enter the service and the carrier's actual cost BEFORE store markup.
-   ShipSimple adds the saved 20% markup and selected packing once.
-4. Use the displayed customer total in Silver and collect payment.
-5. Finish labels in the store's shipping system. Save the completed
-   shipment and Silver ticket in ShipSimple if a local record is needed.
+Follow Addresses, Boxes, Shipping options, then Payment & labels.
+Enter every box's actual packed weight and outside measurements.
+The saved 20% markup applies once; packing applies once.
+Collect payment in Silver before buying labels.
 
-IMPORTANT PRICE CHECK
-If the shipping system already gives a marked-up customer price, use that
-price in Silver. Do not enter it here as carrier cost and add 20% again.
+ONE-TIME MANAGER SETUP
+Set the store address, contact details, markup and manager PIN.
+Set actual packing prices and an encrypted backup folder/password.
 
-CURRENT CARRIERS
-FedEx opens https://www.fascnet.com/index.php. FASCnet is the ShipCenter
-resource portal; the actual screen used for FedEx prices and labels still
-needs to be identified. FedEx RetailShip and other approved shipping
-systems may already handle rates, labels and markup.
-UPS remains available. DHL and USPS are hidden from the daily counter.
+AUTOMATIC FEDEX AND UPS
+Store setup can connect EasyPost with the store's own approved carrier
+accounts. This requires a separate provider account and applicable fees.
+Confirm that the plan and carrier agreements permit retail shipping resale.
+Use test mode first; test prices cannot be charged or used to buy labels.
+Live negotiated rates still require a check against the store's actual
+carrier accounts. See docs/EasyPost-Setup.md for setup and current limits.
 
-ONE-TIME STORE SETUP
-Use Store setup for the store address, markup and manager PIN.
-Set the actual packing-item prices. Use manager tools for protected
-reports and encrypted local backups. Keep the backup password safe.
+Select the Zebra's Windows queue and actual resolution with 4 x 6 stock.
+Print and inspect the setup test before enabling label purchases.
+Initial EasyPost printing supports 203 DPI ZPL; physical ZD421 output and
+Bluetooth operation still need a test on the store's equipment.
 
-AUTOMATION AND LABELS
-Automatic carrier-form requests are off in this launch profile. No new
-API account is required to use the existing shipping websites. The
-browser helper has not been connected to FASCnet and has no new website
-permissions. Identify the real shipping screen before adding automation.
-Keep label buying after confirmed payment in Silver. Real Zebra ZD421
-4 x 6 label output still needs a test on the store's printer.
+CARRIER WEBSITES STILL WORK
+Without a provider connection, open FedEx (FASCnet) or UPS. Enter the
+service and actual carrier cost BEFORE markup. If the shipping system
+already displays a marked-up customer price, use that price in Silver
+without adding another 20%. FASCnet's actual shipping screen still needs
+to be identified. International shipments currently use carrier websites.
+The old browser helper is optional and has no new permissions.
 
 WEB PREVIEW
-The private web link shows the same focused carrier view. Protected
-customer records, packing settings, reports and backups use the Windows
-counter. The preview does not connect to their signed-in carrier tabs.
+The private web link previews the simple screen flow and manual pricing.
+Provider keys, protected records, labels, reports and backups use the
+Windows app. The preview cannot buy postage or use signed-in carrier tabs.
+
+LIVE ACCEPTANCE
+No production provider account, real label purchase or physical print
+was used during implementation. Test with the store's accounts and
+printer before processing a customer's first automatic shipment.

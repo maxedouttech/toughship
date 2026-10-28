@@ -1,27 +1,37 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Current release: 1.15.0. The optional legacy helper remains 0.9.1.
+Current release: 1.16.0
 
-1. Enter the customer and who receives the package.
-2. Enter the packed weight and outside measurements for every box.
-3. Open FedEx (FASCnet) or UPS. Get the service and carrier's actual cost.
-4. Enter the service and cost before store markup in ShipSimple.
-5. Use the customer total in Silver and collect payment.
-6. Finish labels in the store's shipping system. Save the shipment here
-   if you need a local record, tracking number or receipt summary.
+1. ADDRESSES
+Enter the customer who is sending the package and their return address.
+Enter the person receiving it and the delivery address separately.
 
-ShipSimple adds the saved 20% markup once, then packing once.
-A shipping system may already include the store's markup in its customer
-price. Use that customer price in Silver without adding another 20%.
-Only an actual pre-markup carrier cost belongs in ShipSimple's cost field.
+2. BOXES
+Weigh and measure every packed box. Add another box when needed.
+Add any packing supplies or labor used for this customer.
 
-DHL and USPS are not part of the current daily counter.
-FASCnet opens the FedEx ShipCenter portal. We still need to identify the
-actual shipping screen reached after sign-in; automatic quote collection
-is off until it can be tested against that system. Ask the manager about
-sign-in or shipping-system questions. Never enter passwords in ShipSimple.
+3. SHIPPING OPTIONS
+If automatic shipping is connected, choose an available FedEx or UPS
+service. The customer price includes the store's 20% markup and packing.
+Test prices are marked and cannot be used to charge a customer.
 
-Store setup and extra tools stay out of the normal workflow. Existing
-customer records, shipment history, packing items and encrypted backups
-stay on this Windows PC. A ShipSimple summary does not replace the Silver
-payment/tax receipt. Check the return and delivery addresses and each
-physical label before handing the package to the carrier.
+Without a connection, use the carrier website. Enter its service and
+actual carrier cost before store markup. Confirm the cost covers ALL
+boxes. Do not enter an already marked-up customer price as carrier cost.
+International shipments currently use the carrier website.
+
+4. PAYMENT AND LABELS
+Check the shipment details, enter the customer total in Silver and collect
+payment. Add the Silver ticket number for reporting. Confirm payment in
+ShipSimple before buying labels. Check each physical label before attaching
+it. If using a carrier website, finish labels there and save the completed
+shipment here. A ShipSimple summary does not replace Silver's tax receipt.
+
+IF SOMETHING STOPS
+Read the message. Ask the manager if needed. If a label purchase was
+interrupted, check Shipment history before buying another label.
+Reprint the saved original label when postage has already been bought.
+
+Store setup and extra tools are outside the daily steps. Saved records,
+packing prices, reports and encrypted backups stay on this Windows PC.
+Only FedEx and UPS are shown for this store. No carrier website password
+belongs in ShipSimple.

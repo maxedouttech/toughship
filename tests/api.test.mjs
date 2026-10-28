@@ -329,14 +329,14 @@ test('sandbox rates are visible as tests and cannot produce a POS copy amount', 
   assert.ok(!Object.hasOwn(selected.body, 'copyAmount'));
 });
 
-test('automatic search without a configured carrier gives an actionable setup conflict', async t => {
+test('automatic search without a configured carrier or provider gives an actionable setup conflict', async t => {
   const app = await start(t);
   const manager = app.client();
   await manager.setup();
   const response = await manager.request('/api/rates', packageDetails);
   assert.equal(response.status, 409);
   assert.equal(response.body.code, 'NO_CARRIERS');
-  assert.match(response.body.error, /Connect at least one carrier/i);
+  assert.match(response.body.error, /Connect .+Store setup/i);
   assert.ok(!Object.hasOwn(response.body, 'quotes'));
 });
 
