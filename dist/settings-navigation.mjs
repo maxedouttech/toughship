@@ -6,6 +6,7 @@ const GROUPS=Object.freeze([
   {id:'items',title:'Items, stock & register',icon:'barcode',copy:'Retail items, barcodes, packing prices, stock and tax setup.'},
   {id:'mailboxes',title:'Mailboxes & receiving',icon:'mailbox',copy:'Mailbox numbers, rental prices, renewals and customer paperwork.'},
   {id:'customers',title:'Customers & messages',icon:'customers',copy:'Customer contacts, invoices, service prices and email.'},
+  {id:'network',title:'Two registers',icon:'register',copy:'Connect the second PC. Each register keeps its own drawer and Zebra.'},
   {id:'staff',title:'Staff & access',icon:'shield',copy:'Staff sign-in, permissions and time records.'},
   {id:'records',title:'Backups & reports',icon:'backup',copy:'Keep a spare copy of store records and open business reports.'},
   {id:'display',title:'Screen & help',icon:'help',copy:'Screen colors, larger controls, number pad and practice.'}
@@ -41,6 +42,7 @@ export function initSettingsNavigation({getContext=()=>({})}={}){
     if(has(node,'.counter-packing-settings,.register-manager-shortcut,#manager-retail-inventory,#manager-stock-orders,#manager-items,#manager-inventory'))return 'items';
     if(has(node,'#manager-mail-services,#manager-mailbox-forms,#manager-mailbox-id-report,#manager-mailbox-setup'))return 'mailboxes';
     if(has(node,'#manager-customers,#manager-customer-import,#manager-notifications'))return 'customers';
+    if(has(node,'#manager-store-network'))return 'network';
     if(has(node,'#manager-staff'))return 'staff';
     if(has(node,'#counter-display-preferences,#counter-practice'))return 'display';
     return 'records';

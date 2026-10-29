@@ -1,10 +1,13 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.8.0
+Version 2.9.0
 
 START HERE
 Open ShipSimple from its desktop shortcut. If asked, open Time clock.
 Sign-in and the optional time clock are separate. The owner handles setup.
 Use ShipSimple Register for new payments; do not also charge in Silver.
+If this store has two registers, check the Register 1 / Register 2 name.
+Use your own counted cash drawer and Zebra. Keep the main PC on.
+If the main PC is offline, keep the unfinished details and reconnect before continuing.
 
 SHIP A PACKAGE
 1. Enter the sender and return address, then the separate recipient.

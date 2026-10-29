@@ -4,25 +4,30 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {createStore} from './lib/store.mjs';
 import {createSecurity, SecurityError} from './lib/security.mjs';
+import {runWithStation,stationFromSession} from './lib/station-context.mjs';
 
 const defaultRoot = fileURLToPath(new URL('./dist/', import.meta.url));
-const APP_VERSION='2.8.0';
+const APP_VERSION='2.9.0';
 const types = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.pfb':'application/octet-stream', '.ttf':'font/ttf'};
 const policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'";
 
 function sendJson(res, status, value) {res.writeHead(status, {'Content-Type': 'application/json; charset=utf-8'}); res.end(JSON.stringify(value));}
 
-export async function createAppServer({store, security, apiHandler, publicDir = defaultRoot, fetchImpl = globalThis.fetch} = {}) {
+export async function createAppServer({store, security, apiHandler, publicDir = defaultRoot, fetchImpl = globalThis.fetch, storeNetworkRuntime, networkOptions} = {}) {
   if(!store){
     const {applyPendingRestore}=await import('./lib/backups.mjs');
     if(process.env.LOCALAPPDATA)await applyPendingRestore({directory:path.join(process.env.LOCALAPPDATA,'ShipSimple')});
     store=await createStore();
   }
   security ??= createSecurity({store});
+  let runtime=storeNetworkRuntime;
   if (!apiHandler) {
+    if(!runtime&&(store.directory||networkOptions)){const {createStoreNetworkRuntime}=await import('./lib/store-network-runtime.mjs');runtime=await createStoreNetworkRuntime({store,security,...networkOptions});}
     const {createApi} = await import('./lib/api.mjs');
-    apiHandler = createApi({store, security, fetchImpl});
+    apiHandler = createApi({store, security, fetchImpl,...(runtime?{printer:runtime.printer,storeNetwork:runtime}:{})});
   }
+  const dispatchApi=async(req,res,url,auth)=>{if(url.pathname==='/api/health'&&req.method==='GET'){sendJson(res,200,{app:'shipsimple',protocol:2,version:APP_VERSION,status:'ok'});return true;}const session=security.getSession(req,res,auth||runtime?.localContext?.());return runWithStation(auth||stationFromSession(session),async()=>{runtime?.noteMutation?.(req,res,url);return apiHandler(req,res,url,{store,security,session});});};
+  runtime?.setApi?.(apiHandler,dispatchApi);
   const root = await realpath(publicDir);
   const server = http.createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -38,8 +43,9 @@ export async function createAppServer({store, security, apiHandler, publicDir = 
       const url = new URL(req.url, `http://${req.headers.host}`);
       if (url.pathname === '/api/health' && req.method === 'GET') return sendJson(res, 200, {app: 'shipsimple', protocol: 2, version:APP_VERSION, status: 'ok'});
       if (url.pathname.startsWith('/api/')) {
-        const session = security.getSession(req, res);
-        if (await apiHandler(req, res, url, {store, security, session})) return;
+        if(runtime&&await runtime.handleLocal(req,res,url))return;
+        if(runtime&&await runtime.forwardIfClient(req,res))return;
+        if (await dispatchApi(req,res,url)) return;
         return sendJson(res, 404, {error: 'This action was not found.', code: 'not_found'});
       }
       if (!['GET', 'HEAD'].includes(req.method)) throw new SecurityError(405, 'This action is not available.', 'method_not_allowed');
@@ -55,7 +61,7 @@ export async function createAppServer({store, security, apiHandler, publicDir = 
       res.end(req.method === 'HEAD' ? undefined : data);
     } catch (error) {
       if (res.headersSent) return res.end();
-      const safe = error instanceof SecurityError || (Number.isInteger(error.status) && error.status >= 400 && error.status < 500);
+      const safe = ['StoreNetworkError','StationPrintError'].includes(error?.name) || error instanceof SecurityError || (Number.isInteger(error.status) && error.status >= 400 && error.status < 500);
       sendJson(res, safe ? error.status : 500, {error: safe ? error.message : 'ShipSimple could not complete this request. Please try again.', code: safe ? error.code || 'request_rejected' : 'internal_error'});
     }
   });
@@ -63,7 +69,9 @@ export async function createAppServer({store, security, apiHandler, publicDir = 
   server.headersTimeout = 15000;
   server.keepAliveTimeout = 5000;
   server.maxHeadersCount = 50;
-  server.on('close',()=>{try{const closing=apiHandler.close?.();closing?.catch?.(()=>{});}catch{}});
+  server.once('listening',()=>{runtime?.onListening?.().catch(()=>{});});
+  server.storeNetworkRuntime=runtime;
+  server.on('close',()=>{runtime?.close?.().catch(()=>{});try{const closing=apiHandler.close?.();closing?.catch?.(()=>{});}catch{}});
   return server;
 }
 

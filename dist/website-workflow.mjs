@@ -124,6 +124,7 @@ function render(){
   updateForms();$('website-guide-title').focus();
 }
 async function updateBanner(){
+  if(getContext().state?.staff?.signInRequired||document.body.dataset.hubOffline==='true'){banner.hidden=true;return;}
   try{const result=await api('/api/website-workflows',undefined,'GET'),active=(result.workflows||[]).find(w=>!['completed','cancelled'].includes(w.phase));activeId=active?.id||null;banner.hidden=!activeId;if(active){$('website-resume-description').textContent=`${WEBSITE_CARRIERS[active.carrier]?.name||'Carrier'} · ${active.packageCount} ${active.packageCount===1?'box':'boxes'} · check the exact saved paid receipt. Finish or check this shipment before starting another.`;}}catch{if(activeId)banner.hidden=false;}
 }
 async function resume(){if(!activeId)return;try{const result=await api('/api/website-workflows/'+encodeURIComponent(activeId),undefined,'GET');current=workflowFrom(result);pending=null;resumeNeedsCheck=current.phase==='ready_to_buy';render();show();}catch(e){announce(e.message);}}

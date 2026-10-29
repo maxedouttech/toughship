@@ -156,7 +156,7 @@ function buildFastNavigation(){
   const update=()=>{for(const id of ['station-customers','station-mail-services','station-mailboxes','station-inventory','station-utilities']){const button=$(id);if(button)move(button,content);}const staff=$('station-staff');if(staff&&staff.parentElement!==nav)more.before(staff);reflectFastNavigation();};
   const observer=new MutationObserver(()=>queueMicrotask(update));observer.observe(nav,{childList:true,subtree:true});queueMicrotask(update);
 }
-function reflectFastNavigation(){const state=getContext().state;for(const button of document.querySelectorAll('.station-navigation .station-nav-button'))button.disabled=!state||state.staff?.signInRequired===true;}
+function reflectFastNavigation(){const state=getContext().state;for(const button of document.querySelectorAll('.station-navigation .station-nav-button'))button.disabled=!state||state.staff?.signInRequired===true||document.body.dataset.hubOffline==='true';}
 
 // These buttons use the same reviewed stock selection as the full saved-size list.
 let boxShortcuts,boxShortcutKey='';

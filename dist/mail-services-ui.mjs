@@ -1,3 +1,4 @@
+import {watchSharedList} from './shared-refresh.mjs';
 // Incoming custody and mailbox rentals. The local service owns prices and paid status.
 import {parseMailboxNumbers,rentalPeriodLabel,mailboxSetupState} from './mailbox-setup-core.mjs';
 const node=(tag,value,css)=>{const el=document.createElement(tag);if(value!==undefined)el.textContent=String(value);if(css)el.className=css;return el;};
@@ -230,5 +231,6 @@ export function initMailServices({api,getContext,openRegister,openExtras,openShe
   dialog.addEventListener('close',()=>{if(promotingDialog){promotingDialog=false;return;}generation++;loadSequence++;clearTimeout(managerTimer);clearDraft();state=null;content.replaceChildren();summary.replaceChildren();notifications.textContent='';printSheet.replaceChildren();printSheet.hidden=true;clearError();});
   for(const event of ['shipsimple:manager','shipsimple:state'])document.addEventListener(event,()=>{if(!dialog.open)return;if(!managerSession()){if(state?.manager)hideManagerData();return;}if(!busy)refresh().catch(showError);});
   window.addEventListener('afterprint',()=>{document.body.classList.remove('ms-printing');printSheet.hidden=true;});
+  watchSharedList({dialog,content,domains:['mail-services','register'],isSafe:()=>!busy&&!dirty&&['packages','mailboxes'].includes(currentView),refresh,onDeferred:()=>{if(dialog.open&&!['packages','mailboxes'].includes(currentView)){notifications.textContent='This record changed at another register. Your unfinished details are kept. Check the current record before saving.';}}});
   return {open,refresh};
 }
