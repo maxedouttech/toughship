@@ -1,0 +1,5 @@
+async page=>{
+ const context=page.context();context.__wholeErrors=[];context.__wholeBlocked=[];page.on('pageerror',e=>context.__wholeErrors.push(e.message));
+ await context.route('**/*',async route=>{const req=route.request(),url=new URL(req.url());if(url.origin!=='http://127.0.0.1:4173'){context.__wholeBlocked.push(url.origin);return route.abort();}const headers={...req.headers(),host:'127.0.0.1:51654'};if(headers.origin)headers.origin='http://127.0.0.1:51654';if(headers.referer)headers.referer=headers.referer.replace(url.origin,'http://127.0.0.1:51654');return route.fulfill({response:await route.fetch({url:'http://127.0.0.1:51654'+url.pathname+url.search,headers})});});
+ await context.addInitScript(()=>{window.print=()=>{};});await page.setViewportSize({width:1440,height:1000});await page.goto('http://127.0.0.1:4173/');await page.locator('#station-register').waitFor();const data=await page.evaluate(async()=>await(await fetch('/api/walkthrough27/status')).json());await page.evaluate(id=>sessionStorage.setItem('shipsimple-active-register-cart-v1',id),data.info.cartId);return {isolated:true};
+}

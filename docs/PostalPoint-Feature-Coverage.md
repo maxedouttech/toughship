@@ -101,3 +101,6 @@ No real EasyPost/card account, carrier purchase or physical printer acceptance w
 
 ## 2.6 workflow refinement
 Retail inventory now has a direct Items & stock manager, downloadable CSV template, reviewed imports, text-preserving barcode assignment and guided saved-item barcode labels through the existing4x6 label utility. Settings are grouped with persistent exits. Mailbox setup supports reviewed batches and common rental periods; daily filters, renewal payments and paperwork stay distinct. These improve operation without changing live-account/payment-provider/physical-hardware acceptance boundaries.
+
+## 2.7 novice workflow review
+Independent actual-app walkthroughs cover inventory and counted stock deliveries; mailbox setup, payments, refund review and custody; shipping entry, rate-source switching, unequal boxes, paid labels and recovery. Source-linked payments preserve unrelated unfinished Register sales. Read-only CSV review, field focus, context returns and unsaved-draft protection reduce detours. Secondary help/settings/staff/backup/report/label entry points and invoice installments were checked separately. Live accounts and physical equipment remain distinct acceptance work.

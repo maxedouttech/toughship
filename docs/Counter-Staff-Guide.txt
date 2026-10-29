@@ -1,162 +1,95 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.5.0
+Version 2.7.0
 
 START HERE
-Open the installed Windows app. Use Who's working? if sign-in is required.
-Clock in there if the store uses the time clock. Sign-in and clock-in are
-separate actions. The owner handles Store setup.
+Open ShipSimple from its desktop shortcut. If asked, choose Who's working?
+Sign-in and the optional time clock are separate. The owner handles setup.
+Use ShipSimple Register for new payments; do not also charge in Silver.
 
-Use ShipSimple Register for new payments. Do not also charge in Silver.
-An outside ticket number is only an optional reference.
+SHIP A PACKAGE
+1. Enter the sender and return address, then the separate recipient.
+   Use Returning customer or a saved recipient when appropriate. Arrow keys
+   and Enter choose a saved sender. Paste address opens an editable review;
+   choose Use before it fills the shipment. Check apartment, phone and ZIP.
+2. Weigh and measure every packed box. Add another box for each extra box.
+   Saved sizes and box barcodes do not guess weight or contents value.
+   Add actual packing charges and international contents when needed.
+3. With a configured account, prices appear after complete details settle.
+   Choose the actual service. Markup and selected packing are included once.
+   Use carrier website prices switches to the store's existing websites.
+   Enter their final actual total for all boxes before store markup.
+4. For automatic cash shipping, choose the service, review the contents,
+   enter actual cash received and choose Record cash & buy + print labels.
+   Its exact saved payment must come first. Other payment opens Register.
+5. Check EVERY real physical label: full print, recipient, return address,
+   correct box and its tracking number. Required international documents
+   have their own print/review step. Finish only after checking them.
+   A Windows queue message does not prove the physical label is correct.
 
-SHIP A PACKAGE - ONE COUNTER SCREEN
+For website shipping: collect the shown payment in Register, buy and print
+all labels on the carrier website, then record tracking and save completion.
+Never buy postage again just to reprint a saved label.
 
-Enter the sender's name, phone and return address, then the separate
-recipient and delivery address. Returning customer search can fill a saved
-sender; the recipient lookup fills saved delivery details. Paste address
-opens a review when the customer has supplied copied address text.
-Check the house number, apartment, city, state, ZIP and contact with them.
-Remember sender is optional and requires the customer's permission.
-
-Read the existing scale and enter each packed box's actual weight and
-outside measurements. Add another physical box for every extra box.
-Saved sizes/barcodes fill dimensions; reviewed ordinary box codes may also
-add their displayed packing charge once. Always weigh every packed box.
-Enter actual per-box contents for international shipments before prices.
-
-With a connected carrier account, valid details automatically start prices.
-Choose the actual service the customer wants. Slower carriers may still be
-checking; no carrier rate or delivery time is invented. Find prices is also
-available. Store markup and selected packing are already included once.
-Without that connection, use the existing carrier website and enter its
-final actual cost for every box before store markup.
-
-Automatic cash shipping: choosing a service opens compact review.
-Check the actual contents confirmation, enter the real cash handed over,
-review tax/total/change, then choose Record cash & buy + print labels.
-That action saves the canonical cash receipt first; only then can it charge
-the carrier account. Use Other payment for checks, split payments or shop
-items. No card terminal is connected. Never type a card number here.
-
-Check EVERY physical label before the finish action: full print, correct
-address, correct box and its own tracking number (plain postage has none).
-International documents still require their separate print/review checks.
-A Windows queue message does not mean the physical label printed correctly.
-Print the saved customer receipt if requested.
-
-For website shipping, take payment through Register, finish the labels on
-the carrier's site, then record every box's tracking and save completion.
-Do not also charge the same customer in Silver.
-
-IF SOMETHING STOPS
-Payment unclear: check Register > Saved sales before taking money again.
-Postage unclear: open Shipment history; ask the owner to check the original
-carrier account. A lost response does not mean another purchase is needed.
-Printing unclear: check the Zebra and Windows queue before retrying.
-Reprint the saved original label. Never buy postage again just to reprint.
-Never delete records to clear an error or purchase hold.
-
-OTHER COUNTER WORK
-Register sells products and one-time services. Resume a sale opens unfinished
-work. Saved sales finds receipts. Authorized staff handle discounts/refunds.
-A register refund does not cancel postage or obtain a carrier refund.
-
-Customers & invoices saves details only with permission. Open an invoice to
-see the balance, enter today's payment amount, and take it through Register.
-An invoice is not payment and cannot buy postage. If it says Finish saving or
-Finish cancelling, follow the message or ask the owner before taking money.
-
-Print / copy / scan shows prices from pages and copies. Take payment, do the
-work on the store's existing equipment, then mark it finished. This calculator
-does not send files, operate a scanner or send a fax.
-
-Incoming packages & mailboxes records receiving, shelf location and pickup.
-Check identity and authorization using store policy. Take any shown charge
-through the linked Register sale before handover. Record the handover once.
-Mailbox documents, renewals and forwarding follow owner procedures.
-Start forwarding from the active mailbox record and check the customer's
-written instructions. Finish the ordinary paid shipment, return to the mailbox
-record, check every box and record the actual physical handoff separately.
-Customer messages send email only after owner setup and explicit permission.
-Review the recipient and message. An uncertain send needs owner review; do
-not resend it yourself. Text messages and automatic card renewals are unavailable.
-
-Labels & product import makes handling labels and can print a supported label
-file already obtained elsewhere. Importing never buys postage. Use an original
-4 x 6 PDF/PNG/JPEG and inspect the preview and physical output. Ask the owner
-if a file is rejected or the queue result is unclear.
-
-END OF SHIFT
-Count the actual till cash when asked and save the closing count.
-Clock out, then sign out if staff sign-in is used.
-The owner reviews reports, unfinished paid work and the encrypted backup.
-Keep the current manual scale and Zebra. No new device is needed for this routine.
-
-OPTIONAL TOOLS ADDED IN 2.2
-Quick guide > Make this screen comfortable changes screen colors and text size.
-The number pad and keyboard shortcuts are optional and off until enabled.
-Labels & product import > Stock & orders records supplier orders and deliveries.
-Count accepted and damaged items separately. Nothing is ordered from a supplier.
-Ask the owner to import customer contacts or change a rented mailbox number/size.
-These tools do not change the four everyday shipping steps.
-
-OPTIONAL TOOLS ADDED IN 2.3
-Quick guide > Open practice workspace lets you learn with sample shipments,
-pretend payments and on-screen labels. It never contacts a real printer or
-carrier. Close practice to discard its temporary records.
-US ZIP and full Canadian postal codes can fill city/state from this PC.
-Check them with the customer; this does not verify a street address.
-Labels & product import > Make a store label previews saved non-postage designs.
-Customers & invoices > Customer messages uses only owner-approved email.
-Shipment history > Prepare carrier paperwork uses eligible completed labels.
-Owner setup contains Form 1583 drafts, ID review dates and bookkeeper files.
-Ask the owner before enabling optional USPS/DHL or plain untracked postage.
-The four everyday shipping steps stay the same.
-
-Clear icons identify each section and box type; the words stay beside them.
-A saved carrier-stock barcode may fill the exact packaging and measured size.
-Weigh the actual package and check its stock before prices.
-Postage still needed is a separate checked-retail stamp calculator.
-It does not buy postage, change a sale or give a credit.
-
-OPTIONAL TOOLS ADDED IN 2.4
-Shipment history: search a customer, phone, email, tracking or receipt.
-Use Narrow by date, carrier or status only when needed. More shipments
-shows older matches. Searching does not buy or print anything.
-
-Incoming packages: open a received package and choose Make shelf label.
-Preview it, then deliberately print one label. Scan/type its shelf code
-in the existing package search to open the current package record.
-A shelf code does not release a package or confirm a pickup person.
-
-Store setup: Shipping sales & costs shows paid-sale dates, refunds and
-known/missing costs separately. Use Register daily reports for money
-received/refunded on a particular day. This is not complete business profit.
-
-The owner can optionally link an ordinary saved box code to one current
-packing item. Its price is visible before payment. Repeat scans do not
-add duplicate charges. Dimension-only saved codes still work as before.
-See docs/Counter-Features-2.4.md for details and limits.
-
-SPEED
-The fast automatic cash path removes extra screens; it does not type unknown
-addresses or measure a package. Fifteen seconds from a blank counter is not
-a store-accepted promise. Saved/pasted details are faster; carrier and actual
-printer/cash/inspection time still apply. See Counter-Features-2.5.md.
+REGISTER AND UNFINISHED SALES
+Scan an item barcode or find the product. Add only this customer's items.
+Enter the money actually received; check the total and change before paying.
+Cards are not connected. Never type card details here.
+A shipment, mailbox or invoice opens its matching sale. Other unfinished
+sales remain saved. Resume a sale shows their items, dates and totals.
+Starting New sale does not discard another unfinished sale.
+Saved sales finds receipts. Authorized staff handle refunds. A register
+refund does not cancel postage or obtain a carrier refund.
 
 ITEMS & STOCK
-1. More tools > Items & stock. Unlock Store settings if asked.
-2. Add an item, scan or type its barcode, enter its selling price and save. Create a store barcode if it has no existing code. Save before making a barcode label.
-3. For many items, choose Import inventory > Download inventory template. Fill it in, save as CSV, choose the file, review every change, then save. Keep barcode cells as Text in Excel.
-4. To update existing items, export inventory first and keep Item IDs. Missing items stay saved; blank optional cells keep existing values.
-5. Stock numbers are actual counts. If a sale or delivery changed them, reopen inventory before saving.
+More tools > Items & stock. Unlock owner access to edit prices or counts.
+Add an item, scan/type its barcode, enter its selling price and save.
+Create a store barcode if needed. Save before making its barcode label.
+For many items: Import inventory > Download inventory template. Fill it in,
+save as CSV, upload and review changes before saving. Keep barcode cells
+as Text in Excel so starting zeros remain.
+For updates, export first and keep Item IDs. Omitted items remain saved;
+blank optional cells keep existing values. Stock quantities are real counts.
+If inventory changed elsewhere or a save is unclear, Check saved items
+before trying again. Stock & orders records counted supplier deliveries.
 
-SIMPLER STORE SETTINGS
-Choose one category from the Store settings home screen. Unfinished values stay while switching categories. Close remains visible without scrolling up. Owner access locks when Store settings closes.
+MAILBOXES
+More tools > Mailboxes. The owner uses Mailbox setup to add physical numbers
+and prices. A reviewed range such as 101-120 adds one mailbox size at a time.
+Choose month/year rental periods and enter the full-period price.
+Rent the mailbox, enter the customer, then pay its saved charge in Register.
+Unpaid rentals stay reserved. Review agreement and identity paperwork
+separately; payment does not complete paperwork.
+Renewals due lists people to follow up with. Preparing renewal does not
+extend the paid period until its exact Register charge is paid. A refunded
+rental payment needs owner review. Automatic card billing is not connected.
 
-MAILBOX SETUP AND RENTALS
-1. More tools > Mailboxes > Mailbox setup (owner). Add physical mailbox numbers, one size at a time. A range such as 101-120 is allowed; review it before saving.
-2. Add a rental price for each mailbox size. Choose month/year periods and enter the full-period price.
-3. Rent a mailbox, enter the customer, then pay its saved charge in Register. Unpaid rentals stay reserved.
-4. Review the signed agreement and identity paperwork separately; payment does not complete the paperwork.
-5. Renewals due lists customers to follow up with. Preparing renewal does not extend the paid period until its Register charge is paid. Automatic card billing is not connected.
+INCOMING PACKAGES
+More tools > Incoming packages. Receive the package and record its shelf.
+Find it by customer, tracking or shelf barcode. Check identity and authorized
+pickup names using store policy. Settle any current charge before handover.
+Record the actual pickup once. Forwarding starts at the customer's mailbox;
+review their written instructions, complete the ordinary paid shipment, then
+record the actual outgoing handoff separately. Labels alone do not release
+packages from store custody.
+
+OTHER WORK
+Customers & invoices: save contact details only with permission. An invoice
+is not payment. Open the invoice, choose today's amount and pay in Register.
+Print / copy / scan calculates a price. After payment, do the work on the
+store's equipment, then mark it finished. It does not control that equipment.
+Labels & tools prepares store labels or prints a supported existing label.
+It does not buy postage. Review the preview and original before printing.
+
+SETTINGS AND HELP
+More tools > Store settings groups related setup in named categories.
+Close stays visible while contents scroll. Closing settings locks owner
+access. Help & practice has larger controls, colors, number pad and a safe
+sample workspace. Practice creates no real postage or physical printing.
+The owner handles backups, records, staff access and connected services.
+
+IF SOMETHING STOPS
+Payment unclear: check Saved sales before taking money again.
+Postage unclear: open Shipment history; ask the owner to check the original
+carrier account. A lost response does not mean another purchase is needed.
+Printing unclear: check the Zebra and Windows queue before another copy.
+Do not delete records to clear an error or a purchase hold.
