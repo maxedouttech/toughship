@@ -2,9 +2,17 @@
 
 This optional workspace adds handling labels and manager product-list CSV tools. The four-step daily shipping workflow stays separate. No new account or subscription is required for these local utilities.
 
+## Retail barcode stickers
+
+Open **Items & stock → Print barcode sticker** on a saved item. Choose **2 × 1**, **2.25 × 1.25**, **3 × 2** or **4 × 6 inches**, confirm matching stock is loaded in this register's Zebra, then choose **Print one sticker**. The size is remembered in this PC's browser; the stock confirmation is fresh for every preview. This does not change shipping printer settings. Reload 4 × 6 stock before shipping.
+
+Retail previews bind the saved item and exact barcode. A code that will not fit with the required barcode spacing is rejected with a wider-label instruction; it is never cut short or squeezed. The preview is approximate. Inspect and scan a physical sample before labelling stock. Retail stickers do not change inventory counts, selling prices, carrier purchases or cash totals.
+
+The ZD421 accepts smaller media within its documented limits; actual roll loading, guide adjustment and calibration follow the [Zebra ZD421/ZD621 user guide](https://www.zebra.com/content/dam/support-dam/en/documentation/unrestricted/guide/product/zd421-zd621-ug-en.pdf). These stock changes and scanning still need testing on the store's physical printer.
+
 ## Handling labels
 
-The templates are independently implemented text layouts for FRAGILE, LIQUID, PERISHABLE, THIS SIDE UP and a custom note. Every label is 4 × 6 inches and says **HANDLING LABEL — NOT POSTAGE**. These labels do not buy postage, create carrier tracking, certify contents or replace carrier labels.
+The templates are independently implemented text layouts for FRAGILE, LIQUID, PERISHABLE, THIS SIDE UP and a custom note. Every handling label is 4 × 6 inches and says **HANDLING LABEL — NOT POSTAGE**. These labels do not buy postage, create carrier tracking, certify contents or replace carrier labels.
 
 1. Choose a label type and edit its heading/note.
 2. Choose **Prepare label preview**.

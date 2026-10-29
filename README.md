@@ -1,4 +1,4 @@
-# ShipSimple 2.9.1 — Windows pack-and-ship counter
+# ShipSimple 2.9.2 — Windows pack-and-ship counter
 
 ShipSimple is a local Windows 11 shipping counter and cash/check register for a small pack-and-ship store. Its daily counter shows **sender, recipient, boxes and shipping options together**, with large controls and separate customer return and delivery addresses. **ShipSimple's saved paid receipt replaces Silver as the payment record for new shipments.** Old Silver ticket references remain historical.
 
@@ -6,7 +6,9 @@ FedEx and UPS are the daily defaults; the owner can explicitly enable supported 
 
 The default 20% markup is applied once to carrier cost; selected packing charges are added once. The register applies the manager's approved tax settings. Multi-box shipments retain every box's own weight, dimensions, tracking number and label. Test prices cannot be sold. New postage purchases require an exact saved, paid and unrefunded register source line.
 
-Version 2.9.1 simplifies the shared hub for two Windows PCs. Choose **Store settings → Two registers** on the main PC, add staff names/PINs, then choose **Create connection file**. One action downloads the small file to copy to a USB drive and open on the second PC. Inventory, mailboxes, customers and reports stay together; carts, counted tills and Zebra approval stay separate. Shared lists update without clearing unfinished typing, changed totals require review before payment, and stale mailbox payment buttons recover the original receipt. Reconnecting never replays a sale or uncertain print. See the [two-register setup guide](docs/Two-Register-Plan.md) and [current features](docs/Counter-Features-2.9.1.md).
+Version 2.9.2 adds smaller retail barcode stickers: **2 × 1**, **2¼ × 1¼**, **3 × 2** and **4 × 6 inches**. In **Items & stock**, choose **Print barcode sticker**, match the sticker size to the roll loaded in this register's Zebra, confirm the stock and print one sticker. The browser remembers the selected size on that PC. A barcode that cannot fit asks for a wider sticker; its saved value is never shortened. Shipping labels remain 4 × 6; reload that stock before shipping. See the [current feature guide](docs/Counter-Features-2.9.2.md).
+
+Version 2.9.1 simplifies the shared hub for two Windows PCs. Choose **Store settings → Two registers** on the main PC, add staff names/PINs, then choose **Create connection file**. One action downloads the small file to copy to a USB drive and open on the second PC. Inventory, mailboxes, customers and reports stay together; carts, counted tills and Zebra approval stay separate. Shared lists update without clearing unfinished typing, changed totals require review before payment, and stale mailbox payment buttons recover the original receipt. Reconnecting never replays a sale or uncertain print. See the [two-register setup guide](docs/Two-Register-Plan.md) and [current features](docs/Counter-Features-2.9.2.md).
 
 Version 2.8 reduces repeated entry: named box-size choices, Add same-size box, Enter-to-next-field, Save & add another inventory entry, unknown-barcode entry, direct stock editing and repeat package receiving. Saved items have a focused barcode-sticker action; custom store categories work in inventory, CSV and Register. A built-in 100-choice packaging catalog includes official source/basis notes and carrier-aware branded selections. Package search works while typing. The time clock shows a clear person/status/action and guards each clock write against stale person or shift context. See the [current feature guide](docs/Counter-Features-2.8.md).
 
@@ -18,7 +20,7 @@ Version 2.5 removes the wizard navigation, starts valid automatic pricing after 
 
 ## Start on Windows
 
-1. Extract the complete **ShipSimple-Windows-2.9.1.zip** into a permanent folder.
+1. Extract the complete **ShipSimple-Windows-2.9.2.zip** into a permanent folder.
 2. Double-click **Start ShipSimple.cmd** using the store's usual Windows account. The supplied runtime starts the local app; staff do not need to install Node or use a terminal.
 3. Open **Store setup → Check store readiness**. Finish the store contact/origin, access, pricing, approved tax treatment and backups before the first sale.
 4. For automatic labels, complete [EasyPost setup](docs/EasyPost-Setup.md) and physically accept the store's Zebra ZD421 before serving customers.
@@ -52,17 +54,17 @@ If payment, postage purchase or printing is interrupted, reopen the saved sale/s
 
 ## Setup and acceptance limits
 
-The connection requires EasyPost terms/fees and store-owned carrier eligibility. Automatic labels require tested **203 DPI ZPL, 4 × 6 Zebra ZD421** output. Physical USB/Bluetooth behavior, negotiated rates, actual postage/refunds, international paperwork and barcode readability need store acceptance. Automatic extra declared-value/insurance purchase remains unavailable. See the [current feature guide](docs/Counter-Features-2.9.1.md).
+The connection requires EasyPost terms/fees and store-owned carrier eligibility. Automatic labels require tested **203 DPI ZPL, 4 × 6 Zebra ZD421** output. Physical USB/Bluetooth behavior, negotiated rates, actual postage/refunds, international paperwork and barcode readability need store acceptance. Automatic extra declared-value/insurance purchase remains unavailable. See the [current feature guide](docs/Counter-Features-2.9.2.md).
 
 No live card processor, customer notification delivery, unattended kiosk, scale driver, broad printer support or multi-store sync is connected. The hosted link previews layout and manual calculations; it cannot use protected Windows records, production provider keys, carrier logins or local printing APIs.
 
-Original financial events are retained. Authenticated sharded checkpoints speed replay without deleting receipts. A measured Windows fixture with **5,000 sales reopened in 14.56 seconds**; an ordinary payment took 473 ms and a checkpoint-boundary payment 3.44 seconds. These are finite-capacity measurements, not a general speed guarantee. Portable recovery permits 100,000 records, 64 MiB clear data and 96 MiB encrypted input across modules. Never delete records to make a backup fit. See [current validation](docs/Validation-Report-2.9.1.md).
+Original financial events are retained. Authenticated sharded checkpoints speed replay without deleting receipts. A measured Windows fixture with **5,000 sales reopened in 14.56 seconds**; an ordinary payment took 473 ms and a checkpoint-boundary payment 3.44 seconds. These are finite-capacity measurements, not a general speed guarantee. Portable recovery permits 100,000 records, 64 MiB clear data and 96 MiB encrypted input across modules. Never delete records to make a backup fit. See [current validation](docs/Validation-Report-2.9.2.md).
 
 ## Development and history
 
 Source use requires Node 22 or newer: `npm test` runs checks and `npm start` starts the app. Windows needs no separate package installation; PDF.js and its licenses are bundled locally. Isolated fixtures do not establish live account, payment, message or physical printer acceptance. Never put production keys or customer data in source, test fixtures, screenshots or chat.
 
-Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.9.1.md).
+Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.9.2.md).
 
 ## Two Windows registers
 
