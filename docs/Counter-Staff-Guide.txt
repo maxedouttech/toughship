@@ -1,5 +1,5 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.11.0
+Version 2.12.0
 
 START HERE
 Open ShipSimple from its desktop shortcut. If asked, open Time clock.
@@ -101,6 +101,13 @@ Register item lists update while you work without clearing your typing.
 If a price or tax changes, review the new total before taking payment.
 
 MAILBOXES
+Your mailbox wall appears automatically from your saved mailbox numbers.
+Choose a door to rent that box or open its current customer. Colors and words
+show Available, Rented, Payment needed or Renewal due. Package counts come
+from saved incoming records; ordinary letters are not counted.
+The owner can Arrange wall to set boxes per row, move doors or add gaps.
+Save wall shares the layout; it does not change customers or payments.
+Choose List for the original detailed search, including closed rentals.
 More tools > Mailboxes. The owner uses Mailbox setup to add physical numbers
 and prices. A reviewed range such as 101-120 adds one mailbox size at a time.
 Choose month/year rental periods and enter the full-period price.
