@@ -10,3 +10,22 @@
 .register-dialog>.dialog-heading{position:sticky;top:0;z-index:3;background:#f4f7f8;padding-bottom:14px;border-bottom:1px solid #d2dfe3}
 
 .register-category-filter{display:grid;gap:7px;margin:0 0 16px;font-weight:750}.register-category-filter select{min-height:54px;padding:10px 14px;font:600 18px/1.3 Segoe UI,sans-serif;border:1px solid #b5c9cc;border-radius:8px;background:#fff;color:#163b43}
+@page registerLetter{size:letter;margin:.5in}
+@media print{
+  html:has(#register-dialog[open]),body:has(#register-dialog[open]){page:registerLetter;background:#fff!important}
+  html:has(#register-dialog[open][data-paper="4x6"]),body:has(#register-dialog[open][data-paper="4x6"]){page:registerLabel}
+  #register-dialog[open]{display:block!important;visibility:visible!important;position:static!important;inset:auto!important;overflow:visible!important;width:100%;max-width:none;max-height:none;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;page:registerLetter}
+  #register-dialog[open][data-paper="4x6"]{page:registerLabel}
+  #register-dialog[open]::backdrop{display:none!important;background:transparent!important}
+  #register-dialog[open],#register-dialog[open] .register-surface{background:#fff!important;color:#111!important;border-radius:0!important}
+  #register-dialog[open] :is(p,strong,span,td,th,dt,dd,h2,h3){color:#111!important}
+  #register-dialog[open] .register-receipt-header{break-inside:avoid}
+  #register-dialog[open][data-paper="4x6"] p{font-size:10pt;line-height:1.3;margin:5px 0}
+  #register-dialog[open][data-paper="4x6"] .register-receipt-header{padding-bottom:8px}
+  #register-dialog[open][data-paper="4x6"] .register-receipt-header strong{font-size:14pt;line-height:1.2}
+  #register-dialog[open][data-paper="4x6"] .register-receipt-header p{font-size:9pt;line-height:1.25;margin:3px 0}
+  #register-dialog[open][data-paper="4x6"] .register-status-pill{font-size:8pt;padding:3px 6px;background:#fff!important;border:1px solid #333}
+  #register-dialog[open][data-paper="4x6"] .register-totals{margin:8px 0}
+  #register-dialog[open][data-paper="4x6"] .register-totals>div{padding:3px 0;font-size:10pt}
+  #register-dialog[open][data-paper="4x6"] .register-grand dd{font-size:16pt}
+}

@@ -1,7 +1,7 @@
 import {icon} from './counter-icons.mjs';
 
 const GROUPS=Object.freeze([
-  {id:'store',title:'Store & prices',icon:'store',copy:'Store address, shipping markup and price rules.'},
+  {id:'store',title:'Store & prices',icon:'store',copy:'Store address, receipt logo and shipping prices.'},
   {id:'shipping',title:'Carriers & label printer',icon:'printer',copy:'Connect carrier accounts and set up the Zebra printer.'},
   {id:'items',title:'Items, stock & register',icon:'barcode',copy:'Retail items, barcodes, packing prices, stock and tax setup.'},
   {id:'mailboxes',title:'Mailboxes & receiving',icon:'mailbox',copy:'Mailbox numbers, rental prices, renewals and customer paperwork.'},
@@ -37,7 +37,7 @@ export function initSettingsNavigation({getContext=()=>({})}={}){
   const old=[...settings.children].filter(child=>child!==lock);settings.append(layout,footer);
   const has=(node,selector)=>node.matches?.(selector)||node.querySelector?.(selector);
   function groupFor(node){
-    if(has(node,'#store-form,.pricing-shortcut'))return 'store';
+    if(has(node,'#store-form,.pricing-shortcut,#receipt-branding-settings'))return 'store';
     if(has(node,'#easypost-setup,#shipping-setup,.connection-settings,#enable-delivery-check,#mode-select,#quote-entry,#dhl-auto-sync,.counter-connection-details,.carrier-section-actions,.connection-note'))return 'shipping';
     if(has(node,'.counter-packing-settings,.register-manager-shortcut,#manager-retail-inventory,#manager-stock-orders,#manager-items,#manager-inventory'))return 'items';
     if(has(node,'#manager-mail-services,#manager-mailbox-forms,#manager-mailbox-id-report,#manager-mailbox-setup'))return 'mailboxes';

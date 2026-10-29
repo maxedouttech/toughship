@@ -1,5 +1,5 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.9.3
+Version 2.9.4
 
 START HERE
 Open ShipSimple from its desktop shortcut. If asked, open Time clock.
@@ -48,6 +48,14 @@ sales remain saved. Resume a sale shows their items, dates and totals.
 Starting New sale does not discard another unfinished sale.
 Saved sales finds receipts. Authorized staff handle refunds. A register
 refund does not cancel postage or obtain a carrier refund.
+
+RECEIPT LOGO
+The owner can add a logo in Store settings > Store & prices > Receipt logo.
+Choose an image, check the preview and Save logo. Remove logo returns to
+plain receipts. Both registers use the shared saved logo.
+Receipt printing is still an explicit browser Print or PDF action. Check a
+physical sample on the actual receipt printer before using it for customers.
+The logo does not change payment totals, shipping labels or retail stickers.
 
 ITEMS & STOCK
 More tools > Items & stock. Unlock owner access to edit prices or counts.

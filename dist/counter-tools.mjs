@@ -1,3 +1,4 @@
+import {createReceiptLogo,waitForReceiptLogo} from './receipt-branding-ui.mjs';
 import {api,getContext} from './connected.mjs';
 import {announce} from './app.mjs';
 import {formatMoney} from './quote-core.mjs';
@@ -7,7 +8,7 @@ import {initBackups,openBackups} from './backup-ui.mjs';
 import {initCounterGuide} from './counter-guide.mjs';
 import {initOperations,openToday,openFind} from './operations.mjs';
 const $=id=>document.getElementById(id),node=(tag,value,css)=>{const element=document.createElement(tag);if(value!==undefined)element.textContent=value;if(css)element.className=css;return element;};
-let initialized=false,receiptDialog,receiptSequence=0;
+let initialized=false,receiptDialog,receiptPrintButton,receiptSequence=0;
 function button(label,action,css='secondary-button'){const result=node('button',label,css);result.type='button';result.addEventListener('click',action);return result;}
 export function initCounterTools(){
   if(initialized||!getContext().state)return;initialized=true;
@@ -23,15 +24,15 @@ export function initCounterTools(){
 function createReceiptDialog(){
   receiptDialog=node('dialog',undefined,'customer-receipt-dialog');receiptDialog.id='customer-receipt-dialog';receiptDialog.setAttribute('aria-labelledby','customer-receipt-title');
   const heading=node('div',undefined,'dialog-heading'),title=node('h2','Customer receipt'),close=button('×',()=>receiptDialog.close(),'close-button');title.id='customer-receipt-title';close.setAttribute('aria-label','Close customer receipt');heading.append(title,close);
-  const controls=node('div',undefined,'receipt-print-controls');const paper=node('label','Paper size'),select=document.createElement('select');select.id='receipt-paper';select.append(new Option('Letter / PDF','letter'),new Option('4 × 6 inches','4x6'));paper.append(select);controls.append(paper,button('Print receipt',()=>{receiptDialog.dataset.paper=select.value;document.documentElement.dataset.receiptPaper=select.value;document.body.classList.add('printing-customer-receipt');window.print();},'primary-button'));
+  const controls=node('div',undefined,'receipt-print-controls');const paper=node('label','Paper size'),select=document.createElement('select');select.id='receipt-paper';select.append(new Option('Letter / PDF','letter'),new Option('4 × 6 inches','4x6'));paper.append(select);receiptPrintButton=button('Print receipt',()=>{receiptDialog.dataset.paper=select.value;document.documentElement.dataset.receiptPaper=select.value;document.body.classList.add('printing-customer-receipt');window.print();},'primary-button');receiptPrintButton.id='customer-print-receipt';receiptPrintButton.disabled=true;controls.append(paper,receiptPrintButton);
   const notice=node('p','Shipment summary only. Open the exact saved paid receipt in the ShipSimple register for payment and tax details. Carrier shipping labels are printed separately.','field-hint');notice.classList.add('receipt-print-controls');const content=node('article');content.id='customer-receipt';receiptDialog.append(heading,controls,notice,content,button('Back to shipment',()=>receiptDialog.close(),'secondary-button full-width receipt-print-controls'));document.body.append(receiptDialog);
   receiptDialog.addEventListener('close',()=>{receiptSequence++;content.replaceChildren();document.body.classList.remove('printing-customer-receipt');delete document.documentElement.dataset.receiptPaper;});window.addEventListener('afterprint',()=>{document.body.classList.remove('printing-customer-receipt');delete document.documentElement.dataset.receiptPaper;});
 }
 async function openReceipt(id){
-  if(typeof id!=='string')return;const own=++receiptSequence;$('customer-receipt').replaceChildren(node('p','Loading saved receipt…'));if(!receiptDialog.open)receiptDialog.showModal();
-  try{const data=await api('/api/shipments/'+encodeURIComponent(id)+'/receipt',undefined,'GET');if(own!==receiptSequence||!receiptDialog.open)return;renderReceipt(data);}catch(error){if(own===receiptSequence)$('customer-receipt').replaceChildren(node('p',error.message,'field-error'));}
+  if(typeof id!=='string')return;receiptPrintButton.disabled=true;const own=++receiptSequence;$('customer-receipt').replaceChildren(node('p','Loading saved receipt…'));if(!receiptDialog.open)receiptDialog.showModal();
+  try{const data=await api('/api/shipments/'+encodeURIComponent(id)+'/receipt',undefined,'GET');if(own!==receiptSequence||!receiptDialog.open)return;await renderReceipt(data,own);}catch(error){if(own===receiptSequence)$('customer-receipt').replaceChildren(node('p',error.message,'field-error'));}
 }
-function renderReceipt(data){
+async function renderReceipt(data,sequence){
   const root=$('customer-receipt');root.replaceChildren();root.append(node('h1',data.businessName),node('p',[...(data.businessAddress?.streetLines||[]),[data.businessAddress?.city,data.businessAddress?.state,data.businessAddress?.postalCode].filter(Boolean).join(' '),data.businessPhone].filter(Boolean).join(' · ')),node('h2',data.documentTitle));
   root.append(node('p','Receipt: '+(data.ticketNumber||'Not recorded')),node('p','Date: '+(data.createdAt?new Date(data.createdAt).toLocaleString():'Not recorded')),node('p','Shipment: '+data.receiptId,'receipt-reference'));
   if(!data.completed)root.append(node('p',data.completionNotice,'notice amber'));
@@ -39,4 +40,5 @@ function renderReceipt(data){
   const recipient=data.recipient||{};root.append(node('h3','Ship to'),node('p',[recipient.name,recipient.company,...(recipient.streetLines||[]),[recipient.city,recipient.state,recipient.postalCode].filter(Boolean).join(' '),recipient.countryCode].filter(Boolean).join(' · ')),node('p',String(data.carrier).toUpperCase()+' · '+data.serviceName),node('strong',data.packageCount+' box'+(data.packageCount===1?'':'es')));
   const tracking=node('ul',undefined,'receipt-tracking');for(const box of data.packages||[]){const line=node('li','Box '+box.sequenceNumber+': ');if(box.trackingUrl){const link=node('a',box.trackingNumber);link.href=box.trackingUrl;link.target='_blank';link.rel='noopener noreferrer';line.append(link);}else line.append(document.createTextNode(data.postageOnly?'No tracking included':box.trackingNumber||'Tracking not recorded'));tracking.append(line);}root.append(tracking);if(data.postageOnly)root.append(node('p','Postage reference (not tracking): '+(data.postageReference||'Not recorded')));
   const table=node('table',undefined,'receipt-charges'),body=node('tbody');for(const line of [{name:'Shipping service',lineTotalCents:data.shippingCustomerTotalCents},...(data.packingLines||[]).map(line=>({...line,name:line.name+' × '+line.quantity})),{name:'Total before register tax',lineTotalCents:data.customerTotalCents}]){const row=node('tr');row.append(node('td',line.name),node('td',Number.isSafeInteger(line.lineTotalCents)?formatMoney(line.lineTotalCents):'Not recorded'));body.append(row);}table.append(body);root.append(table,node('p',data.paymentNotice),node('p',data.priceNotice,'field-hint'),node('p',data.completionNotice,'field-hint'));
+  const image=createReceiptLogo(data.receiptLogo);if(image)root.prepend(image);await waitForReceiptLogo(image);if(sequence===receiptSequence&&receiptDialog.open)receiptPrintButton.disabled=false;
 }
