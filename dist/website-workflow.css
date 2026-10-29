@@ -36,6 +36,15 @@
   .website-resume[hidden]{display:none;}
   #website-guide-error:not(:empty){padding:14px;border:2px solid #b55e51;background:#fff3f1;margin:16px 0;}
   .website-begin-button{margin-top:14px;width:100%;}
+  html[data-counter-theme=dark] #website-guide-dialog :is(.website-paid-summary,.website-step-status,.website-addresses>section,.website-box){background:#243f45;color:#e5eeef;border-color:#789399;}
+  html[data-counter-theme=dark] #website-guide-dialog .website-paid-summary b{color:#b3e3ec;}
+  html[data-counter-theme=dark] #website-guide-dialog .website-steps li{color:#c3d8df;border-color:#62818b;}
+  html[data-counter-theme=dark] #website-guide-dialog .website-steps li[aria-current=step]{background:#2e525c;color:#eef7fa;border-color:#9bd2e2;}
+  html[data-counter-theme=dark] #website-guide-dialog .website-guide-notice{background:#493c26;color:#fde7ba;border-color:#d4b168;}
+  html[data-counter-theme=dark] #website-guide-dialog :is(.secondary-button,.website-link){background:#2b454b!important;color:#e5eeef!important;border-color:#789399!important;transition:none!important;}
+  html[data-counter-theme=dark] #website-guide-dialog .primary-button{background:#75d4bc!important;color:#122d2c!important;border-color:#75d4bc!important;transition:none!important;}
+  html[data-counter-theme=dark] #website-guide-error:not(:empty){background:#4b302c;color:#ffe2dc;border-color:#bf8e84;}
+  html[data-counter-theme=dark] #website-resume{background:#23434b;color:#e5eeef;border-color:#789399;}
   @media(max-width:650px){.website-guide-dialog{padding:22px 16px;}.website-addresses,.website-fields-grid{grid-template-columns:1fr;}.website-paid-summary{padding:16px;}.website-guide-actions>*{flex-basis:100%;}.website-resume{padding:16px;}}
 }
 

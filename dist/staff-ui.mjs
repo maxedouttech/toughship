@@ -1,4 +1,5 @@
 import {icon} from './counter-icons.mjs';
+import {breakElapsedMs,formatBreakDuration} from './staff-break-clock.mjs';
 // Optional staff sign-in and time clock. Server checks authorize actions; names in this UI are not proof.
 const el=(tag,text,css)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(css)node.className=css;return node;};
 const hours=ms=>{const minutes=Math.floor(Math.max(0,ms||0)/60000);return `${Math.floor(minutes/60)}h ${minutes%60}m`;};
@@ -11,7 +12,7 @@ export function initStaff({api,getContext,refreshContext,onSetup}={}){
   const header=el('header',undefined,'staff-heading'),titleWrap=el('div');titleWrap.append(el('p','YOUR COUNTER TEAM','staff-kicker'));const title=el('h2','Time clock');title.id='staff-title';title.tabIndex=-1;titleWrap.append(title,el('p','Use your own name and PIN to open your time clock.','staff-intro'));const close=button('Close',()=>{if(busy)return;clearPrivate();dialog.close();});close.id='staff-close';header.append(titleWrap,close);
   const errorBox=el('p',undefined,'staff-error');errorBox.hidden=true;errorBox.id='staff-error';errorBox.setAttribute('role','alert');errorBox.tabIndex=-1;
   const statusBox=el('p',undefined,'staff-status');statusBox.hidden=true;statusBox.setAttribute('role','status');const body=el('div',undefined,'staff-body');body.id='staff-body';dialog.append(header,errorBox,statusBox,body);document.body.append(dialog);
-  let state=null,admin=null,busy=false,view='clock',generation=0,ownerTimer=null,staffTimer=null,buttonStates=new Map(),pendingClock=null;
+  let state=null,admin=null,busy=false,view='clock',generation=0,ownerTimer=null,staffTimer=null,breakTimer=null,clockSample=null,buttonStates=new Map(),pendingClock=null;
   const local=()=>!!getContext()?.state;
   const owner=()=>{const access=getContext()?.state?.manager;return access?.unlocked===true&&(!Number.isFinite(access.expiresAt)||access.expiresAt>Date.now())&&state?.ownerUnlocked!==false;};
   function button(text,action,css='staff-button'){const node=el('button',text,css);node.type='button';if(action)node.addEventListener('click',action);return node;}
@@ -26,11 +27,12 @@ export function initStaff({api,getContext,refreshContext,onSetup}={}){
   async function call(path,payload,method='POST'){if(!local())throw Error('Open the installed Windows app to use staff sign-in and time records.');return api('/api/staff'+path,payload,method);}
   function publish(){document.dispatchEvent(new CustomEvent('shipsimple:staff',{detail:state}));}
   function clearInputs(){for(const input of body.querySelectorAll('input,textarea')){input.value='';if('checked'in input)input.checked=false;}}
-  function clearPrivate(){generation++;clearInputs();admin=null;body.replaceChildren();clearTimeout(ownerTimer);ownerTimer=null;}
+  function stopBreakTimer(){clearInterval(breakTimer);breakTimer=null;}
+  function clearPrivate(){generation++;stopBreakTimer();clearInputs();admin=null;body.replaceChildren();clearTimeout(ownerTimer);ownerTimer=null;}
   function ownerExpired(){generation++;clearInputs();admin=null;if(state)state.ownerUnlocked=false;if(dialog.open&&['admin','report','correction'].includes(view)){body.replaceChildren(el('p','Owner access ended. Staff setup and other people’s time records are hidden. Unlock Store setup to return.','staff-status'));view='locked';}}
-  function schedule(){clearTimeout(ownerTimer);clearTimeout(staffTimer);const ownerUntil=getContext()?.state?.manager?.expiresAt;if(owner()&&Number.isFinite(ownerUntil))ownerTimer=setTimeout(ownerExpired,Math.max(0,ownerUntil-Date.now()));const staffUntil=state?.current?.expiresAt;if(Number.isFinite(staffUntil))staffTimer=setTimeout(()=>{load().then(async()=>{if(!state?.current){ownerExpired();if(dialog.open&&view==='clock'){generation++;body.replaceChildren(el('p','Staff sign-in ended. Choose your name and enter your PIN again. Your recorded shift is still running until you clock out.','staff-status'),button('Sign in again',()=>run(async()=>{await load();showSignIn();}),'staff-button staff-primary'));}if(typeof refreshContext==='function')await refreshContext();}}).catch(()=>{notice('The sign-in check could not finish. Refresh the counter before continuing.');});},Math.max(0,staffUntil-Date.now()));}
-  async function load(){if(!local())return;state=await call('/state',undefined,'GET');schedule();publish();return state;}
-  function begin(next){generation++;view=next;clearError();body.replaceChildren();title.textContent=['admin','report','correction'].includes(next)?'Staff setup & time records':'Time clock';titleWrap.querySelector('.staff-intro').textContent=next==='clock'?'Your status is shown below. Press the button for what you are doing next.':['admin','report','correction'].includes(next)?'Owner tools for staff names and recorded time.':'Use your own name and PIN to open your time clock.';return generation;}
+  function schedule(){clearTimeout(ownerTimer);clearTimeout(staffTimer);const ownerUntil=getContext()?.state?.manager?.expiresAt;if(owner()&&Number.isFinite(ownerUntil))ownerTimer=setTimeout(ownerExpired,Math.max(0,ownerUntil-Date.now()));const staffUntil=state?.current?.expiresAt;if(Number.isFinite(staffUntil))staffTimer=setTimeout(()=>{stopBreakTimer();load().then(async()=>{if(!state?.current){ownerExpired();if(dialog.open&&view==='clock'){generation++;body.replaceChildren(el('p','Staff sign-in ended. Choose your name and enter your PIN again. Your recorded shift is still running until you clock out.','staff-status'),button('Sign in again',()=>run(async()=>{await load();showSignIn();}),'staff-button staff-primary'));}if(typeof refreshContext==='function')await refreshContext();}}).catch(()=>{notice('The sign-in check could not finish. Refresh the counter before continuing.');});},Math.max(0,staffUntil-Date.now()));}
+  async function load(){if(!local())return;state=await call('/state',undefined,'GET');clockSample={asOf:state.asOf,receivedAt:performance.now()};if(!state.current?.shift?.onBreak)stopBreakTimer();schedule();publish();return state;}
+  function begin(next){generation++;stopBreakTimer();view=next;clearError();body.replaceChildren();title.textContent=['admin','report','correction'].includes(next)?'Staff setup & time records':'Time clock';titleWrap.querySelector('.staff-intro').textContent=next==='clock'?'Your status is shown below. Press the button for what you are doing next.':['admin','report','correction'].includes(next)?'Owner tools for staff names and recorded time.':'Use your own name and PIN to open your time clock.';return generation;}
   function localOnly(){begin('preview');body.append(el('p','Staff sign-in and time records are available in the installed Windows app. This hosted preview does not read or save employee records.','staff-status'));}
   async function changed(message){await load();if(typeof refreshContext==='function')await refreshContext();if(dialog.open){if(state.current)await showClock();else showSignIn();}notice(message);}
   function showSignIn(){
@@ -59,6 +61,11 @@ export function initStaff({api,getContext,refreshContext,onSetup}={}){
     if(!state?.current){showSignIn();return;}
     const token=begin('clock'),current=state.current,personId=current.id,onBreak=current.shift?.onBreak===true,section=panel(current.name),status=current.shift?(onBreak?'You are on a break':'You are clocked in'):'You are clocked out',badge=el('p',undefined,'staff-clock-status');
     badge.id='staff-clock-status';badge.setAttribute('role','status');badge.append(icon(current.shift?'clock':'check',34),el('span',status));section.append(badge);
+    if(onBreak){
+      const timer=el('p',undefined,'staff-break-elapsed'),duration=el('strong');timer.id='staff-break-elapsed';timer.setAttribute('role','timer');timer.setAttribute('aria-live','off');timer.append(el('span','On break for'),duration);section.append(timer);
+      const update=(initial=false)=>{if(!dialog.open||document.hidden||view!=='clock'||!initial&&!timer.isConnected||state?.current?.id!==personId||state.current?.shift?.id!==current.shift.id||!state.current.shift.onBreak){stopBreakTimer();return;}const elapsed=breakElapsedMs(state.current.shift,clockSample?.asOf,performance.now()-(clockSample?.receivedAt??performance.now()));duration.textContent=elapsed===null?'Reopen time clock to check':formatBreakDuration(elapsed);};
+      update(true);if(!document.hidden)breakTimer=setInterval(update,1000);
+    }
     if(current.shift)section.append(el('p','Clocked in '+when(current.shift.startedAt,state.timeZone)+' · '+hours(current.shift.workedMs)+' worked','staff-help'));
     else section.append(el('p','Press Clock in when you start working.','staff-help'));
     const actions=el('div',undefined,'staff-actions staff-clock-actions'),clockAction=(label,action,message,primary=false)=>{const b=button(label,()=>run(()=>recordClock(action,message)),'staff-button'+(primary?' staff-primary':''));b.id='staff-clock-'+action;return b;};
@@ -83,5 +90,8 @@ export function initStaff({api,getContext,refreshContext,onSetup}={}){
   dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault();else clearPrivate();});dialog.addEventListener('close',clearPrivate);
   for(const event of ['shipsimple:manager','shipsimple:state'])document.addEventListener(event,()=>{if(dialog.open&&!owner()&&['admin','report','correction'].includes(view))ownerExpired();});
   document.addEventListener('shipsimple:staff-activity',event=>{const detail=event.detail;if(state?.current?.id!==detail?.staffId||!Number.isSafeInteger(detail.expiresAt)||detail.expiresAt<=state.current.expiresAt)return;state.current.expiresAt=detail.expiresAt;schedule();publish();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBreakTimer();else if(dialog.open&&view==='clock'&&!busy)run(async()=>{await load();if(state.current)await showClock();else showSignIn();});});
+  document.addEventListener('shipsimple:shared-update',event=>{const domains=event.detail?.domains||[];if(dialog.open&&view==='clock'&&!busy&&domains.some(value=>value==='all'||value==='staff'))run(async()=>{await load();if(state.current)await showClock();else showSignIn();});});
+  window.addEventListener('pagehide',stopBreakTimer,{once:true});
   return {open,openManager,refresh};
 }

@@ -14,7 +14,8 @@ import {createStoreNetworkIdentity} from '../windows/store-network-certificate.m
 import {createTestLabel} from '../lib/printer.mjs';
 
 const listen=async server=>{server.listen(0,'127.0.0.1');await once(server,'listening');return server.address().port;};
-export async function createBrowserNetwork29Fixture(){
+export async function createBrowserNetwork29Fixture({additionalClients=0}={}){
+ if(!Number.isSafeInteger(additionalClients)||additionalClients<0||additionalClients>14)throw Error('Use a bounded disposable register count.');
  const certificate=await createStoreNetworkIdentity({hosts:['127.0.0.1'],allowLoopbackForTests:true}),reservation=http.createServer(),tlsPort=await listen(reservation);await new Promise(resolve=>reservation.close(resolve));
  const origin={streetLines:['1 Synthetic Test Street'],city:'Modesto',state:'CA',postalCode:'95354',countryCode:'US',timeZone:'America/Los_Angeles',contact:{name:'Synthetic Test Store',phone:'2095550100'}},spools=[],firewalls=[],nodes=[];
  const mainStore=createMemoryStore({managerPinHash:await hashPin('824691'),settings:{configured:true,origin,markupPercent:'20',flatFee:'0.00',pickupMethod:'dropoff'}}),clientStore=createMemoryStore(),staffStore=await createStaffStore({memory:true}),staff=createStaffService(staffStore),owner={managerUnlocked:true};const person=await staff.savePerson(owner,{requestId:randomUUID(),name:'Synthetic Counter Staff',role:'counter',active:true,pin:'654321'});
@@ -29,7 +30,8 @@ export async function createBrowserNetwork29Fixture(){
   const server=await createAppServer({store,security,apiHandler:handler,storeNetworkRuntime:runtime}),port=await listen(server);const result={store,security,runtime,api,server,port,name};nodes.push(result);return result;
  }
  const main=await node(mainStore,'Main',staffStore),client=await node(clientStore,'Second');
+ const extraClients=[];for(let index=0;index<additionalClients;index++)extraClients.push(await node(createMemoryStore(),'Extra-'+(index+3)));
  async function stop(){for(const item of [...nodes].reverse()){await item.runtime.close();item.server.closeAllConnections();await new Promise(resolve=>item.server.close(resolve));await item.api.close?.();}}
- const publicState={memoryOnly:true,mainBase:'http://127.0.0.1:'+main.port,clientBase:'http://127.0.0.1:'+client.port,tlsPort,staffId:person.id};return {main,client,stop,publicState};
+ const publicState={memoryOnly:true,mainBase:'http://127.0.0.1:'+main.port,clientBase:'http://127.0.0.1:'+client.port,tlsPort,staffId:person.id,...(additionalClients?{extraClientBases:extraClients.map(value=>'http://127.0.0.1:'+value.port)}:{})};return {main,client,extraClients,stop,publicState};
 }
 if(process.argv[1]?.replaceAll('\\','/').endsWith('/browser-network29-server.mjs')){const fixture=await createBrowserNetwork29Fixture();await writeFile('output/browser-network29-fixture.json',JSON.stringify(fixture.publicState,null,2));console.log(JSON.stringify(fixture.publicState));for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>fixture.stop().then(()=>process.exit(0)));}

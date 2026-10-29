@@ -1,7 +1,7 @@
-SHIPSIMPLE 2.9.5 - WINDOWS 11 QUICK START
+SHIPSIMPLE 2.10.0 - WINDOWS 11 QUICK START
 
 OPEN THE APP
-1. Extract the complete ShipSimple-Windows-2.9.5.zip into a permanent folder.
+1. Extract the complete ShipSimple-Windows-2.10.0.zip into a permanent folder.
 2. Double-click Start ShipSimple.cmd.
 3. Use the same Windows account each day to access the protected records.
    Staff do not need to install anything else or use a terminal.
@@ -30,24 +30,26 @@ Open Store settings > Store details > Receipt logo.
 Choose a PNG or JPG image (up to 5 MB), check the preview and Save logo.
 The app prepares a compact image for printed receipts. Choosing a file alone
 never saves or prints it. Remove logo returns to receipts with the store name.
-The saved logo is shared by both registers and included in encrypted backups.
+The saved logo is shared by all connected registers and included in encrypted backups.
 It appears on register receipts and shipment summaries, not shipping labels
 or retail barcode stickers. Print one sample and check the real output.
 
-TWO REGISTERS - SET UP ONCE
-Keep the existing store on the main PC. Both PCs need this same complete app.
-Main PC: Store settings > Staff & registers > connect the second register.
+ADD AND NAME REGISTERS
+Keep the existing store on the main PC. Every PC needs the same complete app.
+Main PC: Store settings > Staff & registers > Add or rename registers.
 Add staff names/PINs first if asked, then Make this the main register.
-Approve the private Windows connection. Choose Create connection file.
-That one action downloads ShipSimple-connect-Register-2.txt, usually to Downloads.
-Copy the small file to a USB drive and open it on the second PC within five minutes.
-Second PC: Register setup > Open connection file. Choose the saved file.
-Use the same private store Wi-Fi on both PCs, not a guest network.
-At EACH PC: select and physically test its own Zebra. Open/count its own till.
-Keep the main PC on while open. Sales stop if it cannot be reached.
-Physical cash-drawer opening stays manual until its hardware is configured.
-If printer settings change, print and inspect a fresh test at that PC.
-Read docs/Two-Register-Plan.md for reconnecting, backups and physical acceptance.
+Approve the private Windows connection. Add a name for each counter.
+For EACH additional PC, choose its own Create connection file. Open that
+file on that PC within five minutes using Register setup > Open connection file.
+Use the same private store network. Keep the main PC on during store hours.
+The current supported limit is 16 registers including the main PC.
+Each keeps its own cash drawer and Zebra. More tools > Check devices helps
+verify the scanner, local printer setup, actual receipt paper and manual drawer.
+In Register, Start cash drawer shift records the actual starting cash.
+To continue an unpaid saved sale elsewhere, use Unfinished sales > Continue here.
+Only one counter owns that sale. Paid or uncertain purchases keep their recovery steps.
+Prepared shipping needs the original unexpired quote and approved destination Zebra.
+See docs/Counter-Features-2.10.0.md for setup and transfer limits.
 
 AUTOMATIC FEDEX AND UPS
 A manager can connect EasyPost to the store's own approved carrier accounts.
@@ -132,7 +134,7 @@ The hosted preview shows the layout and manual calculations. Protected sales,
 records, keys, labels, backups and printing use the Windows app.
 No production account purchase or physical printer acceptance was performed
 during implementation. Complete the store's live checks before customer use.
-See docs/Validation-Report-2.9.5.md and docs/Counter-Staff-Guide.txt.
+See docs/Validation-Report-2.10.0.md and docs/Counter-Staff-Guide.txt.
 
 OPTIONAL TOOLS ADDED IN 2.4
 Shipment history: search a customer, phone, email, tracking or receipt.

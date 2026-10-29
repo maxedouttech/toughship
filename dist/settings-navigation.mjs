@@ -5,7 +5,7 @@ const GROUPS=Object.freeze([
  {id:'shipping',title:'Shipping & printer',icon:'printer',copy:'Zebra printer, shipping accounts and rate options.'},
  {id:'items',title:'Items & register',icon:'barcode',copy:'Products, barcodes, packing prices and tax.'},
  {id:'mailboxes',title:'Mailboxes & customers',icon:'mailbox',copy:'Mailbox prices, renewals, customer records and email.'},
- {id:'staff',title:'Staff & registers',icon:'shield',copy:'Staff PINs, time clock and a second PC.'},
+ {id:'staff',title:'Staff & registers',icon:'shield',copy:'Staff PINs, time clock, registers and devices.'},
  {id:'records',title:'Backups & reports',icon:'backup',copy:'Backups, sales reports and bookkeeping.'}
 ]);
 const $=id=>document.getElementById(id);
@@ -41,7 +41,8 @@ const DEFINITIONS=[
  ['#manager-notifications','customer-email','Customer email','mailboxes','Set up customer messages and email.','notification smtp message'],
  ['#remove-selected-customer','remove-customer','Remove a saved customer','mailboxes','Review the selected saved customer before removing it.','delete forget contact privacy',true,'form'],
  ['#manager-staff','staff-setup','Staff names, PINs & hours','staff','Add staff, choose access and review time records.','time clock sign in password pin permissions employees'],
- ['#manager-store-network','two-registers','Connect a second register','staff','Share the store while each PC keeps its own drawer and Zebra.','network wifi hub pc pair computer two registers'],
+ ['#manager-store-network','two-registers','Add or rename registers','staff','Connect more PCs to the shared store. Each keeps its own drawer and Zebra.','network wifi hub pc pair computer two multi registers station'],
+ ['#manager-device-check','device-check','Check this register’s devices','staff','Check the scanner, printers and cash drawer beside this PC.','hardware device scanner barcode zebra receipt printer drawer test'],
  ['#manager-bookkeeper-export','bookkeeping','Bookkeeping export','records','Download records for the bookkeeper.','accounting csv tax report'],
  ['#manager-shipping-overview','shipping-reports','Shipping sales & costs','records','Review shipping sales and carrier costs.','profit margin report'],
  ['#manager-carrier-paperwork','carrier-paperwork','Carrier pickup paperwork','records','Prepare the paperwork for packages being collected by a carrier.','manifest closeout pickup scan sheet'],

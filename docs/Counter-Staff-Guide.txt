@@ -1,11 +1,11 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.9.5
+Version 2.10.0
 
 START HERE
 Open ShipSimple from its desktop shortcut. If asked, open Time clock.
 Sign-in and the optional time clock are separate. The owner handles setup.
 Use ShipSimple Register for new payments; do not also charge in Silver.
-If this store has two registers, check the Register 1 / Register 2 name.
+Check this register's name before starting work.
 Use your own counted cash drawer and Zebra. Keep the main PC on.
 If the main PC is offline, keep the unfinished details and reconnect before continuing.
 Each Zebra needs its own physical test. A changed printer may need a fresh test.
@@ -44,8 +44,12 @@ Scan an item barcode or find the product. Add only this customer's items.
 Enter the money actually received; check the total and change before paying.
 Cards are not connected. Never type card details here.
 A shipment, mailbox or invoice opens its matching sale. Other unfinished
-sales remain saved. Resume a sale shows their items, dates and totals.
+sales remain saved. Unfinished sales shows items, dates, totals and register names.
 Starting New sale does not discard another unfinished sale.
+To move an unpaid saved sale, open Unfinished sales on the next register
+and choose Continue here. Stop using the old counter for that sale.
+Start cash drawer shift records actual money already inside, including
+the change float. Enter 0 if empty. A supervisor handles drawer counts.
 Saved sales finds receipts. Authorized staff handle refunds. A register
 refund does not cancel postage or obtain a carrier refund.
 
@@ -61,7 +65,7 @@ Back to counter closes settings and locks owner access.
 RECEIPT LOGO
 The owner can add a logo in Store settings > Store details > Receipt logo.
 Choose an image, check the preview and Save logo. Remove logo returns to
-plain receipts. Both registers use the shared saved logo.
+plain receipts. All connected registers use the shared saved logo.
 Receipt printing is still an explicit browser Print or PDF action. Check a
 physical sample on the actual receipt printer before using it for customers.
 The logo does not change payment totals, shipping labels or retail stickers.
@@ -128,6 +132,7 @@ owner directly through unlock and first-person setup.
 Choose your own name and enter your PIN. A sole active name
 is already selected. Opening the clock does not start or end your shift.
 Check your name and status, then choose Clock in, Start/End break or Clock out.
+On break for counts up from your saved break start; reopening does not reset it.
 Back to counter and Change person do not clock you out. Your time records
 opens older entries only when needed. Ask the owner to correct a missed time.
 If a connection reply is interrupted, check the shown status before retrying.
@@ -139,6 +144,12 @@ Print / copy / scan calculates a price. After payment, do the work on the
 store's equipment, then mark it finished. It does not control that equipment.
 Labels & tools prepares store labels or prints a supported existing label.
 It does not buy postage. Review the preview and original before printing.
+
+CHECK DEVICES
+More tools > Check devices names this PC and helps check the scanner,
+local Zebra, receipt printer and cash drawer. Scan a product and compare
+the number; it does not add an item. Confirm actual printed tests yourself.
+Drawer opening is manual. Last confirmed is a saved check, not live monitoring.
 
 SETTINGS AND HELP
 More tools > Store settings has six groups and Find a setting search.
