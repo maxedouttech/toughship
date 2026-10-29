@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {RETAIL_LABEL_SIZES,createRetailLabelZpl,createHandlingLabelZpl,zplFieldText} from '../lib/counter-utilities.mjs';
+import {RETAIL_LABEL_SIZES,RETAIL_LABEL_MAX_QUANTITY,createRetailLabelZpl,createHandlingLabelZpl,zplFieldText} from '../lib/counter-utilities.mjs';
 import {validateZpl} from '../lib/printer.mjs';
 
 const input=barcode=>({presetId:'custom',title:'STORE ITEM',note:'Saved product',barcode});
@@ -26,4 +26,9 @@ test('retail text stays escaped, full saved names wrap and unsupported size or b
   for(const dpi of [203,300]){const productName='W'.repeat(100),r=createRetailLabelZpl(input('00012345'),{dpi,labelSizeId:'2x1',productName});assert.equal(r.productName,productName);const fields=[...decode(r).matchAll(/\^A0N,\d+,\d+\^FH_\^FD([^\^]+)\^FS/g)].map(value=>value[1]);const printed=fields.map(value=>value.replace(/_([A-F0-9]{2})/g,(_m,byte)=>String.fromCharCode(parseInt(byte,16)))).join('');assert.equal(printed,productName);const safe=createRetailLabelZpl(input('SAFE-1'),{dpi,labelSizeId:'2x1',productName:'^PQ9 ~JR _ careful'});assert.ok(decode(safe).includes('_5E_50_51_39'));assert.equal(decode(safe).includes('~JR'),false);assert.equal((decode(safe).match(/\^PQ/g)||[]).length,1);}
   for(const labelSizeId of ['',null,'1x1',{},4])assert.throws(()=>createRetailLabelZpl(input('000123'),{labelSizeId,productName:'Product'}),error=>error.code==='UTILITY_RETAIL_SIZE_INVALID');
   assert.throws(()=>createRetailLabelZpl(input('ABC>7'),{labelSizeId:'2x1',productName:'Product'}));assert.throws(()=>createRetailLabelZpl(input(''),{labelSizeId:'2x1',productName:'Product'}));assert.throws(()=>createRetailLabelZpl(input('000123'),{dpi:600,productName:'Product'}));
+});
+
+test('retail quantities change only the one bounded copy command while preserving the complete exact barcode format',()=>{
+  assert.equal(RETAIL_LABEL_MAX_QUANTITY,100);for(const dpi of [203,300])for(const size of RETAIL_LABEL_SIZES){const one=createRetailLabelZpl(input('0001234567890'),{dpi,labelSizeId:size.id,productName:'Full exact saved name'});for(const quantity of [1,2,25,100]){const batch=createRetailLabelZpl(input('0001234567890'),{dpi,labelSizeId:size.id,productName:'Full exact saved name',quantity});assert.equal(batch.quantity,quantity);assert.equal(batch.label.barcode,'0001234567890');assert.equal(decode(batch).replace(`^PQ${quantity}\n`,'^PQ1\n'),decode(one));assert.equal((decode(batch).match(/\^PQ/g)||[]).length,1);validateZpl(batch.zplBase64,{retailQuantity:quantity});}}
+  for(const quantity of [0,-1,101,1.5,'1',null,NaN,Infinity,{},[]])assert.throws(()=>createRetailLabelZpl(input('00123'),{productName:'Product',quantity}),error=>error.code==='UTILITY_RETAIL_QUANTITY_INVALID');
 });

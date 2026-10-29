@@ -1,7 +1,7 @@
-SHIPSIMPLE 2.9.2 - WINDOWS 11 QUICK START
+SHIPSIMPLE 2.9.3 - WINDOWS 11 QUICK START
 
 OPEN THE APP
-1. Extract the complete ShipSimple-Windows-2.9.2.zip into a permanent folder.
+1. Extract the complete ShipSimple-Windows-2.9.3.zip into a permanent folder.
 2. Double-click Start ShipSimple.cmd.
 3. Use the same Windows account each day to access the protected records.
    Staff do not need to install anything else or use a terminal.
@@ -78,10 +78,15 @@ Close practice when finished. The original counter records stay unchanged.
 RETAIL BARCODE STICKERS
 Items & stock > Print barcode sticker opens a saved item's sticker.
 Choose 2 x 1, 2.25 x 1.25, 3 x 2 or 4 x 6 inches to match the label roll.
-Confirm that size is loaded in this register's Zebra, then Print one sticker.
-The browser remembers the size on this PC. Check and scan a physical sample.
+Set Number of stickers from 1 to 100. Each newly opened item starts at 1.
+Confirm the matching stock, then use the Print button showing that quantity.
+The printed sticker has barcode bars and the readable number. The browser
+preview is approximate. Check and scan a physical sample before a large batch.
+The browser remembers the size on this PC; it never remembers a bulk quantity.
 If the barcode is too wide, choose a wider size; it is never shortened.
 Reload 4 x 6 stock before shipping. Shipping label settings do not change.
+If a batch result is uncertain, some or all stickers may already have printed.
+Check the Windows queue and physical output before requesting another batch.
 
 OTHER COUNTER TOOLS
 Register: products/services, cash and change, optional checks, saved receipts.
@@ -109,7 +114,7 @@ The hosted preview shows the layout and manual calculations. Protected sales,
 records, keys, labels, backups and printing use the Windows app.
 No production account purchase or physical printer acceptance was performed
 during implementation. Complete the store's live checks before customer use.
-See docs/Validation-Report-2.9.2.md and docs/Counter-Staff-Guide.txt.
+See docs/Validation-Report-2.9.3.md and docs/Counter-Staff-Guide.txt.
 
 OPTIONAL TOOLS ADDED IN 2.4
 Shipment history: search a customer, phone, email, tracking or receipt.

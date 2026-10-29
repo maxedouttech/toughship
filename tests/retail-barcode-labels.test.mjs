@@ -9,13 +9,13 @@ async function fixture({inventory,spool,dpi=203}={}){
   const store=createMemoryStore(),register=await createRegisterStore({memory:true}),item={id:randomUUID(),name:'SYNTHETIC retail tape',category:'products',unitPriceCents:275,barcode:'00012345',trackStock:true,stockQuantity:10,reorderPoint:2,unitCostCents:90,active:true};
   await store.update(data=>{data.shipping={printerName:'ISOLATED label fixture',dpi,widthInches:4,heightInches:6,verifiedAt:1};});
   await register.saveCatalog({requestId:randomUUID(),expectedRevision:0,items:[item]});
-  const session={id:randomUUID(),managerUnlocked:true},security={assertMutation(){},rateLimit(){},requireManager(value){if(!value.managerUnlocked)throw Object.assign(Error('Owner access ended'),{code:'manager_locked',status:401});}};let queueCount=0,inventoryCount=0;
-  const printer={listPrinters:async()=>{inventoryCount++;await inventory?.();return [{name:'ISOLATED label fixture',model:'ZD421',isZebra:true,driverName:`ZDesigner ZD421-${dpi}dpi ZPL`,dpi}];},printZpl:async(payload,options)=>{await spool?.();options.assertCurrent();queueCount++;return {status:'queued',windowsJobId:42};}};
+  const session={id:randomUUID(),managerUnlocked:true},security={assertMutation(){},rateLimit(){},requireManager(value){if(!value.managerUnlocked)throw Object.assign(Error('Owner access ended'),{code:'manager_locked',status:401});}};let queueCount=0,inventoryCount=0;const printRequests=[];
+  const printer={listPrinters:async()=>{inventoryCount++;await inventory?.();return [{name:'ISOLATED label fixture',model:'ZD421',isZebra:true,driverName:`ZDesigner ZD421-${dpi}dpi ZPL`,dpi}];},printZpl:async(payload,options)=>{await spool?.();options.assertCurrent();queueCount++;printRequests.push({payload,options});return {status:'queued',windowsJobId:42};}};
   const api=createCounterUtilitiesApi({store,security,getRegisterStore:()=>register,printer});
   async function call(path,payload){let status,body;await api.handle({method:'POST'}, {writeHead(value){status=value;},end(value){body=JSON.parse(value);}},new URL('/api/counter-utilities'+path,'http://127.0.0.1:4173'),session,payload);return {status,body};}
   async function edit(patch,extra=[]){const catalog=register.catalog({manager:true});await register.saveCatalog({requestId:randomUUID(),expectedRevision:catalog.revision,expectedCatalogFingerprint:catalog.fingerprint,items:[{...catalog.items[0],...patch},...catalog.items.slice(1),...extra]});}
   const label=()=>({presetId:'custom',title:'STORE ITEM',note:item.name,barcode:item.barcode,retailItem:{id:item.id,name:item.name,barcode:item.barcode}});
-  return {item,session,register,store,api,call,edit,label,queued:()=>queueCount,inventories:()=>inventoryCount};
+  return {item,session,register,store,api,call,edit,label,printRequests,queued:()=>queueCount,inventories:()=>inventoryCount};
 }
 const printInput=preview=>({previewId:preview.body.previewId,requestId:randomUUID(),confirmed:true,stockSizeConfirmed:true});
 
@@ -64,4 +64,30 @@ test('each retail preview binds the original dimensions and current item even if
   const f=await fixture({dpi:300,spool:()=>{}}),before=JSON.stringify(f.register.catalog({manager:true})),preview=await f.call('/labels/preview',{...f.label(),labelSizeId:'2.25x1.25'});
   assert.equal(preview.body.dpi,300);assert.equal(preview.body.productName,f.item.name);assert.equal(preview.body.label.barcode,f.item.barcode);const zpl=Buffer.from(preview.body.zplBase64,'base64').toString('ascii');assert.ok(zpl.includes('^PW675\n^LL375'));
   const result=await f.call('/labels/print',{...printInput(preview),labelSizeId:'4x6',barcode:'SPOOFED'});assert.equal(result.body.status,'queued');assert.equal(f.queued(),1);assert.equal(JSON.stringify(f.register.catalog({manager:true})),before);assert.equal(f.store.read().shipping.widthInches,4);assert.equal(f.store.read().shipping.heightInches,6);
+});
+
+test('retail quantity is a bounded whole number and cannot be used on ordinary handling labels',async()=>{
+  const f=await fixture();assert.equal(f.api.publicState(f.session).retailLabelMaxQuantity,100);const single=await f.call('/labels/preview',f.label());assert.equal(single.body.quantity,1);
+  for(const quantity of [0,101,-1,1.5,'2',null,true,{},[]]){const invalid=await f.call('/labels/preview',{...f.label(),quantity});assert.equal(invalid.body.code,'UTILITY_RETAIL_QUANTITY_INVALID');}
+  for(const quantity of [1,2,100])assert.equal((await f.call('/labels/preview',{presetId:'fragile',quantity})).body.code,'UTILITY_RETAIL_ITEM_REQUIRED');assert.equal(f.queued(),0);
+});
+
+test('one explicit retail batch queues once with its immutable count and barcode, including concurrent replay',async()=>{
+  const f=await fixture(),beforeStore=f.store.read(),beforeCatalog=f.register.catalog({manager:true}),preview=await f.call('/labels/preview',{...f.label(),labelSizeId:'2x1',quantity:100});assert.equal(preview.status,200);assert.equal(preview.body.quantity,100);assert.equal(preview.body.label.barcode,f.item.barcode);
+  const request={...printInput(preview),quantity:100};assert.equal((await f.call('/labels/print',{...request,quantity:99})).body.code,'UTILITY_PRINT_QUANTITY_CHANGED');assert.equal(f.queued(),0);
+  const[first,replay]=await Promise.all([f.call('/labels/print',request),f.call('/labels/print',request)]);assert.equal(first.body.status,'queued');assert.equal(first.body.quantity,100);assert.ok(first.body.message.includes('100 retail stickers'));assert.deepEqual(replay,first);assert.equal(f.queued(),1);
+  assert.equal((await f.call('/labels/print',{...request,quantity:1})).body.code,'UTILITY_PRINT_QUANTITY_CHANGED');const withoutCount={...request};delete withoutCount.quantity;assert.deepEqual(await f.call('/labels/print',withoutCount),first);assert.equal(f.queued(),1);
+  const captured=f.printRequests[0],zpl=Buffer.from(captured.payload.dataBase64,'base64').toString('ascii');assert.ok(zpl.includes('^PQ100\n^XZ'));assert.equal((zpl.match(/\^XA/g)||[]).length,1);assert.equal(captured.options.retailQuantity,100);assert.equal(captured.options.operation.sourceKind,'utility');assert.deepEqual(f.store.read(),beforeStore);assert.deepEqual(f.register.catalog({manager:true}),beforeCatalog);
+});
+
+test('retail batch ambiguity is saved once and warns about a partially printed batch instead of retrying',async()=>{
+  let attempts=0;const f=await fixture({spool:async()=>{attempts++;throw Object.assign(Error('Simulated Windows interruption'),{needsManualCheck:true});}}),preview=await f.call('/labels/preview',{...f.label(),quantity:7}),request={...printInput(preview),quantity:7},first=await f.call('/labels/print',request),again=await f.call('/labels/print',request);
+  assert.equal(first.body.status,'unknown');assert.equal(first.body.quantity,7);assert.equal(first.body.requiresQueueCheck,true);assert.ok(first.body.message.includes('Some or all'));assert.ok(first.body.message.includes('7-sticker batch'));assert.ok(first.body.message.includes('Nothing will retry automatically'));assert.deepEqual(again,first);assert.equal(attempts,1);assert.equal(f.queued(),0);
+  const fresh=await f.call('/labels/preview',{...f.label(),quantity:7});assert.equal((await f.call('/labels/print',printInput(fresh))).body.code,'UTILITY_PRINT_QUEUE_CHECK_REQUIRED');assert.equal(attempts,1);
+});
+
+test('a batch still requires loaded stock confirmation and current owner, item and device authority before spooling',async()=>{
+  const f=await fixture(),preview=await f.call('/labels/preview',{...f.label(),quantity:50}),missing=printInput(preview);delete missing.stockSizeConfirmed;assert.equal((await f.call('/labels/print',missing)).body.code,'UTILITY_RETAIL_STOCK_CONFIRMATION');await f.edit({barcode:'REPLACED'});assert.equal((await f.call('/labels/print',printInput(preview))).body.code,'UTILITY_RETAIL_ITEM_CHANGED');assert.equal(f.queued(),0);
+  const owner=await fixture(),p=await owner.call('/labels/preview',{...owner.label(),quantity:50});owner.session.managerUnlocked=false;await assert.rejects(owner.call('/labels/print',printInput(p)),{code:'manager_locked'});assert.equal(owner.queued(),0);
+  let revoked=false;const device=await fixture({spool:async()=>{revoked=true;}});device.session.counterPermissionCheckNow=()=>{if(revoked)throw Object.assign(Error('Simulated device revoked'),{code:'STATION_REVOKED'});return {id:'synthetic-owner',kind:'owner',authenticated:true};};const p2=await device.call('/labels/preview',{...device.label(),quantity:50});await assert.rejects(device.call('/labels/print',printInput(p2)),{code:'STATION_REVOKED'});assert.equal(device.queued(),0);
 });

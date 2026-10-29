@@ -1,5 +1,5 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.9.2
+Version 2.9.3
 
 START HERE
 Open ShipSimple from its desktop shortcut. If asked, open Time clock.
@@ -55,10 +55,16 @@ Add an item, scan/type its barcode, enter its selling price and save.
 Create a store barcode if needed. Save before making its barcode label.
 Print barcode sticker beside a saved item opens its sticker preview.
 Choose the size loaded in this register's Zebra: 2 x 1, 2.25 x 1.25,
-3 x 2 or 4 x 6 inches. Confirm the matching stock, then Print one sticker.
-The browser remembers your size on this PC. Check and scan a physical sample.
+3 x 2 or 4 x 6 inches. Set Number of stickers from 1 to 100; each newly
+opened item starts at 1. Confirm the stock, then use the Print button showing
+that quantity. The browser remembers your size, not a bulk print quantity.
+The actual sticker includes barcode bars and the readable number. The browser
+preview is approximate. Check and scan a physical sample before a large batch.
 A barcode that needs more room asks for a wider sticker; it is never shortened.
 Reload 4 x 6 labels before shipping. Back to items returns to the inventory.
+If a batch result is uncertain, some or all stickers may already have printed.
+Check the Windows queue and the output before another batch. Nothing retries
+automatically. A queued batch is not proof every physical sticker printed.
 Type a Store category while adding an item, or choose a saved category.
 Manage categories adds/renames groups; categories also filter Register items.
 Save & add another keeps only the category for the next blank item. An unknown

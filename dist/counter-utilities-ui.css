@@ -30,6 +30,9 @@
 .cu-dialog.cu-retail textarea{height:56px;min-height:56px}
 .cu-dialog.cu-retail .cu-check{min-height:48px;margin:8px 0;align-items:center}
 .cu-dialog.cu-retail .cu-retail-stock-help{font-size:15px;line-height:1.5;font-weight:400;color:inherit;margin:9px 0 0}
+.cu-dialog.cu-retail .cu-retail-options{display:grid;grid-template-columns:minmax(0,2fr) minmax(160px,1fr);gap:16px}
+.cu-dialog.cu-retail .cu-quantity-error{display:block;color:#903f2d;font-size:15px;line-height:1.5;margin-top:8px}
+html[data-counter-theme=dark] body.counter-station .cu-dialog.cu-retail .cu-quantity-error{color:#ffd6a3!important}
 .cu-dialog.cu-retail .cu-preview-caption{font-size:12px;letter-spacing:0;line-height:1.5}
 .cu-dialog.cu-retail .cu-label-picture.cu-compact-sticker{border-width:2px;padding:10px;justify-content:space-between}
 .cu-dialog.cu-retail .cu-compact-sticker h4{font-size:15px;line-height:1.25;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -40,3 +43,4 @@ html[data-counter-theme=dark] .cu-dialog.cu-retail .cu-heading{background:#1d353
 html[data-counter-theme=dark] body.counter-station .cu-dialog.cu-retail .cu-preview{background:#243f46;color:#edf4f5;border-color:#52696f}
 html[data-counter-theme=dark] body.counter-station .cu-dialog.cu-retail :is(.cu-label-picture,.cu-barcode-note){background:#fff!important;color:#172b32!important;border-color:#40545b!important}
 @media(max-width:760px){.cu-dialog.cu-retail .cu-heading{top:-20px}.cu-dialog.cu-retail .cu-preview{max-width:350px}}
+@media(max-width:520px){.cu-dialog.cu-retail .cu-retail-options{grid-template-columns:1fr;gap:0}}
