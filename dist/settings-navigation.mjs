@@ -16,6 +16,7 @@ const setButtonText=(button,text)=>{if(!button||button.textContent.trim()===text
 const DEFINITIONS=[
  ['#store-form','store-details','Store name, address & shipping prices','store','Change store details, markup or the extra shipment fee.','address zip phone contact markup percentage 20 pickup business'],
  ['#receipt-branding-settings','receipt-logo','Receipt logo','store','Choose, preview or remove the logo on receipts.','image picture jpg png branding'],
+ ['#manager-message-templates','message-templates','Ready-made emails & receipt messages','store','Preview ready-to-use wording, customize it or return to the defaults.','email receipt template message wording greeting closing footer default'],
  ['.pricing-shortcut','shipping-prices','Shipping price rules','shipping','Set prices by carrier or service.','markup margin profit minimum discount'],
  ['#shipping-setup','shipping-printer','Zebra label printer','shipping','Choose this PC’s printer and check a test label.','print zd421 usb bluetooth dpi 4x6'],
  ['#easypost-setup','automatic-shipping','Automatic shipping rates & labels','shipping','Connect approved carrier accounts for automatic shipping.','easypost fedex ups dhl usps account api'],
@@ -44,6 +45,7 @@ const DEFINITIONS=[
  ['#manager-store-network','two-registers','Add or rename registers','staff','Connect more PCs to the shared store. Each keeps its own drawer and Zebra.','network wifi hub pc pair computer two multi registers station'],
  ['#manager-device-check','device-check','Check this register’s devices','staff','Check the scanner, printers and cash drawer beside this PC.','hardware device scanner barcode zebra receipt printer drawer test'],
  ['#manager-bookkeeper-export','bookkeeping','Bookkeeping export','records','Download records for the bookkeeper.','accounting csv tax report'],
+ ['#manager-report-hub','report-hub','Reports & item sales','records','See item sales, refunds, stock history and totals for each register.','reports retail product item barcode sales units discount tax refund inventory stock movement daily register'],
  ['#manager-shipping-overview','shipping-reports','Shipping sales & costs','records','Review shipping sales and carrier costs.','profit margin report'],
  ['#manager-carrier-paperwork','carrier-paperwork','Carrier pickup paperwork','records','Prepare the paperwork for packages being collected by a carrier.','manifest closeout pickup scan sheet'],
  ['.counter-manager-tools','backups','Backups & restore','records','Save a spare copy or recover store records.','backup recovery password encrypted restore'],

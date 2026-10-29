@@ -1,5 +1,5 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.10.0
+Version 2.11.0
 
 START HERE
 Open ShipSimple from its desktop shortcut. If asked, open Time clock.
@@ -150,6 +150,15 @@ More tools > Check devices names this PC and helps check the scanner,
 local Zebra, receipt printer and cash drawer. Scan a product and compare
 the number; it does not add an item. Confirm actual printed tests yourself.
 Drawer opening is manual. Last confirmed is a saved check, not live monitoring.
+
+REPORTS AND READY-MADE MESSAGES
+More tools > Reports shows sales, refunds, item history and current stock.
+Choose Today, This week, This month or your dates, then View report.
+In Items & stock, View item report opens that product's saved history.
+The owner or a supervisor must unlock private reports.
+Store settings > Ready-made emails & receipt messages supplies useful text.
+Preview examples without sending. Receipt messages have three ready choices.
+Save is needed to keep a change. Ask the owner about actual email delivery.
 
 SETTINGS AND HELP
 More tools > Store settings has six groups and Find a setting search.

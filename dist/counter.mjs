@@ -42,6 +42,7 @@ import {initPractice} from './practice-ui.mjs';
 import {initMailboxForms} from './mailbox-forms-ui.mjs';
 import {initAccountingExport} from './accounting-export-ui.mjs';
 import {initShippingOverview} from './shipping-overview-ui.mjs';
+import {initReportHub} from './reports-hub-ui.mjs';
 import {initPackageShelfLabels} from './package-shelf-labels-ui.mjs';
 import {initFastAddressEntry} from './fast-address-entry.mjs';
 import {initMailboxIdReport} from './mailbox-id-report-ui.mjs';
@@ -237,6 +238,14 @@ const mailboxForms=initMailboxForms({api,getContext}),mailboxFormSetup=node('but
 const mailboxIds=initMailboxIdReport({api,getContext,openMailbox:options=>mailServices.open(options)}),mailboxIdButton=node('button','Check mailbox ID review dates','secondary-button');mailboxIdButton.id='manager-mailbox-id-report';mailboxIdButton.type='button';mailboxIdButton.addEventListener('click',()=>mailboxIds.open());managerMail.append(mailboxIdButton);
 const bookkeeper=initAccountingExport({api,getContext}),bookkeeperButton=node('button','Download records for the bookkeeper','secondary-button');bookkeeperButton.id='manager-bookkeeper-export';bookkeeperButton.type='button';bookkeeperButton.addEventListener('click',()=>bookkeeper.open());managerTools.append(bookkeeperButton);
 const shippingOverview=initShippingOverview({api,getContext}),shippingReportButton=node('button','Shipping sales & costs','secondary-button');shippingReportButton.id='manager-shipping-overview';shippingReportButton.type='button';shippingReportButton.addEventListener('click',()=>shippingOverview.open());managerTools.append(shippingReportButton);
+let pendingReportsUnlock;
+function requestReportsUnlock(options={}){pendingReportsUnlock?.();const manager=$('manager-dialog');let done=false;const cleanup=()=>{if(done)return;done=true;document.removeEventListener('shipsimple:manager',ready);manager?.removeEventListener('close',cleanup);pendingReportsUnlock=null;};const ready=()=>{const state=context().state;if(state?.manager?.unlocked&&state.staff?.ownerUnlocked!==false){cleanup();queueMicrotask(()=>reportHub.open(options));}};pendingReportsUnlock=cleanup;document.addEventListener('shipsimple:manager',ready);manager?.addEventListener('close',cleanup);openManager().then(ready);}
+const reportHub=initReportHub({api,getContext,onUnlock:requestReportsUnlock,openShipping:()=>shippingOverview.open(),openBookkeeping:()=>bookkeeper.open(),openMailbox:()=>mailServices.open({tab:'mailboxes'})});
+const reportSetup=node('button','Reports & item sales','secondary-button');reportSetup.id='manager-report-hub';reportSetup.type='button';reportSetup.addEventListener('click',()=>reportHub.open());$('manager-lock')?.before(reportSetup);
+const reportNav=node('button','Reports','station-nav-button');reportNav.id='station-reports';reportNav.type='button';reportNav.dataset.counterIcon='document';reportNav.addEventListener('click',()=>reportHub.open());document.querySelector('#fast-more-tools .fast-more-content')?.prepend(reportNav);
+function reflectReportAccess(){const state=context().state;reportNav.disabled=!state||state.staff?.signInRequired===true||document.body.dataset.hubOffline==='true';}reflectReportAccess();document.addEventListener('shipsimple:state',reflectReportAccess);
+const templateSetup=node('button','Ready-made emails & receipt messages','secondary-button');templateSetup.id='manager-message-templates';templateSetup.type='button';templateSetup.addEventListener('click',()=>customerMessages.openTemplates());$('manager-lock')?.before(templateSetup);
+document.addEventListener('shipsimple:receipt-wording',async()=>{await openRegister({settings:true});$('register-receipt-footer')?.scrollIntoView({block:'center'});});
 if($('manual-payment-confirmed')){$('manual-payment-confirmed').required=false;$('manual-payment-confirmed').disabled=true;$('manual-payment-confirmed').closest('label').hidden=true;}
 if($('manual-complete-button'))$('manual-complete-button').addEventListener('click',event=>{if(getManualRegisterPayment())return;event.preventDefault();event.stopImmediatePropagation();announce('Take payment in the register before saving the finished shipment.');$('station-manual-register')?.click();},true);
 

@@ -31,3 +31,5 @@
   #register-dialog[open][data-paper="4x6"] .register-totals>div{padding:3px 0;font-size:10pt}
   #register-dialog[open][data-paper="4x6"] .register-grand dd{font-size:16pt}
 }
+
+.register-receipt-wording{margin:24px 0;padding:20px;border:2px solid var(--register-line,#b8ccc4);border-radius:12px;scroll-margin-top:100px}.register-receipt-wording h4{font-size:24px;margin:0 0 12px}.register-receipt-sample{margin-top:18px;padding:20px;border:1px dashed #698177;border-radius:8px;background:var(--register-panel,#fff);color:var(--register-text,#18332f)}.register-receipt-sample p:last-child{max-width:640px;line-height:1.5}html[data-counter-theme=dark] .register-receipt-sample{background:#1e3430;color:#edf5ef}
