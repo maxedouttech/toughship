@@ -104,3 +104,7 @@ Retail inventory now has a direct Items & stock manager, downloadable CSV templa
 
 ## 2.7 novice workflow review
 Independent actual-app walkthroughs cover inventory and counted stock deliveries; mailbox setup, payments, refund review and custody; shipping entry, rate-source switching, unequal boxes, paid labels and recovery. Source-linked payments preserve unrelated unfinished Register sales. Read-only CSV review, field focus, context returns and unsaved-draft protection reduce detours. Secondary help/settings/staff/backup/report/label entry points and invoice installments were checked separately. Live accounts and physical equipment remain distinct acceptance work.
+
+## 2.8 repeated-work review
+
+Named shipping size choices, dimensions-only same-size boxes and Enter field progression reduce entry steps. Inventory supports category-only consecutive adds, exact unknown-barcode entry and direct stock focus. Incoming packages support same-customer consecutive intake, typed search and sole authorized-name selection. The time clock has clear state/actions, lazy history and exact person/shift write guards. These shortcuts preserve paid-linked labels, actual weights, explicit identity/custody, owner access and existing protected records; they add no live integration or automatic billing. See Counter-Features-2.8.md and Validation-Report-2.8.md.

@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID,createHash} from 'node:crypto';
+import {easyPostApiFixture,packageDetails,recipientContact,boxes,settings} from './easypost-fixture.mjs';
+import {createRegisterStore} from '../lib/register-store.mjs';
+import {shippingFingerprint} from '../lib/register.mjs';
+import {normalizeShipment} from '../lib/shipment.mjs';
+import {normalizePackagingDetails,packagingCarrierCompatible} from '../dist/packaging-core.mjs';
+const request=extra=>({requestId:randomUUID(),...extra});
+const branded=(carrier='ups',code='Pak')=>({kind:'carrier',carrier,predefinedPackage:code,carrierPackagingConfirmed:true});
+const rawShipment=(choices=[branded()])=>({...structuredClone(packageDetails),...(choices.length>1?{packages:structuredClone(boxes)}:{}),packagingDetails:{version:1,packages:choices.map((choice,index)=>({sequenceNumber:index+1,...choice}))}});
+const manual=(shipment=rawShipment(),carrier='ups')=>({manualId:randomUUID(),carrier,serviceName:'Staff website service',carrierCostCents:1000,shipment,packingLines:[],packingCatalogRevision:0,allBoxesConfirmed:true});
+const completion=(input,saleId,extra={})=>request({saleId,carrier:input.carrier,serviceName:input.serviceName,carrierCost:'10.00',expectedCustomerTotalCents:1200,recipientContact,trackingNumber:'SYNTHETIC-WEBSITE-ONLY',externalCompletionConfirmed:true,packingLines:[],packingCatalogRevision:0,shipment:input.shipment,...extra});
+async function fixture(t){const f=await easyPostApiFixture(t,{useRealRegister:true});const configured=await f.request('/api/register/settings',request({expectedRevision:0,taxRules:Object.fromEntries(['products','packing','postage','services'].map(name=>[name,{exempt:true}]))}));assert.equal(configured.status,200);return f;}
+async function cart(f){return (await f.request('/api/register/carts',request())).body;}
+async function attach(f,input){const empty=await cart(f),added=await f.request('/api/register/carts/'+empty.id+'/manual-shipping',request({expectedRevision:empty.revision,...input}));assert.equal(added.status,200,JSON.stringify(added.body));return added.body;}
+async function pay(f,current){const sale=await f.request('/api/register/carts/'+current.id+'/pay',request({expectedRevision:current.revision,tenderType:'cash',tenderedCents:current.totalCents}));assert.equal(sale.status,200,JSON.stringify(sale.body));return sale.body;}
+async function noRecordsOrProvider(f){assert.equal((await f.request('/api/register/sales')).body.sales.length,0);assert.equal((await f.shipmentStore.listAll()).length,0);assert.equal(f.calls.length,0);assert.equal(f.buyCount(),0);assert.equal(f.prints(),0);}
+
+test('manual UPS-branded packaging cannot attach to FedEx, match payment or save completion before any sale or carrier call',async t=>{
+ const f=await fixture(t),empty=await cart(f),input=manual(rawShipment(),'fedex'),before=structuredClone(empty),added=await f.request('/api/register/carts/'+empty.id+'/manual-shipping',request({expectedRevision:0,...input}));assert.equal(added.status,400);assert.equal(added.body.code,'PACKAGING_CARRIER_MISMATCH');assert.deepEqual((await f.request('/api/register/carts/'+empty.id)).body,before);const found=await f.request('/api/register/manual-shipping/payment',{manualShipping:input});assert.equal(found.status,400);assert.equal(found.body.code,'PACKAGING_CARRIER_MISMATCH');const saved=await f.request('/api/shipments/manual',completion(input));assert.equal(saved.status,400);assert.equal(saved.body.code,'PACKAGING_CARRIER_MISMATCH');await noRecordsOrProvider(f);
+});
+
+test('matching branded manual carrier preserves its exact package choice, one paid receipt and one completed record',async t=>{
+ const f=await fixture(t),input=manual(),current=await attach(f,input);assert.equal(current.totalCents,1200);const sale=await pay(f,current),payload=completion(input,sale.id),saved=await f.request('/api/shipments/manual',payload);assert.equal(saved.status,200,JSON.stringify(saved.body));assert.equal(saved.body.saleId,sale.id);assert.equal((await f.request('/api/shipments/manual',payload)).body.id,saved.body.id);const record=await f.shipmentStore.get(saved.body.id);assert.deepEqual(record.shipment.packagingDetails,input.shipment.packagingDetails);assert.equal(record.carrier,'ups');assert.equal((await f.request('/api/register/sales')).body.sales.length,1);assert.equal((await f.shipmentStore.listAll()).length,1);assert.equal(f.calls.length,0);assert.equal(f.buyCount(),0);assert.equal(f.prints(),0);
+});
+
+test('mixed branded boxes fit no carrier and cannot enter an enabled manual checkout or completion',async t=>{
+ const f=await fixture(t),shipment=rawShipment([branded('ups','Pak'),branded('fedex','FedExPak')]),choices=normalizePackagingDetails(shipment.packagingDetails,2);for(const carrier of ['ups','fedex','dhl','usps'])assert.equal(packagingCarrierCompatible(choices,carrier),false);for(const carrier of ['ups','fedex']){const input=manual(shipment,carrier),empty=await cart(f),added=await f.request('/api/register/carts/'+empty.id+'/manual-shipping',request({expectedRevision:0,...input}));assert.equal(added.status,400);assert.equal(added.body.code,'PACKAGING_CARRIER_MISMATCH');const saved=await f.request('/api/shipments/manual',completion(input,undefined,{trackingNumber:'',packageTrackingNumbers:['SYNTHETIC-MIXED-1','SYNTHETIC-MIXED-2']}));assert.equal(saved.status,400);assert.equal(saved.body.code,'PACKAGING_CARRIER_MISMATCH');}await noRecordsOrProvider(f);
+});
+
+test('legacy own-box manual checkout and completion retain their previous price and original shape',async t=>{
+ const f=await fixture(t),input=manual(structuredClone(packageDetails)),current=await attach(f,input),sale=await pay(f,current),saved=await f.request('/api/shipments/manual',completion(input,sale.id));assert.equal(saved.status,200,JSON.stringify(saved.body));const record=await f.shipmentStore.get(saved.body.id);assert.equal(record.customerTotalCents,1200);assert.equal(Object.hasOwn(record.shipment,'packagingDetails'),false);assert.equal(record.carrier,'ups');assert.equal(f.calls.length,0);assert.equal(f.prints(),0);
+});
+
+test('a paid branded package cannot be replaced, stripped or reassigned to another carrier using its old receipt',async t=>{
+ const f=await fixture(t),input=manual(),current=await attach(f,input),sale=await pay(f,current);for(const [shipment,carrier,code]of [[rawShipment([branded('fedex','FedExPak')]),'ups','PACKAGING_CARRIER_MISMATCH'],[input.shipment,'fedex','PACKAGING_CARRIER_MISMATCH'],[structuredClone(packageDetails),'ups','REGISTER_PAID_SALE_REQUIRED']]){const response=await f.request('/api/shipments/manual',completion({...input,shipment,carrier},sale.id));assert.equal(response.body.code,code,JSON.stringify(response.body));assert.ok(response.status>=400);assert.equal((await f.shipmentStore.listAll()).length,0);}const correct=await f.request('/api/shipments/manual',completion(input,sale.id));assert.equal(correct.status,200,JSON.stringify(correct.body));assert.equal((await f.request('/api/register/sales')).body.sales.length,1);assert.equal(f.calls.length,0);assert.equal(f.buyCount(),0);
+});
+
+test('an incompatible previously saved draft is rechecked before cash payment and cannot create a receipt',async()=>{
+ const verifyManualShipping=async payload=>{const shipment=normalizeShipment(payload.shipment,settings,'2099-01-02'),canonical={carrier:payload.carrier,serviceName:payload.serviceName,carrierCostCents:payload.carrierCostCents,shipment};return {...canonical,rawShipment:structuredClone(payload.shipment),packing:{lines:[],catalogRevision:0},totalCents:1200,shippingCustomerTotalCents:1200,shipmentFingerprint:shippingFingerprint(shipment),canonicalFingerprint:createHash('sha256').update(JSON.stringify(canonical)).digest('hex')};},register=await createRegisterStore({memory:true,verifyManualShipping});await register.configure(request({expectedRevision:0,taxRules:Object.fromEntries(['products','packing','postage','services'].map(name=>[name,{exempt:true}]))}));let current=await register.createCart(request());current=await register.addManualShipping(current.id,request({expectedRevision:0,...manual()}));
+ // Represents a legacy draft written before the carrier check existed. No live store is opened.
+ await register.update(state=>{for(const line of state.carts[current.id].lines)if(line.shipping)line.shipping.rawShipment.packagingDetails=rawShipment([branded('fedex','FedExPak')]).packagingDetails;});const before=register.read();await assert.rejects(register.pay(current.id,request({expectedRevision:current.revision,tenderType:'cash',tenderedCents:1200})),{code:'PACKAGING_CARRIER_MISMATCH',status:400});assert.deepEqual(register.read(),before);assert.equal(Object.keys(register.read().sales).length,0);assert.equal(Object.keys(register.read().fulfillments).length,0);
+});

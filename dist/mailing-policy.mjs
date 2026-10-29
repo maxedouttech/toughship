@@ -2,6 +2,8 @@
 export const OPTIONAL_EASYPOST_CARRIERS=Object.freeze(['usps','dhl']);
 export const EASYPOST_OPTIONAL_ACCOUNT_TYPES=Object.freeze({usps:'UspsAccount',dhl:'DhlExpressAccount'});
 export const POSTAL_CLASSES=Object.freeze(['Letter','Flat','Parcel']);
+// Local choices for measured USPS-branded packages, never provider predefined codes.
+export const MEASURED_USPS_PACKAGING=Object.freeze({PriorityMailBox:'Priority',ExpressMailBox:'Express'});
 export function optionalCarrierEnabled(config,carrier){return !OPTIONAL_EASYPOST_CARRIERS.includes(carrier)||config?.optionalCarriers?.[carrier]===true;}
 export function normalizeUspsMailing(value){
   if(value===undefined)return undefined;
@@ -29,7 +31,7 @@ export function uspsServiceAllowed(service,choice,piece){
   const mailing=choice?.uspsMailing;
   if(choice?.postageOnly===true)return service==='First';
   if(choice?.kind==='postal'&&choice.predefinedPackage!=='Parcel')return service==='First'||service==='Priority';
+  if(choice?.kind==='carrier'&&choice.carrier==='usps'){const required=Object.hasOwn(MEASURED_USPS_PACKAGING,choice.predefinedPackage)?MEASURED_USPS_PACKAGING[choice.predefinedPackage]:choice.predefinedPackage.startsWith('Express')?'Express':'Priority';return service===required&&(!mailing||required==='Priority');}
   if(mailing)return service==='Priority';
-  if(choice?.kind==='carrier'&&choice.carrier==='usps')return choice.predefinedPackage.startsWith('Express')?service==='Express':service==='Priority';
   return ['GroundAdvantage','Priority','Express'].includes(service);
 }

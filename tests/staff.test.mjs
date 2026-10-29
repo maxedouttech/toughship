@@ -14,7 +14,7 @@ async function fixture(){let tick=Date.parse('2026-10-27T16:00:00Z'),locks=0;con
 async function add(f,overrides={}){return f.service.savePerson(f.owner,{requestId:id(),name:'Synthetic Staff',role:'counter',active:true,pin:'654321',...overrides});}
 async function enable(f,options={}){return f.service.configure(f.owner,{requestId:id(),expectedRevision:f.storage.read().settings.revision,enabled:true,autoLockMinutes:0,...options});}
 async function signIn(f,p,session=f.session,pin='654321'){return f.service.signIn(session,{staffId:p.id,pin});}
-const clock=(f,action,requestId=id())=>f.service.clock(f.session,{requestId,action});
+const clock=(f,action,requestId=id())=>{const current=f.service.publicState(f.session).current,key=requestId+':'+action;f.clockRequests??=new Map();if(!f.clockRequests.has(key))f.clockRequests.set(key,{requestId,action,expectedStaffId:current?.id,expectedShiftId:current?.shift?.id||null});return f.service.clock(f.session,f.clockRequests.get(key));};
 
 test('staff mode defaults optional and never grants owner authority from a client name',async()=>{const f=await fixture();assert.equal(f.service.publicState(f.session).enabled,false);assert.equal(f.service.authorize(f.session,'counter').kind,'disabled');assert.throws(()=>f.service.authorize(f.session,'owner'),e=>e.code==='STAFF_OWNER_REQUIRED');await assert.rejects(f.service.configure(f.session,{enabled:true,autoLockMinutes:0}),e=>e.code==='STAFF_OWNER_REQUIRED');assert.throws(()=>f.service.authorize(f.owner,'made-up'),e=>e.code==='STAFF_PERMISSION_UNKNOWN');});
 

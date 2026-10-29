@@ -8,3 +8,5 @@
 .register-discount-note{display:block;margin-top:7px;color:#38645c;font-size:14px;line-height:1.5}.register-discount-controls{max-width:390px;background:#f2f7f5;border-radius:8px;padding:0 12px}.register-discount-controls form{padding:8px 0 16px}.register-split-payment{border-top:1px solid #d6e3e7;padding-top:4px}.register-till-form{max-width:540px;padding:18px 0}.register-till-form button{width:100%}.register-dialog .register-till-form+.register-till-form{border-top:1px solid #d6e3e7}.register-dialog .register-discount-controls summary{font-size:14px}.register-dialog .checkbox-label input[type=checkbox]{display:inline-block;width:20px;min-height:20px;margin:0 10px 0 0;vertical-align:middle}
 
 .register-dialog>.dialog-heading{position:sticky;top:0;z-index:3;background:#f4f7f8;padding-bottom:14px;border-bottom:1px solid #d2dfe3}
+
+.register-category-filter{display:grid;gap:7px;margin:0 0 16px;font-weight:750}.register-category-filter select{min-height:54px;padding:10px 14px;font:600 18px/1.3 Segoe UI,sans-serif;border:1px solid #b5c9cc;border-radius:8px;background:#fff;color:#163b43}

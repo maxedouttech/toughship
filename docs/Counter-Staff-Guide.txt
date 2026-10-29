@@ -1,8 +1,8 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.7.0
+Version 2.8.0
 
 START HERE
-Open ShipSimple from its desktop shortcut. If asked, choose Who's working?
+Open ShipSimple from its desktop shortcut. If asked, open Time clock.
 Sign-in and the optional time clock are separate. The owner handles setup.
 Use ShipSimple Register for new payments; do not also charge in Silver.
 
@@ -11,7 +11,12 @@ SHIP A PACKAGE
    Use Returning customer or a saved recipient when appropriate. Arrow keys
    and Enter choose a saved sender. Paste address opens an editable review;
    choose Use before it fills the shipment. Check apartment, phone and ZIP.
-2. Weigh and measure every packed box. Add another box for each extra box.
+   Enter moves to the next visible field. Tab works too.
+2. Weigh and measure every packed box. Saved size buttons fill size only.
+   Add same-size box copies dimensions; always enter the new actual weight.
+   Standard box or envelope has preloaded carrier/store choices. Use measured
+   outside sizes; inside/reference sizes require measurement. Branded boxes
+   require the matching actual packaging and service.
    Saved sizes and box barcodes do not guess weight or contents value.
    Add actual packing charges and international contents when needed.
 3. With a configured account, prices appear after complete details settle.
@@ -44,6 +49,12 @@ ITEMS & STOCK
 More tools > Items & stock. Unlock owner access to edit prices or counts.
 Add an item, scan/type its barcode, enter its selling price and save.
 Create a store barcode if needed. Save before making its barcode label.
+Print barcode sticker beside a saved item opens its 4 x 6 preview; choose
+Print only after checking it. Back to items returns to the inventory.
+Type a Store category while adding an item, or choose a saved category.
+Manage categories adds/renames groups; categories also filter Register items.
+Save & add another keeps only the category for the next blank item. An unknown
+barcode offers Add this barcode. Click a stock count to change its quantity.
 For many items: Import inventory > Download inventory template. Fill it in,
 save as CSV, upload and review changes before saving. Keep barcode cells
 as Text in Excel so starting zeros remain.
@@ -65,12 +76,24 @@ rental payment needs owner review. Automatic card billing is not connected.
 
 INCOMING PACKAGES
 More tools > Incoming packages. Receive the package and record its shelf.
-Find it by customer, tracking or shelf barcode. Check identity and authorized
+For several packages, Save & add another for this customer keeps the customer,
+carrier and shelf. Enter a NEW tracking number. Change customer starts blank.
+Search updates while typing; shelf barcode Find still works. Check identity and authorized
 pickup names using store policy. Settle any current charge before handover.
 Record the actual pickup once. Forwarding starts at the customer's mailbox;
 review their written instructions, complete the ordinary paid shipment, then
 record the actual outgoing handoff separately. Labels alone do not release
 packages from store custody.
+
+TIME CLOCK
+Open Time clock. If there are no names yet, Set up staff names leads the
+owner directly through unlock and first-person setup.
+Choose your own name and enter your PIN. A sole active name
+is already selected. Opening the clock does not start or end your shift.
+Check your name and status, then choose Clock in, Start/End break or Clock out.
+Back to counter and Change person do not clock you out. Your time records
+opens older entries only when needed. Ask the owner to correct a missed time.
+If a connection reply is interrupted, check the shown status before retrying.
 
 OTHER WORK
 Customers & invoices: save contact details only with permission. An invoice
