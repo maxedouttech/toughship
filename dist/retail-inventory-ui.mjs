@@ -99,6 +99,6 @@ export function initRetailInventory({api,getContext,onUnlock,onUpdated,onBarcode
   dialog.addEventListener('cancel',event=>{event.preventDefault();leave(()=>dialog.close());});dialog.addEventListener('close',()=>{generation++;view='closed';clearInterval(ownerTimer);catalog=null;dirty=false;body.replaceChildren();leavePanel.replaceChildren();leavePanel.hidden=true;message('');});
   for(const event of ['shipsimple:manager','shipsimple:staff','shipsimple:state'])document.addEventListener(event,()=>{if(dialog.open&&!owner())wipe();});
   document.addEventListener('shipsimple:inventory-updated',()=>{if(dialog.open&&owner()&&dirty)message('Inventory changed elsewhere. Keep your draft, but reopen the latest items before saving stock changes.');});
-  watchSharedList({dialog,content:body,domains:['register','inventory-purchasing'],isSafe:()=>view==='list'&&!busy&&!dirty&&owner(),refresh:()=>run(reload),onDeferred:()=>{if(dialog.open&&view!=='list')message('Stock changed at another register. Your draft is kept; review the latest item before saving.');}});
+  watchSharedList({dialog,content:body,domains:['register','inventory-purchasing'],isSafe:()=>view==='list'&&!busy&&!dirty&&owner(),refresh:()=>run(reload),onDeferred:()=>{if(dialog.open&&view!=='list')message('Store stock changed. Your draft is kept; review the latest item before saving.');}});
   return {open,close:()=>leave(()=>dialog.close())};
 }

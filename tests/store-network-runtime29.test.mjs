@@ -55,7 +55,7 @@ async function fixture(t,options={}){
    const originalClose=input.transport.close;input.transport.close=()=>{trace.push('transport-close-'+attempt);originalClose();};
    return {async start(){assert.equal(bound,true,'print worker starts only after local listener binds');trace.push('start-'+attempt);if(options.failWorkerStart&&attempt===1)throw Error('Synthetic worker start interruption');entry.started=true;},async stop(){trace.push('stop-enter-'+attempt);await pause();entry.stopped=true;trace.push('stop-done-'+attempt);},publicState:()=>({running:entry.started&&!entry.stopped})};
   };
-  const runtime=await createStoreNetworkRuntime({store,security,memory:true,allowLoopbackForTests:true,createIdentity:async()=>certificate,hosts:()=>[{name:'Synthetic test loopback',host:'127.0.0.1'}],allowFirewall:async value=>{firewalls.push(value);return {configured:true};},workerFactory,printer:{listPrinters:async()=>[],printZpl:async()=>{throw Error('Physical printing is excluded from runtime QA');}},...runtimeOptions});
+  const runtime=await createStoreNetworkRuntime({store,security,memory:true,allowLoopbackForTests:true,createIdentity:async()=>certificate,hosts:()=>[{name:'Synthetic test loopback',host:'127.0.0.1'}],allowFirewall:async value=>{firewalls.push(value);if(options.failFirewallOnce&&firewalls.length===1)throw Error('Synthetic Windows approval cancellation');return {configured:true};},workerFactory,printer:{listPrinters:async()=>[],printZpl:async()=>{throw Error('Physical printing is excluded from runtime QA');}},...runtimeOptions});
   if(name==='main'&&runtime.service){const original=runtime.service.configureHub;runtime.service.configureHub=(session,payload)=>original(session,{...payload,port:tlsPort});}
   const api=createApi({store,security,printer:runtime.printer,storeNetwork:runtime,fetchImpl:async()=>{throw Error('External account/network access is excluded from runtime QA');}});
   // Exercise afterRestore while its own remote TLS request remains open, without
@@ -75,13 +75,13 @@ async function fixture(t,options={}){
  async function closeNode(value){if(value.closed)return;value.closed=true;await value.runtime.close();value.server.closeAllConnections();await new Promise(resolve=>value.server.close(resolve));await value.api.close();assert.equal(value.server.listening,false);}
  t.after(async()=>{for(const value of [...nodes].reverse())await closeNode(value);});
  const main=await node('main'),client=await node('client');
- async function setup(){
+ async function prepare(){
   await main.browser.ok('/api/session');await main.browser.ok('/api/setup',{pin:'824691',settings});await main.browser.ok('/api/session');
   const staff=await main.browser.ok('/api/staff/people',{requestId:id(),name:'Synthetic supervisor',role:'supervisor',active:true,pin:'654321'});
   await main.browser.ok('/api/register/settings',{requestId:id(),expectedRevision:0,taxRules:rules});
-  await main.browser.ok('/api/store-network/configure',{host:'127.0.0.1',requestId:id()});
   return staff;
  }
+ async function setup(){const person=await prepare();await main.browser.ok('/api/store-network/configure',{host:'127.0.0.1',requestId:id()});return person;}
  async function pair({signIn=true,expectStatus=200}={}){
   const staff=await setup(),grant=await main.browser.ok('/api/store-network/pair',{requestId:id()});
   const local=await client.browser.ok('/api/store-network/local-state');assert.equal(local.joinAllowed,true);
@@ -89,11 +89,12 @@ async function fixture(t,options={}){
   if(reply.status===200&&signIn){await client.browser.ok('/api/session');await client.browser.ok('/api/staff/sign-in',{staffId:staff.id,pin:'654321'});}
   return {staff,grant,reply};
  }
- return {nodes,main,client,node,closeNode,setup,pair,firewalls,workers,trace,tlsPort};
+ return {nodes,main,client,node,closeNode,prepare,setup,pair,firewalls,workers,trace,tlsPort};
 }
 
 test('two counter servers pair through TLS, share canonical records and never write business records to the client store',async t=>{
  const f=await fixture(t),{staff}=await f.pair(),session=await f.client.browser.ok('/api/session');
+ assert.ok(f.main.runtime.changes(-1).domains.includes('connection'));
  assert.deepEqual(session.station,{id:SECOND,name:'Register 2',shared:true,main:false});assert.equal(session.manager.unlocked,false);assert.equal(session.staff.current.id,staff.id);
  assert.equal((await f.main.browser.ok('/api/session')).station.id,MAIN);assert.equal(f.firewalls.length,0);
  const item={id:id(),name:'Synthetic shared tape',category:'products',unitPriceCents:150,unitCostCents:25,active:true,trackStock:true,stockQuantity:3,reorderPoint:1,barcode:'SYNTHETIC-TAPE'};
@@ -246,4 +247,14 @@ test('repairing a corrupt main-register connection requires the original owner P
  assert.equal((await damaged.browser.ok('/api/store-network/local-state')).ownerPinRequired,true);
  assert.equal((await damaged.browser.request('/api/store-network/repair',{confirmed:true,pin:'000000'})).status,401);assert.deepEqual(await readFile(path.join(directory,'network.protected.json')),original);assert.equal((await damaged.browser.request('/api/session')).status,503);
  const before=store.read();assert.equal((await damaged.browser.ok('/api/store-network/repair',{confirmed:true,pin:'824691'})).repaired,true);assert.deepEqual(store.read().settings,before.settings);assert.equal(store.read().managerPinHash,before.managerPinHash);assert.equal(store.read().managerAuth.failedAttempts,0);assert.equal((await damaged.browser.ok('/api/session')).manager.unlocked,false);
+});
+
+test('owner setup shows staff readiness before sharing and a missing staff PIN never enables the hub',async t=>{
+ const f=await fixture(t);await f.main.browser.ok('/api/session');await f.main.browser.ok('/api/setup',{pin:'824691',settings});await f.main.browser.ok('/api/session');const state=await f.main.browser.ok('/api/store-network/state');assert.equal(state.setup.staffReady,false);assert.equal(state.hubReady,false);const refused=await f.main.browser.request('/api/store-network/configure',{host:'127.0.0.1',requestId:id()});assert.equal(refused.body.code,'NETWORK_STAFF_REQUIRED');assert.equal(f.main.runtime.service.publicState().mode,'standalone');
+});
+test('cancelled Windows approval leaves the saved hub visible with a clear finish-approval action',async t=>{
+ const f=await fixture(t,{failFirewallOnce:true});await f.prepare();const reply=await f.main.browser.request('/api/store-network/configure',{host:'127.0.0.1',requestId:id(),allowWindowsConnection:true});assert.equal(reply.status,409);assert.equal(reply.body.code,'NETWORK_WINDOWS_APPROVAL_REQUIRED');assert.equal(f.main.runtime.service.publicState().mode,'hub');const state=await f.main.browser.ok('/api/store-network/state');assert.equal(state.hubReady,true);assert.equal(state.setup.staffReady,true);await f.main.browser.ok('/api/store-network/firewall',{confirmed:true});assert.equal(f.firewalls.length,2);assert.equal(f.main.runtime.service.publicState().devices.length,0);
+});
+test('a main hub that cannot bind does not falsely report a working store connection',async t=>{
+ const f=await fixture(t),occupied=http.createServer();occupied.listen(f.tlsPort,'127.0.0.1');await once(occupied,'listening');t.after(()=>new Promise(resolve=>occupied.close(resolve)));await f.prepare();assert.equal((await f.main.browser.request('/api/store-network/configure',{host:'127.0.0.1',requestId:id()})).status,500);const connection=await f.main.browser.ok('/api/store-network/connection');assert.equal(connection.mode,'hub');assert.equal(connection.connected,false);assert.ok(connection.message.includes('Register 2'));assert.equal(f.main.store.read().settings.configured,true);
 });

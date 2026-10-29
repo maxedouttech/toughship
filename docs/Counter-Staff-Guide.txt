@@ -1,5 +1,5 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.9.0
+Version 2.9.1
 
 START HERE
 Open ShipSimple from its desktop shortcut. If asked, open Time clock.
@@ -8,6 +8,7 @@ Use ShipSimple Register for new payments; do not also charge in Silver.
 If this store has two registers, check the Register 1 / Register 2 name.
 Use your own counted cash drawer and Zebra. Keep the main PC on.
 If the main PC is offline, keep the unfinished details and reconnect before continuing.
+Each Zebra needs its own physical test. A changed printer may need a fresh test.
 
 SHIP A PACKAGE
 1. Enter the sender and return address, then the separate recipient.
@@ -65,6 +66,8 @@ For updates, export first and keep Item IDs. Omitted items remain saved;
 blank optional cells keep existing values. Stock quantities are real counts.
 If inventory changed elsewhere or a save is unclear, Check saved items
 before trying again. Stock & orders records counted supplier deliveries.
+Register item lists update while you work without clearing your typing.
+If a price or tax changes, review the new total before taking payment.
 
 MAILBOXES
 More tools > Mailboxes. The owner uses Mailbox setup to add physical numbers
@@ -76,6 +79,10 @@ separately; payment does not complete paperwork.
 Renewals due lists people to follow up with. Preparing renewal does not
 extend the paid period until its exact Register charge is paid. A refunded
 rental payment needs owner review. Automatic card billing is not connected.
+Idle lists update from the shared store. If a record changes while you type,
+your unfinished details stay in place. Show latest details opens the current
+record after you choose whether to keep your changes. A charge already paid
+at the other register opens its saved receipt; do not take payment again.
 
 INCOMING PACKAGES
 More tools > Incoming packages. Receive the package and record its shelf.
