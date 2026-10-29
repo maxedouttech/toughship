@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="sa-store-title sa-store-desc"><title id="sa-store-title">Your store and owner protection</title><desc id="sa-store-desc">A storefront, an address pin and a shield with a key illustrate store details and owner access.</desc><rect x="12" y="12" width="616" height="336" rx="36" fill="#f5f8f1"/><g fill="none" stroke="#315451" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+ <circle cx="284" cy="175" r="124" fill="#fff7e8" stroke="none"/><ellipse cx="319" cy="312" rx="235" ry="15" fill="#dfe7da" stroke="none"/>
+ <rect x="171" y="112" width="258" height="191" rx="13" fill="#fffefa"/><path d="M158 150 177 92h246l20 58Z" fill="#327c70"/>
+ <path d="m207 92-10 58m51-58-4 58m51-58v58m47-58 4 58m47-58 10 58" stroke="#b9d8c7" stroke-width="25"/>
+ <path d="M159 150v12c0 21 40 21 40 0v-12m0 12c0 21 41 21 41 0v-12m0 12c0 21 41 21 41 0v-12m0 12c0 21 41 21 41 0v-12m0 12c0 21 41 21 41 0v-12m0 12c0 21 40 21 40 0v-12m0 12c0 21 40 21 40 0v-12" fill="#327c70"/>
+ <rect x="202" y="199" width="88" height="71" rx="7" fill="#d9e8eb"/><path d="M245 200v69" stroke="#fffefa" stroke-width="6"/>
+ <path d="M318 303v-97a8 8 0 0 1 8-8h60a8 8 0 0 1 8 8v97" fill="#b9d8c7"/><circle cx="378" cy="248" r="4" fill="#327c70" stroke="none"/>
+ <path d="M106 192s-43-42-43-72a43 43 0 1 1 86 0c0 30-43 72-43 72Z" fill="#ce9463"/><circle cx="106" cy="120" r="14" fill="#fff7e8"/>
+ <path d="M497 143c20 17 40 21 63 23v58c0 44-35 69-63 81-28-12-63-37-63-81v-58c23-2 43-6 63-23Z" fill="#327c70"/>
+ <circle cx="483" cy="214" r="14" fill="#fff7e8"/><path d="m494 225 24 24m-10-9 8-8m-1 15 8-8" stroke="#fff7e8" stroke-width="7"/>
+ <path d="M472 89v14m-7-7h14" stroke="#ce9463"/><circle cx="539" cy="112" r="7" fill="#b9d8c7" stroke="none"/>
+ </g></svg>

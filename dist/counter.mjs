@@ -49,6 +49,9 @@ import {initMailboxIdReport} from './mailbox-id-report-ui.mjs';
 import {initCounterIcons} from './counter-icons.mjs';
 import {initPostageBalance} from './postage-balance-ui.mjs';
 import {initCounterHints} from './counter-hints.mjs';
+import {initSetupGuide} from './setup-guide-ui.mjs';
+import {initReturns} from './returns-ui.mjs';
+import {openRecord as openPackageRecord,printCustody} from './operations.mjs';
 
 const $=id=>document.getElementById(id);
 const node=(tag,value,css)=>{const n=document.createElement(tag);if(value!==undefined)n.textContent=value;if(css)n.className=css;return n;};
@@ -227,6 +230,9 @@ const managerMail=node('section',undefined,'counter-manager-section');managerMai
 const inventorySetup=node('button','Manage items & stock','secondary-button');inventorySetup.id='manager-retail-inventory';inventorySetup.type='button';inventorySetup.addEventListener('click',()=>openInventory());$('manager-lock')?.before(inventorySetup);
 const utilities=initCounterUtilities({api,getContext,openRegister,openInventory}),toolsButton=node('button','Labels & tools','station-nav-button');toolsButton.id='station-utilities';toolsButton.type='button';toolsButton.disabled=!context().state;toolsButton.addEventListener('click',()=>utilities.open());itemButton.after(toolsButton);
 const importedLabels=initImportedLabels({api,getContext}),importButton=node('button','Print an existing shipping label','cu-tab');importButton.id='cu-import-label';importButton.type='button';importButton.addEventListener('click',()=>{document.getElementById('cu-dialog')?.close();importedLabels.open();});document.querySelector('#cu-dialog .cu-tabs')?.append(importButton);
+const returnsDesk=initReturns({api,getContext,openImportedLabel:()=>importedLabels.open(),openRecord:openPackageRecord,printReceipt:printCustody}),returnsNav=node('button','Returns & drop-offs','station-nav-button');returnsNav.id='station-returns';returnsNav.type='button';returnsNav.dataset.counterIcon='parcel';returnsNav.addEventListener('click',()=>returnsDesk.open());document.querySelector('#fast-more-tools .fast-more-content')?.prepend(returnsNav);
+document.addEventListener('shipsimple:return-edit',event=>returnsDesk.open({record:event.detail?.record}));
+function reflectReturnsAccess(){const s=context().state;returnsNav.disabled=!!s&&(s.staff?.signInRequired===true||document.body.dataset.hubOffline==='true');}reflectReturnsAccess();document.addEventListener('shipsimple:state',reflectReturnsAccess);
 const customers=initCustomerAccounts({api,getContext,openRegister}),customerButton=node('button','Customers & invoices','station-nav-button');customerButton.id='station-customers';customerButton.type='button';customerButton.disabled=!context().state;customerButton.addEventListener('click',()=>customers.open());$('station-register')?.after(customerButton);const customerSetup=node('section',undefined,'counter-manager-section');customerSetup.append(node('h3','Customers, invoices & service prices'));const customerSettings=node('button','Open customer & service setup','secondary-button');customerSettings.id='manager-customers';customerSettings.type='button';customerSettings.addEventListener('click',()=>customers.open({settings:true}));customerSetup.append(customerSettings);$('manager-lock')?.before(customerSetup);document.addEventListener('shipsimple:open-service-prices',()=>customers.open({tab:'services'}));
 const managerTools=node('section',undefined,'counter-manager-section');managerTools.append(node('h3','Handling labels & product import'));const toolsSetup=node('button','Open labels & product import','secondary-button');toolsSetup.id='manager-counter-utilities';toolsSetup.type='button';toolsSetup.addEventListener('click',()=>utilities.open());managerTools.append(toolsSetup);$('manager-lock')?.before(managerTools);
 const customerImport=initCustomerImport({api,getContext}),contactImport=node('button','Import or export customer contacts','secondary-button');contactImport.id='manager-customer-import';contactImport.type='button';contactImport.addEventListener('click',()=>customerImport.open());customerSetup.append(node('p','Move contact details with a reviewed CSV file. Balances and payment history stay with their original receipts.'),contactImport);
@@ -256,6 +262,27 @@ initPractice({api,getContext,invalidatePackage,announce});
 initCounterIcons();
 initFastAddressEntry({api,getContext,announce});
 initReceiptBranding({api,getContext});
-initSettingsNavigation({getContext});
+let setupGuide;
+const setupGuideOwner=node('button','Friendly setup guide','secondary-button');setupGuideOwner.id='manager-setup-guide';setupGuideOwner.type='button';setupGuideOwner.addEventListener('click',()=>setupGuide?.open({review:true}));$('manager-lock')?.before(setupGuideOwner);
+const setupGuideNav=node('button','Setup guide','station-nav-button');setupGuideNav.id='station-setup-guide';setupGuideNav.type='button';setupGuideNav.dataset.counterIcon='store';setupGuideNav.addEventListener('click',()=>setupGuide?.open());document.querySelector('#fast-more-tools .fast-more-content')?.append(setupGuideNav);
+const settingsHub=initSettingsNavigation({getContext});
 initCounterHints();
+async function guidedSettings(id){const manager=$('manager-dialog');if(manager.open)manager.close();await openManager();settingsHub?.select(id);}
+const managerReturn=['#manager-close','#manager-lock'];for(const selector of managerReturn){document.querySelector(selector)?.addEventListener('click',event=>{const manager=$('manager-dialog');if(manager.dataset.setupGuideTask==='true'&&setupGuide?.dialog.open){event.preventDefault();event.stopImmediatePropagation();manager.close();}},true);}
+$('manager-dialog')?.addEventListener('cancel',event=>{if($('manager-dialog').dataset.setupGuideTask==='true'&&setupGuide?.dialog.open){event.preventDefault();event.stopImmediatePropagation();$('manager-dialog').close();}},true);
+setupGuide=initSetupGuide({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),onExit:()=>{if($('manager-dialog')?.open)$('manager-dialog').close();},actions:{
+ register:{open:()=>openRegister({settings:true}),dialogId:'register-dialog',closeSelector:':scope > .dialog-heading .close-button'},
+ shipping:{open:()=>guidedSettings('automatic-shipping'),dialogId:'manager-dialog',closeSelector:'#manager-close,#manager-lock'},
+ prices:{open:()=>guidedSettings('store-details'),dialogId:'manager-dialog',closeSelector:'#manager-close,#manager-lock'},
+ printer:{open:()=>guidedSettings('shipping-printer'),dialogId:'manager-dialog',closeSelector:'#manager-close,#manager-lock'},
+ items:{open:()=>openInventory(),dialogId:'retail-inventory-dialog',closeSelector:'#ri-close'},
+ mailboxes:{open:()=>mailServices.open({tab:'setup'}),dialogId:'ms-dialog',closeSelector:'#ms-close'},
+ backups:{open:()=>openBackups(),dialogId:'backup-dialog',closeSelector:'#backup-close'},
+ connect:{open:()=>networkTools.open('second'),dialogId:'store-network-dialog',closeSelector:':scope > header button,:scope > .dialog-heading button'},
+ devices:{open:()=>deviceTools.open(),dialogId:'device-check-dialog',closeSelector:':scope > header button,:scope > .dialog-heading button'},
+ practice:{open:()=>{$('open-practice')?.click();}},
+ chooseShipping:value=>{const access=getContext();if(value==='automatic'&&!access.state?.easypost?.configured)return;const desired=value==='websites'?'manual':'automatic',mode=$('mode-select');if(mode&&mode.value!==desired){mode.value=desired;mode.dispatchEvent(new Event('change',{bubbles:true}));}}
+}});
+function reflectSetupGuide(){const s=context().state;setupGuideNav.disabled=!!s&&(s.staff?.signInRequired===true||document.body.dataset.hubOffline==='true');}reflectSetupGuide();document.addEventListener('shipsimple:state',reflectSetupGuide);
+if(new URLSearchParams(location.search).get('setup')==='1')setupGuide.open({review:true});else setupGuide.boot();
 if(context().state)staffTools.refresh().catch(()=>{});

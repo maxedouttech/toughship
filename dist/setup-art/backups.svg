@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="sa-backups-title sa-backups-desc"><title id="sa-backups-title">Keep a protected backup</title><desc id="sa-backups-desc">A computer sends a protected document to a separate storage drive. Arrows show a deliberate backup path.</desc><rect x="12" y="12" width="616" height="336" rx="36" fill="#f5f8f1"/><g fill="none" stroke="#315451" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+ <circle cx="128" cy="170" r="91" fill="#fff7e8" stroke="none"/><circle cx="509" cy="181" r="101" fill="#e9f1e9" stroke="none"/>
+ <ellipse cx="319" cy="299" rx="263" ry="13" fill="#dfe7da" stroke="none"/>
+ <g transform="translate(50 108)"><rect width="157" height="117" rx="12" fill="#327c70"/><rect x="9" y="9" width="139" height="90" rx="5" fill="#fffefa" stroke="none"/><path d="M78.5 117v20m-28 0h56" fill="none" stroke-width="7"/><circle cx="78.5" cy="107" r="2.5" fill="#fffefa" stroke="none"/></g><path d="M76 132h105m-105 20h72m-72 20h94" stroke="#c2d0cd" stroke-width="6"/>
+ <path d="M225 180H257" fill="none" stroke="#327c70" stroke-width="5"/><path d="m247 171 11 9-11 9" fill="none" stroke="#327c70" stroke-width="5"/><path d="M373 180H407" fill="none" stroke="#327c70" stroke-width="5"/><path d="m397 171 11 9-11 9" fill="none" stroke="#327c70" stroke-width="5"/>
+ <path d="M278 84h66l22 24v150h-88Z" fill="#fffefa"/><path d="M343 84v25h23" fill="#d9e8eb"/>
+ <path d="M321 137c15 13 23 14 34 16v33c0 23-19 38-34 45-16-7-35-22-35-45v-33c12-2 20-3 35-16Z" fill="#327c70"/>
+ <rect x="309" y="170" width="24" height="25" rx="5" fill="#fff7e8" stroke="none"/><path d="M313 170v-7c0-11 16-11 16 0v7" stroke="#fff7e8" stroke-width="4"/><circle cx="321" cy="183" r="3" fill="#327c70" stroke="none"/>
+ <rect x="432" y="99" width="121" height="174" rx="20" fill="#327c70"/><path d="M451 119h83" stroke="#b9d8c7" stroke-width="6"/><path d="M450 238h86" stroke="#315451" stroke-width="5"/><circle cx="531" cy="253" r="4" fill="#e7bb82" stroke="none"/>
+ <path d="M492 99V75c0-20 47-19 47-39" stroke="#315451" stroke-width="5"/><path d="M528 26h21v17h-21Z" fill="#fffefa"/>
+ <circle cx="383" cy="280" r="12" fill="#e7bb82"/><path d="M394 280h35m-10 0v9m-10-9v6" stroke="#ce9463" stroke-width="6"/>
+ </g></svg>

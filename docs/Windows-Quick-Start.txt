@@ -1,3 +1,14 @@
+FIRST OPEN: FRIENDLY SETUP
+A new main PC opens a picture guide. Choose Set up our first register.
+For another register, choose This PC joins an existing store instead.
+Save each finished step, or choose Save & finish later. More tools > Setup guide reopens it.
+Existing store records and unfinished sales are kept.
+
+RETURNS
+More tools > Returns & drop-offs separates shipping labels from retailer QR codes.
+Scan each attached prepaid label, check every box, then Receive packages.
+A store receipt records custody only. Partner QR codes require the approved network's tool.
+
 SHIPSIMPLE 2.13.0 - WINDOWS 11 QUICK START
 
 OPEN THE APP

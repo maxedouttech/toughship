@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="sa-shipping-title sa-shipping-desc"><title id="sa-shipping-title">Choose a shipping workflow</title><desc id="sa-shipping-desc">A package branches to a carrier website window or a connected-rate network. The store chooses its own workflow.</desc><rect x="12" y="12" width="616" height="336" rx="36" fill="#f5f8f1"/><g fill="none" stroke="#315451" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M49 72c43-33 128-22 159 27 30 46 29 147-5 177-37 34-126 27-157-20-34-49-28-153 3-184Z" fill="#fff7e8" stroke="none"/>
+ <g transform="translate(66 126)"><path d="M0 22 55 0 110 22v69l-55 23L0 91Z" fill="#e7bb82"/><path d="m0 22 55 23 55-23M55 45V114" fill="none"/><path d="m27.5 11 55 23v22" fill="none" stroke="#ce9463" stroke-width="12"/><path d="m27.5 11 55 23v22" fill="none" stroke="#fff7e8" stroke-width="7"/><path d="m12 74 18 8" fill="none" stroke="#ce9463"/></g>
+ <path d="M190 184h65V96h59m-59 88v88h59" fill="none" stroke="#327c70" stroke-width="5"/><circle cx="255" cy="184" r="10" fill="#b9d8c7"/>
+ <path d="m304 87 11 9-11 9m0 158 11 9-11 9" stroke="#327c70" stroke-width="5"/>
+ <rect x="337" y="39" width="237" height="115" rx="15" fill="#fffefa"/><path d="M338 66h235" stroke="#b9d8c7" stroke-width="19"/><circle cx="354" cy="53" r="3" fill="#fffefa" stroke="none"/><circle cx="367" cy="53" r="3" fill="#fffefa" stroke="none"/><circle cx="380" cy="53" r="3" fill="#fffefa" stroke="none"/>
+ <rect x="354" y="84" width="52" height="49" rx="6" fill="#d9e8eb"/><path d="M423 91h124m-124 17h83m-83 17h44" stroke="#c2d0cd" stroke-width="5"/><path d="m531 116 21 13-12 3-4 13Z" fill="#ce9463" stroke-width="2"/>
+ <rect x="337" y="202" width="237" height="116" rx="15" fill="#e9f1e9"/><path d="M399 257h111m-55 0-39-29m39 29-39 29m39-29 39-29m-39 29 39 29" stroke="#327c70" stroke-width="4"/>
+ <rect x="427" y="237" width="56" height="40" rx="9" fill="#327c70"/><path d="m441 258 9 9 16-19" stroke="#fffefa" stroke-width="4"/>
+ <circle cx="404" cy="222" r="13" fill="#e7bb82"/><circle cx="404" cy="291" r="13" fill="#b9d8c7"/><circle cx="509" cy="222" r="13" fill="#b9d8c7"/><circle cx="509" cy="291" r="13" fill="#e7bb82"/>
+ </g></svg>

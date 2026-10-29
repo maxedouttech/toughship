@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-labelledby="sa-welcome-title sa-welcome-desc"><title id="sa-welcome-title">Welcome to your shipping counter</title><desc id="sa-welcome-desc">A friendly store counter with an attendant, parcels, a register, a label printer and mailbox doors.</desc><rect x="12" y="12" width="776" height="456" rx="36" fill="#f5f8f1"/><g fill="none" stroke="#315451" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M72 366V139c0-46 56-78 111-78h381c97 0 164 70 164 153v152Z" fill="#fff7e8" stroke="none"/>
+ <rect x="98" y="105" width="169" height="151" rx="18" fill="#d9e8eb"/><path d="M182 106v149M100 181h165" stroke="#fffefa" stroke-width="8"/>
+ <path d="m120 225 31-30 31 22 37-43 27 26" stroke="#b3c9c8" stroke-width="14"/>
+ <rect x="556" y="104" width="126" height="166" rx="12" fill="#e9f1e9"/>
+ <g><rect x="565" y="115" width="46" height="40" rx="5" fill="#fffefa"/><path d="M577 126h22" stroke="#c2d0cd"/><circle cx="600" cy="141" r="2.5" fill="#ce9463" stroke="none"/></g><g><rect x="619" y="115" width="46" height="40" rx="5" fill="#fffefa"/><path d="M631 126h22" stroke="#c2d0cd"/><circle cx="654" cy="141" r="2.5" fill="#ce9463" stroke="none"/></g><g><rect x="565" y="163" width="46" height="40" rx="5" fill="#fff7e8"/><path d="M577 174h22" stroke="#c2d0cd"/><circle cx="600" cy="189" r="2.5" fill="#ce9463" stroke="none"/></g><g><rect x="619" y="163" width="46" height="40" rx="5" fill="#fffefa"/><path d="M631 174h22" stroke="#c2d0cd"/><circle cx="654" cy="189" r="2.5" fill="#ce9463" stroke="none"/></g><g><rect x="565" y="211" width="46" height="40" rx="5" fill="#fffefa"/><path d="M577 222h22" stroke="#c2d0cd"/><circle cx="600" cy="237" r="2.5" fill="#ce9463" stroke="none"/></g><g><rect x="619" y="211" width="46" height="40" rx="5" fill="#fffefa"/><path d="M631 222h22" stroke="#c2d0cd"/><circle cx="654" cy="237" r="2.5" fill="#ce9463" stroke="none"/></g>
+ <path d="M334 268v-57c0-37 93-39 93 0v57" fill="#327c70"/>
+ <path d="M351 202c-16 16-15 39-25 53m85-52c16 14 15 37 31 51" stroke="#327c70" stroke-width="28"/>
+ <path d="M329 255h-28m141-1h28" stroke="#d6a585" stroke-width="18"/>
+ <ellipse cx="380" cy="148" rx="35" ry="40" fill="#d6a585"/>
+ <path d="M344 144c-3-38 14-54 39-51 32 1 43 24 31 53l-10-26c-17 6-32 8-52 4Z" fill="#3b4d47"/>
+ <path d="M368 158q12 11 23 0" stroke="#835e4e" stroke-width="3"/>
+ <circle cx="366" cy="143" r="2" fill="#315451" stroke="none"/><circle cx="393" cy="143" r="2" fill="#315451" stroke="none"/>
+ <path d="M365 189q15 14 31 0" fill="#fff7e8" stroke="none"/>
+ <ellipse cx="404" cy="416" rx="304" ry="22" fill="#dfe7da" stroke="none"/>
+ <rect x="126" y="272" width="544" height="132" rx="20" fill="#b9d8c7"/><rect x="110" y="258" width="578" height="32" rx="12" fill="#fffefa"/>
+ <path d="M146 320h180m-180 17h123" stroke="#91b7a6" stroke-width="8"/>
+ <g transform="translate(155 163)"><rect width="128" height="84" rx="12" fill="#327c70"/><rect x="9" y="9" width="110" height="57" rx="5" fill="#fffefa" stroke="none"/><path d="M64 84v20m-28 0h56" fill="none" stroke-width="7"/><circle cx="64" cy="74" r="2.5" fill="#fffefa" stroke="none"/></g><rect x="169" y="183" width="46" height="12" rx="5" fill="#b9d8c7" stroke="none"/><path d="M169 210h92" stroke="#c2d0cd" stroke-width="5"/>
+ <g transform="translate(548 181) scale(0.78)"><rect x="5" y="18" width="94" height="65" rx="15" fill="#327c70"/><path d="M20 18V9c0-9 64-9 64 0v9" fill="#b9d8c7"/><path d="M19 44h66" fill="none" stroke="#315451" stroke-width="6"/><path d="M31 44h42v57l-7-5-7 5-7-5-7 5-7-5-7 5Z" fill="#fffefa"/><path d="M40 57h23m-23 10h17m-17 10h23" fill="none" stroke="#c2d0cd" stroke-width="3"/><circle cx="84" cy="30" r="3" fill="#e7bb82" stroke="none"/></g><g transform="translate(382 244)"><path d="M0 22 64 0 128 22v81l-64 23L0 103Z" fill="#e7bb82"/><path d="m0 22 64 23 64-23M64 45V126" fill="none"/><path d="m32 11 64 23v22" fill="none" stroke="#ce9463" stroke-width="12"/><path d="m32 11 64 23v22" fill="none" stroke="#fff7e8" stroke-width="7"/><path d="m12 86 18 8" fill="none" stroke="#ce9463"/></g>
+ <path d="M86 358v-40m-17 14 17 15 17-23" stroke="#327c70" stroke-width="9"/><path d="M66 360h42l-6 39H72Z" fill="#ce9463"/>
+ <circle cx="488" cy="113" r="9" fill="#e7bb82" stroke="none"/><path d="M470 78v13m-7-6h14" stroke="#ce9463"/>
+ </g></svg>

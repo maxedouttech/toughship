@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="sa-printer-title sa-printer-desc"><title id="sa-printer-title">Connect and check the label printer</title><desc id="sa-printer-desc">A generic roll-label printer produces a four by six proportioned label. Separate USB and Bluetooth symbols illustrate possible connections.</desc><rect x="12" y="12" width="616" height="336" rx="36" fill="#f5f8f1"/><g fill="none" stroke="#315451" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+ <circle cx="326" cy="185" r="137" fill="#fff7e8" stroke="none"/><ellipse cx="319" cy="315" rx="228" ry="15" fill="#dfe7da" stroke="none"/>
+ <path d="M239 109c0-50 153-50 153 0v29H239Z" fill="#b9d8c7"/><ellipse cx="316" cy="94" rx="50" ry="18" fill="#fffefa"/><ellipse cx="316" cy="94" rx="13" ry="6" fill="#c2d0cd"/>
+ <rect x="220" y="119" width="196" height="134" rx="29" fill="#327c70"/><path d="M239 164h157" stroke="#315451" stroke-width="12"/><path d="M241 169h151" stroke="#b9d8c7" stroke-width="4"/>
+ <circle cx="390" cy="140" r="5" fill="#e7bb82" stroke="none"/>
+ <path d="M264 165h104v156H264Z" fill="#fffefa"/><path d="M279 191h74m-74 16h51m-51 17h74" stroke="#c2d0cd" stroke-width="5"/><rect x="279" y="251" width="74" height="41" rx="5" fill="#e9f1e9" stroke="none"/><path d="M291 264h48m-48 11h31" stroke="#327c70" stroke-width="3"/>
+ <path d="M264 339h104m-104 0 8-6m-8 6 8 6m96-6-8-6m8 6-8 6M443 165v156m0-156-6 8m6-8 6 8m-6 148-6-8m6 8 6-8" stroke="#ce9463" stroke-width="2.5"/>
+ <path d="M218 213h-38c-42 0-33-86-73-86H88" stroke="#315451" stroke-width="6"/><path d="M53 108h38v37H53Z" fill="#fffefa"/><path d="M62 108V93m19 15V93m-20 64v-12m21 12v-12" stroke-width="5"/><rect x="61" y="118" width="22" height="16" rx="3" fill="#b9d8c7" stroke="none"/>
+ <circle cx="522" cy="112" r="40" fill="#d9e8eb" stroke="none"/><path d="m507 89 31 24-16 18V83l16 18-31 33" stroke="#327c70" stroke-width="5"/>
+ </g></svg>
