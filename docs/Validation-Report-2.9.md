@@ -1,6 +1,6 @@
 # ShipSimple 2.9.0 validation
 
-The final combined suite passed **1382/1382 Node tests** on the signed bundled Node v24.22.1 runtime. The current release passed **103/103 browser assertions**: 102 against actual counter pages and one deliberately controlled expired-staff check. These are current 2.9 runs; earlier 2.8 totals are not added. Records, carrier replies, money, firewall approvals and printers were isolated synthetic fixtures. No real carrier purchase, card payment, customer contact, network firewall change, physical label or cash-drawer opening was performed.
+The final combined suite passed **1384/1384 Node tests** on the signed bundled Node v24.22.1 runtime. The current release passed **103/103 browser assertions**: 102 against actual counter pages and one deliberately controlled expired-staff check. These are current 2.9 runs; earlier 2.8 totals are not added. Records, carrier replies, money, firewall approvals and printers were isolated synthetic fixtures. No real carrier purchase, card payment, customer contact, network firewall change, physical label or cash-drawer opening was performed.
 
 | Current browser flow | Assertions |
 | --- | ---: |
@@ -30,6 +30,10 @@ The local counter stays reachable for setup when a connection expires or becomes
 Each Zebra has a separate printer binding, revision and physical-test approval. A paired worker claims only its authenticated station's exact label, source, attempt and box, obtains a final start grant, records the attempt locally before Windows spooling, and reports queued only after a positive Windows job acknowledgement. Restart/lost-ack tests do not automatically produce another copy. Printer changes, stale inventory, expired staff/source authority and another station's job are refused. Tracked reprints require a stable request ID in shared mode, so a lost reply replays its saved result rather than producing another copy.
 
 Browser checks transferred the pairing text file, rejected an oversized file, preserved partial PIN typing, listed only the secondary Zebra, required explicit simulated physical approval, disconnected/reconnected the hub without losing the sender draft and did not repeat its print. Service tests bought one simulated grouped shipment after payment and sent its two unequal boxes only to their own fake local printer. The 20% default markup still applies once in integer cents.
+
+## Windows protected-storage startup
+
+A real Windows installation check found a printer-journal size budget above the existing Windows encryption helper limit. The journal now uses the supported 16 MiB budget. New tests create, encrypt and reopen the default hub/client journals with actual Windows CurrentUser protection, verify no-op writes preserve original bytes, and start the complete native counter on an isolated real protected store with sharing disabled. These checks call neither a real printer nor the firewall.
 
 ## Release and physical acceptance
 
