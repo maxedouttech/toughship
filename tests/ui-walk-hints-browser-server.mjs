@@ -1,0 +1,15 @@
+import {once} from 'node:events';
+import {randomUUID,createHash} from 'node:crypto';
+import {writeFile,mkdir} from 'node:fs/promises';
+import {createMemoryStore} from '../lib/store.mjs';
+import {createMemoryShipmentStore} from '../lib/shipment-store.mjs';
+import {createRegisterStore} from '../lib/register-store.mjs';
+import {createSecurity,hashPin} from '../lib/security.mjs';
+import {createApi} from '../lib/api.mjs';
+import {createAppServer} from '../server.mjs';
+const store=createMemoryStore({managerPinHash:await hashPin('824691'),settings:{configured:true,businessName:'ISOLATED UI WALKTHROUGH',markupPercent:'20',flatFee:'0.00',pickupMethod:'dropoff',origin:{streetLines:['123 Synthetic Street'],city:'Modesto',state:'CA',postalCode:'95354',countryCode:'US',timeZone:'America/Los_Angeles',contact:{name:'Synthetic owner',phone:'2095550100'}}}}),register=await createRegisterStore({memory:true,business:()=>store.read().settings});
+await register.configure({requestId:randomUUID(),expectedRevision:0,acceptChecks:true,taxRules:Object.fromEntries(['products','packing','postage','services'].map(key=>[key,{exempt:true}]))});
+const counters={external:0,printers:0,prints:0},fetchImpl=async()=>{counters.external++;throw Error('External requests are disabled in UI QA');},printer={listPrinters:async()=>{counters.printers++;return [];},printZpl:async()=>{counters.prints++;throw Error('No physical printing in UI QA');}},security=createSecurity({store}),api=createApi({store,security,registerStore:register,shipmentStore:createMemoryShipmentStore(),fetchImpl,printer});
+const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex'),baseline={settingsHash:digest(store.read()),registerHash:digest(register.read())};
+const handle=async(req,res,url,context)=>{if(req.method==='GET'&&['/api/store-network/connection','/api/store-network/local-state'].includes(url.pathname)){res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify({mode:'standalone',connected:true,joinAllowed:false,pendingPairing:false,repairRequired:false,memoryOnly:true}));return true;}if(url.pathname==='/api/qa-ui-hints/status'){res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify({memoryOnly:true,realStoreTouched:false,...counters,...baseline,currentSettingsHash:digest(store.read()),currentRegisterHash:digest(register.read()),sales:Object.keys(register.read().sales).length,refunds:Object.keys(register.read().refunds).length,tills:Object.keys(register.read().tillShifts).length}));return true;}return api(req,res,url,context);};
+const server=await createAppServer({store,security,apiHandler:handle,fetchImpl});server.listen(0,'127.0.0.1');await once(server,'listening');const port=server.address().port;if([4173,4174].includes(port))throw Error('QA must not use store ports');await mkdir('output/playwright',{recursive:true});const value={memoryOnly:true,realStoreTouched:false,pid:process.pid,port,origin:'http://127.0.0.1:'+port};await writeFile('output/ui-walk-hints-fixture.json',JSON.stringify(value,null,2));console.log(JSON.stringify(value));

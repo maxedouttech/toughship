@@ -48,6 +48,7 @@ import {initFastAddressEntry} from './fast-address-entry.mjs';
 import {initMailboxIdReport} from './mailbox-id-report-ui.mjs';
 import {initCounterIcons} from './counter-icons.mjs';
 import {initPostageBalance} from './postage-balance-ui.mjs';
+import {initCounterHints} from './counter-hints.mjs';
 
 const $=id=>document.getElementById(id);
 const node=(tag,value,css)=>{const n=document.createElement(tag);if(value!==undefined)n.textContent=value;if(css)n.className=css;return n;};
@@ -256,4 +257,5 @@ initCounterIcons();
 initFastAddressEntry({api,getContext,announce});
 initReceiptBranding({api,getContext});
 initSettingsNavigation({getContext});
+initCounterHints();
 if(context().state)staffTools.refresh().catch(()=>{});

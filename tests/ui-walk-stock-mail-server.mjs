@@ -1,0 +1,38 @@
+// Disposable actual-app walkthrough: synthetic memory only; no real accounts or devices.
+import {once} from 'node:events';
+import {randomUUID,createHash} from 'node:crypto';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {createMemoryStore} from '../lib/store.mjs';
+import {createMemoryShipmentStore} from '../lib/shipment-store.mjs';
+import {createMailServicesStore} from '../lib/mail-services-store.mjs';
+import {createMailServices} from '../lib/mail-services.mjs';
+import {createRegisterStore} from '../lib/register-store.mjs';
+import {createSecurity,hashPin} from '../lib/security.mjs';
+import {createApi} from '../lib/api.mjs';
+import {createAppServer} from '../server.mjs';
+
+const request=extra=>({requestId:randomUUID(),staff:'Synthetic owner',...extra}),hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const ownedFiles=['dist/inventory-purchasing-ui.mjs','dist/inventory-purchasing-ui.css','dist/mailbox-forms-ui.mjs','dist/mailbox-forms-ui.css'],fileHashes=async()=>Object.fromEntries(await Promise.all(ownedFiles.map(async name=>[name,createHash('sha256').update(await readFile(name)).digest('hex')]))),sourceHashesAtStart=await fileHashes();
+const zone='America/Los_Angeles',parts=new Intl.DateTimeFormat('en-US',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()),today=['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join('-'),shift=n=>new Date(Date.parse(today+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
+const printerName='Synthetic Zebra ZD421 - NO DEVICE',store=createMemoryStore({managerPinHash:await hashPin('824691'),settings:{configured:true,businessName:'Synthetic stock and mailbox store',markupPercent:'20',flatFee:'0.00',pickupMethod:'dropoff',origin:{streetLines:['123 Synthetic Street'],city:'Modesto',state:'CA',postalCode:'95354',countryCode:'US',timeZone:zone,contact:{name:'Synthetic owner',phone:'2095550100'}}},shipping:{printerName,dpi:203,widthInches:4,heightInches:6,enabledCarriers:['ups','fedex'],verifiedAt:new Date().toISOString(),test:{id:'SYNTHETIC-ONLY',windowsJobId:999,at:new Date().toISOString()}}});
+const raw=await createMailServicesStore({memory:true}),shipments=createMemoryShipmentStore(),security=createSecurity({store});let mail;
+const register=await createRegisterStore({memory:true,business:()=>store.read().settings,resolveSource:async payload=>{const charge=mail.snapshot().charges.find(c=>c.id===payload.sourceId);if(charge&&charge.kind!=='storage')await mail.reconcileLeasePayments(charge.recordId);return mail.getChargeForSale(payload);}});
+mail=createMailServices(raw,{timeZone:()=>zone,validatePaidSource:payload=>register.verifyPaidSource(payload)});
+await register.configure(request({expectedRevision:0,taxRules:Object.fromEntries(['products','packing','postage','services'].map(k=>[k,{exempt:true}]))}));
+const items=[{id:randomUUID(),name:'Synthetic packing tape',category:'products',unitPriceCents:499,unitCostCents:123,barcode:'001234567890',trackStock:true,stockQuantity:8,reorderPoint:3,active:true},{id:randomUUID(),name:'Synthetic medium box',category:'packing',unitPriceCents:599,unitCostCents:200,barcode:'SSBOX001',trackStock:true,stockQuantity:2,reorderPoint:5,active:true},{id:randomUUID(),name:'Synthetic greeting card',category:'products',unitPriceCents:299,barcode:'',trackStock:false,stockQuantity:0,reorderPoint:0,active:true}];
+await register.saveCatalog(request({expectedRevision:0,items}));
+await mail.saveSettings(request({storage:{initialCents:0,dailyCents:0,freeDays:0},signatureRequired:false}));
+const monthly=await mail.saveRatePlan(request({name:'Small monthly',size:'Small',periodUnit:'months',periodCount:1,amountCents:2000,enabled:true})),free=await mail.saveRatePlan(request({name:'Synthetic no-charge month',size:'Small',periodUnit:'months',periodCount:1,amountCents:0,enabled:true})),day=await mail.saveRatePlan(request({name:'Synthetic no-charge day',size:'Small',periodUnit:'days',periodCount:1,amountCents:0,enabled:true}));
+const info={items,boxes:{},leases:{},packages:{},monthlyPlan:monthly.id,today};for(let n=1;n<=6;n++)info.boxes[String(n)]=(await mail.saveMailbox(request({number:String(n),size:'Small',active:n!==6}))).id;
+async function rent(number,name,plan=free,startDate=today){const result=await mail.createLease(request({mailboxId:info.boxes[number],ratePlanId:plan.id,startDate,customer:{name,phone:'2095550100',email:number+'@example.test',address:'123 Synthetic Lane'},occupants:[],authorizedPickup:[],authorizationConfirmed:true}));info.leases[number]=result.lease.id;return result;}
+await rent('2','Synthetic current renter');await rent('3','Synthetic overdue renter',day,shift(-5));await rent('4','Synthetic unpaid renter',monthly);
+for(let n=1;n<=2;n++)info.packages[n]=(await mail.receive(request({trackingNumber:'SYNTHETIC-STOCK-MAIL-'+n,carrier:'ups',kind:'mailbox',mailboxId:info.boxes['2'],shelf:'Synthetic shelf A',authorizedPickup:[],authorizationConfirmed:true}))).id;
+let external=0,deviceCalls=0,requests=[];const deniedFetch=async()=>{external++;throw Error('External network forbidden in UI stock/mail QA');},printer={listPrinters:async()=>[{name:printerName,driverName:'ZDesigner ZD421-203dpi ZPL',portName:'SYNTHETIC_NO_DEVICE',dpi:203,isZebra:true,model:'ZD421'}],printZpl:async()=>{deviceCalls++;throw Error('Physical printing forbidden in UI stock/mail QA');},createTestLabel:()=>{deviceCalls++;throw Error('Physical printing forbidden in UI stock/mail QA');}};
+const api=createApi({store,security,registerStore:register,mailServicesStore:raw,shipmentStore:shipments,fetchImpl:deniedFetch,printer}),initial={register:hash(register.read()),mail:hash(raw.snapshot()),settings:hash(store.read().settings)};let server;
+async function stop(){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await api.close();}
+const handler=async(req,res,url,context)=>{
+ if(req.method==='GET'&&['/api/store-network/connection','/api/store-network/changes'].includes(url.pathname)){const value=url.pathname.endsWith('/connection')?{mode:'hub',connected:true,memoryOnly:true}:{epoch:'synthetic-ui-stock-mail',revision:0,domains:[],memoryOnly:true};res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value));return true;}
+ if(url.pathname.startsWith('/api/qa-ui-stock-mail/')){const value={memoryOnly:true,realStoreTouched:false,info,initial,register:register.read(),mail:raw.snapshot(),settings:store.read().settings,external,deviceCalls,requests,sourceHashesAtStart,sourceHashesNow:await fileHashes()};if(url.pathname.endsWith('/shutdown')&&req.method==='POST')setTimeout(()=>stop().then(()=>process.exit(0)),30);res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value));return true;}
+ if(!['GET','HEAD'].includes(req.method))requests.push({method:req.method,path:url.pathname});return api(req,res,url,context);
+};Object.assign(handler,{emptyStoreGuard:api.emptyStoreGuard,close:api.close});server=await createAppServer({store,security,apiHandler:handler,fetchImpl:deniedFetch});server.listen(0,'127.0.0.1');await once(server,'listening');
+await mkdir('output/playwright',{recursive:true});const metadata={memoryOnly:true,realStoreTouched:false,pid:process.pid,port:server.address().port,origin:'http://127.0.0.1:'+server.address().port};if([4173,4174].includes(metadata.port))throw Error('Allocated fixture required');await writeFile('output/ui-walk-stock-mail-fixture.json',JSON.stringify(metadata,null,2));console.log(JSON.stringify(metadata));for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>stop().then(()=>process.exit(0)));

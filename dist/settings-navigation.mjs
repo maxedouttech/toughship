@@ -16,7 +16,7 @@ const setButtonText=(button,text)=>{if(!button||button.textContent.trim()===text
 const DEFINITIONS=[
  ['#store-form','store-details','Store name, address & shipping prices','store','Change store details, markup or the extra shipment fee.','address zip phone contact markup percentage 20 pickup business'],
  ['#receipt-branding-settings','receipt-logo','Receipt logo','store','Choose, preview or remove the logo on receipts.','image picture jpg png branding'],
- ['#manager-message-templates','message-templates','Ready-made emails & receipt messages','store','Preview ready-to-use wording, customize it or return to the defaults.','email receipt template message wording greeting closing footer default'],
+ ['#manager-message-templates','message-templates','Ready-made emails & receipt messages','store','Preview ready-to-use wording, customize it or return to the defaults.','email receipt template templates message wording greeting closing footer default'],
  ['.pricing-shortcut','shipping-prices','Shipping price rules','shipping','Set prices by carrier or service.','markup margin profit minimum discount'],
  ['#shipping-setup','shipping-printer','Zebra label printer','shipping','Choose this PC’s printer and check a test label.','print zd421 usb bluetooth dpi 4x6'],
  ['#easypost-setup','automatic-shipping','Automatic shipping rates & labels','shipping','Connect approved carrier accounts for automatic shipping.','easypost fedex ups dhl usps account api'],

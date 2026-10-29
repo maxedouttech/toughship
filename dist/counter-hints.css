@@ -1,0 +1,6 @@
+/* Floating hints never reserve space or change the size of the counter. */
+.counter-hint{position:fixed;inset:auto;margin:0;padding:13px 16px;max-width:min(340px,calc(100vw - 24px));width:max-content;border:1px solid #547c79;border-radius:9px;background:#f8fdfb;color:#193d3a;font:600 16px/1.5 'Segoe UI',sans-serif;box-shadow:0 5px 18px #132e3730;z-index:2147483000;overflow-wrap:anywhere;box-sizing:border-box;pointer-events:auto;text-align:left;}
+.counter-hint[hidden]{display:none!important}
+:root[data-counter-large=true] .counter-hint{font-size:18px}
+:root[data-counter-theme=dark] .counter-hint{background:#203b3a;color:#ecf6ef;border-color:#a6c8bd;box-shadow:0 5px 18px #0007}
+@media print{.counter-hint{display:none!important}}
