@@ -5,7 +5,7 @@ import path from 'node:path';
 
 const root = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
 const address = 'http://127.0.0.1:4173';
-const APP_VERSION='2.9.4';
+const APP_VERSION='2.9.5';
 
 export function probeServer({port = 4173, timeoutMs = 1000} = {}) {
   return new Promise(resolve => {

@@ -1,5 +1,5 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.9.4
+Version 2.9.5
 
 START HERE
 Open ShipSimple from its desktop shortcut. If asked, open Time clock.
@@ -49,8 +49,17 @@ Starting New sale does not discard another unfinished sale.
 Saved sales finds receipts. Authorized staff handle refunds. A register
 refund does not cancel postage or obtain a carrier refund.
 
+FIND A SETTING
+The owner opens More tools > Store settings and enters the owner PIN.
+Choose Store details; Shipping & printer; Items & register;
+Mailboxes & customers; Staff & registers; or Backups & reports.
+Or use Find a setting and type logo, printer, tax, mailbox, PIN or backup.
+Choose the task, change only what is needed and use its Save button.
+Back returns to settings and keeps unfinished fields while the window is open.
+Back to counter closes settings and locks owner access.
+
 RECEIPT LOGO
-The owner can add a logo in Store settings > Store & prices > Receipt logo.
+The owner can add a logo in Store settings > Store details > Receipt logo.
 Choose an image, check the preview and Save logo. Remove logo returns to
 plain receipts. Both registers use the shared saved logo.
 Receipt printing is still an explicit browser Print or PDF action. Check a
@@ -83,7 +92,7 @@ as Text in Excel so starting zeros remain.
 For updates, export first and keep Item IDs. Omitted items remain saved;
 blank optional cells keep existing values. Stock quantities are real counts.
 If inventory changed elsewhere or a save is unclear, Check saved items
-before trying again. Stock & orders records counted supplier deliveries.
+before trying again. Supplier orders & deliveries records counted incoming stock.
 Register item lists update while you work without clearing your typing.
 If a price or tax changes, review the new total before taking payment.
 
@@ -132,8 +141,8 @@ Labels & tools prepares store labels or prints a supported existing label.
 It does not buy postage. Review the preview and original before printing.
 
 SETTINGS AND HELP
-More tools > Store settings groups related setup in named categories.
-Close stays visible while contents scroll. Closing settings locks owner
+More tools > Store settings has six groups and Find a setting search.
+Back to counter stays visible while contents scroll. It locks owner
 access. Help & practice has larger controls, colors, number pad and a safe
 sample workspace. Practice creates no real postage or physical printing.
 The owner handles backups, records, staff access and connected services.

@@ -1,23 +1,32 @@
-SHIPSIMPLE 2.9.4 - WINDOWS 11 QUICK START
+SHIPSIMPLE 2.9.5 - WINDOWS 11 QUICK START
 
 OPEN THE APP
-1. Extract the complete ShipSimple-Windows-2.9.4.zip into a permanent folder.
+1. Extract the complete ShipSimple-Windows-2.9.5.zip into a permanent folder.
 2. Double-click Start ShipSimple.cmd.
 3. Use the same Windows account each day to access the protected records.
    Staff do not need to install anything else or use a terminal.
 
 ONE-TIME MANAGER SETUP
-Open More tools > Store setup and create manager access. Choose Check store readiness.
+Open More tools > Store settings. First-time setup opens the store and owner PIN form.
 Save the store's actual shipping origin, business name and contact details.
 Check the default 20% markup and enter actual packing prices.
-Choose Open register setup. For EVERY tax category, enter the approved
+Search settings for tax, then open the register setup task. For EVERY tax category, enter the approved
 percentage or explicitly select No tax / exempt. The app does not guess tax.
 Enable checks only if the store accepts them. Card payments are not connected.
 Set an encrypted backup folder/password. Keep a backup copy off this PC and
 keep its password separately. Daily backups run only while the app is running.
 
+SIMPLER SETTINGS
+Settings home has Store details; Shipping & printer; Items & register;
+Mailboxes & customers; Staff & registers; and Backups & reports.
+Use Find a setting for logo, printer, tax, mailbox, PIN or backup.
+Choose a task to see its form or open the existing setup window.
+Use Back to return without saving. Use Save on the form to keep changes.
+Back to counter closes settings and locks owner access. Advanced carrier
+credentials are kept inside an Advanced task.
+
 OPTIONAL RECEIPT LOGO
-Open Store settings > Store & prices > Receipt logo.
+Open Store settings > Store details > Receipt logo.
 Choose a PNG or JPG image (up to 5 MB), check the preview and Save logo.
 The app prepares a compact image for printed receipts. Choosing a file alone
 never saves or prints it. Remove logo returns to receipts with the store name.
@@ -27,7 +36,7 @@ or retail barcode stickers. Print one sample and check the real output.
 
 TWO REGISTERS - SET UP ONCE
 Keep the existing store on the main PC. Both PCs need this same complete app.
-Main PC: Store settings > Two registers > Set up two registers.
+Main PC: Store settings > Staff & registers > connect the second register.
 Add staff names/PINs first if asked, then Make this the main register.
 Approve the private Windows connection. Choose Create connection file.
 That one action downloads ShipSimple-connect-Register-2.txt, usually to Downloads.
@@ -123,7 +132,7 @@ The hosted preview shows the layout and manual calculations. Protected sales,
 records, keys, labels, backups and printing use the Windows app.
 No production account purchase or physical printer acceptance was performed
 during implementation. Complete the store's live checks before customer use.
-See docs/Validation-Report-2.9.4.md and docs/Counter-Staff-Guide.txt.
+See docs/Validation-Report-2.9.5.md and docs/Counter-Staff-Guide.txt.
 
 OPTIONAL TOOLS ADDED IN 2.4
 Shipment history: search a customer, phone, email, tracking or receipt.
@@ -135,7 +144,7 @@ Preview it, then deliberately print one label. Scan/type its shelf code
 in the existing package search to open the current package record.
 A shelf code does not release a package or confirm a pickup person.
 
-Store setup: Shipping sales & costs shows paid-sale dates, refunds and
+Store settings > Backups & reports: Shipping sales & costs shows paid-sale dates, refunds and
 known/missing costs separately. Use Register daily reports for money
 received/refunded on a particular day. This is not complete business profit.
 
@@ -146,7 +155,7 @@ See docs/Counter-Features-2.4.md for details and limits.
 
 ITEMS, SETTINGS AND MAILBOXES
 More tools > Items & stock: download the inventory template, fill in the CSV, upload it and review before saving. Scan an existing barcode or create a store barcode; save the item before making its barcode label.
-More tools > Store settings: choose one category at a time. Close stays at the top of the window while the contents scroll.
+More tools > Store settings: choose one of six groups, or Find a setting by name. Back keeps unfinished fields; use the form Save button to keep changes. Back to counter stays visible and locks settings.
 More tools > Mailboxes: choose Mailbox setup to add mailbox numbers and rental prices. Rent the mailbox and collect the saved charge in Register. Renewals are manual; automatic card billing is not connected.
 
 TWO-REGISTER HELP
