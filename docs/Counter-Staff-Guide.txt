@@ -1,5 +1,5 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.16.0
+Version 2.17.0
 
 START HERE
 Open ShipSimple from its desktop shortcut. Choose your name, enter your PIN
@@ -25,6 +25,16 @@ attention before use; opening printer setup does not print a test label.
 After store setup, add employee names and PINs before counter work.
 Every new sale and return records the authenticated employee. Keep your
 PIN private; entering someone else's name in a note does not sign them in.
+
+MOVE AN UNFINISHED SALE
+Sign in at the other register with your own PIN. Open Register, then
+Unfinished sales. Check the saved register name, items and total.
+Choose Move here. The old register stops editing that same sale.
+Continue sale opens a saved sale already at this register.
+The person who finishes payment is recorded on the receipt. Cash counts
+toward this register's drawer. The drawer shift and Zebra stay with this PC.
+If a move or payment reply is interrupted, check the saved result before
+trying again. Already-paid sales open their receipt instead of charging again.
 
 SHIP A PACKAGE
 1. Enter the sender and return address, then the separate recipient.
