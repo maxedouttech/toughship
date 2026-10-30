@@ -7,6 +7,27 @@ const money=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD
 const quantity=value=>new Intl.NumberFormat('en-US',{maximumFractionDigits:3}).format(Number(value)||0);
 const move=(node,parent)=>{if(node&&parent&&node.parentElement!==parent)parent.append(node);};
 
+/** Keep the live tool buttons as direct children: the counter shares their access checks. */
+function refineTools(nav,staffProxy){
+ const more=nav?.querySelector('#fast-more-tools'),summary=more?.querySelector('summary'),content=more?.querySelector('.fast-more-content');if(!content||!summary)return ()=>{};
+ content.id='cs-tools-content';content.classList.add('cs-tools-content');summary.setAttribute('aria-controls',content.id);
+ const chevron=el('span',undefined,'cs-tools-chevron');chevron.setAttribute('aria-hidden','true');summary.replaceChildren(icon('tools',20),el('span','More tools'),chevron);
+ const services=el('h2','Customer services','cs-tools-group-title'),support=el('h2','Store & support','cs-tools-group-title');services.id='cs-tools-services';support.id='cs-tools-support';
+ const serviceIds=['station-history','station-customers','station-mail-services','station-mailboxes','station-inventory','station-utilities'],supportIds=['station-reports','station-devices','station-setup-guide'];
+ const controls=ids=>ids.map(id=>nav.querySelector('#'+id)).filter(Boolean),serviceButtons=controls(serviceIds),supportButtons=controls(supportIds),bottom=content.querySelector('.station-nav-bottom');
+ const known=new Set([...serviceButtons,...supportButtons,staffProxy,bottom]),other=[...content.children].filter(node=>!known.has(node));
+ for(const button of [...serviceButtons,...supportButtons,...(bottom?.querySelectorAll('button')||[])]){button.classList.add('cs-tool-button');button.setAttribute('aria-describedby',serviceButtons.includes(button)?services.id:support.id);}
+ staffProxy.classList.add('cs-tool-button');staffProxy.setAttribute('aria-describedby',support.id);
+ const reports=nav.querySelector('#station-reports');if(reports)reports.dataset.counterIcon='chart';
+ content.append(services,...serviceButtons,support,staffProxy,...supportButtons,...other);if(bottom)content.append(bottom);
+ let returnToTools=false;
+ const closeOutside=event=>{if(more.open&&!more.contains(event.target))more.open=false;if(!more.contains(event.target)&&!document.querySelector('dialog[open]'))returnToTools=false;};
+ const rememberLaunch=event=>{const button=event.target instanceof Element&&event.target.closest('button');if(button&&content.contains(button)&&!button.disabled)returnToTools=true;};
+ const restoreFocus=()=>queueMicrotask(()=>{if(returnToTools&&!document.querySelector('dialog[open]')){returnToTools=false;summary.focus({preventScroll:true});}});
+ document.addEventListener('pointerdown',closeOutside);content.addEventListener('click',rememberLaunch,true);document.addEventListener('close',restoreFocus,true);
+ return ()=>{document.removeEventListener('pointerdown',closeOutside);content.removeEventListener('click',rememberLaunch,true);document.removeEventListener('close',restoreFocus,true);};
+}
+
 /** The shell reads an explicitly selected cart. It never creates, edits or claims a sale. */
 export function initCounterShell({api,getContext,getActiveCartId,openRegister}={}){
  const previous=document.getElementById('counter-shell-topbar');if(previous)return previous.counterShell;
@@ -23,7 +44,8 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
   const button=originalNav?.querySelector('#'+id)||document.getElementById(id);if(!button)continue;button.dataset.counterIcon=picture;button.replaceChildren(icon(picture,25),el('span',label));move(button,primary);navButtons.push(button);
  }
  const cartShortcut=el('button',undefined,'cs-cart-shortcut');cartShortcut.type='button';cartShortcut.id='cs-cart-shortcut';const shortcutLabel=el('span','Current sale'),shortcutTotal=el('strong',money(0)),shortcutCount=el('span','0','cs-cart-badge');shortcutCount.id='cs-cart-count';shortcutTotal.id='cs-cart-total';cartShortcut.append(icon('cart',24),shortcutLabel,shortcutCount,shortcutTotal);toolbar.append(primary,cartShortcut);header.append(masthead,toolbar);
- const staffProxy=el('button',undefined,'station-nav-button cs-mobile-staff');staffProxy.id='cs-mobile-staff';staffProxy.type='button';staffProxy.append(icon('calendar',23),el('span','Time clock & staff sign-in'));staffProxy.addEventListener('click',()=>document.getElementById('station-staff')?.click());originalNav?.querySelector('.fast-more-content')?.prepend(staffProxy);
+ const staffProxy=el('button',undefined,'station-nav-button cs-mobile-staff');staffProxy.id='cs-mobile-staff';staffProxy.type='button';staffProxy.append(icon('clock',23),el('span','Time clock & staff sign-in'));staffProxy.addEventListener('click',()=>document.getElementById('station-staff')?.click());originalNav?.querySelector('.fast-more-content')?.prepend(staffProxy);
+ const cleanupTools=refineTools(originalNav,staffProxy);
  const main=document.querySelector('main');if(main)main.before(header);else document.body.prepend(header);
  const cartPanel=el('section',undefined,'cs-cart-panel');cartPanel.id='counter-cart-panel';cartPanel.setAttribute('aria-labelledby','cs-cart-title');
  const cartHead=el('div',undefined,'cs-cart-heading'),cartTitle=el('h2','Current sale');cartTitle.id='cs-cart-title';const cartState=el('p','Choose or start a sale.','cs-cart-state');cartState.id='cs-cart-state';const titleBlock=el('div');titleBlock.append(cartTitle,cartState);cartHead.append(icon('cart',28),titleBlock);
@@ -37,7 +59,7 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
  let selectedId=null,cart=null,status='empty',sequence=0,loading=false,viewer='',expiryTimer=null,expanded=false,lastRead=0,stopped=false,renderKey='';
  const state=()=>getContext?.()?.state;
  function ownerNow(s){return s?.manager?.unlocked===true&&(!Number.isFinite(s.manager.expiresAt)||s.manager.expiresAt>Date.now())&&s.staff?.ownerUnlocked!==false;}
- function allowed(){const s=state();if(!s||document.body.dataset.hubOffline==='true'||s.staff?.signInRequired)return false;const current=s.staff?.current;if(current&&Number.isFinite(current.expiresAt)&&current.expiresAt<=Date.now())return false;if(s.staff?.enabled&&!current&&!ownerNow(s))return false;return true;}
+ function allowed(){const s=state();if(!s||document.body.dataset.hubOffline==='true'||document.body.dataset.staffEntryRequired==='true'||s.staff?.signInRequired)return false;const current=s.staff?.current;if(current&&Number.isFinite(current.expiresAt)&&current.expiresAt<=Date.now())return false;if(s.staff?.enabled&&!current&&!ownerNow(s))return false;return true;}
  function remembered(){try{const value=sessionStorage.getItem(ACTIVE_CART_KEY);return UUID.test(value||'')?value:null;}catch{return null;}}
  function chosen(){const value=selectedId||getActiveCartId?.()||remembered();return UUID.test(value||'')?value.toLowerCase():null;}
  function viewerKey(){const s=state();return [s?.station?.id,s?.staff?.current?.id,s?.staff?.current?.expiresAt,s?.staff?.signInRequired,s?.staff?.enabled?ownerNow(s):'counter',document.body.dataset.hubOffline].join('|');}
@@ -59,7 +81,7 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
   shortcutCount.textContent=quantity(count);shortcutTotal.textContent=money(can&&cart?.status==='open'?cart.totalCents:0);shortcutLabel.textContent=lines.length?'Current sale':'Register cart';
   cartState.textContent=!s?'Windows app required':!can?'Access is locked':status==='moved'?'Saved at another register':status==='paid'?'Ready for the next customer':needsReview?'Needs review in the register':cart?.status==='open'?`${quantity(count)} ${count===1?'item':'items'} · saved on this register`:'Choose or start a sale.';
   message.textContent=status==='error'?'The current sale could not be checked. Open the register to review it before taking payment.':needsReview&&lines.length?'Prices, tax or an item need review before payment. Open the register to check the current sale.':'';message.hidden=!message.textContent;
-  open.textContent=status==='moved'?'Open unfinished sales':needsReview&&lines.length?'Review in register':cart?.status==='open'&&lines.length?'Review & take payment':'Add items to a sale';open.disabled=!can||loading&&!cart;saved.disabled=!can;cartShortcut.setAttribute('aria-label',`Current sale: ${quantity(count)} items, ${shortcutTotal.textContent}`);
+  open.textContent=status==='moved'?'Open unfinished sales':needsReview&&lines.length?'Review in register':cart?.status==='open'&&lines.length?'Review & take payment':'Add items to a sale';open.disabled=!can||loading&&!cart;saved.disabled=!can;cartShortcut.disabled=!can;cartShortcut.setAttribute('aria-label',`Current sale: ${quantity(count)} items, ${shortcutTotal.textContent}`);
   const stationName=s?.station?.name||'This register';station.textContent=stationName;connection.textContent=!s?'Web preview':document.body.dataset.hubOffline==='true'?'Store connection unavailable':s.practice?'Practice workspace':s.station?.shared?'Connected to shared store':'Saved on this PC';connection.dataset.state=!s?'preview':document.body.dataset.hubOffline==='true'?'offline':s.practice?'practice':'ready';
   for(const button of navButtons)button.disabled=!can;
   staffProxy.disabled=!staffButton||staffButton.disabled||staffButton.hidden;
@@ -80,12 +102,12 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
  }
  async function selectCart(id){if(!UUID.test(id||'')||!allowed())return false;const before=selectedId,target=id.toLowerCase(),key=viewerKey();selectedId=target;sequence++;loading=false;await refresh({force:true});if(selectedId!==target||viewerKey()!==key)return false;if(cart?.id===target&&cart.status==='open'){try{sessionStorage.setItem(ACTIVE_CART_KEY,target);}catch{}setExpanded(true);return true;}selectedId=before;sequence++;loading=false;cart=null;status='empty';await refresh({force:true});return false;}
  const stateChanged=()=>{const key=viewerKey();if(key!==viewer){sequence++;cart=null;loading=false;}refresh({force:true});};
- for(const name of ['shipsimple:state','shipsimple:staff','shipsimple:manager'])document.addEventListener(name,stateChanged);
+ for(const name of ['shipsimple:state','shipsimple:staff','shipsimple:manager','shipsimple:staff-entry'])document.addEventListener(name,stateChanged);
  document.addEventListener('shipsimple:register-view',event=>{if(event.detail?.paid){sequence++;selectedId=null;cart=null;status='paid';loading=false;render();return;}if(UUID.test(event.detail?.cartId||'')){sequence++;selectedId=event.detail.cartId.toLowerCase();loading=false;}refresh({force:true});});
  document.addEventListener('shipsimple:cart-selected',event=>selectCart(event.detail?.cartId));
  document.addEventListener('shipsimple:register-paid',event=>{const paidId=event.detail?.receipt?.cartId;if(!paidId||paidId!==chosen()){refresh({force:true});return;}sequence++;selectedId=null;cart=null;status='paid';loading=false;render();});
  document.addEventListener('shipsimple:shared-update',event=>{if((event.detail?.domains||[]).some(d=>['all','register','inventory-purchasing'].includes(d)))refresh({force:true});});
  const timer=setInterval(()=>{if(document.visibilityState==='visible')refresh();},2500);
- const fitHeader=()=>document.documentElement.style.setProperty('--cs-header-height',Math.ceil(header.getBoundingClientRect().height)+'px');new ResizeObserver(fitHeader).observe(header);fitHeader();refresh({force:true});
- const controller={refresh,selectCart,get requestedCartId(){return allowed()?chosen():null;},get selectedCartId(){return cart?.status==='open'?cart.id:null;},disconnect(){stopped=true;sequence++;clearInterval(timer);clearTimeout(expiryTimer);}};header.counterShell=controller;return controller;
+ const fitHeader=()=>{document.documentElement.style.setProperty('--cs-header-height',Math.ceil(header.getBoundingClientRect().height)+'px');document.documentElement.style.setProperty('--cs-viewport-width',document.documentElement.clientWidth+'px');};new ResizeObserver(fitHeader).observe(header);fitHeader();refresh({force:true});
+ const controller={refresh,selectCart,get requestedCartId(){return allowed()?chosen():null;},get selectedCartId(){return cart?.status==='open'?cart.id:null;},disconnect(){stopped=true;sequence++;clearInterval(timer);clearTimeout(expiryTimer);cleanupTools();}};header.counterShell=controller;return controller;
 }

@@ -1,6 +1,6 @@
 {
   "name": "shipsimple-counter",
-  "version": "2.15.0",
+  "version": "2.16.0",
   "private": true,
   "type": "module",
   "description": "A local Windows pack-and-ship counter with a cash/check register, paid-linked labels, receiving and mailbox rentals.",

@@ -1,9 +1,14 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.14.1
+Version 2.16.0
 
 START HERE
-Open ShipSimple from its desktop shortcut. If asked, open Time clock.
-Sign-in and the optional time clock are separate. The owner handles setup.
+Open ShipSimple from its desktop shortcut. Choose your name, enter your PIN
+and choose Sign in. Your name stays at the top of the screen.
+Switch employee or Lock register keeps the unfinished sale saved and opens
+the PIN screen. The next employee signs in, then opens the saved sale.
+These actions do not clock anyone in or out. Use Time clock for shift actions.
+If employee PINs are not ready, the owner chooses Set up employee PINs,
+adds the staff names and enables Require staff sign-in before counter work.
 Use ShipSimple Register for new payments; do not also charge in Silver.
 Check this register's name before starting work.
 Use your own counted cash drawer and Zebra. Keep the main PC on.
@@ -17,6 +22,9 @@ Follow one step at a time. Save in each settings window, then use Back to
 setup guide. Save & finish later keeps saved progress and locks owner access.
 Use More tools > Setup guide to continue later. Pending checks still need
 attention before use; opening printer setup does not print a test label.
+After store setup, add employee names and PINs before counter work.
+Every new sale and return records the authenticated employee. Keep your
+PIN private; entering someone else's name in a note does not sign them in.
 
 SHIP A PACKAGE
 1. Enter the sender and return address, then the separate recipient.

@@ -28,3 +28,76 @@ body.cs-shell.fast-counter.counter-station .cs-primary-nav>.station-nav-button.s
 body.cs-shell.fast-counter.counter-station .weight-group .suffix-field{display:grid;grid-template-columns:minmax(0,1fr) 34px;grid-template-rows:auto 50px;gap:5px 0;border:0;background:transparent;border-radius:0}body.cs-shell.fast-counter.counter-station .weight-group .suffix-field>.sr-only{position:static;display:block;grid-column:1/-1;grid-row:1;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;padding:0;margin:0;font-weight:650;line-height:1.35}body.cs-shell.fast-counter.counter-station .weight-group .suffix-field input{grid-column:1;grid-row:2;width:100%;height:50px;border:1px solid #b8cbc4;border-right:0;border-radius:8px 0 0 8px;background:var(--white);padding:10px 4px 10px 11px}body.cs-shell.fast-counter.counter-station .weight-group .suffix-field>span:not(.sr-only){grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:center;width:34px;height:50px;min-width:0;border:1px solid #b8cbc4;border-left:0;border-radius:0 8px 8px 0;background:var(--white);padding:0 7px 0 0}body.cs-shell.fast-counter.counter-station .weight-group .suffix-field:focus-within{outline:0}body.cs-shell.fast-counter.counter-station .weight-group .suffix-field:focus-within :is(input,span:not(.sr-only)){border-color:#357c70;box-shadow:0 0 0 1px #357c70}html[data-counter-theme=dark] body.cs-shell.fast-counter.counter-station .weight-group .suffix-field :is(input,span:not(.sr-only)){background:#1b353b;border-color:#719082;color:#d3e3dc}html[data-counter-theme=dark] body.cs-shell .cs-primary-nav #station-new-shipment>.ss-icon{color:#dfb374}html[data-counter-theme=dark] body.cs-shell .cs-primary-nav #station-register>.ss-icon{color:#9fd1bb}
 
 html[data-counter-theme=dark] body.cs-shell .cs-cart-open{background:#93d2bf;color:#183e35;border-color:#93d2bf}
+
+/* The tools disclosure has one palette and layout, above the former sidebar rules. */
+body.counter-station.cs-shell .station-navigation.cs-tools{
+ --cs-menu-surface:#fffefb;--cs-menu-card:#f5f7f3;--cs-menu-hover:#e8f2ed;
+ --cs-menu-ink:#294653;--cs-menu-muted:#5f757b;--cs-menu-line:#d4dfd9;--cs-menu-icon:#316e6c;
+}
+body.counter-station.cs-shell .cs-tools #fast-more-summary{
+ gap:9px;min-height:46px;border:1px solid var(--cs-menu-line);border-radius:9px;
+ background:var(--cs-menu-surface);color:var(--cs-menu-ink);font-family:inherit;line-height:1.35;
+}
+body.counter-station.cs-shell .cs-tools #fast-more-summary>.ss-icon{position:static;transform:none;flex:none;width:20px;height:20px;min-width:20px;margin:0;color:var(--cs-menu-icon)}
+body.counter-station.cs-shell .cs-tools #fast-more-summary:after{content:none}
+body.counter-station.cs-shell .cs-tools .cs-tools-chevron{width:7px;height:7px;flex:none;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:translateY(-2px) rotate(45deg);margin-left:3px}
+body.counter-station.cs-shell .cs-tools .fast-more-tools[open] #fast-more-summary,
+body.counter-station.cs-shell .cs-tools #fast-more-summary:hover{background:var(--cs-menu-hover);border-color:#85aaa0}
+body.counter-station.cs-shell .cs-tools .fast-more-tools[open] .cs-tools-chevron{transform:translateY(2px) rotate(225deg)}
+body.counter-station.cs-shell .station-navigation.cs-tools .fast-more-content{
+ box-sizing:border-box;position:absolute;inset:auto 0 auto auto;top:calc(100% + 11px);
+ width:min(590px,calc(var(--cs-viewport-width,100vw) - 40px));max-width:calc(var(--cs-viewport-width,100vw) - 28px);
+ max-height:min(74vh,calc(100dvh - 108px));overflow:auto;overscroll-behavior:contain;
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:17px;
+ background:var(--cs-menu-surface);color:var(--cs-menu-ink);border:1px solid var(--cs-menu-line);
+ border-radius:13px;box-shadow:0 16px 42px #203d4d24;z-index:30;scrollbar-gutter:stable;
+}
+body.counter-station.cs-shell .cs-tools .cs-tools-group-title{
+ grid-column:1/-1;margin:0 0 3px;padding:0 2px;font:750 13px/1.5 'Aptos','Segoe UI',sans-serif;
+ color:var(--cs-menu-muted);letter-spacing:.025em;text-transform:uppercase;
+}
+body.counter-station.cs-shell .cs-tools .cs-tools-group-title:not(:first-child){margin-top:8px;padding-top:15px;border-top:1px solid var(--cs-menu-line)}
+body.counter-station.cs-shell .station-navigation.cs-tools #cs-tools-content .cs-tool-button{
+ box-sizing:border-box;position:relative;display:flex;align-items:center;justify-content:flex-start;gap:12px;
+ width:100%;min-width:0;min-height:61px;margin:0;padding:12px 14px;border:1px solid var(--cs-menu-line);
+ border-radius:9px;background:var(--cs-menu-card);color:var(--cs-menu-ink);box-shadow:none;
+ font-family:inherit;font-size:15px;font-weight:650;line-height:1.4;text-align:left;white-space:normal;overflow-wrap:anywhere;
+}
+/* Settings also carries the legacy setup-button class with important dark colors. */
+html[data-counter-theme=dark] body.counter-station.cs-shell .cs-tools #cs-tools-content .cs-tool-button{background:var(--cs-menu-card)!important;color:var(--cs-menu-ink)!important;border-color:var(--cs-menu-line)!important}
+html[data-counter-theme=dark] body.counter-station.cs-shell .cs-tools #cs-tools-content .cs-tool-button:hover:not(:disabled){background:var(--cs-menu-hover)!important;border-color:#85aaa0!important}
+body.counter-station.cs-shell .station-navigation.cs-tools .fast-more-content .cs-tool-button>.ss-icon{
+ position:static;inset:auto;transform:none;flex:0 0 23px;width:23px;height:23px;min-width:23px;margin:0;
+ color:var(--cs-menu-icon);--ss-icon-wash:currentColor;
+}
+body.counter-station.cs-shell .cs-tools #cs-tools-content .cs-tool-button>.ss-icon{color:var(--cs-menu-icon)}
+body.counter-station.cs-shell .cs-tools #station-setup-guide{grid-column:1/-1}
+body.counter-station.cs-shell .station-navigation.cs-tools .fast-more-content .cs-tool-button:hover:not(:disabled){background:var(--cs-menu-hover);border-color:#85aaa0;color:var(--cs-menu-ink)}
+body.counter-station.cs-shell .station-navigation.cs-tools .fast-more-content .cs-tool-button:active:not(:disabled){background:#dcece5}
+body.counter-station.cs-shell .station-navigation.cs-tools .fast-more-content .cs-tool-button:disabled{opacity:.55;cursor:default}
+body.counter-station.cs-shell .station-navigation.cs-tools :is(#fast-more-summary,.cs-tool-button):focus-visible{outline:3px solid #a9782c;outline-offset:2px}
+body.counter-station.cs-shell .station-navigation.cs-tools .fast-more-content .station-nav-bottom{
+ grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+ margin:0;padding:0;border:0;
+}
+body.counter-station.cs-shell .station-navigation.cs-tools #cs-tools-content .cs-mobile-staff{display:none}
+body.counter-station.cs-shell .station-navigation.cs-tools .fast-more-content [hidden]{display:none!important}
+html[data-counter-theme=dark] body.counter-station.cs-shell .station-navigation.cs-tools{
+ --cs-menu-surface:#1e3941;--cs-menu-card:#29474e;--cs-menu-hover:#345b5d;
+ --cs-menu-ink:#e2eeea;--cs-menu-muted:#b0c9c2;--cs-menu-line:#526f70;--cs-menu-icon:#a4d4c5;
+}
+html[data-counter-theme=dark] body.counter-station.cs-shell .station-navigation.cs-tools .fast-more-content .cs-tool-button:active:not(:disabled){background:#3c6865}
+html[data-counter-theme=dark] body.counter-station.cs-shell .station-navigation.cs-tools :is(#fast-more-summary,.cs-tool-button):focus-visible{outline-color:#e5b66e}
+html[data-counter-large=true] body.counter-station.cs-shell .cs-tools .cs-tools-group-title{font-size:16px!important;line-height:1.5!important}
+@media(max-width:620px){
+ body.counter-station.cs-shell .station-navigation.cs-tools .fast-more-content{width:min(590px,calc(var(--cs-viewport-width,100vw) - 28px));padding:13px;gap:8px}
+ body.counter-station.cs-shell .station-navigation.cs-tools #cs-tools-content .cs-mobile-staff{display:flex}
+ body.counter-station.cs-shell .station-navigation.cs-tools .fast-more-content .cs-tool-button{min-height:58px;padding:11px;gap:10px;font-size:15px}
+ body.counter-station.cs-shell .cs-tools #fast-more-summary{gap:7px;padding-inline:11px}
+ body.counter-station.cs-shell .cs-tools #fast-more-summary>.ss-icon{width:18px;height:18px;min-width:18px}
+}
+@media(max-width:430px){
+ body.counter-station.cs-shell .station-navigation.cs-tools .fast-more-content{grid-template-columns:minmax(0,1fr)}
+ body.counter-station.cs-shell .station-navigation.cs-tools .fast-more-content .station-nav-bottom{grid-template-columns:minmax(0,1fr)}
+ body.counter-station.cs-shell .station-navigation.cs-tools .fast-more-content .cs-tool-button{min-height:51px}
+}

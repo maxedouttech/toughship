@@ -1,0 +1,69 @@
+import {icon} from './counter-icons.mjs';
+const el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(css)n.className=css;return n;};
+
+/** A view of server staff access. No PIN, identity or paid state is kept in browser storage. */
+export function initStaffEntry({api,getContext,refreshContext,onSetup,announce=()=>{}}={}){
+ const css=el('link');css.rel='stylesheet';css.href=new URL('./staff-entry.css',import.meta.url).href;document.head.append(css);
+ const identity=el('section',undefined,'sg-identity');identity.setAttribute('aria-label','Signed-in employee');
+ const who=el('div',undefined,'sg-who'),name=el('strong','Not signed in');name.id='staff-current-name';who.append(icon('customers',22),name);
+ const switcher=el('button','Switch employee','sg-top-button'),lock=el('button',undefined,'sg-top-button');switcher.id='staff-switch';lock.id='staff-lock';switcher.type=lock.type='button';lock.append(icon('lock',19),el('span','Lock register'));identity.append(who,switcher,lock);
+ (document.querySelector('.cs-utilities')||document.querySelector('header')||document.body).prepend(identity);
+ const dialog=el('dialog',undefined,'sg-entry-dialog');dialog.id='staff-entry-dialog';dialog.setAttribute('aria-labelledby','staff-entry-title');dialog.setAttribute('aria-describedby','staff-entry-copy');
+ const picture=el('div',undefined,'sg-entry-picture');picture.append(icon('register',54));
+ const title=el('h2','Welcome to ShipSimple');title.id='staff-entry-title';const copy=el('p','Choose your name and enter your PIN to start.','sg-entry-copy');copy.id='staff-entry-copy';
+ const station=el('p',undefined,'sg-entry-station'),body=el('div',undefined,'sg-entry-body'),error=el('p',undefined,'sg-entry-error');error.id='staff-entry-error';error.setAttribute('role','alert');error.hidden=true;
+ const note=el('p','Your unfinished sale stays saved. Signing in does not clock you in or out.','sg-entry-note');
+ dialog.append(picture,station,title,copy,error,body,note);document.body.append(dialog);
+ let busy=false,locking=false,sequence=0,viewKey='',deadline,setupInProgress=false,lockFailed=false;
+ const state=()=>getContext()?.state,current=()=>{const p=state()?.staff?.current;return p&&(!Number.isFinite(p.expiresAt)||p.expiresAt>Date.now())?p:null;};
+ const established=()=>!!state()&&state().settings?.configured===true;
+ const required=()=>established()&&(!current()||locking||lockFailed);
+ const setError=message=>{error.textContent=message||'';error.hidden=!message;};
+ function allowedSetupDialog(){return [...document.querySelectorAll('dialog[open]')].some(d=>['manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)||d.id==='staff-dialog'&&setupInProgress);}
+ function privateDialogClose(){for(const d of document.querySelectorAll('dialog[open]'))if(!['staff-entry-dialog','manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)&&!(d.id==='staff-dialog'&&setupInProgress)&&d.getAttribute('aria-busy')!=='true')d.close();}
+ function notify(){document.dispatchEvent(new CustomEvent('shipsimple:staff-entry',{detail:{required:required(),busy}}));}
+ function schedule(){clearTimeout(deadline);const until=current()?.expiresAt;if(Number.isFinite(until))deadline=setTimeout(()=>{render();refreshContext({invalidateQuotes:false}).then(render).catch(()=>{lockFailed=true;render();});},Math.min(2147483647,Math.max(1,until-Date.now()+20)));}
+ function disabled(value){busy=value;dialog.setAttribute('aria-busy',String(value));for(const n of dialog.querySelectorAll('input,select,button'))n.disabled=value;switcher.disabled=lock.disabled=value||!current();}
+ function formView(){
+  const s=state(),people=s?.staff?.people||[],enabled=s?.staff?.enabled===true,key=[enabled,people.map(p=>p.id+':'+p.name).join('|')].join(':');
+  if(key===viewKey)return;viewKey=key;body.replaceChildren();setError('');
+  if(!enabled||!people.length){
+   title.textContent='Set up employee PINs';copy.textContent='The owner adds each employee’s name and PIN once. Then every sale and return can show who handled it.';
+   const instructions=el('ol',undefined,'sg-entry-steps');for(const text of ['Open staff setup with the owner PIN.','Add the people who use the register.','Turn on “Require staff sign-in before counter work.”'])instructions.append(el('li',text));
+   const setup=el('button','Set up employee PINs','sg-entry-primary');setup.id='staff-entry-setup';setup.type='button';setup.addEventListener('click',()=>{if(busy)return;setupInProgress=true;dialog.close();onSetup?.();});body.append(instructions,setup);return;
+  }
+  title.textContent='Who is using this register?';copy.textContent='Choose your name, then enter your own PIN.';
+  const form=el('form'),personLabel=el('label','Your name'),person=el('select');person.id='staff-entry-person';person.required=true;personLabel.htmlFor=person.id;person.append(new Option('Choose your name',''));for(const p of people)person.append(new Option(p.name,p.id));if(people.length===1)person.value=people[0].id;personLabel.append(person);
+  const pinLabel=el('label','Your PIN'),pin=el('input');pin.id='staff-entry-pin';pin.type='password';pin.inputMode='numeric';pin.autocomplete='current-password';pin.maxLength=128;pin.required=true;pinLabel.htmlFor=pin.id;pinLabel.append(pin);
+  const submit=el('button','Sign in','sg-entry-primary');submit.id='staff-entry-submit';submit.type='submit';form.append(personLabel,pinLabel,submit);
+  person.addEventListener('change',()=>{pin.value='';pin.removeAttribute('aria-invalid');setError('');pin.focus();});
+  pin.addEventListener('input',()=>{pin.removeAttribute('aria-invalid');setError('');});
+  form.addEventListener('submit',async event=>{event.preventDefault();if(busy||!form.reportValidity())return;const own=++sequence,staffId=person.value;setError('');disabled(true);try{
+   await api('/api/staff/sign-in',{staffId,pin:pin.value});pin.value='';await refreshContext({invalidateQuotes:false});if(own!==sequence)return;
+   if(current()?.id!==staffId)throw Error('We could not confirm your sign-in. Enter your PIN again.');lockFailed=false;locking=false;setupInProgress=false;
+   if(dialog.open)dialog.close();announce('Signed in as '+current().name+'. Your sale is still saved.');
+  }catch(e){pin.value='';setError(e.message||'Check your name and PIN, then try again.');pin.setAttribute('aria-invalid','true');}finally{if(own===sequence){disabled(false);render();if(dialog.open)pin.focus();}}});
+  const setup=el('button','Owner: staff setup','sg-entry-owner');setup.type='button';setup.addEventListener('click',()=>{if(busy)return;setupInProgress=true;dialog.close();onSetup?.();});body.append(form,setup);
+ }
+ function render(){
+  const s=state(),p=current(),must=required();identity.hidden=!s;name.textContent=locking||lockFailed?'Register locked':p?.name||'Not signed in';identity.dataset.signed=String(!!p&&!locking&&!lockFailed);switcher.hidden=lock.hidden=!p;switcher.disabled=lock.disabled=busy;
+  station.textContent=s?.station?.name||'This register';document.body.dataset.staffEntryRequired=String(must);
+  if(must){document.querySelector('main')?.setAttribute('inert','');privateDialogClose();if(!busy)formView();const setupOpen=allowedSetupDialog();if(setupOpen&&dialog.open)dialog.close();if(!setupOpen&&!dialog.open){dialog.showModal();requestAnimationFrame(()=>{const first=dialog.querySelector(current()?'button':'select,button');if(first?.tagName==='SELECT'&&first.value)dialog.querySelector('#staff-entry-pin')?.focus();else first?.focus();});}}
+  else{if(dialog.open)dialog.close();if(document.body.dataset.hubOffline!=='true'&&s?.staff?.signInRequired!==true)document.querySelector('main')?.removeAttribute('inert');}
+  schedule();notify();
+ }
+ async function endSession(){
+  if(busy||!current())return;
+  if(document.querySelector('dialog[open][aria-busy=true]')){announce('Wait for the current action to finish, then lock or switch employees. Your sale stays saved.');return;}
+  sequence++;locking=true;lockFailed=false;viewKey='';render();disabled(true);setError('');
+  try{await api('/api/staff/sign-out',{});await refreshContext({invalidateQuotes:false});locking=false;lockFailed=false;if(current())throw Error('The register has not confirmed the lock. Try again.');}
+  catch(e){locking=false;lockFailed=true;setError((e.message||'The lock could not be confirmed.')+' Reconnect and try Lock again.');}
+  finally{disabled(false);render();}
+ }
+ switcher.addEventListener('click',endSession);lock.addEventListener('click',endSession);
+ dialog.addEventListener('cancel',event=>{event.preventDefault();});
+ for(const event of ['shipsimple:state','shipsimple:staff','shipsimple:manager'])document.addEventListener(event,()=>queueMicrotask(render));
+ document.addEventListener('close',event=>{if(event.target===dialog)return;if(setupInProgress&&(event.target.id==='staff-dialog'||event.target.id==='manager-dialog'&&!document.querySelector('#staff-dialog[open]')))setupInProgress=false;if(setupInProgress||required())queueMicrotask(render);},true);
+ const observer=new MutationObserver(()=>{if(required()&&!busy){const setupOpen=allowedSetupDialog();if(setupOpen&&dialog.open||!setupOpen&&!dialog.open)queueMicrotask(render);}});observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+ render();return {required,refresh:render,lock:endSession};
+}

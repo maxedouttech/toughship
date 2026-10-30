@@ -1,4 +1,5 @@
-// Real main API and protected production stores, reopened with a new session.
+// Main API and protected stores with explicit legacy optional-staff fixture policy,
+// reopened with a new session. Strict staff policy has separate HTTP coverage.
 // The injected AES cipher, provider and printer are synthetic: no Windows
 // credentials, live carrier, customer funds or physical devices are involved.
 import test from 'node:test';
@@ -23,7 +24,7 @@ test('main API protected restart retains original paid cash receipt but lost quo
   t.after(async()=>{await stop();assert.equal(path.dirname(directory),tmpdir());assert.ok(path.basename(directory).startsWith('shipsimple-fast-api-restart-'));await rm(directory,{recursive:true,force:true});});
   async function start(){
     const store=await createStore({directory,cipher,restrictPermissions:false}),shipmentStore=await createShipmentStore({directory:path.join(directory,'shipments'),cipher,restrictPermissions:false,now:clock}),security=createSecurity({store,now:clock});
-    const api=createApi({store,security,shipmentStore,fetchImpl:provider.fetchImpl,now:clock,registerCipher:cipher,staffCipher:cipher,customerAccountsCipher:cipher,printer:{listPrinters:async()=>[readyPrinter],printZpl:async()=>({status:'queued',windowsJobId:++prints}),createTestLabel:()=>''}}),server=await createAppServer({store,security,apiHandler:api});server.listen(0,'127.0.0.1');await once(server,'listening');const base='http://127.0.0.1:'+server.address().port;let cookie='',csrf='';
+    const api=createApi({store,security,requireStaffIdentity:false,shipmentStore,fetchImpl:provider.fetchImpl,now:clock,registerCipher:cipher,staffCipher:cipher,customerAccountsCipher:cipher,printer:{listPrinters:async()=>[readyPrinter],printZpl:async()=>({status:'queued',windowsJobId:++prints}),createTestLabel:()=>''}}),server=await createAppServer({store,security,apiHandler:api});server.listen(0,'127.0.0.1');await once(server,'listening');const base='http://127.0.0.1:'+server.address().port;let cookie='',csrf='';
     const request=async(route,payload)=>{const method=payload===undefined?'GET':'POST',r=await fetch(base+route,{method,headers:{cookie,...(method==='GET'?{}:{origin:base,'content-type':'application/json','x-csrf-token':csrf})},...(method==='GET'?{}:{body:JSON.stringify(payload)})});if(r.headers.get('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0];const body=await r.json();if(body.csrfToken)csrf=body.csrfToken;return {status:r.status,body};};
     current={store,shipmentStore,api,server,request};await request('/api/session');return current;
   }
