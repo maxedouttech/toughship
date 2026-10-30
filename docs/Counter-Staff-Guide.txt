@@ -1,5 +1,5 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.14.0
+Version 2.14.1
 
 START HERE
 Open ShipSimple from its desktop shortcut. If asked, open Time clock.
@@ -204,3 +204,11 @@ Postage unclear: open Shipment history; ask the owner to check the original
 carrier account. A lost response does not mean another purchase is needed.
 Printing unclear: check the Zebra and Windows queue before another copy.
 Do not delete records to clear an error or a purchase hold.
+
+RETURN HELP
+If a field needs attention, ShipSimple points to it. Correct that field and continue.
+Back to return keeps the entered boxes while you print supplied labels.
+Check the actual printed labels before checking the label confirmation.
+View package & carrier handoff keeps the initials you just entered. Staff notes are shown in the saved return.
+Cancel this received return is only for correcting a local receive record; it does not refund the retailer or cancel postage.
+Large receipts can use more than one page. The tracking pages repeat their drop-off reference.

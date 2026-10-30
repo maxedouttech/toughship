@@ -1,4 +1,4 @@
-# ShipSimple 2.14.0 — Windows pack-and-ship counter
+# ShipSimple 2.14.1 — Windows pack-and-ship counter
 
 ShipSimple is a local Windows 11 shipping counter and cash/check register for a small pack-and-ship store. Its daily counter shows **sender, recipient, boxes and shipping options together**, with large controls and separate customer return and delivery addresses. **ShipSimple's saved paid receipt replaces Silver as the payment record for new shipments.** Old Silver ticket references remain historical.
 
@@ -6,7 +6,7 @@ FedEx and UPS are the daily defaults; the owner can explicitly enable supported 
 
 The default 20% markup is applied once to carrier cost; selected packing charges are added once. The register applies the manager's approved tax settings. Multi-box shipments retain every box's own weight, dimensions, tracking number and label. Test prices cannot be sold. New postage purchases require an exact saved, paid and unrefunded register source line.
 
-Version 2.14.0 adds a **friendly first-time setup guide**, with local illustrations, one focused task at a time, saved progress and clear choices for the first PC or another register joining the store. **Returns & drop-offs** guides prepaid-label scanning, multi-box custody records and receipts, with separate instructions for retailer QR codes. Partner-only codes still require their approved return system; receiving a package does not create postage or a retailer refund. See the [current feature guide](docs/Counter-Features-2.14.0.md).
+Version 2.14.1 refines the returns workflow with field-level help, clear edit mode, direct label-print return navigation, simpler carrier pickup and receipts with repeated references. It also includes a **friendly first-time setup guide**, with local illustrations, one focused task at a time, saved progress and clear choices for the first PC or another register joining the store. **Returns & drop-offs** guides prepaid-label scanning, multi-box custody records and receipts, with separate instructions for retailer QR codes. Partner-only codes still require their approved return system; receiving a package does not create postage or a retailer refund. See the [current feature guide](docs/Counter-Features-2.14.1.md).
 
 Version 2.13.0 refines the interface after a full workspace walkthrough: optional floating hints, clearer register field focus and item controls, protected unfinished supplier/order/mailbox-paperwork forms, stable order-line labels, better settings search and wrapping tool tabs. Hints do not change the size of the form or perform an action. See the [2.13 feature guide](docs/Counter-Features-2.13.0.md).
 
@@ -36,7 +36,7 @@ Version 2.5 removes the wizard navigation, starts valid automatic pricing after 
 
 ## Start on Windows
 
-1. Extract the complete **ShipSimple-Windows-2.14.0.zip** into a permanent folder.
+1. Extract the complete **ShipSimple-Windows-2.14.1.zip** into a permanent folder.
 2. Double-click **Start ShipSimple.cmd** using the store's usual Windows account. The supplied runtime starts the local app; staff do not need to install Node or use a terminal.
 3. On a new PC, follow the illustrated setup guide. Choose **Set up our first register**, or **This PC joins an existing store** when the store already has a main PC. Finish the store contact/origin, access, pricing, approved tax treatment and backups before the first sale. Reopen **Setup guide** from More tools to continue later.
 4. For automatic labels, complete [EasyPost setup](docs/EasyPost-Setup.md) and physically accept the store's Zebra ZD421 before serving customers.
@@ -81,7 +81,7 @@ Original financial events are retained. Authenticated sharded checkpoints speed 
 
 Source use requires Node 22 or newer: `npm test` runs checks and `npm start` starts the app. Windows needs no separate package installation; PDF.js and its licenses are bundled locally. Isolated fixtures do not establish live account, payment, message or physical printer acceptance. Never put production keys or customer data in source, test fixtures, screenshots or chat.
 
-Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.14.0.md).
+Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.14.1.md).
 
 ## Two Windows registers
 
