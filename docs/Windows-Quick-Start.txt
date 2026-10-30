@@ -5,14 +5,17 @@ Save each finished step, or choose Save & finish later. More tools > Setup guide
 Existing store records and unfinished sales are kept.
 
 RETURNS
-More tools > Returns & drop-offs separates shipping labels from retailer QR codes.
+Returns in the top bar separates shipping labels from retailer QR codes.
 Scan each attached prepaid label, check every box, then Receive packages.
 A store receipt records custody only. Partner QR codes require the approved network's tool.
+On a received return, Printing & packing charges adds fees and supplies to
+its saved cart. Choose Take payment to finish in Register without retyping.
+Current sale shows the selected saved cart beside the shipping form.
 
-SHIPSIMPLE 2.13.0 - WINDOWS 11 QUICK START
+SHIPSIMPLE 2.15.0 - WINDOWS 11 QUICK START
 
 OPEN THE APP
-1. Extract the complete ShipSimple-Windows-2.13.0.zip into a permanent folder.
+1. Extract the complete ShipSimple-Windows-2.15.0.zip into a permanent folder.
 2. Double-click Start ShipSimple.cmd.
 3. Use the same Windows account each day to access the protected records.
    Staff do not need to install anything else or use a terminal.

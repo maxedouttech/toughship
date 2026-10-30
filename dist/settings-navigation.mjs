@@ -30,7 +30,7 @@ const DEFINITIONS=[
  ['.connection-note','connection-help','Carrier connection help','shipping','Open the existing carrier connection help.','website manual',true],
  ['.counter-packing-settings','packing-prices','Packing materials & labor prices','items','Add, change or remove packing charges.','box tape bubble wrap packing price labor'],
  ['#counter-settings','box-sizes','Saved box sizes & barcodes','items','Save the outside sizes of the boxes you use.','packaging dimensions measurements barcode'],
- ['.register-manager-shortcut','register-setup','Register tax & payments','items','Set tax rates, payment types and receipt text.','sales exempt cash check till receipt footer'],
+ ['.register-manager-shortcut','register-setup','Register tax & payments','items','Set tax, payment types, receipt text and usual return fees.','sales exempt cash check till receipt footer returns printing packing fees prices'],
  ['#manager-retail-inventory','inventory','Items & stock','items','Add products, categories, barcodes or import a spreadsheet.','retail inventory csv template sticker label quantity stock'],
  ['#manager-counter-utilities','handling-labels','Print handling labels','items','Print Fragile, This side up or a custom note.','sticker note label'],
  ['#manager-stock-orders','supplier-orders','Supplier orders & deliveries','items','Order supplies and count stock when it arrives.','purchase stock receive supplier'],

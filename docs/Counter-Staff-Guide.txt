@@ -62,7 +62,7 @@ Saved sales finds receipts. Authorized staff handle refunds. A register
 refund does not cancel postage or obtain a carrier refund.
 
 RETURNS AND DROP-OFFS
-Open Returns & drop-offs and choose what the customer brought.
+Choose Returns in the top bar, then choose what the customer brought.
 For A shipping label, scan each box's actual attached prepaid label.
 Enter adds the box; it does not receive it yet. Check the carrier printed
 on the label. Use one carrier per batch, up to 20 boxes.
@@ -75,7 +75,17 @@ customer's instructions. A code for another store cannot be accepted as a
 normal shipping label. ShipSimple does not redeem partner-only QR codes.
 No return started yet shows help; the customer uses their own retailer login
 on their phone. Never ask them to enter their password into ShipSimple.
-Charge packing or printing separately in Register when appropriate.
+To charge for printing or packing, open Printing & packing charges on the
+received return. Add label printing, packing work or saved boxes and supplies.
+Review the prices and total, choose Add to cart, then Take payment.
+The register opens that return's saved sale; no retyping is needed.
+Back to return brings you to the same record. Reopening it shows its saved
+cart or paid receipt. An unrelated unfinished sale is kept separately.
+The Current sale panel also shows the saved cart beside the shipping form.
+Owners can save usual printing and packing prices in Store settings >
+Items & register > Usual printing & packing prices. Blank prices stay unset.
+Printing and packing work use the store's Services tax setting; supplies
+use their saved item tax category. Shipping markup does not apply to these fees.
 
 FIND A SETTING
 The owner opens More tools > Store settings and enters the owner PIN.

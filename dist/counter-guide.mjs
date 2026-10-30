@@ -54,6 +54,6 @@ export function initCounterGuide(){
   const helper=$('browser-helper-button');if(helper){const actions=node('div',undefined,'carrier-section-actions');actions.append(helper,$('copy-package'));document.querySelector('.carriers-panel .section-heading').append(actions);helper.className='secondary-button';helper.title='Help fill the carrier website and bring a reviewed price back here';}
   const connections=document.querySelector('.connection-settings');if(connections){const details=node('details',undefined,'manager-advanced');details.append(node('summary','Advanced: automatic carrier connections'));connections.before(details);details.append(connections);}
   const note=document.querySelector('.connection-note');if(note){const details=node('details',undefined,'manager-advanced counter-connection-details');details.append(node('summary','Manager: carrier connections'));note.before(details);details.append(note);}
-  document.querySelector('footer').lastElementChild.textContent='Saved shipments and receipts stay on this Windows PC.';
+  document.querySelector('footer').lastElementChild.textContent='Shipments and receipts are saved for this store.';
   for(const event of ['shipsimple:state','shipsimple:selection','shipsimple:manual-selection','shipsimple:invalidate','shipsimple:simple-ready'])document.addEventListener(event,updateGuide);updateGuide();
 }

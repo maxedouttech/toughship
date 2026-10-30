@@ -1,3 +1,4 @@
+import {formatMoney,parseMoneyToCents} from './quote-core.mjs';
 // Shared DOM access only: quoting modules consume the same ordered box list.
 const $=id=>document.getElementById(id);
 const FIELDS=['weightLb','weightOz','length','width','height','declaredValue'];
@@ -20,7 +21,7 @@ const error=node('p',undefined,'field-error');error.id='packages-error';error.se
 export function getPackageInputs(){return [Object.fromEntries(FIELDS.map(key=>[key,$(key).value.trim()])),...extra.map(box=>Object.fromEntries(FIELDS.map(key=>[key,box.inputs[key].value.trim()])))];}
 export function packageCount(){return extra.length+1;}
 export function packageLabel(count=packageCount()){return `${count} box${count===1?'':'es'}`;}
-export function packageDetailsLines(packages=getPackageInputs()){return packages.map((box,index)=>`Box ${index+1}: ${box.weightLb||0} lb ${box.weightOz||0} oz · ${box.length} × ${box.width} × ${box.height} inches${box.declaredValue?` · declared value ${box.declaredValue} USD`:''}`);}
+export function packageDetailsLines(packages=getPackageInputs()){return packages.map((box,index)=>`Box ${index+1}: ${box.weightLb||0} lb ${box.weightOz||0} oz · ${box.length} × ${box.width} × ${box.height} inches${box.declaredValue?` · declared value ${formatMoney(parseMoneyToCents(box.declaredValue))}`:''}`);}
 export function packageField(path){const match=/^packages\.(\d+)\.(\w+)$/.exec(path);return match?(Number(match[1])===0?$(match[2]):extra[Number(match[1])-1]?.inputs[match[2]]):$(path);}
 export function showPackageErrors(errors={}){error.textContent=errors.packages||'';for(const box of extra)for(const[key,input]of Object.entries(box.inputs)){const message=errors[`packages.${extra.indexOf(box)+1}.${key}`]||'';box.errors[key].textContent=message;input.setAttribute('aria-invalid',String(Boolean(message)));}for(const key of FIELDS){const message=errors[`packages.0.${key}`];if(message){$(key+'-error').textContent=message;$(key).setAttribute('aria-invalid','true');}}}
 const canCopySize=()=>['length','width','height'].every(name=>$(name).value.trim()&&Number.isFinite(Number($(name).value))&&Number($(name).value)>0&&Number($(name).value)<=1000);

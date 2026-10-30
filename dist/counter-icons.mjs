@@ -59,7 +59,9 @@ const shapes={
  eye:'<path class="ss-icon-wash" d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12Z"/><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12Z"/><circle cx="12" cy="12" r="3"/>',
  backup:'<path class="ss-icon-wash" d="M3 13h18v9H3Z"/><path d="M3 13h18v9H3Zm4 4h6M8 9 12 5l4 4m-4 4V2m6 16h.1"/>',
  practice:'<path class="ss-icon-wash" d="m3 8 9-5 9 5-9 5Z"/><path d="m3 8 9-5 9 5-9 5Zm4 3v7c3 3 7 3 10 0v-7m4-3v8"/>',
- return:'<path class="ss-icon-wash" d="M3 13h13a5 5 0 1 1 0 10H9Z"/><path d="M3 8h13a6 6 0 0 1 0 12H9M8 3 3 8l5 5"/>'
+ return:'<path class="ss-icon-wash" d="m9 8 6-3 6 3v10l-6 3-6-3Z"/><path d="m9 8 6-3 6 3v10l-6 3-6-3M9 8l6 3 6-3m-6 3v10M2 8h7m-4-3-3 3 3 3M2 16h5"/>',
+ cart:'<path class="ss-icon-wash" d="M5 7h17l-2 10H7Z"/><path d="M1 3h3l3 14h13l2-10H5m3 10-1 3h13M10 7V4h8v3M10 10v4m6-4v4"/><circle cx="9" cy="22" r="1"/><circle cx="19" cy="22" r="1"/>',
+ stamp:'<path class="ss-icon-wash" d="M5 2h14v2h3v4h-2v3h2v4h-2v3h2v4H2v-4h2v-3H2v-4h2V8H2V4h3Z"/><path d="M5 2h14v2h3v4h-2v3h2v4h-2v3h2v4H2v-4h2v-3H2v-4h2V8H2V4h3ZM7 7h10v10H7Zm3 4 2-2 2 2m-4 3h4"/>'
 };
 export const COUNTER_ICON_NAMES=Object.freeze(Object.keys(shapes));
 export function icon(name,size=24){

@@ -12,7 +12,7 @@ import {PRIMARY_STATION_ID,SECONDARY_STATION_ID} from '../lib/station-context.mj
 
 const digest=value=>createHash('sha256').update(Buffer.isBuffer(value)||typeof value==='string'?value:JSON.stringify(value)).digest('hex'),nodes=[];
 const business={configured:true,businessName:'SYNTHETIC SETUP STORE',markupPercent:'20',flatFee:'0.00',pickupMethod:'dropoff',origin:{streetLines:['123 Synthetic Street'],city:'Modesto',state:'CA',postalCode:'95354',countryCode:'US',timeZone:'America/Los_Angeles',contact:{name:'Synthetic Owner',phone:'2095550100',email:'owner@example.test'}}};
-const trackedSources=['dist/setup-guide-ui.mjs','dist/setup-guide-ui.css','dist/setup-guide-content.mjs','dist/counter.mjs','lib/setup-guide.mjs','lib/setup-guide-api.mjs',...['welcome','store','prices','shipping','printer','extras','backups','registers'].map(name=>'dist/setup-art/'+name+'.svg')];
+const trackedSources=['dist/setup-guide-ui.mjs','dist/setup-guide-ui.css','dist/setup-guide-content.mjs','dist/counter.mjs','dist/counter-guide.mjs','dist/connected.mjs','dist/customer-accounts-ui.mjs','lib/setup-guide.mjs','lib/setup-guide-api.mjs',...['welcome','store','prices','shipping','printer','extras','backups','registers'].map(name=>'dist/setup-art/'+name+'.svg')];
 const hashes=async()=>Object.fromEntries(await Promise.all(trackedSources.map(async file=>{try{return [file,digest(await readFile(file))];}catch{return [file,null];}})));
 const sourceHashes=await hashes();
 for(const kind of ['fresh','legacy','client','blocked','join','lost','partial']){
