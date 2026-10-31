@@ -10,3 +10,52 @@ html[data-counter-theme=dark] .ops-dialog .secondary-button{background:#2b454b!i
 .ops-dialog>.dialog-heading{flex-wrap:wrap;align-items:center;gap:12px}.ops-dialog>.dialog-heading>div:first-child{flex:1;min-width:0}.ops-employee-actions{display:flex;align-items:center;gap:8px}.ops-employee-actions>.secondary-button{margin:0;white-space:normal}.ops-leave{position:sticky;bottom:-12px;z-index:6;padding:18px;border:1px solid var(--ui-border,#b8cccd);border-radius:10px;background:var(--ui-surface,#f5f9f8);color:var(--ui-text,#203c44)}.ops-leave h3{margin:0 0 8px}.ops-leave p{margin:0 0 12px}.ops-leave>button{margin:4px 8px 0 0}.ops-dialog:has(.ops-leave:not([hidden])) .ops-form-actions{visibility:hidden}@media(max-width:600px){.ops-employee-actions{order:3;flex:1 1 100%}.ops-employee-actions>button{flex:1;min-width:0}.ops-leave>button{display:block;width:100%;margin:8px 0 0}.ops-dialog>.dialog-heading>.ops-close{flex:none;min-width:76px}.ops-dialog>.dialog-heading>div:first-child{flex-basis:calc(100% - 100px)}}
 @media(max-width:420px){.ops-employee-actions{display:grid;grid-template-columns:minmax(0,1fr);width:100%}.ops-employee-actions>button{width:100%}}
 @media print{html[data-ops-custody-paper="letter"],html[data-ops-custody-paper="letter"] body{page:custodyletter;background:#fff!important}html[data-ops-custody-paper="4x6"],html[data-ops-custody-paper="4x6"] body{page:custodylabel;background:#fff!important}body.ops-print-custody #operations-dialog::backdrop{background:transparent!important}body.ops-print-custody .ops-custody-receipt h1{overflow-wrap:anywhere}body.ops-print-custody .ops-custody-receipt p{break-inside:avoid}html[data-ops-custody-paper="4x6"] .ops-custody-receipt{font-size:9pt;line-height:1.35}html[data-ops-custody-paper="4x6"] .ops-custody-receipt h1{font-size:12pt;margin:0 0 8px}html[data-ops-custody-paper="4x6"] .ops-custody-receipt h2{font-size:11pt;margin:8px 0}html[data-ops-custody-paper="4x6"] .ops-custody-receipt p{margin:7px 0}}
+
+/* Daily receiving and handoff tools share the register's readable spacing. */
+@media screen{
+ body.cs-shell #operations-dialog{width:min(1280px,calc(100vw - 32px));max-width:none;padding:30px;background:var(--ui-surface);color:var(--ui-text)}
+ body.cs-shell .ops-dialog label{font-size:17px;line-height:1.5;gap:9px;color:var(--ui-text)}
+ body.cs-shell .ops-dialog :is(input:not([type=checkbox]),select,textarea){min-height:52px;font-size:18px;padding:12px 14px;border-radius:10px}
+ body.cs-shell :is(.ops-grid,.ops-filter){gap:22px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.cs-shell .ops-filter{padding:24px;background:var(--ui-soft);border:1px solid var(--ui-border);border-radius:16px;margin-block:24px}
+ body.cs-shell .ops-identity{padding-bottom:22px;margin-bottom:24px;gap:24px}
+ body.cs-shell .ops-identity label{max-width:340px}
+ body.cs-shell .ops-identity small{font-size:16px;line-height:1.6;max-width:62ch;color:var(--ui-muted)}
+ body.cs-shell .ops-actions{gap:12px;margin-block:22px}
+ body.cs-shell .ops-record{padding-block:24px;gap:24px;border-color:var(--ui-border);min-width:0}
+ body.cs-shell .ops-record>div{min-width:0;gap:9px}
+ body.cs-shell .ops-record small{font-size:16px;line-height:1.6;color:var(--ui-muted);overflow-wrap:anywhere}
+ body.cs-shell .ops-dialog :is(.primary-button,.secondary-button,.text-button){min-height:50px;font-size:17px;padding:12px 18px;border-radius:10px;white-space:normal}
+ body.cs-shell .ops-dialog :is(.ops-inline-form,.ops-handover){padding:24px;border-radius:16px;background:var(--ui-raised);border-color:var(--ui-border);margin-block:24px}
+ body.cs-shell .ops-dialog :is(.field-hint,.ops-message){font-size:16px;line-height:1.6;color:var(--ui-muted)}
+ body.cs-shell .ops-dialog .ops-directions{padding:18px 20px;font-size:17px;line-height:1.6;border-radius:12px;background:var(--ui-soft);color:var(--ui-text);border-color:var(--ui-primary)}
+ body.cs-shell .ops-more summary,body.cs-shell .ops-dialog .ops-optional summary{font-size:17px;line-height:1.5;min-height:48px;padding-block:12px;color:var(--ui-text)}
+ body.cs-shell .ops-dialog .ops-optional{padding:18px 20px;border-radius:12px;border-color:var(--ui-border)}
+ body.cs-shell .ops-dialog .ops-form-actions{background:var(--ui-surface);gap:14px;padding-block:18px}
+ body.cs-shell .ops-empty{font-size:18px;line-height:1.6;padding:28px;background:var(--ui-soft)}
+ @media(max-width:760px){body.cs-shell .ops-identity label{max-width:none}}
+ @media(max-width:600px){
+  body.cs-shell #operations-dialog{padding:20px}
+  body.cs-shell :is(.ops-grid,.ops-filter){grid-template-columns:minmax(0,1fr);gap:18px}
+  body.cs-shell .ops-filter,body.cs-shell .ops-dialog :is(.ops-inline-form,.ops-handover){padding:18px}
+  body.cs-shell .ops-record{gap:14px}
+  body.cs-shell .ops-dialog .ops-form-actions{flex-wrap:wrap}
+ }
+}
+
+@media screen{html[data-counter-large=true] body.cs-shell .ops-dialog label{font-size:19px}html[data-counter-large=true] body.cs-shell :is(.ops-identity small,.ops-record small,.ops-dialog .field-hint,.ops-message){font-size:18px}html[data-counter-large=true] body.cs-shell .ops-dialog :is(input:not([type=checkbox]),select,textarea,.primary-button,.secondary-button,.text-button){font-size:20px;min-height:56px}}
+
+/* Keep employee actions from squeezing the page title on a smaller screen. */
+@media screen and (max-width:760px){
+ body.cs-shell #operations-dialog>.dialog-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:16px}
+ body.cs-shell #operations-dialog>.dialog-heading>div:first-child{grid-column:1;grid-row:1;min-width:0;width:auto}
+ body.cs-shell #operations-dialog>.dialog-heading h2{max-width:100%;white-space:normal;overflow-wrap:normal;word-break:normal;line-height:1.3}
+ body.cs-shell #operations-dialog>.dialog-heading>.ops-close{grid-column:2;grid-row:1;align-self:start;justify-self:end;min-width:90px;max-width:100%;margin:0}
+ body.cs-shell #operations-dialog>.dialog-heading>.ops-employee-actions{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;width:100%;min-width:0;gap:12px;margin:0}
+ body.cs-shell #operations-dialog .ops-employee-actions>button{flex:1 1 150px;min-width:0;max-width:100%;margin:0}
+}
+@media screen and (max-width:430px){
+ body.cs-shell #operations-dialog>.dialog-heading>div:first-child{grid-column:1/-1}
+ body.cs-shell #operations-dialog>.dialog-heading>.ops-close{grid-column:1/-1;grid-row:2}
+ body.cs-shell #operations-dialog>.dialog-heading>.ops-employee-actions{grid-row:3}
+}

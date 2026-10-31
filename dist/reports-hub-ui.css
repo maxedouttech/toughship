@@ -6,3 +6,38 @@ html[data-counter-theme=dark] #reports-hub-dialog{background:#193139;color:#e7f0
 @media print{
 html.reports-hub-print,html.reports-hub-print body{background:#fff!important;color:#000!important;margin:0!important;padding:0!important;page:reports-hub-page}html.reports-hub-print body>*{display:none!important}html.reports-hub-print body>#reports-hub-dialog[open]{display:block!important;position:static!important;inset:auto!important;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;overflow:visible!important;background:#fff!important;color:#000!important;box-shadow:none!important}html.reports-hub-print #reports-hub-dialog>*:not(.rh-body){display:none!important}html.reports-hub-print .rh-body>*:not(#rh-results){display:none!important}html.reports-hub-print #rh-results>*{break-inside:avoid}html.reports-hub-print #rh-results .rh-table-wrap{break-inside:auto;overflow:visible;max-height:none;border:0}html.reports-hub-print #rh-results table{width:100%;border-collapse:collapse;font:10pt/1.4 'Segoe UI',sans-serif}html.reports-hub-print #rh-results th,html.reports-hub-print #rh-results td{padding:6pt;text-align:left;border-bottom:1px solid #ccc;position:static;vertical-align:top}html.reports-hub-print #rh-results .rh-button:not(.rh-item-link),html.reports-hub-print #rh-results details,html.reports-hub-print #rh-results .rh-pagination{display:none!important}html.reports-hub-print #rh-results .rh-item-link{display:inline!important;border:0;padding:0;background:none!important;text-align:left;font:inherit;color:#000!important;text-decoration:none}html.reports-hub-print #rh-results .rh-print-heading{display:block}html.reports-hub-print #rh-results .rh-result-title{display:none}html.reports-hub-print #rh-results .rh-totals{display:flex;gap:20pt;margin:16pt 0}html.reports-hub-print #rh-results .rh-total span,html.reports-hub-print #rh-results .rh-total strong{display:block}html.reports-hub-print #rh-results *{background:transparent!important;color:#000!important;box-shadow:none!important}html.reports-hub-print #rh-results h1{font-size:18pt;margin:0 0 5pt}html.reports-hub-print #rh-results h2{font-size:14pt;margin:0 0 10pt}@page reports-hub-page{size:letter landscape;margin:12mm}
 }
+
+/* More room for report choices and for item names in the results. */
+@media screen{
+ body.cs-shell #reports-hub-dialog.rh-dialog{width:min(1440px,calc(100vw - 32px));max-width:none;border-radius:20px}
+ body.cs-shell #reports-hub-dialog .rh-head{padding:24px 30px;gap:22px}
+ body.cs-shell #reports-hub-dialog .rh-head h2{font-size:32px;line-height:1.25}
+ body.cs-shell #reports-hub-dialog .rh-body{padding:28px 30px}
+ body.cs-shell #reports-hub-dialog .rh-choices{gap:20px}
+ body.cs-shell #reports-hub-dialog .rh-choice{padding:24px;min-height:160px;border-radius:14px;gap:9px 16px}
+ body.cs-shell #reports-hub-dialog .rh-choice>span{line-height:1.4}
+ body.cs-shell #reports-hub-dialog .rh-choice>small{line-height:1.6}
+ body.cs-shell #reports-hub-dialog .rh-totals{gap:20px;margin-block:24px}
+ body.cs-shell #reports-hub-dialog .rh-total{padding:22px;border-radius:14px}
+ body.cs-shell #reports-hub-dialog .rh-controls{padding:26px;border-radius:16px}
+ body.cs-shell #reports-hub-dialog .rh-filter-grid{gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr)}
+ body.cs-shell #reports-hub-dialog .rh-field{gap:10px}
+ body.cs-shell #reports-hub-dialog .rh-presets{gap:12px}
+ body.cs-shell #reports-hub-dialog .rh-table-wrap :is(th,td){padding:17px 20px;line-height:1.5}
+ body.cs-shell #reports-hub-dialog .rh-table-wrap td:first-child{min-width:180px}
+ body.cs-shell #reports-hub-dialog .rh-details{padding:14px 22px;border-radius:14px}
+ body.cs-shell #reports-hub-dialog .rh-message{margin-inline:30px;font-size:17px;line-height:1.5}
+ @media(max-width:940px){body.cs-shell #reports-hub-dialog .rh-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @media(max-width:620px){
+  body.cs-shell #reports-hub-dialog .rh-head{padding:20px;gap:14px}
+  body.cs-shell #reports-hub-dialog .rh-head h2{font-size:28px}
+  body.cs-shell #reports-hub-dialog .rh-body{padding:22px 18px}
+  body.cs-shell #reports-hub-dialog .rh-message{margin-inline:18px}
+  body.cs-shell #reports-hub-dialog .rh-choice{min-height:120px;padding:20px}
+  body.cs-shell #reports-hub-dialog .rh-controls{padding:20px}
+  body.cs-shell #reports-hub-dialog .rh-filter-grid{grid-template-columns:minmax(0,1fr);gap:18px}
+  body.cs-shell #reports-hub-dialog .rh-table-wrap :is(th,td){padding:14px}
+ }
+}
+
+@media screen{html[data-counter-large=true] body.cs-shell #reports-hub-dialog .rh-field{font-size:19px}html[data-counter-large=true] body.cs-shell #reports-hub-dialog :is(.rh-copy,.rh-choice>small,.rh-total span,.rh-result-scope,.rh-page-note){font-size:18px}html[data-counter-large=true] body.cs-shell #reports-hub-dialog :is(.rh-button,.rh-field input,.rh-field select){font-size:20px;min-height:56px}}

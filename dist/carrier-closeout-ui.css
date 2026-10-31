@@ -1,3 +1,28 @@
 .cc-dialog{width:min(920px,calc(100vw - 28px));padding:28px;color:var(--ink,#20343b)}.cc-intro,.cc-help{line-height:1.6}.cc-message{min-height:24px;line-height:1.6;font-weight:650}.cc-error{color:#9b3b22}.cc-panel,.cc-group,.cc-record{border:1px solid var(--line,#c5d9db);border-radius:9px;padding:18px;margin:18px 0;background:var(--white,#fff)}.cc-panel h3{font-size:24px;margin:0 0 12px}.cc-group legend{font-weight:800;font-size:19px;padding:0 8px}.cc-check{display:flex;align-items:flex-start;gap:12px;padding:12px 0;line-height:1.6}.cc-check input{flex:0 0 22px;width:22px;height:22px;margin-top:4px}.cc-record h4{font-size:19px;margin:0 0 8px}.cc-record small{display:block;margin:12px 0;overflow-wrap:anywhere}.cc-panel button,.cc-group button,.cc-record a{margin:10px 12px 0 0;min-height:50px}.cc-record a{display:inline-flex;align-items:center;text-decoration:none;padding:10px 15px;border:1px solid var(--line,#c5d9db);border-radius:7px;color:inherit}.cc-panel>label:not(.cc-check){display:grid;gap:8px;margin:16px 0;font-weight:650}.cc-panel input:not([type=checkbox]){font:inherit;min-height:50px;padding:10px;border:1px solid var(--line,#c5d9db);border-radius:7px}.cc-owner{background:var(--white,#f7faf9)}.cc-owner summary{font-weight:750}@media(max-width:640px){.cc-dialog{padding:18px}.cc-panel,.cc-group,.cc-record{padding:13px}.cc-dialog button{width:100%;margin-right:0}}@media print{.cc-dialog{display:none!important}}
 
 html[data-counter-theme=dark] .counter-station .cc-dialog :is(button.secondary-button,a.secondary-button){background:#2b454b!important;color:#e5eeef!important;border-color:#789399!important}html[data-counter-theme=dark] .counter-station .cc-dialog .cc-error{color:#ffd6a3}
+
+/* Give pickup paperwork the same spacious cards as the daily counter. */
+@media screen{
+ body.cs-shell #carrier-closeout-dialog{width:min(1160px,calc(100vw - 32px));max-width:none;padding:30px;color:var(--ui-text);background:var(--ui-surface)}
+ body.cs-shell .cc-intro{font-size:18px;line-height:1.6;max-width:78ch;margin-block:20px}
+ body.cs-shell :is(.cc-help,.cc-message){font-size:16px;line-height:1.6}
+ body.cs-shell :is(.cc-panel,.cc-group,.cc-record){border-color:var(--ui-border);border-radius:16px;padding:24px;margin-block:22px;background:var(--ui-surface);min-width:0}
+ body.cs-shell .cc-panel h3{font-size:25px;line-height:1.3;margin-bottom:16px}
+ body.cs-shell .cc-group legend{font-size:21px;line-height:1.4}
+ body.cs-shell .cc-check{gap:14px;padding-block:16px;font-size:17px}
+ body.cs-shell .cc-record h4{font-size:21px;line-height:1.4}
+ body.cs-shell .cc-record small{font-size:16px;line-height:1.6}
+ body.cs-shell .cc-panel>label:not(.cc-check){font-size:17px;gap:10px;margin-block:20px}
+ body.cs-shell .cc-panel input:not([type=checkbox]){min-height:54px;padding:12px 14px;font-size:18px;background:var(--ui-surface);color:var(--ui-text);border-color:var(--ui-border)}
+ body.cs-shell :is(.cc-panel button,.cc-group button,.cc-record a){font-size:17px;min-height:52px;padding:12px 18px;margin-right:12px;border-radius:10px}
+ body.cs-shell .cc-owner{background:var(--ui-raised)}
+ body.cs-shell .cc-owner summary{padding-block:10px;min-height:48px;font-size:18px;line-height:1.5;cursor:pointer}
+ @media(max-width:640px){
+  body.cs-shell #carrier-closeout-dialog{padding:20px}
+  body.cs-shell :is(.cc-panel,.cc-group,.cc-record){padding:18px}
+  body.cs-shell :is(.cc-panel button,.cc-group button,.cc-record a){width:100%;margin-right:0;box-sizing:border-box}
+ }
+}
+
+@media screen{html[data-counter-large=true] body.cs-shell :is(.cc-help,.cc-message,.cc-record small){font-size:18px}html[data-counter-large=true] body.cs-shell .cc-panel>label:not(.cc-check),html[data-counter-large=true] body.cs-shell .cc-check{font-size:19px}html[data-counter-large=true] body.cs-shell :is(.cc-panel input:not([type=checkbox]),.cc-panel button,.cc-group button,.cc-record a){font-size:20px;min-height:56px}}

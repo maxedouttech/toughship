@@ -106,3 +106,50 @@
 
 .ms-dialog .ms-shared-changes{margin:16px 0;padding:16px 20px;font-size:18px;line-height:1.45}.ms-shared-changes p{margin:0 0 12px}.ms-shared-changes button{min-height:48px}
 .ms-mailbox-views{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}.ms-mailbox-views .ms-button{min-width:120px}
+
+/* Broad rental and receiving forms, with tabs that never squeeze their words. */
+@media screen{
+ body.cs-shell #ms-dialog{width:min(1440px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);border-radius:20px}
+ body.cs-shell #ms-dialog>.ms-heading{padding:24px 30px;gap:22px}
+ body.cs-shell #ms-dialog>:is(.ms-identity,.ms-summary,.ms-tabs,.ms-connection-note,.ms-error,.ms-leave,.ms-content){margin-inline:30px}
+ body.cs-shell #ms-dialog>.ms-content{padding-bottom:30px}
+ body.cs-shell .ms-dialog .ms-heading h2{font-size:32px;line-height:1.25}
+ body.cs-shell .ms-dialog .ms-subtitle{font-size:17px;line-height:1.6;max-width:75ch}
+ body.cs-shell .ms-dialog .ms-tabs{flex-wrap:wrap;border-radius:12px}
+ body.cs-shell .ms-dialog .ms-tab{flex:1 1 190px;padding:16px 20px;min-height:60px;font-size:18px;line-height:1.4;white-space:normal}
+ body.cs-shell .ms-dialog .ms-grid{gap:24px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.cs-shell .ms-dialog .ms-form{gap:24px}
+ body.cs-shell .ms-dialog label{font-size:17px;line-height:1.5}
+ body.cs-shell .ms-dialog :is(input:not([type=checkbox]),select,textarea){min-height:54px;padding:12px 14px;font-size:19px;border-radius:10px}
+ body.cs-shell .ms-dialog .ms-button{min-height:52px;padding:12px 18px;font-size:17px;border-radius:10px}
+ body.cs-shell .ms-dialog .ms-button.ms-small{min-height:48px;font-size:16px;padding:10px 15px}
+ body.cs-shell .ms-dialog .ms-panel{padding:28px;border-radius:16px;margin-bottom:24px}
+ body.cs-shell .ms-dialog :is(.ms-help,.ms-record small,.ms-summary span,.ms-connection-note){font-size:16px;line-height:1.6}
+ body.cs-shell .ms-dialog .ms-record{padding:24px;gap:24px;border-radius:14px}
+ body.cs-shell .ms-dialog .ms-panel-copy{font-size:17px;line-height:1.6;max-width:76ch}
+ body.cs-shell .ms-dialog .ms-search{padding:24px;gap:18px 24px;border-radius:16px}
+ body.cs-shell .ms-dialog .ms-setup-cards{gap:24px}
+ body.cs-shell .ms-dialog .ms-summary{gap:18px}
+ body.cs-shell .ms-dialog .ms-summary>div{padding:22px;border-radius:14px}
+ body.cs-shell .ms-dialog .ms-facts>div{padding-block:16px;gap:24px;font-size:17px}
+ body.cs-shell .ms-dialog .ms-actions{gap:14px}
+ @media(min-width:1000px){body.cs-shell .ms-dialog .ms-grid.ms-repeat-fields{grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr))}}
+ @media(max-width:760px){
+  body.cs-shell #ms-dialog>.ms-heading{padding:20px;gap:14px}
+  body.cs-shell #ms-dialog>:is(.ms-identity,.ms-summary,.ms-tabs,.ms-connection-note,.ms-error,.ms-leave,.ms-content){margin-inline:20px}
+  body.cs-shell .ms-dialog .ms-heading h2{font-size:28px}
+  body.cs-shell .ms-dialog .ms-setup-cards{grid-template-columns:minmax(0,1fr)}
+  body.cs-shell .ms-dialog .ms-panel{padding:22px}
+ }
+ @media(max-width:700px){
+  body.cs-shell .ms-dialog .ms-grid{grid-template-columns:minmax(0,1fr);gap:20px}
+  body.cs-shell .ms-dialog .ms-tab{flex-basis:135px;font-size:17px;padding:14px}
+  body.cs-shell .ms-dialog .ms-record,body.cs-shell .ms-dialog .ms-search{padding:20px}
+  body.cs-shell .ms-dialog .ms-summary{gap:10px}
+  body.cs-shell .ms-dialog .ms-summary>div{padding:15px 12px}
+  body.cs-shell .ms-dialog .ms-summary span{font-size:14px}
+  body.cs-shell .ms-dialog .ms-facts>div{gap:5px}
+ }
+}
+
+@media screen{html[data-counter-large=true] body.cs-shell .ms-dialog label{font-size:19px}html[data-counter-large=true] body.cs-shell .ms-dialog :is(.ms-help,.ms-record small,.ms-summary span,.ms-connection-note,.ms-subtitle,.ms-panel-copy){font-size:18px}html[data-counter-large=true] body.cs-shell .ms-dialog :is(.ms-button,.ms-button.ms-small,.ms-tab,input:not([type=checkbox]),select,textarea){font-size:20px;min-height:56px}}

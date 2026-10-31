@@ -9,3 +9,34 @@ html[data-counter-theme=dark] #returns-dialog,html[data-counter-theme=dark] .rd-
 @media(max-width:420px){.rd-head-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.rd-head-actions #rd-switch{grid-column:1/-1}}
 #returns-dialog[data-compact=true] .rd-head-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;min-width:0}#returns-dialog[data-compact=true] .rd-head-actions #rd-switch{grid-column:1/-1}#returns-dialog[data-compact=true] .rd-head-actions .rd-button{width:100%;min-width:0;max-width:100%;white-space:normal;overflow-wrap:normal}
 .rd-receipt-actions{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px;margin:18px 0 24px;padding:16px 0;border-bottom:1px solid #c8dad3}.rd-receipt-actions>.rd-field{min-width:200px;margin:0;flex:1}.rd-receipt-actions>.rd-button{margin:0;min-height:53px}html[data-counter-theme=dark] .rd-receipt-actions{border-color:#658179}@media(max-width:650px){.rd-receipt-actions{display:grid;grid-template-columns:minmax(0,1fr)}.rd-receipt-actions>.rd-field{min-width:0}.rd-receipt-actions>.rd-button{width:100%}}
+
+/* Give return choices and multi-box labels the same generous working space. */
+@media screen{
+ body.cs-shell #returns-dialog.rd-dialog{width:min(1360px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);border-radius:20px}
+ body.cs-shell #returns-dialog .rd-head{padding:24px 30px;gap:22px}
+ body.cs-shell #returns-dialog .rd-head h2{font-size:32px;line-height:1.25}
+ body.cs-shell #returns-dialog .rd-body{padding:28px 30px}
+ body.cs-shell #returns-dialog .rd-intro{font-size:19px;line-height:1.6;max-width:78ch}
+ body.cs-shell #returns-dialog .rd-choices{gap:22px}
+ body.cs-shell #returns-dialog .rd-choices .rd-button{padding:28px;border-radius:16px;gap:18px}
+ body.cs-shell #returns-dialog .rd-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+ body.cs-shell #returns-dialog .rd-field{gap:10px;margin-block:22px}
+ body.cs-shell #returns-dialog .rd-boxes{gap:14px}
+ body.cs-shell #returns-dialog .rd-boxes li{padding:18px 20px;gap:20px;border-radius:14px}
+ body.cs-shell #returns-dialog .rd-boxes .rd-button{min-height:48px;font-size:16px;padding:10px 15px}
+ body.cs-shell #returns-dialog .rd-extra{padding:20px;border-radius:14px;margin-block:26px}
+ body.cs-shell #returns-dialog .rd-extra summary{min-height:48px;padding-block:10px;line-height:1.5}
+ body.cs-shell #returns-dialog .rd-network{padding:28px;border-radius:16px}
+ body.cs-shell #returns-dialog .rd-head-actions .rd-button{min-height:48px;padding:11px 16px}
+ @media(max-width:760px){
+  body.cs-shell #returns-dialog .rd-head{padding:20px;gap:14px}
+  body.cs-shell #returns-dialog .rd-head h2{font-size:28px}
+  body.cs-shell #returns-dialog .rd-body{padding:22px 20px}
+  body.cs-shell #returns-dialog .rd-grid{grid-template-columns:minmax(0,1fr);gap:0}
+  body.cs-shell #returns-dialog .rd-choices .rd-button{padding:22px;gap:12px}
+  body.cs-shell #returns-dialog .rd-network{padding:22px}
+ }
+ body.cs-shell #returns-dialog[data-compact=true] .rd-grid{grid-template-columns:minmax(0,1fr);gap:0}
+}
+
+@media screen{html[data-counter-large=true] body.cs-shell #returns-dialog .rd-field{font-size:19px}html[data-counter-large=true] body.cs-shell #returns-dialog :is(.rd-muted,.rd-history-results span){font-size:18px}html[data-counter-large=true] body.cs-shell #returns-dialog :is(.rd-button,.rd-head-actions .rd-button,.rd-boxes .rd-button,.rd-field input,.rd-field select,.rd-body form>input){font-size:20px;min-height:56px}}

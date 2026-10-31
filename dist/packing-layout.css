@@ -108,3 +108,47 @@
  .packing-item-options>label:not(.checkbox-label){max-width:100%}
  #packing-unlock-form{width:calc(100% - 34px);margin:20px 17px}
 }
+
+/* A clear name, price and availability on each owner's packing item. */
+@media screen{
+ body.cs-shell #packing-catalog-form{padding-inline:30px}
+ body.cs-shell .packing-catalog-toolbar{padding-block:22px 16px;gap:20px}
+ body.cs-shell .packing-catalog-toolbar p{font-size:18px}
+ body.cs-shell .packing-catalog-toolbar p[data-overflow=true]::after{font-size:14px;margin-top:4px}
+ body.cs-shell .packing-catalog-toolbar button{font-size:16px;min-height:50px}
+ body.cs-shell .packing-catalog-find{margin-bottom:20px}
+ body.cs-shell .packing-catalog-find>label{font-size:16px;gap:8px}
+ body.cs-shell .packing-catalog-find input{min-height:52px;font-size:18px;padding:12px 14px}
+ body.cs-shell .packing-catalog-rows{gap:16px;padding-bottom:8px}
+ body.cs-shell .packing-catalog-item{padding:20px;border-radius:16px}
+ body.cs-shell .packing-item-fields{grid-template-columns:52px minmax(0,1fr) minmax(180px,.38fr);gap:14px 20px}
+ body.cs-shell .packing-catalog-picture{width:52px;height:58px}
+ body.cs-shell .packing-item-availability{min-height:30px;font-size:14px;padding:5px 10px;max-width:calc(100% - 150px)}
+ body.cs-shell .packing-item-fields>label{font-size:16px;gap:9px}
+ body.cs-shell .packing-item-fields :is(input:not([type=checkbox]),select){min-height:52px;padding:12px 14px;font-size:18px}
+ body.cs-shell .packing-item-options>summary{font-size:16px;min-height:48px;padding-block:13px}
+ body.cs-shell .packing-item-options>label:not(.checkbox-label),body.cs-shell .packing-item-options .checkbox-label{font-size:16px}
+ body.cs-shell .packing-item-options .field-hint{font-size:15px}
+ body.cs-shell .packing-remove-item{min-height:44px;padding:9px 11px;font-size:15px;right:17px;top:14px}
+ body.cs-shell .packing-catalog-footer{padding-block:20px;gap:24px}
+ body.cs-shell .packing-catalog-footer .field-hint{font-size:15px;max-width:48ch}
+ body.cs-shell .packing-catalog-actions button{min-height:52px;font-size:17px;padding:12px 20px}
+ body.cs-shell .packing-counter-help{font-size:15px}
+ @media(max-width:760px){
+  body.cs-shell #packing-catalog-form{padding-inline:20px}
+  body.cs-shell .packing-item-fields{grid-template-columns:minmax(0,1fr) minmax(160px,.5fr);gap:14px 18px}
+  body.cs-shell .packing-catalog-item{padding:17px}
+  body.cs-shell .packing-catalog-footer{gap:12px;padding-block:16px}
+ }
+ @media(max-width:620px){
+  body.cs-shell #packing-catalog-form{padding-inline:18px}
+  body.cs-shell .packing-catalog-toolbar{align-items:flex-start;flex-wrap:wrap;gap:12px}
+  body.cs-shell .packing-item-fields{grid-template-columns:minmax(0,1fr)}
+  body.cs-shell .packing-item-availability{max-width:100%}
+  body.cs-shell .packing-remove-item{position:static;min-height:48px;margin-top:10px}
+ }
+}
+
+@media screen{html[data-counter-large=true] body.cs-shell :is(.packing-catalog-find>label,.packing-item-fields>label,.packing-item-options>label:not(.checkbox-label),.packing-item-options .checkbox-label){font-size:19px}html[data-counter-large=true] body.cs-shell :is(.packing-item-availability,.packing-item-options .field-hint,.packing-catalog-footer .field-hint,.packing-counter-help){font-size:18px}html[data-counter-large=true] body.cs-shell :is(.packing-catalog-find input,.packing-item-fields input:not([type=checkbox]),.packing-item-fields select,.packing-catalog-toolbar button,.packing-remove-item,.packing-catalog-actions button){font-size:20px;min-height:56px}html[data-counter-large=true] body.cs-shell .packing-item-options>summary{font-size:20px;min-height:56px}}
+
+@media screen{html[data-counter-large=true] body.cs-shell .packing-catalog-toolbar p[data-overflow=true]::after{font-size:18px}}

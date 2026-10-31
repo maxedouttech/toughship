@@ -21,7 +21,8 @@ const WORKSPACES=[
  ['mf-dialog','.mf-head','Mailbox paperwork','Prepare and manage the customer’s mailbox application drafts.','store'],
  ['carrier-billing-dialog','.cb-head','Carrier costs','Compare carrier invoices with the store’s saved shipping records.','prices'],
  ['continuity-dialog','.ct-heading','Store backup connection','Check the backup device and keep the registers ready.','backups'],
- ['carrier-closeout-dialog','.dialog-heading','Carrier paperwork','Prepare forms for saved shipments or reopen the original result.','shipping']
+ ['carrier-closeout-dialog','.dialog-heading','Carrier paperwork','Prepare forms for saved shipments or reopen the original result.','shipping'],
+ ['pricing-dialog','.dialog-heading','Shipping prices','Set the markup or a special rule for a carrier.','prices']
 ];
 const TOOL_HELP={
  'station-history':'Find saved shipments and tracking.',
@@ -45,7 +46,7 @@ export function initCounterWorkspaces(){
   head.dataset.workspacePolished='true';head.classList.add('cw-workspace-head');dialog.dataset.counterWorkspace='true';
   let text=title.parentElement;if(text===head){text=element('div');head.insertBefore(text,title);text.append(title);}text.classList.add('cw-heading-copy');
   const picture=element('span',undefined,'cw-heading-picture'),image=element('img');image.src=new URL('./setup-art/'+art+'.svg',import.meta.url).href;image.alt='';image.width=84;image.height=70;picture.setAttribute('aria-hidden','true');picture.append(image);text.prepend(picture);
-  const kicker=text.querySelector('[class$="-kicker"]');if(kicker){kicker.textContent=eyebrow;kicker.classList.add('cw-heading-kicker');}else{const note=element('p',eyebrow,'cw-heading-kicker');title.before(note);}
+  const kicker=text.querySelector('[class$="-kicker"],.eyebrow');if(kicker){kicker.textContent=eyebrow;kicker.classList.add('cw-heading-kicker');}else{const note=element('p',eyebrow,'cw-heading-kicker');title.before(note);}
   if(![...text.children].some(node=>node.tagName==='P'&&!node.classList.contains('cw-heading-kicker'))){const description=element('p',copy,'cw-heading-description');title.after(description);}
   for(const button of head.querySelectorAll('button'))if(button.textContent.trim()==='×'){button.replaceChildren(icon('close',18),element('span','Close'));button.classList.add('cw-close');}
  }

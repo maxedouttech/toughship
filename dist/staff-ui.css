@@ -5,3 +5,32 @@
 .staff-break-elapsed{display:grid;gap:3px;margin:0 0 18px;padding:16px 20px;border:1px solid var(--staff-line,#b4d1ce);border-radius:10px;background:#e8f5f1;color:var(--staff-ink,#183c3c)}.staff-break-elapsed>span{font-size:18px;font-weight:650}.staff-break-elapsed>strong{font-size:36px;line-height:1.2;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}html[data-counter-theme=dark] .staff-break-elapsed{background:#23473f;color:#e5eeef;border-color:#77958e}@media(max-width:550px){.staff-break-elapsed{padding:14px}.staff-break-elapsed>strong{font-size:29px}}
 html[data-counter-theme=dark] #staff-dialog{--staff-ink:#e5eeef;--staff-muted:#bbcccf;--staff-teal:#75d4bc;--staff-line:#627f83;background:#172d33;color:var(--staff-ink)}html[data-counter-theme=dark] #staff-dialog .staff-heading{background:#20383e;color:var(--staff-ink)}html[data-counter-theme=dark] #staff-dialog :is(.staff-panel,.staff-time-history,.staff-name-choice){background:#20383e;color:var(--staff-ink)}html[data-counter-theme=dark] #staff-dialog .staff-name-choice:has(input:checked){background:#284f46}html[data-counter-theme=dark] #staff-dialog .staff-status{background:#23473f;color:var(--staff-ink);border-color:#77958e}
 #staff-dialog .staff-owner-link{display:inline-flex;justify-self:start;align-items:center;gap:8px;width:auto;min-height:42px;padding:9px 12px;background:transparent;color:var(--staff-muted,#536974);border:1px solid var(--staff-line,#c7d6d2);border-radius:9px;font-size:14px;font-weight:650;box-shadow:none}#staff-dialog .staff-owner-link:hover:not(:disabled){color:var(--staff-teal,#176e70);background:var(--ui-soft,#edf3f1)}#staff-dialog .staff-owner-link .ss-icon{margin:0}
+
+/* Keep the clock action obvious while giving employee setup breathing room. */
+@media screen{
+ body.cs-shell #staff-dialog{width:min(1160px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);border-radius:20px}
+ body.cs-shell #staff-dialog .staff-heading{padding:24px 30px;gap:22px}
+ body.cs-shell #staff-dialog h2{font-size:32px;line-height:1.25}
+ body.cs-shell #staff-dialog .staff-intro{font-size:18px;line-height:1.6;max-width:72ch}
+ body.cs-shell #staff-dialog .staff-body{padding:28px 30px;gap:24px}
+ body.cs-shell #staff-dialog .staff-panel{padding:26px;border-radius:16px;min-width:0}
+ body.cs-shell #staff-dialog .staff-form{max-width:840px;gap:22px}
+ body.cs-shell #staff-dialog .staff-name-picker{gap:16px}
+ body.cs-shell #staff-dialog .staff-name-choice{min-height:70px;padding:16px 20px;line-height:1.4}
+ body.cs-shell #staff-dialog .staff-time-history{padding:20px 24px;border-radius:16px}
+ body.cs-shell #staff-dialog .staff-time-history>summary{min-height:48px;padding-block:10px;font-size:20px}
+ body.cs-shell #staff-dialog .staff-time-row,body.cs-shell #staff-dialog .staff-person-row{gap:14px 22px;padding-block:22px}
+ body.cs-shell #staff-dialog .staff-filter,body.cs-shell #staff-dialog .staff-break-fields{gap:20px}
+ body.cs-shell #staff-dialog .staff-owner-link{min-height:48px;padding:11px 16px;font-size:16px}
+ body.cs-shell #staff-dialog .staff-kicker{color:var(--ui-muted)}
+ body.cs-shell #staff-dialog .staff-clock-status{color:var(--ui-primary);line-height:1.4}
+ @media(max-width:700px){
+  body.cs-shell #staff-dialog .staff-heading{padding:20px;gap:14px}
+  body.cs-shell #staff-dialog .staff-body{padding:22px 20px;gap:20px}
+  body.cs-shell #staff-dialog .staff-panel{padding:20px}
+  body.cs-shell #staff-dialog h2{font-size:28px}
+  body.cs-shell #staff-dialog .staff-name-choice{min-height:64px;padding:14px 16px}
+ }
+}
+
+@media screen{html[data-counter-large=true] body.cs-shell #staff-dialog .staff-field{font-size:19px}html[data-counter-large=true] body.cs-shell #staff-dialog :is(.staff-help,.staff-intro,.staff-time-row small){font-size:18px}html[data-counter-large=true] body.cs-shell #staff-dialog :is(.staff-button,.staff-owner-link){font-size:20px;min-height:56px}html[data-counter-large=true] body.cs-shell #staff-dialog .staff-clock-actions .staff-primary{font-size:26px;min-height:76px}}

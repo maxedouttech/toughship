@@ -90,3 +90,51 @@ html[data-counter-theme=dark] #retail-inventory-dialog .ri-count-warning{backgro
  @media(max-width:760px){#retail-inventory-dialog .ri-imported-summary{flex-wrap:wrap;padding:16px}#retail-inventory-dialog .ri-imported-summary>div{flex-basis:calc(100% - 50px)}#retail-inventory-dialog .ri-imported-summary>.ri-button{width:100%}#retail-inventory-dialog .ri-import-item{flex-wrap:wrap;padding:16px;gap:14px}#retail-inventory-dialog .ri-import-item-copy{flex-basis:100%}#retail-inventory-dialog .ri-import-row-actions{width:100%}#retail-inventory-dialog .ri-import-row-actions>.ri-button{flex:1}#retail-inventory-dialog .ri-import-footer{padding:12px 16px}}
  @media(max-width:430px){#retail-inventory-dialog .ri-import-review-actions>.ri-button{flex:1 1 100%;font-size:15px;padding:10px}#retail-inventory-dialog .ri-import-facts{display:grid;gap:6px}#retail-inventory-dialog .ri-import-item h4{font-size:20px}}
 }
+
+/* A wide product list with clearly separated item, stock and label actions. */
+@media screen{
+ body.cs-shell #retail-inventory-dialog{width:min(1440px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);border-radius:20px}
+ body.cs-shell #retail-inventory-dialog .ri-head{padding:24px 30px;gap:22px}
+ body.cs-shell #retail-inventory-dialog .ri-body{padding:28px 30px}
+ body.cs-shell #retail-inventory-dialog .ri-head h2{font-size:32px;line-height:1.25}
+ body.cs-shell #retail-inventory-dialog .ri-head p{font-size:17px;line-height:1.6;max-width:75ch}
+ body.cs-shell #retail-inventory-dialog .ri-list{gap:16px}
+ body.cs-shell #retail-inventory-dialog .ri-item{padding:22px;gap:20px;border-radius:16px;min-width:0}
+ body.cs-shell #retail-inventory-dialog .ri-item h3{font-size:22px;line-height:1.4;margin-bottom:7px}
+ body.cs-shell #retail-inventory-dialog .ri-item-values strong{font-size:25px;line-height:1.3;font-variant-numeric:tabular-nums}
+ body.cs-shell #retail-inventory-dialog .ri-item-actions{gap:10px}
+ body.cs-shell #retail-inventory-dialog .ri-item-actions>.ri-button{min-height:52px;padding:11px 13px;font-size:16px;line-height:1.4}
+ body.cs-shell #retail-inventory-dialog :is(.ri-stock-jobs>.ri-button,.ri-manage-actions>.ri-button,.ri-import-row-actions>.ri-button){min-height:50px;font-size:16px}
+ body.cs-shell #retail-inventory-dialog .ri-manage>summary{min-height:50px;font-size:16px;padding-block:13px}
+ body.cs-shell #retail-inventory-dialog .ri-stock-jobs{gap:12px;margin-bottom:22px}
+ body.cs-shell #retail-inventory-dialog .ri-editor{padding:26px;border-radius:16px}
+ body.cs-shell #retail-inventory-dialog .ri-editor-grid{gap:4px 24px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.cs-shell #retail-inventory-dialog .ri-field{font-size:17px;gap:9px;margin-bottom:22px}
+ body.cs-shell #retail-inventory-dialog .ri-field :is(input,select,textarea){min-height:54px;font-size:19px;padding:12px 14px}
+ body.cs-shell #retail-inventory-dialog .ri-item-values .ri-stock-edit{font-size:16px;min-height:48px}
+ body.cs-shell #retail-inventory-dialog .ri-category-row{padding:20px;gap:18px;border-radius:14px}
+ body.cs-shell #retail-inventory-dialog .ri-category-row strong{font-size:19px;line-height:1.4}
+ body.cs-shell #retail-inventory-dialog .ri-table :is(td,th){padding:16px 18px;line-height:1.5}
+ body.cs-shell #retail-inventory-dialog .ri-import-item{padding:22px;gap:24px}
+ @media(min-width:1100px){body.cs-shell #retail-inventory-dialog .ri-item{grid-template-columns:42px minmax(0,1fr) minmax(125px,auto) minmax(300px,340px)}}
+ @media(min-width:621px) and (max-width:1099px){
+  body.cs-shell #retail-inventory-dialog .ri-item{grid-template-columns:36px minmax(0,1fr) auto}
+  body.cs-shell #retail-inventory-dialog .ri-item-actions{grid-column:2/-1;grid-row:auto;display:flex;flex-wrap:wrap}
+  body.cs-shell #retail-inventory-dialog .ri-item-actions>.ri-button{width:auto;flex:1 1 170px}
+ }
+ @media(max-width:760px){
+  body.cs-shell #retail-inventory-dialog .ri-head{padding:20px;gap:14px}
+  body.cs-shell #retail-inventory-dialog .ri-body{padding:22px 20px}
+  body.cs-shell #retail-inventory-dialog .ri-head h2{font-size:27px}
+ }
+ @media(max-width:620px){
+  body.cs-shell #retail-inventory-dialog .ri-item{padding:18px;gap:14px}
+  body.cs-shell #retail-inventory-dialog .ri-item h3{font-size:20px}
+  body.cs-shell #retail-inventory-dialog .ri-item-values strong{font-size:22px}
+  body.cs-shell #retail-inventory-dialog .ri-editor{padding:18px}
+  body.cs-shell #retail-inventory-dialog .ri-editor-grid{grid-template-columns:minmax(0,1fr);gap:0}
+  body.cs-shell #retail-inventory-dialog .ri-category-row{padding:16px;gap:14px}
+ }
+}
+
+@media screen{html[data-counter-large=true] body.cs-shell #retail-inventory-dialog .ri-field{font-size:19px}html[data-counter-large=true] body.cs-shell #retail-inventory-dialog :is(.ri-small,.ri-item-barcode,.ri-counts span,.ri-manage-copy,.ri-head p){font-size:18px}html[data-counter-large=true] body.cs-shell #retail-inventory-dialog :is(.ri-button,.ri-item-actions>.ri-button,.ri-stock-jobs>.ri-button,.ri-manage-actions>.ri-button,.ri-import-row-actions>.ri-button,.ri-item-values .ri-stock-edit,.ri-field input,.ri-field select,.ri-field textarea,.ri-manage>summary){font-size:20px;min-height:56px}}

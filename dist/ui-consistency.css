@@ -77,6 +77,64 @@
  @media(prefers-reduced-motion:reduce){body.cs-shell dialog,body.cs-shell dialog *{scroll-behavior:auto!important}}
 }
 
+/* Shared tool rhythm. The register, employee PIN pad and paper previews keep
+   their own geometry; older tools use the same readable controls and spacing. */
+@media screen {
+ body.cs-shell dialog[data-counter-workspace] {
+  font-size:17px;line-height:1.55;
+  --tool-space:24px;
+ }
+ body.cs-shell dialog[data-counter-workspace] :is(label,legend) {font-size:17px;line-height:1.5}
+ body.cs-shell dialog[data-counter-workspace] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea) {
+  font-size:17px;line-height:1.5;min-height:52px;border-radius:10px;padding:11px 13px;
+ }
+ body.cs-shell dialog[data-counter-workspace] button:not(.mw-door):not([data-layout-move]) {
+  min-height:48px;font-size:17px;line-height:1.4;border-radius:10px;
+ }
+ body.cs-shell dialog[data-counter-workspace] :is(.field-hint,.dialog-intro,.checkout-small,.ca-help,.cu-help,.ci-copy,.ae-copy,.nt-help,.so-help,.cb-help,.ct-help,.ip-help,.mf-help,.il-help) {
+  font-size:16px;line-height:1.6;
+ }
+ body.cs-shell dialog[data-counter-workspace] :is(.ca-tabs,.cu-tabs,.ip-tabs,.mf-tabs,.il-tabs,.cb-tabs) {gap:10px;flex-wrap:wrap}
+ body.cs-shell dialog[data-counter-workspace] :is(.ca-actions,.cu-actions,.ci-actions,.ae-actions,.nt-actions,.so-actions,.cb-actions,.ct-actions,.ip-actions,.mf-actions,.il-actions,.pricing-actions) {gap:12px;flex-wrap:wrap}
+ body.cs-shell dialog[data-counter-workspace] :is(.ca-panel,.cu-panel,.ci-panel,.ae-panel,.nt-panel,.so-panel,.cb-panel,.ct-panel,.ip-panel,.mf-panel,.il-panel,.pricing-rule,.backup-status,.backup-safe-test) {
+  border-radius:14px;border-color:var(--ui-border);background:var(--ui-surface);color:var(--ui-text);
+ }
+ body.cs-shell :is(#backup-dialog,#accounting-export-dialog,#notifications-dialog,#shipping-overview-dialog,#continuity-dialog)[data-counter-workspace] {width:min(1100px,calc(100vw - 32px));max-width:none}
+ body.cs-shell #backup-dialog[data-counter-workspace] {width:min(960px,calc(100vw - 32px))}
+ body.cs-shell #backup-dialog :is(#backup-message,.backup-status p,.backup-status dl,.backup-status span,.backup-status dd,.backup-safe-test p,#backup-copy-details>p) {font-size:16px;line-height:1.6;color:var(--ui-muted)}
+ body.cs-shell #backup-dialog .backup-status>strong {font-size:26px;color:var(--ui-text)}
+ body.cs-shell #backup-dialog :is(details>summary,label) {font-size:17px;line-height:1.5}
+ body.cs-shell #backup-dialog details>summary {min-height:48px;padding:10px 0;cursor:pointer}
+ body.cs-shell #backup-dialog .dialog-heading::before {content:none}
+ body.cs-shell dialog :is(.receipt-branding-settings,.box-preset-form,.box-barcode-scan,.display-preference-check,.connection-form,.connection-form summary,.pricing-shortcut,.backup-inspection-summary) {
+  color:var(--ui-text);background:var(--ui-raised);border-color:var(--ui-border);
+ }
+ body.cs-shell .receipt-branding-settings {font-family:inherit}
+ body.cs-shell #pricing-dialog :is(.pricing-list,.pricing-fields) {gap:24px}
+ body.cs-shell #pricing-dialog .pricing-fields {grid-template-columns:minmax(160px,1fr) minmax(0,2fr)}
+ body.cs-shell #ca-dialog .ca-tabs {gap:0}
+ body.cs-shell #ca-dialog .ca-tab {padding:14px 18px}
+ body.cs-shell #ca-dialog .ca-search {gap:16px;align-items:end}
+ body.cs-shell #ca-dialog .ca-record {background:var(--ui-surface);border-color:var(--ui-border);padding:24px;border-radius:14px}
+ body.cs-shell #ca-dialog .ca-form {max-width:1000px}
+ body.cs-shell #ca-dialog :is(.ca-panel-copy,.ca-record p,.ca-facts dt) {color:var(--ui-muted)}
+ body.cs-shell #ca-dialog .ca-check {background:var(--ui-raised);color:var(--ui-text)}
+ body.cs-shell :is(#device-check-dialog,#cu-dialog,#customer-import-dialog,#ip-dialog,#mf-dialog,#ld-dialog,#imported-labels-dialog)[data-counter-workspace] {width:min(1360px,calc(100vw - 32px));max-width:none}
+ body.cs-shell #device-check-dialog :is(.dc-body,.dc-card) {gap:24px}
+ body.cs-shell #cu-dialog :is(.cu-tab,.cu-button) {padding:12px 18px}
+ body.cs-shell #cu-dialog .cu-tabs>button {flex:1 1 180px}
+ body.cs-shell #cu-dialog :is(.cu-label-options,.cu-import-options) {gap:20px}
+ body.cs-shell dialog :is(input,select,textarea,button,summary) {scroll-margin-block:170px 24px}
+ @media(max-width:760px) {
+  body.cs-shell dialog[data-counter-workspace] {scroll-padding-block:240px 20px}
+  body.cs-shell dialog[data-counter-workspace] :is(input,select,textarea,button,summary) {scroll-margin-block:240px 20px}
+  body.cs-shell #ca-dialog .ca-tabs {display:flex;flex-wrap:wrap;gap:8px;padding:8px;border-radius:12px}
+  body.cs-shell #ca-dialog .ca-tab {flex:1 1 180px;border:1px solid var(--ui-border);border-radius:9px}
+  body.cs-shell #pricing-dialog .pricing-fields {grid-template-columns:minmax(0,1fr)}
+  body.cs-shell dialog[data-counter-workspace] :is(.ci-actions,.ae-actions,.nt-actions,.so-actions,.cb-actions,.ct-actions) {display:flex;flex-direction:column;align-items:stretch}
+ }
+}
+
 /* One palette for the whole screen, including older tools. Keep status colors and printed paper independent. */
 @media screen {
  html body.counter-station.cs-shell[data-store-accent] {

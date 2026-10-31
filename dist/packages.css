@@ -2,3 +2,24 @@
 
 .extra-grid{grid-template-columns:1fr 1fr}@media(max-width:650px){.extra-grid{grid-template-columns:1fr}}
 #browser-helper-dialog{width:min(760px,calc(100% - 28px));max-height:90vh;overflow:auto}#browser-helper-content>ol{padding-left:22px;line-height:1.7;font-size:12px}#helper-package-summary{margin-top:18px}.helper-box-progress{padding-left:20px;font-size:12px;line-height:1.8;overflow-wrap:anywhere}.helper-rate-review{padding:14px 0;border-top:1px solid var(--line);margin-top:12px}.helper-rate-review>strong{display:block}.helper-rate-review>label:not(.checkbox-label){margin-top:12px}.helper-rate-review>button,.helper-group-ready>button{margin-top:10px}.helper-rate-review details{margin:10px 0}.helper-group-ready{border:1px solid #9ebc91;background:#eef5e8}.helper-progress{padding:12px 0}.helper-progress h3{font-size:14px}.helper-rate-review .checkbox-label,.helper-group-ready .checkbox-label{line-height:1.6;margin-top:12px}@media(max-width:450px){#browser-helper-dialog{padding:22px 16px}#browser-helper-content .dialog-actions{display:grid;gap:10px}#browser-helper-content .dialog-actions button{width:100%}}
+
+/* Multi-box controls stay legible beside the newer shipment fields. */
+@media screen{
+ body.cs-shell .package-box{padding:22px;border-radius:16px;background:var(--ui-surface)}
+ body.cs-shell .package-box .box-legend{font-size:18px;padding-inline:9px;line-height:1.5}
+ body.cs-shell .package-box .measurements{gap:24px;margin-block:12px 20px}
+ body.cs-shell .box-tools{gap:14px;margin-top:0;margin-bottom:10px;flex-wrap:wrap}
+ body.cs-shell .box-tools .text-button{font-size:16px;line-height:1.4;min-height:48px;padding:10px 14px}
+ body.cs-shell .box-count{font-size:16px;line-height:1.5}
+ body.cs-shell :is(.box-summary-list,.tracking-list,.helper-box-progress){font-size:16px;line-height:1.7}
+ body.cs-shell .all-boxes-price,body.cs-shell .group-price-label{font-size:16px;line-height:1.5}
+ body.cs-shell .box-price-confirmation{padding:16px 18px;border-radius:12px;margin-block:18px;background:var(--ui-soft);border-color:var(--ui-border)}
+ body.cs-shell .box-price-confirmation label{font-size:16px;line-height:1.6}
+ body.cs-shell .extra-box-grid{gap:20px}
+ body.cs-shell #browser-helper-content>ol{font-size:17px;line-height:1.7}
+ body.cs-shell .helper-progress h3{font-size:21px;line-height:1.4}
+ body.cs-shell .helper-rate-review{padding-block:20px;margin-top:18px}
+ @media(max-width:650px){body.cs-shell .package-box{padding:18px}body.cs-shell .package-box .measurements{gap:18px}body.cs-shell .extra-box-grid{gap:16px}}
+}
+
+@media screen{html[data-counter-large=true] body.cs-shell .package-box .box-legend{font-size:20px}html[data-counter-large=true] body.cs-shell :is(.box-count,.box-summary-list,.tracking-list,.helper-box-progress,.all-boxes-price,.group-price-label,.box-price-confirmation label){font-size:18px}html[data-counter-large=true] body.cs-shell .box-tools .text-button{font-size:20px;min-height:56px}}
