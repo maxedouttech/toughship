@@ -1,6 +1,6 @@
 # ShipSimple 2.27.1 validation
 
-The UI release checks passed: **2017/2017 Node tests** and **346/346 browser assertions**. Separately, **37/37 backup component checks** passed. No Node failures or skipped tests were recorded. The full suite ran on the bundled signed Windows Node v24.22.1 runtime.
+The UI release checks passed: **2017/2017 Node tests** and **347/347 browser assertions**. Separately, **37/37 backup component checks** passed. No Node failures or skipped tests were recorded. The full suite ran on the bundled signed Windows Node v24.22.1 runtime.
 
 | Application cohort | Assertions |
 | --- | ---: |
@@ -9,13 +9,13 @@ The UI release checks passed: **2017/2017 Node tests** and **346/346 browser ass
 | Owner deadline renewal, child drafts, discount approval and activity scope | 35 |
 | Trusted user activity through the actual UI/API | 8 |
 | UPS 300 DPI two-box paid-label workflow | 13 |
-| USB scale connection, reconnect, fresh weights and read-only test | 45 |
+| USB scale connection, reconnect, fresh weights and read-only test | 46 |
 | All-tools regression walkthrough | 79 |
 | Fresh protected Windows first setup | 45 |
 | Windows Zebra inventory and resolution selection | 15 |
-| **Total** | **346** |
+| **Total** | **347** |
 
-The internal evidence separates 225 main-UI assertions and 121 controlled-client assertions. Controlled cases use synthetic HID reports, Windows queues, carrier images, print jobs, a short expiry, native-confirmation replacement or a simulated clock. Main UI also uses synthetic store records. Neither category establishes live carrier acceptance or physical weighing/printing. The 37 backup checks use the real backup UI, manager security and encrypted temporary disk files, rather than the entire counter shell.
+The internal evidence separates 225 main-UI assertions and 122 controlled-client assertions. Controlled cases use synthetic HID reports, Windows queues, carrier images, print jobs, a short expiry, native-confirmation replacement or a simulated clock. Main UI also uses synthetic store records. Neither category establishes live carrier acceptance or physical weighing/printing. The 37 backup checks use the real backup UI, manager security and encrypted temporary disk files, rather than the entire counter shell.
 
 ## What was verified
 
