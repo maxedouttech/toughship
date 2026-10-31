@@ -46,13 +46,13 @@ test('online address assistance requires manager opt-in and sends only street/lo
   const app=await start(t),staff=app.client();await staff.request('/api/session');
   assert.equal((await staff.request('/api/address/suggest',{query:'1600 Pennsylvania Avenue',country:'US'})).status,409);assert.equal(app.requests.length,0);
   assert.equal((await staff.request('/api/counter/preferences',{onlineAddressSuggestions:true})).status,401);
-  const manager=app.client(),unlocked=await manager.unlock();assert.equal(unlocked.body.manager.expiresAt,app.clock.value+300000);
+  const manager=app.client(),unlocked=await manager.unlock();assert.equal(unlocked.body.manager.expiresAt,app.clock.value+1800000);
   assert.equal((await manager.request('/api/counter/preferences',{onlineAddressSuggestions:true,weightLb:'2'})).status,400);
   assert.equal((await manager.request('/api/counter/preferences',{onlineAddressSuggestions:true})).status,200);
   const response=await staff.request('/api/address/suggest',{query:'1600 Pennsylvania Avenue',country:'US',postalCode:'20500',name:'PRIVATE RECIPIENT',email:'PRIVATE EMAIL',street2:'PRIVATE UNIT'});
   assert.equal(response.status,200);assert.equal(response.body.suggestions[0].address.state,'DC');assert.equal(app.requests.length,1);
   const url=new URL(app.requests[0].url);assert.equal(url.origin,'https://photon.komoot.io');assert.equal(url.pathname,'/structured');assert.deepEqual([...url.searchParams.keys()].sort(),['countrycode','housenumber','lang','layer','limit','postcode','street']);assert.ok(!JSON.stringify(app.requests).includes('PRIVATE'));
-  app.clock.value+=300001;assert.equal((await manager.request('/api/counter/preferences',{onlineAddressSuggestions:false})).status,401);assert.equal((await manager.request('/api/session')).body.manager.expiresAt,0);
+  app.clock.value+=1800001;assert.equal((await manager.request('/api/counter/preferences',{onlineAddressSuggestions:false})).status,401);assert.equal((await manager.request('/api/session')).body.manager.expiresAt,0);
 });
 
 test('address-only local API filters aliases before its cap and returns no contact identity or external requests',async t=>{
@@ -88,7 +88,7 @@ test('reports cover all history, save a local snapshot and protect CSV after man
   const saved=await manager.request('/api/reports/save',{ticketQuery:'000124'});assert.equal(saved.status,200);assert.equal(saved.body.rows.length,1);assert.equal(saved.body.rows[0].ticketReference,'000124');
   assert.equal((await manager.request('/api/reports')).body.reports.length,1);
   const csv=await manager.request(`/api/reports/${saved.body.id}/csv`);assert.equal(csv.status,200);assert.ok(csv.headers.get('content-disposition').includes('attachment'));assert.ok(csv.body.includes('000124'));assert.ok(!csv.body.includes('PRIVATE'));
-  app.clock.value+=300001;assert.equal((await manager.request(`/api/reports/${saved.body.id}`)).status,401);assert.equal((await manager.request(`/api/reports/${saved.body.id}/csv`)).status,401);
+  app.clock.value+=1800001;assert.equal((await manager.request(`/api/reports/${saved.body.id}`)).status,401);assert.equal((await manager.request(`/api/reports/${saved.body.id}/csv`)).status,401);
 });
 
 test('browser helper review is session-bound and rejects changed package or store address',async t=>{

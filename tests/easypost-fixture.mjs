@@ -32,6 +32,7 @@ export function createEasyPostFixture(options={}){
     if(target.hostname.startsWith('easypost-files.')){
       assert.equal(init.headers?.Authorization,undefined);assert.equal(init.redirect,'error');labelCount++;
       if(options.labelFailure)throw Error('Synthetic label download interruption');
+      if(options.labelImages?.[target.pathname.split('/').at(-1)])return new Response(options.labelImages[target.pathname.split('/').at(-1)],{status:200,headers:{'content-type':'image/png'}});
       if(target.pathname.endsWith('.png')&&options.postagePng)return new Response(options.postagePng,{status:200,headers:{'content-type':'image/png'}});
       if(target.pathname.endsWith('.pdf')&&options.documentPdf)return new Response(options.documentPdf,{status:200,headers:{'content-type':'application/pdf'}});
       const box=target.pathname.match(/box(\d+)\.zpl$/)?.[1]||'1';return new Response(`^XA^PW812^LL1218^FO20,20^FDISOLATED TEST BOX ${box} - NOT POSTAGE^FS^PQ1^XZ`,{status:200});

@@ -23,3 +23,4 @@
 .quote-entry .field-hint{font-size:16px;line-height:1.6;color:inherit;}
 @media(min-width:2100px){.quote-entry-progress{grid-template-columns:repeat(4,minmax(0,1fr));}}
 @media(max-width:650px){.quote-entry{padding:18px;margin:16px 0;}.quote-entry-actions{display:grid;grid-template-columns:1fr;}.quote-entry-actions button{width:100%;font-size:18px;}.quote-entry-progress{grid-template-columns:1fr;}}
+.carrier-card .manual-price-recheck{margin-top:12px;width:100%;min-height:48px;white-space:normal;line-height:1.4}

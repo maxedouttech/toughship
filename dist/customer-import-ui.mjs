@@ -46,6 +46,6 @@ export function initCustomerImport({api,getContext}={}){
   }
   async function open(){if(dialog.open)dialog.close();dialog.showModal();clearPrivate();textNotice('');title.focus();if(!local()){textNotice('Customer imports run only in the installed Windows app.');return;}if(!owner()){expire();return;}arm();await run(async sequence=>{const state=await call('/state',undefined,'GET');if(!current(sequence))return;render(state);await recover(sequence);});}
   close.addEventListener('click',()=>{dialog.close();clearPrivate();textNotice('');});dialog.addEventListener('close',()=>{if(!dialog.open){clearTimeout(timer);clearPrivate();}});dialog.addEventListener('cancel',()=>clearPrivate());
-  for(const name of ['shipsimple:state','shipsimple:manager'])document.addEventListener(name,()=>{access=null;if(dialog.open){if(!owner())expire();else arm();}});document.addEventListener('shipsimple:staff',event=>{access=event.detail||null;if(dialog.open){if(!owner())expire();else arm();}});
+  document.addEventListener('shipsimple:owner-activity',()=>{access=null;if(dialog.open&&owner())arm();});for(const name of ['shipsimple:state','shipsimple:manager'])document.addEventListener(name,()=>{access=null;if(dialog.open){if(!owner())expire();else arm();}});document.addEventListener('shipsimple:staff',event=>{access=event.detail||null;if(dialog.open){if(!owner())expire();else arm();}});
   return {open};
 }

@@ -12,7 +12,7 @@ export function initLabelDesigner({api,getContext}={}){
   const call=(path,payload,method='POST')=>api('/api/label-designer'+path,payload,method),message=(text,error=false)=>{status.textContent=text||'';status.classList.toggle('ld-error',error);status.setAttribute('role',error?'alert':'status');};
   function lock(value){busy=value;dialog.setAttribute('aria-busy',String(value));for(const n of dialog.querySelectorAll('button,input,select,textarea'))if(value){if(!n.hasAttribute('data-ld-disabled'))n.dataset.ldDisabled=String(n.disabled);n.disabled=true;}else if(n.hasAttribute('data-ld-disabled')){n.disabled=n.dataset.ldDisabled==='true';delete n.dataset.ldDisabled;}}
   async function run(action){if(busy)return;lock(true);try{await action();}catch(error){message(error.message||'The saved result could not be confirmed. Check the Windows queue before printing another copy.',true);}finally{lock(false);}}
-  function begin(kind){generation++;view=kind;body.replaceChildren(status);message('');if(kind!=='preview'){job=null;printingId=null;}return generation;}
+  function begin(kind){generation++;view=kind;dialog.dataset.ownerSettings=String(kind==='edit');body.replaceChildren(status);message('');if(kind!=='preview'){job=null;printingId=null;}return generation;}
   function append(...nodes){body.append(...nodes);if(busy)lock(true);}
   function privateResult(seq,needsOwner=false){return seq===generation&&dialog.open&&allowed()&&(!needsOwner||owner());}
   function wipe(){generation++;draft=null;job=null;printingId=null;body.replaceChildren(status);message('Access ended. Close and reopen this tool after signing in.',true);}

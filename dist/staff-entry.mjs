@@ -96,6 +96,7 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSet
  dialog.addEventListener('cancel',event=>{event.preventDefault();backToSetup();});
  dialog.addEventListener('close',()=>{if(dialog.open)return;setupSignIn=false;settingsEntry=null;setupBack.hidden=true;const pin=dialog.querySelector('#staff-entry-pin');if(pin)pin.value='';});
  for(const event of ['shipsimple:state','shipsimple:staff','shipsimple:manager'])document.addEventListener(event,()=>{if(required())suspendTask();queueMicrotask(render);},true);
+ for(const event of ['shipsimple:staff-activity','shipsimple:owner-activity'])document.addEventListener(event,schedule);
  document.addEventListener('shipsimple:staff-needed',()=>{if(required()){suspendTask();render();}},true);
  document.addEventListener('close',event=>{if(event.target===dialog)return;if(setupInProgress&&(event.target.id==='staff-dialog'||event.target.id==='manager-dialog'&&!document.querySelector('#staff-dialog[open]')))setupInProgress=false;if(setupInProgress||required())queueMicrotask(render);},true);
  const observer=new MutationObserver(()=>{if(required()&&!busy){const setupOpen=allowedSetupDialog();if(setupOpen&&dialog.open||!setupOpen&&!dialog.open)queueMicrotask(render);}});observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});

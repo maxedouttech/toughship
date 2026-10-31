@@ -5,7 +5,7 @@ import {initAddressDatabaseSetup} from './address-database-ui.mjs';
 import {initPackageBoardUI} from './package-board-ui.mjs';
 import {initStoreIdentity} from './store-identity-ui.mjs';
 import {initPostagePrices,openPostagePrices} from './postage-prices-ui.mjs';
-import {openSavedShipment} from './checkout.mjs';
+import {openSavedShipment,isPrinterSetupBusy} from './checkout.mjs';
 import './helper.mjs';
 import {api,getContext,getConnectionAccess,refreshConnectedState,invalidatePackage,openManager,closeManager} from './connected.mjs';
 import {announce} from './app.mjs';
@@ -309,15 +309,15 @@ const settingsHub=initSettingsNavigation({getContext,requestSignIn:({label,proce
 reflectStaffAccess();
 initCounterHints();
 async function guidedSettings(id){const manager=$('manager-dialog');if(manager.open)manager.close();await openManager();settingsHub?.select(id);}
-const managerReturn=['#manager-close','#manager-lock'];for(const selector of managerReturn){document.querySelector(selector)?.addEventListener('click',event=>{const manager=$('manager-dialog');if(manager.dataset.setupGuideTask==='true'&&setupGuide?.dialog.open){event.preventDefault();event.stopImmediatePropagation();closeManager();}},true);}
-$('manager-dialog')?.addEventListener('cancel',event=>{if($('manager-dialog').dataset.setupGuideTask==='true'&&setupGuide?.dialog.open){event.preventDefault();event.stopImmediatePropagation();closeManager();}},true);
+const managerReturn=['#manager-close','#manager-lock'];for(const selector of managerReturn){document.querySelector(selector)?.addEventListener('click',event=>{const manager=$('manager-dialog');if(manager.dataset.setupGuideTask==='true'&&setupGuide?.dialog.open){event.preventDefault();event.stopImmediatePropagation();if(setupGuide.isTaskBusy()){announce('Finishing this setup step. Please wait a moment.');return;}closeManager();}},true);}
+$('manager-dialog')?.addEventListener('cancel',event=>{if($('manager-dialog').dataset.setupGuideTask==='true'&&setupGuide?.dialog.open){event.preventDefault();event.stopImmediatePropagation();if(setupGuide.isTaskBusy()){announce('Finishing this setup step. Please wait a moment.');return;}closeManager();}},true);
 setupGuide=initSetupGuide({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),onExit:()=>{if($('manager-dialog')?.open)$('manager-dialog').close();},actions:{
  staff:{open:()=>staffTools.openManager({setupGuide:true}),dialogId:'staff-dialog',closeSelector:'#staff-close'},
  staffSignIn:{open:()=>staffEntry.openForSetup(),dialogId:'staff-entry-dialog',closeSelector:'#staff-entry-back'},
  register:{open:()=>openRegister({settings:true}),dialogId:'register-dialog',closeSelector:':scope > .dialog-heading .close-button'},
  shipping:{open:()=>guidedSettings('automatic-shipping'),dialogId:'manager-dialog',closeSelector:'#manager-close,#manager-lock'},
  prices:{open:()=>guidedSettings('store-details'),dialogId:'manager-dialog',closeSelector:'#manager-close,#manager-lock'},
- printer:{open:()=>guidedSettings('shipping-printer'),dialogId:'manager-dialog',closeSelector:'#manager-close,#manager-lock'},
+ printer:{open:()=>guidedSettings('shipping-printer'),dialogId:'manager-dialog',closeSelector:'#manager-close,#manager-lock',isBusy:isPrinterSetupBusy},
  items:{open:()=>openInventory(),dialogId:'retail-inventory-dialog',closeSelector:'#ri-close'},
  mailboxes:{open:()=>mailServices.open({tab:'setup'}),dialogId:'ms-dialog',closeSelector:'#ms-close'},
  backups:{open:()=>openBackups(),dialogId:'backup-dialog',closeSelector:'#backup-close'},

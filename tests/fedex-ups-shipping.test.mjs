@@ -67,7 +67,7 @@ test('validation refuses incomplete contacts, wrong DPI, unknown carrier options
       const f=fixture({});await assert.rejects(fn({...base,...change},credentials,f),e=>['INVALID_SHIPMENT','UNSUPPORTED_OPTION'].includes(e.code));assert.equal(f.calls.length,0);
     }
   }
-  const unsupported=fixture({});await assert.rejects(createUps({...upsShipment(),label:{...shipment.label,dpi:300}},credentials,unsupported),{code:'UNSUPPORTED_OPTION'});assert.equal(unsupported.calls.length,0);
+  const unsupported=fixture({});await assert.rejects(createUps({...upsShipment(),label:{...shipment.label,dpi:600}},credentials,unsupported),{code:'UNSUPPORTED_OPTION'});assert.equal(unsupported.calls.length,0);
   const highValue=fixture({});await assert.rejects(createUps({...upsShipment(),declaredValueCents:99900},credentials,highValue),{code:'UNSUPPORTED_OPTION'});assert.equal(highValue.calls.length,0);
   const missing=international();delete missing.customs.exportComplianceStatement;await assert.rejects(createFedex(missing,credentials,fixture({})),{code:'INVALID_CUSTOMS'});
   const falseValues=international();falseValues.customs.items[0].unitValueCents=2400;await assert.rejects(createFedex(falseValues,credentials,fixture({})),{code:'INVALID_CUSTOMS'});

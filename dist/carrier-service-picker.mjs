@@ -88,12 +88,9 @@ export function initServicePickers(){
   function destinationChanged(){
     for(const picker of pickers){
       const value=picker.input.value.trim(),names=serviceNames(picker.carrier,country.value||'US');
-      // The app normally clears quotes first. Also protect change-only integrations
-      // from retaining a known domestic preset in an international service picker.
-      if(value&&allNames(picker.carrier).some(name=>normalize(name,picker.carrier)===normalize(value,picker.carrier))&&!names.some(name=>normalize(name,picker.carrier)===normalize(value,picker.carrier))){
-        picker.input.value='';picker.customChosen=false;
-        picker.input.dispatchEvent(new Event('input',{bubbles:true}));
-      }
+      // Keep the previous name as a visible draft. The quote model requires a
+      // fresh carrier check for the changed destination before it can be used.
+      if(value&&allNames(picker.carrier).some(name=>normalize(name,picker.carrier)===normalize(value,picker.carrier))&&!names.some(name=>normalize(name,picker.carrier)===normalize(value,picker.carrier)))picker.customChosen=true;
       sync(picker);
     }
   }

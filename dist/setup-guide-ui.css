@@ -9,3 +9,15 @@
 #setup-guide-dialog>.sg-footer{margin:0;padding:17px 28px;flex-direction:row;gap:12px}
 @media(max-width:760px){#setup-guide-dialog>.sg-footer{padding:13px 17px;gap:9px}}
 .sg-dialog .sg-nav{display:block;position:static;min-width:0;width:auto;max-width:none;height:auto;align-self:stretch}.sg-dialog .sg-nav-title{width:auto;max-width:none}.sg-dialog .sg-nav ol{width:100%;min-width:0}.sg-dialog .sg-content{min-width:0}
+dialog>.sg-task-return{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:20px -2px -2px;padding:14px 8px;background:var(--ui-surface,#fffefb);border-top:1px solid var(--ui-border,#cad8d3);box-shadow:0 -5px 16px #203d4d0a}
+dialog>.sg-task-return p{margin:0;color:var(--ui-muted,#607577);font-size:14px;line-height:1.4}
+dialog>.sg-task-return .sg-button{min-height:48px;padding:11px 17px;white-space:normal;text-align:center;border-radius:9px}
+html[data-counter-theme=dark] dialog>.sg-task-return{background:#203b43;border-color:#58746b;color:#e0efeb}
+html[data-counter-theme=dark] dialog>.sg-task-return p{color:#c3d7d0}
+html[data-counter-theme=dark] dialog>.sg-task-return .sg-primary{background:#93d2bf;color:#183e35;border-color:#93d2bf}
+@media(max-width:620px){dialog>.sg-task-return{align-items:stretch;flex-direction:column;gap:8px}dialog>.sg-task-return .sg-button{width:100%}}
+dialog>footer.ri-foot>.sg-task-return{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0 0;margin:10px 0 0;border-top:1px solid var(--ui-border,#cad8d3)}
+dialog>footer.ri-foot>.sg-task-return p{margin:0;font-size:14px;line-height:1.4;color:var(--ui-muted,#607577)}
+dialog>footer.ri-foot>.sg-task-return .sg-button{min-height:48px;white-space:normal;padding:11px 17px}
+@media(max-width:620px){dialog>footer.ri-foot>.sg-task-return{align-items:stretch;flex-direction:column;gap:8px}}
+.sg-task-return [hidden]{display:none!important}.sg-task-return:has(.sg-task-guard:not([hidden])){flex-wrap:wrap}.sg-task-guard{flex:1 0 100%;padding:14px;border:1px solid #c2a265;border-radius:9px;background:#fff4da;color:#61491f}.sg-task-guard h3{margin:0 0 8px;font-size:18px}.sg-task-guard .sg-button{margin:10px 8px 0 0}.sg-task-return .sg-task-guard p{color:inherit}html[data-counter-theme=dark] .sg-task-guard{background:#4d422c;color:#fff1c7;border-color:#b99e68}

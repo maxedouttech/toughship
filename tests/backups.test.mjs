@@ -17,6 +17,8 @@ import {createStaffStore} from '../lib/staff-store.mjs';
 import {validateShippingPriceRules} from '../dist/shipping-pricing-core.mjs';
 import {createCustomerAccountsStore} from '../lib/customer-accounts-store.mjs';
 import {createCustomerAccounts,COUNTER_SERVICES} from '../lib/customer-accounts.mjs';
+import {upsImageTo300Zpl} from '../lib/ups-label-raster.mjs';
+import {pngImage} from './ups300-fixture.mjs';
 
 const SECRET='A recovery phrase only for fixtures',NOW=Date.parse('2026-10-21T18:00:00Z');
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -166,4 +168,14 @@ test('customer invoices and exact installment proofs survive portable restore; a
   await accounts.saveServicePrices({requestId:randomUUID(),staff:'Synthetic owner',expectedRevision:0,services:COUNTER_SERVICES.map(service=>({id:service.id,enabled:service.id==='print-bw',unitPriceCents:service.id==='print-bw'?25:null}))});const customer=await accounts.saveCustomer({requestId:randomUUID(),staff:'Synthetic owner',name:'PRIVATE BACKUP CUSTOMER',company:'',phone:'2095550100',email:'private@example.test',address:'1 Synthetic Avenue',consentConfirmed:true});const input={requestId:randomUUID(),staff:'Synthetic owner',customerId:customer.id,items:[{serviceId:'print-bw',pages:4,copies:1}],dueDate:'2026-12-01',note:'PRIVATE INVOICE NOTE'},preview=await accounts.previewInvoice(input),invoice=await accounts.createInvoice({...input,expectedOptionsFingerprint:preview.optionsFingerprint});const charge=await accounts.prepareInvoicePayment(invoice.id,{requestId:randomUUID(),staff:'Synthetic owner',grossCents:100});let cart=await register.createCart({requestId:randomUUID()});cart=await register.addSource(cart.id,{requestId:randomUUID(),expectedRevision:cart.revision,sourceType:'customer-accounts',sourceId:charge.id});const sale=await register.pay(cart.id,{requestId:randomUUID(),expectedRevision:cart.revision,tenderType:'cash',tenderedCents:100});await accounts.confirmChargePayment(charge.id,{staff:'Synthetic owner',saleId:sale.id});
   const original=accountStore.read(),{metadata,backup}=await fileBackup(f);assert.equal(metadata.counts.hasCustomerAccounts,true);assert.equal(backup.includes('PRIVATE BACKUP CUSTOMER'),false);assert.equal(backup.includes('PRIVATE INVOICE NOTE'),false);const target=path.join(f.root,'Invoice replacement'),otherCipher=testCipher('invoice-recovery-user'),otherStore=await createStore({directory:target,cipher:otherCipher,restrictPermissions:false}),recovery=await createBackupService({store:otherStore,cipher:otherCipher,restrictPermissions:false,now:()=>NOW+1}),inspection=await recovery.inspect({backup,passphrase:SECRET});await recovery.stageRestore({backup,passphrase:SECRET,confirmed:true,inspectionDigest:inspection.inspectionDigest});await applyPendingRestore({directory:target,cipher:otherCipher,restrictPermissions:false});assert.deepEqual((await createCustomerAccountsStore({directory:path.join(target,'customer-accounts'),cipher:otherCipher,restrictPermissions:false})).read(),original);
   const tampered=rewritePortable(backup,payload=>{const charge=payload.entries.find(entry=>entry.path==='customer-accounts/state.protected.json').data.charges[0];charge.saleId=charge.proof.saleId=randomUUID();});await assert.rejects(f.backups.inspect({backup:tampered,passphrase:SECRET}),{code:'BACKUP_INCOMPLETE'});
+});
+
+test('UPS300 encrypted backup keeps the carrier original and rejects authenticated proof/scale/pixel tampering',async t=>{
+ const f=await fixture(t),label={...upsImageTo300Zpl(pngImage(),'PNG'),packageSequenceNumber:1,trackingNumber:'TESTTRACK1'};
+ await f.shipments.update(f.record.id,r=>{r.source='api';r.shipment={label:{dpi:300}};r.labels=[label];});
+ const {backup}=await fileBackup(f),good=await f.backups.inspect({backup,passphrase:SECRET});assert.equal(good.counts.shipments,1);
+ for(const mutate of [r=>{r.labels[0].originalImageSha256='0'.repeat(64);},r=>{r.labels[0].sourceDpi=203;},r=>{r.labels[0].whiteTailRows=0;},r=>{r.labels[0].rendering=undefined;},r=>{r.labels[0].dataBase64=Buffer.from('^XA^PW1200^LL1800^FDCHANGED^FS^XZ').toString('base64');}]){
+  const changed=rewritePortable(backup,payload=>mutate(payload.entries.find(e=>e.path==='shipments/'+f.record.id+'.protected.json').data));await assert.rejects(f.backups.inspect({backup:changed,passphrase:SECRET}),{code:'BACKUP_INVALID_DATA'});
+ }
+ assert.deepEqual((await f.shipments.get(f.record.id)).labels,[label]);
 });

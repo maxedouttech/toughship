@@ -32,7 +32,7 @@ test('strict named clerk with owner approval can generate a barcode, create and 
 });
 
 test('locked or expired owner approval denies inventory mutations while preserving the employee and entire catalog',async t=>{
- const f=await fixture(t);await f.unlock();const before=structuredClone(f.register.read()),preview=await f.ok('/api/register/inventory/preview',{csv});f.advance(16*60000);
+ const f=await fixture(t);await f.unlock();const before=structuredClone(f.register.read()),preview=await f.ok('/api/register/inventory/preview',{csv});f.advance(29*60000);await f.ok('/api/register/catalog');f.advance(2*60000);
  for(const [path,payload]of [['barcode',{}],['items',itemPayload({revision:0,fingerprint:'0'.repeat(64)},'SYNTHETIC')],['categories',request({expectedRevision:0,expectedCatalogFingerprint:'0'.repeat(64),category:{id:randomUUID(),name:'Blocked'}})],['preview',{csv}],['import',request({previewToken:preview.previewToken,confirmed:true})]]){assert.equal((await f.call('/api/register/inventory/'+path,payload)).status,401,path);assert.deepEqual(f.register.read(),before);}
  assert.equal((await f.ok('/api/session')).staff.current.id,f.person.id);await f.unlock();assert.equal((await f.call('/api/register/inventory/import',request({previewToken:preview.previewToken,confirmed:true}))).body.code,'REGISTER_INVENTORY_PREVIEW_EXPIRED');await f.ok('/api/lock',{});assert.equal((await f.call('/api/register/inventory/barcode',{})).status,401);assert.deepEqual(f.register.read(),before);
 });

@@ -33,7 +33,7 @@ test('refund during the printer inventory await blocks the first original at the
   f=await fixture(t,{printer});await enable(f);const job=await prepare(f);sale=await pay(f,job);const r=await buy(f,job,sale);assert.equal(r.body.status,'purchased');assert.equal(r.body.printStatus,'failed');assert.equal(refunds,1);assert.equal(spools,0);assert.equal(f.buyCount(),1);assert.equal((await f.shipmentStore.get(job.id)).labels.length,1);
 });
 test('owner expiry during printer inventory prevents an approved reprint without submitting another spool job',async t=>{
-  let f,spools=0,expire=false;const printer={listPrinters:async()=>[readyPrinter],createTestLabel,printZpl:(payload,options)=>printZpl(payload,{assertCurrent:options.assertCurrent,runner:async call=>{if(call.operation==='list'){if(expire)f.clock.value+=6*60*1000;return JSON.stringify([readyPrinter]);}spools++;return JSON.stringify({success:true,started:true,jobId:spools});}})};
+  let f,spools=0,expire=false;const printer={listPrinters:async()=>[readyPrinter],createTestLabel,printZpl:(payload,options)=>printZpl(payload,{assertCurrent:options.assertCurrent,runner:async call=>{if(call.operation==='list'){if(expire)f.clock.value+=31*60*1000;return JSON.stringify([readyPrinter]);}spools++;return JSON.stringify({success:true,started:true,jobId:spools});}})};
   f=await fixture(t,{printer});await enable(f);const job=await prepare(f),sale=await pay(f,job);assert.equal((await buy(f,job,sale)).body.printStatus,'queued');assert.equal(spools,1);expire=true;const r=await f.request(`/api/shipments/${job.id}/print`,review());assert.equal(r.body.printStatus,'failed',JSON.stringify(r.body));assert.equal(spools,1);assert.equal(f.buyCount(),1);
 });
 

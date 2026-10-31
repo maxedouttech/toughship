@@ -18,7 +18,7 @@ export function createMailboxWall({api,getContext,getStaff=()=>'',onOpenBox,onOp
  const order=()=>draft?.order||projection?.layout?.order||[];
  const button=(text,action,id,css='')=>{const node=element('button',text,'ms-button '+css);node.type='button';if(id)node.id=id;node.addEventListener('click',action);return node;};
  const say=(text,error=false)=>{const notice=root.querySelector('#mw-notice');if(notice){notice.textContent=text||'';notice.hidden=!text;notice.classList.toggle('mw-error',error);notice.setAttribute('role',error?'alert':'status');}};
- const mark=()=>onDirty?.(!!draft);
+ const mark=()=>{root.dataset.ownerActivity=String(!!draft);onDirty?.(!!draft);};
  function scheduleOwner(){clearTimeout(ownerTimer);if(!draft)return;const until=getContext?.()?.state?.manager?.expiresAt;if(Number.isFinite(until))ownerTimer=setTimeout(()=>{if(disposed)return;if(!owner()){cancelArrangement();say('Owner access ended. The arrangement was not saved.');}else scheduleOwner();},Math.max(1,Math.min(until-Date.now()+5,2147483647)));}
  function changed(){requestProof=null;mark();renderArrangement();renderGrid();}
  function startArrangement(){if(disposed||busy||!owner()||!projection)return;query='';filter='all';draft=clone(projection.layout);draft.order=[...(draft.order||[])];selection=0;stale=false;requestProof=null;mark();render();scheduleOwner();root.querySelector('#mw-columns')?.focus();}

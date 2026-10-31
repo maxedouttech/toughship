@@ -95,7 +95,7 @@ test('manager access is one-time setup, expires, locks and rate-limits failed PI
   await assert.rejects(security.setupManager('654321'), error => error.code === 'already_configured');
   await security.unlock(first.value, '123456');
   assert.equal(first.value.managerUnlocked, true);
-  now += 5 * 60 * 1000 + 1;
+  now += 30 * 60 * 1000 + 1;
   assert.equal(first.value.managerUnlocked, false);
   assert.throws(() => security.requireManager(first.value), error => error.status === 401);
   for (let n = 0; n < 5; n++) {

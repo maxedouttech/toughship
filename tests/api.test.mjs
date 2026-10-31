@@ -103,7 +103,7 @@ test('API initializes a real HttpOnly CSRF session and protects setup mutations'
   assert.equal(crossOrigin.body.code, 'origin_rejected');
   assert.equal(app.store.read().managerPinHash, null);
   const setup = await manager.setup();
-  assert.deepEqual(setup.body.manager, { configured: true, unlocked: true, expiresAt:app.clock.value+300000 });
+  assert.deepEqual(setup.body.manager, { configured: true, unlocked: true, expiresAt:app.clock.value+1800000, idleMinutes:30, leaseId:setup.body.manager.leaseId }); assert.match(setup.body.manager.leaseId,/^[a-f0-9]{48}$/);
   assert.equal(setup.body.settings.markupPercent, '20');
   assert.ok(!app.store.read().managerPinHash.includes(pin));
   const repeated = await manager.request('/api/setup', { pin: '999999', settings });

@@ -104,8 +104,8 @@ test('lost label download and unsafe label hosts keep purchase uncertain without
   for(const options of [{labelFailure:true},{purchaseMutation:root=>{root.postage_label.label_zpl_url='https://attacker.example/label.zpl';}}]){const f=await easyPostApiFixture(t,options);await f.configure();const job=await f.prepare();const response=await f.request(`/api/shipments/${job.id}/purchase`,paid(job));assert.equal(response.body.status,'purchase_unknown');assert.equal(f.store.read().shippingHold.id,job.id);assert.equal(f.prints(),0);assert.equal(f.calls.some(c=>c.url.includes('attacker.example')),false);assert.equal(f.buyCount(),1);}
 });
 
-test('300 DPI printer and unconfirmed physical printer cannot buy EasyPost labels',async t=>{
-  for(const mutate of [d=>{d.shipping.dpi=300;},d=>{delete d.shipping.verifiedAt;}]){const f=await easyPostApiFixture(t);await f.configure();const q=(await f.quote()).body.quotes[0];await f.store.update(mutate);const response=await f.request('/api/shipments/prepare',{quoteId:q.id,recipientContact,contentsAllowed:true});assert.ok(['UNSUPPORTED_DPI','SHIPPING_SETUP_REQUIRED'].includes(response.body.code));assert.equal(f.buyCount(),0);}
+test('non-UPS 300 DPI and unconfirmed physical printer cannot buy EasyPost labels',async t=>{
+  for(const mutate of [d=>{d.shipping.dpi=300;},d=>{delete d.shipping.verifiedAt;}]){const f=await easyPostApiFixture(t);await f.configure();const q=(await f.quote()).body.quotes.find(q=>q.carrier==='fedex');await f.store.update(mutate);const response=await f.request('/api/shipments/prepare',{quoteId:q.id,recipientContact,contentsAllowed:true});assert.ok(['UNSUPPORTED_DPI','SHIPPING_SETUP_REQUIRED'].includes(response.body.code));assert.equal(f.buyCount(),0);}
 });
 
 test('international, declared value and missing recipient identity stop automatic pricing explicitly',async t=>{
