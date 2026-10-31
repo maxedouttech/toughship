@@ -1,4 +1,4 @@
-# ShipSimple 2.21.0 — Windows pack-and-ship counter
+# ShipSimple 2.22.0 — Windows pack-and-ship counter
 
 ShipSimple is a local Windows 11 shipping counter and cash/check register for a small pack-and-ship store. Its daily counter shows **sender, recipient, boxes and shipping options together**, with large controls and separate customer return and delivery addresses. **ShipSimple's saved paid receipt replaces Silver as the payment record for new shipments.** Old Silver ticket references remain historical.
 
@@ -6,7 +6,7 @@ FedEx and UPS are the daily defaults; the owner can explicitly enable supported 
 
 The default 20% markup is applied once to carrier cost; selected packing charges are added once. The register applies the manager's approved tax settings. Multi-box shipments retain every box's own weight, dimensions, tracking number and label. Test prices cannot be sold. New postage purchases require an exact saved, paid and unrefunded register source line.
 
-Version 2.21.0 adds optional **packing-supply stock links**, a checked **extra backup copy**, a **safe recovery test**, and per-register **58 mm / 80 mm receipt paper**. Setup stays in owner tools; ordinary packing sales keep the same simple controls. See the [current feature guide](docs/Counter-Features-2.21.0.md).
+Version 2.22.0 adds **automatic main-PC takeover using two registers and a separate Windows backup device**, reviewed **stock corrections**, simpler **receiving**, **carrier-bill reconciliation** and **storage-capacity warnings**. Setup stays in owner tools; staff wait for the shared connection and continue their saved work. Physical three-PC commissioning is still required. See the [current feature guide](docs/Counter-Features-2.22.0.md).
 
 Version 2.20.0 replaces the confusing device checklist with **Printers & equipment**: four clear choices with one guided check at a time. Unfinished customer/invoice and prepaid drop-off forms gain clear leave/discard choices and resume after employee PIN entry. The practice workspace now has a working sample employee sign-in. See the [current feature guide](docs/Counter-Features-2.20.0.md).
 
@@ -57,6 +57,8 @@ Version 2.5 removes the wizard navigation, starts valid automatic pricing after 
 
 Use [Windows quick start](docs/Windows-Quick-Start.txt) for installation and upgrade steps, and [the staff guide](docs/Counter-Staff-Guide.txt) for daily use. The app opens at `http://127.0.0.1:4173/` on each PC. Internet access is needed for online carrier services and optional address assistance. Sharing starts only after the owner configures the main PC and pairs the second PC.
 
+For automatic takeover when the main PC stops, use [automatic store backup setup](docs/Automatic-Store-Backup.md). This needs two designated Windows register PCs and a separate Windows backup device kept on during store hours. Additional registers can follow the active store. Reserve the devices' private network addresses and commission the actual PCs, drawers and printers before relying on this arrangement.
+
 ## Included workspaces
 
 | Workspace | What it does | Important boundary |
@@ -95,7 +97,7 @@ Original financial events are retained. Authenticated sharded checkpoints speed 
 
 Source use requires Node 22 or newer: `npm test` runs checks and `npm start` starts the app. Windows needs no separate package installation; PDF.js and its licenses are bundled locally. Isolated fixtures do not establish live account, payment, message or physical printer acceptance. Never put production keys or customer data in source, test fixtures, screenshots or chat.
 
-Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.21.0.md).
+Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.22.0.md).
 
 ## Two Windows registers
 

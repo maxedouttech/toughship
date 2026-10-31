@@ -16,6 +16,8 @@ import {initCounterShell} from './counter-shell.mjs';
 import {initMoneyFields} from './money-fields.mjs';
 import {initStaffEntry} from './staff-entry.mjs';
 import {initStoreNetworkUI} from './store-network-ui.mjs';
+import {initContinuityUI,openContinuity} from './continuity-ui.mjs';
+import {initCarrierBillingUI,openCarrierBilling} from './carrier-billing-ui.mjs';
 import {initDeviceCheck} from './device-check-ui.mjs';
 import {initSettingsNavigation} from './settings-navigation.mjs';
 import {initReceiptBranding} from './receipt-branding-ui.mjs';
@@ -211,6 +213,12 @@ function requestStaffSetup(){pendingStaffSetup?.();const currentOwner=context().
 const staffTools=initStaff({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),onSetup:requestStaffSetup});
 let deviceTools;
 const networkTools=initStoreNetworkUI({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),openManager,openStaffSetup:()=>staffTools.openManager(),openDevices:()=>deviceTools?.open()});
+initContinuityUI({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),onOpenRegisters:()=>networkTools.open()});
+initCarrierBillingUI({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false})});
+function leaveSettingsFor(action){const manager=$('manager-dialog');if(manager?.open)manager.close();action();}
+const continuitySetup=node('button','Keep the store running','secondary-button');continuitySetup.id='manager-continuity';continuitySetup.type='button';continuitySetup.dataset.counterIcon='backup';continuitySetup.addEventListener('click',()=>leaveSettingsFor(()=>openContinuity({setup:true})));$('manager-lock')?.before(continuitySetup);
+const billingSetup=node('button','Carrier bills','secondary-button');billingSetup.id='manager-carrier-billing';billingSetup.type='button';billingSetup.dataset.counterIcon='document';billingSetup.addEventListener('click',()=>leaveSettingsFor(openCarrierBilling));$('manager-lock')?.before(billingSetup);
+document.addEventListener('shipsimple:carrier-billing-open',()=>leaveSettingsFor(openCarrierBilling));
 deviceTools=initDeviceCheck({api,getContext,openPrinterSetup:()=>networkTools.openPrinterSetup(),openDrawer:()=>openRegister({till:true})});
 const deviceSetup=node('button','Printers & equipment','secondary-button');deviceSetup.id='manager-device-check';deviceSetup.type='button';deviceSetup.addEventListener('click',()=>deviceTools.open());$('manager-lock')?.before(deviceSetup);
 const deviceNav=node('button','Printers & equipment','station-nav-button');deviceNav.id='station-devices';deviceNav.type='button';deviceNav.dataset.counterIcon='printer';deviceNav.addEventListener('click',()=>deviceTools.open());document.querySelector('#fast-more-tools .fast-more-content')?.append(deviceNav);
@@ -221,7 +229,7 @@ function reflectStaffAccess(){const access=context().state?.staff,required=!!acc
 for(const event of ['shipsimple:state','shipsimple:manager','shipsimple:staff-entry'])document.addEventListener(event,()=>queueMicrotask(reflectStaffAccess));let staffPromptPending=false;document.addEventListener('shipsimple:staff-needed',async()=>{if(staffPromptPending)return;staffPromptPending=true;try{await refreshConnectedState({invalidateQuotes:false});}finally{staffPromptPending=false;}});
 initShippingPricing({api,getContext,refreshContext:refreshConnectedState});
 initShippingAssistance({api,getContext,refreshContext:refreshConnectedState});
-const readiness=initReadiness({api,getContext,actions:{setup:openManager,register:()=>openRegister({settings:true}),staff:()=>staffTools.openManager(),printer:async()=>{await openManager();$('shipping-setup')?.scrollIntoView({block:'start'});},backups:openBackups,history:openHistory}}),readinessButton=node('button','Check store readiness','secondary-button');readinessButton.id='manager-readiness';readinessButton.type='button';readinessButton.addEventListener('click',()=>readiness.open());$('manager-settings')?.prepend(readinessButton);
+const readiness=initReadiness({api,getContext,actions:{setup:openManager,network:()=>networkTools.open(),register:()=>openRegister({settings:true}),staff:()=>staffTools.openManager(),printer:async()=>{await openManager();$('shipping-setup')?.scrollIntoView({block:'start'});},backups:openBackups,history:openHistory}}),readinessButton=node('button','Check store readiness','secondary-button');readinessButton.id='manager-readiness';readinessButton.type='button';readinessButton.addEventListener('click',()=>readiness.open());$('manager-settings')?.prepend(readinessButton);
 let mailExtras;
 const mailServices=initMailServices({api,getContext,openRegister,openExtras:options=>mailExtras.open(options),openShelfLabel:id=>shelfLabels.open({packageId:id}),lookupShelfCode:code=>shelfLabels.lookup(code)});
 const shelfLabels=initPackageShelfLabels({api,getContext,openPackage:id=>mailServices.open({packageId:id})});

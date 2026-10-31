@@ -1,5 +1,7 @@
 # Shared Windows registers in one store
 
+This guide describes ordinary sharing with one main PC. For automatic takeover, also follow [Keep the store running](Automatic-Store-Backup.md). With automatic backup enabled, the two designated PCs use checked store copies and a separate third device; ordinary disconnect and connection-replacement instructions below do not apply to those designated PCs.
+
 ShipSimple supports one main Windows PC and additional paired Windows PCs, up to 16 registers in one store. Each counter keeps its own Zebra ZD421 and counted cash drawer. Real PC installation, carrier accounts and physical hardware acceptance are still required before store use. Automated tests use isolated records and simulated printers; they do not prove a real label printed or a drawer opened.
 
 ## The everyday counter
