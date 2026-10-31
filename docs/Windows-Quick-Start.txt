@@ -22,17 +22,17 @@ On a received return, Printing & packing charges adds fees and supplies to
 its saved cart. Choose Take payment to finish in Register without retyping.
 Current sale shows the selected saved cart beside the shipping form.
 
-SHIPSIMPLE 2.26.1 - WINDOWS 11 QUICK START
+SHIPSIMPLE 2.26.2 - WINDOWS 11 QUICK START
 
 OPEN THE APP
-1. Extract the complete ShipSimple-Windows-2.26.1.zip into a permanent folder.
+1. Extract the complete ShipSimple-Windows-2.26.2.zip into a permanent folder.
 2. Double-click Start ShipSimple.cmd.
 3. Use the same Windows account each day to access the protected records.
    Staff do not need to install anything else or use a terminal.
 
 EMPLOYEE PIN SCREEN
-After store setup, choose Set up employee PINs. The owner adds names and
-PINs, then enables Require staff sign-in before counter work.
+After store setup, choose Save employee & continue to save your name and
+PIN. Sign-in opens automatically, then continues to prices and tax.
 Each employee chooses their name and enters their PIN. The top bar shows
 who is signed in. Switch employee or Lock register keeps the saved sale.
 Sign-in, switch and lock never clock someone in or out.

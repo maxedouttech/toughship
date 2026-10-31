@@ -2,7 +2,7 @@ import {icon} from './counter-icons.mjs';
 const el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(css)n.className=css;return n;};
 
 /** A view of server staff access. No PIN, identity or paid state is kept in browser storage. */
-export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSetup,announce=()=>{}}={}){
+export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSetup,onStoreSetup,announce=()=>{}}={}){
  const css=el('link');css.rel='stylesheet';css.href=new URL('./staff-entry.css',import.meta.url).href;document.head.append(css);
  const identity=el('section',undefined,'sg-identity');identity.setAttribute('aria-label','Signed-in employee');
  const who=el('div',undefined,'sg-who'),name=el('strong','Not signed in');name.id='staff-current-name';who.append(icon('customers',22),name);
@@ -21,16 +21,17 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSet
  const state=()=>getContext()?.state,current=()=>{const p=state()?.staff?.current;return p&&(!Number.isFinite(p.expiresAt)||p.expiresAt>Date.now())?p:null;};
  const established=()=>!!state()&&state().settings?.configured===true;
  const required=()=>!!state()&&(established()||state().staff?.identityRequired===true)&&(!current()||locking||lockFailed);
+ const ownerSetup=()=>state()?.manager?.unlocked===true&&Number.isFinite(state()?.manager?.expiresAt)&&state().manager.expiresAt>Date.now();
  const setError=message=>{error.textContent=message||'';error.hidden=!message;};
  function guidedStaffSetup(d){return d.id==='staff-dialog'&&d.dataset.setupGuideTask==='true'&&document.querySelector('#setup-guide-dialog[open]');}
- function allowedSetupDialog(){if(setupSignIn)return false;return [...document.querySelectorAll('dialog[open]')].some(d=>['manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)||d.id==='staff-dialog'&&setupInProgress||guidedStaffSetup(d));}
+ function allowedSetupDialog(){if(setupSignIn)return false;return [...document.querySelectorAll('dialog[open]')].some(d=>['manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)||d.id==='readiness-dialog'&&ownerSetup()||d.id==='staff-dialog'&&setupInProgress||guidedStaffSetup(d));}
  const resumableTasks=new Set(['register-dialog','checkout-dialog','returns-dialog','ms-dialog','ca-dialog','operations-dialog','device-check-dialog','ip-dialog','package-board-dialog']);
  function suspendTask(){
   if(suspendedTask)return;const focused=document.activeElement?.closest('dialog[open]'),top=focused?.id!=='staff-entry-dialog'&&focused||[...document.querySelectorAll('dialog[open]')].filter(d=>d.id!=='staff-entry-dialog').at(-1);
   if(!top||!resumableTasks.has(top.id))return;
   suspendedTask=top.id;document.dispatchEvent(new CustomEvent('shipsimple:suspend-task',{detail:{dialogId:suspendedTask}}));
  }
- function privateDialogClose(){suspendTask();for(const d of document.querySelectorAll('dialog[open]'))if(!['staff-entry-dialog','manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)&&!(d.id==='staff-dialog'&&setupInProgress)&&!guidedStaffSetup(d)){if(resumableTasks.has(d.id)&&d.id!==suspendedTask)document.dispatchEvent(new CustomEvent('shipsimple:suspend-task',{detail:{dialogId:d.id}}));if(d.open&&d.getAttribute('aria-busy')!=='true')d.close();}}
+ function privateDialogClose(){suspendTask();for(const d of document.querySelectorAll('dialog[open]'))if(!['staff-entry-dialog','manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)&&!(d.id==='readiness-dialog'&&ownerSetup())&&!(d.id==='staff-dialog'&&setupInProgress)&&!guidedStaffSetup(d)){if(resumableTasks.has(d.id)&&d.id!==suspendedTask)document.dispatchEvent(new CustomEvent('shipsimple:suspend-task',{detail:{dialogId:d.id}}));if(d.open&&d.getAttribute('aria-busy')!=='true')d.close();}}
  function resumeTask(){
   if(!suspendedTask||busy||required()||!current()||setupInProgress||document.body.dataset.hubOffline==='true')return;const dialogId=suspendedTask;suspendedTask=null;
   requestAnimationFrame(()=>{if(!busy&&!required()&&current()&&document.body.dataset.hubOffline!=='true'&&!document.querySelector('dialog[open]'))document.dispatchEvent(new CustomEvent('shipsimple:resume-task',{detail:{dialogId}}));});
@@ -41,15 +42,20 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSet
  function formView(){
   const s=state(),people=s?.staff?.people||[],enabled=s?.staff?.enabled===true,key=[established(),enabled,people.map(p=>p.id+':'+p.name).join('|')].join(':');
   if(key===viewKey)return;viewKey=key;body.replaceChildren();setError('');
+  const setupTools=el('div',undefined,'sg-entry-owner-tools');
+  if(established()){
+   const resume=el('button','Continue store setup','sg-entry-owner');resume.id='staff-entry-resume-setup';resume.type='button';resume.addEventListener('click',()=>{if(busy)return;setError('');Promise.resolve(onFirstSetup?.()).catch(e=>setError(e?.message||'Setup could not open. Close and reopen ShipSimple to try again.'));});setupTools.append(resume);
+   const settings=el('button','Store settings','sg-entry-owner');settings.id='staff-entry-store-settings';settings.type='button';settings.addEventListener('click',()=>{if(busy)return;setError('');setupInProgress=true;dialog.close();Promise.resolve(onStoreSetup?.()).catch(e=>{setupInProgress=false;setError(e?.message||'Store settings could not open.');render();});});setupTools.append(settings);body.append(setupTools);
+  }
   if(!established()){
    dialog.dataset.view='first-setup';title.textContent='Let’s set up this register';copy.textContent='Start your store’s first register, or connect this PC to the store you already use.';
    const setup=el('button','Open setup guide','sg-entry-primary');setup.id='staff-entry-first-setup';setup.type='button';setup.addEventListener('click',()=>{if(busy)return;setError('');Promise.resolve(onFirstSetup?.()).catch(e=>setError(e?.message||'The setup guide could not open. Close and reopen ShipSimple to try again.'));});body.append(setup);return;
   }
   if(!enabled||!people.length){
    dialog.dataset.view='setup';
-   title.textContent='Set up employee PINs';copy.textContent='The owner adds each employee’s name and PIN once. Then every sale and return can show who handled it.';
-   const instructions=el('ol',undefined,'sg-entry-steps');for(const text of ['Open staff setup with the owner PIN.','Add the people who use the register.','Turn on “Require staff sign-in before counter work.”'])instructions.append(el('li',text));
-   const setup=el('button','Set up employee PINs','sg-entry-primary');setup.id='staff-entry-setup';setup.type='button';setup.addEventListener('click',()=>{if(busy)return;setupInProgress=true;dialog.close();onSetup?.();});body.append(instructions,setup);return;
+   title.textContent=people.length?'Your employee PINs are saved':'Finish setting up your store';copy.textContent=people.length?'Continue store setup, then sign in with one of the employee PINs you created.':'Add your name and employee PIN in the setup guide, then sign in to continue to prices and tax.';
+   const instructions=el('ol',undefined,'sg-entry-steps');for(const text of ['Choose Continue store setup.','Add your name and employee PIN.','Sign in to continue to prices and tax.'])instructions.append(el('li',text));
+   const resume=setupTools.querySelector('#staff-entry-resume-setup');if(resume)resume.className='sg-entry-primary';body.append(instructions);return;
   }
   dialog.dataset.view='sign-in';title.textContent='Sign in';copy.textContent='Choose your name and enter your personal PIN.';
   const practice=state()?.practice;if(practice&&/^\d{6}$/.test(practice.pin||''))body.append(el('p','Practice PIN: '+practice.pin+'. This PIN is only for this practice workspace.','sg-entry-note'));

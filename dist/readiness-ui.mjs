@@ -8,7 +8,7 @@ export function initReadiness({api,getContext,actions={},now=Date.now}={}){
   if(typeof api!=='function'||typeof getContext!=='function')throw new TypeError('Store readiness requires the local counter connection.');
   const sheet=el('link');sheet.rel='stylesheet';sheet.href=new URL('./readiness-ui.css',import.meta.url).href;document.head.append(sheet);
   const dialog=el('dialog',undefined,'readiness-dialog');dialog.id='readiness-dialog';dialog.setAttribute('aria-labelledby','readiness-title');
-  const header=el('header',undefined,'readiness-heading'),heading=el('div'),title=el('h2','Store readiness');title.id='readiness-title';title.tabIndex=-1;heading.append(el('p','OWNER CHECK','readiness-kicker'),title);
+  const header=el('header',undefined,'readiness-heading'),heading=el('div'),title=el('h2','Check store setup');title.id='readiness-title';title.tabIndex=-1;heading.append(el('p','OWNER CHECK','readiness-kicker'),title);
   const close=el('button','Close','readiness-button');close.type='button';close.id='readiness-close';header.append(heading,close);
   const intro=el('p','A quick look at saved setup and unfinished work. This check does not contact carriers, test a printer, take payments or change anything.','readiness-intro');
   const message=el('p',undefined,'readiness-message');message.id='readiness-message';message.setAttribute('role','status');
@@ -23,6 +23,7 @@ export function initReadiness({api,getContext,actions={},now=Date.now}={}){
   function shut(){clear();dialog.close();}
   async function navigate(id){
     if(!owner())return expired();const callback=actions[id];if(typeof callback!=='function'){message.textContent='Close this window and open the named section from Store setup.';return;}
+    if(context().staff?.signInRequired===true&&['register','staff','backups','history'].includes(id)&&typeof actions.resumeSetup==='function'){shut();try{await actions.resumeSetup();}catch{message.textContent='Choose Continue store setup on the sign-in screen.';}return;}
     shut();try{await callback();}catch{if(owner()){message.textContent='That section could not be opened. Close this window and try it from Store setup.';dialog.showModal();schedule();title.focus();}}
   }
   function render(data){
@@ -50,5 +51,5 @@ export function initReadiness({api,getContext,actions={},now=Date.now}={}){
   }
   close.addEventListener('click',shut);dialog.addEventListener('cancel',clear);refresh.addEventListener('click',load);
   for(const event of ['shipsimple:state','shipsimple:manager','shipsimple:staff'])document.addEventListener(event,()=>{if(dialog.open){if(owner())schedule();else expired();}});
-  current={async open(){if(!owner()){clear();message.textContent='Unlock the owner’s Store setup before checking readiness.';refresh.disabled=true;if(!dialog.open)dialog.showModal();title.focus();return;}if(!dialog.open)dialog.showModal();title.focus();await load();},close:shut};return current;
+  current={async open(){if(!owner()){clear();if(typeof actions.setup==='function'){await actions.setup();return;}message.textContent='Open Store settings and enter the owner PIN to check setup.';refresh.disabled=true;}if(!dialog.open){document.body.append(dialog);dialog.showModal();}title.focus();if(owner())await load();},close:shut};return current;
 }

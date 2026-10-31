@@ -226,7 +226,7 @@ body.counter-station{background:#f2f5f6;color:var(--ink);font-family:'Segoe UI',
 .counter-station .people-heading h3{font-size:24px;color:inherit}@media(max-width:700px){.counter-station .rate-option{grid-template-columns:minmax(0,1fr)}.counter-station .rate-description,.counter-station .rate-price,.counter-station .rate-option .select-quote{grid-column:1/-1;min-width:0;width:100%}.counter-station .rate-price{text-align:left;padding-top:8px;border-top:1px solid #d9e5e8}.counter-station .rate-price>small{max-width:none}.counter-station .rate-option .select-quote{justify-self:stretch}}
 
 /* A staff lock hides customer work while preserving its in-memory draft. */
-.staff-access-required main{visibility:hidden}.staff-access-required dialog[open]:not(#staff-entry-dialog):not(#staff-dialog):not(#manager-dialog):not(#store-network-dialog):not(#setup-guide-dialog){visibility:hidden}#station-staff{width:100%;margin-bottom:10px;overflow-wrap:anywhere}#staff-access-hint{font-size:18px;font-weight:700}
+.staff-access-required main{visibility:hidden}.staff-access-required dialog[open]:not(#staff-entry-dialog):not(#staff-dialog):not(#manager-dialog):not(#store-network-dialog):not(#setup-guide-dialog):not(#readiness-dialog){visibility:hidden}#station-staff{width:100%;margin-bottom:10px;overflow-wrap:anywhere}#staff-access-hint{font-size:18px;font-weight:700}
 
 /* One-screen desktop counter. Controls stay large; optional work stays in More tools. */
 @media screen{
