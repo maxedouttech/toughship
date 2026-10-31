@@ -5,12 +5,23 @@ const WORKSPACES=[
  ['retail-inventory-dialog','.ri-head','Items & supplies','Products, barcodes and stock, in one place.','registers'],
  ['reports-hub-dialog','.rh-head','Your store at a glance','Choose a report, then the dates you want to see.','prices'],
  ['ca-dialog','.ca-heading','Customer care','Find a customer, an invoice or a service price.','store'],
+ ['ms-dialog','.ms-heading','Mailboxes & packages','Manage mailbox rentals or find a package waiting here.','store'],
  ['device-check-dialog','.dc-heading','This register','Choose the piece of equipment you want to check.','printer'],
  ['returns-dialog','.rd-head','Customer returns','Start with the label or code the customer brought.','shipping'],
  ['shipping-overview-dialog','.so-heading','Shipping reports','Review saved shipping sales and carrier costs.','shipping'],
  ['accounting-export-dialog','.ae-heading','For your bookkeeper','Review the dates, then download the records you need.','prices'],
  ['backup-dialog','.dialog-heading','Keep your store records safe','Save a backup or recover your saved store records.','backups'],
- ['notifications-dialog','.nt-heading','Customer messages','Choose the messages your store sends to customers.','extras']
+ ['notifications-dialog','.nt-heading','Customer messages','Choose the messages your store sends to customers.','extras'],
+ ['staff-dialog','.staff-heading','Your team','Clock in, take a break or review the team’s hours.','store'],
+ ['cu-dialog','.cu-heading','Everyday label tools','Choose a label, check the preview, then print.','printer'],
+ ['customer-import-dialog','.ci-heading','Your address book','Bring in customer contacts or save a copy for your records.','store'],
+ ['imported-labels-dialog','.il-head','A label you already have','Open the customer’s saved label, then check the print preview.','printer'],
+ ['ip-dialog','.ip-head','Stock & deliveries','Find a supplier, place an order or receive a delivery.','registers'],
+ ['ld-dialog','.ld-head','Your store’s labels','Use a saved label or make a new one for the store.','printer'],
+ ['mf-dialog','.mf-head','Mailbox paperwork','Prepare and manage the customer’s mailbox application drafts.','store'],
+ ['carrier-billing-dialog','.cb-head','Carrier costs','Compare carrier invoices with the store’s saved shipping records.','prices'],
+ ['continuity-dialog','.ct-heading','Store backup connection','Check the backup device and keep the registers ready.','backups'],
+ ['carrier-closeout-dialog','.dialog-heading','Carrier paperwork','Prepare forms for saved shipments or reopen the original result.','shipping']
 ];
 const TOOL_HELP={
  'station-history':'Find saved shipments and tracking.',

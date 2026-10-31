@@ -8,25 +8,29 @@ const quantity=value=>new Intl.NumberFormat('en-US',{maximumFractionDigits:3}).f
 const move=(node,parent)=>{if(node&&parent&&node.parentElement!==parent)parent.append(node);};
 
 /** Keep the live tool buttons as direct children: the counter shares their access checks. */
-function refineTools(nav,staffProxy){
+function refineTools(nav,staffProxy,primary){
  const more=nav?.querySelector('#fast-more-tools'),summary=more?.querySelector('summary'),content=more?.querySelector('.fast-more-content');if(!content||!summary)return ()=>{};
  content.id='cs-tools-content';content.classList.add('cs-tools-content');summary.setAttribute('aria-controls',content.id);
  const chevron=el('span',undefined,'cs-tools-chevron');chevron.setAttribute('aria-hidden','true');summary.replaceChildren(icon('tools',20),el('span','More tools'),chevron);
- const services=el('h2','Customer services','cs-tools-group-title'),support=el('h2','Store & support','cs-tools-group-title');services.id='cs-tools-services';support.id='cs-tools-support';
- const serviceIds=['station-history','station-dropoffs','station-customers','station-mail-services','station-mailboxes','station-inventory','station-utilities'],supportIds=['station-reports','station-devices','station-setup-guide'];
- const controls=ids=>ids.map(id=>nav.querySelector('#'+id)||document.getElementById(id)).filter(Boolean),serviceButtons=controls(serviceIds),supportButtons=controls(supportIds),bottom=content.querySelector('.station-nav-bottom');
- const known=new Set([...serviceButtons,...supportButtons,staffProxy,bottom]),other=[...content.children].filter(node=>!known.has(node));
- for(const button of [...serviceButtons,...supportButtons,...(bottom?.querySelectorAll('button')||[])]){button.classList.add('cs-tool-button');button.setAttribute('aria-describedby',serviceButtons.includes(button)?services.id:support.id);}
- staffProxy.classList.add('cs-tool-button');staffProxy.setAttribute('aria-describedby',support.id);
+ const services=el('h2','Customers & shipping','cs-tools-group-title'),daily=el('h2','Around the store','cs-tools-group-title'),support=el('h2','Settings & help','cs-tools-group-title');services.id='cs-tools-services';daily.id='cs-tools-daily';support.id='cs-tools-support';
+ const serviceIds=['station-customers','station-history','station-dropoffs','station-postage-prices'],dailyIds=['station-mailboxes','station-mail-services','station-inventory','station-utilities'],supportIds=['station-reports','station-devices','station-setup-guide'];
+ const controls=ids=>ids.map(id=>nav.querySelector('#'+id)||document.getElementById(id)).filter(Boolean),serviceButtons=controls(serviceIds),dailyButtons=controls(dailyIds),supportButtons=controls(supportIds),bottom=content.querySelector('.station-nav-bottom');
+ const known=new Set([...serviceButtons,...dailyButtons,...supportButtons,staffProxy,bottom]),other=[...content.children].filter(node=>!known.has(node));
+ for(const button of [...serviceButtons,...dailyButtons,...supportButtons,...(bottom?.querySelectorAll('button')||[])]){button.classList.add('cs-tool-button');button.setAttribute('aria-describedby',serviceButtons.includes(button)?services.id:dailyButtons.includes(button)?daily.id:support.id);}
+ staffProxy.classList.add('cs-tool-button');staffProxy.setAttribute('aria-describedby',daily.id);
  const reports=nav.querySelector('#station-reports');if(reports)reports.dataset.counterIcon='chart';
  const dropoffs=document.getElementById('station-dropoffs');if(dropoffs)dropoffs.dataset.counterIcon='parcel';const incoming=document.getElementById('station-mail-services');if(incoming)incoming.title='Packages held here for customers to pick up.';
- content.append(services,...serviceButtons,support,staffProxy,...supportButtons,...other);if(bottom)content.append(bottom);
+ content.append(services,...serviceButtons,daily,...dailyButtons,staffProxy,support,...supportButtons,...other);if(bottom)content.append(bottom);
+ // Postage is registered after the shell. Keep the original button and its access checks.
+ let reorganizing=false;
+ const organize=()=>{if(reorganizing)return;reorganizing=true;const postage=document.getElementById('station-postage-prices');if(postage&&postage.parentElement!==content){postage.classList.add('cs-tool-button');postage.setAttribute('aria-describedby',services.id);content.insertBefore(postage,daily);}for(const id of ['station-packages','station-pickups'])document.getElementById(id)?.classList.add('cs-package-task');document.getElementById('station-packages')?.classList.add('cs-package-task-first');reorganizing=false;};
+ const observer=new MutationObserver(organize);if(primary)observer.observe(primary,{childList:true});queueMicrotask(organize);
  let returnToTools=false;
  const closeOutside=event=>{if(more.open&&!more.contains(event.target))more.open=false;if(!more.contains(event.target)&&!document.querySelector('dialog[open]'))returnToTools=false;};
  const rememberLaunch=event=>{const button=event.target instanceof Element&&event.target.closest('button');if(button&&content.contains(button)&&!button.disabled)returnToTools=true;};
  const restoreFocus=()=>queueMicrotask(()=>{if(returnToTools&&!document.querySelector('dialog[open]')){returnToTools=false;summary.focus({preventScroll:true});}});
  document.addEventListener('pointerdown',closeOutside);content.addEventListener('click',rememberLaunch,true);document.addEventListener('close',restoreFocus,true);
- return ()=>{document.removeEventListener('pointerdown',closeOutside);content.removeEventListener('click',rememberLaunch,true);document.removeEventListener('close',restoreFocus,true);};
+ return ()=>{observer.disconnect();document.removeEventListener('pointerdown',closeOutside);content.removeEventListener('click',rememberLaunch,true);document.removeEventListener('close',restoreFocus,true);};
 }
 
 /** The shell reads an explicitly selected cart. It never creates, edits or claims a sale. */
@@ -46,8 +50,12 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
  }
  const cartShortcut=el('button',undefined,'cs-cart-shortcut');cartShortcut.type='button';cartShortcut.id='cs-cart-shortcut';const shortcutLabel=el('span','Current sale'),shortcutTotal=el('strong',money(0)),shortcutCount=el('span','0','cs-cart-badge');shortcutCount.id='cs-cart-count';shortcutTotal.id='cs-cart-total';cartShortcut.append(icon('cart',24),shortcutLabel,shortcutCount,shortcutTotal);toolbar.append(primary,cartShortcut);header.append(masthead,toolbar);
  const staffProxy=el('button',undefined,'station-nav-button cs-mobile-staff');staffProxy.id='cs-mobile-staff';staffProxy.type='button';staffProxy.append(icon('clock',23),el('span','Time clock'));staffProxy.title='Clock in or out, or start and end a break.';staffProxy.addEventListener('click',()=>document.getElementById('station-staff')?.click());originalNav?.querySelector('.fast-more-content')?.prepend(staffProxy);
- const cleanupTools=refineTools(originalNav,staffProxy);
+ const cleanupTools=refineTools(originalNav,staffProxy,primary);
  const main=document.querySelector('main');if(main)main.before(header);else document.body.prepend(header);
+ const showTask=button=>{for(const task of primary.querySelectorAll('.station-nav-button')){const current=task===button;task.classList.toggle('is-current',current);if(current)task.setAttribute('aria-current','location');else task.removeAttribute('aria-current');}};
+ const taskClicked=event=>{const button=event.target.closest('.station-nav-button');if(button?.parentElement===primary&&!button.disabled)showTask(button);};
+ const taskClosed=()=>queueMicrotask(()=>{if(!document.querySelector('dialog[open]'))showTask(document.getElementById('station-new-shipment'));});
+ primary.addEventListener('click',taskClicked);document.addEventListener('close',taskClosed,true);showTask(document.getElementById('station-new-shipment'));
  const cartPanel=el('section',undefined,'cs-cart-panel');cartPanel.id='counter-cart-panel';cartPanel.setAttribute('aria-labelledby','cs-cart-title');
  const cartHead=el('div',undefined,'cs-cart-heading'),cartTitle=el('h2','Current sale');cartTitle.id='cs-cart-title';const cartState=el('p','Choose or start a sale.','cs-cart-state');cartState.id='cs-cart-state';const titleBlock=el('div');titleBlock.append(cartTitle,cartState);cartHead.append(icon('cart',28),titleBlock);
  const toggle=el('button','Show items','cs-cart-toggle');toggle.type='button';toggle.id='cs-cart-toggle';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','cs-cart-body');cartHead.append(toggle);
@@ -66,10 +74,10 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
  function viewerKey(){const s=state();return [s?.station?.id,s?.staff?.current?.id,s?.staff?.current?.expiresAt,s?.staff?.signInRequired,s?.staff?.enabled?ownerNow(s):'counter',document.body.dataset.hubOffline].join('|');}
  function setExpanded(value){expanded=value;cartPanel.classList.toggle('cs-expanded',value);toggle.setAttribute('aria-expanded',String(value));toggle.textContent=value?'Hide items':'Show items';}
  toggle.addEventListener('click',()=>setExpanded(!expanded));
- const openCurrentSale=()=>{if(!allowed()||loading&&!cart)return;if(status==='moved')openRegister?.({drafts:true});else if(cart?.status==='open')openRegister?.({cartId:cart.id});else openRegister?.({newSale:true});};
+ const openCurrentSale=()=>{if(!allowed()||loading&&!cart)return;showTask(document.getElementById('station-register'));if(status==='moved')openRegister?.({drafts:true});else if(cart?.status==='open')openRegister?.({cartId:cart.id});else openRegister?.({newSale:true});};
  cartShortcut.addEventListener('click',openCurrentSale);
  open.addEventListener('click',openCurrentSale);
- saved.addEventListener('click',()=>{if(allowed())openRegister?.({drafts:true});});
+ saved.addEventListener('click',()=>{if(allowed()){showTask(document.getElementById('station-register'));openRegister?.({drafts:true});}});
  function lineIcon(line){if(line.kind==='shipping')return 'truck';const name=String(line.name||'').toLowerCase();if(/\bstamps?\b|postage/.test(name))return 'stamp';if(/\bbox(es)?\b|carton/.test(name))return 'parcel';if(/print|label/.test(name))return 'printer';if(line.category==='packing')return 'packing';return line.itemId?'barcode':'receipt';}
  function render(){
   const s=state(),can=allowed()&&status!=='locked',lines=can&&cart?.status==='open'?cart.lines||[]:[],count=lines.reduce((n,row)=>n+(Number(row.quantity)||0),0),staffButton=document.getElementById('station-staff');
@@ -111,5 +119,5 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
  document.addEventListener('shipsimple:shared-update',event=>{if((event.detail?.domains||[]).some(d=>['all','register','inventory-purchasing'].includes(d)))refresh({force:true});});
  const timer=setInterval(()=>{if(document.visibilityState==='visible')refresh();},2500);
  const fitHeader=()=>{document.documentElement.style.setProperty('--cs-header-height',Math.ceil(header.getBoundingClientRect().height)+'px');document.documentElement.style.setProperty('--cs-viewport-width',document.documentElement.clientWidth+'px');};new ResizeObserver(fitHeader).observe(header);fitHeader();refresh({force:true});
- const controller={refresh,selectCart,get requestedCartId(){return allowed()?chosen():null;},get selectedCartId(){return cart?.status==='open'?cart.id:null;},disconnect(){stopped=true;sequence++;clearInterval(timer);clearTimeout(expiryTimer);cleanupTools();}};header.counterShell=controller;return controller;
+ const controller={refresh,selectCart,get requestedCartId(){return allowed()?chosen():null;},get selectedCartId(){return cart?.status==='open'?cart.id:null;},disconnect(){stopped=true;sequence++;clearInterval(timer);clearTimeout(expiryTimer);primary.removeEventListener('click',taskClicked);document.removeEventListener('close',taskClosed,true);cleanupTools();}};header.counterShell=controller;return controller;
 }

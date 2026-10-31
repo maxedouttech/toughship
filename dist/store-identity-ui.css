@@ -2,3 +2,13 @@
 body[data-store-accent]{--store-accent:#176e70;--store-accent-deep:#115657}body[data-store-accent=blue]{--store-accent:#245f87;--store-accent-deep:#1c4968}body[data-store-accent=forest]{--store-accent:#27644d;--store-accent-deep:#1b4937}body[data-store-accent=plum]{--store-accent:#704c76;--store-accent-deep:#533759}body[data-store-accent=clay]{--store-accent:#935134;--store-accent-deep:#703b25}
 body.cs-shell[data-store-accent]:not([data-store-accent=default]){--green:var(--store-accent);--green-dark:var(--store-accent-deep);--accent:var(--store-accent);--cs-teal:var(--store-accent)}body.cs-shell[data-store-accent]:not([data-store-accent=default]) :is(.primary-button,.cs-cart-open){background:var(--store-accent);border-color:var(--store-accent);color:#fff}body.cs-shell[data-store-accent]:not([data-store-accent=default]) :is(.primary-button,.cs-cart-open):hover:not(:disabled){background:var(--store-accent-deep);border-color:var(--store-accent-deep)}
 @media(max-width:1150px){.si-brand-words>strong{font-size:21px}.si-company-brand{max-width:340px}.cs-brand-area>.brand img.si-brand-logo{max-width:75px;max-height:45px}}@media(max-width:700px){.si-brand-words>strong{font-size:18px}.si-brand-words>small{font-size:10px}.si-company-brand{max-width:240px}.si-welcome-brand>strong{font-size:23px}}
+
+@media screen{
+ .si-swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+ .si-swatch{--si-color:#176e70;min-height:76px;border-radius:14px;padding:15px 13px;gap:10px;position:relative;background:color-mix(in srgb,var(--si-color) 6%,var(--ui-surface,#fff));border-color:color-mix(in srgb,var(--si-color) 25%,var(--ui-border,#cbd6d2));font-weight:700}
+ .si-swatch:has([value=blue]){--si-color:#245f87}.si-swatch:has([value=forest]){--si-color:#27644d}.si-swatch:has([value=plum]){--si-color:#704c76}.si-swatch:has([value=clay]){--si-color:#935134}
+ .si-swatch:has(:checked){border-width:2px;padding:14px 12px;border-color:var(--ui-primary);box-shadow:0 0 0 2px var(--ui-soft)}
+ .si-swatch>span:first-of-type{width:27px;height:27px;flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--si-color) 13%,var(--ui-surface,#fff))}
+ .si-theme-help{margin:0!important;font-size:15px;line-height:1.55;color:var(--ui-muted,var(--muted))}
+ .si-settings-preview{background:var(--ui-soft,var(--surface));border-radius:16px;padding:22px}
+}

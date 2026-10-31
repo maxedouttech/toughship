@@ -143,3 +143,90 @@ body.cs-shell .cs-masthead .station-navigation.cs-tools{margin-left:auto}
 body.counter-station.cs-shell.fast-counter .cs-masthead .station-navigation.cs-tools{margin-left:auto} body.cs-shell .cs-brand-area>.cs-identity{display:grid}
 @media(max-width:430px){body.cs-shell .cs-brand-area{grid-template-columns:minmax(0,1fr)}body.cs-shell .cs-brand-area>.cs-identity{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0;max-width:none;padding:0;border:0}body.cs-shell .cs-brand-area .si-brand-words,body.cs-shell .cs-brand-area .si-brand-words>*{min-width:0;overflow-wrap:anywhere;white-space:normal}}
 body.cs-shell .station-connection>button{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+
+/* One counter header: store identity, signed-in person, then the five daily jobs. */
+html:root body.counter-station.cs-shell .cs-topbar{
+ --cs-menu-surface:var(--ui-surface,#fffefb);--cs-menu-card:var(--ui-soft,#f4f7f5);--cs-menu-hover:var(--ui-raised,#e8f2ed);
+ --cs-menu-ink:var(--ui-text,#294653);--cs-menu-muted:var(--ui-muted,#5f757b);--cs-menu-line:var(--ui-border,#d4dfd9);--cs-menu-icon:var(--ui-primary,#316e6c);
+ background:var(--ui-surface,#fffefb);border-color:var(--ui-border,#d4dfd9);color:var(--ui-text,#294653);
+}
+html:root body.counter-station.cs-shell .cs-masthead{display:grid;grid-template-columns:minmax(200px,1fr) max-content;gap:20px;min-height:96px;padding-block:16px;align-items:center}
+html:root body.counter-station.cs-shell .cs-brand-area{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0;align-content:center}
+html:root body.counter-station.cs-shell .cs-brand-area>.brand{min-width:0;max-width:100%;font-size:26px;line-height:1.2;letter-spacing:-.5px;color:var(--ui-text,#294653)}
+html:root body.counter-station.cs-shell .cs-brand-area>.cs-identity{display:flex;flex-wrap:wrap;align-items:center;gap:7px 13px;min-width:0;max-width:none;padding:0;border:0}
+html:root body.counter-station.cs-shell .cs-identity>strong{font-size:13px;font-weight:750;color:var(--ui-text,#294653)}
+html:root body.counter-station.cs-shell .cs-connection{font-size:12px;line-height:1.4;color:var(--ui-muted,#5f757b)}
+html:root body.counter-station.cs-shell .cs-masthead .cs-utilities{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;width:auto;gap:12px;margin:0;min-width:0}
+html:root body.counter-station.cs-shell .cs-masthead .sg-identity{display:grid;grid-template-columns:max-content max-content;align-items:center;gap:6px 8px;width:auto;min-width:0;padding:0 14px 0 0;border:0;border-right:1px solid var(--ui-border,#d4dfd9)}
+html:root body.counter-station.cs-shell .cs-masthead .sg-who{grid-column:1/-1;min-width:0;margin:0;color:var(--ui-text,#294653);gap:7px}
+html:root body.counter-station.cs-shell .cs-masthead .sg-who>.ss-icon{width:17px;height:17px;min-width:17px;color:var(--ui-primary,#316e6c)}
+html:root body.counter-station.cs-shell .cs-masthead .sg-who strong{max-width:300px;font-size:14px;font-weight:750;line-height:1.3;overflow-wrap:anywhere}
+html:root body.counter-station.cs-shell .cs-masthead .sg-top-button{width:auto;min-width:0;min-height:44px;padding:9px 10px;font-size:14px;line-height:1.3;white-space:normal;color:var(--ui-text,#294653);background:var(--ui-soft,#f4f7f5);border-color:var(--ui-border,#d4dfd9)}
+html:root body.counter-station.cs-shell .cs-masthead .sg-top-button:hover:not(:disabled){background:var(--ui-raised,#e8f2ed);border-color:var(--ui-primary,#316e6c)}
+html:root body.counter-station.cs-shell .cs-masthead .station-navigation.cs-tools{display:flex;margin:0;align-self:stretch;align-items:center}
+html:root body.counter-station.cs-shell .station-navigation.cs-tools{--cs-menu-surface:var(--ui-surface,#fffefb);--cs-menu-card:var(--ui-soft,#f4f7f5);--cs-menu-hover:var(--ui-raised,#e8f2ed);--cs-menu-ink:var(--ui-text,#294653);--cs-menu-muted:var(--ui-muted,#5f757b);--cs-menu-line:var(--ui-border,#d4dfd9);--cs-menu-icon:var(--ui-primary,#316e6c)}
+html:root body.counter-station.cs-shell .station-navigation.cs-tools>#station-staff{display:none!important}
+html:root body.counter-station.cs-shell .station-navigation.cs-tools #cs-tools-content .cs-mobile-staff{display:flex}
+html:root body.counter-station.cs-shell .cs-tools #fast-more-summary{min-height:44px;padding:11px 13px;font-size:14px;border-radius:10px}
+html:root body.counter-station.cs-shell .cs-tools #fast-more-summary:hover,html:root body.counter-station.cs-shell .cs-tools .fast-more-tools[open] #fast-more-summary{border-color:var(--ui-primary,#316e6c)}
+html:root body.counter-station.cs-shell .station-navigation.cs-tools .fast-more-content{width:min(610px,calc(var(--cs-viewport-width,100vw) - 36px));max-height:min(72vh,calc(100dvh - 125px));padding:18px;gap:8px;border-radius:16px;box-shadow:0 15px 50px #102b3226}
+html:root body.counter-station.cs-shell .cs-tools .cs-tools-group-title{font-size:12px;line-height:1.5;font-weight:800;letter-spacing:.065em;padding-inline:3px;margin-bottom:4px}
+html:root body.counter-station.cs-shell .station-navigation.cs-tools #cs-tools-content .cs-tool-button{min-height:54px;padding:12px;font-size:15px;font-weight:650;line-height:1.35;border-radius:10px;overflow-wrap:normal;word-break:normal}
+html:root body.counter-station.cs-shell .cs-tools #station-setup-guide{grid-column:auto}
+html:root body.counter-station.cs-shell .cs-tools #cs-tools-content .cs-tool-button:hover:not(:disabled){border-color:var(--ui-primary,#316e6c)!important}
+html:root body.counter-station.cs-shell .cs-toolbar{display:flex;flex-wrap:nowrap;align-items:stretch;gap:16px;min-height:80px;padding-block:12px;background:var(--ui-soft,#f4f7f5);border-color:var(--ui-border,#d4dfd9)}
+html:root body.counter-station.cs-shell .cs-primary-nav{display:grid;flex:1;grid-template-columns:repeat(3,minmax(0,1.12fr)) repeat(2,minmax(0,1fr));align-items:stretch;gap:7px;min-width:0}
+html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button{display:flex;flex-direction:row;align-items:center;justify-content:center;min-width:0;width:100%;height:auto;min-height:56px;margin:0;padding:10px 12px;gap:8px;border:1px solid transparent;border-radius:10px;font-size:16px;line-height:1.3;color:var(--ui-text,#294653);background:transparent;overflow-wrap:normal;word-break:normal;box-shadow:none}
+html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button>.ss-icon{position:static;inset:auto;transform:none;width:24px;height:24px;min-width:24px;margin:0;color:var(--ui-primary,#316e6c)}
+html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button.cs-package-task{background:var(--ui-surface,#fffefb);border-color:var(--ui-border,#d4dfd9);font-size:14px;font-weight:650}
+html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button.cs-package-task-first{margin-left:8px;width:calc(100% - 8px)}
+html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button.is-current{color:var(--ui-primary,#316e6c);border-color:var(--ui-primary,#316e6c);background:var(--ui-raised,#e8f2ed)}
+html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button:hover:not(:disabled){background:var(--ui-raised,#e8f2ed);border-color:var(--ui-primary,#316e6c)}
+html:root body.counter-station.cs-shell .cs-cart-shortcut{display:grid;grid-template-columns:22px auto auto;align-content:center;justify-content:start;gap:3px 8px;min-width:162px;min-height:56px;width:auto;margin:0;padding:8px 13px;align-self:stretch;flex-direction:row;border-radius:10px;background:var(--ui-surface,#fffefb);color:var(--ui-text,#294653);border-color:var(--ui-border,#d4dfd9)}
+html:root body.counter-station.cs-shell .cs-cart-shortcut>.ss-icon{grid-column:1;grid-row:1/3;min-width:22px;width:22px;height:22px;color:var(--ui-primary,#316e6c)}
+html:root body.counter-station.cs-shell .cs-cart-shortcut>span:not(.cs-cart-badge){display:block;grid-column:2;grid-row:1;font-size:12px;font-weight:650;line-height:1.2;white-space:normal}
+html:root body.counter-station.cs-shell .cs-cart-shortcut>.cs-cart-badge{grid-column:3;grid-row:1;min-width:18px;padding:2px 5px;font-size:11px;background:var(--ui-raised,#e8f2ed);color:var(--ui-text,#294653)}
+html:root body.counter-station.cs-shell .cs-cart-shortcut>strong{grid-column:2/4;grid-row:2;font-size:20px;line-height:1.25;margin:0;color:var(--ui-text,#294653)}
+@media(max-width:1050px){
+ html:root body.counter-station.cs-shell .cs-masthead{grid-template-columns:minmax(0,1fr);gap:12px;padding-block:14px}
+ html:root body.counter-station.cs-shell .cs-masthead .cs-utilities{width:100%;justify-content:space-between}
+ html:root body.counter-station.cs-shell .cs-masthead .sg-identity{display:flex;flex-wrap:wrap;border:0;padding:0;gap:8px}
+ html:root body.counter-station.cs-shell .cs-masthead .sg-who{margin-right:5px;flex:none}
+ html:root body.counter-station.cs-shell .cs-masthead .sg-who strong{max-width:230px}
+ html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button{padding:9px 7px;font-size:14px;gap:6px}
+ html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button.cs-package-task{font-size:13px}
+ html:root body.counter-station.cs-shell .cs-cart-shortcut{min-width:135px;padding-inline:10px}
+}
+@media(max-width:760px){
+ html:root body.counter-station.cs-shell .cs-topbar{position:static}
+ html:root body.counter-station.cs-shell .cs-masthead{padding-inline:16px}
+ html:root body.counter-station.cs-shell .cs-masthead .cs-utilities{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px}
+ html:root body.counter-station.cs-shell .cs-masthead .sg-identity{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%}
+ html:root body.counter-station.cs-shell .cs-masthead .sg-who{grid-column:1/-1;max-width:none;margin:0}
+ html:root body.counter-station.cs-shell .cs-masthead .sg-who strong{max-width:none}
+ html:root body.counter-station.cs-shell .cs-masthead .sg-top-button{min-height:44px;width:100%;font-size:14px;padding:8px}
+ html:root body.counter-station.cs-shell .cs-toolbar{flex-wrap:wrap;padding:10px 14px;gap:10px}
+ html:root body.counter-station.cs-shell .cs-primary-nav{grid-template-columns:repeat(6,minmax(0,1fr));flex-basis:100%;gap:7px}
+ html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button{grid-column:span 2;min-height:52px;padding:9px;gap:7px}
+ html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button.cs-package-task{grid-column:span 3;font-size:14px;min-height:46px}
+ html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button.cs-package-task-first{margin:0;width:100%}
+ html:root body.counter-station.cs-shell .cs-cart-shortcut{grid-template-columns:22px minmax(0,1fr) auto auto;align-items:center;min-height:46px;width:100%;padding:9px 12px;gap:8px}
+ html:root body.counter-station.cs-shell .cs-cart-shortcut>.ss-icon{grid-column:1;grid-row:1}
+ html:root body.counter-station.cs-shell .cs-cart-shortcut>span:not(.cs-cart-badge){grid-column:2;grid-row:1;font-size:13px}
+ html:root body.counter-station.cs-shell .cs-cart-shortcut>.cs-cart-badge{grid-column:3;grid-row:1}
+ html:root body.counter-station.cs-shell .cs-cart-shortcut>strong{grid-column:4;grid-row:1;font-size:18px}
+ html:root body.counter-station.cs-shell .station-navigation.cs-tools .fast-more-content{position:absolute;right:0;width:min(610px,calc(var(--cs-viewport-width,100vw) - 28px));max-height:65dvh;padding:13px}
+}
+@media(max-width:430px){
+ html:root body.counter-station.cs-shell .cs-brand-area>.brand{font-size:24px}
+ html:root body.counter-station.cs-shell .cs-masthead .cs-utilities{grid-template-columns:minmax(0,1fr);gap:8px}
+ html:root body.counter-station.cs-shell .cs-masthead .station-navigation.cs-tools{width:100%;justify-self:stretch;justify-content:stretch}
+ html:root body.counter-station.cs-shell .cs-tools .fast-more-tools{width:100%}
+ html:root body.counter-station.cs-shell .cs-tools #fast-more-summary{justify-content:space-between;min-height:42px}
+ html:root body.counter-station.cs-shell .cs-tools #fast-more-summary>span:not(.cs-tools-chevron){flex:1;text-align:left}
+ html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button{flex-direction:column;gap:4px;padding:8px 5px;font-size:13px}
+ html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button.cs-package-task{flex-direction:row;min-height:48px;font-size:13px}
+ html:root body.counter-station.cs-shell .station-navigation.cs-tools .fast-more-content{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:no-preference){html:root body.counter-station.cs-shell .cs-topbar button,html:root body.counter-station.cs-shell #fast-more-summary{transition:background-color .14s,border-color .14s}}
+

@@ -1,17 +1,18 @@
 /* Shared screen surfaces. Printed receipts, label rasters and paper sizes keep their own rules. */
 @media screen {
  body.counter-station.cs-shell {
-  --ui-bg:#f2f3ef;--ui-surface:#ffffff;--ui-soft:#edf3f1;--ui-raised:#f8faf8;
-  --ui-text:#223746;--ui-muted:#536974;--ui-border:#c7d6d2;--ui-primary:#176e70;
+  --ui-primary:var(--store-accent,#176e70);
+  --ui-bg:color-mix(in srgb,var(--store-accent,#176e70) 6%,#f7f7f3);--ui-surface:color-mix(in srgb,var(--store-accent,#176e70) 1.5%,#fff);--ui-soft:color-mix(in srgb,var(--store-accent,#176e70) 10%,#f9faf7);--ui-raised:color-mix(in srgb,var(--store-accent,#176e70) 4%,#fff);
+  --ui-text:color-mix(in srgb,var(--store-accent,#176e70) 18%,#24333c);--ui-muted:color-mix(in srgb,var(--store-accent,#176e70) 15%,#53636b);--ui-border:color-mix(in srgb,var(--store-accent,#176e70) 22%,#dce2df);
   --ui-primary-ink:#ffffff;--ui-focus:#a46c22;--ui-danger:#a23e31;
   --ink:var(--ui-text);--muted:var(--ui-muted);--white:var(--ui-surface);--surface:var(--ui-surface);
-  --line:var(--ui-border);--border:var(--ui-border);--green:var(--ui-primary);--green-dark:#115657;
+  --line:var(--ui-border);--border:var(--ui-border);--green:var(--ui-primary);--green-dark:var(--store-accent-deep,#115657);
   --accent:var(--ui-primary);--teal:var(--ui-primary);--paper:var(--ui-bg);
  }
  html[data-counter-theme=dark] body.counter-station.cs-shell {
-  --ui-bg:#17282e;--ui-surface:#21373f;--ui-soft:#2b444b;--ui-raised:#263e46;
-  --ui-text:#eef5f4;--ui-muted:#c1d1d2;--ui-border:#69858a;--ui-primary:#8bdbcc;
-  --ui-primary-ink:#15332f;--ui-focus:#edc17b;--ui-danger:#ffb7a7;
+  --ui-bg:color-mix(in srgb,var(--store-accent,#176e70) 12%,#182329);--ui-surface:color-mix(in srgb,var(--store-accent,#176e70) 17%,#25343a);--ui-soft:color-mix(in srgb,var(--store-accent,#176e70) 23%,#2d3d44);--ui-raised:color-mix(in srgb,var(--store-accent,#176e70) 20%,#293a40);
+  --ui-text:#eef5f4;--ui-muted:#c1d1d2;--ui-border:color-mix(in srgb,var(--store-accent,#176e70) 19%,#7f9599);--ui-primary:color-mix(in srgb,var(--store-accent,#176e70) 28%,#edf9f6);
+  --ui-primary-ink:#192e33;--ui-focus:#edc17b;--ui-danger:#ffb7a7;
   --ink:var(--ui-text);--muted:var(--ui-muted);--white:var(--ui-surface);--surface:var(--ui-surface);
   --line:var(--ui-border);--border:var(--ui-border);--green:var(--ui-primary);--accent:var(--ui-primary);
  }
@@ -32,7 +33,7 @@
   font-family:inherit!important;line-height:1.35;color:var(--ui-text)!important;background:var(--ui-surface)!important;
   border-color:var(--ui-border)!important;white-space:normal;overflow-wrap:break-word;
  }
- body.cs-shell dialog button:is(.primary-button,.register-primary,.ms-primary,.ca-primary,.staff-primary,.ri-primary,.ip-primary,.mf-primary,.rh-primary,.rc-primary,.sg-primary,.sg-entry-primary,.dc-primary,.sn-primary,.cu-primary,.il-primary,.ld-primary,.cb-primary,.bk-primary,.nt-primary,.np-primary,.cl-primary,.ci-primary,.cp-primary,.returns-primary,.rt-primary){
+ body.cs-shell dialog button:is(.primary-button,.register-primary,.ms-primary,.ca-primary,.staff-primary,.ri-primary,.ip-primary,.mf-primary,.rh-primary,.rc-primary,.sg-primary,.sg-entry-primary,.dc-primary,.sn-primary,.cu-primary,.il-primary,.ld-primary,.cb-primary,.bk-primary,.nt-primary,.np-primary,.cl-primary,.ci-primary,.cp-primary,.returns-primary,.rt-primary,.pkg-primary){
   background:var(--ui-primary)!important;border-color:var(--ui-primary)!important;color:var(--ui-primary-ink)!important;
  }
  body.cs-shell dialog button:is([aria-pressed=true],[aria-selected=true],.active,.is-active){border-color:var(--ui-primary)!important;background:var(--ui-soft)!important;color:var(--ui-text)!important}
@@ -74,4 +75,72 @@
   body.cs-shell.fast-counter.counter-station .fast-contact-tools>:is(label,button,.counter-status){grid-column:1!important;grid-row:auto!important;min-width:0;width:100%}
  }
  @media(prefers-reduced-motion:reduce){body.cs-shell dialog,body.cs-shell dialog *{scroll-behavior:auto!important}}
+}
+
+/* One palette for the whole screen, including older tools. Keep status colors and printed paper independent. */
+@media screen {
+ html body.counter-station.cs-shell[data-store-accent] {
+  --ss-surface:var(--ui-surface);--ss-soft:var(--ui-soft);--ss-raised:var(--ui-raised);
+  --ss-text:var(--ui-text);--ss-muted:var(--ui-muted);--ss-border:var(--ui-border);--ss-primary:var(--ui-primary);
+  --lime:var(--ui-soft);--cs-focus:var(--ui-focus);
+  background:var(--ui-bg);color:var(--ui-text);accent-color:var(--ui-primary);
+ }
+ html body.counter-station.cs-shell[data-store-accent] dialog {
+  --ae-bg:var(--ui-bg);--ae-panel:var(--ui-surface);--ae-text:var(--ui-text);--ae-muted:var(--ui-muted);--ae-line:var(--ui-border);
+  --nt-bg:var(--ui-bg);--nt-panel:var(--ui-surface);--nt-text:var(--ui-text);--nt-muted:var(--ui-muted);--nt-line:var(--ui-border);
+  --pb-bg:var(--ui-bg);--pb-panel:var(--ui-surface);--pb-text:var(--ui-text);--pb-muted:var(--ui-muted);--pb-line:var(--ui-border);
+  --so-bg:var(--ui-bg);--so-panel:var(--ui-surface);--so-text:var(--ui-text);--so-muted:var(--ui-muted);--so-line:var(--ui-border);
+  --cb-bg:var(--ui-bg);--cb-card:var(--ui-surface);--cb-ink:var(--ui-text);--cb-muted:var(--ui-muted);--cb-line:var(--ui-border);--cb-accent:var(--ui-primary);--cb-wash:var(--ui-soft);
+  --register-ink:var(--ui-text);--register-muted:var(--ui-muted);--register-line:var(--ui-border);
+  --staff-ink:var(--ui-text);--staff-muted:var(--ui-muted);--staff-line:var(--ui-border);--staff-teal:var(--ui-primary);
+  --si-soft:var(--ui-soft);
+ }
+ html body.counter-station.cs-shell[data-store-accent] :is(.panel,.price-panel,.people-card,.station-mini-summary,.station-connection,.quiet-card,.carrier-card,.rate-option,.package-box,.station-payment,.station-manual-payment,.station-auto-payment,.cs-cart-panel) {
+  background:var(--ui-surface)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;
+ }
+ html body.counter-station.cs-shell[data-store-accent] :is(.people-heading,.people-recipient .people-heading,.box-legend,.cs-cart-heading,.carrier-card .carrier-heading,.station-mini-summary,.carrier-explainer,.people-store-origin,.station-step-navigation) {
+  background:var(--ui-soft)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;
+ }
+ html body.counter-station.cs-shell[data-store-accent] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea) {
+  background:var(--ui-surface)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;
+ }
+ html body.counter-station.cs-shell[data-store-accent] :is(.primary-button,.cs-cart-open) {
+  background:var(--ui-primary)!important;color:var(--ui-primary-ink)!important;border-color:var(--ui-primary)!important;
+ }
+ html body.counter-station.cs-shell[data-store-accent] :is(.primary-button,.cs-cart-open):hover:not(:disabled) {filter:brightness(.94)}
+ html body.counter-station.cs-shell[data-store-accent] :is(.secondary-button,.setup-button,.packing-quantity button) {
+  background:var(--ui-surface)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;
+ }
+ html body.counter-station.cs-shell[data-store-accent] :is(.secondary-button,.setup-button,.packing-quantity button):hover:not(:disabled) {background:var(--ui-soft)!important}
+ html body.counter-station.cs-shell[data-store-accent] :is(.carrier-link,.station-carrier-link) {background:var(--ui-raised)!important;color:var(--ui-primary)!important;border-color:var(--ui-border)!important}
+ html body.counter-station.cs-shell[data-store-accent] :is(.primary-button,.cs-cart-open,.register-primary,.pkg-primary) .ss-icon {color:inherit!important}
+ html body.counter-station.cs-shell[data-store-accent] dialog :is(.cw-workspace-head,.pkg-header,.packing-admin-heading,.ct-heading,.cb-head,.ld-head,.mf-head,.ip-head,.pb-heading,.pp-heading,.sg-head,.mi-head,.psl-head,.bk-head) {
+  background:var(--ui-soft)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;
+ }
+ html body.counter-station.cs-shell[data-store-accent] dialog :is(.pkg-footer,.ri-foot,.ms-footer,.rd-foot,.dc-footer,.ip-foot,.mf-foot,.ca-footer,.cu-footer,.packing-admin-footer,.sg-footer) {
+  background:var(--ui-surface)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;
+ }
+ html body.counter-station.cs-shell[data-store-accent] dialog :is(.cc-panel,.cc-group,.cc-record,.ct-panel,.ct-summary,.ld-panel,.ld-card,.mf-panel,.mf-record,.ip-panel,.ip-card,.ip-order,.ip-vendor,.pb-panel,.pb-row,.pp-notes,.pp-carriers,.ae-panel,.nt-panel,.nt-card,.so-panel,.so-card,.cb-panel,.cb-card,.cb-summary,.bk-panel,.bk-card,.mi-panel,.psl-card,.ri-item,.ri-edit-section,.register-discount-editor,.register-customer,.register-other-service,.register-payment,.register-service-price,.register-line,.register-cash,.register-tenders,.register-actions) {
+  background:var(--ui-surface)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;
+ }
+ html body.counter-station.cs-shell[data-store-accent] dialog :is(.pkg-pieces li,.cc-owner,.ct-step,.ld-controls,.mf-tabs,.ip-tabs,.pb-summary,.ae-summary,.nt-settings,.so-summary,.cb-filter,.cb-totals,.ri-filter-bar,.ri-stock-review,.register-receipt-wording,.register-receipt-sample,.register-barcode-check,.register-card-unavailable) {
+  background:var(--ui-raised)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;
+ }
+ html body.counter-station.cs-shell[data-store-accent] dialog :is(.pkg-intro,.pkg-meta,.pkg-person,.pkg-hint,.cc-help,.cc-intro,.ct-help,.cb-help,.ld-help,.mf-help,.pb-help,.ae-help,.nt-help,.so-help,.ri-subtitle,.ri-item-meta) {color:var(--ui-muted)!important}
+ html body.counter-station.cs-shell[data-store-accent] #manager-dialog.settings-hub {
+  --settings-soft:var(--ui-soft);--settings-card:var(--ui-surface);--settings-card-hover:var(--ui-soft);--settings-card-line:var(--ui-border);--settings-welcome:var(--ui-soft);--settings-welcome-ink:var(--ui-text);
+ }
+ html body.counter-station.cs-shell[data-store-accent] #manager-dialog.settings-hub :is(.settings-welcome,.settings-trail,.settings-find,#manager-message,.settings-task-panel>:is(section,form,details,div,nav)) {
+  background:var(--ui-raised)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;
+ }
+ html body.counter-station.cs-shell[data-store-accent] #manager-dialog.settings-hub :is(.settings-overview-card,.settings-quick-button,.settings-task-choice) {background:var(--ui-surface)!important;border-color:var(--ui-border)!important}
+ html body.counter-station.cs-shell[data-store-accent] #manager-dialog.settings-hub :is(.settings-overview-card,.settings-quick-button,.settings-task-choice):hover:not(:disabled) {background:var(--ui-soft)!important;border-color:var(--ui-primary)!important}
+ html body.counter-station.cs-shell[data-store-accent] #manager-dialog.settings-hub :is(.ss-icon,.settings-task-choice>.ss-icon,.settings-overview-card>.ss-icon) {color:var(--ui-primary)!important}
+ html body.counter-station.cs-shell[data-store-accent] :is(.ss-icon,.text-button,.markup-button) {color:var(--ui-primary)}
+ html body.counter-station.cs-shell[data-store-accent] #staff-entry-dialog :is(.sg-entry-picture,.sg-entry-intro,.sg-entry-welcome) {background:var(--ui-soft)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important}
+ html body.counter-station.cs-shell[data-store-accent] #staff-entry-dialog .sg-entry-primary {background:var(--ui-primary)!important;color:var(--ui-primary-ink)!important;border-color:var(--ui-primary)!important}
+ html body.counter-station.cs-shell[data-store-accent] #postage-prices-dialog>header {background:var(--ui-soft)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important}
+ html body.counter-station.cs-shell[data-store-accent] #postage-prices-dialog :is(.pp-card,.pp-price,.pp-row) {background:var(--ui-surface)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important}
+ html body.counter-station.cs-shell[data-store-accent] :is(.counter-number-pad,.counter-number-pad output) {background:var(--ui-surface)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important}
+ html body.counter-station.cs-shell[data-store-accent] dialog button:is(.danger-button,.register-danger,.ms-danger,.ca-danger,.staff-danger,.ri-danger) {color:var(--ui-danger)!important;border-color:var(--ui-danger)!important}
 }
