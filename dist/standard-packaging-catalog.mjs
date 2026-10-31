@@ -126,4 +126,6 @@ export const STANDARD_PACKAGING_CATALOG=Object.freeze(catalog);
 const byId=new Map(catalog.map(entry=>[entry.id,entry]));
 export const standardPackagingById=id=>byId.get(id);
 export function catalogOutsideDimensions(id){const entry=byId.get(id);if(entry?.dimensionBasis!=='outside')return {};return Object.fromEntries(['length','width','height'].slice(0,entry.publishedDimensions.length).map((key,index)=>[key,entry.publishedDimensions[index]]));}
+// Published sizes are editable starting values, not a verified packed outside measurement.
+export function catalogPrefillDimensions(id){const entry=byId.get(id);if(!entry||!['outside','unspecified'].includes(entry.dimensionBasis))return {};return Object.fromEntries(['length','width','height'].slice(0,entry.publishedDimensions.length).map((key,index)=>[key,entry.publishedDimensions[index]]));}
 export function catalogSizeLabel(entry){return entry.publishedDimensions.length?entry.publishedDimensions.join(' × ')+' in':'Measure the actual package';}

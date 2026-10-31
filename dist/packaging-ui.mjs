@@ -1,6 +1,6 @@
 import {CARRIER_PACKAGING,normalizePackagingDetails,normalizePackagingChoice,packagingDescription} from './packaging-core.mjs';
 import {postalEligibility} from './mailing-policy.mjs';
-import {STANDARD_PACKAGING_CATALOG,PACKAGING_CATALOG_SOURCES,standardPackagingById,catalogOutsideDimensions,catalogSizeLabel} from './standard-packaging-catalog.mjs';
+import {STANDARD_PACKAGING_CATALOG,PACKAGING_CATALOG_SOURCES,standardPackagingById,catalogPrefillDimensions,catalogSizeLabel} from './standard-packaging-catalog.mjs';
 const el=(tag,text,css)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(css)node.className=css;return node;};
 let current;
 export function getPackagingInput(){return current?.read();}
@@ -29,13 +29,13 @@ export function initPackaging({getContext,invalidatePackage,announce=()=>{}}={})
         group.kind.value=kind;group.kind.dispatchEvent(new Event('change',{bubbles:true}));
         group.certified.checked=group.returnReceipt.checked=group.mailingConfirm.checked=group.machinable.checked=false;group.confirm.checked=false;
         if(entry.carrier){group.carrierType.value=entry.predefinedPackage;group.carrierType.dispatchEvent(new Event('change',{bubbles:true}));}
-        const outside=catalogOutsideDimensions(entry.id);for(const name of ['length','width','height']){const field=group.row.querySelector(group.row.id==='box-1'?'#'+name:'[data-box-field="'+name+'"]');if(field){field.value=outside[name]===undefined?'':String(outside[name]);field.dispatchEvent(new Event('input',{bubbles:true}));}}
+        const size=catalogPrefillDimensions(entry.id);for(const name of ['length','width','height']){const field=group.row.querySelector(group.row.id==='box-1'?'#'+name:'[data-box-field="'+name+'"]');if(field){field.value=size[name]===undefined?'':String(size[name]);field.dispatchEvent(new Event('input',{bubbles:true}));}}
         select.value=entry.id;status.replaceChildren();status.hidden=false;
-        const basis=entry.dimensionBasis==='outside'?'Published outside size filled in. Check the actual package.':entry.dimensionBasis==='inside'?'Published inside size is a reference only. Measure the packed outside and enter it below.':'Published size is a reference only. Measure the packed outside and enter it below.';
+        const basis=Object.keys(size).length===3?'Standard size filled in. Check the packed outside size.':Object.keys(size).length===2?'Length and width filled in. Enter the packed thickness in Height.':'Measure the packed outside size and enter Length, Width and Height.';
         const details=el('details');details.append(el('summary','Package details'),el('p',entry.note));status.append(el('span',basis),details);
         const link=el('a','Official package details');link.href=PACKAGING_CATALOG_SOURCES[entry.source].url;link.target='_blank';link.rel='noopener noreferrer';details.append(link);
         group.panel.open=!!entry.carrier||entry.ownKind!=='box';changed(group);document.dispatchEvent(new CustomEvent('shipsimple:standard-package-picked',{detail:{rowId:group.row.id}}));
-        const target=entry.carrier&&Object.keys(outside).length===3?group.confirm:group.row.querySelector(group.row.id==='box-1'?'#length':'[data-box-field="length"]');target?.focus();
+        const missing=['length','width','height'].find(name=>size[name]===undefined),next=missing||'length',target=missing||!entry.carrier?group.row.querySelector(group.row.id==='box-1'?'#'+next:'[data-box-field="'+next+'"]'):group.confirm;target?.focus();
       }finally{group.catalogApplying=false;}
     });
     for(const field of [group.kind,group.carrierType])field.addEventListener('change',()=>{if(group.catalogApplying)return;const entry=standardPackagingById(select.value);if(entry&&(group.kind.value!==(entry.carrier||entry.ownKind)||entry.carrier&&group.carrierType.value!==entry.predefinedPackage))clearCatalog(group);});

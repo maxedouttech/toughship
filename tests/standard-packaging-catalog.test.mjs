@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {STANDARD_PACKAGING_CATALOG as catalog,PACKAGING_CATALOG_SOURCES,standardPackagingById,catalogOutsideDimensions,catalogSizeLabel} from '../dist/standard-packaging-catalog.mjs';
+import {STANDARD_PACKAGING_CATALOG as catalog,PACKAGING_CATALOG_SOURCES,standardPackagingById,catalogOutsideDimensions,catalogPrefillDimensions,catalogSizeLabel} from '../dist/standard-packaging-catalog.mjs';
 import {CARRIER_PACKAGING,normalizePackagingChoice} from '../dist/packaging-core.mjs';
 
 test('the preloaded catalog has unique stable IDs and official dated provenance without costs or weights',()=>{
@@ -24,4 +24,25 @@ test('USPS non-flat boxes and envelopes map to measured families rather than a f
 });
 test('source references never present unknown envelope thickness or carton capacity as outside size',()=>{
   for(const row of catalog.filter(row=>row.publishedDimensions.length<3))assert.equal(Object.hasOwn(catalogOutsideDimensions(row.id),'height'),false);assert.equal(catalogSizeLabel(standardPackagingById('ups-letter')),'Measure the actual package');assert.equal(standardPackagingById('usps-priority-shoe').publishedDimensions[0],14.875);assert.equal(standardPackagingById('usps-express-medium').publishedDimensions[2],5.75);
+});
+
+
+test('published standard boxes prefill available editable dimensions without changing outside-size provenance',()=>{
+  assert.deepEqual(catalogPrefillDimensions('ups-store-6-6-6'),{length:6,width:6,height:6});
+  assert.deepEqual(catalogPrefillDimensions('fedex-small-flat'),{length:12.375,width:10.875,height:1.5});
+  assert.deepEqual(catalogPrefillDimensions('ups-small-express'),{length:13,width:11,height:2});
+  assert.deepEqual(catalogPrefillDimensions('usps-flat-small'),{length:8.6875,width:5.4375,height:1.75});
+  assert.deepEqual(catalogOutsideDimensions('fedex-small-flat'),{});
+  const size=catalogPrefillDimensions('ups-store-6-6-6');size.length=999;
+  assert.equal(catalogPrefillDimensions('ups-store-6-6-6').length,6);
+});
+
+test('envelope prefills leave packed thickness unknown and absent package sizes stay empty',()=>{
+  assert.deepEqual(catalogPrefillDimensions('fedex-envelope'),{length:12.5,width:9.5});
+  assert.deepEqual(catalogPrefillDimensions('usps-flat-envelope'),{length:12.5,width:9.5});
+  assert.deepEqual(catalogPrefillDimensions('readypost-small-bubble'),{length:12,width:8.5});
+  for(const entry of catalog.filter(row=>row.publishedDimensions.length<3))assert.equal(Object.hasOwn(catalogPrefillDimensions(entry.id),'height'),false);
+  assert.deepEqual(catalogPrefillDimensions('ups-letter'),{});
+  assert.deepEqual(catalogPrefillDimensions('unknown'),{});
+  assert.deepEqual(catalogPrefillDimensions('__proto__'),{});
 });

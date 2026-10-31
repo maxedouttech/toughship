@@ -6,7 +6,9 @@ The data and each row's source, date and dimension basis are in `dist/standard-p
 
 ## How measurements are used
 
-Only dimensions explicitly identified by the official source as **outside** measurements fill the shipping fields. Published inside sizes and sizes whose basis is unspecified are references. Selecting one clears all previous length, width and height, so an old package cannot silently supply the new package's dimensions. Staff measure the packed outside and enter it. A missing envelope thickness is never guessed.
+Selecting a standard package fills its available published dimensions as editable starting values. Staff check the packed outside size and correct it when needed. The catalog retains whether its source explicitly identifies outside dimensions; an unspecified published size is not represented as a verified outside measurement. Published inside dimensions are not used to fill shipping measurements.
+
+For envelopes and mailers with only two published dimensions, Length and Width fill automatically, Height clears, and the cursor moves to Height for the packed thickness. If no published size is available, all three measurements clear. Missing dimensions are never guessed or carried over from the previous package.
 
 Actual packed weight and contents value are not supplied or changed by the catalog. Every selection invalidates previous prices. The actual carrier-package confirmation is reset when a different product is chosen. Choosing an ordinary store box resets any prior branded classification. A new same-size box copies dimensions only; it starts as an own box with blank weight and no carrier-package approval.
 
@@ -31,7 +33,7 @@ The catalog uses the application's exact existing carrier-package codes, so a US
 | --- | --- | --- |
 | [FedEx US packaging table](https://www.fedex.com/en-us/shipping/one-rate.html) | Envelope variants, extra-small through extra-large box variants, Pak variants, Tube | The US table does not identify outside measurements; reference only |
 | [UPS WorldShip package types](https://www.ups.com/worldshiphelp/WSA/ENG/AppHelp/mergedProjects/CORE/Codes/Package_Type_Codes.htm) | Express small/medium/large, Letter, Pak, Tube, 10 kg and 25 kg boxes | Reference only; no outside basis is stated |
-| [USPS Flat Rate quick reference](https://pe.usps.com/text/dmm100/flat-rate-reference.htm) | Ordinary Priority Mail and Priority Mail Express Flat Rate envelopes; small, both medium forms and large Flat Rate boxes | Only its explicitly outside-labelled box measurements autofill |
+| [USPS Flat Rate quick reference](https://pe.usps.com/text/dmm100/flat-rate-reference.htm) | Ordinary Priority Mail and Priority Mail Express Flat Rate envelopes; small, both medium forms and large Flat Rate boxes | Available published sizes prefill; box measurements explicitly labelled outside retain that provenance |
 
 The FedEx source supplies package sizes; its advertised shipping prices are not imported. The current provider request retains the existing exclusion of inferred FedEx One Rate eligibility. UPS express, tube and kilogram packaging retains carrier restrictions; the catalog does not make it available for Ground or automatically request UPS Simple Rate.
 
@@ -53,7 +55,7 @@ These are not Flat Rate packages. Each linked product's Specifications section e
 | [Express Side-Loading Medium Box](https://store.usps.com/store/product/priority-mail-express-side-loading-medium-box-P_O_1093) | `ExpressMailBox`; measured Priority Mail Express |
 | [Dual-use Small Tube Box](https://store.usps.com/store/product/dual-use-priority-mailpriority-mail-express-small-tube-box-P_O_1098S) | Two explicit choices, one for each service family; check the prepared side |
 
-[Priority Mail Poly Envelope](https://store.usps.com/store/product/priority-mail-tyvek-envelopes-P_EP_14) and the [USPS envelope catalog](https://store.usps.com/store/shipping-supplies/boxes/envelopes/_/N-yz4qdpZzlq46u) also provide references for the non-flat poly and Express window envelopes. Their filled outside measurements, including thickness, must be entered.
+[Priority Mail Poly Envelope](https://store.usps.com/store/product/priority-mail-tyvek-envelopes-P_EP_14) and the [USPS envelope catalog](https://store.usps.com/store/shipping-supplies/boxes/envelopes/_/N-yz4qdpZzlq46u) also provide references for the non-flat poly and Express window envelopes. Their published Length and Width prefill; staff check the filled outside measurements and enter the actual packed thickness.
 
 `PriorityMailBox` and `ExpressMailBox` are application allowlist aliases, not EasyPost predefined-package names. Their requests send actual dimensions and weight, retain the reviewed carrier choice in the immutable quote proof, and filter both prices and purchase to exact supported domestic Priority or Express services. Ground Advantage is not offered for these packages. Native direct adapters still refuse unsupported branded classification rather than sending it as own packaging.
 
