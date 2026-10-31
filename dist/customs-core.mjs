@@ -13,7 +13,7 @@ export function normalizeInternationalCustoms(input,pieces){
   if(!Array.isArray(pieces)||!pieces.length||!Array.isArray(input.boxes)||input.boxes.length!==pieces.length)fail('List the contents of every box separately before finding international prices.');
   let valueCents=0,itemCount=0;
   const boxes=input.boxes.map((box,index)=>{
-    if(box?.sequenceNumber!==index+1||!Array.isArray(box.items)||box.items.length>20||reason!=='DOCUMENTS'&&!box.items.length||reason==='DOCUMENTS'&&box.items.length)fail('Goods need itemized entries for every box. Choose Documents only only when all boxes contain documents without goods.');
+    if(box?.sequenceNumber!==index+1||!Array.isArray(box.items)||box.items.length>20||reason!=='DOCUMENTS'&&!box.items.length||reason==='DOCUMENTS'&&box.items.length)fail('Goods need itemized entries for every box. Choose Documents only when all boxes contain documents without goods.');
     let netWeight=0;
     const items=box.items.map(raw=>{
       if(++itemCount>100)fail('Use no more than 100 customs entries across the shipment.');
@@ -31,3 +31,31 @@ export function normalizeInternationalCustoms(input,pieces){
   return {version:2,reason,signer,exportStatement,invoiceNumber,confirmed:true,exportConfirmed:true,dutiesPayer:'recipient',boxes,valueCents};
 }
 export function easyPostCustomsInfo(customs,box){return {contents_type:{SALE:'merchandise',GIFT:'gift',RETURN:'returned_goods',SAMPLE:'sample',DOCUMENTS:'documents'}[customs.reason],customs_certify:true,customs_signer:customs.signer,eel_pfc:customs.exportStatement,non_delivery_option:'return',restriction_type:'none',customs_items:box.items.map(item=>({description:item.description,hs_tariff_number:item.hsCode,origin_country:item.countryOfManufacture,quantity:item.quantity,value:(item.unitValueCents*item.quantity/100).toFixed(2),weight:item.unitWeightMilliOunces*item.quantity/1000,currency:'USD'}))};}
+
+// These prompts help staff obtain the shipper's facts. They do not classify an
+// item, select an exemption, calculate duties or assert customs acceptance.
+export const CUSTOMS_HELP=Object.freeze([
+ {id:'descriptions',label:'Customs form & description help',url:'https://www.usps.com/international/customs-forms.htm'},
+ {id:'classification',label:'U.S. Census export classification help',url:'https://www.census.gov/foreign-trade/schedules/b/index.html'},
+ {id:'export',label:'U.S. Census export filing guidance',url:'https://www.census.gov/foreign-trade/regulations/index.html'},
+ {id:'destination',label:'USPS destination-country rules',url:'https://pe.usps.com/text/imm/immctry.htm'}
+]);
+const genericDescriptions=new Set(['gift','gifts','goods','merchandise','clothes','clothing','electronics','parts','personal items','personal effects','stuff','misc','miscellaneous','sample','samples','tools','medicine','health and beauty products','food']);
+export function customsDescriptionAdvice(value){
+ const description=typeof value==='string'?value.trim().replace(/\s+/g,' '):'';
+ return !description?'Describe the actual item, its material and its use.':genericDescriptions.has(description.toLocaleLowerCase('en-US'))?'Be more specific. Include the item, its material and what it is used for.':'';
+}
+export function customsWorksheetSummary(input){
+ const items=Array.isArray(input?.boxes)?input.boxes.flatMap(box=>Array.isArray(box?.items)?box.items:[]):[],documents=input?.reason==='DOCUMENTS';let valueCents=0,complete=documents,descriptionsToReview=0;const classifications=new Map();
+ if(!documents)complete=items.length>0;
+ for(const item of items){
+  if(customsDescriptionAdvice(item?.description))descriptionsToReview++;
+  const quantity=Number(item?.quantity),unitValueCents=item?.unitValueCents===undefined?parseMoneyToCents(item?.unitValue):item.unitValueCents;
+  if(!Number.isSafeInteger(quantity)||quantity<1||quantity>9999||!Number.isSafeInteger(unitValueCents)||unitValueCents<1||quantity*unitValueCents>10000000){complete=false;continue;}
+  const line=quantity*unitValueCents;valueCents+=line;
+  const code=typeof item.hsCode==='string'?item.hsCode.replace(/[. ]/g,''):'',origin=String(item.countryOfManufacture||'').toUpperCase();
+  if(/^\d{6,10}$/.test(code)&&/^[A-Z]{2}$/.test(origin)){const key=code+':'+(origin==='US'?'US':'foreign');classifications.set(key,(classifications.get(key)||0)+line);}
+ }
+ if(!Number.isSafeInteger(valueCents)||valueCents>10000000)complete=false;
+ return {documents,itemCount:items.length,valueCents,complete,descriptionsToReview,exportValueReview:[...classifications.values()].some(value=>value>250000)};
+}

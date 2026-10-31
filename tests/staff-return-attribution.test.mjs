@@ -6,6 +6,7 @@ import path from 'node:path';
 import {tmpdir} from 'node:os';
 import {createOperationsStore,validateOperationsSnapshot} from '../lib/operations.mjs';
 import {createOperationsApi} from '../lib/operations-api.mjs';
+import {createShippingService} from '../lib/shipping.mjs';
 import {createStaffStore} from '../lib/staff-store.mjs';
 import {createStaffService} from '../lib/staff.mjs';
 import {createMemoryStore,createStore} from '../lib/store.mjs';
@@ -75,7 +76,7 @@ for(const change of ['switch','lock','expiry','sign in again'])test(`queued rece
 });
 
 test('a staff switch during an awaited shipment lookup cannot change or attribute the intake',async()=>{
-  const f=await staffFixture(),ops=await createOperationsStore({memory:true}),record=await ops.saveIntake({type:'shipment',customerName:'Synthetic Sender',carrier:'ups',packageCount:1,staff:f.first.name},{actor:f.staff.authorize(f.session)}),entered=deferred(),gate=deferred(),job={id:randomUUID(),carrier:'ups',packageCount:1,status:'prepared'},api=createOperationsApi({store:createMemoryStore(),security:{rateLimit(){}},operationsStore:ops,getShipmentStore:async()=>({async get(){entered.resolve();await gate.promise;return job;}})});
+  const f=await staffFixture(),ops=await createOperationsStore({memory:true}),record=await ops.saveIntake({type:'shipment',customerName:'Synthetic Sender',carrier:'ups',packageCount:1,staff:f.first.name},{actor:f.staff.authorize(f.session)}),entered=deferred(),gate=deferred(),job={id:randomUUID(),carrier:'ups',packageCount:1,status:'prepared'},shipping=createShippingService({store:createMemoryStore(),security:{}}),api=createOperationsApi({store:createMemoryStore(),security:{rateLimit(){}},operationsStore:ops,withShipmentLock:shipping.withJobLock,getShipmentStore:async()=>({async get(){entered.resolve();await gate.promise;return job;}})});
   const pending=api.handle({method:'POST'},response(),new URL(`http://127.0.0.1/api/operations/intakes/${record.id}/link`),f.session,{shipmentId:job.id,staff:'SPOOF'});const rejected=assert.rejects(pending,{code:'STAFF_SIGN_IN_CHANGED'});await entered.promise;f.clock.value++;await f.staff.signIn(f.session,{staffId:f.second.id,pin:'135790'});gate.resolve();await rejected;assert.equal(ops.get(record.id).shipmentId,null);assert.equal(ops.get(record.id).events.length,1);
 });
 

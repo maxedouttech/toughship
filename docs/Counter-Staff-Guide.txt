@@ -1,5 +1,5 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.21.0
+Version 2.23.0
 
 START HERE
 Open ShipSimple from its desktop shortcut. Choose your name, enter your PIN
@@ -275,3 +275,37 @@ In Back up store records, the owner can keep an extra encrypted copy on
 another connected drive and choose Test recovery safely. The safe test
 does not replace active records. Keep the backup password separately.
 Daily backups need ShipSimple running.
+
+YOUR STORE AND POSTAGE PRICES
+Your company name and saved receipt logo appear at sign-in and the counter.
+The owner can change the store look in Store settings.
+Postage prices opens the saved USPS retail reference and your store shipping
+price guide. It is not a live shipment quote. Check the effective and checked
+dates. Find prices on the shipping screen for an actual package.
+
+PACKAGES HERE AND CARRIER PICKUP
+Packages here lists the physical boxes you have received, including returns
+and customer holds. Each box keeps its own tracking number and stage.
+Saved labels need a physical check-in before they count as boxes in the store.
+Carrier pickup lists outgoing boxes ready for the driver. Review the selected
+boxes and record the actual handover. A staff handover is not a carrier scan.
+
+CORRECT A SHIPPING LABEL
+Open the saved shipment. Choose only the original boxes that need another
+label, check the printer and Windows queue, and confirm the copy is for the
+same boxes. No new postage is bought. Check the actual printed result.
+Ask the owner to request cancellation of unused postage. Every box must be
+unused, still here, and have its old labels removed. Carrier approval and any
+credit must be checked separately. Customer refunds use the original receipt.
+
+PRINT MERCHANDISE PRICE TAGS
+Open Items and stock. Choose the saved item and Print price tag. Choose the
+label size and number of copies. A barcode needs a saved barcode number;
+scan a sample before making a batch. This does not print shipping postage.
+
+CONTENTS AND CUSTOMS
+Ask what is inside the package. Choose Ordinary items only when sure.
+Batteries, liquids, aerosols and other flagged contents need a carrier review.
+For international goods, describe the actual items, quantity, value, weight
+and country of manufacture in each box. Copy repeated items when useful.
+Never guess tariff codes, export filings or restricted-goods approval.

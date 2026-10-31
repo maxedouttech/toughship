@@ -1,3 +1,6 @@
+import {initPackageBoardUI} from './package-board-ui.mjs';
+import {initStoreIdentity} from './store-identity-ui.mjs';
+import {initPostagePrices,openPostagePrices} from './postage-prices-ui.mjs';
 import {openSavedShipment} from './checkout.mjs';
 import './helper.mjs';
 import {api,getContext,getConnectionAccess,refreshConnectedState,invalidatePackage,openManager} from './connected.mjs';
@@ -279,6 +282,7 @@ let setupGuide;
 const setupGuideOwner=node('button','Friendly setup guide','secondary-button');setupGuideOwner.id='manager-setup-guide';setupGuideOwner.type='button';setupGuideOwner.addEventListener('click',()=>setupGuide?.open({review:true}));$('manager-lock')?.before(setupGuideOwner);
 const setupGuideNav=node('button','Setup guide','station-nav-button');setupGuideNav.id='station-setup-guide';setupGuideNav.type='button';setupGuideNav.dataset.counterIcon='store';setupGuideNav.addEventListener('click',()=>setupGuide?.open());document.querySelector('#fast-more-tools .fast-more-content')?.append(setupGuideNav);
 const settingsHub=initSettingsNavigation({getContext});
+reflectStaffAccess();
 initCounterHints();
 async function guidedSettings(id){const manager=$('manager-dialog');if(manager.open)manager.close();await openManager();settingsHub?.select(id);}
 const managerReturn=['#manager-close','#manager-lock'];for(const selector of managerReturn){document.querySelector(selector)?.addEventListener('click',event=>{const manager=$('manager-dialog');if(manager.dataset.setupGuideTask==='true'&&setupGuide?.dialog.open){event.preventDefault();event.stopImmediatePropagation();manager.close();}},true);}
@@ -303,5 +307,12 @@ const counterShell=initCounterShell({api,getContext,getActiveCartId:getActiveReg
 setRegisterCartPreference(()=>counterShell.requestedCartId);
 initMoneyFields();
 initStaffEntry({api,getContext,refreshContext:refreshConnectedState,onSetup:requestStaffSetup,announce});
+initStoreIdentity({api,getContext,refreshContext:refreshConnectedState,openManager});
+initPostagePrices({api,getContext});
+const packageBoard=initPackageBoardUI({api,getContext,openIntake:openPackageRecord,openMail:options=>mailServices.open(options),openShipment:openSavedShipment,openCarrierPaperwork:()=>carrierPaperwork.open()});
+for(const [id,label,view,kind] of [['station-packages','Packages here','store','parcels'],['station-pickups','Carrier pickup','pickups','truck']]){const button=node('button',label,'station-nav-button');button.id=id;button.type='button';button.dataset.counterIcon=kind;button.addEventListener('click',()=>packageBoard.open({view}).catch(error=>announce(error.message)));document.querySelector('.cs-primary-nav')?.append(button);}
+const postageButton=node('button','Postage prices','station-nav-button');postageButton.id='station-postage-prices';postageButton.type='button';postageButton.dataset.counterIcon='stamp';postageButton.addEventListener('click',()=>openPostagePrices().catch(error=>announce(error.message)));document.querySelector('.cs-primary-nav')?.append(postageButton);
+
+reflectStaffAccess();
 const consistencySheet=node('link');consistencySheet.rel='stylesheet';consistencySheet.href=new URL('./ui-consistency.css',import.meta.url).href;document.head.append(consistencySheet);
 document.querySelector('#help-dialog')?.addEventListener('click',event=>{const button=event.target.closest('[data-guide-open]');if(!button)return;const targets={ship:'station-new-shipment',returns:'station-returns',register:'station-register',mailboxes:'station-mailboxes'},target=document.getElementById(targets[button.dataset.guideOpen]);if(target&&!target.disabled){document.getElementById('help-dialog').close();if(button.dataset.guideOpen==='ship'){document.getElementById('package')?.scrollIntoView({block:'start'});document.getElementById('counter-sender-name')?.focus({preventScroll:true});}else target.click();}});

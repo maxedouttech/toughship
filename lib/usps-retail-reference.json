@@ -1,0 +1,351 @@
+{
+  "version": 1,
+  "sourceUrl": "https://pe.usps.com/text/dmm300/Notice123.htm",
+  "currency": "USD",
+  "effectiveDate": "2026-10-04",
+  "checkedAt": 1793422383964,
+  "rows": [
+    {
+      "id": "letter-1",
+      "group": "letters",
+      "label": "Stamped letter · up to 1 oz",
+      "priceCents": 82,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Standard rectangular, machinable letter."
+    },
+    {
+      "id": "letter-2",
+      "group": "letters",
+      "label": "Stamped letter · up to 2 oz",
+      "priceCents": 111,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Standard rectangular, machinable letter."
+    },
+    {
+      "id": "letter-3",
+      "group": "letters",
+      "label": "Stamped letter · up to 3 oz",
+      "priceCents": 140,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Standard rectangular, machinable letter."
+    },
+    {
+      "id": "letter-3.5",
+      "group": "letters",
+      "label": "Stamped letter · up to 3.5 oz",
+      "priceCents": 169,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Standard rectangular, machinable letter."
+    },
+    {
+      "id": "metered-1",
+      "group": "letters",
+      "label": "Metered letter · up to 1 oz",
+      "priceCents": 78,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Only eligible metered postage; not a regular stamp."
+    },
+    {
+      "id": "metered-2",
+      "group": "letters",
+      "label": "Metered letter · up to 2 oz",
+      "priceCents": 107,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Only eligible metered postage; not a regular stamp."
+    },
+    {
+      "id": "metered-3",
+      "group": "letters",
+      "label": "Metered letter · up to 3 oz",
+      "priceCents": 136,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Only eligible metered postage; not a regular stamp."
+    },
+    {
+      "id": "metered-3.5",
+      "group": "letters",
+      "label": "Metered letter · up to 3.5 oz",
+      "priceCents": 165,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Only eligible metered postage; not a regular stamp."
+    },
+    {
+      "id": "flat-1",
+      "group": "letters",
+      "label": "Large envelope · up to 1 oz",
+      "priceCents": 169,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Flexible, rectangular and evenly thick. Rigid pieces use package prices."
+    },
+    {
+      "id": "flat-2",
+      "group": "letters",
+      "label": "Large envelope · up to 2 oz",
+      "priceCents": 198,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Flexible, rectangular and evenly thick. Rigid pieces use package prices."
+    },
+    {
+      "id": "flat-3",
+      "group": "letters",
+      "label": "Large envelope · up to 3 oz",
+      "priceCents": 227,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Flexible, rectangular and evenly thick. Rigid pieces use package prices."
+    },
+    {
+      "id": "flat-4",
+      "group": "letters",
+      "label": "Large envelope · up to 4 oz",
+      "priceCents": 256,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Flexible, rectangular and evenly thick. Rigid pieces use package prices."
+    },
+    {
+      "id": "flat-5",
+      "group": "letters",
+      "label": "Large envelope · up to 5 oz",
+      "priceCents": 285,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Flexible, rectangular and evenly thick. Rigid pieces use package prices."
+    },
+    {
+      "id": "flat-6",
+      "group": "letters",
+      "label": "Large envelope · up to 6 oz",
+      "priceCents": 314,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Flexible, rectangular and evenly thick. Rigid pieces use package prices."
+    },
+    {
+      "id": "flat-7",
+      "group": "letters",
+      "label": "Large envelope · up to 7 oz",
+      "priceCents": 343,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Flexible, rectangular and evenly thick. Rigid pieces use package prices."
+    },
+    {
+      "id": "flat-8",
+      "group": "letters",
+      "label": "Large envelope · up to 8 oz",
+      "priceCents": 372,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Flexible, rectangular and evenly thick. Rigid pieces use package prices."
+    },
+    {
+      "id": "flat-9",
+      "group": "letters",
+      "label": "Large envelope · up to 9 oz",
+      "priceCents": 402,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Flexible, rectangular and evenly thick. Rigid pieces use package prices."
+    },
+    {
+      "id": "flat-10",
+      "group": "letters",
+      "label": "Large envelope · up to 10 oz",
+      "priceCents": 432,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Flexible, rectangular and evenly thick. Rigid pieces use package prices."
+    },
+    {
+      "id": "flat-11",
+      "group": "letters",
+      "label": "Large envelope · up to 11 oz",
+      "priceCents": 462,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Flexible, rectangular and evenly thick. Rigid pieces use package prices."
+    },
+    {
+      "id": "flat-12",
+      "group": "letters",
+      "label": "Large envelope · up to 12 oz",
+      "priceCents": 493,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Flexible, rectangular and evenly thick. Rigid pieces use package prices."
+    },
+    {
+      "id": "flat-13",
+      "group": "letters",
+      "label": "Large envelope · up to 13 oz",
+      "priceCents": 524,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "Flexible, rectangular and evenly thick. Rigid pieces use package prices."
+    },
+    {
+      "id": "postcard",
+      "group": "letters",
+      "label": "Standard postcard",
+      "priceCents": 65,
+      "service": "First-Class Mail",
+      "kind": "postage",
+      "notes": "USPS postcard size and thickness limits apply."
+    },
+    {
+      "id": "express-envelope",
+      "group": "flat-rate",
+      "label": "Express flat-rate envelope",
+      "priceCents": 3825,
+      "service": "Priority Mail Express",
+      "kind": "postage",
+      "notes": "Use the matching USPS packaging. Eligibility, weight limits and destination restrictions apply."
+    },
+    {
+      "id": "express-legal",
+      "group": "flat-rate",
+      "label": "Express legal flat-rate envelope",
+      "priceCents": 3855,
+      "service": "Priority Mail Express",
+      "kind": "postage",
+      "notes": "Use the matching USPS packaging. Eligibility, weight limits and destination restrictions apply."
+    },
+    {
+      "id": "express-padded",
+      "group": "flat-rate",
+      "label": "Express padded flat-rate envelope",
+      "priceCents": 3925,
+      "service": "Priority Mail Express",
+      "kind": "postage",
+      "notes": "Use the matching USPS packaging. Eligibility, weight limits and destination restrictions apply."
+    },
+    {
+      "id": "priority-envelope",
+      "group": "flat-rate",
+      "label": "Priority flat-rate envelope",
+      "priceCents": 1390,
+      "service": "Priority Mail",
+      "kind": "postage",
+      "notes": "Use the matching USPS packaging. Eligibility, weight limits and destination restrictions apply."
+    },
+    {
+      "id": "priority-legal",
+      "group": "flat-rate",
+      "label": "Priority legal flat-rate envelope",
+      "priceCents": 1425,
+      "service": "Priority Mail",
+      "kind": "postage",
+      "notes": "Use the matching USPS packaging. Eligibility, weight limits and destination restrictions apply."
+    },
+    {
+      "id": "priority-padded",
+      "group": "flat-rate",
+      "label": "Priority padded flat-rate envelope",
+      "priceCents": 1500,
+      "service": "Priority Mail",
+      "kind": "postage",
+      "notes": "Use the matching USPS packaging. Eligibility, weight limits and destination restrictions apply."
+    },
+    {
+      "id": "priority-small",
+      "group": "flat-rate",
+      "label": "Small flat-rate box",
+      "priceCents": 1465,
+      "service": "Priority Mail",
+      "kind": "postage",
+      "notes": "Use the matching USPS packaging. Eligibility, weight limits and destination restrictions apply."
+    },
+    {
+      "id": "priority-medium",
+      "group": "flat-rate",
+      "label": "Medium flat-rate box",
+      "priceCents": 2580,
+      "service": "Priority Mail",
+      "kind": "postage",
+      "notes": "Use the matching USPS packaging. Eligibility, weight limits and destination restrictions apply."
+    },
+    {
+      "id": "priority-large",
+      "group": "flat-rate",
+      "label": "Large flat-rate box",
+      "priceCents": 3610,
+      "service": "Priority Mail",
+      "kind": "postage",
+      "notes": "Use the matching USPS packaging. Eligibility, weight limits and destination restrictions apply."
+    },
+    {
+      "id": "priority-military",
+      "group": "flat-rate",
+      "label": "APO/FPO/DPO large flat-rate box",
+      "priceCents": 3465,
+      "service": "Priority Mail",
+      "kind": "postage",
+      "notes": "Use the matching USPS packaging. Eligibility, weight limits and destination restrictions apply."
+    },
+    {
+      "id": "certified",
+      "group": "extras",
+      "label": "Certified Mail",
+      "priceCents": 555,
+      "service": "",
+      "kind": "fee",
+      "notes": "Extra fee added to eligible postage."
+    },
+    {
+      "id": "return-paper",
+      "group": "extras",
+      "label": "Return Receipt · paper",
+      "priceCents": 465,
+      "service": "",
+      "kind": "fee",
+      "notes": "Added to an eligible extra service and postage."
+    },
+    {
+      "id": "return-electronic",
+      "group": "extras",
+      "label": "Return Receipt · electronic",
+      "priceCents": 291,
+      "service": "",
+      "kind": "fee",
+      "notes": "Added to an eligible extra service and postage."
+    },
+    {
+      "id": "mailing-certificate",
+      "group": "extras",
+      "label": "Certificate of Mailing · one piece",
+      "priceCents": 245,
+      "service": "",
+      "kind": "fee",
+      "notes": "Proof of mailing; not delivery confirmation."
+    },
+    {
+      "id": "nonmachinable",
+      "group": "extras",
+      "label": "Nonmachinable letter surcharge",
+      "priceCents": 49,
+      "service": "",
+      "kind": "fee",
+      "notes": "Extra fee when a letter does not meet machinable requirements."
+    },
+    {
+      "id": "international-letter",
+      "group": "international",
+      "label": "International letter · up to 1 oz",
+      "priceCents": 175,
+      "service": "First-Class Mail International",
+      "kind": "postage",
+      "notes": "Eligible destinations only. Other weights and goods need a destination-specific quote."
+    }
+  ]
+}

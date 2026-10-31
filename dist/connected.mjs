@@ -5,7 +5,7 @@ import {retailQuote,getPackingSelection} from './packing-state.mjs';
 import {getSenderInput,validateSenderFields} from './sender-ui.mjs';
 import {isCounterCarrierActive,carrierPortal,setCounterCarrierProfile} from './counter-profile.mjs';
 import {displayServiceName} from './service-label.mjs';
-import {getCustomsInput} from './customs-entry.mjs';
+import {getCustomsInput,getContentsScreeningInput} from './customs-entry.mjs';
 import {getPackagingInput} from './packaging-ui.mjs';
 import {filterCarrierRates} from './rate-filter.mjs';
 import {reviewShipment} from './shipment-guards.mjs';
@@ -103,7 +103,7 @@ function showErrors(errors={}){
   if(first==='setup')openManager();else if(first==='customs')$('customs-check').focus();else packageField(first)?.focus();
 }
 function clearErrors(){document.querySelectorAll('#package-form .field-error').forEach(error=>error.textContent='');document.querySelectorAll('#package-form [aria-invalid]').forEach(field=>field.removeAttribute('aria-invalid'));}
-function shipmentPayload(){return {...packageData(),...Object.fromEntries(newFields.map(id=>[id,$(id).value.trim()])),customsConfirmed:$('customs-check').checked,...(getCustomsInput()?{customs:getCustomsInput()}:{}),...(getPackagingInput()?{packagingDetails:getPackagingInput()}:{}),recipientContact:Object.fromEntries(['name','phone','company','email'].map(key=>[key,$('counter-recipient-'+key)?.value.trim()||''])),...(getSenderInput()?{sender:getSenderInput()}:{})};}
+function shipmentPayload(){return {...packageData(),...Object.fromEntries(newFields.map(id=>[id,$(id).value.trim()])),customsConfirmed:$('customs-check').checked,...(getCustomsInput()?{customs:getCustomsInput()}:{}),...(getContentsScreeningInput()?{contentsScreening:getContentsScreeningInput()}:{}),...(getPackagingInput()?{packagingDetails:getPackagingInput()}:{}),recipientContact:Object.fromEntries(['name','phone','company','email'].map(key=>[key,$('counter-recipient-'+key)?.value.trim()||''])),...(getSenderInput()?{sender:getSenderInput()}:{})};}
 function fingerprint(){return JSON.stringify(shipmentPayload());}
 function invalidate(){generation++;autoQuotes?.reset();controller?.abort();controller=null;activeRateFingerprint='';const obsolete=activeRateSearch||search?.requestId;activeRateSearch=null;if(obsolete)api('/api/rate-searches/'+encodeURIComponent(obsolete),{},'DELETE').catch(()=>{});search=null;selected=null;document.body.classList.remove('auto-selected');$('auto-price-content').hidden=true;$('rate-options').replaceChildren();$('rate-filters').hidden=true;$('carrier-health').replaceChildren();$('rates-error').hidden=true;$('rate-message').textContent='Your connected carriers will appear here.';setSearching(false);document.dispatchEvent(new CustomEvent('shipsimple:invalidate'));}
 function setSearching(busy){const button=$('package-form').querySelector('[type=submit]');button.disabled=busy;button.textContent=busy?'Checking carriers…':state&&automatic?'Find shipping prices →':'Continue to shipping prices →';$('automatic-results').setAttribute('aria-busy',String(busy));}

@@ -129,7 +129,7 @@ test('an unsupported manager void preserves the purchased label for reprint with
   const app = fixture({voidUnsupported: true}), prepared = await app.prepare();
   await app.request(`/api/shipments/${prepared.id}/purchase`, {paymentConfirmed: true, customerTotalCents: prepared.customerTotalCents});
   assert.equal((await app.request(`/api/shipments/${prepared.id}/void`, {confirmed: true})).status, 401);
-  const result = await app.request(`/api/shipments/${prepared.id}/void`, {confirmed: true}, manager);
+  const result = await app.request(`/api/shipments/${prepared.id}/void`, {requestId:randomUUID(),confirmed:true,unusedConfirmed:true,labelsRemovedConfirmed:true,carrierAccountChecked:true,reason:'Owner checked this unused shipment in the original account.'}, manager);
   assert.equal(result.status, 200); assert.equal(result.body.status, 'purchased'); assert.equal(app.voids(), 1);
   assert.equal((await app.shipmentStore.get(prepared.id)).labels[0].dataBase64, label);
   assert.equal(app.purchases(), 1);

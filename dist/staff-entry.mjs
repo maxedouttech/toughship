@@ -20,7 +20,7 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,announce=(
  const required=()=>established()&&(!current()||locking||lockFailed);
  const setError=message=>{error.textContent=message||'';error.hidden=!message;};
  function allowedSetupDialog(){return [...document.querySelectorAll('dialog[open]')].some(d=>['manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)||d.id==='staff-dialog'&&setupInProgress);}
- const resumableTasks=new Set(['register-dialog','checkout-dialog','returns-dialog','ms-dialog','ca-dialog','operations-dialog','device-check-dialog','ip-dialog']);
+ const resumableTasks=new Set(['register-dialog','checkout-dialog','returns-dialog','ms-dialog','ca-dialog','operations-dialog','device-check-dialog','ip-dialog','package-board-dialog']);
  function suspendTask(){
   if(suspendedTask)return;const focused=document.activeElement?.closest('dialog[open]'),top=focused?.id!=='staff-entry-dialog'&&focused||[...document.querySelectorAll('dialog[open]')].filter(d=>d.id!=='staff-entry-dialog').at(-1);
   if(!top||!resumableTasks.has(top.id))return;

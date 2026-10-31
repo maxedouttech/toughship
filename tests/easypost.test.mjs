@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
 import {safeEasyPostConfig,easyPostPublicState,listEasyPostAccounts} from '../lib/easypost.mjs';
 import {easyPostApiFixture,createEasyPostFixture,liveKey,testKey,accountIds,packageDetails,recipientContact,boxes} from './easypost-fixture.mjs';
 
@@ -129,6 +130,6 @@ test('fractional measurements round up for pricing and still buy the same immuta
   const f=await easyPostApiFixture(t);await f.configure();const details={...packageDetails,length:'12.01',width:'9.02',height:'6.03',weightLb:'0',weightOz:'1.01'},job=await f.prepare({details});const creation=f.calls.find(c=>new URL(c.url).pathname==='/v2/shipments');assert.deepEqual(creation.body.shipment.parcel,{length:12.1,width:9.1,height:6.1,weight:1.1});assert.equal((await f.request(`/api/shipments/${job.id}/purchase`,paid(job))).body.status,'purchased');
 });
 
-test('refund of a multi-box order targets only its first saved child and does not claim pending refund is complete',async t=>{
-  const f=await easyPostApiFixture(t);await f.configure();const job=await f.prepare({details:{...packageDetails,packages:boxes}});await f.request(`/api/shipments/${job.id}/purchase`,paid(job));const saved=await f.shipmentStore.get(job.id),response=await f.request(`/api/shipments/${job.id}/void`,{confirmed:true});assert.equal(response.body.status,'void_requested');const refunds=f.calls.filter(c=>c.url.endsWith('/refund'));assert.equal(refunds.length,1);assert.ok(refunds[0].url.includes(saved.shipment.carrierOptions.children[0].id));
+test('refund of a multi-box order checks every pre-transit tracker, targets only its first saved child and leaves approval pending',async t=>{
+  const f=await easyPostApiFixture(t,{purchaseMutation(root,carrier){for(const child of root.shipments||[root])child.tracker={id:'trk_'+child.id.slice(4),mode:'production',carrier:carrier==='ups'?'UPS':'FedEx',shipment_id:child.id,tracking_code:child.tracking_code,status:'pre_transit',updated_at:'2099-01-02T16:00:00Z',tracking_details:[]};}});await f.configure();const job=await f.prepare({details:{...packageDetails,packages:boxes}});await f.request(`/api/shipments/${job.id}/purchase`,paid(job));const saved=await f.shipmentStore.get(job.id),response=await f.request(`/api/shipments/${job.id}/void`,{requestId:randomUUID(),confirmed:true,unusedConfirmed:true,labelsRemovedConfirmed:true,carrierAccountChecked:true,reason:'Synthetic customer cancelled before carrier pickup'});assert.equal(response.body.status,'void_requested',JSON.stringify(response));const refunds=f.calls.filter(c=>c.url.endsWith('/refund'));assert.equal(refunds.length,1);assert.ok(refunds[0].url.includes(saved.shipment.carrierOptions.children[0].id));assert.ok(response.body.message.includes('pending'));assert.deepEqual((await f.shipmentStore.get(job.id)).labels,saved.labels);
 });

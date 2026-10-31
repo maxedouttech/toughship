@@ -5,7 +5,7 @@ import {getSenderInput,validateSenderFields,senderLines} from './sender-ui.mjs';
 import {initServicePickers} from './carrier-service-picker.mjs';
 import {carrierPortal} from './counter-profile.mjs';
 import {calculateShippingPrice} from './shipping-pricing-core.mjs';
-import {getCustomsInput} from './customs-entry.mjs';
+import {getCustomsInput,getContentsScreeningInput} from './customs-entry.mjs';
 import {getPackagingInput} from './packaging-ui.mjs';
 import {normalizePackagingDetails,packagingCarrierCompatible} from './packaging-core.mjs';
 
@@ -38,7 +38,7 @@ for(const [id,label] of Object.entries({origin:'From ZIP code',country:'Destinat
 const localDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 const packageData=()=>({...Object.fromEntries(PACKAGE_FIELDS.map(key=>[key,$(key).value.trim()])),...(packageCount()>1?{packages:getPackageInputs()}:{})});
 const EXTRA_PACKAGE_FIELDS=['destinationStreet','destinationStreet2','destinationCity','destinationState','contentsKind','customsValue','manufactureCountry'];
-const extendedPackage=()=>({...packageData(),...Object.fromEntries(EXTRA_PACKAGE_FIELDS.map(id=>[id,$(id)?.value?.trim()||''])),customsConfirmed:$('customs-check').checked,...(getCustomsInput()?{customs:getCustomsInput()}:{}),...(getPackagingInput()?{packagingDetails:getPackagingInput()}:{}),...(getSenderInput()?{sender:getSenderInput()}:{})});
+const extendedPackage=()=>({...packageData(),...Object.fromEntries(EXTRA_PACKAGE_FIELDS.map(id=>[id,$(id)?.value?.trim()||''])),customsConfirmed:$('customs-check').checked,...(getCustomsInput()?{customs:getCustomsInput()}:{}),...(getContentsScreeningInput()?{contentsScreening:getContentsScreeningInput()}:{}),...(getPackagingInput()?{packagingDetails:getPackagingInput()}:{}),...(getSenderInput()?{sender:getSenderInput()}:{})});
 const snapshot=()=>JSON.stringify(extendedPackage());
 const announce=message=>{$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('toast').hidden=true,6000);};
 const international=()=>$('country').value!=='US';
