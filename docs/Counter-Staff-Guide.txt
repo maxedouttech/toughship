@@ -1,11 +1,12 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.17.0
+Version 2.18.0
 
 START HERE
 Open ShipSimple from its desktop shortcut. Choose your name, enter your PIN
 and choose Sign in. Your name stays at the top of the screen.
-Switch employee or Lock register keeps the unfinished sale saved and opens
-the PIN screen. The next employee signs in, then opens the saved sale.
+Choose Switch employee or Lock inside the working screen. Enter a personal
+PIN to return to the same task. Ordinary unfinished fields stay in this window;
+closing the browser still requires saved records. Check the customer and total.
 These actions do not clock anyone in or out. Use Time clock for shift actions.
 If employee PINs are not ready, the owner chooses Set up employee PINs,
 adds the staff names and enables Require staff sign-in before counter work.

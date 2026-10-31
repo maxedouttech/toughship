@@ -12,15 +12,25 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,announce=(
  const picture=el('div',undefined,'sg-entry-picture');picture.append(icon('register',54));
  const title=el('h2','Welcome to ShipSimple');title.id='staff-entry-title';const copy=el('p','Choose your name and enter your PIN to start.','sg-entry-copy');copy.id='staff-entry-copy';
  const station=el('p',undefined,'sg-entry-station'),body=el('div',undefined,'sg-entry-body'),error=el('p',undefined,'sg-entry-error');error.id='staff-entry-error';error.setAttribute('role','alert');error.hidden=true;
- const note=el('p','Your unfinished sale stays saved. Signing in does not clock you in or out.','sg-entry-note');
+ const note=el('p','Your unfinished work stays in this window. Signing in does not clock you in or out.','sg-entry-note');
  dialog.append(picture,station,title,copy,error,body,note);document.body.append(dialog);
- let busy=false,locking=false,sequence=0,viewKey='',deadline,setupInProgress=false,lockFailed=false;
+ let busy=false,locking=false,sequence=0,viewKey='',deadline,setupInProgress=false,lockFailed=false,suspendedTask=null;
  const state=()=>getContext()?.state,current=()=>{const p=state()?.staff?.current;return p&&(!Number.isFinite(p.expiresAt)||p.expiresAt>Date.now())?p:null;};
  const established=()=>!!state()&&state().settings?.configured===true;
  const required=()=>established()&&(!current()||locking||lockFailed);
  const setError=message=>{error.textContent=message||'';error.hidden=!message;};
  function allowedSetupDialog(){return [...document.querySelectorAll('dialog[open]')].some(d=>['manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)||d.id==='staff-dialog'&&setupInProgress);}
- function privateDialogClose(){for(const d of document.querySelectorAll('dialog[open]'))if(!['staff-entry-dialog','manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)&&!(d.id==='staff-dialog'&&setupInProgress)&&d.getAttribute('aria-busy')!=='true')d.close();}
+ const resumableTasks=new Set(['register-dialog','checkout-dialog','returns-dialog','ms-dialog']);
+ function suspendTask(){
+  if(suspendedTask)return;const focused=document.activeElement?.closest('dialog[open]'),top=focused?.id!=='staff-entry-dialog'&&focused||[...document.querySelectorAll('dialog[open]')].filter(d=>d.id!=='staff-entry-dialog').at(-1);
+  if(!top||!resumableTasks.has(top.id))return;
+  suspendedTask=top.id;document.dispatchEvent(new CustomEvent('shipsimple:suspend-task',{detail:{dialogId:suspendedTask}}));
+ }
+ function privateDialogClose(){suspendTask();for(const d of document.querySelectorAll('dialog[open]'))if(!['staff-entry-dialog','manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)&&!(d.id==='staff-dialog'&&setupInProgress)){if(resumableTasks.has(d.id)&&d.id!==suspendedTask)document.dispatchEvent(new CustomEvent('shipsimple:suspend-task',{detail:{dialogId:d.id}}));if(d.open&&d.getAttribute('aria-busy')!=='true')d.close();}}
+ function resumeTask(){
+  if(!suspendedTask||busy||required()||!current()||setupInProgress||document.body.dataset.hubOffline==='true')return;const dialogId=suspendedTask;suspendedTask=null;
+  requestAnimationFrame(()=>{if(!busy&&!required()&&current()&&document.body.dataset.hubOffline!=='true'&&!document.querySelector('dialog[open]'))document.dispatchEvent(new CustomEvent('shipsimple:resume-task',{detail:{dialogId}}));});
+ }
  function notify(){document.dispatchEvent(new CustomEvent('shipsimple:staff-entry',{detail:{required:required(),busy}}));}
  function schedule(){clearTimeout(deadline);const until=current()?.expiresAt;if(Number.isFinite(until))deadline=setTimeout(()=>{render();refreshContext({invalidateQuotes:false}).then(render).catch(()=>{lockFailed=true;render();});},Math.min(2147483647,Math.max(1,until-Date.now()+20)));}
  function disabled(value){busy=value;dialog.setAttribute('aria-busy',String(value));for(const n of dialog.querySelectorAll('input,select,button'))n.disabled=value;switcher.disabled=lock.disabled=value||!current();}
@@ -41,7 +51,7 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,announce=(
   form.addEventListener('submit',async event=>{event.preventDefault();if(busy||!form.reportValidity())return;const own=++sequence,staffId=person.value;setError('');disabled(true);try{
    await api('/api/staff/sign-in',{staffId,pin:pin.value});pin.value='';await refreshContext({invalidateQuotes:false});if(own!==sequence)return;
    if(current()?.id!==staffId)throw Error('We could not confirm your sign-in. Enter your PIN again.');lockFailed=false;locking=false;setupInProgress=false;
-   if(dialog.open)dialog.close();announce('Signed in as '+current().name+'. Your sale is still saved.');
+   if(dialog.open)dialog.close();announce('Signed in as '+current().name+'. You can continue your unfinished work.');
   }catch(e){pin.value='';setError(e.message||'Check your name and PIN, then try again.');pin.setAttribute('aria-invalid','true');}finally{if(own===sequence){disabled(false);render();if(dialog.open)pin.focus();}}});
   const setup=el('button','Owner: staff setup','sg-entry-owner');setup.type='button';setup.addEventListener('click',()=>{if(busy)return;setupInProgress=true;dialog.close();onSetup?.();});body.append(form,setup);
  }
@@ -49,7 +59,7 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,announce=(
   const s=state(),p=current(),must=required();identity.hidden=!s;name.textContent=locking||lockFailed?'Register locked':p?.name||'Not signed in';identity.dataset.signed=String(!!p&&!locking&&!lockFailed);switcher.hidden=lock.hidden=!p;switcher.disabled=lock.disabled=busy;
   station.textContent=s?.station?.name||'This register';document.body.dataset.staffEntryRequired=String(must);
   if(must){document.querySelector('main')?.setAttribute('inert','');privateDialogClose();if(!busy)formView();const setupOpen=allowedSetupDialog();if(setupOpen&&dialog.open)dialog.close();if(!setupOpen&&!dialog.open){dialog.showModal();requestAnimationFrame(()=>{const first=dialog.querySelector(current()?'button':'select,button');if(first?.tagName==='SELECT'&&first.value)dialog.querySelector('#staff-entry-pin')?.focus();else first?.focus();});}}
-  else{if(dialog.open)dialog.close();if(document.body.dataset.hubOffline!=='true'&&s?.staff?.signInRequired!==true)document.querySelector('main')?.removeAttribute('inert');}
+  else{if(dialog.open)dialog.close();if(document.body.dataset.hubOffline!=='true'&&s?.staff?.signInRequired!==true)document.querySelector('main')?.removeAttribute('inert');resumeTask();}
   schedule();notify();
  }
  async function endSession(){
@@ -62,7 +72,8 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,announce=(
  }
  switcher.addEventListener('click',endSession);lock.addEventListener('click',endSession);
  dialog.addEventListener('cancel',event=>{event.preventDefault();});
- for(const event of ['shipsimple:state','shipsimple:staff','shipsimple:manager'])document.addEventListener(event,()=>queueMicrotask(render));
+ for(const event of ['shipsimple:state','shipsimple:staff','shipsimple:manager'])document.addEventListener(event,()=>{if(required())suspendTask();queueMicrotask(render);},true);
+ document.addEventListener('shipsimple:staff-needed',()=>{if(required()){suspendTask();render();}},true);
  document.addEventListener('close',event=>{if(event.target===dialog)return;if(setupInProgress&&(event.target.id==='staff-dialog'||event.target.id==='manager-dialog'&&!document.querySelector('#staff-dialog[open]')))setupInProgress=false;if(setupInProgress||required())queueMicrotask(render);},true);
  const observer=new MutationObserver(()=>{if(required()&&!busy){const setupOpen=allowedSetupDialog();if(setupOpen&&dialog.open||!setupOpen&&!dialog.open)queueMicrotask(render);}});observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
  render();return {required,refresh:render,lock:endSession};

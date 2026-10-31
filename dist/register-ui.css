@@ -48,6 +48,8 @@
   .register-session-total{min-width:100px}
   .register-session-total>strong{font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.35px;white-space:nowrap}
   .register-session-total[data-needs-review=true]>span{font-size:11px;max-width:140px}
+  .register-staff-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto}
+  #register-dialog .register-staff-actions>button{min-height:44px;padding:9px 12px;font-size:14px;white-space:nowrap}
   #register-dialog>.register-intro{font-size:16px;line-height:1.5;margin:16px 0}
   .register-sale-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}
   .register-save-note{display:flex;align-items:center;gap:9px;margin:0;font-size:14px;line-height:1.4;color:var(--ui-muted,#536974)}
@@ -144,6 +146,8 @@
     #register-dialog .register-drafts-navigation{display:grid;grid-template-columns:1fr}
   }
   @media(max-width:650px){
+    .register-staff-actions{order:3;flex:1 1 100%;margin:0}
+    #register-dialog .register-staff-actions>button{flex:1;white-space:normal}
     .register-session-context{flex-wrap:wrap;gap:12px 20px}
     .register-session-cell{flex:1 1 calc(50% - 10px)}
     .register-session-total{flex:1 1 100%;display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0;padding-top:12px;border-top:1px solid var(--ui-border,#c7d6d2)}

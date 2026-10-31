@@ -3,3 +3,4 @@
 .rc-field,.rc-item{scroll-margin-block-start:110px}.rc-field input[aria-invalid=true],.rc-item input[aria-invalid=true]{outline:2px solid #aa4c2c;outline-offset:2px}
 
 #return-charge-settings-dialog.rc-settings{padding:0;overflow:auto}.rc-settings>header{position:sticky;top:0;z-index:2;background:inherit}
+@media(max-width:420px){.rc-actions{grid-template-columns:minmax(0,1fr)}.rc-heading h3{min-width:0;overflow-wrap:anywhere}}

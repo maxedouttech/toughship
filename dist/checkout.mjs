@@ -15,7 +15,7 @@ const STATUS={manual_recorded:'Saved carrier website record',website_in_progress
 let dialog,historyDialog,job=null,quote=null,quoteGeneration=0,busy=false,stale=false,rows=[],printers=[],latestTest=null,testRequestId=null,setupBusy=false,buttonStates=new Map(),inlineManager=false,jobLoadSequence=0,paidSaleId=null,historySequence=0,historyOffset=0;
 const uncertainQuotes=new Set();
 const reprintIntents=new Map();
-let fastCash=null,fastCashActive=false,lastExplicitSelection='';
+let fastCash=null,fastCashActive=false,lastExplicitSelection='',pendingTaskResume=null;
 function template(markup){const t=document.createElement('template');t.innerHTML=markup;return t.content;}
 function node(tag,value,css){const n=document.createElement(tag);if(value!==undefined)n.textContent=value;if(css)n.className=css;return n;}
 function errorMessage(error){return error?.message||'The request was interrupted. Check the saved shipment status before continuing.';}
@@ -25,7 +25,8 @@ function checkoutAccess(){const c=context().state;if(!c)return false;const s=c.s
 
 function isInternational(){return context().shipment?.country!=='US';}
 function allButtons(container,disabled){container.querySelectorAll('button').forEach(button=>{button.disabled=disabled;});}
-function setBusy(value){busy=value;if(value){jobLoadSequence++;buttonStates=new Map([...dialog.querySelectorAll('button')].map(button=>[button,button.disabled]));allButtons(dialog,true);}else{for(const[button,disabled]of buttonStates)if(button.isConnected)button.disabled=disabled;buttonStates.clear();$('prepare-shipment').disabled=stale;$('buy-label').disabled=stale||!paidSaleId;}}
+function setBusy(value){busy=value;if(value){jobLoadSequence++;buttonStates=new Map([...dialog.querySelectorAll('button')].map(button=>[button,button.disabled]));allButtons(dialog,true);}else{for(const[button,disabled]of buttonStates)if(button.isConnected)button.disabled=disabled;buttonStates.clear();$('prepare-shipment').disabled=stale;$('buy-label').disabled=stale||!paidSaleId;if(pendingTaskResume){const id=pendingTaskResume;pendingTaskResume=null;queueMicrotask(()=>resumeTask(id));}}}
+function resumeTask(id){if(!checkoutAccess()||!['checkout-dialog','history-dialog'].includes(id))return;if(busy){pendingTaskResume=id;return;}if(document.querySelector('dialog[open]'))return;if(id==='checkout-dialog')resumeCheckout();else if(historyDialog&&!historyDialog.open){historyDialog.showModal();loadHistory();}}
 function countries(select,initial=''){
   select.append(new Option('Choose country',''));
   for(const option of $('country').options){const clone=option.cloneNode(true);clone.selected=false;select.append(clone);}
@@ -46,6 +47,9 @@ function initialize(){
   const guide=$('help-dialog').querySelector('.guide-list li:last-child p');guide.textContent='Select a quote and review label details. Open the ShipSimple register, take payment, then choose Buy label & print. Check the physical label before attaching it.';
   $('help-dialog').querySelector('.guide-list li:last-child strong').textContent='Review, charge and print.';
   createCheckoutDialog();createHistoryDialog();createPrinterSetup();
+  document.addEventListener('shipsimple:resume-task',event=>{
+    resumeTask(event.detail?.dialogId);
+  });
   document.addEventListener('shipsimple:selection',updateControls);
   document.addEventListener('shipsimple:rate-picked',event=>{const c=context(),detail=event.detail||{},key=detail.quoteId+'|'+detail.generation;if(key===lastExplicitSelection||detail.quoteId!==c.selected?.id||detail.generation!==c.generation||dialog?.open||busy||c.selected?.environment!=='production'||c.selected?.purchaseSupported===false||!c.state?.shipping?.verified||!c.state.shipping.enabledCarriers?.includes(c.selected.carrier)||c.state.shipping.hold)return;lastExplicitSelection=key;queueMicrotask(()=>{const latest=context();if(latest.selected?.id===detail.quoteId&&latest.generation===detail.generation&&!dialog.open&&!busy)openCheckout();});});
   document.addEventListener('shipsimple:state',updateControls);
@@ -55,7 +59,7 @@ function initialize(){
     if(dialog?.open&&(!job||job.status==='prepared')){stale=true;$('prepare-shipment').disabled=true;$('buy-label').disabled=true;setError('The package, quote or store settings changed. Close this window and find fresh rates before taking payment.');}
   });
   updateControls();renderPrinterSetup();
-  setInterval(()=>{if(dialog?.open&&!checkoutAccess()){stale=true;fastCash?.reset();$('checkout-summary').replaceChildren();$('label-details-form').hidden=true;$('checkout-payment').hidden=true;$('shipment-result').replaceChildren();setError('Access ended. Sign in again and reopen the saved shipment. Any payment or postage already saved will stay recorded.');}},500);
+  setInterval(()=>{if(dialog?.open&&!checkoutAccess())document.dispatchEvent(new CustomEvent('shipsimple:staff-needed'));},500);
 }
 
 function updateControls(){
@@ -65,6 +69,22 @@ function updateControls(){
   $('review-label').textContent=s?.verified&&s.enabledCarriers?.includes(q?.carrier)?'Review & take payment →':'Manager: set up label printing →';
   $('shipping-status').textContent=s?.hold?'Label purchases are on hold. A manager must check the carrier account in Shipment history.':s?.verified?`4 × 6 labels · ${s.dpi} DPI · ${s.printerName}`:'Label printing needs one-time manager setup and a physical printer test.';
   $('shipping-status').classList.toggle('purchase-hold',!!s?.hold);
+}
+
+async function resumeCheckout(){
+  if(busy||!checkoutAccess()||dialog.open)return;dialog.showModal();
+  if(!job){$('recipient-name').focus();return;}
+  const expectedId=job.id;setBusy(true);const sequence=jobLoadSequence;
+  try{
+    const fresh=await api('/api/shipments/'+encodeURIComponent(expectedId),undefined,'GET');
+    if(sequence!==jobLoadSequence||!checkoutAccess()||!dialog.open)return;
+    if(fresh.stationId&&fresh.stationId!==context().state?.station?.id)throw Error('This shipment is at another register. Open Register → Unfinished sales there to continue it.');
+    job=fresh;
+    if(job.status==='prepared'&&fastCashActive&&fastCash.snapshot()?.cart){await fastCash.resume(job);return;}
+    if(job.status==='prepared')job.registerPayment=await api('/api/register/shipping/'+encodeURIComponent(job.id)+'/payment',undefined,'GET');
+    if(sequence===jobLoadSequence&&checkoutAccess()&&dialog.open)renderJob(job);
+  }catch(error){fastCash?.reset();stale=true;setError(errorMessage(error));$('label-details-form').hidden=true;$('checkout-payment').hidden=true;$('shipment-result').hidden=true;}
+  finally{setBusy(false);}
 }
 
 function addBoxesSummary(container,shipment){
@@ -82,6 +102,8 @@ function createCheckoutDialog(){
   dialog=document.createElement('dialog');dialog.id='checkout-dialog';dialog.className='checkout-dialog';dialog.setAttribute('aria-labelledby','checkout-title');
   dialog.append(template(`<div class="dialog-heading"><div><p class="eyebrow">SHIPPING DETAILS</p><h2 id="checkout-title">Check. Charge. Print.</h2></div><button type="button" class="close-button" id="checkout-close" aria-label="Close label review">Close</button></div><div id="checkout-error" class="notice amber" role="alert" hidden></div><div id="checkout-summary" class="checkout-summary"></div><form id="label-details-form" novalidate><p class="checkout-step">1 <strong>Check who receives the package</strong><span>The name, address and phone number must match the recipient.</span></p><div class="checkout-grid"><label>Recipient name<input id="recipient-name" maxlength="70" autocomplete="off" required></label><label>Company <span class="optional-label">optional</span><input id="recipient-company" maxlength="70" autocomplete="off"></label><label>Phone number<input id="recipient-phone" type="tel" maxlength="25" autocomplete="off" required></label><label>Email <span class="optional-label">required by some international services</span><input id="recipient-email" type="email" maxlength="100" autocomplete="off"></label></div><section id="checkout-customs" hidden><p class="checkout-step">2 <strong>Complete the international shipping details</strong><span>List what is inside. Use the real values from the quote. Ask a manager if you are unsure about customs or export requirements.</span></p><div id="customs-items"></div><button type="button" id="add-customs-item" class="text-button">+ Add another item</button><p id="customs-totals" class="field-hint"></p><div class="checkout-grid"><label>Reason for export<select id="export-reason"><option value="SALE">Sale</option><option value="GIFT">Gift</option><option value="RETURN">Return</option><option value="SAMPLE">Sample</option></select></label><label>Invoice number <span class="optional-label">blank uses saved job reference</span><input id="invoice-number" maxlength="30" autocomplete="off"></label><label class="span-two">Export statement or FTR exemption — ask a manager if unsure<input id="export-statement" maxlength="100" placeholder="Enter the actual applicable statement" autocomplete="off"></label><label class="span-two">Export filing number (AES ITN) or exemption <span class="optional-label">carrier requirements vary</span><input id="aes-itn" maxlength="100" autocomplete="off"></label></div><label class="checkbox-label"><input id="declaration-confirmed" type="checkbox"> I checked the customs declaration, actual value, export requirements, and recipient-paid import duties with the shipper.</label></section><label class="checkbox-label ordinary-parcel"><input id="ordinary-parcel" type="checkbox"> I checked the contents. This is an ordinary unrestricted parcel; no dangerous goods, batteries requiring special handling, alcohol, weapons or other restricted items are included.</label><button type="submit" id="prepare-shipment" class="primary-button full-width">Check details and continue →</button><p class="checkout-small">No label is bought at this step. Fix any missing details before taking payment.</p></form><section id="checkout-payment" hidden><p class="checkout-step">2 <strong>Take payment in the register</strong><span>Enter the amount below in the register and collect payment. Then check the box below.</span></p><div class="checkout-pay-total"><span>Customer total before register tax</span><strong id="checkout-pay-total"></strong><button type="button" id="checkout-copy-price" class="secondary-button">Copy shipping amount</button></div><details class="receipt-reference"><summary>Add the Receipt / external reference <span class="optional-label">optional</span></summary><label>Receipt or external reference<input id="payment-reference" maxlength="64" autocomplete="off"></label></details><label class="checkbox-label paid-confirmation"><input id="paid-in-silver" type="checkbox"><span id="paid-label"></span></label><button type="button" id="buy-label" class="primary-button full-width" disabled>Buy carrier label & print</button><p class="checkout-small">This button charges the store’s carrier account and sends the label to the Zebra printer. The linked register receipt must be paid before this action can continue.</p></section><section id="shipment-result" hidden></section>`));
   document.body.append(dialog);
+  const sessionActions=node('div',undefined,'checkout-session-actions');
+  for(const[label,target]of [['Switch employee','staff-switch'],['Lock register','staff-lock']]){const control=node('button',label,'secondary-button');control.type='button';control.dataset.shippingSessionAction=target;control.addEventListener('click',()=>{if(!busy)$(target)?.click();});sessionActions.append(control);}sessionActions.append($('checkout-close'));dialog.querySelector('.dialog-heading').append(sessionActions);
   const close=async()=>{if(busy){announce('The shipping action is finishing. Wait for its saved status.');return;}jobLoadSequence++;if(inlineManager){try{await api('/api/lock',{});inlineManager=false;await refreshConnectedState();}catch(error){setError('Manager access could not be locked. Keep this window open and try again.');return;}}dialog.close();$('recipient-name').value='';$('recipient-company').value='';$('recipient-phone').value='';$('recipient-email').value='';};
   $('checkout-close').addEventListener('click',close);dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
   $('add-customs-item').addEventListener('click',()=>addCustomsRow());
@@ -240,7 +262,7 @@ function renderPreparedPayment(area){
   const payment=job.registerPayment;
   if(!payment?.paid){area.append(node('p',payment?.lookupFailed?'The saved payment could not be checked. Review Register → Saved sales before collecting any money.':'No paid register receipt is linked to these prepared details. Return to the shipment to review a current price before taking payment.','notice'));return;}
   paidSaleId=payment.saleId;area.append(node('p',`Payment is already saved on receipt ${payment.receiptNumber}. Do not charge the customer again.`,'notice'),action('View paid register receipt',()=>openRegister({saleId:payment.saleId}),'secondary-button full-width'));
-  if(payment.fulfillmentStatus==='paid'&&!context().state?.shipping?.hold&&!job.resumeRateUnavailable){const resume=action('Continue this paid label purchase',()=>{stale=false;$('shipment-result').hidden=true;$('checkout-payment').hidden=false;$('checkout-pay-total').textContent=formatMoney(job.customerTotalCents);$('checkout-register-payment').textContent=`Paid receipt ${payment.receiptNumber}. The carrier price will be checked before buying.`;$('checkout-open-register').textContent='View paid register receipt';$('buy-label').disabled=false;},'primary-button full-width');resume.id='resume-paid-shipment';area.append(resume);}
+  if(payment.fulfillmentStatus==='paid'&&!context().state?.shipping?.hold&&!job.resumeRateUnavailable){const count=jobBoxCount(job),resume=action(count>1?`Buy & print ${count} paid labels`:'Buy & print this paid label',()=>{stale=false;purchaseLabel();},'primary-button full-width');resume.id='resume-paid-shipment';area.append(node('p','This buys postage from the store’s carrier account and prints the labels. The saved customer payment will be checked again.','checkout-small'),resume);}
   area.append(node('p','An expired price, changed setup or lost browser session can require manager review. The cash receipt stays saved; do not start another payment for this package.','checkout-small'));
   if(payment.fulfillmentStatus==='paid'&&!context().state?.manager?.unlocked){const manager=node('details');manager.append(node('summary','Manager: review this payment'));renderInlineUnlock(manager);area.append(manager);}
 }

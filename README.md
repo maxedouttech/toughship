@@ -1,10 +1,12 @@
-# ShipSimple 2.17.0 — Windows pack-and-ship counter
+# ShipSimple 2.18.0 — Windows pack-and-ship counter
 
 ShipSimple is a local Windows 11 shipping counter and cash/check register for a small pack-and-ship store. Its daily counter shows **sender, recipient, boxes and shipping options together**, with large controls and separate customer return and delivery addresses. **ShipSimple's saved paid receipt replaces Silver as the payment record for new shipments.** Old Silver ticket references remain historical.
 
 FedEx and UPS are the daily defaults; the owner can explicitly enable supported USPS/DHL accounts. A manager can connect EasyPost to explicitly selected, resale-approved store carrier accounts for supported domestic and international rates and labels. Without that connection, staff use existing FedEx/FASCnet and UPS shipping websites and enter the actual carrier cost before markup. FASCnet's underlying shipping program still needs store confirmation. Website sign-in alone does not guarantee automatic rates.
 
 The default 20% markup is applied once to carrier cost; selected packing charges are added once. The register applies the manager's approved tax settings. Multi-box shipments retain every box's own weight, dimensions, tracking number and label. Test prices cannot be sold. New postage purchases require an exact saved, paid and unrefunded register source line.
+
+Version 2.18.0 keeps unfinished shipping, return, retail and mailbox work through an employee switch or lock, with controls inside the working screen and a direct return after PIN entry. Entered cash stays with the same unchanged sale on this register. Moved mailbox rent is matched to its existing paid receipt automatically, and interrupted return saves recover the original request before any retry. See the [current feature guide](docs/Counter-Features-2.18.0.md).
 
 Version 2.17.0 improves **Register** with visible employee/register/drawer context, a clearer cart and payment area, and direct **Unfinished sales** and **Saved sales** actions. Moving an unpaid sale preserves its items, tax, total and valid task links; payment belongs to the employee and register that complete it. Separate drawer totals and Zebra destinations remain protected. New strict PIN, paired TLS and browser tests exercise competing moves, interrupted replies and real return-fee links. See the [current feature guide](docs/Counter-Features-2.17.0.md).
 
@@ -87,7 +89,7 @@ Original financial events are retained. Authenticated sharded checkpoints speed 
 
 Source use requires Node 22 or newer: `npm test` runs checks and `npm start` starts the app. Windows needs no separate package installation; PDF.js and its licenses are bundled locally. Isolated fixtures do not establish live account, payment, message or physical printer acceptance. Never put production keys or customer data in source, test fixtures, screenshots or chat.
 
-Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.17.0.md).
+Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.18.0.md).
 
 ## Two Windows registers
 
