@@ -35,7 +35,7 @@ const DEFINITIONS=[
  ['#manager-counter-utilities','handling-labels','Print handling labels','items','Print Fragile, This side up or a custom note.','sticker note label'],
  ['#manager-stock-orders','supplier-orders','Supplier orders & deliveries','items','Order supplies and count stock when it arrives.','purchase stock receive supplier'],
  ['#manager-label-designer','label-designer','Design a custom label','items','Make a store or shelf label.','label shelf design'],
- ['#manager-mail-services','mailbox-setup','Mailbox numbers & rental prices','mailboxes','Set up mailbox sizes, prices and subscriptions.','rent subscription lease renew receiving package'],
+ ['#manager-mail-services','mailbox-setup','Mailbox numbers & rental prices','mailboxes','Set up mailbox numbers, sizes and rental periods.','rent subscription lease renew receiving package'],
  ['#manager-mailbox-forms','mailbox-forms','Mailbox customer paperwork','mailboxes','Prepare a Form 1583 draft for review.','usps form 1583 customer identity'],
  ['#manager-mailbox-id-report','mailbox-id','Mailbox ID review dates','mailboxes','Check customer identification review dates.','identity expiry compliance'],
  ['#manager-customers','customer-accounts','Customer accounts & service prices','mailboxes','Manage customers, invoices and service prices.','billing invoice balance service'],

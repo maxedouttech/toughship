@@ -32,7 +32,7 @@ export function initSenderSection({onChange,copy,announce}={}){
   const group=node('div',undefined,'shipping-people');group.id='shipping-people';recipient.before(group);
   const sender=node('section',undefined,'people-card people-sender');sender.id='customer-sender';sender.setAttribute('aria-labelledby','customer-sender-title');
   const heading=node('div',undefined,'people-heading');heading.append(node('span','1','people-number'));const titles=node('div');const title=node('h3','CUSTOMER / SENDER');title.id='customer-sender-title';titles.append(title,node('p','The person sending this package.'));heading.append(titles);sender.append(heading,node('p','Enter the customer in front of you. Their return address is where an undeliverable package should come back.','people-explanation'));
-  const contact=node('div',undefined,'people-contact-grid');contact.append(input('Customer’s full name','name',{max:70}),input('Customer’s phone number','phone',{type:'tel',max:25}));sender.append(contact);
+  const contact=node('div',undefined,'people-contact-grid');contact.append(input('Customer’s full name','name',{max:70}),input('Phone number','phone',{type:'tel',max:25}));sender.append(contact);
   const addressTitle=node('h4','CUSTOMER’S RETURN ADDRESS');sender.append(addressTitle);
   const town=node('div',undefined,'people-town-grid');town.append(input('Return ZIP code','zip',{max:10,placeholder:'95354'}),input('Return city','city',{max:80}),input('Return state','state',{max:2,placeholder:'CA'}));sender.append(town,node('p','Return country: United States','field-hint'));
   const street=node('div',undefined,'people-street-grid');street.append(input('Return street address','street'),input('Apartment / suite (if any)','street2'));sender.append(street);

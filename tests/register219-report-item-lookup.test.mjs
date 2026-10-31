@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {matchReportItem} from '../dist/reports-hub-ui.mjs';
+const items=[{id:'tape-a',name:'Packing tape',barcode:'00000123',active:true},{id:'tape-b',name:'Packing tape',barcode:'00000456',active:true},{id:'box',name:'Small box',barcode:'BOX-12',active:true},{id:'old',name:'Old marker',barcode:'OLD-01',active:false}];
+test('a scanned report barcode preserves its leading zeros and selects its exact saved item',()=>{assert.equal(matchReportItem(items,'00000123')?.id,'tape-a');assert.equal(matchReportItem(items,'  box-12  ')?.id,'box');assert.equal(matchReportItem(items,'123'),null);assert.equal(matchReportItem(items,'0000012'),null);});
+test('a report accepts one complete item name but leaves duplicate or partial names undecided',()=>{assert.equal(matchReportItem(items,'small BOX')?.id,'box');assert.equal(matchReportItem(items,'Packing tape'),null);assert.equal(matchReportItem(items,'Small'),null);assert.equal(matchReportItem(items,''),null);});
+test('an explicit report list choice distinguishes duplicate names and historical stopped products',()=>{assert.equal(matchReportItem(items,'Packing tape · 00000456')?.id,'tape-b');assert.equal(matchReportItem(items,'Old marker · OLD-01 · stopped')?.id,'old');assert.equal(matchReportItem(items,'OLD-01')?.id,'old');assert.equal(matchReportItem([...items,{id:'bad',name:'Other',barcode:'00000123'}],'00000123'),null);});

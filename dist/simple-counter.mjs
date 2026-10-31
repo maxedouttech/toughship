@@ -12,7 +12,7 @@ import {validatePackagingEntry} from './packaging-ui.mjs';
 const $=id=>document.getElementById(id);
 const node=(tag,text,css)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(css)el.className=css;return el;};
 const move=(el,parent)=>{if(el&&parent&&el.parentElement!==parent)parent.append(el);};
-let initialized=false,activeStep=0,prices,manual,tools,lowest,addresses,boxes,payment,stepNav,next,back,status,selectionKey='',helpMode,manualPackagingNote;
+let initialized=false,activeStep=0,prices,manual,tools,lowest,addresses,boxes,payment,stepNav,next,back,status,selectionKey='',manualPackagingNote;
 const STEPS=['Addresses','Boxes','Shipping options','Checkout'];
 const DETAILS=['Who is sending it, and where is it going?','Weigh and measure every packed box.','Choose the service the customer wants.','Check the shipment, collect payment, then finish the labels.'];
 function previewIntake(){
@@ -55,10 +55,6 @@ function setStep(index,{focus=false}={}){
   $('package-title').textContent='Shipment details';$('package-title').nextElementSibling.textContent='Check the customer, delivery address and every packed box.';
   if(focus){const target=[addresses,boxes,automatic?$('automatic-results'):document.querySelector('.carriers-panel'),payment][index];target?.scrollIntoView({block:'nearest'});}
 }
-function updateHelp(){
-  const guide=$('help-dialog')?.querySelector('.guide-list');if(!guide)return;guide.replaceChildren();const automatic=!!getContext().state&&getContext().automatic;
-  for(const[title,description]of [['Addresses','Enter the customer and their return address on the left. Enter the person receiving the package on the right.'],['Boxes','Weigh and measure each packed box. Add another box when needed. Add packing charges if you supplied packing.'],['Shipping options',automatic?'Choose a returned carrier service. The customer price includes store markup and packing.':'Open the matching carrier website. Enter the service and carrier cost before store markup, then choose the price.'],['Payment & labels',automatic?'Review the shipment. Collect the shown total in the register. Only confirm buying labels after payment. Check every printed label.':'Collect the shown total in the register. Finish every label in the store’s shipping system, then save the tracking and finished shipment.']]){const li=node('li'),body=node('div');body.append(node('strong',title),node('p',description));li.append(node('b',String(guide.children.length+1)),body);guide.append(li);}
-}
 function refresh(){
   if(!initialized)return;const ctx=getContext(),automatic=!!ctx.state&&ctx.automatic,selection=selectedQuote();
   refreshBoxShortcuts();
@@ -85,7 +81,7 @@ function refresh(){
   $('station-manual-local-note').hidden=!!ctx.state;$('station-checkout-empty').hidden=!!selection;const manualPay=$('station-manual-register');if(manualPay)manualPay.disabled=!ctx.state||!selection;$('station-find-prices').hidden=!automatic;$('station-find-prices').disabled=$('automatic-results').getAttribute('aria-busy')==='true';
   $('station-return-name').textContent=$('counter-sender-name')?.value.trim()||'Not entered';$('station-delivery-name').textContent=$('counter-recipient-name')?.value.trim()||'Not entered';$('station-box-summary').textContent=packageLabel();
   const originSummary=$('fast-origin-summary');if(originSummary)originSummary.textContent=`Ships from the store · ZIP ${$('origin').value.trim()||'not entered'}`;
-  setStep(activeStep,{focus:false});reflectFastNavigation();if(helpMode!==automatic){helpMode=automatic;updateHelp();}
+  setStep(activeStep,{focus:false});reflectFastNavigation();
 }
 function buildShell(){
   const nav=node('aside',undefined,'station-navigation');nav.setAttribute('aria-label','Counter navigation');move(document.querySelector('.brand'),nav);nav.append(node('p','SHIPPING COUNTER','station-nav-label'));
@@ -129,7 +125,7 @@ export function initSimpleCounter(){
   document.addEventListener('shipsimple:address-review',event=>{if(event.detail?.requiresReview&&activeStep>0){setStep(0);announce('Check the delivery address suggestion before continuing.');}});
   $('confirm-reset').addEventListener('click',()=>{selectionKey='';setStep(0);refresh();});
   const observer=new MutationObserver(()=>{const error=document.querySelector('#package-form [aria-invalid=true]');if(error&&getContext().automatic){const step=addresses.contains(error)?0:1;if(activeStep===2){setStep(step);error.focus();}}});observer.observe($('package-form'),{subtree:true,attributes:true,attributeFilter:['aria-invalid']});
-  refresh();setStep(0,{focus:false});document.dispatchEvent(new CustomEvent('shipsimple:simple-ready'));document.dispatchEvent(new CustomEvent('shipsimple:fast-counter-ready'));updateHelp();
+  refresh();setStep(0,{focus:false});document.dispatchEvent(new CustomEvent('shipsimple:simple-ready'));document.dispatchEvent(new CustomEvent('shipsimple:fast-counter-ready'));
 }
 
 function compactFastAddresses(){

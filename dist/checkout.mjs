@@ -44,8 +44,6 @@ function initialize(){
   const quiet=document.querySelector('.quiet-card p');quiet.textContent='Review the details, confirm payment in the register, then buy and print. Reprints use the saved label.';
   document.querySelector('footer').lastElementChild.textContent='Purchased shipments and labels are saved with Windows user encryption. Carrier requests use official endpoints.';
   $('auto-price-content').querySelector('.pos-note').textContent='First choose Check shipment before payment. After the details are checked, enter this amount in the register and take payment.';
-  const guide=$('help-dialog').querySelector('.guide-list li:last-child p');guide.textContent='Select a quote and review label details. Open the ShipSimple register, take payment, then choose Buy label & print. Check the physical label before attaching it.';
-  $('help-dialog').querySelector('.guide-list li:last-child strong').textContent='Review, charge and print.';
   createCheckoutDialog();createHistoryDialog();createPrinterSetup();
   document.addEventListener('shipsimple:resume-task',event=>{
     resumeTask(event.detail?.dialogId);
@@ -66,7 +64,7 @@ function updateControls(){
   const c=context(),q=c.selected,s=c.state?.shipping;
   if(!$('review-label'))return;
   $('review-label').disabled=!q||q.environment!=='production'||q.purchaseSupported===false;$('review-label').hidden=q?.purchaseSupported===false;
-  $('review-label').textContent=s?.verified&&s.enabledCarriers?.includes(q?.carrier)?'Review & take payment →':'Manager: set up label printing →';
+  $('review-label').textContent=!q?'Choose a shipping price first':s?.verified&&s.enabledCarriers?.includes(q.carrier)?'Review & take payment →':'Manager: set up label printing →';
   $('shipping-status').textContent=s?.hold?'Label purchases are on hold. A manager must check the carrier account in Shipment history.':s?.verified?`4 × 6 labels · ${s.dpi} DPI · ${s.printerName}`:'Label printing needs one-time manager setup and a physical printer test.';
   $('shipping-status').classList.toggle('purchase-hold',!!s?.hold);
 }

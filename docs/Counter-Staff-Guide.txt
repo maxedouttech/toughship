@@ -1,5 +1,5 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.18.0
+Version 2.19.0
 
 START HERE
 Open ShipSimple from its desktop shortcut. Choose your name, enter your PIN
@@ -241,3 +241,10 @@ Check the actual printed labels before checking the label confirmation.
 View package & carrier handoff keeps the initials you just entered. Staff notes are shown in the saved return.
 Cancel this received return is only for correcting a local receive record; it does not refund the retailer or cancel postage.
 Large receipts can use more than one page. The tracking pages repeat their drop-off reference.
+
+EASIER DAILY SHORTCUTS
+Choose the cart at the top to open the current sale directly.
+Help & practice has buttons for shipping, returns, Register and mailboxes.
+After receiving a return, Print receipt is above optional printing and packing fees.
+Item Save and Cancel stay reachable while you scroll.
+In item reports, scan a full barcode or type the complete item name.
