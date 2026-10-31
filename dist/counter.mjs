@@ -298,7 +298,7 @@ initPractice({api,getContext,invalidatePackage,announce});
 initCounterIcons();
 initFastAddressEntry({api,getContext,announce});
 initReceiptBranding({api,getContext});
-let setupGuide;
+let setupGuide,staffEntry;
 const setupGuideOwner=node('button','Friendly setup guide','secondary-button');setupGuideOwner.id='manager-setup-guide';setupGuideOwner.type='button';setupGuideOwner.addEventListener('click',()=>setupGuide?.open({review:true}));$('manager-lock')?.before(setupGuideOwner);
 const setupGuideNav=node('button','Setup guide','station-nav-button');setupGuideNav.id='station-setup-guide';setupGuideNav.type='button';setupGuideNav.dataset.counterIcon='store';setupGuideNav.addEventListener('click',()=>setupGuide?.open());document.querySelector('#fast-more-tools .fast-more-content')?.append(setupGuideNav);
 initAddressDatabaseSetup({api,getContext});
@@ -309,6 +309,8 @@ async function guidedSettings(id){const manager=$('manager-dialog');if(manager.o
 const managerReturn=['#manager-close','#manager-lock'];for(const selector of managerReturn){document.querySelector(selector)?.addEventListener('click',event=>{const manager=$('manager-dialog');if(manager.dataset.setupGuideTask==='true'&&setupGuide?.dialog.open){event.preventDefault();event.stopImmediatePropagation();manager.close();}},true);}
 $('manager-dialog')?.addEventListener('cancel',event=>{if($('manager-dialog').dataset.setupGuideTask==='true'&&setupGuide?.dialog.open){event.preventDefault();event.stopImmediatePropagation();$('manager-dialog').close();}},true);
 setupGuide=initSetupGuide({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),onExit:()=>{if($('manager-dialog')?.open)$('manager-dialog').close();},actions:{
+ staff:{open:()=>staffTools.openManager(),dialogId:'staff-dialog',closeSelector:'#staff-close'},
+ staffSignIn:{open:()=>staffEntry.openForSetup(),dialogId:'staff-entry-dialog',closeSelector:'#staff-entry-back'},
  register:{open:()=>openRegister({settings:true}),dialogId:'register-dialog',closeSelector:':scope > .dialog-heading .close-button'},
  shipping:{open:()=>guidedSettings('automatic-shipping'),dialogId:'manager-dialog',closeSelector:'#manager-close,#manager-lock'},
  prices:{open:()=>guidedSettings('store-details'),dialogId:'manager-dialog',closeSelector:'#manager-close,#manager-lock'},
@@ -327,7 +329,7 @@ if(context().state)staffTools.refresh().catch(()=>{});
 const counterShell=initCounterShell({api,getContext,getActiveCartId:getActiveRegisterCartId,openRegister});
 setRegisterCartPreference(()=>counterShell.requestedCartId);
 initMoneyFields();
-initStaffEntry({api,getContext,refreshContext:refreshConnectedState,onSetup:requestStaffSetup,announce});
+staffEntry=initStaffEntry({api,getContext,refreshContext:refreshConnectedState,onSetup:requestStaffSetup,onFirstSetup:()=>setupGuide.open(),announce});
 initStoreIdentity({api,getContext,refreshContext:refreshConnectedState,openManager});
 initPostagePrices({api,getContext});
 const packageBoard=initPackageBoardUI({api,getContext,openIntake:openPackageRecord,openMail:options=>mailServices.open(options),openShipment:openSavedShipment,openCarrierPaperwork:()=>carrierPaperwork.open()});

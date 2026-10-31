@@ -2,7 +2,7 @@ import {icon} from './counter-icons.mjs';
 const el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(css)n.className=css;return n;};
 
 /** A view of server staff access. No PIN, identity or paid state is kept in browser storage. */
-export function initStaffEntry({api,getContext,refreshContext,onSetup,announce=()=>{}}={}){
+export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSetup,announce=()=>{}}={}){
  const css=el('link');css.rel='stylesheet';css.href=new URL('./staff-entry.css',import.meta.url).href;document.head.append(css);
  const identity=el('section',undefined,'sg-identity');identity.setAttribute('aria-label','Signed-in employee');
  const who=el('div',undefined,'sg-who'),name=el('strong','Not signed in');name.id='staff-current-name';who.append(icon('customers',22),name);
@@ -13,22 +13,24 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,announce=(
  const title=el('h2','Welcome to ShipSimple');title.id='staff-entry-title';const copy=el('p','Choose your name and enter your PIN to start.','sg-entry-copy');copy.id='staff-entry-copy';
  const station=el('p',undefined,'sg-entry-station'),body=el('div',undefined,'sg-entry-body'),error=el('p',undefined,'sg-entry-error');error.id='staff-entry-error';error.setAttribute('role','alert');error.hidden=true;
  const note=el('p','Your unfinished work stays here. Use Time clock after signing in to start or end your shift.','sg-entry-note');
+ const setupBack=el('button','Back to setup guide','sg-entry-owner');setupBack.id='staff-entry-back';setupBack.type='button';setupBack.hidden=true;
  const layout=el('div',undefined,'sg-entry-layout'),welcome=el('aside',undefined,'sg-entry-welcome'),content=el('section',undefined,'sg-entry-content');
  const art=el('div',undefined,'sg-entry-art');art.setAttribute('aria-hidden','true');const counter=el('div',undefined,'sg-art-counter'),parcel=el('div',undefined,'sg-art-parcel'),smallParcel=el('div',undefined,'sg-art-small');counter.append(icon('register',64));parcel.append(icon('parcel',64));smallParcel.append(icon('parcel',39));art.append(counter,parcel,smallParcel,el('span',undefined,'sg-art-ground'));
- welcome.append(picture,station,art);content.append(title,copy,error,body,note);layout.append(welcome,content);dialog.append(layout);document.body.append(dialog);
- let busy=false,locking=false,sequence=0,viewKey='',deadline,setupInProgress=false,lockFailed=false,suspendedTask=null;
+ welcome.append(picture,station,art);content.append(title,copy,error,body,setupBack,note);layout.append(welcome,content);dialog.append(layout);document.body.append(dialog);
+ let busy=false,locking=false,sequence=0,viewKey='',deadline,setupInProgress=false,setupSignIn=false,lockFailed=false,suspendedTask=null;
  const state=()=>getContext()?.state,current=()=>{const p=state()?.staff?.current;return p&&(!Number.isFinite(p.expiresAt)||p.expiresAt>Date.now())?p:null;};
  const established=()=>!!state()&&state().settings?.configured===true;
- const required=()=>established()&&(!current()||locking||lockFailed);
+ const required=()=>!!state()&&(established()||state().staff?.identityRequired===true)&&(!current()||locking||lockFailed);
  const setError=message=>{error.textContent=message||'';error.hidden=!message;};
- function allowedSetupDialog(){return [...document.querySelectorAll('dialog[open]')].some(d=>['manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)||d.id==='staff-dialog'&&setupInProgress);}
+ function guidedStaffSetup(d){return d.id==='staff-dialog'&&d.dataset.setupGuideTask==='true'&&document.querySelector('#setup-guide-dialog[open]');}
+ function allowedSetupDialog(){if(setupSignIn)return false;return [...document.querySelectorAll('dialog[open]')].some(d=>['manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)||d.id==='staff-dialog'&&setupInProgress||guidedStaffSetup(d));}
  const resumableTasks=new Set(['register-dialog','checkout-dialog','returns-dialog','ms-dialog','ca-dialog','operations-dialog','device-check-dialog','ip-dialog','package-board-dialog']);
  function suspendTask(){
   if(suspendedTask)return;const focused=document.activeElement?.closest('dialog[open]'),top=focused?.id!=='staff-entry-dialog'&&focused||[...document.querySelectorAll('dialog[open]')].filter(d=>d.id!=='staff-entry-dialog').at(-1);
   if(!top||!resumableTasks.has(top.id))return;
   suspendedTask=top.id;document.dispatchEvent(new CustomEvent('shipsimple:suspend-task',{detail:{dialogId:suspendedTask}}));
  }
- function privateDialogClose(){suspendTask();for(const d of document.querySelectorAll('dialog[open]'))if(!['staff-entry-dialog','manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)&&!(d.id==='staff-dialog'&&setupInProgress)){if(resumableTasks.has(d.id)&&d.id!==suspendedTask)document.dispatchEvent(new CustomEvent('shipsimple:suspend-task',{detail:{dialogId:d.id}}));if(d.open&&d.getAttribute('aria-busy')!=='true')d.close();}}
+ function privateDialogClose(){suspendTask();for(const d of document.querySelectorAll('dialog[open]'))if(!['staff-entry-dialog','manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)&&!(d.id==='staff-dialog'&&setupInProgress)&&!guidedStaffSetup(d)){if(resumableTasks.has(d.id)&&d.id!==suspendedTask)document.dispatchEvent(new CustomEvent('shipsimple:suspend-task',{detail:{dialogId:d.id}}));if(d.open&&d.getAttribute('aria-busy')!=='true')d.close();}}
  function resumeTask(){
   if(!suspendedTask||busy||required()||!current()||setupInProgress||document.body.dataset.hubOffline==='true')return;const dialogId=suspendedTask;suspendedTask=null;
   requestAnimationFrame(()=>{if(!busy&&!required()&&current()&&document.body.dataset.hubOffline!=='true'&&!document.querySelector('dialog[open]'))document.dispatchEvent(new CustomEvent('shipsimple:resume-task',{detail:{dialogId}}));});
@@ -37,8 +39,12 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,announce=(
  function schedule(){clearTimeout(deadline);const until=current()?.expiresAt;if(Number.isFinite(until))deadline=setTimeout(()=>{render();refreshContext({invalidateQuotes:false}).then(render).catch(()=>{lockFailed=true;render();});},Math.min(2147483647,Math.max(1,until-Date.now()+20)));}
  function disabled(value){busy=value;dialog.setAttribute('aria-busy',String(value));for(const n of dialog.querySelectorAll('input,select,button'))n.disabled=value;switcher.disabled=lock.disabled=value||!current();}
  function formView(){
-  const s=state(),people=s?.staff?.people||[],enabled=s?.staff?.enabled===true,key=[enabled,people.map(p=>p.id+':'+p.name).join('|')].join(':');
+  const s=state(),people=s?.staff?.people||[],enabled=s?.staff?.enabled===true,key=[established(),enabled,people.map(p=>p.id+':'+p.name).join('|')].join(':');
   if(key===viewKey)return;viewKey=key;body.replaceChildren();setError('');
+  if(!established()){
+   dialog.dataset.view='first-setup';title.textContent='Let’s set up this register';copy.textContent='Start your store’s first register, or connect this PC to the store you already use.';
+   const setup=el('button','Open setup guide','sg-entry-primary');setup.id='staff-entry-first-setup';setup.type='button';setup.addEventListener('click',()=>{if(busy)return;setError('');Promise.resolve(onFirstSetup?.()).catch(e=>setError(e?.message||'The setup guide could not open. Close and reopen ShipSimple to try again.'));});body.append(setup);return;
+  }
   if(!enabled||!people.length){
    dialog.dataset.view='setup';
    title.textContent='Set up employee PINs';copy.textContent='The owner adds each employee’s name and PIN once. Then every sale and return can show who handled it.';
@@ -57,12 +63,13 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,announce=(
   pin.addEventListener('input',()=>{pin.removeAttribute('aria-invalid');setError('');});
   form.addEventListener('submit',async event=>{event.preventDefault();if(busy||!form.reportValidity())return;const own=++sequence,staffId=person.value;setError('');disabled(true);try{
    await api('/api/staff/sign-in',{staffId,pin:pin.value});pin.value='';await refreshContext({invalidateQuotes:false});if(own!==sequence)return;
-   if(current()?.id!==staffId)throw Error('We could not confirm your sign-in. Enter your PIN again.');lockFailed=false;locking=false;setupInProgress=false;
+   if(current()?.id!==staffId)throw Error('We could not confirm your sign-in. Enter your PIN again.');lockFailed=false;locking=false;setupInProgress=false;setupSignIn=false;
    if(dialog.open)dialog.close();announce('Signed in as '+current().name+'. You can continue your unfinished work.');
   }catch(e){pin.value='';setError(e.message||'Check your name and PIN, then try again.');pin.setAttribute('aria-invalid','true');}finally{if(own===sequence){disabled(false);render();if(dialog.open)pin.focus();}}});
   const ownerTools=el('div',undefined,'sg-entry-owner-tools'),setup=el('button',undefined,'sg-entry-owner');setup.id='staff-entry-owner';setup.type='button';setup.append(icon('settings',18),el('span','Manage employees'));setup.addEventListener('click',()=>{if(busy)return;setupInProgress=true;dialog.close();onSetup?.();});ownerTools.append(setup,el('small','Owner PIN required'));body.append(form,ownerTools);
  }
  function render(){
+  if(setupSignIn&&!document.querySelector('#setup-guide-dialog[open]'))setupSignIn=false;setupBack.hidden=!setupSignIn;note.textContent=!established()?'The guide saves your finished steps. You can return to it whenever you’re ready.':setupSignIn?'Sign in to continue store setup. Signing in does not clock you in or start a sale.':'Your unfinished work stays here. Use Time clock after signing in to start or end your shift.';
   const s=state(),p=current(),must=required();identity.hidden=!s;name.textContent=locking||lockFailed?'Register locked':p?.name||'Not signed in';identity.dataset.signed=String(!!p&&!locking&&!lockFailed);switcher.hidden=lock.hidden=!p;switcher.disabled=lock.disabled=busy;
   station.textContent=s?.station?.name||'This register';document.body.dataset.staffEntryRequired=String(must);
   if(must){document.querySelector('main')?.setAttribute('inert','');privateDialogClose();if(!busy)formView();const setupOpen=allowedSetupDialog();if(setupOpen&&dialog.open)dialog.close();if(!setupOpen&&!dialog.open){dialog.showModal();requestAnimationFrame(()=>{const first=dialog.querySelector(current()?'button':'select,button');if(first?.tagName==='SELECT'&&first.value)dialog.querySelector('#staff-entry-pin')?.focus();else first?.focus();});}}
@@ -78,11 +85,14 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,announce=(
   finally{disabled(false);render();}
  }
  switcher.addEventListener('click',endSession);lock.addEventListener('click',endSession);
- dialog.addEventListener('cancel',event=>{event.preventDefault();});
- dialog.addEventListener('close',()=>{const pin=dialog.querySelector('#staff-entry-pin');if(pin)pin.value='';});
+ function backToSetup(){if(busy||!setupSignIn)return;setupSignIn=false;dialog.close();render();}
+ setupBack.addEventListener('click',backToSetup);
+ dialog.addEventListener('cancel',event=>{event.preventDefault();backToSetup();});
+ dialog.addEventListener('close',()=>{setupSignIn=false;setupBack.hidden=true;const pin=dialog.querySelector('#staff-entry-pin');if(pin)pin.value='';});
  for(const event of ['shipsimple:state','shipsimple:staff','shipsimple:manager'])document.addEventListener(event,()=>{if(required())suspendTask();queueMicrotask(render);},true);
  document.addEventListener('shipsimple:staff-needed',()=>{if(required()){suspendTask();render();}},true);
  document.addEventListener('close',event=>{if(event.target===dialog)return;if(setupInProgress&&(event.target.id==='staff-dialog'||event.target.id==='manager-dialog'&&!document.querySelector('#staff-dialog[open]')))setupInProgress=false;if(setupInProgress||required())queueMicrotask(render);},true);
  const observer=new MutationObserver(()=>{if(required()&&!busy){const setupOpen=allowedSetupDialog();if(setupOpen&&dialog.open||!setupOpen&&!dialog.open)queueMicrotask(render);}});observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
- render();return {required,refresh:render,lock:endSession};
+ function openForSetup(){if(busy||!established()||!required()||!document.querySelector('#setup-guide-dialog[open]'))return false;setupSignIn=true;render();return dialog.open;}
+ render();return {required,refresh:render,lock:endSession,openForSetup};
 }

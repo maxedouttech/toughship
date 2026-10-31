@@ -1,4 +1,4 @@
-# ShipSimple 2.26.0 — Windows pack-and-ship counter
+# ShipSimple 2.26.1 — Windows pack-and-ship counter
 
 ShipSimple is a local Windows 11 shipping counter and cash/check register for a small pack-and-ship store. Its daily counter shows **sender, recipient, boxes and shipping options together**, with large controls and separate customer return and delivery addresses. **ShipSimple's saved paid receipt replaces Silver as the payment record for new shipments.** Old Silver ticket references remain historical.
 
@@ -6,7 +6,7 @@ FedEx and UPS are the daily defaults; the owner can explicitly enable supported 
 
 The default 20% markup is applied once to carrier cost; selected packing charges are added once. The register applies the manager's approved tax settings. Multi-box shipments retain every box's own weight, dimensions, tracking number and label. Test prices cannot be sold. New postage purchases require an exact saved, paid and unrefunded register source line.
 
-Version 2.26.0 brings the **friendly PIN-screen design into settings, the register and older store tools**. Settings has direct common actions and search from every page; the register puts scanning and the sale first; Items & stock separates daily work from organizing tools. Illustrated headers and clearer report choices keep the screens consistent. See the [current feature guide](docs/Counter-Features-2.26.0.md).
+Version 2.26.1 fixes **first-time startup on a new Windows PC**. The setup guide opens before employee sign-in and guides the owner through store details and employee PINs. Existing stores keep their employee sign-in screen and saved work. See the [current feature guide](docs/Counter-Features-2.26.1.md).
 
 Version 2.25.3 adds a clearer **color-coded mailbox wall**: green available, blue occupied, amber renewal soon, red overdue or payment attention, and gray not in use. Text labels and a matching legend explain the colors. See the [current feature guide](docs/Counter-Features-2.25.3.md).
 
@@ -105,7 +105,7 @@ Original financial events are retained. Authenticated sharded checkpoints speed 
 
 Source use requires Node 22 or newer: `npm test` runs checks and `npm start` starts the app. Windows needs no separate package installation; PDF.js and its licenses are bundled locally. Isolated fixtures do not establish live account, payment, message or physical printer acceptance. Never put production keys or customer data in source, test fixtures, screenshots or chat.
 
-Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.26.0.md).
+Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.26.1.md).
 
 ## Two Windows registers
 

@@ -8,7 +8,10 @@ Keep a separate encrypted backup too.
 FIRST OPEN: FRIENDLY SETUP
 A new main PC opens a picture guide. Choose Set up our first register.
 For another register, choose This PC joins an existing store instead.
+Save the store details and owner PIN, add employee names and PINs,
+then sign in with your own employee PIN to continue setup.
 Save each finished step, or choose Save & finish later. More tools > Setup guide reopens it.
+If you leave before saving the store, choose Open setup guide to start again.
 Existing store records and unfinished sales are kept.
 
 RETURNS
@@ -19,10 +22,10 @@ On a received return, Printing & packing charges adds fees and supplies to
 its saved cart. Choose Take payment to finish in Register without retyping.
 Current sale shows the selected saved cart beside the shipping form.
 
-SHIPSIMPLE 2.26.0 - WINDOWS 11 QUICK START
+SHIPSIMPLE 2.26.1 - WINDOWS 11 QUICK START
 
 OPEN THE APP
-1. Extract the complete ShipSimple-Windows-2.26.0.zip into a permanent folder.
+1. Extract the complete ShipSimple-Windows-2.26.1.zip into a permanent folder.
 2. Double-click Start ShipSimple.cmd.
 3. Use the same Windows account each day to access the protected records.
    Staff do not need to install anything else or use a terminal.
