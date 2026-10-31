@@ -16,7 +16,7 @@ export function calculatePackingTotals(inputLines=[],catalog={revision:0,items:[
     if(!Number.isSafeInteger(item.unitPriceCents)||item.unitPriceCents<0)fail('PACKING_PRICE_UNSET',`A manager must set the price for ${item.name} before it can be charged.`,409);
     const lineTotalCents=item.unitPriceCents*input.quantity;packingTotalCents+=lineTotalCents;
     if(!Number.isSafeInteger(lineTotalCents)||!Number.isSafeInteger(packingTotalCents))fail('PACKING_TOTAL_TOO_LARGE','The packing total is too large. Review quantities.');
-    return {itemId:item.id,name:item.name,quantity:input.quantity,unitPriceCents:item.unitPriceCents,lineTotalCents};
+    return {itemId:item.id,name:item.name,quantity:input.quantity,unitPriceCents:item.unitPriceCents,lineTotalCents,...(item.inventoryItemId?{inventoryItemId:item.inventoryItemId}:{})};
   });
   return {catalogRevision:catalog.revision??0,packingTotalCents,lines};
 }

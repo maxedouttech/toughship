@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {parseScaleReading} from '../dist/scale-reading-core.mjs';
+test('complete scale lines convert pounds, ounces, mixed pounds/ounces and metric readings without inferring missing units',()=>{
+ assert.deepEqual(parseScaleReading('1.25 lb'),{pounds:1,ounces:4,sourceUnit:'lb',display:'1 lb 4 oz'});assert.deepEqual(parseScaleReading('2 lb 8 oz'),{pounds:2,ounces:8,sourceUnit:'lb-oz',display:'2 lb 8 oz'});assert.equal(parseScaleReading('40 OZ').display,'2 lb 8 oz');assert.equal(parseScaleReading('2.5',{unit:'lb'}).display,'2 lb 8 oz');assert.equal(parseScaleReading('40',{unit:'oz'}).display,'2 lb 8 oz');assert.equal(parseScaleReading('.5 LBS').display,'0 lb 8 oz');assert.equal(parseScaleReading('1000 g').display,parseScaleReading('1 kg').display);assert.equal(parseScaleReading('1kg').display,'2 lb 3.274 oz');assert.equal(parseScaleReading('10000 lb').display,'10000 lb 0 oz');
+});
+test('scale text rejects unstable, signed, partial, multiple, ambiguous and excessive readings rather than silently picking a number',()=>{
+ for(const bad of ['',0,null,'-1 lb','+1 lb','0 lb','0.0000 oz','1,25 lb','1e3 lb','ST,+001.00lb','1 lb 16 oz','1.5 lb 2 oz','1 lb 2','1 2 lb','1 lb 2 oz 3','1 lb\n2 lb','1 lb\t','1 pound','1 lb trailing','1.12345 lb','10000.0001 lb','160001 oz','10000000 kg','1'.repeat(81)])assert.throws(()=>parseScaleReading(bad),undefined,String(bad));assert.throws(()=>parseScaleReading('1',{unit:'unknown'}));
+});
+test('metric and decimal conversion never rounds the accepted weight down or creates 16 ounces',()=>{
+ for(const raw of ['0.0001 g','1 g','124.8 g','1000 g','1000.1234 g','1.2345 kg','28.3495 g','15.9999 oz','0.99999']){if(raw==='0.99999'){assert.throws(()=>parseScaleReading(raw));continue;}const result=parseScaleReading(raw),n=Number(raw.match(/[\d.]+/)[0]),expected=raw.endsWith('kg')?n*1000/28.349523125:raw.endsWith(' g')?n/28.349523125:n;const actual=result.pounds*16+result.ounces;assert.ok(actual+1e-10>=expected,raw);assert.ok(actual-expected<0.0001001,raw);assert.ok(result.ounces>=0&&result.ounces<16,raw);}
+});

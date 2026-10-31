@@ -1,5 +1,5 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.20.0
+Version 2.21.0
 
 START HERE
 Open ShipSimple from its desktop shortcut. Choose your name, enter your PIN
@@ -261,3 +261,17 @@ Customer, invoice and prepaid drop-off forms ask before discarding changes.
 Keep editing returns to the same fields. Leave without saving discards them.
 Lock or Switch employee keeps ordinary unfinished details in this browser window.
 Save a new record before closing the browser.
+
+PACKING COUNTS, BACKUPS AND RECEIPT PAPER
+The owner can link a packing charge to an item in Items & stock.
+A paid charge uses one of that item. Unpaid sales do not use stock.
+Only restock unused supplies that actually go back on the shelf.
+The old Packing stock tool is a separate manual count.
+
+Receipts offer Letter, 4 x 6, 80 mm roll and 58 mm roll.
+This PC remembers its paper choice; choose the correct printer in Windows.
+
+In Back up store records, the owner can keep an extra encrypted copy on
+another connected drive and choose Test recovery safely. The safe test
+does not replace active records. Keep the backup password separately.
+Daily backups need ShipSimple running.

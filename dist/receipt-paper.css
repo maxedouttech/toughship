@@ -1,0 +1,24 @@
+/* Receipt roll layouts use the Windows printer driver. They never resize carrier labels. */
+@page receipt80{size:80mm 297mm;margin:2mm}
+@page receipt58{size:58mm 297mm;margin:2mm}
+@media print{
+ html[data-receipt-format="80mm"],html[data-receipt-format="80mm"] body{page:receipt80!important;width:76mm!important}
+ html[data-receipt-format="58mm"],html[data-receipt-format="58mm"] body{page:receipt58!important;width:54mm!important}
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) body{margin:0!important;padding:0!important;background:#fff!important;color:#000!important;font:10px/1.35 'Segoe UI',sans-serif!important}
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) :is(#register-dialog[open],#customer-receipt-dialog[open],#ops-custody-receipt,#device-check-dialog[open]){width:100%!important;max-width:100%!important;min-width:0!important;page:inherit!important;margin:0!important;padding:0!important;font:10px/1.35 'Segoe UI',sans-serif!important;box-sizing:border-box!important}
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) :is(#register-dialog,#customer-receipt-dialog,#ops-custody-receipt,#dc-print-sample) *{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow-wrap:anywhere!important;color:#000!important}
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) :is(#register-dialog,#customer-receipt-dialog,#ops-custody-receipt,#dc-print-sample) :is(p,td,th,dt,dd,li,small,strong,span){font-size:10px!important;line-height:1.35!important}
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) :is(#register-dialog,#customer-receipt-dialog,#ops-custody-receipt,#dc-print-sample) :is(h1,h2,h3,.register-receipt-header>strong){font-size:14px!important;line-height:1.25!important;margin:8px 0!important}
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) :is(#register-dialog,#customer-receipt-dialog,#ops-custody-receipt,#dc-print-sample) p{margin:5px 0!important;break-inside:auto!important}
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) :is(#register-dialog,#customer-receipt-dialog,#ops-custody-receipt) :is(table,dl){width:100%!important;margin:8px 0!important;table-layout:fixed}
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) :is(#register-dialog,#customer-receipt-dialog,#ops-custody-receipt) :is(td,th){padding:5px 2px!important;white-space:normal!important;vertical-align:top}
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) .register-receipt-lines :is(td,th):nth-child(1){width:54%}
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) .register-receipt-lines :is(td,th):nth-child(2){width:14%}
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) .register-receipt-lines :is(td,th):nth-child(3){width:32%}
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) .register-totals>div{padding:4px 0!important;gap:5px!important}
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) .register-grand dd{font-size:17px!important;white-space:nowrap!important}
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) .register-receipt-header{padding-bottom:8px!important}
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) #customer-receipt{padding:0!important;border:0!important;font-size:10px!important}
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) #dc-print-sample{padding:0!important;width:100%!important;max-width:100%!important;margin:0!important}
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) .receipt-logo{width:auto!important;max-width:100%!important;max-height:18mm!important}
+}

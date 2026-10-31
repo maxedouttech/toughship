@@ -21,6 +21,9 @@
 .packing-item-options > summary { cursor:pointer; color:var(--green); min-height:36px; padding:8px 0; font-size:12px; }
 .packing-item-options > label:not(.checkbox-label) { max-width:240px; margin-top:7px; }
 .packing-item-options .checkbox-label { margin-top:12px; }
+.packing-item-options > label:not(.checkbox-label):has(select) { max-width:100%; }
+.packing-item-options select { width:100%; min-width:0; max-width:100%; font:inherit; min-height:44px; padding:8px; border:1px solid var(--line); border-radius:8px; color:var(--ink); background:var(--surface,#fff); }
+.packing-stock-hint { max-width:62ch; margin:8px 0; }
 .packing-remove-item { color:var(--red); }
 .packing-catalog-item[data-removed="true"] { background:#fff8f4; border-style:dashed; }
 .packing-removed-message { grid-column:1/-1; display:flex; justify-content:space-between; align-items:center; gap:14px; font-size:13px; }
