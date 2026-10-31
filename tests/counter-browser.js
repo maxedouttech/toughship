@@ -26,8 +26,8 @@ async (page) => {
   assert(await page.locator('#weightLb').inputValue()===''&&await page.locator('#declaredValue').inputValue()==='','Address selection never invents weight or declared value');
   await page.locator('#destinationStreet').fill('1600 Example');await page.waitForFunction(()=>document.querySelector('#address-search-status').textContent.includes('No saved match'));
   assert(onlineCalls===0,'Online address requests stay off before manager opt-in');
-  assert(await page.locator('#save-customer').isDisabled(),'Saving a customer requires explicit local-save consent');
-  await page.locator('#save-customer-consent').check();await page.locator('#save-customer').click();await page.waitForFunction(()=>document.querySelector('#save-customer-status').textContent.includes('saved securely'));
+  assert(await page.locator('#save-customer-consent').isChecked()===false,'Saving a recipient requires an explicit checkbox choice');
+  await page.locator('#save-customer-consent').check();await page.waitForFunction(()=>document.querySelector('#save-customer-status').textContent.includes('Recipient saved for next time.'));
   assert(savedContact.address.streetLines[1]==='Suite 42'&&savedContact.name==='Alice Fixture','Explicit local save preserves apartment and actual contact');
   await page.locator('#settings-button').click();await page.locator('#unlock-pin').fill('824691');await page.locator('#unlock-form button').click();await page.locator('#counter-settings').waitFor({state:'visible'});await page.locator('#online-address-enabled').check();await page.locator('#address-preferences-form button').click();await page.waitForFunction(()=>document.querySelector('#counter-settings-status').textContent.includes('saved'));await page.locator('#manager-close').click();
   await page.locator('#destinationStreet').fill('1600 Example Street');await page.locator('#destinationStreet-suggestions [role=option]').first().waitFor();

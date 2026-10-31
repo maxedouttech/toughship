@@ -71,25 +71,33 @@ let reportsDialog,reportData=null,reportSnapshot=null,savedReportId=null,reports
 const suggestionControllers=[];
 let fallbackRequest=null;
 let recipientAddressController;
+let recipientSaveSequence=0;
 
 function initialize(){
   document.body.classList.add('counter-enabled');
   const recipient=node('section',undefined,'counter-recipient');recipient.setAttribute('aria-labelledby','counter-recipient-title');
   recipient.append(fixed(`<div class="counter-section-heading"><div><h3 id="counter-recipient-title">Who receives the package?</h3><p>Recipient details are optional for a quote. Check them before buying a label.</p></div><span class="local-only-tag">Saved customers for this store</span></div><div class="recipient-search-wrap"><label for="counter-customer-search">Saved recipient (optional)<input id="counter-customer-search" type="search" maxlength="100" autocomplete="off" placeholder="Name or phone" aria-describedby="customer-search-status"></label><p id="customer-search-status" class="counter-status" role="status">Or enter a new recipient below.</p></div><div class="counter-contact-grid"><label>Recipient name<input id="counter-recipient-name" maxlength="70" autocomplete="off"></label><label>Phone<input id="counter-recipient-phone" type="tel" maxlength="25" autocomplete="off"></label><details class="counter-contact-extras"><summary>Company & email <span class="optional-label">optional</span></summary><div class="counter-contact-grid"><label>Company<input id="counter-recipient-company" maxlength="70" autocomplete="off"></label><label>Email<input id="counter-recipient-email" type="email" maxlength="100" autocomplete="off"></label></div></details></div>`));
   document.querySelector('.route-fields').before(recipient);
-  const save=node('div',undefined,'customer-save-row');save.append(fixed(`<label class="checkbox-label"><input id="save-customer-consent" type="checkbox"> Save this recipient and address for next time.</label><button type="button" id="save-customer" class="text-button" disabled>Save recipient</button><span id="save-customer-status" class="counter-status" role="status"></span>`));$('destination-details').after(save);
+  const save=node('div',undefined,'customer-save-row');save.append(fixed(`<label class="checkbox-label"><input id="save-customer-consent" type="checkbox" aria-describedby="save-customer-status"> Save recipient for next time</label><span id="save-customer-status" class="counter-status" role="status"></span>`));$('destination-details').after(save);
   const ticket=node('div',undefined,'counter-ticket');ticket.append(fixed(`<label for="silver-ticket">External reference <span class="optional-label">optional · can add later</span><input id="silver-ticket" maxlength="64" autocomplete="off" placeholder="Optional outside receipt number"></label><p>Optional reference from an outside system. ShipSimple links its own paid receipt automatically.</p>`));document.querySelector('.form-actions').before(ticket);
   const box=node('label','Saved box for Box 1','saved-box-select');const select=document.createElement('select');select.id='saved-box-size';select.append(new Option('Choose a saved box or enter details below',''));box.append(select);document.querySelector('.measurements').before(box);
   select.addEventListener('change',()=>{const preset=context().state.counter?.boxPresets?.find(box=>box.id===select.value);if(!preset)return;try{applySavedBoxPreset($('box-1'),preset,{state:context().state,invalidatePackage,announce});select.value=preset.id;}catch(error){select.value='';announce(error.message);}});
   for(const key of ['length','width','height'])$(key).addEventListener('input',()=>{$('saved-box-size').value='';});
-  $('save-customer-consent').addEventListener('change',()=>{$('save-customer').disabled=!$('save-customer-consent').checked;});$('save-customer').addEventListener('click',saveCustomer);
+  $('save-customer-consent').addEventListener('change',()=>{if($('save-customer-consent').checked)void saveCustomer();else resetRecipientSave('Previously saved recipients stay in the address book.');});
+  for(const id of ['counter-recipient-name','counter-recipient-company','counter-recipient-phone','counter-recipient-email','destinationStreet','destinationStreet2','destinationCity','destinationState','destination','country','addressType'])for(const event of ['input','change'])$(id).addEventListener(event,()=>resetRecipientSave());
+  document.addEventListener('shipsimple:address-filled',event=>{if(event.detail?.party==='recipient')resetRecipientSave();});
+  let saveAccess=recipientSaveAccess(),saveStaff=JSON.stringify([context().state?.staff?.current?.id,context().state?.staff?.signInRequired===true]);
+  document.addEventListener('shipsimple:state',()=>{const next=recipientSaveAccess();if(next!==saveAccess)resetRecipientSave();saveAccess=next;});
+  document.addEventListener('shipsimple:staff',event=>{if(!event.detail||!Object.hasOwn(event.detail,'current'))return;const next=JSON.stringify([event.detail.current?.id,event.detail.signInRequired===true]);if(next!==saveStaff)resetRecipientSave();saveStaff=next;});
+  document.addEventListener('shipsimple:staff-entry',event=>{if(event.detail?.required||event.detail?.busy)resetRecipientSave();});
+  document.addEventListener('shipsimple:staff-needed',()=>resetRecipientSave());
   suggestionControllers.push(createSuggestions($('counter-customer-search'),{source:'local',status:$('customer-search-status')}));
   const addressStatus=node('p',undefined,'counter-status');addressStatus.id='address-search-status';addressStatus.setAttribute('role','status');$('destinationStreet').closest('label').append(addressStatus);
   $('country').addEventListener('change',()=>suggestionControllers.forEach(c=>c.close()));
-  $('confirm-reset').addEventListener('click',()=>{for(const key of ['name','company','phone','email'])$('counter-recipient-'+key).value='';$('counter-customer-search').value='';$('silver-ticket').value='';$('save-customer-consent').checked=false;$('save-customer').disabled=true;$('save-customer-status').textContent='';$('saved-box-size').value='';localCustomer=null;suggestionControllers.forEach(c=>c.close());});
+  $('confirm-reset').addEventListener('click',()=>{for(const key of ['name','company','phone','email'])$('counter-recipient-'+key).value='';$('counter-customer-search').value='';$('silver-ticket').value='';resetRecipientSave();$('saved-box-size').value='';localCustomer=null;suggestionControllers.forEach(c=>c.close());});
   initSenderSection({onChange:invalidatePackage,copy:manual.copyText,announce});
   const addressOptions={api,enabled:()=>!!context().state.counter?.onlineAddressSuggestions,onChange:invalidatePackage,announce};
-  const recipientAddress=createAddressFields({...addressOptions,street:$('destinationStreet'),unit:$('destinationStreet2'),city:$('destinationCity'),state:$('destinationState'),postal:$('destination'),country:$('country'),status:addressStatus,postalStatusId:'destination-postal-status',onApply:()=>{$('save-customer-consent').checked=false;$('save-customer').disabled=true;}});
+  const recipientAddress=createAddressFields({...addressOptions,street:$('destinationStreet'),unit:$('destinationStreet2'),city:$('destinationCity'),state:$('destinationState'),postal:$('destination'),country:$('country'),status:addressStatus,postalStatusId:'destination-postal-status',onApply:()=>resetRecipientSave()});
   recipientAddressController=recipientAddress;
   const senderAddress=createAddressFields({...addressOptions,street:$('counter-sender-street'),unit:$('counter-sender-street2'),city:$('counter-sender-city'),state:$('counter-sender-state'),postal:$('counter-sender-zip'),country:'US',postalStatusId:'counter-sender-postal-status'});
   suggestionControllers.push(recipientAddress,senderAddress);
@@ -100,7 +108,17 @@ function initialize(){
 }
 
 function currentContact(){return {name:$('counter-recipient-name').value.trim(),company:$('counter-recipient-company').value.trim(),phone:$('counter-recipient-phone').value.trim(),email:$('counter-recipient-email').value.trim(),address:{streetLines:[$('destinationStreet').value.trim(),$('destinationStreet2').value.trim()].filter(Boolean),city:$('destinationCity').value.trim(),state:$('destinationState').value.trim(),postalCode:$('destination').value.trim(),countryCode:$('country').value,residential:$('addressType').value==='residential'}};}
-async function saveCustomer(){if(!$('save-customer-consent').checked)return;const button=$('save-customer');button.disabled=true;$('save-customer-status').textContent='Saving customer…';try{const saved=await api('/api/counter/contacts',{...currentContact(),consentConfirmed:true});localCustomer=saved.contact||saved;$('save-customer-status').textContent='Customer saved for this store.';$('save-customer-consent').checked=false;}catch(error){$('save-customer-status').textContent=error.message;}finally{button.disabled=!$('save-customer-consent').checked;}}
+function recipientSaveAccess(){const state=context().state,staff=state?.staff;return JSON.stringify([state?.csrfToken,state?.station?.id,staff?.current?.id,staff?.signInRequired===true,!!staff?.current&&Number.isFinite(staff.current.expiresAt)&&staff.current.expiresAt<=Date.now()]);}
+function resetRecipientSave(message=''){recipientSaveSequence++;const consent=$('save-customer-consent');consent.checked=false;consent.disabled=false;consent.removeAttribute('aria-busy');$('save-customer-status').textContent=message;}
+async function saveCustomer(){
+  const consent=$('save-customer-consent');if(!consent.checked||consent.disabled)return;
+  const own=++recipientSaveSequence,snapshot=currentContact(),signature=JSON.stringify(snapshot),access=recipientSaveAccess();
+  const current=()=>own===recipientSaveSequence&&consent.checked&&signature===JSON.stringify(currentContact())&&access===recipientSaveAccess()&&document.body.dataset.staffEntryRequired!=='true';
+  consent.disabled=true;consent.setAttribute('aria-busy','true');$('save-customer-status').textContent='Saving recipient...';
+  try{const saved=await api('/api/counter/contacts',{...snapshot,consentConfirmed:true});if(!current()){if(own===recipientSaveSequence)resetRecipientSave();return;}localCustomer=saved.contact||saved;$('save-customer-status').textContent='Recipient saved for next time.';}
+  catch(error){if(!current()){if(own===recipientSaveSequence)resetRecipientSave();return;}consent.checked=false;$('save-customer-status').textContent=error.message||'Recipient could not be saved. Check the details and try again.';}
+  finally{if(own===recipientSaveSequence){consent.disabled=false;consent.removeAttribute('aria-busy');}}
+}
 
 function createSuggestions(input,{status}){
   const wrap=node('div',undefined,'suggestion-anchor');input.after(wrap);wrap.append(input);const list=node('ul',undefined,'counter-suggestions');list.id=input.id+'-suggestions';list.setAttribute('role','listbox');list.hidden=true;wrap.append(list);input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-controls',list.id);input.setAttribute('aria-expanded','false');
@@ -127,7 +145,7 @@ function applyAddress(candidate){
   recipientAddressController?.reset();
   if($('country').value!==address.countryCode){$('country').value=address.countryCode;$('country').dispatchEvent(new Event('change',{bubbles:true}));}$('destinationStreet').value=address.streetLines?.[0]||'';$('destinationStreet2').value=candidate.source==='local'?newUnit:newUnit||oldUnit;$('destinationCity').value=address.city||'';$('destinationState').value=address.state||'';$('destination').value=address.postalCode||'';
   if(candidate.source==='local'){for(const key of ['name','company','phone','email'])$('counter-recipient-'+key).value=candidate[key]||'';if(typeof address.residential==='boolean')$('addressType').value=address.residential?'residential':'commercial';localCustomer=candidate;}
-  invalidatePackage();$('destination').dispatchEvent(new Event('input',{bubbles:true}));$('save-customer-consent').checked=false;$('save-customer').disabled=true;$('save-customer-status').textContent=candidate.source!=='local'&&oldUnit&&!newUnit?'Kept the entered apartment / suite. Check it for this address.':'';if(candidate.source==='local')document.dispatchEvent(new CustomEvent('shipsimple:address-filled',{detail:{party:'recipient'}}));return true;
+  invalidatePackage();$('destination').dispatchEvent(new Event('input',{bubbles:true}));resetRecipientSave(candidate.source!=='local'&&oldUnit&&!newUnit?'Kept the entered apartment / suite. Check it for this address.':'');if(candidate.source==='local')document.dispatchEvent(new CustomEvent('shipsimple:address-filled',{detail:{party:'recipient'}}));return true;
 }
 
 function createCounterSettings(){

@@ -75,7 +75,9 @@ body.counter-station{background:#f2f5f6;color:var(--ink);font-family:'Segoe UI',
 .counter-station .destination-details label:nth-of-type(n+3){grid-column:1/-1}
 .counter-station .destination-details label:nth-of-type(3){grid-row:1}
 .counter-station .destination-details label:nth-of-type(4){grid-row:2}
-.counter-station .simple-customer-options{margin-top:22px;padding-top:16px;border-top:1px solid #dce6e8}
+.counter-station .customer-save-row{margin-top:16px;padding:12px 0 0;border-top:1px solid #dce6e8;border-bottom:0;gap:4px}
+.counter-station .customer-save-row .checkbox-label{display:flex;align-items:center;gap:10px;max-width:none;min-height:44px;font-size:16px;line-height:1.5}
+.counter-station .customer-save-row>.counter-status:empty{display:none}
 .counter-station summary{cursor:pointer;font-size:15px;font-weight:600;min-height:42px;line-height:1.5;padding:10px 0;color:#42636d}
 .counter-station .counter-contact-extras{margin-top:0}
 .counter-station .package-boxes{display:grid;gap:20px}
@@ -292,8 +294,8 @@ body.counter-station{background:#f2f5f6;color:var(--ink);font-family:'Segoe UI',
  .fast-counter.counter-station .fast-contact-tools>label{grid-column:1;grid-row:1;min-width:0}
  .fast-counter.counter-station .fast-contact-tools>button{grid-column:2;grid-row:1;min-height:50px}
  .fast-counter.counter-station .fast-contact-tools>.counter-status{grid-column:1/-1;grid-row:2;margin:0}
- .fast-counter.counter-station .simple-customer-options{margin:10px 0 0;padding:0;border-top:1px solid #d4e1e3}
- .fast-counter.counter-station .simple-customer-options>summary{min-height:42px;font-size:17px;padding:8px 0}
+ .fast-counter.counter-station .customer-save-row{margin:10px 0 0;padding:8px 0 0;border-top:1px solid #d4e1e3}
+ .fast-counter.counter-station .customer-save-row .checkbox-label{font-size:17px}
  .fast-counter.counter-station :is(.route-fields,.destination-details):empty{display:none}
  .fast-counter.counter-station .people-store-origin{margin:12px 0 0;padding:10px 14px;font-size:17px;gap:14px}
  .fast-counter.counter-station .people-store-origin strong{font-size:17px;letter-spacing:0}
