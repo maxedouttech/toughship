@@ -1,3 +1,4 @@
+import {initAddressDatabaseSetup} from './address-database-ui.mjs';
 import {initPackageBoardUI} from './package-board-ui.mjs';
 import {initStoreIdentity} from './store-identity-ui.mjs';
 import {initPostagePrices,openPostagePrices} from './postage-prices-ui.mjs';
@@ -281,6 +282,7 @@ initReceiptBranding({api,getContext});
 let setupGuide;
 const setupGuideOwner=node('button','Friendly setup guide','secondary-button');setupGuideOwner.id='manager-setup-guide';setupGuideOwner.type='button';setupGuideOwner.addEventListener('click',()=>setupGuide?.open({review:true}));$('manager-lock')?.before(setupGuideOwner);
 const setupGuideNav=node('button','Setup guide','station-nav-button');setupGuideNav.id='station-setup-guide';setupGuideNav.type='button';setupGuideNav.dataset.counterIcon='store';setupGuideNav.addEventListener('click',()=>setupGuide?.open());document.querySelector('#fast-more-tools .fast-more-content')?.append(setupGuideNav);
+initAddressDatabaseSetup({api,getContext});
 const settingsHub=initSettingsNavigation({getContext});
 reflectStaffAccess();
 initCounterHints();

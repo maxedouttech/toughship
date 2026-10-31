@@ -23,7 +23,7 @@ const DEFINITIONS=[
  ['#shipping-setup','shipping-printer','Zebra label printer','shipping','Choose this PC’s printer and check a test label.','print zd421 usb bluetooth dpi 4x6'],
  ['#easypost-setup','automatic-shipping','Automatic shipping rates & labels','shipping','Connect approved carrier accounts for automatic shipping.','easypost fedex ups dhl usps account api'],
  ['.connection-settings','advanced-carriers','Advanced carrier connections','shipping','Direct carrier credentials for an existing integration.','api key password fedex ups usps dhl',true],
- ['#address-preferences-form','address-suggestions','Address suggestions','shipping','Choose how address suggestions work.','autocomplete autofill typing city zip privacy'],
+ ['#address-suggestions-settings','address-suggestions','Address suggestions','shipping','Choose how address suggestions work.','autocomplete autofill typing city zip privacy'],
  ['#enable-delivery-check','delivery-checks','Address checks & tracking','shipping','Choose delivery address checks and tracking updates.','validation residential status'],
  ['.counter-connection-details','browser-helper','Browser helper options','shipping','Options for using existing carrier websites.','login website auto import quote',true],
  ['#search-mode','rate-mode','Rate comparison mode','shipping','Choose the existing rate-comparison option.','compare auto manual',true],
