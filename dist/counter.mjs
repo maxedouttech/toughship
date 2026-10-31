@@ -1,4 +1,5 @@
 import {initCounterWorkspaces} from './counter-workspaces.mjs';
+import {initModalOrder} from './modal-order.mjs';
 import {initUsbScale} from './usb-scale-ui.mjs';
 import {initAddressDatabaseSetup} from './address-database-ui.mjs';
 import {initPackageBoardUI} from './package-board-ui.mjs';
@@ -6,7 +7,7 @@ import {initStoreIdentity} from './store-identity-ui.mjs';
 import {initPostagePrices,openPostagePrices} from './postage-prices-ui.mjs';
 import {openSavedShipment} from './checkout.mjs';
 import './helper.mjs';
-import {api,getContext,getConnectionAccess,refreshConnectedState,invalidatePackage,openManager} from './connected.mjs';
+import {api,getContext,getConnectionAccess,refreshConnectedState,invalidatePackage,openManager,closeManager} from './connected.mjs';
 import {announce} from './app.mjs';
 import * as manual from './app.mjs';
 import {getPackageInputs,packageLabel,packageCount,packageDetailsLines} from './packages-ui.mjs';
@@ -65,6 +66,7 @@ import {initReturns} from './returns-ui.mjs';
 import {openReturnChargeSettings} from './return-charges-ui.mjs';
 import {openRecord as openPackageRecord,printCustody} from './operations.mjs';
 
+initModalOrder();
 const $=id=>document.getElementById(id);
 const node=(tag,value,css)=>{const n=document.createElement(tag);if(value!==undefined)n.textContent=value;if(css)n.className=css;return n;};
 function fixed(markup){const t=document.createElement('template');t.innerHTML=markup;return t.content;}
@@ -303,12 +305,12 @@ let setupGuide,staffEntry;
 const setupGuideOwner=node('button','Friendly setup guide','secondary-button');setupGuideOwner.id='manager-setup-guide';setupGuideOwner.type='button';setupGuideOwner.addEventListener('click',()=>setupGuide?.open({review:true}));$('manager-lock')?.before(setupGuideOwner);
 const setupGuideNav=node('button','Setup guide','station-nav-button');setupGuideNav.id='station-setup-guide';setupGuideNav.type='button';setupGuideNav.dataset.counterIcon='store';setupGuideNav.addEventListener('click',()=>setupGuide?.open());document.querySelector('#fast-more-tools .fast-more-content')?.append(setupGuideNav);
 initAddressDatabaseSetup({api,getContext});
-const settingsHub=initSettingsNavigation({getContext});
+const settingsHub=initSettingsNavigation({getContext,requestSignIn:({label,proceed})=>{const s=context().state;if(!s?.staff?.enabled||!s.staff.people?.length){setupGuide?.open();return;}staffEntry?.openForSettings({label,onSignedIn:proceed});}});
 reflectStaffAccess();
 initCounterHints();
 async function guidedSettings(id){const manager=$('manager-dialog');if(manager.open)manager.close();await openManager();settingsHub?.select(id);}
-const managerReturn=['#manager-close','#manager-lock'];for(const selector of managerReturn){document.querySelector(selector)?.addEventListener('click',event=>{const manager=$('manager-dialog');if(manager.dataset.setupGuideTask==='true'&&setupGuide?.dialog.open){event.preventDefault();event.stopImmediatePropagation();manager.close();}},true);}
-$('manager-dialog')?.addEventListener('cancel',event=>{if($('manager-dialog').dataset.setupGuideTask==='true'&&setupGuide?.dialog.open){event.preventDefault();event.stopImmediatePropagation();$('manager-dialog').close();}},true);
+const managerReturn=['#manager-close','#manager-lock'];for(const selector of managerReturn){document.querySelector(selector)?.addEventListener('click',event=>{const manager=$('manager-dialog');if(manager.dataset.setupGuideTask==='true'&&setupGuide?.dialog.open){event.preventDefault();event.stopImmediatePropagation();closeManager();}},true);}
+$('manager-dialog')?.addEventListener('cancel',event=>{if($('manager-dialog').dataset.setupGuideTask==='true'&&setupGuide?.dialog.open){event.preventDefault();event.stopImmediatePropagation();closeManager();}},true);
 setupGuide=initSetupGuide({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),onExit:()=>{if($('manager-dialog')?.open)$('manager-dialog').close();},actions:{
  staff:{open:()=>staffTools.openManager({setupGuide:true}),dialogId:'staff-dialog',closeSelector:'#staff-close'},
  staffSignIn:{open:()=>staffEntry.openForSetup(),dialogId:'staff-entry-dialog',closeSelector:'#staff-entry-back'},

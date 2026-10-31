@@ -67,8 +67,8 @@ function refresh(){
   $('price-empty').classList.toggle('simple-has-prices',!lowest.hidden);$('price-empty').querySelector('strong').textContent='Choose a shipping option';$('price-empty').querySelector('p').textContent='Your customer total will appear here, with markup and packing included.';
   const provider=ctx.state?.easypost;status.dataset.mode=automatic?(provider?.environment==='sandbox'?'test':'live'):'manual';
   const connectedNames=COUNTER_PROFILE.activeCarriers.filter(id=>provider?.carrierAccounts?.[id]).map(id=>({fedex:'FedEx',ups:'UPS',usps:'USPS',dhl:'DHL Express'}[id])).join(' & ');
-  status.querySelector('strong').textContent=!ctx.state?'Windows setup required':automatic?(provider?.environment==='sandbox'?'Test connection — no customer charges':`Automatic ${connectedNames||'carrier'} shipping`):'Carrier website prices';
-  status.querySelector('span').textContent=!ctx.state?'Web preview. Open the Windows app for saved records and printing.':automatic?'Prices use the store’s connected accounts. Payment is required before labels.':'Use your existing carrier logins and enter their final cost below. Automatic rates need a connection.';
+  status.querySelector('strong').textContent=!ctx.state?(location.hostname==='127.0.0.1'?'Store connection unavailable':'Windows setup required'):automatic?(provider?.environment==='sandbox'?'Test connection — no customer charges':`Automatic ${connectedNames||'carrier'} shipping`):'Carrier website prices';
+  status.querySelector('span').textContent=!ctx.state?(location.hostname==='127.0.0.1'?'Choose Try connection again. Your saved records stay on this PC.':'Web preview. Open the Windows app for saved records and printing.'):automatic?'Prices use the store’s connected accounts. Payment is required before labels.':'Use your existing carrier logins and enter their final cost below. Automatic rates need a connection.';
   $('carrier-instructions').textContent='Enter the carrier’s final cost for all boxes. Markup and selected packing are added once.';
   const ownerCanSetup=ctx.state?.manager?.unlocked===true&&ctx.state?.staff?.ownerUnlocked!==false&&(!Number.isFinite(ctx.state.manager.expiresAt)||ctx.state.manager.expiresAt>Date.now());$('station-open-setup').hidden=!ctx.state||!automatic&&!provider?.configured&&!ownerCanSetup;$('station-open-setup').textContent=automatic?'Use carrier website prices':provider?.configured?'Use automatic prices':'Set up automatic shipping';$('station-history').disabled=!ctx.state;$('station-history').title=ctx.state?'Open saved shipments':'Saved shipments are available in the Windows app';
   $('settings-button').disabled=!ctx.state;
@@ -110,7 +110,7 @@ function buildShell(){
   document.addEventListener('submit',event=>{if(event.target!==form)return;if(!checkAddresses()||!checkBoxes()){event.preventDefault();event.stopImmediatePropagation();return;}setStep(2);},true);
   form.addEventListener('input',event=>{const input=event.target;if(input.matches('input,select')){input.removeAttribute('aria-invalid');const error=$(input.id+'-error');if(error)error.textContent='';}refresh();});
   document.querySelector('.price-panel h2').textContent='Customer total';document.querySelector('.receipt-subtitle').textContent='Markup and selected packing are included.';
-  const preview=document.querySelector('.preview-notice');if(preview)preview.textContent='Web preview · Automatic prices, saved shipments and Zebra printing need the local Windows app and one-time store setup.';
+  const preview=document.querySelector('.preview-notice');if(preview&&location.hostname!=='127.0.0.1')preview.textContent='Web preview · Automatic prices, saved shipments and Zebra printing need the local Windows app and one-time store setup.';
 }
 export function initSimpleCounter(){
   if(initialized)return;initialized=true;document.body.classList.add('simple-counter','simple-launch-profile','counter-station','fast-counter');previewIntake();

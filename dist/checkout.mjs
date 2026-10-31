@@ -10,6 +10,7 @@ import {displayServiceName} from './service-label.mjs';
 import {openRegister,closeRegister} from './register-ui.mjs';
 import {createFastCashCheckout} from './fast-checkout-ui.mjs';
 import {getContentsScreeningInput} from './customs-entry.mjs';
+import {downloadLocalFile} from './local-file-download.mjs';
 
 const $=id=>document.getElementById(id);
 const NAMES={dhl:'DHL Express',fedex:'FedEx',ups:'UPS',usps:'USPS'};
@@ -17,6 +18,8 @@ const STATUS={manual_recorded:'Saved carrier website record',website_in_progress
 let dialog,historyDialog,job=null,quote=null,quoteGeneration=0,busy=false,stale=false,rows=[],printers=[],latestTest=null,testRequestId=null,setupBusy=false,buttonStates=new Map(),inlineManager=false,jobLoadSequence=0,paidSaleId=null,historySequence=0,historyOffset=0;
 const uncertainQuotes=new Set();
 const reprintIntents=new Map(),voidIntents=new Map(),labelToolUncertain=new Set();
+const documentDownloads=new Set();
+function cancelDocumentDownloads(){for(const controller of documentDownloads)controller.abort();documentDownloads.clear();}
 let fastCash=null,fastCashActive=false,lastExplicitSelection='',pendingTaskResume=null;
 function template(markup){const t=document.createElement('template');t.innerHTML=markup;return t.content;}
 function node(tag,value,css){const n=document.createElement(tag);if(value!==undefined)n.textContent=value;if(css)n.className=css;return n;}
@@ -63,6 +66,7 @@ function initialize(){
 }
 
 function updateControls(){
+  if(!checkoutAccess())cancelDocumentDownloads();
   const c=context(),q=c.selected,s=c.state?.shipping;
   if(!$('review-label'))return;
   $('review-label').disabled=!q||q.environment!=='production'||q.purchaseSupported===false;$('review-label').hidden=q?.purchaseSupported===false;
@@ -102,6 +106,7 @@ function createCheckoutDialog(){
   dialog=document.createElement('dialog');dialog.id='checkout-dialog';dialog.className='checkout-dialog';dialog.setAttribute('aria-labelledby','checkout-title');
   dialog.append(template(`<div class="dialog-heading"><div><p class="eyebrow">SHIPPING DETAILS</p><h2 id="checkout-title">Check. Charge. Print.</h2></div><button type="button" class="close-button" id="checkout-close" aria-label="Close label review">Close</button></div><div id="checkout-error" class="notice amber" role="alert" hidden></div><div id="checkout-summary" class="checkout-summary"></div><form id="label-details-form" novalidate><p class="checkout-step">1 <strong>Check who receives the package</strong><span>The name, address and phone number must match the recipient.</span></p><div class="checkout-grid"><label>Recipient name<input id="recipient-name" maxlength="70" autocomplete="off" required></label><label>Company <span class="optional-label">optional</span><input id="recipient-company" maxlength="70" autocomplete="off"></label><label>Phone number<input id="recipient-phone" type="tel" maxlength="25" autocomplete="off" required></label><label>Email <span class="optional-label">required by some international services</span><input id="recipient-email" type="email" maxlength="100" autocomplete="off"></label></div><section id="checkout-customs" hidden><p class="checkout-step">2 <strong>Complete the international shipping details</strong><span>List what is inside. Use the real values from the quote. Ask a manager if you are unsure about customs or export requirements.</span></p><div id="customs-items"></div><button type="button" id="add-customs-item" class="text-button">+ Add another item</button><p id="customs-totals" class="field-hint"></p><div class="checkout-grid"><label>Reason for export<select id="export-reason"><option value="SALE">Sale</option><option value="GIFT">Gift</option><option value="RETURN">Return</option><option value="SAMPLE">Sample</option></select></label><label>Invoice number <span class="optional-label">blank uses saved job reference</span><input id="invoice-number" maxlength="30" autocomplete="off"></label><label class="span-two">Export statement or FTR exemption — ask a manager if unsure<input id="export-statement" maxlength="100" placeholder="Enter the actual applicable statement" autocomplete="off"></label><label class="span-two">Export filing number (AES ITN) or exemption <span class="optional-label">carrier requirements vary</span><input id="aes-itn" maxlength="100" autocomplete="off"></label></div><label class="checkbox-label"><input id="declaration-confirmed" type="checkbox"> I checked the customs declaration, actual value, export requirements, and recipient-paid import duties with the shipper.</label></section><label class="checkbox-label ordinary-parcel"><input id="ordinary-parcel" type="checkbox"> I checked the contents. This is an ordinary unrestricted parcel; no dangerous goods, batteries requiring special handling, alcohol, weapons or other restricted items are included.</label><button type="submit" id="prepare-shipment" class="primary-button full-width">Check details and continue →</button><p class="checkout-small">No label is bought at this step. Fix any missing details before taking payment.</p></form><section id="checkout-payment" hidden><p class="checkout-step">2 <strong>Take payment in the register</strong><span>Enter the amount below in the register and collect payment. Then check the box below.</span></p><div class="checkout-pay-total"><span>Customer total before register tax</span><strong id="checkout-pay-total"></strong><button type="button" id="checkout-copy-price" class="secondary-button">Copy shipping amount</button></div><details class="receipt-reference"><summary>Add the Receipt / external reference <span class="optional-label">optional</span></summary><label>Receipt or external reference<input id="payment-reference" maxlength="64" autocomplete="off"></label></details><label class="checkbox-label paid-confirmation"><input id="paid-in-silver" type="checkbox"><span id="paid-label"></span></label><button type="button" id="buy-label" class="primary-button full-width" disabled>Buy carrier label & print</button><p class="checkout-small">This button charges the store’s carrier account and sends the label to the Zebra printer. The linked register receipt must be paid before this action can continue.</p></section><section id="shipment-result" hidden></section>`));
   document.body.append(dialog);
+  dialog.addEventListener('close',cancelDocumentDownloads);
   const sessionActions=node('div',undefined,'checkout-session-actions');
   for(const[label,target]of [['Switch employee','staff-switch'],['Lock register','staff-lock']]){const control=node('button',label,'secondary-button');control.type='button';control.dataset.shippingSessionAction=target;control.addEventListener('click',()=>{if(!busy)$(target)?.click();});sessionActions.append(control);}sessionActions.append($('checkout-close'));dialog.querySelector('.dialog-heading').append(sessionActions);
   const close=async()=>{if(busy){announce('The shipping action is finishing. Wait for its saved status.');return;}jobLoadSequence++;if(inlineManager){try{await api('/api/lock',{});inlineManager=false;await refreshConnectedState();}catch(error){setError('Manager access could not be locked. Keep this window open and try again.');return;}}dialog.close();$('recipient-name').value='';$('recipient-company').value='';$('recipient-phone').value='';$('recipient-email').value='';};
@@ -153,7 +158,7 @@ async function openCheckout(){
   $('customs-totals').textContent=goods?`Total goods value for all boxes in quote: ${formatMoney(parseMoneyToCents(c.shipment.customsValue)||0)}. Check each item and its net weight.`:'Documents only. No goods, HS codes or merchandise values will be invented. Carrier restrictions still apply.';
   $('export-statement').closest('label').hidden=c.shipment.country==='US';$('aes-itn').closest('label').hidden=c.shipment.country==='US';
   $('prepare-shipment').disabled=false;
-  if(!dialog.open)dialog.showModal();$('recipient-name').focus();
+  if(!dialog.open)dialog.showModal();if(fastCashActive&&$('ordinary-parcel').checked)await prepareLabel({preventDefault(){}});else $('recipient-name').focus();
 }
 
 function addCustomsRow(initial={}){
@@ -186,7 +191,10 @@ async function prepareLabel(event){
     dialog.classList.add('payment-stage');$('label-details-form').hidden=true;$('checkout-payment').hidden=false;$('checkout-pay-total').textContent=formatMoney(job.customerTotalCents);paidSaleId=null;$('checkout-register-payment').textContent='Payment has not been recorded.';$('checkout-open-register').textContent='Open register & take payment';
     const payment=await api(`/api/register/shipping/${encodeURIComponent(job.id)}/payment`,undefined,'GET');if(payment.paid===true){paidSaleId=payment.saleId;$('checkout-register-payment').textContent=`Paid register receipt ${payment.receiptNumber}. Original shipping payment is saved.`;$('checkout-open-register').textContent='View paid register receipt';}
     $('checkout-open-register').focus();announce('Shipment details checked. Use the register to take payment before buying postage.');
-  }catch(error){setError(errorMessage(error));}
+  }catch(error){
+    if(fastCashActive){fastCash.reset();fastCashActive=false;dialog.classList.remove('fast-checkout-mode');$('label-details-form').hidden=false;$('checkout-payment').hidden=true;$('shipment-result').hidden=true;$('checkout-title').textContent='Check shipping details';}
+    setError(errorMessage(error));
+  }
   finally{setBusy(false);}
 }
 
@@ -288,12 +296,22 @@ function renderPurchased(area){
   if(!job.documents?.length&&!job.physicalLabelConfirmed&&job.printStatus==='queued'){area.append(action(context().state?.practice?'Sample labels checked — finish practice':count>1?'All labels checked — finish shipment':'Label checked — finish shipment',async()=>{await jobAction('confirm',{physicalLabelConfirmed:true,documentsConfirmed:true});if(job.physicalLabelConfirmed&&job.documentsConfirmed)$('checkout-close').click();},'primary-button full-width fast-physical-finish'));renderSavedLabelTools(area,count);return;}
   const labelCheck=checkbox(count>1?`I checked every physical 4 × 6 label for all ${count} boxes. Each whole label and barcode is clear, the recipient is correct, and each tracking number matches its box.`:'I checked the physical 4 × 6 label. The whole label and barcodes are clear, the recipient is correct, and tracking matches this package.');labelCheck.input.checked=job.physicalLabelConfirmed;area.append(labelCheck.wrapper);
   let documentsCheck=null;
-  if(job.documents?.length){area.append(node('h3','Print the required shipping documents'),node('p','Choose each Download button below. Open the downloaded PDF file and choose Print. Check the carrier’s instructions for how many copies to attach. Ask a manager if you need help.','checkout-next-step'));for(const document of job.documents){const link=node('a',`Download ${String(document.type).replaceAll('_',' ')} (PDF)`,'document-link');link.href=`/api/shipments/${job.id}/documents/${document.index}`;link.download='';area.append(link);}documentsCheck=checkbox('I downloaded, printed and checked the required customs / shipping documents and the copies required by the carrier.');documentsCheck.input.checked=job.documentsConfirmed;area.append(documentsCheck.wrapper);}
+  if(job.documents?.length){area.append(node('h3','Print the required shipping documents'),node('p','Choose each Download button below. Open the downloaded PDF file and choose Print. Check the carrier’s instructions for how many copies to attach. Ask a manager if you need help.','checkout-next-step'));for(const document of job.documents){const link=node('a',`Download ${String(document.type).replaceAll('_',' ')} (PDF)`,'document-link');link.href=`/api/shipments/${job.id}/documents/${document.index}`;link.download='';link.addEventListener('click',event=>{event.preventDefault();downloadShippingDocument(link,document);});area.append(link);}documentsCheck=checkbox('I downloaded, printed and checked the required customs / shipping documents and the copies required by the carrier.');documentsCheck.input.checked=job.documentsConfirmed;area.append(documentsCheck.wrapper);}
   const alreadyChecked=job.physicalLabelConfirmed&&(!job.documents?.length||job.documentsConfirmed);
   const confirm=action(alreadyChecked?'Label check saved ✓':'Save label check',()=>jobAction('confirm',{physicalLabelConfirmed:labelCheck.input.checked,documentsConfirmed:documentsCheck?documentsCheck.input.checked:true}),alreadyChecked?'secondary-button full-width':'primary-button full-width');
   labelCheck.input.disabled=alreadyChecked;if(documentsCheck)documentsCheck.input.disabled=alreadyChecked;
   const update=()=>{confirm.disabled=alreadyChecked||!labelCheck.input.checked||(documentsCheck&&!documentsCheck.input.checked);};labelCheck.input.addEventListener('change',update);documentsCheck?.input.addEventListener('change',update);update();area.append(confirm);
   renderSavedLabelTools(area,count);
+}
+
+async function downloadShippingDocument(link,document){
+  if(busy||link.dataset.downloading==='true'||!checkoutAccess())return;
+  const id=job.id,sequence=jobLoadSequence,label=link.textContent,controller=new AbortController();
+  const current=()=>link.isConnected&&dialog.open&&checkoutAccess()&&job?.id===id&&jobLoadSequence===sequence;
+  documentDownloads.add(controller);link.dataset.downloading='true';link.setAttribute('aria-disabled','true');link.setAttribute('aria-busy','true');link.textContent='Opening original PDF…';setError('');
+  try{const started=await downloadLocalFile('/api/shipments/'+encodeURIComponent(id)+'/documents/'+document.index,{filename:'ShipSimple-'+id+'-'+document.index+'.pdf',expectedTypes:['application/pdf'],maxBytes:7*1024*1024,timeoutMs:20000,isCurrent:current,signal:controller.signal});if(started&&current())announce('Download started. Open the original PDF and follow the carrier’s printing instructions.');}
+  catch(error){if(current())setError(errorMessage(error)+' Choose Download again.');if([401,403].includes(error.status))refreshConnectedState({invalidateQuotes:false}).catch(()=>{});}
+  finally{documentDownloads.delete(controller);if(link.isConnected){link.textContent=label;delete link.dataset.downloading;link.removeAttribute('aria-disabled');link.removeAttribute('aria-busy');}}
 }
 
 function renderSavedLabelTools(area,count){
@@ -304,7 +322,7 @@ function renderSavedLabelTools(area,count){
   const checked=checkbox('I checked the printer and Windows queue. These copies are still needed.'),same=checkbox('The damaged copies are removed. These labels are for the same original boxes still in the store.'),reprint=action('Reprint selected saved label',()=>{const packageSequenceNumbers=selections.filter(row=>row.input.checked).map(row=>row.sequenceNumber),key=JSON.stringify(packageSequenceNumbers),prior=reprintIntents.get(job.id);if(!prior||prior.key!==key)reprintIntents.set(job.id,{key,requestId:crypto.randomUUID()});return jobAction('print',{confirmed:true,printerChecked:checked.input.checked,samePackageConfirmed:same.input.checked,packageSequenceNumbers,requestId:reprintIntents.get(job.id).requestId});},'primary-button full-width');reprint.id='saved-label-reprint';
   const update=()=>{const amount=selections.filter(row=>row.input.checked).length;reprint.textContent=amount===1?'Reprint 1 saved label':'Reprint '+amount+' saved labels';reprint.disabled=!amount||!checked.input.checked||!same.input.checked||labelToolUncertain.has(job.id)||job.handedOver===true;};for(const input of [...selections.map(row=>row.input),checked.input,same.input])input.addEventListener('change',update);update();details.append(checked.wrapper,same.wrapper,reprint);
   if(job.handedOver===true)details.append(node('p','This package was recorded as handed to the carrier. Use its tracking or receipt; do not attach another shipping label.','notice amber'));
-  const refresh=action('Check saved label status',async()=>{if(busy)return;setBusy(true);try{const value=await api('/api/shipments/'+job.id,undefined,'GET');labelToolUncertain.delete(job.id);renderJob(value);setError('');}catch(error){setError(errorMessage(error));}finally{setBusy(false);}});refresh.id='saved-label-status';details.append(refresh);
+  const refresh=action('Check saved label status',async()=>{if(busy)return;setBusy(true);try{const value=await api('/api/shipments/'+job.id,undefined,'GET');labelToolUncertain.delete(job.id);reprintIntents.delete(job.id);renderJob(value);setError('');}catch(error){setError(errorMessage(error));}finally{setBusy(false);}});refresh.id='saved-label-status';details.append(refresh);
   if(labelToolUncertain.has(job.id)){details.open=true;details.prepend(node('p','The last reply was interrupted. Check the saved status, printer and Windows queue before another copy. Nothing repeats automatically.','notice amber'));}
   area.append(details);renderUnusedPostageTool(area,count);
 }

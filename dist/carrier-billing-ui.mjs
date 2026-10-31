@@ -1,5 +1,8 @@
+import {downloadLocalFile} from './local-file-download.mjs';
 import {icon} from './counter-icons.mjs';
 import {formatMoney} from './quote-core.mjs';
+// A legal1000-row export repeats invoice and matched-receipt text beyond the import size.
+export const CARRIER_BILL_DOWNLOAD_MAX_BYTES=2*1024*1024;
 const make=(tag,text,css)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(css)node.className=css;return node;};
 const names={fedex:'FedEx',ups:'UPS',usps:'USPS',dhl:'DHL'},money=formatMoney;let current;
 export const openCarrierBilling=()=>current?.open();
@@ -23,7 +26,7 @@ export function initCarrierBillingUI({api,getContext,refreshContext}={}){
  }
  async function run(work){if(busy)return;if(!owner())return locked();lock(true);const own=++operation;try{await work(own);}catch(error){if(own!==operation||!dialog.open)return;if(error.status===401||error.status===403||!owner())return locked();say(error.message||'This invoice action could not be confirmed. Check saved carrier bills before trying again.',true);message.scrollIntoView({block:'nearest'});}finally{if(dialog.open&&own===operation)lock(false);}}
  function leave(action){if(busy)return;if(!dirty){action();return;}pendingLeave=action;guard.replaceChildren(make('h3','Keep this unfinished invoice?'),make('p','These invoice details have not been saved. Keep reviewing, or leave without saving them.'));const actions=make('div',undefined,'cb-actions');actions.append(button('Keep reviewing',()=>{guard.hidden=true;pendingLeave=null;},true),button('Leave without saving',()=>{const next=pendingLeave;draft=review=commitAttempt=null;dirty=false;guard.hidden=true;pendingLeave=null;next?.();}));guard.append(actions);guard.hidden=false;guard.scrollIntoView({block:'nearest'});actions.querySelector('button').focus();}
- const download=(route,text)=>{const link=make('a',text,'cb-button');link.href='/api/carrier-billing'+route;link.download='';return link;};
+ const download=(route,text)=>button(text,()=>run(async()=>{const seq=generation;const started=await downloadLocalFile('/api/carrier-billing'+route,{expectedTypes:['text/csv'],maxBytes:CARRIER_BILL_DOWNLOAD_MAX_BYTES,timeoutMs:20000,isCurrent:()=>fresh(seq)});if(started&&fresh(seq))say('Download started. Open your browser’s Downloads to use the file.');}),false,'download');
  const panel=(title,text)=>{const value=make('section',undefined,'cb-panel');if(title)value.append(make('h3',title));if(text)value.append(make('p',text,'cb-note'));return value;};
  function field(text,id,{value='',type='text',options,required=false,max=100}={}){const label=make('label',text,'cb-field'),input=make(options?'select':'input');input.id=id;if(options)for(const [value,text]of options)input.append(new Option(text,value));else{input.type=type;input.maxLength=max;input.autocomplete='off';}input.value=value;input.required=required;label.append(input);return {label,input};}
  function check(text,id){const label=make('label',undefined,'cb-check'),input=make('input');input.type='checkbox';input.id=id;label.append(input,make('span',text));return {label,input};}

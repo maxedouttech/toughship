@@ -17,7 +17,7 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSet
  const layout=el('div',undefined,'sg-entry-layout'),welcome=el('aside',undefined,'sg-entry-welcome'),content=el('section',undefined,'sg-entry-content');
  const art=el('div',undefined,'sg-entry-art');art.setAttribute('aria-hidden','true');const counter=el('div',undefined,'sg-art-counter'),parcel=el('div',undefined,'sg-art-parcel'),smallParcel=el('div',undefined,'sg-art-small');counter.append(icon('register',64));parcel.append(icon('parcel',64));smallParcel.append(icon('parcel',39));art.append(counter,parcel,smallParcel,el('span',undefined,'sg-art-ground'));
  welcome.append(picture,station,art);content.append(title,copy,error,body,setupBack,note);layout.append(welcome,content);dialog.append(layout);document.body.append(dialog);
- let busy=false,locking=false,sequence=0,viewKey='',deadline,setupInProgress=false,setupSignIn=false,lockFailed=false,suspendedTask=null;
+ let busy=false,locking=false,sequence=0,viewKey='',deadline,setupInProgress=false,setupSignIn=false,lockFailed=false,suspendedTask=null,settingsEntry=null;
  const state=()=>getContext()?.state,current=()=>{const p=state()?.staff?.current;return p&&(!Number.isFinite(p.expiresAt)||p.expiresAt>Date.now())?p:null;};
  const established=()=>!!state()&&state().settings?.configured===true;
  const required=()=>!!state()&&(established()||state().staff?.identityRequired===true)&&(!current()||locking||lockFailed);
@@ -40,7 +40,7 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSet
  function schedule(){clearTimeout(deadline);const until=current()?.expiresAt;if(Number.isFinite(until))deadline=setTimeout(()=>{render();refreshContext({invalidateQuotes:false}).then(render).catch(()=>{lockFailed=true;render();});},Math.min(2147483647,Math.max(1,until-Date.now()+20)));}
  function disabled(value){busy=value;dialog.setAttribute('aria-busy',String(value));for(const n of dialog.querySelectorAll('input,select,button'))n.disabled=value;switcher.disabled=lock.disabled=value||!current();}
  function formView(){
-  const s=state(),people=s?.staff?.people||[],enabled=s?.staff?.enabled===true,key=[established(),enabled,people.map(p=>p.id+':'+p.name).join('|')].join(':');
+  const s=state(),people=s?.staff?.people||[],enabled=s?.staff?.enabled===true,key=[established(),enabled,people.map(p=>p.id+':'+p.name).join('|'),settingsEntry?.label||''].join(':');
   if(key===viewKey)return;viewKey=key;body.replaceChildren();setError('');
   const setupTools=el('div',undefined,'sg-entry-owner-tools');
   if(established()){
@@ -57,7 +57,7 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSet
    const instructions=el('ol',undefined,'sg-entry-steps');for(const text of ['Choose Continue store setup.','Add your name and employee PIN.','Sign in to continue to prices and tax.'])instructions.append(el('li',text));
    const resume=setupTools.querySelector('#staff-entry-resume-setup');if(resume)resume.className='sg-entry-primary';body.append(instructions);return;
   }
-  dialog.dataset.view='sign-in';title.textContent='Sign in';copy.textContent='Choose your name and enter your personal PIN.';
+  dialog.dataset.view='sign-in';title.textContent=settingsEntry?'Sign in to continue':'Sign in';copy.textContent=settingsEntry?'Choose your name and enter your PIN to open '+settingsEntry.label+'.':'Choose your name and enter your personal PIN.';
   const practice=state()?.practice;if(practice&&/^\d{6}$/.test(practice.pin||''))body.append(el('p','Practice PIN: '+practice.pin+'. This PIN is only for this practice workspace.','sg-entry-note'));
   const form=el('form'),personLabel=el('label','Your name'),person=el('select');person.id='staff-entry-person';person.required=true;personLabel.htmlFor=person.id;person.append(new Option('Choose your name',''));for(const p of people)person.append(new Option(p.name,p.id));if(people.length===1)person.value=people[0].id;personLabel.append(person);
   const pinLabel=el('label','Your PIN'),pin=el('input');pin.id='staff-entry-pin';pin.type='password';pin.inputMode='numeric';pin.autocomplete='current-password';pin.maxLength=128;pin.required=true;pin.placeholder='Enter your PIN';pin.setAttribute('aria-describedby','staff-entry-pin-help');pinLabel.htmlFor=pin.id;pinLabel.append(pin);
@@ -67,18 +67,18 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSet
   const submit=el('button','Sign in','sg-entry-primary');submit.id='staff-entry-submit';submit.type='submit';form.append(personLabel,pinLabel,pinHelp,keypad,submit);
   person.addEventListener('change',()=>{pin.value='';pin.removeAttribute('aria-invalid');setError('');pin.focus();});
   pin.addEventListener('input',()=>{pin.removeAttribute('aria-invalid');setError('');});
-  form.addEventListener('submit',async event=>{event.preventDefault();if(busy||!form.reportValidity())return;const own=++sequence,staffId=person.value;setError('');disabled(true);try{
+  form.addEventListener('submit',async event=>{event.preventDefault();if(busy||!form.reportValidity())return;const own=++sequence,staffId=person.value,onSignedIn=settingsEntry?.onSignedIn;setError('');disabled(true);try{
    await api('/api/staff/sign-in',{staffId,pin:pin.value});pin.value='';await refreshContext({invalidateQuotes:false});if(own!==sequence)return;
    if(current()?.id!==staffId)throw Error('We could not confirm your sign-in. Enter your PIN again.');lockFailed=false;locking=false;setupInProgress=false;setupSignIn=false;
-   if(dialog.open)dialog.close();announce('Signed in as '+current().name+'. You can continue your unfinished work.');
+   settingsEntry=null;if(dialog.open)dialog.close();announce('Signed in as '+current().name+'. You can continue your unfinished work.');if(onSignedIn)queueMicrotask(()=>Promise.resolve(onSignedIn()).catch(e=>announce(e?.message||'Open the setting again to continue.')));
   }catch(e){pin.value='';setError(e.message||'Check your name and PIN, then try again.');pin.setAttribute('aria-invalid','true');}finally{if(own===sequence){disabled(false);render();if(dialog.open)pin.focus();}}});
   const ownerTools=el('div',undefined,'sg-entry-owner-tools'),setup=el('button',undefined,'sg-entry-owner');setup.id='staff-entry-owner';setup.type='button';setup.append(icon('settings',18),el('span','Manage employees'));setup.addEventListener('click',()=>{if(busy)return;setupInProgress=true;dialog.close();onSetup?.();});ownerTools.append(setup,el('small','Owner PIN required'));body.append(form,ownerTools);
  }
  function render(){
-  if(setupSignIn&&!document.querySelector('#setup-guide-dialog[open]'))setupSignIn=false;setupBack.hidden=!setupSignIn;note.textContent=!established()?'The guide saves your finished steps. You can return to it whenever you’re ready.':setupSignIn?'Sign in to continue store setup. Signing in does not clock you in or start a sale.':'Your unfinished work stays here. Use Time clock after signing in to start or end your shift.';
+  if(setupSignIn&&!document.querySelector(settingsEntry?'#manager-dialog[open]':'#setup-guide-dialog[open]')){setupSignIn=false;settingsEntry=null;}setupBack.hidden=!setupSignIn;setupBack.textContent=settingsEntry?'Back to settings':'Back to setup guide';note.textContent=!established()?'The guide saves your finished steps. You can return to it whenever you’re ready.':setupSignIn?'Signing in does not clock you in or start a sale. Your unfinished work stays saved.':'Your unfinished work stays here. Use Time clock after signing in to start or end your shift.';
   const s=state(),p=current(),must=required();identity.hidden=!s;name.textContent=locking||lockFailed?'Register locked':p?.name||'Not signed in';identity.dataset.signed=String(!!p&&!locking&&!lockFailed);switcher.hidden=lock.hidden=!p;switcher.disabled=lock.disabled=busy;
   station.textContent=s?.station?.name||'This register';document.body.dataset.staffEntryRequired=String(must);
-  if(must){document.querySelector('main')?.setAttribute('inert','');privateDialogClose();if(!busy)formView();const setupOpen=allowedSetupDialog();if(setupOpen&&dialog.open)dialog.close();if(!setupOpen&&!dialog.open){dialog.showModal();requestAnimationFrame(()=>{const first=dialog.querySelector(current()?'button':'select,button');if(first?.tagName==='SELECT'&&first.value)dialog.querySelector('#staff-entry-pin')?.focus();else first?.focus();});}}
+  if(must){document.querySelector('main')?.setAttribute('inert','');privateDialogClose();if(!busy)formView();const setupOpen=allowedSetupDialog();if(setupOpen&&dialog.open)dialog.close();if(!setupOpen&&!dialog.open){document.body.append(dialog);dialog.showModal();requestAnimationFrame(()=>{const first=dialog.querySelector(current()?'button':'select,button');if(first?.tagName==='SELECT'&&first.value)dialog.querySelector('#staff-entry-pin')?.focus();else first?.focus();});}}
   else{if(dialog.open)dialog.close();if(document.body.dataset.hubOffline!=='true'&&s?.staff?.signInRequired!==true)document.querySelector('main')?.removeAttribute('inert');resumeTask();}
   schedule();notify();
  }
@@ -91,14 +91,15 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSet
   finally{disabled(false);render();}
  }
  switcher.addEventListener('click',endSession);lock.addEventListener('click',endSession);
- function backToSetup(){if(busy||!setupSignIn)return;setupSignIn=false;dialog.close();render();}
+ function backToSetup(){if(busy||!setupSignIn)return;setupSignIn=false;settingsEntry=null;viewKey='';dialog.close();render();}
  setupBack.addEventListener('click',backToSetup);
  dialog.addEventListener('cancel',event=>{event.preventDefault();backToSetup();});
- dialog.addEventListener('close',()=>{setupSignIn=false;setupBack.hidden=true;const pin=dialog.querySelector('#staff-entry-pin');if(pin)pin.value='';});
+ dialog.addEventListener('close',()=>{if(dialog.open)return;setupSignIn=false;settingsEntry=null;setupBack.hidden=true;const pin=dialog.querySelector('#staff-entry-pin');if(pin)pin.value='';});
  for(const event of ['shipsimple:state','shipsimple:staff','shipsimple:manager'])document.addEventListener(event,()=>{if(required())suspendTask();queueMicrotask(render);},true);
  document.addEventListener('shipsimple:staff-needed',()=>{if(required()){suspendTask();render();}},true);
  document.addEventListener('close',event=>{if(event.target===dialog)return;if(setupInProgress&&(event.target.id==='staff-dialog'||event.target.id==='manager-dialog'&&!document.querySelector('#staff-dialog[open]')))setupInProgress=false;if(setupInProgress||required())queueMicrotask(render);},true);
  const observer=new MutationObserver(()=>{if(required()&&!busy){const setupOpen=allowedSetupDialog();if(setupOpen&&dialog.open||!setupOpen&&!dialog.open)queueMicrotask(render);}});observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
- function openForSetup(){if(busy||!established()||!required()||!document.querySelector('#setup-guide-dialog[open]'))return false;setupSignIn=true;render();return dialog.open;}
- render();return {required,refresh:render,lock:endSession,openForSetup};
+ function openForSetup(){if(busy||!established()||!required()||!document.querySelector('#setup-guide-dialog[open]'))return false;settingsEntry=null;setupSignIn=true;render();return dialog.open;}
+ function openForSettings({label='this setting',onSignedIn}={}){if(busy||!established()||!required()||!document.querySelector('#manager-dialog[open]'))return false;settingsEntry={label:String(label).slice(0,120),onSignedIn};setupSignIn=true;viewKey='';render();return dialog.open;}
+ render();return {required,refresh:render,lock:endSession,openForSetup,openForSettings};
 }

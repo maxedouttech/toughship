@@ -7,7 +7,7 @@ const categories={products:'Retail products',packing:'Packing supplies',services
 const dollars=value=>Number.isSafeInteger(value)?(value/100).toFixed(2):'';
 const requestFor=()=>{let last;return payload=>{const fingerprint=JSON.stringify(payload);if(last?.fingerprint!==fingerprint)last={fingerprint,id:crypto.randomUUID()};return {...payload,requestId:last.id};};};
 
-export function initRetailInventory({api,getContext,onUnlock,onUpdated,onBarcodeLabel}={}){
+export function initRetailInventory({api,getContext,refreshContext,onUnlock,onUpdated,onBarcodeLabel}={}){
   if(typeof api!=='function'||typeof getContext!=='function')throw new TypeError('Inventory needs the local register connection.');
   const css=make('link');css.rel='stylesheet';css.href='./retail-inventory-ui.css';document.head.append(css);
   const dialog=make('dialog',undefined,'ri-dialog');dialog.id='retail-inventory-dialog';dialog.setAttribute('aria-labelledby','ri-title');
@@ -38,7 +38,15 @@ export function initRetailInventory({api,getContext,onUnlock,onUpdated,onBarcode
   async function reload({notice}={}){const seq=++generation;message('Opening your items…');const data=await api('/api/register/catalog?costs=1',undefined,'GET');if(!fresh(seq))return;catalog=data;renderList();if(notice)message(notice);}
   function focusSearch(){if(busy){focusAfterSave='ri-search';return;}const input=body.querySelector('#ri-search');input?.focus();input?.select();}
   function changed(){document.dispatchEvent(new CustomEvent('shipsimple:inventory-updated'));onUpdated?.();}
-  function download(path,name){if(!owner())return wipe();const link=make('a');link.href='/api/register/inventory/'+path;link.download=name;link.hidden=true;document.body.append(link);link.click();link.remove();}
+  function download(path,name){return run(async()=>{
+    if(!owner())return wipe();const seq=generation,maximum=1024*1024;let response;
+    try{response=await fetch('/api/register/inventory/'+path,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(20000)});}catch{throw Error('The inventory download could not finish. Check the connection and try again.');}
+    if(!response.ok){await response.body?.cancel();const locked=response.status===401||response.status===403;if(locked){try{await refreshContext?.();}catch{}wipe();}throw Error(locked?'Store setup is locked. Unlock it to download inventory. No file was saved.':'The inventory download could not finish. Try again. No file was saved.');}
+    if(!/^text\/csv(?:;|$)/i.test(response.headers.get('content-type')||''))throw Error('The inventory download was not a CSV file. Try again; no file was saved.');
+    if(Number(response.headers.get('content-length'))>maximum){await response.body?.cancel();throw Error('The inventory download is too large. Ask the owner to check the saved items.');}
+    const chunks=[];let size=0;const reader=response.body?.getReader();try{if(reader){try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>maximum){await reader.cancel();throw Error('The inventory download is too large. No file was saved.');}chunks.push(value);}}finally{reader.releaseLock();}}else{const bytes=new Uint8Array(await response.arrayBuffer());if(bytes.byteLength>maximum)throw Error('The inventory download is too large. No file was saved.');chunks.push(bytes);}}catch(error){if(['AbortError','TimeoutError'].includes(error.name))throw Error('The inventory download took too long. Check the connection and try again. No file was saved.');throw error;}
+    if(!fresh(seq))return;const url=URL.createObjectURL(new Blob(chunks,{type:'text/csv;charset=utf-8'})),link=make('a');link.href=url;link.download=name;link.hidden=true;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);message('Inventory download ready. Your saved items were not changed.');
+  });}
 
   const storeCategoryName=item=>(catalog?.retailCategories||[]).find(category=>category.id===item.retailCategoryId)?.name||'';
   function openItemReport(item){leave(()=>{dialog.close();queueMicrotask(()=>document.dispatchEvent(new CustomEvent('shipsimple:item-report',{detail:{itemId:item.id}})));});}

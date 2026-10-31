@@ -192,7 +192,7 @@ body.counter-station{background:#f2f5f6;color:var(--ink);font-family:'Segoe UI',
 .counter-station .notice{font-size:16px;line-height:1.6;border-radius:8px}
 .counter-station .notice p{font-size:15px;line-height:1.6}
 .counter-station .checkbox-label{font-size:15px;line-height:1.65;gap:12px}
-.counter-station .preview-notice{display:none}
+.counter-station .preview-notice{display:none}.counter-station .preview-notice.local-connection-unavailable{display:block}
 .counter-station footer{font-size:12px;color:#6d8087;border-color:#dce5e8;margin:30px 0 0;padding:20px 0;line-height:1.6}
 .counter-station footer span:last-child{max-width:430px;text-align:right}
 .counter-station dialog{border-color:#c6d7de;border-radius:12px;padding:28px;font-size:17px;box-shadow:0 24px 100px #173a4133}

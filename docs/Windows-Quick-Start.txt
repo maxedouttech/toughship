@@ -22,10 +22,10 @@ On a received return, Printing & packing charges adds fees and supplies to
 its saved cart. Choose Take payment to finish in Register without retyping.
 Current sale shows the selected saved cart beside the shipping form.
 
-SHIPSIMPLE 2.26.2 - WINDOWS 11 QUICK START
+SHIPSIMPLE 2.27.0 - WINDOWS 11 QUICK START
 
 OPEN THE APP
-1. Extract the complete ShipSimple-Windows-2.26.2.zip into a permanent folder.
+1. Extract the complete ShipSimple-Windows-2.27.0.zip into a permanent folder.
 2. Double-click Start ShipSimple.cmd.
 3. Use the same Windows account each day to access the protected records.
    Staff do not need to install anything else or use a terminal.
@@ -53,7 +53,9 @@ Mailboxes & customers; Staff & registers; and Backups & reports.
 Use Find a setting for logo, printer, tax, mailbox, PIN or backup.
 Choose a task to see its form or open the existing setup window.
 Use Back to return without saving. Use Save on the form to keep changes.
-Back to counter closes settings and locks owner access. Advanced carrier
+Back to counter closes settings and locks owner access. If changes are unfinished,
+choose Keep entering details or Leave without saving. An employee PIN prompt
+returns directly to the chosen settings task after sign-in. Advanced carrier
 credentials are kept inside an Advanced task.
 
 OPTIONAL RECEIPT LOGO
@@ -152,6 +154,10 @@ can be sent. Card payments and automatic card renewals are not connected.
 IF SOMETHING STOPS
 Open the original saved sale or shipment first. If a paid shipment changed,
 recover or reconcile its paid receipt before collecting money again.
+If an uncertain payment already has a paid receipt, open that original receipt
+in Saved sales. Do not take payment again. For a definite rejected cash payment,
+fix the stated problem and correct the amount if needed.
+An unavailable inventory download shows a retry message and saves no file.
 Check the carrier account and Windows print queue before retrying. Reprint the saved original label instead
 of buying another one. Never delete protected records to clear a hold.
 
@@ -165,7 +171,8 @@ The hosted preview shows the layout and manual calculations. Protected sales,
 records, keys, labels, backups and printing use the Windows app.
 No production account purchase or physical printer acceptance was performed
 during implementation. Complete the store's live checks before customer use.
-See docs/Validation-Report-2.13.0.md and docs/Counter-Staff-Guide.txt.
+See docs/Validation-Report-2.27.0.md, docs/Workflow-Audit-2.27.0.md and
+docs/Counter-Staff-Guide.txt.
 
 OPTIONAL TOOLS ADDED IN 2.4
 Shipment history: search a customer, phone, email, tracking or receipt.
