@@ -1,5 +1,5 @@
 AUTOMATIC STORE BACKUP
-Use Settings > Staff & registers > Keep store running on the current main PC.
+Use Settings > Staff & equipment > Keep store running on the current main PC.
 This needs two register PCs plus a separate, empty Windows backup PC.
 On the third PC, open windows > Set up Store Backup Device.cmd.
 Follow docs > Automatic-Store-Backup.md and test the actual three PCs before use.
@@ -19,10 +19,10 @@ On a received return, Printing & packing charges adds fees and supplies to
 its saved cart. Choose Take payment to finish in Register without retyping.
 Current sale shows the selected saved cart beside the shipping form.
 
-SHIPSIMPLE 2.25.3 - WINDOWS 11 QUICK START
+SHIPSIMPLE 2.26.0 - WINDOWS 11 QUICK START
 
 OPEN THE APP
-1. Extract the complete ShipSimple-Windows-2.25.3.zip into a permanent folder.
+1. Extract the complete ShipSimple-Windows-2.26.0.zip into a permanent folder.
 2. Double-click Start ShipSimple.cmd.
 3. Use the same Windows account each day to access the protected records.
    Staff do not need to install anything else or use a terminal.

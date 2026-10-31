@@ -180,3 +180,141 @@
 .register-dialog .register-sale-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}.register-dialog .register-sale-heading>h3{margin:0;flex:1;min-width:0}.register-dialog .register-discount-open{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:46px;padding:10px 14px;white-space:nowrap}.register-dialog .register-discount-open>.ss-icon{margin:0;flex:none}.register-dialog .register-line-discount{display:inline-flex;min-height:42px;padding:7px 0;margin-top:4px;font-weight:700;color:var(--store-accent,#176e70)}.register-dialog .register-savings{color:#236650;font-weight:750}.register-dialog .register-discount-editor{margin:0 0 20px;padding:16px;border:1px solid #b9d3c9;border-left:4px solid var(--store-accent,#176e70);border-radius:10px;background:#eff7f3;overflow-wrap:anywhere}.register-dialog .register-discount-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px}.register-dialog .register-discount-heading>h4{margin:0;font-size:20px}.register-dialog .register-discount-heading>button{min-height:40px}.register-dialog .register-discount-editor form>label{margin-bottom:12px}.register-dialog .register-discount-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.register-dialog .register-discount-fields>label{margin:0;min-width:0;line-height:1.45}.register-dialog .register-discount-types{grid-column:1/-1;border:0;padding:0;margin:0;display:flex;gap:8px;flex-wrap:wrap}.register-dialog .register-discount-types>legend{font-size:15px;font-weight:750;margin-bottom:8px}.register-dialog .register-discount-types>label{display:flex;align-items:center;gap:8px;margin:0;border:1px solid #b7ccc5;border-radius:8px;background:#fff;min-height:45px;padding:8px 11px;flex:1;white-space:nowrap}.register-dialog .register-discount-types input{width:18px;min-height:18px;height:18px;margin:0;flex:none;accent-color:var(--store-accent,#176e70)}.register-dialog .register-discount-types>label:has(input:checked){border-color:var(--store-accent,#176e70);box-shadow:inset 0 0 0 1px var(--store-accent,#176e70)}.register-dialog .register-discount-number{position:relative;display:block}.register-dialog .register-discount-prefix{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:19px;font-weight:800;color:#31584f;pointer-events:none}.register-dialog .register-discount-number>input{padding-left:36px}.register-dialog .register-discount-presets{display:flex;align-items:end;gap:6px;flex-wrap:wrap}.register-dialog .register-discount-presets>button{min-height:43px;padding:8px;font-size:14px;flex:1;white-space:nowrap}.register-dialog .register-discount-preview{grid-column:1/-1;padding:14px;background:#fff;border:1px solid #c5dacf;border-radius:9px;font-size:15px;line-height:1.45}.register-dialog .register-discount-preview>p{margin:0 0 7px}.register-dialog .register-discount-new-total{display:block;font-size:22px;line-height:1.35;color:#1f604c;margin-top:10px}.register-dialog .register-discount-error{grid-column:1/-1;margin:0;color:#8b452d;font-weight:650;font-size:14px;line-height:1.5}.register-dialog .register-discount-error:empty{display:none}.register-dialog .register-discount-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.register-dialog .register-discount-actions>button{flex:1;min-height:48px;padding:10px 12px}.register-dialog .register-discount-editor>.field-hint{margin:12px 0 0}.register-dialog .register-discount-editor>[class$=button]{margin:8px 8px 0 0}.register-dialog .register-discount-editor [hidden]{display:none!important}
 html[data-counter-theme=dark] .register-dialog .register-discount-editor{background:#223b38;border-color:#4f776b}html[data-counter-theme=dark] .register-dialog .register-discount-preview,html[data-counter-theme=dark] .register-dialog .register-discount-types>label{background:#1a2e30;border-color:#547167;color:#e0ece6}html[data-counter-theme=dark] .register-dialog .register-discount-new-total,html[data-counter-theme=dark] .register-dialog .register-savings,html[data-counter-theme=dark] .register-dialog .register-discount-prefix,html[data-counter-theme=dark] .register-dialog .register-line-discount{color:#b6e0ca}html[data-counter-theme=dark] .register-dialog .register-discount-error{color:#ffd3ac}
 @media(max-width:700px){.register-dialog .register-discount-fields{grid-template-columns:minmax(0,1fr)}.register-dialog .register-discount-editor{padding:13px}.register-dialog .register-discount-presets{align-items:stretch}.register-dialog .register-discount-types>label{font-size:15px;padding:8px}.register-dialog .register-discount-actions>button{min-width:110px}.register-dialog .register-discount-new-total{font-size:21px}}
+
+
+/* A welcoming counter, with scanning first and a clear customer checkout. */
+@media screen{
+ body.cs-shell #register-dialog{--register-product-bg:#f7faf3;--register-product-edge:#cbd9ca;--register-product-hover:#eef5e8;--register-picture-bg:#e5efdf;width:min(1480px,calc(100vw - 36px));padding:0;border-radius:22px;overflow:auto;background:var(--ui-bg)}
+ #register-dialog>.dialog-heading{padding:18px 26px;gap:20px;border-bottom:1px solid var(--ui-border)}
+ #register-dialog #register-content{padding:0 26px 26px}
+ #register-dialog>.register-intro{padding:0 26px;margin:18px 0}
+ #register-dialog[data-register-view=sale]>.register-intro{display:none}
+ #register-dialog>.register-message{margin:16px 26px}
+ #register-dialog .register-sale-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;margin:20px 0}
+ #register-dialog .register-welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 23px;border:1px solid #d0e0d3;border-radius:15px;background:linear-gradient(125deg,#eff6ee,#e6efe8);min-width:0}
+ #register-dialog .register-welcome-copy{min-width:0}
+ #register-dialog .register-welcome-brand{display:block;margin:0 0 5px;color:#4a6f5f;font-size:12px;line-height:1.35;font-weight:800;letter-spacing:.06em;text-transform:uppercase;overflow-wrap:anywhere}
+ #register-dialog .register-welcome h3{margin:0 0 10px;font-size:24px;font-weight:850;line-height:1.2;letter-spacing:-.4px;color:#244a40}
+ #register-dialog .register-welcome-art{display:flex;align-items:flex-end;justify-content:center;gap:5px;flex:none;width:102px;height:80px;padding:12px 7px 9px;border-bottom:4px solid #acc5b3;color:#3e7765;position:relative}
+ #register-dialog .register-welcome-art:before{content:'';position:absolute;width:78px;height:78px;background:#d8e8d8;border-radius:50%;bottom:0;right:4px}
+ #register-dialog .register-welcome-art>.ss-icon{position:relative;z-index:1;flex:none;margin:0}
+ #register-dialog .register-welcome-art>.ss-icon:last-child{color:#a57531;margin-bottom:2px}
+ #register-dialog .register-sale-guide{display:flex;flex-wrap:wrap;gap:8px 15px;list-style:none;padding:0;margin:0 0 9px;counter-reset:register-guide}
+ #register-dialog .register-sale-guide>li{display:flex;align-items:center;gap:7px;font-size:13px;line-height:1.3;font-weight:750;color:#365e50;white-space:nowrap}
+ #register-dialog .register-sale-guide>li>.ss-icon{margin:0;color:#4d7d69;flex:none}
+ #register-dialog .register-save-note{font-size:12px;color:#567465;line-height:1.4}
+ #register-dialog .register-save-note:before{width:5px;height:5px;background:#5d8c70}
+ #register-dialog .register-sale-navigation{display:grid;gap:8px}
+ #register-dialog .register-sale-navigation>button{min-height:44px;font-size:14px;padding:9px 14px;text-align:left;justify-content:flex-start}
+ #register-dialog .register-workspace{grid-template-columns:minmax(0,1.06fr) minmax(360px,1fr);gap:22px;align-items:start}
+ #register-dialog .register-surface{border-radius:15px;box-shadow:0 3px 14px #183d2c04}
+ #register-dialog .register-add-items>h3{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-size:23px}
+ #register-dialog .register-add-items>h3>.ss-icon{color:var(--ui-primary);flex:none;margin:0}
+ #register-dialog .register-barcode input{border-width:2px;min-height:56px;font-size:19px;box-shadow:0 0 0 3px #dfece254}
+ #register-dialog .register-category-shortcuts{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0 0}
+ #register-dialog .register-category-choice{min-height:42px;border:1px solid var(--ui-border);padding:8px 12px;border-radius:9px;font-size:14px;font-weight:700;line-height:1.3;flex:0 1 auto}
+ #register-dialog .register-category-choice[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ui-primary)}
+ #register-dialog .register-category-filter{margin-top:12px;font-size:14px}
+ #register-dialog .register-category-filter select{font-size:16px;min-height:45px;padding:9px 12px}
+ #register-dialog .register-search-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+ #register-dialog .register-product-results{margin:12px 0 0;font-size:13px;color:var(--ui-muted);line-height:1.5}
+ #register-dialog .register-product-results:empty{display:none}
+ #register-dialog .register-clear-search{font-size:13px;min-height:38px;margin:6px 0 0;padding:7px 9px;flex:none}
+ #register-dialog .register-products{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:340px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:3px;margin:14px -3px -3px}
+ #register-dialog .register-product{--ui-surface:var(--register-product-bg);--ui-border:var(--register-product-edge);display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:11px;min-height:94px;padding:13px;border-width:1px;border-radius:12px;text-align:left;box-shadow:0 2px 0 #1f4c3007}
+ #register-dialog .register-product:hover:not(:disabled){--ui-surface:var(--register-product-hover);box-shadow:0 0 0 2px #7ea28a55;filter:none}
+ #register-dialog .register-product-picture{display:grid;place-items:center;width:40px;height:43px;border-radius:10px;background:var(--register-picture-bg);color:#4c775f}
+ #register-dialog .register-product-picture>.ss-icon{margin:0;flex:none}
+ #register-dialog .register-product-copy{display:block;min-width:0;overflow-wrap:anywhere}
+ #register-dialog .register-product-copy>strong{display:block;font-size:15px;line-height:1.4;font-weight:750}
+ #register-dialog .register-product-copy>small{font-size:18px;line-height:1.25;font-weight:800;margin-top:7px;color:var(--ui-primary)}
+ #register-dialog .register-drawer-status{padding:12px 15px;margin:14px 0;border-radius:12px;background:var(--ui-raised);box-shadow:none}
+ #register-dialog .register-drawer-status strong{font-size:15px;margin:0 0 3px}
+ #register-dialog .register-drawer-status span{font-size:12px;line-height:1.4}
+ #register-dialog .register-drawer-status>button{font-size:13px;min-height:42px;padding:8px 11px;max-width:190px}
+ #register-dialog .register-add-column>.register-surface:not(.register-add-items)>h3{font-size:17px;color:var(--ui-text)}
+ #register-dialog .register-add-column>.register-surface:not(.register-add-items) summary{font-size:15px}
+ #register-dialog .register-more-tools{margin:14px 0 0;padding:10px 0 0;border-top:1px solid var(--ui-border)}
+ #register-dialog .register-more-tools>summary{font-size:14px;padding:9px 0;min-height:42px}
+ #register-dialog .register-cart{border-top:4px solid var(--ui-primary);padding:20px 23px 22px;box-shadow:0 7px 25px #183d2c0b;scroll-margin-top:120px}
+ #register-dialog .register-sale-heading{margin-bottom:9px}
+ #register-dialog .register-sale-heading>h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:23px}
+ #register-dialog .register-discount-open{min-height:42px;padding:8px 11px;font-size:14px}
+ #register-dialog .register-lines{margin:0}
+ #register-dialog .register-line{padding:14px 0}
+ #register-dialog .register-cart-empty{padding:24px 8px 20px}
+ #register-dialog .register-cart .register-grand{background:var(--ui-soft);border:0;border-radius:11px;padding:14px 16px}
+ #register-dialog .register-cart .register-grand dd{font-size:35px}
+ #register-dialog .register-cash{margin-top:18px;padding-top:17px}
+ #register-dialog .register-cash>h4{display:flex;align-items:center;gap:9px;margin:0 0 13px;font-size:20px}
+ #register-dialog .register-cash>h4>.ss-icon{margin:0;color:var(--ui-primary)}
+ #register-dialog .register-cash-entry{display:flex;gap:10px;align-items:end;margin-bottom:10px}
+ #register-dialog .register-cash-entry>label{flex:1;min-width:0;margin:0}
+ #register-dialog .register-cash-entry>button{flex:none;min-height:52px;padding:10px 13px;font-size:14px;white-space:nowrap}
+ #register-dialog .register-cash input{font-size:23px;font-weight:700;min-height:54px}
+ #register-dialog .register-cash .register-change{margin:0 0 12px;font-size:17px}
+ #register-dialog #register-pay-cash{font-size:19px;min-height:55px;border-radius:11px;font-weight:800;box-shadow:0 3px 0 #123d3333}
+ #register-dialog .register-cart>details{border-top:1px solid var(--ui-border);margin-top:13px;padding-top:2px}
+ #register-dialog .register-cart>details>summary{font-size:14px;min-height:43px;padding:10px 0}
+ #register-dialog .register-card-unavailable{font-size:12px;margin-top:14px;padding:10px 12px;background:var(--ui-raised);color:var(--ui-muted)}
+ @media(min-width:1250px) and (min-height:1000px){#register-dialog .register-cart{position:sticky;top:110px}}
+ @media(max-height:850px) and (min-width:1000px){#register-dialog .register-products{max-height:230px}#register-dialog .register-welcome{padding:14px 18px}#register-dialog .register-welcome-art{height:68px}#register-dialog .register-welcome h3{font-size:22px}#register-dialog .register-sale-toolbar{margin:16px 0}}
+ @media(max-width:1100px){#register-dialog .register-product{grid-template-columns:minmax(0,1fr);gap:8px}#register-dialog .register-product-picture{width:36px;height:36px}#register-dialog .register-products{grid-template-columns:repeat(3,minmax(0,1fr))}#register-dialog .register-welcome-art{display:none}#register-dialog .register-sale-guide{gap:7px 12px}}
+ @media(max-width:850px){#register-dialog .register-workspace{grid-template-columns:minmax(0,1fr) minmax(320px,.95fr);gap:16px}#register-dialog .register-sale-toolbar{grid-template-columns:minmax(0,1fr)}#register-dialog .register-sale-navigation{display:flex;justify-content:flex-end}#register-dialog .register-sale-navigation>button{flex:1}#register-dialog .register-products{grid-template-columns:repeat(2,minmax(0,1fr))}#register-dialog .register-product{grid-template-columns:35px minmax(0,1fr)}#register-dialog .register-product-copy>strong{font-size:14px}}
+ @media(max-width:760px){body.cs-shell #register-dialog{width:calc(100vw - 20px);max-height:calc(100dvh - 20px);border-radius:17px}#register-dialog>.dialog-heading{padding:16px 18px}#register-dialog #register-content{padding:0 16px 20px}#register-dialog>.register-intro{padding:0 18px}#register-dialog>.register-message{margin:14px 16px}#register-dialog .register-workspace{grid-template-columns:minmax(0,1fr)}#register-dialog .register-welcome{padding:17px 18px}#register-dialog .register-welcome-art{display:flex;width:95px}#register-dialog .register-sale-guide{gap:8px 12px}#register-dialog .register-products{grid-template-columns:repeat(3,minmax(0,1fr));max-height:290px}#register-dialog .register-product{grid-template-columns:minmax(0,1fr)}#register-dialog .register-cart{padding:19px;margin-top:0}#register-dialog .register-drawer-status>button{max-width:none}}
+ @media(max-width:480px){#register-dialog .register-welcome-art{display:none}#register-dialog .register-welcome h3{font-size:21px}#register-dialog .register-sale-guide{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}#register-dialog .register-save-note{font-size:12px}#register-dialog .register-products{grid-template-columns:repeat(2,minmax(0,1fr))}#register-dialog .register-product{grid-template-columns:34px minmax(0,1fr);gap:8px;padding:11px}#register-dialog .register-product-picture{width:34px;height:38px}#register-dialog .register-product-copy>small{font-size:17px}#register-dialog .register-product-copy>strong{font-size:14px}#register-dialog .register-category-choice{font-size:13px;padding:8px 10px}#register-dialog .register-cash-entry{flex-wrap:wrap}#register-dialog .register-cash-entry>label{flex-basis:100%}#register-dialog .register-cash-entry>button{min-height:43px;width:100%}#register-dialog .register-grand dd{font-size:30px}}
+}
+@media screen{
+ html[data-counter-theme=dark] #register-dialog{--register-product-bg:#263f3b;--register-product-edge:#59786d;--register-product-hover:#304c43;--register-picture-bg:#36564a}
+ html[data-counter-theme=dark] #register-dialog .register-welcome{background:linear-gradient(125deg,#29443c,#243a34);border-color:#527363}
+ html[data-counter-theme=dark] #register-dialog .register-welcome h3{color:#e4f1e6}
+ html[data-counter-theme=dark] #register-dialog .register-welcome-brand,html[data-counter-theme=dark] #register-dialog .register-sale-guide>li,html[data-counter-theme=dark] #register-dialog .register-save-note{color:#c3d8c9}
+ html[data-counter-theme=dark] #register-dialog .register-sale-guide>li>.ss-icon{color:#a1c9ac}
+ html[data-counter-theme=dark] #register-dialog .register-welcome-art{color:#abd0b6;border-color:#6d8e74}
+ html[data-counter-theme=dark] #register-dialog .register-welcome-art:before{background:#355b47}
+ html[data-counter-theme=dark] #register-dialog .register-welcome-art>.ss-icon:last-child{color:#d9b56e}
+ html[data-counter-theme=dark] #register-dialog .register-product-picture{color:#bbd8b6}
+ html[data-counter-theme=dark] #register-dialog #register-pay-cash{box-shadow:0 3px 0 #091c1e66}
+}
+
+/* Keep a normal short sale and its payment controls together on counter-height screens. */
+@media screen and (min-width:1100px) and (max-height:950px){
+ #register-dialog .register-sale-toolbar{margin:14px 0}
+ #register-dialog .register-welcome{padding:12px 18px;gap:16px}
+ #register-dialog .register-welcome-brand{font-size:11px;line-height:1.3;margin-bottom:4px}
+ #register-dialog .register-welcome h3{font-size:22px;line-height:1.2;margin-bottom:7px}
+ #register-dialog .register-sale-guide{margin:0;gap:8px 14px}
+ #register-dialog .register-sale-guide>li{font-size:12px}
+ #register-dialog .register-welcome .register-save-note{display:none}
+ #register-dialog .register-welcome-art{height:60px;width:92px;padding-top:5px;padding-bottom:5px}
+ #register-dialog .register-welcome-art:before{height:60px;width:60px}
+ #register-dialog .register-welcome-art>.ss-icon:first-child{width:43px;height:43px}
+ #register-dialog .register-welcome-art>.ss-icon:last-child{width:29px;height:29px}
+ #register-dialog .register-cart:has(>.register-cash){display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:16px;row-gap:13px;padding:17px 20px}
+ #register-dialog .register-cart:has(>.register-cash)>*{grid-column:1/-1;min-width:0;margin-top:0;margin-bottom:0}
+ #register-dialog .register-cart:has(>.register-cash)>.register-totals{grid-column:1;margin:0}
+ #register-dialog .register-cart:has(>.register-cash)>.register-cash{grid-column:2;margin:0;padding:0 0 0 15px;border-top:0;border-left:1px solid var(--ui-border)}
+ #register-dialog .register-cart:has(>.register-cash)>.register-lines{max-height:190px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:5px}
+ #register-dialog .register-cart:has(>.register-cash) .register-line{padding:9px 0;gap:9px}
+ #register-dialog .register-line>div:first-child:has(.register-line-tools){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 9px;align-items:center}
+ #register-dialog .register-line>div:first-child:has(.register-line-tools)>strong{grid-column:1;grid-row:1;font-size:16px;line-height:1.3;margin:0}
+ #register-dialog .register-line>div:first-child:has(.register-line-tools)>small:first-of-type{grid-column:2;grid-row:1;font-size:13px;line-height:1.3;margin:0;white-space:nowrap}
+ #register-dialog .register-line>div:first-child:has(.register-line-tools)>.register-line-tools{grid-column:1;grid-row:2;gap:6px;margin:0;min-width:0}
+ #register-dialog .register-line-tools>button{min-width:36px;min-height:36px;padding:7px}
+ #register-dialog .register-line-tools>.register-remove{font-size:12px;padding:7px 4px;margin:0}
+ #register-dialog .register-line>div:first-child:has(.register-line-tools)>.register-line-discount{grid-column:2;grid-row:2;justify-self:end;min-height:36px;font-size:12px;padding:7px 0;margin:0;white-space:nowrap}
+ #register-dialog .register-line>div:first-child:has(.register-line-tools)>.register-discount-note{grid-column:1/-1;grid-row:3;font-size:12px;line-height:1.35;margin:0}
+ #register-dialog .register-cart .register-totals>div:not(.register-grand){font-size:13px;line-height:1.35;gap:8px;padding:4px 0}
+ #register-dialog .register-cart .register-grand{display:block;margin:9px 0 0;padding:11px 12px;font-size:14px;line-height:1.3}
+ #register-dialog .register-cart .register-grand dd{font-size:30px;line-height:1.2;margin-top:4px;white-space:nowrap}
+ #register-dialog .register-cash>h4{font-size:17px;line-height:1.3;margin:0 0 10px;gap:7px}
+ #register-dialog .register-cash>h4>.ss-icon{width:21px;height:21px}
+ #register-dialog .register-cash-entry{gap:7px;margin-bottom:8px;flex-wrap:nowrap}
+ #register-dialog .register-cash-entry>label{font-size:14px;line-height:1.3;flex:1;min-width:0}
+ #register-dialog .register-cash-entry>button{min-height:47px;font-size:12px;padding:7px 10px}
+ #register-dialog .register-cash input{min-height:47px;height:47px;font-size:21px;padding:9px 11px;margin-top:5px}
+ #register-dialog .register-cash .register-change{font-size:14px;line-height:1.35;margin:0 0 9px}
+ #register-dialog #register-pay-cash{min-height:48px;font-size:16px;line-height:1.3;padding:10px}
+ #register-dialog .register-cart>details{margin-top:0;padding-top:0}
+ #register-dialog .register-card-unavailable{font-size:11px;line-height:1.4;padding:8px 10px}
+}

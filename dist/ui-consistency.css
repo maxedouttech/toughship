@@ -42,7 +42,7 @@
  body.cs-shell dialog button:hover:not(:disabled){filter:brightness(.96)}
  body.cs-shell dialog button:disabled{opacity:.52;cursor:default;filter:none}
  body.cs-shell :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid var(--ui-focus)!important;outline-offset:3px}
- body.cs-shell dialog :is(.dialog-heading,.easy-dialog-heading,.register-heading,.ms-heading,.ca-heading,.staff-heading,.ri-heading,.ip-heading,.mf-heading,.dc-heading,.rh-head,.sn-heading,.cu-heading,.il-heading,.ld-heading,.ci-heading,.bk-heading,.rt-heading){
+ body.cs-shell dialog :is(.dialog-heading,.easy-dialog-heading,.register-heading,.ms-heading,.ca-heading,.staff-heading,.ri-heading,.ri-head,.rd-head,.so-heading,.ae-heading,.ip-heading,.mf-heading,.dc-heading,.rh-head,.sn-heading,.cu-heading,.il-heading,.ld-heading,.ci-heading,.bk-heading,.rt-heading){
   color:var(--ui-text)!important;background:var(--ui-soft)!important;border-color:var(--ui-border)!important;
  }
  body.cs-shell dialog :is(.register-surface,.register-cart,.register-product,.ms-panel,.ms-card,.ms-identity,.ms-search,.ms-empty,.ms-receive-next,.ca-panel,.ca-card,.ca-empty,.staff-panel,.staff-person-row,.staff-time-row,.ri-panel,.ri-card,.ip-panel,.ip-card,.dc-card,.rh-panel,.rh-card,.cu-panel,.il-panel,.ld-panel,.ci-panel,.mf-panel,.sn-card,.rc-panel,.rc-totals,.readiness-card,.settings-task-card){

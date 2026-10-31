@@ -1,0 +1,48 @@
+import {icon} from './counter-icons.mjs';
+
+const element=(tag,text,css)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(css)node.className=css;return node;};
+const WORKSPACES=[
+ ['retail-inventory-dialog','.ri-head','Items & supplies','Products, barcodes and stock, in one place.','registers'],
+ ['reports-hub-dialog','.rh-head','Your store at a glance','Choose a report, then the dates you want to see.','prices'],
+ ['ca-dialog','.ca-heading','Customer care','Find a customer, an invoice or a service price.','store'],
+ ['device-check-dialog','.dc-heading','This register','Choose the piece of equipment you want to check.','printer'],
+ ['returns-dialog','.rd-head','Customer returns','Start with the label or code the customer brought.','shipping'],
+ ['shipping-overview-dialog','.so-heading','Shipping reports','Review saved shipping sales and carrier costs.','shipping'],
+ ['accounting-export-dialog','.ae-heading','For your bookkeeper','Review the dates, then download the records you need.','prices'],
+ ['backup-dialog','.dialog-heading','Keep your store records safe','Save a backup or recover your saved store records.','backups'],
+ ['notifications-dialog','.nt-heading','Customer messages','Choose the messages your store sends to customers.','extras']
+];
+const TOOL_HELP={
+ 'station-history':'Find saved shipments and tracking.',
+ 'station-dropoffs':'Receive prepaid packages.',
+ 'station-customers':'Customer accounts, invoices and services.',
+ 'station-mail-services':'Packages waiting for customer pickup.',
+ 'station-mailboxes':'Rentals, renewals and the mailbox wall.',
+ 'station-inventory':'Products, barcodes and stock.',
+ 'station-utilities':'Print store and handling labels.',
+ 'station-reports':'Sales, stock and store totals.',
+ 'station-devices':'Check this register’s equipment.',
+ 'station-setup-guide':'Set up the store, one step at a time.'
+};
+let current;
+export function initCounterWorkspaces(){
+ if(current)return current;
+ const sheet=element('link');sheet.rel='stylesheet';sheet.href=new URL('./counter-workspaces.css',import.meta.url).href;document.head.append(sheet);
+ function enhance(dialog){
+  const definition=WORKSPACES.find(([id])=>dialog.id===id);if(!definition)return;
+  const [,selector,eyebrow,copy,art]=definition,head=dialog.querySelector(selector),title=head?.querySelector('h2');if(!head||!title||head.dataset.workspacePolished)return;
+  head.dataset.workspacePolished='true';head.classList.add('cw-workspace-head');dialog.dataset.counterWorkspace='true';
+  let text=title.parentElement;if(text===head){text=element('div');head.insertBefore(text,title);text.append(title);}text.classList.add('cw-heading-copy');
+  const picture=element('span',undefined,'cw-heading-picture'),image=element('img');image.src=new URL('./setup-art/'+art+'.svg',import.meta.url).href;image.alt='';image.width=84;image.height=70;picture.setAttribute('aria-hidden','true');picture.append(image);text.prepend(picture);
+  const kicker=text.querySelector('[class$="-kicker"]');if(kicker){kicker.textContent=eyebrow;kicker.classList.add('cw-heading-kicker');}else{const note=element('p',eyebrow,'cw-heading-kicker');title.before(note);}
+  if(![...text.children].some(node=>node.tagName==='P'&&!node.classList.contains('cw-heading-kicker'))){const description=element('p',copy,'cw-heading-description');title.after(description);}
+  for(const button of head.querySelectorAll('button'))if(button.textContent.trim()==='×'){button.replaceChildren(icon('close',18),element('span','Close'));button.classList.add('cw-close');}
+ }
+ function refineTools(){const menu=document.getElementById('cs-tools-content');if(!menu)return;for(const [id,copy]of Object.entries(TOOL_HELP)){const button=menu.querySelector('#'+id);if(!button||button.dataset.workspacePolished)return;button.dataset.workspacePolished='true';const name=button.getAttribute('aria-label')||button.textContent.trim();button.setAttribute('aria-label',name);const label=element('span',undefined,'cw-tool-title ss-icon-label');for(const child of [...button.childNodes])if(!(child instanceof Element&&child.classList.contains('ss-icon')))label.append(child);button.append(label);const note=element('small',copy,'cw-tool-copy');note.id='cw-tool-copy-'+id;button.append(note);button.setAttribute('aria-describedby',[button.getAttribute('aria-describedby'),note.id].filter(Boolean).join(' '));}}
+ const refresh=()=>{for(const dialog of document.querySelectorAll('dialog'))enhance(dialog);refineTools();};
+ refresh();
+ const observer=new MutationObserver(records=>{if(records.some(record=>[...record.addedNodes].some(node=>node.nodeType===1&&(node.matches?.('dialog')||node.querySelector?.('dialog')))))refresh();});observer.observe(document.body,{childList:true});
+ document.addEventListener('beforetoggle',event=>{if(event.target instanceof HTMLDialogElement&&event.newState==='open')enhance(event.target);},true);
+ window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});
+ return current={refresh};
+}

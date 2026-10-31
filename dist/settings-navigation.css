@@ -50,3 +50,61 @@
  @media(max-width:900px){.settings-overview-cards{grid-template-columns:1fr 1fr}.settings-overview-card{min-height:120px}}
  @media(max-width:620px){#manager-dialog.settings-hub{width:calc(100% - 12px);max-height:calc(100dvh - 12px)}#manager-dialog.settings-hub>.dialog-heading{padding:12px;gap:10px}#manager-dialog.settings-hub .dialog-heading h2{font-size:24px}#manager-dialog.settings-hub #manager-close{min-width:132px;font-size:16px;padding:10px}.settings-category-content{padding:18px 14px}.settings-overview-cards{grid-template-columns:1fr}.settings-overview-card{min-height:104px}.settings-trail{padding:9px 12px}#settings-location{display:none}.settings-task-choice{padding:14px 12px;gap:12px}.settings-task-panel>:is(section,form,details,div,nav){padding:14px}.settings-price-fields{grid-template-columns:1fr}.settings-price-fields>label:last-child{grid-column:auto}.settings-form-block{padding:14px}#manager-dialog.settings-hub>#manager-message{padding:10px 14px}}
 }
+
+/* Friendly owner workspace. Live settings forms and their handlers stay in place. */
+@media screen {
+ #manager-dialog.settings-hub{--settings-card:#fffefb;--settings-card-hover:#f0f6ef;--settings-card-line:#d1ded3;--settings-welcome:#edf4ea;--settings-welcome-ink:#294c3d;border-radius:20px}
+ #manager-dialog.settings-hub>.dialog-heading{padding:15px 24px;--ui-soft:var(--ui-surface);border-bottom-color:var(--settings-card-line)}
+ #manager-dialog.settings-hub .dialog-heading h2{font-size:27px;letter-spacing:-.4px}
+ #manager-dialog.settings-hub #manager-close{min-height:48px;font-size:16px;border-radius:11px;border:1px solid var(--settings-card-line);padding:10px 15px;--ui-surface:var(--settings-card)}
+ #manager-dialog.settings-hub>#manager-message{padding:8px 24px;font-size:14px;background:var(--ui-soft);color:var(--ui-muted)}
+ #manager-dialog.settings-hub .settings-find{flex:none;display:flex;align-items:end;gap:12px;padding:12px 24px 14px;border-bottom:1px solid var(--ui-border);background:var(--ui-surface)}
+ #manager-dialog.settings-hub .settings-search-label{flex:1;min-width:0;margin:0;font-size:14px;line-height:1.3;color:var(--ui-muted)}
+ #manager-dialog.settings-hub #settings-search{margin-top:5px;min-height:46px;padding:10px 14px;font-size:17px;border-radius:10px}
+ #manager-dialog.settings-hub .settings-search-clear{flex:none;min-height:46px;font-size:15px;font-weight:700;border:1px solid var(--ui-border);border-radius:10px;padding:10px 14px;cursor:pointer}
+ #manager-dialog.settings-hub .settings-category-content{padding:19px 24px 23px;background:var(--ui-bg)}
+ #manager-dialog.settings-hub .settings-welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;border:1px solid var(--settings-card-line);border-radius:16px;padding:19px 24px;margin:0 0 15px;background:var(--settings-welcome);color:var(--settings-welcome-ink);overflow:hidden;min-height:112px}
+ #manager-dialog.settings-hub .settings-welcome-copy{min-width:0;flex:1}
+ #manager-dialog.settings-hub .settings-welcome-store{margin:0 0 6px;color:var(--settings-welcome-ink);font-size:12px;font-weight:800;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;overflow-wrap:anywhere}
+ #manager-dialog.settings-hub .settings-welcome h3{margin:0 0 6px;font-size:26px;font-weight:750;line-height:1.2;letter-spacing:-.5px;color:var(--settings-welcome-ink)}
+ #manager-dialog.settings-hub .settings-welcome-copy>p:last-child{font-size:15px;line-height:1.45;color:var(--ui-muted);margin:0;max-width:58ch}
+ #manager-dialog.settings-hub .settings-welcome-art{position:relative;width:168px;height:93px;flex:none;color:#326954}
+ #manager-dialog.settings-hub .settings-art-store{position:absolute;left:5px;bottom:1px;display:grid;place-items:center;width:89px;height:78px;border:1px solid #b6cbb9;border-radius:12px;background:#f9fcf5;transform:rotate(-4deg);box-shadow:5px 5px 0 #c5d8c759}
+ #manager-dialog.settings-hub .settings-art-box{position:absolute;right:3px;bottom:1px;display:grid;place-items:center;width:62px;height:60px;border:1px solid #c9b081;border-radius:10px;background:#ecd8ae;color:#876136;transform:rotate(5deg)}
+ #manager-dialog.settings-hub .settings-art-small{position:absolute;right:44px;top:0;display:grid;place-items:center;width:37px;height:35px;border:1px solid #d4c49d;border-radius:8px;background:#f8edce;color:#876136;transform:rotate(-8deg)}
+ #manager-dialog.settings-hub .settings-welcome-art .ss-icon{margin:0;min-width:0}
+ #manager-dialog.settings-hub .settings-art-store>.ss-icon{width:52px;height:52px}#manager-dialog.settings-hub .settings-art-box>.ss-icon{width:40px;height:40px}#manager-dialog.settings-hub .settings-art-small>.ss-icon{width:23px;height:23px}
+ #manager-dialog.settings-hub .settings-quick{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:0 0 16px}
+ #manager-dialog.settings-hub .settings-quick-label{font-size:13px;font-weight:700;color:var(--ui-muted);margin-right:4px}
+ #manager-dialog.settings-hub .settings-quick-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 12px;border:1px solid var(--settings-card-line);border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;--ui-surface:var(--settings-card);--ui-border:var(--settings-card-line)}
+ #manager-dialog.settings-hub .settings-quick-button>.ss-icon{flex:none;color:var(--store-accent,var(--ui-primary));margin:0}
+ #manager-dialog.settings-hub .settings-overview-cards{gap:12px}
+ #manager-dialog.settings-hub .settings-overview-card{grid-template-columns:42px minmax(0,1fr);gap:5px 12px;min-height:114px;padding:17px;border:1px solid var(--settings-card-line);border-radius:13px;--ui-surface:var(--settings-card);--ui-border:var(--settings-card-line)}
+ #manager-dialog.settings-hub .settings-overview-card>.ss-icon{width:38px;height:38px;padding:5px;border-radius:9px;background:var(--settings-welcome);color:var(--store-accent,var(--ui-primary))}
+ #manager-dialog.settings-hub .settings-overview-card strong{font-size:18px;line-height:1.3;letter-spacing:-.15px}
+ #manager-dialog.settings-hub .settings-overview-card>span{font-size:14px;line-height:1.4}
+ #manager-dialog.settings-hub :is(.settings-overview-card,.settings-quick-button,.settings-task-choice):hover:not(:disabled){--ui-surface:var(--settings-card-hover);--ui-border:var(--store-accent,var(--ui-primary));box-shadow:0 2px 8px #17382b0b}
+ #manager-dialog.settings-hub .settings-trail{gap:14px;padding:9px 24px;background:var(--ui-bg)}
+ #manager-dialog.settings-hub .settings-back{min-height:42px;padding:9px 12px;border-radius:9px;font-size:15px;font-weight:750;flex:none}
+ #manager-dialog.settings-hub #settings-location{font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+ #manager-dialog.settings-hub .settings-group-view>h3,#manager-dialog.settings-hub .settings-task-title{font-size:26px;line-height:1.25;letter-spacing:-.4px;margin-bottom:8px}
+ #manager-dialog.settings-hub .settings-category-intro,#manager-dialog.settings-hub .settings-task-intro{font-size:15px;line-height:1.5;color:var(--ui-muted);margin:0 0 18px;max-width:72ch}
+ #manager-dialog.settings-hub .settings-task-list,#manager-dialog.settings-hub .settings-search-results{gap:9px}
+ #manager-dialog.settings-hub .settings-task-choice{min-height:75px;padding:13px 17px;border-radius:12px;gap:14px;--ui-surface:var(--settings-card);--ui-border:var(--settings-card-line)}
+ #manager-dialog.settings-hub .settings-task-copy strong{font-size:18px;letter-spacing:-.1px}
+ #manager-dialog.settings-hub .settings-task-copy>span{font-size:14px;line-height:1.45}
+ #manager-dialog.settings-hub .settings-task-choice>.ss-icon{width:29px;height:29px;padding:2px;color:var(--store-accent,var(--ui-primary))}
+ #manager-dialog.settings-hub .settings-task-panel>:is(section,form,details,div,nav){border-radius:14px;background:var(--settings-card);border-color:var(--settings-card-line)}
+ html[data-counter-theme=dark] #manager-dialog.settings-hub{--settings-card:#223b39;--settings-card-hover:#2c4842;--settings-card-line:#526d62;--settings-welcome:#233e34;--settings-welcome-ink:#e3f0df}
+ html[data-counter-theme=dark] #manager-dialog.settings-hub .settings-art-store{background:#324e3d;border-color:#688064;color:#daebcf;box-shadow:5px 5px 0 #14291f59}
+ html[data-counter-theme=dark] #manager-dialog.settings-hub .settings-art-box{background:#624e30;border-color:#9e8454;color:#f4dfae}
+ html[data-counter-theme=dark] #manager-dialog.settings-hub .settings-art-small{background:#504831;border-color:#99865f;color:#f4dfae}
+ html[data-counter-large=true] #manager-dialog.settings-hub .settings-overview-card{min-height:128px}
+ html[data-counter-large=true] #manager-dialog.settings-hub .settings-task-choice{min-height:92px}
+ @media(max-height:800px) and (min-width:901px){#manager-dialog.settings-hub .settings-welcome{min-height:96px;padding-block:14px;margin-bottom:12px}#manager-dialog.settings-hub .settings-welcome-art{height:76px;transform:scale(.88);transform-origin:center right}#manager-dialog.settings-hub .settings-overview-card{min-height:104px;padding:14px 16px}#manager-dialog.settings-hub .settings-quick{margin-bottom:13px}#manager-dialog.settings-hub .settings-category-content{padding-top:16px}}
+ @media(max-width:900px){#manager-dialog.settings-hub .settings-overview-card{min-height:110px}#manager-dialog.settings-hub .settings-welcome-art{width:135px;transform:scale(.85);transform-origin:center right}#manager-dialog.settings-hub .settings-welcome h3{font-size:24px}}
+ @media(max-width:620px){#manager-dialog.settings-hub>.dialog-heading{padding:12px 14px}#manager-dialog.settings-hub>#manager-message{padding:8px 14px;font-size:13px}#manager-dialog.settings-hub .settings-find{padding:10px 14px 12px;gap:8px}#manager-dialog.settings-hub #settings-search{font-size:16px;min-height:46px}#manager-dialog.settings-hub .settings-search-clear{font-size:13px;padding-inline:10px}#manager-dialog.settings-hub .settings-category-content{padding:15px 14px 20px}#manager-dialog.settings-hub .settings-welcome{padding:18px;min-height:0;gap:0;margin-bottom:14px}#manager-dialog.settings-hub .settings-welcome-art{display:none}#manager-dialog.settings-hub .settings-welcome h3{font-size:24px}#manager-dialog.settings-hub .settings-welcome-copy>p:last-child{font-size:14px}#manager-dialog.settings-hub .settings-quick{gap:7px}#manager-dialog.settings-hub .settings-quick-label{width:100%;margin:0}#manager-dialog.settings-hub .settings-quick-button{flex:1 1 110px;min-height:44px;padding:9px;font-size:13px}#manager-dialog.settings-hub .settings-overview-card{min-height:95px;padding:15px}#manager-dialog.settings-hub .settings-trail{padding:8px 14px;gap:9px}#manager-dialog.settings-hub .settings-back{font-size:14px;min-height:44px;max-width:100%}#manager-dialog.settings-hub .settings-task-choice{padding:13px;gap:10px}#manager-dialog.settings-hub .settings-task-copy strong{font-size:17px}}
+ @media(max-width:360px){#manager-dialog.settings-hub .dialog-heading h2{font-size:21px}#manager-dialog.settings-hub #manager-close{min-width:116px;font-size:14px;padding-inline:10px}#manager-dialog.settings-hub .settings-search-clear{font-size:12px;padding-inline:8px}#manager-dialog.settings-hub .settings-quick-button{flex-basis:100%;justify-content:flex-start}#manager-dialog.settings-hub .settings-task-copy strong{font-size:16px}}
+}
+
+@media screen{#manager-dialog.settings-hub .settings-quick-label{align-self:center}}

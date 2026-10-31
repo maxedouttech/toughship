@@ -1,3 +1,4 @@
+import {initCounterWorkspaces} from './counter-workspaces.mjs';
 import {initAddressDatabaseSetup} from './address-database-ui.mjs';
 import {initPackageBoardUI} from './package-board-ui.mjs';
 import {initStoreIdentity} from './store-identity-ui.mjs';
@@ -336,3 +337,5 @@ const postageButton=node('button','Postage prices','station-nav-button');postage
 reflectStaffAccess();
 const consistencySheet=node('link');consistencySheet.rel='stylesheet';consistencySheet.href=new URL('./ui-consistency.css',import.meta.url).href;document.head.append(consistencySheet);
 document.querySelector('#help-dialog')?.addEventListener('click',event=>{const button=event.target.closest('[data-guide-open]');if(!button)return;const targets={ship:'station-new-shipment',returns:'station-returns',register:'station-register',mailboxes:'station-mailboxes'},target=document.getElementById(targets[button.dataset.guideOpen]);if(target&&!target.disabled){document.getElementById('help-dialog').close();if(button.dataset.guideOpen==='ship'){document.getElementById('package')?.scrollIntoView({block:'start'});document.getElementById('counter-sender-name')?.focus({preventScroll:true});}else target.click();}});
+
+initCounterWorkspaces();

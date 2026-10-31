@@ -15,3 +15,39 @@ html[data-counter-large=true] .ri-item-values .ri-stock-edit{font-size:18px;min-
 html[data-counter-theme=dark] .ri-category-row{background:#24404a;border-color:#62818b}
 .ri-editor>.ri-editor-actions{position:sticky;bottom:var(--ri-footer-height,0px);z-index:4;margin:20px 0 0;padding:14px 0;background:#f3f7f7;border-top:1px solid #bad0d4;box-shadow:0 -10px 0 #f3f7f7}.ri-editor .ri-field,.ri-editor .ri-check,.ri-editor .ri-optional{scroll-margin-block-end:170px}.ri-dialog:has(>.ri-foot>.ri-leave:not([hidden])) .ri-editor-actions{visibility:hidden}html[data-counter-theme=dark] .ri-editor>.ri-editor-actions{background:#1d3540;border-color:#62818b;box-shadow:0 -10px 0 #1d3540}@media(max-width:620px){.ri-editor>.ri-editor-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ri-editor-actions>#ri-save-item{grid-column:1/-1}.ri-editor>.ri-editor-actions>.ri-button{width:100%;min-width:0;padding-inline:10px}}
 @media(max-width:420px){.ri-head>div{min-width:0}.ri-head .ri-close{flex-shrink:0}.ri-editor>.ri-editor-actions{grid-template-columns:minmax(0,1fr)}}
+
+/* Find first; owner organization tools stay together beside the daily stock actions. */
+#retail-inventory-dialog .ri-find-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:18px;padding:20px;background:var(--ui-soft,#edf3f1);border:1px solid var(--ui-border,#c7d6d2);border-radius:14px;margin:0 0 16px}
+#retail-inventory-dialog .ri-find-bar .ri-field{margin:0;min-width:0;font-size:17px;font-weight:750}
+#retail-inventory-dialog .ri-find-bar input{min-height:56px;font-size:20px;padding:12px 15px}
+#retail-inventory-dialog .ri-find-bar>.ri-button{min-height:56px;min-width:155px;margin:0;border-radius:10px;font-size:17px;font-weight:750}
+#retail-inventory-dialog .ri-stock-jobs{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;margin:0 0 18px}
+#retail-inventory-dialog .ri-stock-jobs>.ri-button{min-height:46px;font-size:15px;flex:0 1 auto}
+#retail-inventory-dialog .ri-count-badge{display:inline-grid;place-items:center;min-width:25px;padding:2px 7px;border-radius:20px;font-size:13px;font-weight:800;background:var(--ui-soft,#edf3f1);color:var(--ui-text,#223746)}
+#retail-inventory-dialog .ri-count-warning{background:#fff0c9;color:#795318}
+#retail-inventory-dialog .ri-manage{margin:0 0 0 auto;min-width:190px;max-width:100%;border:1px solid var(--ui-border,#c7d6d2);border-radius:9px;background:var(--ui-surface,#fff);color:var(--ui-text,#223746)}
+#retail-inventory-dialog .ri-manage>summary{min-height:46px;box-sizing:border-box;padding:11px 15px;font-size:15px;font-weight:750;cursor:pointer}
+#retail-inventory-dialog .ri-manage[open]{flex:1 1 100%;margin:0;padding:0 15px 15px;background:var(--ui-raised,#f8faf8)}
+#retail-inventory-dialog .ri-manage[open]>summary{padding-inline:0}
+#retail-inventory-dialog .ri-manage-copy{font-size:15px;line-height:1.5;color:var(--ui-muted,#536974);margin:0 0 12px}
+#retail-inventory-dialog .ri-manage-actions{display:flex;flex-wrap:wrap;gap:10px}
+#retail-inventory-dialog .ri-manage-actions>.ri-button{font-size:15px;min-height:46px;flex:1 1 180px;justify-content:flex-start}
+#retail-inventory-dialog .ri-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 12px}
+#retail-inventory-dialog .ri-filters>.ri-field:first-child{grid-column:auto}
+#retail-inventory-dialog .ri-counts{display:flex;flex-wrap:wrap;gap:10px 20px;margin:0 0 16px;padding:4px 0 0}
+#retail-inventory-dialog .ri-counts>div{display:inline-flex;align-items:center;gap:7px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+#retail-inventory-dialog .ri-counts .ss-icon{width:19px;height:19px;min-width:19px;margin:0;color:var(--ui-muted,#536974)}
+#retail-inventory-dialog .ri-counts strong{font-size:17px;line-height:1.4;color:var(--ui-text,#223746)}
+#retail-inventory-dialog .ri-counts span{font-size:14px;color:var(--ui-muted,#536974)}
+html[data-counter-theme=dark] #retail-inventory-dialog .ri-count-warning{background:#554626;color:#ffdf9c}
+@media(max-width:760px){#retail-inventory-dialog .ri-find-bar{gap:12px;padding:16px}#retail-inventory-dialog .ri-find-bar input{font-size:18px}#retail-inventory-dialog .ri-find-bar>.ri-button{min-width:135px;font-size:16px}#retail-inventory-dialog .ri-manage{margin-left:0}#retail-inventory-dialog .ri-stock-jobs>.ri-button{flex:1 1 180px}}
+@media(max-width:620px){#retail-inventory-dialog .ri-find-bar{grid-template-columns:minmax(0,1fr)}#retail-inventory-dialog .ri-find-bar>.ri-button{width:100%}#retail-inventory-dialog .ri-filters{grid-template-columns:minmax(0,1fr);gap:12px}#retail-inventory-dialog .ri-manage{width:100%;min-width:0}#retail-inventory-dialog .ri-manage-actions>.ri-button{flex:1 1 100%}#retail-inventory-dialog .ri-counts{gap:9px 15px}}
+
+@media(min-width:900px){
+ #retail-inventory-dialog .ri-item{grid-template-columns:36px minmax(0,1fr) minmax(120px,auto) minmax(290px,330px);gap:15px;padding:17px 18px}
+ #retail-inventory-dialog .ri-item-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0;grid-column:auto;grid-row:auto}
+ #retail-inventory-dialog .ri-item-actions>.ri-button{width:100%;min-width:0;min-height:48px;padding:9px 10px;gap:7px;font-size:15px;justify-content:flex-start;text-align:left}
+ #retail-inventory-dialog .ri-item-actions>.ri-button .ss-icon{width:20px;height:20px;min-width:20px;flex:none}
+ #retail-inventory-dialog .ri-item-values{min-width:0;max-width:185px}
+ #retail-inventory-dialog .ri-item-copy{min-width:0}
+}
