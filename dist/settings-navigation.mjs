@@ -44,7 +44,7 @@ const DEFINITIONS=[
  ['#remove-selected-customer','remove-customer','Remove a saved customer','mailboxes','Review the selected saved customer before removing it.','delete forget contact privacy',true,'form'],
  ['#manager-staff','staff-setup','Staff names, PINs & hours','staff','Add staff, choose access and review time records.','time clock sign in password pin permissions employees'],
  ['#manager-store-network','two-registers','Add or rename registers','staff','Connect more PCs to the shared store. Each keeps its own drawer and Zebra.','network wifi hub pc pair computer two multi registers station'],
- ['#manager-device-check','device-check','Check this register’s devices','staff','Check the scanner, printers and cash drawer beside this PC.','hardware device scanner barcode zebra receipt printer drawer test'],
+ ['#manager-device-check','device-check','Printers & equipment','staff','Choose a simple test for this PC’s scanner, label printer, receipts or cash drawer.','hardware equipment devices device scanner barcode zebra receipt printer drawer test'],
  ['#manager-bookkeeper-export','bookkeeping','Bookkeeping export','records','Download records for the bookkeeper.','accounting csv tax report'],
  ['#manager-report-hub','report-hub','Reports & item sales','records','See item sales, refunds, stock history and totals for each register.','reports retail product item barcode sales units discount tax refund inventory stock movement daily register'],
  ['#manager-shipping-overview','shipping-reports','Shipping sales & costs','records','Review shipping sales and carrier costs.','profit margin report'],

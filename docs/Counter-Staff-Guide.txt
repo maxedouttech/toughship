@@ -1,5 +1,5 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.19.0
+Version 2.20.0
 
 START HERE
 Open ShipSimple from its desktop shortcut. Choose your name, enter your PIN
@@ -248,3 +248,16 @@ Help & practice has buttons for shipping, returns, Register and mailboxes.
 After receiving a return, Print receipt is above optional printing and packing fees.
 Item Save and Cancel stay reachable while you scroll.
 In item reports, scan a full barcode or type the complete item name.
+
+PRINTERS & EQUIPMENT
+Open More tools > Printers & equipment. Choose Scanner, Shipping label
+printer, Receipt printer or Cash drawer. Follow one check at a time.
+Confirm a result only after checking the actual number, paper or drawer.
+If it did not work, use the help on that screen and try again.
+These saved checks are confirmations by staff, not automatic connection tests.
+
+KEEP UNFINISHED DETAILS
+Customer, invoice and prepaid drop-off forms ask before discarding changes.
+Keep editing returns to the same fields. Leave without saving discards them.
+Lock or Switch employee keeps ordinary unfinished details in this browser window.
+Save a new record before closing the browser.

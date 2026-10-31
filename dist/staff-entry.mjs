@@ -20,7 +20,7 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,announce=(
  const required=()=>established()&&(!current()||locking||lockFailed);
  const setError=message=>{error.textContent=message||'';error.hidden=!message;};
  function allowedSetupDialog(){return [...document.querySelectorAll('dialog[open]')].some(d=>['manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)||d.id==='staff-dialog'&&setupInProgress);}
- const resumableTasks=new Set(['register-dialog','checkout-dialog','returns-dialog','ms-dialog']);
+ const resumableTasks=new Set(['register-dialog','checkout-dialog','returns-dialog','ms-dialog','ca-dialog','operations-dialog','device-check-dialog']);
  function suspendTask(){
   if(suspendedTask)return;const focused=document.activeElement?.closest('dialog[open]'),top=focused?.id!=='staff-entry-dialog'&&focused||[...document.querySelectorAll('dialog[open]')].filter(d=>d.id!=='staff-entry-dialog').at(-1);
   if(!top||!resumableTasks.has(top.id))return;
@@ -43,6 +43,7 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,announce=(
    const setup=el('button','Set up employee PINs','sg-entry-primary');setup.id='staff-entry-setup';setup.type='button';setup.addEventListener('click',()=>{if(busy)return;setupInProgress=true;dialog.close();onSetup?.();});body.append(instructions,setup);return;
   }
   title.textContent='Who is using this register?';copy.textContent='Choose your name, then enter your own PIN.';
+  const practice=state()?.practice;if(practice&&/^\d{6}$/.test(practice.pin||''))body.append(el('p','Practice PIN: '+practice.pin+'. This PIN is only for this practice workspace.','sg-entry-note'));
   const form=el('form'),personLabel=el('label','Your name'),person=el('select');person.id='staff-entry-person';person.required=true;personLabel.htmlFor=person.id;person.append(new Option('Choose your name',''));for(const p of people)person.append(new Option(p.name,p.id));if(people.length===1)person.value=people[0].id;personLabel.append(person);
   const pinLabel=el('label','Your PIN'),pin=el('input');pin.id='staff-entry-pin';pin.type='password';pin.inputMode='numeric';pin.autocomplete='current-password';pin.maxLength=128;pin.required=true;pinLabel.htmlFor=pin.id;pinLabel.append(pin);
   const submit=el('button','Sign in','sg-entry-primary');submit.id='staff-entry-submit';submit.type='submit';form.append(personLabel,pinLabel,submit);
