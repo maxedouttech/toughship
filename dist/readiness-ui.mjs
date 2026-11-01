@@ -14,6 +14,7 @@ export function initReadiness({api,getContext,actions={},now=Date.now}={}){
   const message=el('p',undefined,'readiness-message');message.id='readiness-message';message.setAttribute('role','status');
   const content=el('div',undefined,'readiness-content');content.id='readiness-content';
   const refresh=el('button','Refresh saved status','readiness-button readiness-primary');refresh.type='button';refresh.id='readiness-refresh';dialog.append(header,intro,message,content,refresh);document.body.append(dialog);
+  if(typeof actions.trial==='function'){const trial=el('button','Walk through the store tests','readiness-button store-trial-shortcut');trial.type='button';trial.id='readiness-store-trial';trial.addEventListener('click',()=>navigate('trial'));refresh.before(trial);}
   let generation=0,timer;
   const context=()=>getContext()?.state||{};
   const owner=()=>context().manager?.unlocked===true&&Number.isFinite(context().manager?.expiresAt)&&context().manager.expiresAt>now();
@@ -23,7 +24,7 @@ export function initReadiness({api,getContext,actions={},now=Date.now}={}){
   function shut(){clear();dialog.close();}
   async function navigate(id){
     if(!owner())return expired();const callback=actions[id];if(typeof callback!=='function'){message.textContent='Close this window and open the named section from Store settings.';return;}
-    if(context().staff?.signInRequired===true&&['register','staff','backups','history'].includes(id)&&typeof actions.resumeSetup==='function'){shut();try{await actions.resumeSetup();}catch{message.textContent='Choose Continue store setup on the sign-in screen.';}return;}
+    if(context().staff?.signInRequired===true&&['trial','register','staff','backups','history'].includes(id)&&typeof actions.resumeSetup==='function'){shut();try{await actions.resumeSetup();}catch{message.textContent='Choose Continue store setup on the sign-in screen.';}return;}
     shut();try{await callback();}catch{if(owner()){message.textContent='That section could not be opened. Close this window and try it from Store settings.';dialog.showModal();schedule();title.focus();}}
   }
   function render(data){

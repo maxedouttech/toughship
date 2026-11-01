@@ -12,7 +12,7 @@ export function initDeviceCheck({getContext,openPrinterSetup,openDrawer}={}){
  const close=button('Back to counter',finish);close.id='dc-close';header.append(heading,close);
  const intro=el('p',undefined,'dc-intro'),message=el('p',undefined,'dc-message');message.id='dc-message';message.setAttribute('role','status');message.hidden=true;
  const body=el('div',undefined,'dc-body'),print=el('section',undefined,'dc-print-sample');print.id='dc-print-sample';print.hidden=true;dialog.append(header,intro,message,body,print);document.body.append(dialog);
- let view='home',receiptAttempt=false,shownStation=null;
+ let view='home',receiptAttempt=false,shownStation=null,returnToTrial=false;
  const station=()=>getContext()?.state?.station||{id:'local',name:'This register'};
  const access=()=>{const s=getContext()?.state,c=s?.staff?.current;return !!s&&!s.staff?.signInRequired&&!!c&&(!Number.isFinite(c.expiresAt)||c.expiresAt>Date.now());};
  function status(text,error=false){message.textContent=text||'';message.hidden=!text;message.classList.toggle('dc-error',error);}
@@ -52,8 +52,8 @@ export function initDeviceCheck({getContext,openPrinterSetup,openDrawer}={}){
   dialog.scrollTop=0;
  }
  function printReceipt(paper='letter'){saveReceiptPaper(station().id,paper);prepareReceiptPaper(paper);print.replaceChildren(el('h2','ShipSimple printer test'),el('p',station().name),el('strong','TEST — NO SALE'),el('p','Can you read this receipt clearly?'),el('p','0123456789 · $12.34'),el('p',new Date().toLocaleString()));print.hidden=false;document.documentElement.classList.add('device-check-print');try{window.print();status('Check the paper, then choose whether it printed clearly.');}finally{document.documentElement.classList.remove('device-check-print');clearReceiptPaper();print.hidden=true;}}
- function open(){receiptAttempt=false;show();if(!dialog.open)dialog.showModal();title.focus({preventScroll:true});}
- function finish(){dialog.close();if(document.getElementById('manager-dialog')?.open)document.getElementById('manager-close')?.click();}
+ function open(options={}){returnToTrial=options.returnTo==='store-trial'&&document.getElementById('store-trial-dialog')?.open===true;close.textContent=returnToTrial?'Back to checklist':'Back to counter';receiptAttempt=false;show();if(!dialog.open)dialog.showModal();title.focus({preventScroll:true});}
+ function finish(){const returning=returnToTrial&&document.getElementById('store-trial-dialog')?.open===true;dialog.close();returnToTrial=false;if(!returning&&document.getElementById('manager-dialog')?.open)document.getElementById('manager-close')?.click();}
  dialog.addEventListener('cancel',event=>{event.preventDefault();finish();});dialog.addEventListener('close',()=>{receiptAttempt=false;body.replaceChildren();print.replaceChildren();print.hidden=true;document.documentElement.classList.remove('device-check-print');});
  document.addEventListener('shipsimple:state',()=>{if(!dialog.open)return;if(!access()){dialog.close();return;}if(station().id!==shownStation){receiptAttempt=false;show();}else stationLabel.textContent=station().name;});
  document.addEventListener('shipsimple:resume-task',event=>{if(event.detail?.dialogId==='device-check-dialog'&&access()&&!dialog.open)open();});

@@ -1,0 +1,65 @@
+async page=>{
+ const context=page.context(),f=context.__guidance232Fixture,result={actualFullApp:true,memoryOnly:true,realStoreTouched:false,passed:0,failed:0,checks:[],controlledChecks:[],errors:[],blocked:[],geometry:[]};context.__guidance232Result=result;
+ const ok=(value,label,controlled=false)=>{if(!value)throw Error(label);result.passed++;result.checks.push(label);if(controlled)result.controlledChecks.push(label);};
+ await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin===f.origin||u.protocol==='data:')return route.continue();result.blocked.push(u.origin);return route.abort();});page.on('pageerror',e=>result.errors.push(e.message));page.setDefaultTimeout(12000);
+ const api=(path,payload)=>page.evaluate(async({path,payload})=>(await import('/connected.mjs')).api(path,payload,payload===undefined?'GET':'POST'),{path,payload});
+ const refresh=()=>page.evaluate(async()=>{await(await import('/connected.mjs')).refreshConnectedState({invalidateQuotes:false});});
+ const sign=async index=>{await page.locator('#staff-entry-dialog').waitFor();await page.locator('#staff-entry-person').selectOption(f.people[index].id);await page.locator('#staff-entry-pin').fill(f.people[index].pin);await page.locator('#staff-entry-submit').click();await page.locator('#staff-entry-dialog').waitFor({state:'hidden'});};
+ const more=async()=>{if(!await page.locator('#fast-more-tools').evaluate(n=>n.open))await page.locator('#fast-more-summary').click();};
+ const help=async()=>{await more();await page.locator('#help-button').click();await page.locator('#help-dialog').waitFor();};
+ const closeHelp=async()=>{await page.locator('#help-dialog [data-close]').click();await page.locator('#help-dialog').waitFor({state:'hidden'});};
+ const mode=()=>page.locator('html').getAttribute('data-counter-tips');
+ try{
+  await page.setViewportSize({width:1366,height:768});await page.locator('#counter-tips-toggle').waitFor({state:'attached'});
+  ok(await mode()==='shown'&&await page.locator('#counter-tips-toggle').isDisabled(),'The locked screen defaults to shown tips and cannot save another employee’s choice');
+  await sign(0);await help();
+  ok(await page.locator('#counter-tips-toggle').textContent()==='Hide tips'&&await page.locator('#counter-tips-toggle').isEnabled(),'A real employee PIN enables the clearly named Hide tips control in Help');
+  await page.locator('#counter-tips-toggle').click();ok(await mode()==='hidden'&&await page.locator('#counter-tips-toggle').textContent()==='Show tips','One deliberate click hides introductory tips and leaves an obvious Show tips action');
+  ok(await page.locator('#help-dialog .notice').isVisible()&&await page.locator('#help-dialog>.field-hint').first().isVisible(),'Hide tips keeps the real error-correction and physical-shipment review instructions visible');
+  const prefA=await page.evaluate(()=>Object.entries(localStorage).filter(([key])=>key.startsWith('shipsimple-intro-tips-v1:')));
+  ok(prefA.length===1&&JSON.stringify(prefA).includes(f.people[0].id)&&!JSON.stringify(prefA).includes(f.people[0].name)&&prefA.every(([,value])=>Object.keys(JSON.parse(value)).sort().join(',')==='hidden,version'),'Saved preferences contain only the employee/register key, version and boolean');
+  await closeHelp();
+  await page.evaluate(async cartId=>{await(await import('/register-ui.mjs')).openRegister({cartId});},f.cartId);await page.locator('#register-cash-received').waitFor();
+  ok(!await page.locator('#register-dialog .register-sale-guide').isVisible()&&await page.locator('#register-title').isVisible(),'Hide tips removes the passive sale guide while keeping the register title');
+  ok(await page.locator('#register-cash-received').isVisible()&&await page.locator('#register-dialog .register-card-unavailable').isVisible(),'The real cash field and unconnected-card warning stay visible when tips are hidden');
+  await page.locator('#register-dialog>.dialog-heading').getByRole('button',{name:'Close',exact:true}).click();await page.locator('#register-dialog').waitFor({state:'hidden'});
+  await more();ok(await page.locator('#counter-menu-tips-toggle').textContent()==='Show tips'&&await page.locator('#counter-menu-tips-toggle').isVisible(),'More tools offers the same clear Show tips control');
+  await page.locator('#station-inventory').click();await page.locator('#retail-inventory-dialog').waitFor();
+  ok(await page.locator('#retail-inventory-dialog').getByText('Owner access is locked',{exact:true}).isVisible(),'Hide tips keeps the actual owner-access warning visible');
+  await page.locator('#retail-inventory-dialog').getByRole('button',{name:'Unlock store setup',exact:true}).click();await page.locator('#unlock-pin').waitFor();await page.locator('#unlock-pin').fill(f.ownerPin);await page.getByRole('button',{name:'Unlock settings',exact:true}).click();await page.locator('#ri-search').waitFor();
+  const compact=await page.locator('#retail-inventory-dialog .cw-workspace-head').evaluate(n=>n.getBoundingClientRect().height);
+  ok(!await page.locator('#retail-inventory-dialog .cw-heading-picture').isVisible()&&!await page.locator('#retail-inventory-dialog .ri-subtitle').isVisible(),'The item screen hides only its introductory illustration and static subtitle');
+  ok(await page.locator('#ri-title').isVisible()&&await page.locator('#ri-search').isVisible()&&await page.locator('#ri-close').isVisible(),'The item title, labelled search and Close stay visible without tips');
+  await page.locator('#ri-close').click();await page.locator('#retail-inventory-dialog').waitFor({state:'hidden'});
+  await more();await page.locator('#counter-menu-tips-toggle').click();ok(await mode()==='shown','The More tools toggle restores introductions without opening settings');
+  await more();await page.locator('#station-inventory').click();await page.locator('#ri-search').waitFor();const expanded=await page.locator('#retail-inventory-dialog .cw-workspace-head').evaluate(n=>n.getBoundingClientRect().height);
+  ok(await page.locator('#retail-inventory-dialog .ri-subtitle').isVisible()&&expanded>compact,'Restoring tips brings back the introduction and its reserved room');await page.locator('#ri-close').click();
+  await help();await page.locator('#counter-tips-toggle').click();await closeHelp();
+  await page.locator('#staff-lock').click();await page.locator('#staff-entry-dialog').waitFor();ok(await mode()==='shown'&&await page.locator('#counter-tips-toggle').isDisabled(),'Lock immediately resets the screen to shown tips and disables the preference');
+  await sign(1);await help();ok(await mode()==='shown'&&await page.locator('#counter-tips-toggle').textContent()==='Hide tips','A second employee starts with their own default instead of inheriting the first employee’s choice');
+  await page.locator('#counter-tips-toggle').click();await closeHelp();await page.reload();await page.locator('#counter-tips-toggle').waitFor({state:'attached'});
+  if(await page.locator('#staff-entry-dialog').isVisible())await sign(1);
+  await page.waitForFunction(()=>document.documentElement.dataset.counterTips==='hidden');ok(await mode()==='hidden','The second employee’s explicit preference survives a page reload');
+  await page.locator('#staff-lock').click();await sign(0);await page.waitForFunction(()=>document.documentElement.dataset.counterTips==='hidden');ok(await mode()==='hidden','Returning to the first employee restores their separately saved choice');
+  const otherPage=await context.newPage();await otherPage.goto(f.origin+'/');await otherPage.locator('#counter-tips-toggle').waitFor({state:'attached'});
+  const keyA=prefA[0][0];await otherPage.evaluate(key=>localStorage.setItem(key,JSON.stringify({version:1,hidden:false})),keyA);await page.waitForFunction(()=>document.documentElement.dataset.counterTips==='shown');
+  ok(await mode()==='shown','A real storage update from another tab refreshes the current employee’s preference');await otherPage.close();
+  const prefAll=await page.evaluate(()=>Object.entries(localStorage).filter(([key])=>key.startsWith('shipsimple-intro-tips-v1:')));ok(prefAll.length===2&&prefAll.some(([key,value])=>key.includes(f.people[1].id)&&JSON.parse(value).hidden),'Showing the first employee’s tips does not change the second employee’s preference');
+  await api('/api/guidance232/hold',{});await refresh();await page.locator('#counter-next-action').waitFor();
+  ok((await page.locator('#counter-next-action').innerText()).includes('saved result')&&await page.locator('#counter-next-action-open').textContent()==='Review saved shipping','An actual public purchase hold shows a clear saved-result review action');
+  await help();await page.locator('#counter-tips-toggle').click();await closeHelp();ok(await page.locator('#counter-next-action').isVisible(),'Hide tips never hides a purchase hold or its safe recovery action');
+  await page.locator('#counter-next-action-open').click();await page.locator('#history-dialog').waitFor();ok(await page.locator('#history-title').isVisible(),'The recovery action opens actual saved shipping history without buying or printing');await page.locator('#history-close').click();
+  await page.evaluate(()=>document.body.dataset.hubOffline='true');await page.locator('#counter-next-action').waitFor({state:'hidden'});ok(!await page.locator('#counter-next-action').isVisible(),'The disconnected-store boundary removes stale actions',true);await page.evaluate(()=>delete document.body.dataset.hubOffline);await page.locator('#counter-next-action').waitFor();
+  await api('/api/guidance232/clear-hold',{});await refresh();ok(!await page.locator('#counter-next-action').isVisible(),'The resolved canonical hold removes its attention card instead of leaving a stale warning');
+  for(const[width,height,theme,large]of [[1366,768,'light',false],[620,900,'dark',true],[320,900,'dark',true]]){
+   await page.setViewportSize({width,height});await page.evaluate(({theme,large})=>{document.documentElement.dataset.counterTheme=theme;document.documentElement.dataset.counterLarge=String(large);},{theme,large});await help();
+   await page.locator('#counter-tips-toggle').scrollIntoViewIfNeeded();
+   const geo=await page.locator('#counter-tip-preferences').evaluate(n=>{const dialog=n.closest('dialog'),r=dialog.getBoundingClientRect(),button=n.querySelector('button'),b=button.getBoundingClientRect(),close=dialog.querySelector('[data-close]').getBoundingClientRect();return {left:r.left,right:r.right,overflow:dialog.scrollWidth>dialog.clientWidth+2,buttonLeft:b.left,buttonRight:b.right,buttonHeight:b.height,font:parseFloat(getComputedStyle(button).fontSize),closeTop:close.top,closeBottom:close.bottom};});result.geometry.push({width,theme,large,...geo});
+   ok(geo.left>=0&&geo.right<=width+1&&!geo.overflow&&geo.buttonLeft>=geo.left&&geo.buttonRight<=geo.right&&geo.buttonHeight>=48&&geo.closeTop>=0&&geo.closeBottom<=height,'The tips control and persistent Close remain readable and unclipped at '+width+'px '+theme+(large?' large text':''));
+   await page.screenshot({path:'output/playwright/guidance232-help-'+width+'.png'});await closeHelp();
+  }
+  await page.setViewportSize({width:1366,height:768});await page.evaluate(()=>{document.documentElement.dataset.counterTheme='light';document.documentElement.dataset.counterLarge='false';});
+  const final=await api('/api/guidance232/status');ok(JSON.stringify(final.original)===JSON.stringify(final.preserved),'Tips, employee switching and recovery navigation preserve the unpaid sale, catalog, cash drawer, store and shipment records');
+  ok(final.external===0&&final.smtpSend===0&&!final.counters.purchases&&!final.counters.prints&&!final.counters.testPrints,'No carrier, purchase, physical print or email occurs during guidance checks');ok(result.errors.length===0&&result.blocked.length===0,'Guidance has no uncaught errors or outside requests');
+ }catch(error){result.failed++;result.error=error.stack;await page.screenshot({path:'output/playwright/guidance232-failure.png'});}return result;
+}

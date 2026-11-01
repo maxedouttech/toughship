@@ -1,4 +1,7 @@
 import {initCounterWorkspaces} from './counter-workspaces.mjs';
+import {initFindAnything} from './find-anything-ui.mjs';
+import {initCounterGuidance} from './counter-guidance.mjs';
+import {initStoreTrial} from './store-trial-ui.mjs';
 import {initModalOrder} from './modal-order.mjs';
 import {initUsbScale} from './usb-scale-ui.mjs';
 import {initAddressDatabaseSetup} from './address-database-ui.mjs';
@@ -255,7 +258,7 @@ function reflectStaffAccess(){const access=context().state?.staff,required=!!acc
 for(const event of ['shipsimple:state','shipsimple:manager','shipsimple:staff-entry'])document.addEventListener(event,()=>queueMicrotask(reflectStaffAccess));let staffPromptPending=false;document.addEventListener('shipsimple:staff-needed',async()=>{if(staffPromptPending)return;staffPromptPending=true;try{await refreshConnectedState({invalidateQuotes:false});}finally{staffPromptPending=false;}});
 initShippingPricing({api,getContext,refreshContext:refreshConnectedState});
 initShippingAssistance({api,getContext,refreshContext:refreshConnectedState});
-const readiness=initReadiness({api,getContext,actions:{resumeSetup:()=>setupGuide?.open(),setup:openManager,network:()=>networkTools.open(),register:()=>openRegister({settings:true}),staff:()=>staffTools.openManager(),printer:async()=>{await openManager();$('shipping-setup')?.scrollIntoView({block:'start'});},backups:openBackups,history:openHistory}}),readinessButton=node('button','Check store readiness','secondary-button');readinessButton.id='manager-readiness';readinessButton.type='button';readinessButton.addEventListener('click',()=>readiness.open());$('manager-settings')?.prepend(readinessButton);
+const readiness=initReadiness({api,getContext,actions:{trial:()=>storeTrial.open(),resumeSetup:()=>setupGuide?.open(),setup:openManager,network:()=>networkTools.open(),register:()=>openRegister({settings:true}),staff:()=>staffTools.openManager(),printer:async()=>{await openManager();$('shipping-setup')?.scrollIntoView({block:'start'});},backups:openBackups,history:openHistory}}),readinessButton=node('button','Check store readiness','secondary-button');readinessButton.id='manager-readiness';readinessButton.type='button';readinessButton.addEventListener('click',()=>readiness.open());$('manager-settings')?.prepend(readinessButton);
 let mailExtras;
 const mailServices=initMailServices({api,getContext,openRegister,openExtras:options=>mailExtras.open(options),openShelfLabel:id=>shelfLabels.open({packageId:id}),lookupShelfCode:code=>shelfLabels.lookup(code)});
 const shelfLabels=initPackageShelfLabels({api,getContext,openPackage:id=>mailServices.open({packageId:id})});
@@ -345,3 +348,7 @@ const consistencySheet=node('link');consistencySheet.rel='stylesheet';consistenc
 document.querySelector('#help-dialog')?.addEventListener('click',event=>{const button=event.target.closest('[data-guide-open]');if(!button)return;const targets={ship:'station-new-shipment',returns:'station-returns',register:'station-register',mailboxes:'station-mailboxes'},target=document.getElementById(targets[button.dataset.guideOpen]);if(target&&!target.disabled){document.getElementById('help-dialog').close();if(button.dataset.guideOpen==='ship'){document.getElementById('package')?.scrollIntoView({block:'start'});document.getElementById('counter-sender-name')?.focus({preventScroll:true});}else target.click();}});
 
 initCounterWorkspaces();
+initFindAnything({api,getContext,openReceipt:id=>openRegister({saleId:id}),openShipment:openSavedShipment,openOperation:openPackageRecord,openMail:options=>mailServices.open(options),openCustomer:options=>customers.open(options)});
+initCounterGuidance({getContext,openSavedShipments:openHistory,openDevices:()=>deviceTools.open()});
+
+const storeTrial=initStoreTrial({getContext,actions:{devices:()=>deviceTools.open({returnTo:'store-trial'}),practice:()=>document.getElementById('open-practice')?.click(),register:()=>openRegister({settings:true}),shipping:async()=>{await openManager();document.getElementById('shipping-setup')?.scrollIntoView({block:'start'});},returns:()=>returnsDesk.open(),network:()=>networkTools.open(),backups:openBackups,till:()=>openRegister({till:true})}});

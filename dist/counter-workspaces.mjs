@@ -36,6 +36,7 @@ const TOOL_HELP={
  'station-devices':'Check this register’s equipment.',
  'station-setup-guide':'Set up the store, one step at a time.'
 };
+const INTRO_WORKSPACES=new Set(['retail-inventory-dialog','reports-hub-dialog','ca-dialog','ms-dialog','device-check-dialog','shipping-overview-dialog','accounting-export-dialog','backup-dialog','notifications-dialog','staff-dialog','customer-import-dialog','ip-dialog','mf-dialog','carrier-billing-dialog','continuity-dialog','pricing-dialog']);
 let current;
 export function initCounterWorkspaces(){
  if(current)return current;
@@ -47,7 +48,10 @@ export function initCounterWorkspaces(){
   let text=title.parentElement;if(text===head){text=element('div');head.insertBefore(text,title);text.append(title);}text.classList.add('cw-heading-copy');
   const picture=element('span',undefined,'cw-heading-picture'),image=element('img');image.src=new URL('./setup-art/'+art+'.svg',import.meta.url).href;image.alt='';image.width=84;image.height=70;picture.setAttribute('aria-hidden','true');picture.append(image);text.prepend(picture);
   const kicker=text.querySelector('[class$="-kicker"],.eyebrow');if(kicker){kicker.textContent=eyebrow;kicker.classList.add('cw-heading-kicker');}else{const note=element('p',eyebrow,'cw-heading-kicker');title.before(note);}
-  if(![...text.children].some(node=>node.tagName==='P'&&!node.classList.contains('cw-heading-kicker'))){const description=element('p',copy,'cw-heading-description');title.after(description);}
+  if(![...text.children].some(node=>node.tagName==='P'&&!node.classList.contains('cw-heading-kicker'))){const description=element('p',copy,'cw-heading-description');if(INTRO_WORKSPACES.has(dialog.id))description.dataset.counterIntro='true';title.after(description);}
+  // These static subtitles are introductory only. Register/employee identity,
+  // changing status and all task instructions remain outside this allowlist.
+  for(const subtitle of text.querySelectorAll('.ri-subtitle,.ca-subtitle'))subtitle.dataset.counterIntro='true';
   for(const button of head.querySelectorAll('button'))if(button.textContent.trim()==='×'){button.replaceChildren(icon('close',18),element('span','Close'));button.classList.add('cw-close');}
  }
  function refineTools(){const menu=document.getElementById('cs-tools-content');if(!menu)return;for(const [id,copy]of Object.entries(TOOL_HELP)){const button=menu.querySelector('#'+id);if(!button||button.dataset.workspacePolished)return;button.dataset.workspacePolished='true';const name=button.getAttribute('aria-label')||button.textContent.trim();button.setAttribute('aria-label',name);const label=element('span',undefined,'cw-tool-title ss-icon-label');for(const child of [...button.childNodes])if(!(child instanceof Element&&child.classList.contains('ss-icon')))label.append(child);button.append(label);const note=element('small',copy,'cw-tool-copy');note.id='cw-tool-copy-'+id;button.append(note);button.setAttribute('aria-describedby',[button.getAttribute('aria-describedby'),note.id].filter(Boolean).join(' '));}}
