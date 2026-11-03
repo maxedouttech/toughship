@@ -9,4 +9,5 @@ html[data-counter-theme=dark] :is(.ci-dialog,.ci-panel,.ci-row){background:#2035
  .ci-import-details:focus-within{outline-offset:3px}
  .ci-import-step .ci-actions{margin-top:18px}
  #ci-result:empty{display:none}
+ #ci-refresh-review{display:block;margin-top:14px;max-width:100%;white-space:normal}
 }

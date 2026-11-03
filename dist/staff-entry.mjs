@@ -17,7 +17,7 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSet
  const layout=el('div',undefined,'sg-entry-layout'),welcome=el('aside',undefined,'sg-entry-welcome'),content=el('section',undefined,'sg-entry-content');
  const art=el('div',undefined,'sg-entry-art');art.setAttribute('aria-hidden','true');const counter=el('div',undefined,'sg-art-counter'),parcel=el('div',undefined,'sg-art-parcel'),smallParcel=el('div',undefined,'sg-art-small');counter.append(icon('register',64));parcel.append(icon('parcel',64));smallParcel.append(icon('parcel',39));art.append(counter,parcel,smallParcel,el('span',undefined,'sg-art-ground'));
  welcome.append(picture,station,art);content.append(title,copy,error,body,setupBack,note);layout.append(welcome,content);dialog.append(layout);document.body.append(dialog);
- let busy=false,locking=false,sequence=0,viewKey='',deadline,setupInProgress=false,setupSignIn=false,lockFailed=false,suspendedTask=null,settingsEntry=null;
+ let busy=false,locking=false,sequence=0,viewKey='',deadline,setupInProgress=false,setupSignIn=false,lockFailed=false,suspendedTask=null,settingsEntry=null,hadEmployee=false;
  const state=()=>getContext()?.state,current=()=>{const p=state()?.staff?.current;return p&&(!Number.isFinite(p.expiresAt)||p.expiresAt>Date.now())?p:null;};
  const established=()=>!!state()&&state().settings?.configured===true;
  const required=()=>!!state()&&(established()||state().staff?.identityRequired===true)&&(!current()||locking||lockFailed);
@@ -75,6 +75,9 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSet
   const ownerTools=el('div',undefined,'sg-entry-owner-tools'),setup=el('button',undefined,'sg-entry-owner');setup.id='staff-entry-owner';setup.type='button';setup.append(icon('settings',18),el('span','Manage employees'));setup.addEventListener('click',()=>{if(busy)return;setupInProgress=true;dialog.close();onSetup?.();});ownerTools.append(setup,el('small','Owner PIN required'));body.append(form,ownerTools);
  }
  function render(){
+  // A timed-out employee returns to the employee PIN screen even when settings
+  // were underneath an import. First-time owner setup still opens normally.
+  const activeEmployee=current();if(hadEmployee&&!activeEmployee&&document.querySelector('#manager-dialog[open]')){setupInProgress=false;settingsEntry={label:'continue your work'};setupSignIn=true;viewKey='';}hadEmployee=!!activeEmployee;
   if(setupSignIn&&!document.querySelector(settingsEntry?'#manager-dialog[open]':'#setup-guide-dialog[open]')){setupSignIn=false;settingsEntry=null;}setupBack.hidden=!setupSignIn;setupBack.textContent=settingsEntry?'Back to settings':'Back to setup guide';note.textContent=!established()?'The guide saves your finished steps. You can return to it whenever you’re ready.':setupSignIn?'Signing in does not clock you in or start a sale. Your unfinished work stays saved.':'Your unfinished work stays here. Use Time clock after signing in to start or end your shift.';
   const s=state(),p=current(),must=required();identity.hidden=!s;name.textContent=locking||lockFailed?'Register locked':p?.name||'Not signed in';identity.dataset.signed=String(!!p&&!locking&&!lockFailed);switcher.hidden=lock.hidden=!p;switcher.disabled=lock.disabled=busy;
   station.textContent=s?.station?.name||'This register';document.body.dataset.staffEntryRequired=String(must);

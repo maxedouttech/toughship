@@ -40,5 +40,5 @@ export function findRows(key,data={}){
 export function findViewer(state,flags={},now=Date.now()){
  const staff=state?.staff,current=staff?.current;
  const blocked=!state||flags.offline||flags.entryRequired||staff?.signInRequired||!current||!Number.isFinite(current.expiresAt)||current.expiresAt<=now;
- return {allowed:!blocked,key:blocked?'locked':JSON.stringify([state.station?.id,current.id,current.signedInAt,current.role])};
+ return {allowed:!blocked,key:blocked?'locked':JSON.stringify([state.station?.id,current.id,current.signInKey,current.signedInAt,current.role])};
 }

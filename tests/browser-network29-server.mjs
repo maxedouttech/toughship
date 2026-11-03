@@ -14,7 +14,7 @@ import {createStoreNetworkIdentity} from '../windows/store-network-certificate.m
 import {createTestLabel} from '../lib/printer.mjs';
 
 const listen=async server=>{server.listen(0,'127.0.0.1');await once(server,'listening');return server.address().port;};
-export async function createBrowserNetwork29Fixture({additionalClients=0}={}){
+export async function createBrowserNetwork29Fixture({additionalClients=0,requireStaffIdentity=false}={}){
  if(!Number.isSafeInteger(additionalClients)||additionalClients<0||additionalClients>14)throw Error('Use a bounded disposable register count.');
  const certificate=await createStoreNetworkIdentity({hosts:['127.0.0.1'],allowLoopbackForTests:true}),reservation=http.createServer(),tlsPort=await listen(reservation);await new Promise(resolve=>reservation.close(resolve));
  const origin={streetLines:['1 Synthetic Test Street'],city:'Modesto',state:'CA',postalCode:'95354',countryCode:'US',timeZone:'America/Los_Angeles',contact:{name:'Synthetic Test Store',phone:'2095550100'}},spools=[],firewalls=[],nodes=[];
@@ -22,7 +22,7 @@ export async function createBrowserNetwork29Fixture({additionalClients=0}={}){
  async function node(store,name,staffRecords){
   const security=createSecurity({store}),printer={createTestLabel,listPrinters:async()=>[{name:name+' Zebra',driverName:'ZDesigner ZD421-203dpi ZPL',portName:'SYNTHETIC-'+name,dpi:203,isZebra:true,model:'ZD421',status:'ready'}],async printZpl(request,options){options.assertCurrent();spools.push({station:name,printerName:request.printerName});return {status:'queued',windowsJobId:100+spools.length};}},runtime=await createStoreNetworkRuntime({store,security,memory:true,allowLoopbackForTests:true,createIdentity:async()=>certificate,hosts:()=>[{name:'Synthetic loopback test connection',host:'127.0.0.1'}],allowFirewall:async value=>{firewalls.push(value.port);return {configured:true};},printer});
   if(name==='Main'){const original=runtime.service.configureHub;runtime.service.configureHub=(session,payload)=>original(session,{...payload,port:tlsPort});}
-  const api=createApi({store,security,printer:runtime.printer,storeNetwork:runtime,...(staffRecords?{staffStore:staffRecords}:{}),fetchImpl:async()=>{throw Error('External service unavailable in isolated browser fixture');}}),handler=async(req,res,url,context)=>{
+  const api=createApi({store,security,printer:runtime.printer,storeNetwork:runtime,requireStaffIdentity,...(staffRecords?{staffStore:staffRecords}:{}),fetchImpl:async()=>{throw Error('External service unavailable in isolated browser fixture');}}),handler=async(req,res,url,context)=>{
    if(url.pathname.startsWith('/api/qa-network/')){let value={};if(req.method==='POST'){for await(const chunk of req)value=JSON.parse(chunk.toString('utf8'));}if(url.pathname.endsWith('/availability')){await nodes[0].runtime.storage.update(s=>{s.hub.enabled=value.available===true;});await nodes[0].runtime.onListening();}if(url.pathname.endsWith('/shutdown')){setTimeout(()=>stop().then(()=>process.exit(0)),30);}
     res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({memoryOnly:true,spools,firewalls,mode:runtime.service.publicState().mode,station:name,staffId:person.id}));return true;}
    return api(req,res,url,context);
