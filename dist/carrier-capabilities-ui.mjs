@@ -12,7 +12,7 @@ export function initCarrierCapabilities({api,getContext,openSettings,requestEmpl
  // Owner PIN approval changes owner permissions/lease, not the original employee
  // request. Keep that request bound to its original employee PIN, policy, device
  // and store address independently of the new owner lease.
- const requestKey=()=>JSON.stringify([person()?.id,person()?.signInKey,person()?.signedInAt,person()?.role,person()?.authVersion,person()?.authGeneration,state().staff?.permissionPolicy?.version,state().staff?.permissionPolicy?.revision,state().station?.id,state().station?.name,state().station?.deviceId,state().station?.authGeneration,state().settings?.origin,state().practice?.id]);
+ const requestKey=(who=person())=>JSON.stringify([who?.id,who?.signInKey,who?.signedInAt,who?.role,who?.authVersion,who?.authGeneration,state().staff?.permissionPolicy?.version,state().staff?.permissionPolicy?.revision,state().station?.id,state().station?.name,state().station?.deviceId,state().station?.authGeneration,state().settings?.origin,state().practice?.id]);
  const employeeReady=()=>!!person()&&!state().staff?.signInRequired&&document.body.dataset.staffEntryRequired!=='true'&&(!Number.isFinite(person().expiresAt)||person().expiresAt>Date.now());
  function cancelOwnerRequest(){const current=ownerRequest;ownerRequest=null;current?.cleanup();}
  const say=(text,error=false)=>{status.textContent=text;status.setAttribute('role',error?'alert':'status');};
@@ -37,7 +37,16 @@ export function initCarrierCapabilities({api,getContext,openSettings,requestEmpl
   mask();const intent=++openIntent,havePeople=state().staff?.enabled===true&&state().staff.people?.length>0;
   say(havePeople?'Choose your name and enter your employee PIN before opening Carrier programs.':'Add an employee and PIN in store setup before opening Carrier programs.');
   body.append(el('h3',havePeople?'Choose an employee first':'Add employees first'),el('p',havePeople?'The owner PIN does not sign in an employee. Your store records have not changed.':'Use the setup guide to add names and employee PINs. The owner PIN is separate.'));
-  const action=button(havePeople?'Choose employee':'Open employee setup',()=>{mask();requestEmployee?.({label:'Carrier programs',proceed:()=>{if(intent===openIntent&&employeeReady())void open();}});},true);action.id='cp-choose-employee';body.append(action);dialog.setAttribute('aria-busy','false');
+  const action=button(havePeople?'Choose employee':'Open employee setup',async()=>{
+   const prerequisiteKey=()=>JSON.stringify([key(),state().staff?.enabled,state().staff?.people,state().settings?.configured,document.body.dataset.staffEntryRequired]),original=prerequisiteKey(),continuationKey=()=>JSON.stringify([requestKey(null),state().staff?.enabled,state().staff?.people,state().settings?.configured,state().manager?.unlocked,state().manager?.leaseId,state().manager?.credentialEpoch]),continuation=continuationKey();let active=true,managerOpened=false;
+   const current=()=>active&&intent===openIntent&&!!getContext()?.state&&prerequisiteKey()===original&&(!state().manager?.unlocked||owner());
+   const cancel=()=>{active=false;},replacement=event=>{if(event.newState==='open'&&event.target instanceof HTMLDialogElement){if(event.target.id==='manager-dialog')managerOpened=true;else if(event.target.id!=='staff-entry-dialog')cancel();}};
+   const changed=()=>{if(!current())cancel();},navigate=event=>{if(event.target instanceof Element&&event.target.closest('.station-nav-button,#station-staff,#staff-entry-store-settings,#staff-entry-resume-setup,#staff-entry-owner,button[data-settings-task],button[data-settings-group]'))cancel();};
+   const manager=document.getElementById('manager-dialog'),closed=()=>{if(managerOpened&&!manager?.open)cancel();};
+   for(const name of ['shipsimple:state','shipsimple:staff','shipsimple:manager'])document.addEventListener(name,changed);document.addEventListener('beforetoggle',replacement,true);document.addEventListener('click',navigate,true);manager?.addEventListener('cancel',cancel);manager?.addEventListener('close',closed);
+   mask();try{await requestEmployee?.({label:'Carrier programs',isCurrent:current,proceed:()=>{if(intent===openIntent&&employeeReady()&&continuationKey()===continuation)void open();}});}catch(error){if(current())say(error.message||'Employee sign-in could not open. Choose Carrier programs again to retry.',true);}
+   finally{active=false;for(const name of ['shipsimple:state','shipsimple:staff','shipsimple:manager'])document.removeEventListener(name,changed);document.removeEventListener('beforetoggle',replacement,true);document.removeEventListener('click',navigate,true);manager?.removeEventListener('cancel',cancel);manager?.removeEventListener('close',closed);}
+  },true);action.id='cp-choose-employee';body.append(action);dialog.setAttribute('aria-busy','false');
   if(!dialog.open)dialog.showModal();title.focus();
  }
  async function requestOwner(){
