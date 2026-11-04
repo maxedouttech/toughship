@@ -4,7 +4,7 @@ Implemented software boundary, 2026-11-04. No live accounts, certificates, hardw
 
 ## Simple original-register renewal
 
-Store settings → Staff & equipment → Add or rename registers → Renew register connections lists original devices and expiry. The owner saves a signed `.shiprenewal` file for that exact PC. Its expired-connection notice offers Renew this connection. Import keeps client mode, station/device identity, drawer and printer settings; the shared counter requests a fresh employee PIN.
+Store settings â†’ Staff & equipment â†’ Add or rename registers â†’ Renew register connections lists original devices and expiry. The owner saves a signed `.shiprenewal` file for that exact PC. Its expired-connection notice offers Renew this connection. Import keeps client mode, station/device identity, drawer and printer settings; the shared counter requests a fresh employee PIN.
 
 Warnings begin 30 days before expiry. Files expire after 15 minutes if unused. AES-GCM encryption uses the original device secret, and the hub signs with the certificate already pinned there. Knowing the device secret cannot forge another issuer. An expired original certificate may verify this offline issuer signature; actual TLS still requires a valid checked fresh certificate, pinned host and exact R04 release. The hub separately requires its exact owner-issued unused grant and original device/station/generation. Revocation cannot be undone by renewal.
 
@@ -33,3 +33,11 @@ Actual strict-release three-register TLS browser workflow passed10 checks, with 
 R13 synthetic unknown jobs need `carrierCredentialFingerprint: shippingCredentialFingerprint(easyPostCredentials(store.read(), job.carrier))`, using `lib/shipping-source-binding.mjs` and `lib/easypost.mjs`. Legacy recovery accepts the exact original full fingerprint; current prepared jobs additionally save normalized account binding and safe source metadata. Never manufacture this binding from a replacement account.
 
 Integration must union API request scopes/error names with R12 drafts/R02 backup/R13 rescue; retain R13 generic update reconciliation markers. R05 backup changes validate shipment-source records only and do not change restore stage/apply or data-family policies.
+
+## Follow-up: scope delayed replies to their original screen
+
+Renewal UI callbacks now bind the original dialog generation, mode, station, stable employee sign-in key/role and owner lease. Expiry is checked separately, so a heartbeat extending the same lease does not change identity. Close, owner lock and employee changes invalidate callbacks and clear private controls. Loading is explicit; body controls retain their original disabled state. An old success cannot download a grant or reopen a closed screen, and a late error cannot reopen it either. Protected backend pending local requests remain recoverable.
+
+Owner issue requests retain their original UUID/device/revision tuple across an interrupted reply. Owner-only status exposes the original request UUID, and a fresh owner can explicitly download that same saved grant. Recovery checks the original nonrevoked device, station, generation and hub fingerprint, returning the original file without issuing another grant. No recovery is automatic after an identity change.
+
+Follow-up verification: seven focused renewal tests passed, plus19 actual strict-release three-register TLS browser checks including a delayed read across employee change, an accepted issue reply after owner lock with no download, explicit original-grant recovery, and a late error after Close. No external requests or uncaught page errors; fixture ports closed. This narrow follow-up does not modify carrier-source logic or live records.
