@@ -1,0 +1,273 @@
+{
+  "format": "shipsimple-owner-pin-maintenance2401-verification-v1",
+  "base": "b553c1f87db8af30a8552c3922c9cf35279c032f",
+  "scope": "test-only common owner-PIN behavior without Carrier-program feature code",
+  "productionChanged": false,
+  "version": "2.40.1",
+  "node": {
+    "tests": 8,
+    "pass": 8,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "exitCode": 0,
+    "command": [
+      "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\owner-pin-maintenance2401\\runtime\\node.exe",
+      "--test",
+      "tests/manager-unlock-view-s03.test.mjs",
+      "tests/private-view-scope.test.mjs",
+      "tests/source-text237.test.mjs"
+    ],
+    "sourceStable": true,
+    "testStable": true,
+    "logPath": "output/owner-pin-maintenance2401-node.log",
+    "logSha256": "68715ccab8426c49bbe3662e8db98c4c8eed2ccb3437947daf72a614f86b6b82"
+  },
+  "browser": {
+    "proofPath": "output/owner-pin-maintenance2401-final-proof.json",
+    "proofSha256": "e93689e25c28ed41d19d9927bd4947d572fe357f36d6b5445a2b415b78df40bc",
+    "rawSummaryPath": "output/owner-pin-maintenance2401-final-proof-raw-summary.json",
+    "rawSummarySha256": "336c64cad89dc48926fad9e32631d48c7c8aefe95b4cd296234ff49b77f2d588",
+    "runnerPath": "tests/owner-pin-maintenance2401-run.mjs",
+    "runnerSha256": "3a3a6282f03681b6b33ba96306530aa56b3bd04cd70231a80eb2ef4d6d83af11",
+    "counts": {
+      "main": 17,
+      "controlled": 22,
+      "total": 39
+    },
+    "actualFullApp": true,
+    "actualTls": true,
+    "passed": 39,
+    "controlledPassed": 22,
+    "checks": [
+      "Protected three-register maintenance fixture has no carrier-program or paid-shipment test dependency",
+      "Register 1 includes real hidden secret fields in the locked settings view",
+      "Register 1 preserves a partial owner PIN through three genuine same-context session refreshes",
+      "Register 1 clears all hidden password fields while retaining only the active owner textbox",
+      "Register 1 native Enter completes original owner approval after refresh and clears its textbox",
+      "Register 1 retains its own original drawer, Zebra identity, DPI and protected media profile",
+      "Register 1 explicit owner relock clears a stale hidden textbox",
+      "Register 1 native Close clears partial owner typing",
+      "Register 1 fresh settings opening begins with no retained PIN",
+      "Register 1 native Escape clears partial owner typing",
+      "Register 2 includes real hidden secret fields in the locked settings view",
+      "Register 2 preserves a partial owner PIN through three genuine same-context session refreshes",
+      "Register 2 clears all hidden password fields while retaining only the active owner textbox",
+      "Register 2 native Enter completes original owner approval after refresh and clears its textbox",
+      "Register 2 retains its own original drawer, Zebra identity, DPI and protected media profile",
+      "Register 2 explicit owner relock clears a stale hidden textbox",
+      "Register 2 native Close clears partial owner typing",
+      "Register 2 fresh settings opening begins with no retained PIN",
+      "Register 2 native Escape clears partial owner typing",
+      "Register 3 includes real hidden secret fields in the locked settings view",
+      "Register 3 preserves a partial owner PIN through three genuine same-context session refreshes",
+      "Register 3 clears all hidden password fields while retaining only the active owner textbox",
+      "Register 3 native Enter completes original owner approval after refresh and clears its textbox",
+      "Register 3 retains its own original drawer, Zebra identity, DPI and protected media profile",
+      "Register 3 explicit owner relock clears a stale hidden textbox",
+      "Register 3 native Close clears partial owner typing",
+      "Register 3 fresh settings opening begins with no retained PIN",
+      "Register 3 native Escape clears partial owner typing",
+      "All original protected money, recorded actors, stock, unfinished cart, drawer/profile/queue bindings remain unchanged",
+      "Owner screen checks add no carrier/provider, money, drawer, scale, email or printer action after fixture setup",
+      "Generic owner controls finish without page errors or outside requests",
+      "Accepted old owner reply preserves fresh same-person PIN identity and header before refresh",
+      "Accepted old owner reply leaves newer same-person typing and unlocked submit control exact",
+      "Accepted old owner reply preserves replacement employee identity and header before refresh",
+      "Accepted old owner reply leaves newer replacement-employee typing and unlocked submit control exact",
+      "Rejected old owner reply cannot clear newer typing, display an old error or steal focus before refresh",
+      "Old finally cannot enable or clear a newer pending owner-PIN submission",
+      "Legitimate unchanged-view owner approval succeeds after the old reply without replaying or losing the new employee",
+      "Delayed owner reply controls finish without page errors or outside requests"
+    ],
+    "controlledChecks": [
+      "Register 1 preserves a partial owner PIN through three genuine same-context session refreshes",
+      "Register 1 clears all hidden password fields while retaining only the active owner textbox",
+      "Register 1 explicit owner relock clears a stale hidden textbox",
+      "Register 1 native Close clears partial owner typing",
+      "Register 1 native Escape clears partial owner typing",
+      "Register 2 preserves a partial owner PIN through three genuine same-context session refreshes",
+      "Register 2 clears all hidden password fields while retaining only the active owner textbox",
+      "Register 2 explicit owner relock clears a stale hidden textbox",
+      "Register 2 native Close clears partial owner typing",
+      "Register 2 native Escape clears partial owner typing",
+      "Register 3 preserves a partial owner PIN through three genuine same-context session refreshes",
+      "Register 3 clears all hidden password fields while retaining only the active owner textbox",
+      "Register 3 explicit owner relock clears a stale hidden textbox",
+      "Register 3 native Close clears partial owner typing",
+      "Register 3 native Escape clears partial owner typing",
+      "Accepted old owner reply preserves fresh same-person PIN identity and header before refresh",
+      "Accepted old owner reply leaves newer same-person typing and unlocked submit control exact",
+      "Accepted old owner reply preserves replacement employee identity and header before refresh",
+      "Accepted old owner reply leaves newer replacement-employee typing and unlocked submit control exact",
+      "Rejected old owner reply cannot clear newer typing, display an old error or steal focus before refresh",
+      "Old finally cannot enable or clear a newer pending owner-PIN submission",
+      "Legitimate unchanged-view owner approval succeeds after the old reply without replaying or losing the new employee"
+    ],
+    "failed": 0,
+    "errors": [],
+    "blocked": [],
+    "finished": true,
+    "sourceStable": true,
+    "unrelatedPreserved": true,
+    "disposableRootConfirmedBeforeBrowser": true,
+    "browserClosed": true,
+    "cleanup": {
+      "pid": 15112,
+      "exitCode": 0,
+      "portClosed": true,
+      "ownedResourcesOnly": true,
+      "isolation": {
+        "format": "shipsimple-disposable-browser-store-v1",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-health-canonical240-YJ1AFW",
+        "nonce": "ebbfe71f-cf11-4628-a6e3-8235692b213c",
+        "syntheticOnly": true,
+        "realStoreTouched": false,
+        "encryptedTemporaryFiles": true,
+        "identity": {
+          "device": "1991382611",
+          "inode": "3377699723192923",
+          "createdMs": 1793826916413.5757
+        }
+      },
+      "rootRemoved": true
+    }
+  },
+  "bindings": {
+    "productionFiles": 760,
+    "productionMapSha256": "eda6f1af672d44ad06112dbb8a3cac0a436b2e3ee3b9384ecf65824e663ac1d0",
+    "testFiles": 965,
+    "testMapSha256": "82968fcc16dd6f4b4e449713b003bef14f353bb89433dc14339c09cf3d257690",
+    "fixtureAndFlows": {
+      "tests/owner-health-canonical240-fixture.mjs": "0aa8be572cadb409b5116b2e9a441e012c0a699ac04149fa2c5307ada54eff81",
+      "tests/owner-health-canonical240-browser-server.mjs": "f5f35e4983172d2432c52ec31537cd5d84a1321a7bafd5fa035e1567973812b0",
+      "tests/owner-health-canonical240-browser-flow.mjs": "715a7a01c0059fe2a9ff2cb85c357ba0735c1e3554133baad418267ce49f2c35",
+      "tests/owner-health-canonical240-run.mjs": "3a1198e87472ca7992edc9512645b02ab3ebf7b8d0114af270b43d7f9a0cea71",
+      "tests/owner-pin-maintenance2401-browser-server.mjs": "5fe9b172d91a4f5afc29ab6e59827281f3514ef01532282c83d601b8940063ee",
+      "tests/owner-pin-maintenance2401-browser-flow.mjs": "691f0e803bbb4a5a6eb383a52854c3f7557175d94da138f78c5a90422a45a0a6",
+      "tests/owner-pin-replies-maintenance2401-browser-flow.mjs": "9f923010020f569612c714aa5dffe69245dd8c8a350dbc7d0ad64ca0ccddac94",
+      "tests/owner-pin-maintenance2401-run.mjs": "3a3a6282f03681b6b33ba96306530aa56b3bd04cd70231a80eb2ef4d6d83af11"
+    }
+  },
+  "runtime": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "qaToolchain": {
+    "format": "shipsimple-qa-identity-v1",
+    "node": {
+      "version": "v24.22.1",
+      "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+      "platform": "win32",
+      "arch": "x64"
+    },
+    "sources": {
+      "scripts/qa/toolchain.mjs": "b5934328a9827496997b9cbb3fbe9e109b00173bd8ca23fe213e1ddde5dfed1e",
+      "scripts/qa/runner.mjs": "055eff36be0eeb5056243b997bc7a453e5076e89acfec054fb153fe08a14d657",
+      "scripts/qa/provision.mjs": "0c16e363c3e498a7ac2ecdc862abb203df0cfb243f68ee552e00e814335c5a90",
+      "scripts/qa/read-browser-version.ps1": "9122d32266b3bcb6b57aa053a34ec87e805f43bc3a2e25b02e9c78e799743e06",
+      "tools/qa/package.json": "6c3b0834ddddfa6e431f68859da57757d97a7dd8fd75d9aef629cfd56526ab27",
+      "tools/qa/package-lock.json": "180da69bec1f9d56e84e83e95af3a5fd93d6175629fae83ce50bb3d1bde131d0",
+      "tools/qa/policy.json": "ff4f6c12d3923f586ba17522d7966152f708a079c9ffd76e5ace4dd0ac651274",
+      "tools/qa/package-files.json": "2af8f6800155ae99983ccb40afeb752a723c60b09fbdf18bdbaf8b84382d1a7a",
+      "tools/qa/browser-win32-x64-files.json": "1d74d4f344697b77021645d30699f17b0f3c3006a034d0520deb3746d8c5c3d3",
+      "scripts/release/audit-windows-package.ps1": "951975d9301b8b78e9d7eeab39bdac98133505e44876e624c6c28d107bf076d7",
+      "scripts/release/browser-isolation.mjs": "7e5f443dac1aee3c7b747b2b5d74fa6dff05c81cc40905919a08eea5546ad24d",
+      "scripts/release/release-content.json": "20c8790c015e245392aa700f9e3ad46464b2ac131cf3bff4db42dacaf3f3bbbd",
+      "scripts/release/release-paths.ps1": "4317841b27b1c88dec9d6c999ea3fb428ede6ea8885ab353c3279c3319cdc55f",
+      "scripts/release/release-proof.mjs": "e1bea2bd8bbe3e6efa08ac29b0f4b2751ceb00208491c55a7feb1b0988e39390",
+      "scripts/release/run-browser-validation.mjs": "5ac7e6ee7198d05fee6964548261fe9927ac54fe0bf8c262f69d0f9bed4fb115",
+      "scripts/release/run-node-validation.mjs": "ac9e630e834c0ca73da37429a83253309858a00195065197effaec7c0b8affa2",
+      "scripts/release/update-standalone.ps1": "210427b7b3ed26f7d7a3a7e0abd1430e22eecc89d9612cd618be397c62215bb5",
+      "scripts/release/validate-release.mjs": "d57aa9dc3986b413d62e78161c4f2b67dd7b0eb9909937ec65893840ce3c897a",
+      "scripts/release/verify-signed-release.mjs": "8d0c29952c6ad88662bd883a92c3459de68ff40c8dd30a75bff297c0cec0b915",
+      "scripts/release/write-provenance.mjs": "dbe720e63aac89f8c805c1d107936faea1358e5cbe173ba4e4070dca50121a31",
+      "scripts/package-windows.ps1": "1286190409ff8e3c820b80f64db3ade24a1f4e99985da87b9d7a55de9d92a04b"
+    },
+    "packages": {
+      "packages": [
+        {
+          "name": "@playwright/cli",
+          "version": "0.1.23",
+          "files": 16,
+          "bytes": 114656,
+          "sha256": "19a1ab80539a4d161ae52586397855c941b239193cc8bc69db0673c3be619410"
+        },
+        {
+          "name": "playwright",
+          "version": "1.65.0-alpha-2026-10-30",
+          "files": 60,
+          "bytes": 5066537,
+          "sha256": "10c2b2b268002930edb7801dca783b309fea254af5c32189defef3721854f5a1"
+        },
+        {
+          "name": "playwright-core",
+          "version": "1.65.0-alpha-2026-10-30",
+          "files": 116,
+          "bytes": 13747382,
+          "sha256": "5ca76309bc5fa4e5ac3b55c317d10ba64d3081d7e2734ff06afb4aed50bc6fe8"
+        }
+      ],
+      "inventorySha256": "2af8f6800155ae99983ccb40afeb752a723c60b09fbdf18bdbaf8b84382d1a7a"
+    },
+    "browser": {
+      "mode": "managed",
+      "name": "chromium",
+      "version": "157.0.8103.15",
+      "revision": "1252",
+      "executableSha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21",
+      "content": {
+        "files": 308,
+        "bytes": 467066989,
+        "sha256": "3c0f87977f1f0896acdefe2eec386507d6b5cff69b77f65ebd227dac4edaf514"
+      },
+      "acceptanceLabel": null
+    },
+    "command": {
+      "executable": "node",
+      "cli": "tools/qa/node_modules/@playwright/cli/playwright-cli.js",
+      "cliSha256": "1eec823b7446f0814e490f97bdb7b9d7b4cdd53212829673f91808f0058bf152",
+      "dynamicNpx": false
+    }
+  },
+  "preservation": {
+    "registerPreserved": true,
+    "profileFilesPreserved": true,
+    "printerBindingsPreserved": true,
+    "businessPreserved": true,
+    "unrelatedPreserved": true,
+    "staffShiftsPreserved": true,
+    "printerSpoolsPreserved": true
+  },
+  "isolation": {
+    "protectedFiles": true,
+    "actualFullApp": true,
+    "actualTls": true,
+    "registers": 3,
+    "fixturePrefix": "shipsimple-health-canonical240-",
+    "ownedPortCount": 5,
+    "memoryOnly": false,
+    "realStoreTouched": false,
+    "manualDeletionAttempted": false,
+    "carrierProgramFeatureRequired": false,
+    "firstSetupRequired": false,
+    "epochSetupRequired": false,
+    "fixtureSetupFakePrintJobs": 3,
+    "cohortAddedPrintJobs": 0,
+    "providerPurchases": 0,
+    "postagePrints": 0,
+    "hardwareCalls": {
+      "drawer": 0,
+      "scale": 0,
+      "email": 0,
+      "outside": 0
+    }
+  },
+  "limits": [
+    "Authentication/session/owner audit state changes are deliberate; original financial actors and protected business records remain unchanged.",
+    "Existing fixture seed retail/refund/drawer records and three fake printer setup jobs precede preservation baseline.",
+    "No physical printer, actual payment/carrier account, paired physical Windows PC or real-store acceptance claimed."
+  ]
+}
