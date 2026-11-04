@@ -4,7 +4,9 @@ import {randomUUID,randomBytes,createCipheriv,createDecipheriv} from 'node:crypt
 import {mkdtemp,readFile,readdir,writeFile,rm} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import {parseCarrierBill,reviewCarrierBill,resolveBillRows,billCoverage,validateCarrierBillingSnapshot,validateCarrierBillingLinks,CARRIER_BILL_TEMPLATE} from '../lib/carrier-billing.mjs';
+import {parseCarrierBill,reviewCarrierBill,resolveBillRows,billCoverage,validateCarrierBillingSnapshot,validateCarrierBillingLinks,validateCarrierBillingLinksReader,CARRIER_BILL_TEMPLATE} from '../lib/carrier-billing.mjs';
+import {initialRegisterState} from '../lib/register.mjs';
+import {createLegacyFinancialReader} from '../lib/financial-reader.mjs';
 import {createCarrierBillingStore} from '../lib/carrier-billing-store.mjs';
 import {createCarrierBillingApi} from '../lib/carrier-billing-api.mjs';
 import {SecurityError} from '../lib/security.mjs';
@@ -21,7 +23,7 @@ async function fixture(options={}){
  let tick=now,owner=true,person={kind:'staff',staffId:randomUUID(),name:'SYNTHETIC invoice owner',role:'supervisor',authenticated:true},proof={kind:'owner',name:'Owner',authenticated:true};
  const session={id:randomUUID(),counterActor:proof,counterPermissionCheckNow:()=>proof,inventoryEmployeeNow:()=>person},security={requireManager(){if(!owner)throw new SecurityError(401,'Owner ended','OWNER_ENDED');},assertMutation(request){if(request.badCsrf)throw new SecurityError(403,'CSRF refused','BAD_CSRF');},rateLimit(){}};
  const jobs=options.jobs||createMemoryShipmentStore([],{now:()=>tick});if(!options.jobs)await jobs.create(job());const ledger=options.ledger||await createCarrierBillingStore({memory:true});let reads=0;
- const api=createCarrierBillingApi({store:{},security,billingStore:ledger,authorizeOwner:async()=>proof,getShipmentStore:async()=>{reads++;return jobs;},getRegisterStore:async()=>({read:()=>options.registerState||{sales:{}}}),now:()=>tick});
+ const api=createCarrierBillingApi({store:{},security,billingStore:ledger,authorizeOwner:async()=>proof,getShipmentStore:async()=>{reads++;return jobs;},getRegisterStore:async()=>({read:()=>({...initialRegisterState(),...options.registerState})}),now:()=>tick});
  const call=async(route,payload,overrides={},as=session)=>{let status,headers,raw;await api.handle({method:payload===undefined?'GET':'POST',...overrides},{writeHead(code,h){status=code;headers=h;},end(value){raw=value;}},new URL('/api/carrier-billing'+route,'http://127.0.0.1:4311'),as,payload);return {status,body:headers['Content-Type'].includes('json')?JSON.parse(raw):raw};};
  const preview=async patch=>{const response=await call('/preview',input(patch));assert.equal(response.status,200,JSON.stringify(response.body));return response.body;},commit=(review,patch={})=>call('/commit',req({previewToken:review.previewToken,confirmed:true,...patch}));
  return {session,jobs,ledger,api,call,preview,commit,advance:ms=>tick+=ms,setOwner:value=>owner=value,switchPerson:()=>person={...person,staffId:randomUUID(),name:'SYNTHETIC replacement'},reads:()=>reads};
@@ -68,7 +70,7 @@ test('expired or foreign invoice reviews cannot commit and changed matching sour
  const f=await fixture(),review=await f.preview();assert.equal((await f.call('/commit',req({previewToken:review.previewToken,confirmed:true}),{}, {...f.session,id:randomUUID()})).body.code,'BILLING_REVIEW_EXPIRED');const source=(await f.jobs.listAll())[0];await f.jobs.update(source.id,value=>({...value,carrierChargeCents:2500}));assert.equal((await f.commit(review)).body.code,'BILLING_SOURCE_CHANGED');const latest=await f.preview();f.advance(10*60000+1);assert.equal((await f.commit(latest)).body.code,'BILLING_REVIEW_EXPIRED');assert.equal(f.ledger.read().bills.length,0);
 });
 test('billing snapshots and backup links reject malformed amounts, missing originals and rewriting previous imports',async()=>{
- const f=await fixture(),saved=(await f.commit(await f.preview())).body.bill,state=f.ledger.read(),jobs=await f.jobs.listAll();assert.doesNotThrow(()=>validateCarrierBillingSnapshot(state));assert.equal(validateCarrierBillingLinks({billing:state,shipments:jobs,registerState:{sales:{}}}),true);assert.throws(()=>validateCarrierBillingLinks({billing:state,shipments:[],registerState:{sales:{}}}),{code:'BILLING_SOURCE_CHANGED'});
+ const f=await fixture(),saved=(await f.commit(await f.preview())).body.bill,state=f.ledger.read(),jobs=await f.jobs.listAll();assert.doesNotThrow(()=>validateCarrierBillingSnapshot(state));assert.equal(validateCarrierBillingLinks({billing:state,shipments:jobs,registerState:{sales:{}}}),true);assert.equal(await validateCarrierBillingLinksReader({billing:state,shipments:jobs,registerReader:createLegacyFinancialReader({state:initialRegisterState()})}),true);assert.throws(()=>validateCarrierBillingLinks({billing:state,shipments:[],registerState:{sales:{}}}),{code:'BILLING_SOURCE_CHANGED'});await assert.rejects(validateCarrierBillingLinksReader({billing:state,shipments:[],registerReader:createLegacyFinancialReader({state:initialRegisterState()})}),{code:'BILLING_SOURCE_CHANGED'});
  const invalid=structuredClone(state);invalid.bills[0].rows[0].amountCents++;assert.throws(()=>validateCarrierBillingSnapshot(invalid),{code:'BILLING_STORAGE'});await assert.rejects(f.ledger.update(next=>{next.bills[0].rows[0].description='Attempted history rewrite';}),{code:'BILLING_IMMUTABLE'});assert.equal(f.ledger.read().bills[0].id,saved.id);assert.equal(f.ledger.read().bills[0].rows[0].description,'Ground carriage');
 });
 test('paid-shipment invoice matching checks the exact original receipt instead of accepting an unrelated sale',async()=>{

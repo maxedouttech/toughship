@@ -155,9 +155,9 @@
       "title": "Give the owner one privacy-safe health and support report",
       "phase": "money",
       "priority": "P2",
-      "implementation": "queued",
-      "acceptance": "not_tested",
-      "owner": null,
+      "implementation": "partial",
+      "acceptance": "software_verified",
+      "owner": "Codex next-release integration worktree",
       "dependencies": [
         "R15 commissioning records",
         "R01 all-domain health counters",
@@ -171,9 +171,17 @@
         "Diagnostics state what was measured versus configured and can be used without exposing the local API to the Internet.",
         "Opening and closing show one source-backed exception list linking paid labels, cash variance, carrier credits and overdue actions to their existing tools."
       ],
-      "evidence": [],
-      "remaining": [],
-      "updated": "2026-11-03"
+      "evidence": [
+        "docs/implementation/A06-Owner-Health-Design.md",
+        "docs/implementation/A06-Owner-Health-Verification.json"
+      ],
+      "remaining": [
+        "Complete source-consumer closure and bounded reducers before any future cold v4 activation; native v3 owner-health reader integration is now exercised.",
+        "Run whole-release gates and deliver the reviewed next-release union.",
+        "Commission actual equipment, carrier/payment accounts, network/recovery and novice use in the store."
+      ],
+      "updated": "2026-11-04",
+      "notes": "Owner settings health/support UI, bounded native v3 financial reader, current saved queue/test provenance, anonymous export, original authority/head checks and opening/closing review filters are implemented. Protected three-register TLS and independent-key recovery tests preserve original money, UUIDs, tax pennies, station drawers and printer bindings. Forty canonical browser assertions include ten controlled employee/fresh-PIN checks. No automatic retry, cold activation, new canonical writer or store-ready certification."
     },
     {
       "id": "A07",
