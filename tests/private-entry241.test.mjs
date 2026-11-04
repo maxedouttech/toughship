@@ -60,3 +60,13 @@ test('ordinary imported-label counter listing remains available without owner ap
   const result=await f.call('/api/imported-labels');
   assert.equal(result.status,200,JSON.stringify(result));assert.deepEqual(result.body.labels,[]);
 });
+
+test('carrier setup without a signed-in employee explains the required PIN instead of a generic server failure',async t=>{
+  const f=await fixture(t);
+  assert.equal((await f.call('/api/staff/sign-out',{})).status,200);
+  assert.equal((await f.call('/api/unlock',{pin:'824691'})).status,200);
+  const result=await f.call('/api/carrier-programs');
+  assert.equal(result.status,401,JSON.stringify(result));
+  assert.equal(result.code,'CARRIER_PROGRAM_EMPLOYEE_REQUIRED');
+  assert.match(result.body.error,/employee PIN/i);
+});
