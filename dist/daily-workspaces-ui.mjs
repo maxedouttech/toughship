@@ -6,7 +6,7 @@ const node=(tag,text,cls)=>{const value=document.createElement(tag);if(text!==un
 const choices=value=>JSON.stringify({defaultPreset:value.defaultPreset,assignments:[...value.assignments].sort((a,b)=>a.staffId<b.staffId?-1:a.staffId>b.staffId?1:0)});
 const date=value=>{const time=new Date(value);return Number.isFinite(time.getTime())?time.toLocaleString():'Date unavailable';};
 const pictures={standard:'store',shipping:'parcel',retail:'register',mailbox:'mailbox'};
-const refused=new Set(['WORKSPACE_LAYOUT_CHANGED','WORKSPACE_LAYOUT_REQUEST_CONFLICT','WORKSPACE_LAYOUT_REVIEW','WORKSPACE_LAYOUT_INVALID','WORKSPACE_LAYOUT_CAPACITY','WORKSPACE_LAYOUT_STAFF_MISSING']);
+const refused=new Set(['WORKSPACE_LAYOUT_CHANGED','WORKSPACE_LAYOUT_REQUEST_CONFLICT','WORKSPACE_LAYOUT_REVIEW','WORKSPACE_LAYOUT_INVALID','WORKSPACE_LAYOUT_CAPACITY','WORKSPACE_LAYOUT_STAFF_MISSING','settings_capacity']);
 
 /** Navigation preferences only. No handler here changes a sale, access or equipment. */
 export function initDailyWorkspaces({api,getContext,refreshContext}={}){
