@@ -2,6 +2,7 @@ import {icon} from './counter-icons.mjs';
 
 const element=(tag,text,css)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(css)node.className=css;return node;};
 const WORKSPACES=[
+ ['stocktake-dialog','.st-head','Physical stock count','Scan each product and enter what is physically here.','registers'],
  ['retail-inventory-dialog','.ri-head','Items & supplies','Products, barcodes and stock, in one place.','registers'],
  ['reports-hub-dialog','.rh-head','Your store at a glance','Choose a report, then the dates you want to see.','prices'],
  ['ca-dialog','.ca-heading','Customer care','Find a customer, an invoice or a service price.','store'],
@@ -30,6 +31,7 @@ const TOOL_HELP={
  'station-customers':'Customer accounts, invoices and services.',
  'station-mail-services':'Packages waiting for customer pickup.',
  'station-mailboxes':'Rentals, renewals and the mailbox wall.',
+ 'station-stocktake':'Scan products and count what is on the shelves.',
  'station-inventory':'Products, barcodes and stock.',
  'station-utilities':'Print store and handling labels.',
  'station-reports':'Sales, stock and store totals.',
