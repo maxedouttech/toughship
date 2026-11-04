@@ -1,7 +1,7 @@
 import './release-client.mjs';
 import {applyStoreSettings,packageData,copyText,announce,clearQuotes,invalidateManualQuoteDrafts,setShipmentDraftReview} from './app.mjs';
 import {requestLocalJson} from './local-api-response.mjs';
-import {isCounterSession,requireCounterSession} from './counter-session-core.mjs';
+import {isCounterSession,requireCounterSession,managerUnlockViewIdentity,captureManagerUnlockReply,isCurrentManagerUnlockReply} from './counter-session-core.mjs';
 import {initOwnerActivity} from './owner-activity.mjs';
 import {packageCount,packageLabel,packageDetailsLines,packageField,showPackageErrors} from './packages-ui.mjs';
 import {formatMoney,parseMoneyToCents} from './quote-core.mjs';
@@ -23,7 +23,7 @@ const LINKS={dhl:'https://mydhl.express.dhl/us/en/home.html',fedex:'https://www.
 const DOCS={dhl:'https://developer.dhl.com/api-reference/mydhl-api-dhl-express',fedex:'https://developer.fedex.com/api/en-us/get-started.html',ups:'https://developer.ups.com/get-started?loc=en_US',usps:'https://developers.usps.com/getting-started'};
 let state=null,automatic=true,modeChosen=false,selected=null,search=null,generation=0,controller=null,activeRateSearch=null,activeRateFingerprint='',managerBusy=false,selectionSequence=0,appliedStoreFingerprint='';
 let autoQuotes,shipmentDraftReviewRequired=false;
-const managerDrafts=new Set();let managerExpiryTimer,managerLastEdited,ownerRefreshPending=false;
+const managerDrafts=new Set();let managerExpiryTimer,managerLastEdited,ownerRefreshPending=false,managerUnlockViewKey=null,managerViewGeneration=0,pendingManagerUnlock=null;
 function revokeOwnerAccess(){if(!state?.manager?.unlocked)return;state.manager={...state.manager,unlocked:false,expiresAt:0};if(state.staff)state.staff={...state.staff,ownerUnlocked:false,permissions:[]};managerDrafts.clear();renderManager();document.dispatchEvent(new CustomEvent('shipsimple:state'));if(!ownerRefreshPending){ownerRefreshPending=true;queueMicrotask(()=>refreshConnectedState({invalidateQuotes:false}).catch(()=>{}).finally(()=>{ownerRefreshPending=false;}));}}
 const newFields=['destinationCity','destinationState','destinationStreet','destinationStreet2','contentsKind','customsValue','manufactureCountry'];
 const rateFilters={carrier:'all',sort:'price',maxDays:0};
@@ -222,9 +222,12 @@ $('auto-copy-note').addEventListener('click',async()=>{try{const q=await verifie
 $('print-quote').addEventListener('click',async()=>{try{await verifiedSelection();window.print();}catch(error){alertError(error);invalidate();}});
 
 function renderManager(){
+  invalidateManagerUnlock();
   clearTimeout(managerExpiryTimer);if(state.manager.unlocked&&Number.isFinite(state.manager.expiresAt)&&state.manager.expiresAt<=Date.now()){revokeOwnerAccess();return;}
   const initial=!state.manager.configured,unlocked=initial||state.manager.unlocked;
-  if(!unlocked){managerDrafts.clear();managerLeave.hidden=true;document.querySelectorAll('#manager-dialog input[type=password]').forEach(input=>input.value='');}
+  const unlockView=managerUnlockViewIdentity(state,{entryRequired:document.body.dataset.staffEntryRequired==='true'}),keepUnlock=managerDialog.open&&!unlocked&&unlockView!==null&&managerUnlockViewKey===unlockView;
+  if(!unlocked){managerDrafts.clear();managerLeave.hidden=true;document.querySelectorAll('#manager-dialog input[type=password]').forEach(input=>{if(input.id!=='unlock-pin'||!keepUnlock)input.value='';});}else $('unlock-pin').value='';
+  managerUnlockViewKey=unlocked?null:unlockView;
   $('unlock-form').hidden=unlocked;$('manager-settings').hidden=!unlocked;$('new-manager-fields').hidden=!initial;
   $('manager-message').textContent=initial?'A manager sets the shipping address, markup, and PIN once. API credentials can be connected after this step.':unlocked?'Settings stay open while you work and lock after 30 minutes without activity. Close this window to lock them now. Saved API secrets are never displayed.':'Enter the manager PIN or passphrase to change the store address, markup, or carrier connections.';
   const s=state.settings,o=s.origin||{};
@@ -241,9 +244,10 @@ function renderManager(){
 function updateExample(){const percent=Number($('store-percent').value),flat=Number($('store-flat').value);$('store-example').textContent=Number.isFinite(percent)&&Number.isFinite(flat)?`A $10.00 carrier quote → ${formatMoney(1000+Math.round(1000*percent/100)+Math.round(flat*100))} customer price.`:'Enter valid markup and handling amounts.';}
 $('store-percent').addEventListener('input',updateExample);$('store-flat').addEventListener('input',updateExample);
 async function openManager({isCurrent=()=>true}={}){
-  if(!state||isCurrent()!==true)return;try{const fresh=await api('/api/session',undefined,'GET');if(isCurrent()!==true)return;state=fresh;$('manager-error').textContent='';renderManager();if(isCurrent()!==true)return;if(!managerDialog.open)managerDialog.showModal();if(state.manager.configured&&!state.manager.unlocked)$('unlock-pin').focus();}catch(error){if(isCurrent()===true)alertError(error);}
+  if(!state||isCurrent()!==true)return;managerViewGeneration++;finishManagerUnlock(pendingManagerUnlock);clearManagerUnlockPin();try{const fresh=await api('/api/session',undefined,'GET');if(isCurrent()!==true)return;state=fresh;$('manager-error').textContent='';renderManager();if(isCurrent()!==true)return;if(!managerDialog.open)managerDialog.showModal();if(state.manager.configured&&!state.manager.unlocked)$('unlock-pin').focus();}catch(error){if(isCurrent()===true)alertError(error);}
 }
 async function closeManager({discard=false}={}){
+  clearManagerUnlockPin();
   if(managerBusy){announce('Finishing the settings change. Please wait a moment.');return;}
   if(!discard&&managerDrafts.size&&(state?.manager?.unlocked||!state?.manager?.configured)){managerLeave.hidden=false;managerLeave.scrollIntoView({block:'nearest'});keepManagerDraft.focus();return;}
   managerBusy=true;$('manager-close').disabled=$('manager-lock').disabled=true;$('manager-error').textContent='';
@@ -254,7 +258,14 @@ async function closeManager({discard=false}={}){
 for(const id of ['settings-button','markup-button','setup-start'])$(id).addEventListener('click',event=>{if(!state)return;event.preventDefault();event.stopImmediatePropagation();openManager();},true);
 $('manager-close').addEventListener('click',closeManager);$('manager-lock').addEventListener('click',closeManager);
 managerDialog.addEventListener('cancel',event=>{event.preventDefault();closeManager();});
-$('unlock-form').addEventListener('submit',async event=>{event.preventDefault();if(managerBusy)return;managerBusy=true;const button=event.submitter;button.disabled=true;$('manager-error').textContent='';try{state=await api('/api/unlock',{pin:$('unlock-pin').value});$('unlock-pin').value='';renderManager();}catch(error){$('manager-error').textContent=error.message;$('unlock-pin').value='';$('unlock-pin').focus();}finally{managerBusy=false;button.disabled=false;}});
+function clearManagerUnlockPin(){$('unlock-pin').value='';managerUnlockViewKey=null;}
+function currentManagerUnlock(run){return !!run&&pendingManagerUnlock===run&&managerDialog.open&&run.view===managerViewGeneration&&run.identity===managerUnlockViewIdentity(state,{entryRequired:document.body.dataset.staffEntryRequired==='true'});}
+function finishManagerUnlock(run){if(!run||pendingManagerUnlock!==run)return;pendingManagerUnlock=null;managerBusy=false;if(run.button.isConnected)run.button.disabled=run.wasDisabled;}
+function invalidateManagerUnlock(observed=state,entryRequired=document.body.dataset.staffEntryRequired==='true'){const run=pendingManagerUnlock;if(run&&(!managerDialog.open||run.view!==managerViewGeneration||run.identity!==managerUnlockViewIdentity(observed,{entryRequired})))finishManagerUnlock(run);}
+managerDialog.addEventListener('beforetoggle',event=>{managerViewGeneration++;finishManagerUnlock(pendingManagerUnlock);if(event.newState==='closed')clearManagerUnlockPin();else{$('unlock-pin').value='';managerUnlockViewKey=managerUnlockViewIdentity(state,{entryRequired:document.body.dataset.staffEntryRequired==='true'});}});
+managerDialog.addEventListener('close',()=>{if(!managerDialog.open)clearManagerUnlockPin();});
+for(const type of ['shipsimple:state','shipsimple:staff','shipsimple:staff-entry'])document.addEventListener(type,event=>{const observed=type==='shipsimple:staff'&&event.detail&&Object.hasOwn(event.detail,'current')?{...state,staff:event.detail}:state,entryRequired=type==='shipsimple:staff-entry'?event.detail?.required===true:document.body.dataset.staffEntryRequired==='true';invalidateManagerUnlock(observed,entryRequired);if(!managerDialog.open||state?.manager?.unlocked)return;const key=managerUnlockViewIdentity(observed,{entryRequired});if(key===null||key!==managerUnlockViewKey)clearManagerUnlockPin();});
+$('unlock-form').addEventListener('submit',async event=>{event.preventDefault();if(managerBusy)return;const identity=managerUnlockViewIdentity(state,{entryRequired:document.body.dataset.staffEntryRequired==='true'});if(identity===null)return;const button=event.submitter||$('unlock-form').querySelector('button[type=submit]'),run={identity,view:managerViewGeneration,reply:captureManagerUnlockReply(state),button,wasDisabled:button.disabled};pendingManagerUnlock=run;managerBusy=true;button.disabled=true;$('manager-error').textContent='';try{const approved=await api('/api/unlock',{pin:$('unlock-pin').value});if(!currentManagerUnlock(run)||!isCurrentManagerUnlockReply(run.reply,approved))return;state=approved;$('unlock-pin').value='';renderManager();}catch(error){if(!currentManagerUnlock(run))return;$('manager-error').textContent=error.message;$('unlock-pin').value='';$('unlock-pin').focus();}finally{finishManagerUnlock(run);}});
 $('store-form').addEventListener('submit',async event=>{
   event.preventDefault();if(managerBusy)return;managerBusy=true;$('save-store').disabled=true;$('manager-error').textContent='';let saved=false;
   const settings={businessName:$('store-name').value.trim(),origin:{streetLines:[$('store-street').value.trim()],city:$('store-city').value.trim(),state:$('store-state').value.trim(),postalCode:$('store-zip').value.trim(),timeZone:$('store-timezone').value,countryCode:'US',contact:{name:$('store-contact-name').value.trim(),company:$('store-name').value.trim(),phone:$('store-contact-phone').value.trim(),email:$('store-contact-email').value.trim()}},markupPercent:$('store-percent').value.trim(),flatFee:$('store-flat').value.trim(),pickupMethod:$('store-pickup').value};
