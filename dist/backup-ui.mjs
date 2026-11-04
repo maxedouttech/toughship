@@ -29,7 +29,7 @@ function renderStatus(value){lastStatus=value;recoveryKit?.update(value);$('back
   if(value.restorePending||value.pendingRestore){$('backup-actions').hidden=true;message('Recovery is ready. Restart this Windows PC, then open ShipSimple from its shortcut. Previous records will be preserved.');}
   renderReview();scheduleExpiry();
 }
-function renderReview(){const required=!!getContext().state?.restoreReviewRequired;$('backup-review-section').hidden=!required;if(!required){$('backup-review-note').value='';$('backup-review-confirm').checked=false;}}
+function renderReview(){const rescue=!!getContext().state?.rescueReviewRequired,required=!!getContext().state?.restoreReviewRequired&&!rescue;if(lastStatus?.available&&!lastStatus.restorePending&&!lastStatus.pendingRestore)$('backup-actions').hidden=rescue;$('backup-review-section').hidden=!required;if(!required){$('backup-review-note').value='';$('backup-review-confirm').checked=false;}}
 async function load(){const own=generation;message('Checking local backup status…');try{const value=await api('/api/backups/status',undefined,'GET');if(valid(own)){renderStatus(value);if(!value.lastError&&!value.restorePending&&!value.pendingRestore)message(value.configured?'Your backup copies are password-protected. Keep the backup password separately from this PC.':'Start with the backup setup below. Choose a backup password, save the settings, then choose Back up now.');}}catch(error){if(own!==generation||!dialog.open)return;if(error.status===401)lockView();else message(error.message,true);}}
 
 export function initBackups(){
