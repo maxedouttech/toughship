@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 import * as storage from '../lib/storage-fs.mjs';
+import * as storageSync from '../lib/storage-fs-sync.mjs';
 import {requireTestStorageScope,TEST_STORAGE_ENV} from '../lib/test-storage-scope.mjs';
 
 test('storage operations refuse outside targets before reading or writing',async()=>{
@@ -27,6 +28,15 @@ test('only metadata can inspect strict ancestors needed to check an owned path',
  assert.equal(typeof await storage.realpath(parent),'string');
  for(const operation of ['readFile','readdir','opendir'])await assert.rejects(async()=>storage[operation](parent),{code:'TEST_STORAGE_OUTSIDE_ROOT'});
  await assert.rejects(async()=>storage.lstat(root+'-unowned'),{code:'TEST_STORAGE_OUTSIDE_ROOT'});
+});
+
+test('synchronous original-file readers refuse outside paths and permit owned bytes',async()=>{
+ const {root}=requireTestStorageScope(),outside=root+'-unowned',filename=path.join(root,'synchronous-source-'+randomUUID()+'.txt');
+ await storage.writeFile(filename,'original sync bytes',{flag:'wx'});
+ assert.equal(storageSync.readFileSync(filename,'utf8'),'original sync bytes');
+ for(const name of ['readFileSync','readdirSync','existsSync','lstatSync','statSync','realpathSync'])assert.throws(()=>storageSync[name](outside),{code:'TEST_STORAGE_OUTSIDE_ROOT'},name);
+ assert.equal(storageSync.lstatSync(path.dirname(root)).isDirectory(),true);
+ assert.throws(()=>storageSync.readdirSync(path.dirname(root)),{code:'TEST_STORAGE_OUTSIDE_ROOT'});
 });
 
 test('a held storage handle refuses later reads writes and sync after scope changes but still closes',async()=>{
