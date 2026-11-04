@@ -4,6 +4,8 @@
 
 Read the version-specific validation report before installation. Software checks, packaged-file identity and real-store account or equipment acceptance are recorded separately.
 
+This maintenance candidate also protects shipping-overview and tracking replies when the employee changes. Normal background refreshes keep a PIN being typed in the same owner-approval window. Closing that window clears the PIN, and an old approval cannot replace the current employee or interfere with a newer approval.
+
 **Store health & support** is an owner tool under Store settings. Its overview, opening and closing checks point to the existing tools for paid shipping without a saved result, drawer differences, carrier credits and overdue follow-up. Checking does not buy postage, take payment, print, repeat a job or clear a hold. A configured device and a saved test are described separately from a measured connection. Another register's hardware stays visibly unmeasured unless current evidence is available.
 
 **Save support summary** leaves out customer details, employee/register names, original request IDs, labels, passwords and credentials. The local owner view may name a register so the owner can find it. Changed employees, owner approval or permissions mask an old view immediately; an earlier reply cannot download into the replacement view.
