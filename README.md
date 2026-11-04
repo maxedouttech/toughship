@@ -1,6 +1,8 @@
-# ShipSimple 2.40.1 — Windows pack-and-ship counter
+# ShipSimple 2.40.2 — Windows pack-and-ship counter
 
 ShipSimple runs locally on Windows 11. Shared registers use one store record while each keeps its own printer and cash drawer. Check the version-specific validation report for tested behavior and remaining real-store acceptance.
+
+Version 2.40.2 strengthens record selection and the isolated test environment. An unclear saved reference stops for review instead of choosing another customer, shipment or sale. Existing accepted results retain their original receipts. See the [current feature guide](docs/Counter-Features-2.40.2.md) and [version-specific validation](docs/Validation-Report-2.40.2.md).
 
 ShipSimple is a local Windows 11 shipping counter and cash/check register for a small pack-and-ship store. Its daily counter shows **sender, recipient, boxes and shipping options together**, with large controls and separate customer return and delivery addresses. **ShipSimple's saved paid receipt replaces Silver as the payment record for new shipments.** Old Silver ticket references remain historical.
 
