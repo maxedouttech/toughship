@@ -1,3 +1,4 @@
+import {initSupportHealth} from './support-health-ui.mjs';
 import {recordSaved} from './record-scope-copy.mjs';
 import {initRetailTagBatches} from './retail-tag-batches-ui.mjs';
 import {flushPrivateDraftsBeforeEmployeeChange} from './draft-lifecycle.mjs';
@@ -324,6 +325,9 @@ initOwnerSecurity({api,getContext,refreshContext:refreshConnectedState,announce}
 let historyCare;
 async function openHistoryCare(){try{historyCare??=(await import('./history-care-ui.mjs')).initHistoryCare({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),openItems:()=>openInventory(),navigate:{items:()=>openInventory(),backups:openBackups,settings:openManager,'owner-access':()=>document.getElementById('manager-owner-security')?.click(),'store-trial':()=>storeTrial.open(),devices:()=>deviceTools.open()}});await historyCare.open();}catch(error){announce(error.message);}}
 const historyCareButton=node('button','Saved history & space','secondary-button');historyCareButton.id='manager-saved-history';historyCareButton.type='button';historyCareButton.addEventListener('click',openHistoryCare);$('manager-lock')?.before(historyCareButton);
+const ownerHealth=initSupportHealth({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),actions:{settings:openManager,network:()=>networkTools.open(),savedHistory:openHistoryCare,backups:openBackups,devices:()=>deviceTools.open(),history:openHistory,register:()=>openRegister({till:true}),carrierBilling:openCarrierBilling,operations:()=>document.dispatchEvent(new CustomEvent('shipsimple:operations-open',{detail:{view:'find'}}))}});
+const healthButton=node('button','Store health & support','secondary-button');healthButton.id='manager-owner-health';healthButton.type='button';healthButton.dataset.counterIcon='store';healthButton.addEventListener('click',()=>leaveSettingsFor(()=>ownerHealth.open()));$('manager-lock')?.before(healthButton);
+document.addEventListener('shipsimple:owner-health-open',event=>ownerHealth.open({mode:event.detail?.mode}));
 const settingsHub=initSettingsNavigation({getContext,requestSignIn:({label,proceed})=>{const s=context().state;if(!s?.staff?.enabled||!s.staff.people?.length){setupGuide?.open();return;}staffEntry?.openForSettings({label,onSignedIn:proceed});}});
 reflectStaffAccess();
 initCounterHints();

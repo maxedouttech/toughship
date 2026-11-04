@@ -61,6 +61,7 @@ const DEFINITIONS=[
  ['#local-reports-button','shipment-reports','Shipment reports','records','Review the saved shipment reports.','report shipping'],
  ['.shipment-history-strip','shipment-history','Saved shipments','records','Find a shipment in the saved history.','history tracking search'],
  ['.counter-primary-nav','counter-shortcuts','Other counter shortcuts','records','The existing shipment and package shortcuts.','new shipment packages find',true,'form'],
+ ['#manager-owner-health','owner-health','Store health & support','records','Review saved issues and download an anonymous support summary.','health support opening closing diagnostics'],
  ['#manager-readiness','store-check','Check store setup','store','Review what still needs to be set up.','readiness checklist start'],
  ['#settings-open-display','screen-display','Screen size & colors','store','Choose larger controls or a different screen color.','display text big font dark light contrast'],
  ['#settings-open-practice','practice','Practice using ShipSimple','store','Try the counter with temporary sample records.','help training demo learn']

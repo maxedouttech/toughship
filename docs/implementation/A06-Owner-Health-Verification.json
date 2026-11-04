@@ -1,0 +1,62 @@
+{
+  "feature": "A06",
+  "baselineCommit": "9c930c7aa355cd13620e7f2ddab4272e7728fa46",
+  "parentCapacityFix": "18ce5e79b034e0691a5c9cc3fe0b26af08b8e007",
+  "date": "2026-11-04",
+  "isolatedOnly": true,
+  "implementation": "partial",
+  "realFrozenFinancialReaderIntegrated": false,
+  "financialContractTestsOnly": true,
+  "noFinancialReadFallback": true,
+  "versionChanged": false,
+  "node": {
+    "passed": 109,
+    "failed": 0,
+    "a06Tests": 18,
+    "log": "output/support-health-a06-node.log",
+    "logSha256": "6b4f847115d30657f6b6f3f005c5c45e921d4fede7c66fc1d306bbcf3301543a"
+  },
+  "browser": {
+    "passed": 29,
+    "main": 23,
+    "controlled": 6,
+    "actualFullApp": true,
+    "honestFinancialUnavailableBranch": true,
+    "strictReleaseProofVerified": true,
+    "memoryOnly": false,
+    "protectedDisposableDisk": true,
+    "fakeNativeOnly": true,
+    "actualPairedTransport": false,
+    "physicalPrintersUsed": false,
+    "externalRequests": 0,
+    "fullFinancialProjectionUnchanged": true,
+    "sourceStable": true,
+    "unrelatedPreserved": true,
+    "browserClosed": true,
+    "rootConfirmedBeforeBrowser": true,
+    "rootRemoved": true,
+    "portClosed": true,
+    "release": {
+      "version": "2.39.0",
+      "protocol": 1,
+      "build": "c5769052fc13b1389b499da5c5e89c6965e84d30fe90be74c2da425703f978f5"
+    },
+    "runner": "tests/owner-health-a06-run.mjs",
+    "summary": "output/playwright/owner-health-a06-summary.json",
+    "controlledChecks": [
+      "A controlled saved-health response is held after server authorization finishes",
+      "Locking immediately removes the busy owner-health body before the next employee PIN",
+      "The old accepted response cannot repaint or unlock the replacement employee view",
+      "A controlled anonymous export reply is held before any local Blob exists",
+      "A same-employee new owner lease masks the old support view even when refreshed state is already unlocked",
+      "A stale owner-lease export cannot create a late local Blob or download"
+    ]
+  },
+  "remaining": [
+    "Integrate frozen R01 financial reader and exercise actual canonical shipping/refund/drawer originals, cross-register and recovery",
+    "Current-primary union and whole release gates",
+    "Actual device/account/store-network/recovery and novice acceptance"
+  ],
+  "noNewPersistentFamily": true,
+  "automaticRemediation": false
+}
