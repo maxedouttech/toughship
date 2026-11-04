@@ -154,3 +154,5 @@ body.counter-station.cs-shell #retail-inventory-dialog[data-inventory-view="migr
 body.counter-station.cs-shell #retail-inventory-dialog[data-inventory-view="migration"]>.import-draft-panel{flex:0 0 auto;max-height:24dvh;overflow:auto;margin:12px 20px;padding:12px 18px}
 body.counter-station.cs-shell #retail-inventory-dialog[data-inventory-view="migration"]>.ri-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
 body.counter-station.cs-shell #retail-inventory-dialog[data-inventory-view="migration"]>.ri-foot{flex:0 0 auto;position:relative;bottom:auto;z-index:5}
+
+.ri-availability{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 18px;margin:0 0 20px;border:1px solid var(--ui-border,#bed2d6);border-radius:12px;background:var(--ui-soft,#e8f1ee);color:var(--ui-text,#203d47)}

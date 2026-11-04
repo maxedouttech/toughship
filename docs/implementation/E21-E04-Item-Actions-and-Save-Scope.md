@@ -1,0 +1,11 @@
+# Consistent item actions and save scope
+
+Every saved item now has the same **Stop selling** or **Restore item** action immediately after Edit item, whether it was added by hand or imported. Both directions show a deliberate confirmation with the saved price and stock count. Stopping hides the item from new sales and Favorites; it preserves receipts, stock history and all barcode claims. Retirement remains a separate existing owner action for a stopped, zero-stock item.
+
+The saved-item editor shows the same availability action. If other fields have unsaved changes, it keeps the edits and asks the owner to save first or Cancel. Availability uses the existing catalog revision/fingerprint check and original request ID. A stale confirmation cannot overwrite a price or stock change made elsewhere. An uncertain save offers **Check saved items** and disables repeat confirmation instead of guessing its outcome.
+
+`record-scope-copy.mjs` describes acknowledged business records from the actual public connection state, with separate practice and preview wording. Shared-store records, a standalone store on this PC, register-only settings/Favorites and typing still in this window have different descriptions. It never infers the mode from a hostname. The changes are limited to selected save acknowledgements, consent and setup text; they do not change where records are stored or add automatic replication.
+
+Validation uses disposable synthetic stores and three authenticated TLS registers. It covers hand-added and imported items; unsaved editor protection; canceled and confirmed actions; saved receipts, stock and extra barcodes; cross-register sale/Favorites behavior; interrupted accepted replies; stale review conflicts; and a narrow desktop layout. No live accounts, printers, drawers, store data or installed release are changed. The existing import-review browser scenario now follows its current correction-preserving **Review latest inventory** recovery rather than expecting the older file-discard action.
+
+The purchasing edits in this change are wording wrappers only. Integration must preserve E14's independently verified private-view generations, original receiving receipt recovery and final source checks.
