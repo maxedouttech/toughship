@@ -223,3 +223,11 @@ buys postage, prints a label or retries a held job.
 Save support summary creates a local file without customer details, employee or
 register names, label documents, passwords, PINs or original request IDs.
 A configured device or saved test does not mean it is connected right now.
+
+Quick shipping: enter cash, then choose its payment button. Pressing Enter in
+the cash field does not take payment. Keyboard users can Tab to the payment
+button and press Enter there.
+
+If an employee or owner approval changes while a private tool is loading,
+reopen that tool with the current sign-in. Accepted sales, reports, messages
+and print jobs stay saved. Check the original result before repeating work.

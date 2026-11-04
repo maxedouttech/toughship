@@ -227,7 +227,11 @@
     "implementation/Shipping-Checkout-Resume-2.40.md",
     "implementation/R01-Carrier-Billing-Native-Fence.md",
     "implementation/R01-Carrier-Billing-Native-Fence-Verification.json",
-    "implementation/A01-Quick-Shipping-Cash-Intent.md"
+    "implementation/A01-Quick-Shipping-Cash-Intent.md",
+    "implementation/P1-Shipment-Reports-Private-Scope-2.40.md",
+    "implementation/P1-Shipment-Reports-Private-Scope-2.40-Verification.json",
+    "implementation/Private-Output-Original-Scope-240.md",
+    "implementation/Private-Output-Original-Scope-240-Verification.json"
   ],
   "aliases": {
     "READ FIRST.txt": "docs/Windows-Quick-Start.txt"
