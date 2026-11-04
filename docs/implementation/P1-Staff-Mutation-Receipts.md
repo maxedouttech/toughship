@@ -1,0 +1,11 @@
+# Original employee-save receipts and correction fencing
+
+`GET /api/staff/requests/:uuid` is an owner-only, read-only acceptance lookup. It uses the existing original request note in active or archived protected employee history. It returns only the original request ID, accepted kind, recorded time and target ID, plus `recorded: true`. It does not return a PIN, PIN hash, request fingerprint, salt, current credentials or an inferred original revision. Historical acceptance does not say that a person's current PIN, job or name still matches that earlier save.
+
+The owner lease, signed-in employee generation and physical station are captured before the main route's first staff-service await. The same scope is checked after lazy construction and immediately before delivering the receipt. Disabled first-employee setup remains supported under deliberate current owner approval. Reads do not write history, extend idle sign-in, capture continuity state or invent a new mutation request.
+
+The original private staff recovery card now checks its exact request ID and expected operation kind. A lost accepted PIN-save response resolves to its original receipt without retaining or resending the PIN. A missing receipt keeps the original non-PIN details available read-only; it never triggers an automatic retry. Current employee/time setup remains a separate review.
+
+Time corrections also retain their original owner/employee/station scope before the request body and through the protected save, encryption, history handling and final continuity record lock. The service checks authorization again before delivering a result. If approval changes just after the original commit, the receipt and accepted time record remain intact for explicit recovery. Existing correction times, overlap rules, archived overlays and historical actor format remain unchanged.
+
+Tests cover real main API delayed-body employee changes and same-person reauthentication, protected native write refusal, the final continuity lock, actual archived receipt reopening, disabled setup, current-record changes after the original save, accepted-response loss and an original request absent from the server. All fixtures are synthetic and isolated; no live store or hardware is touched.
