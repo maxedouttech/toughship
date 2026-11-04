@@ -23,8 +23,21 @@ is not a measurement of the complete legacy source snapshot.** Before the new
 export builder can be activated, it must also enforce the old `checked(source)`
 128 MiB total-source budget, including all original register maps/carts/root
 framing and the other captured families. A captured `logicalStateBytes` reader
-capability is planned; missing measurement must fail closed. Hot-only bytes
+capability is now implemented but not used by the active exporter; missing
+measurement fails closed. Hot-only bytes
 cannot stand in for the complete logical source after future compaction.
+
+The native captured reader measures all original register fields, including carts
+and introduced optional families, without a whole-state clone or serialization.
+The byte counter handles UTF-8, JSON escapes and unpaired surrogates and refuses
+getters/custom conversions/cycles. Its result remains tied to the captured reader;
+the caller must check the current head before using a complete export snapshot.
+A future cold adapter must provide the complete logical size from authenticated
+source metadata, not return the size of only its smaller hot projection.
+The logical-size checkpoint passes six new focused cases within a 96-test
+accounting/reader/link/retail cohort, plus the existing 36-check / three-race
+full-app browser regression. That browser evidence verifies existing workflows
+remain functional; it does not claim that the new accounting ZIP path is active.
 
 The source must already have validated its canonical financial graph and private
 family links. The helper verifies original access throughout awaited reads and
