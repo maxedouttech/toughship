@@ -118,6 +118,22 @@ refusals; they are not genuine financial capacity or cold-activation proof.
 The combined renderer/collector/reader/link/existing-export/API cohort passes
 99 Node tests. No browser activation of this new renderer is claimed.
 
+A separate unused reader API now retains the current private-output actual-session
+identity and original employee callback. Every request captures owner lease/
+credential epoch, register identity and read-safe original continuity scope before
+awaiting services. An old preview retains its employee/owner/register check, not
+an ended request's continuity-operation closure; a later request independently
+captures current authority and must match the original stable cluster/node/term/
+lease binding. Both captures and reviewed download compare private model digests
+as well as the legacy financial fingerprint. Thus private-only edits still need
+fresh review, while exact no-op replacement and unrelated future tax setup do not
+rewrite an already reviewed ZIP. Digests and authority tokens never enter the DTO
+or ZIP. The original source is checked again after base64 creation and the final
+awaited owner check. Closing the service refuses held captures and future calls.
+Eleven new API tests plus the renderer/collector/reader/link and old exporter/API
+cohort pass 110 Node checks. Production still uses the old API; actual main-entry
+and browser acceptance belongs in an explicit isolated union on current primary.
+
 1. Capture the original owner lease, actual employee generation and station before
    lazy dependencies; preserve the current request's private-output binding.
 2. Collect existing bounded private families and shipment metadata without a full
