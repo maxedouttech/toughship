@@ -1,0 +1,100 @@
+{
+  "format": "shipsimple-e14-software-verification-v1",
+  "date": "2026-11-04",
+  "baseline": "7e2d8405de1ca97ce163ac9073dd1c66cdb387fe",
+  "dependency": {
+    "frozenR07": "4903db40c2cd96a8c628d73b85644acdf6a77b3c",
+    "isolatedCherryPick": "842a19c"
+  },
+  "node": {
+    "tests": 105,
+    "passed": 105,
+    "failed": 0,
+    "skipped": 0,
+    "log": "output/purchasing-e14-node.log",
+    "command": ".\\runtime\\node.exe --test --test-timeout=60000 tests/inventory-purchasing.test.mjs tests/inventory-purchasing-backup.test.mjs tests/purchasing-e14.test.mjs tests/staff-permissions-r07.test.mjs tests/register.test.mjs tests/register-invoice-stock.test.mjs tests/catalog-identifiers-e06.test.mjs tests/stocktake-e05.test.mjs"
+  },
+  "protectedBrowser": {
+    "runner": "tests/purchasing-e14-run.mjs",
+    "summary": "output/playwright/purchasing-e14-summary.json",
+    "checks": [
+      "Stock orders use a bounded page instead of hiding everything after150",
+      "Typing the old order number finds its exact order beyond the first150",
+      "Supplier search reaches a supplier outside the first page",
+      "The owner saves a preferred supplier SKU without changing retail or stock",
+      "A new empty draft visibly suggests the saved preferred supplier",
+      "A scanned approved case shows ten times twelve as120 individual items",
+      "A controlled old-owner save reply is held only after the original protected draft commits",
+      "A confirmed external-tab lock immediately removes private supplier costs even while its old save reply is pending",
+      "A receiving-only employee cannot see or resume the old owner ordering form before its reply arrives",
+      "The old accepted callback cannot repaint, unlock or erase the replacement employee view",
+      "Saving a case-based draft freezes120 units and its SKU but adds no stock",
+      "Damage is clearly subtracted from all cases that arrived",
+      "Scanner or keyboard Enter cannot post a delivery",
+      "An interrupted reply after posting leaves one original118-unit stock addition",
+      "Products that have not arrived can stay blank and are omitted from this delivery without extra typing",
+      "Browser recovery keeps only opaque receipt pointers, not private counts or costs",
+      "Reload finds the same original count even after its case barcode is stopped",
+      "Explicit recovery finishes the original receipt without re-conversion or another stock addition",
+      "Switching to receiving-only preserves counts and resets approval",
+      "Receiving-only pages filter before counts and disclose no supplier cost or cost hash",
+      "Receiving-only sees no owner cost or supplier-management controls",
+      "The newly reviewing employee posts exactly four usable units under their own name",
+      "A second station reads the same received total from the shared canonical store",
+      "The receiving-only search fits a narrow counter screen",
+      "Original sale, branding, retail price and private catalog cost stay intact while purchasing data is encrypted",
+      "No supplier transmission, carrier, physical printer or outside service was used",
+      "The complete purchasing workflow has no uncaught browser error or outside request"
+    ],
+    "passed": 27,
+    "failed": 0,
+    "release": {
+      "version": "2.37.0",
+      "protocol": 1,
+      "build": "650ffd0eb551d25dbe68cd26a28a2914910b9aebdc1d09b53a9044daf02f35f8"
+    },
+    "currentSources": {
+      "lib/inventory-purchasing.mjs": "0b116b22ea9ceefb64559f26c2a8a5c5b9c3a3760a9a7720df69ffe9b75d9027",
+      "lib/inventory-purchasing-api.mjs": "5e0d16032ced7e3f8f32b324a6fddc34b2108ea113c6bb3a984ca7666940313e",
+      "lib/inventory-purchasing-store.mjs": "7a5f6a144fb7f7ca1cd4e241f9e36ebcaf3036b399fe1b2185875c4467be5d19",
+      "lib/purchasing-quantity.mjs": "258ac843ccc3aa650fc74b7e8949bf91c4c722e8c217ba745a59e419aaedc5da",
+      "lib/purchasing-query.mjs": "fd148b606a086a1925d67ddca949728a2f90d3d3afa2df6c4180815cd108c564",
+      "lib/purchasing-preferences.mjs": "79ec0e12ea0bf1525acaa73eba80d84ad492f62d89a9a6f648eed3ec607f0965",
+      "dist/purchasing-quantity-core.mjs": "3a8f4af43cf0dada70159fd9446480e4ca63f572ca9202b6125da3f351dd701f",
+      "dist/purchasing-quantity-ui.mjs": "e0ad77ca6b081023299c10ddff113da5392316f480b7d12b0a5576db5050f184",
+      "dist/purchasing-selection-ui.mjs": "a24fef0a52bc575dd0fe5f35ab634f885760101c849e1f712e527b682a17a3d6",
+      "dist/purchasing-list-ui.mjs": "802ad382c4429e1b4d792f134094c8a97d5417feef8a4349cc78f51581639df8",
+      "dist/inventory-purchasing-ui.mjs": "2e4bc4cea39d9ffc8ceb7f7d03e7096f9c0572ae9c306c1b41164e7c6725eb5c",
+      "dist/inventory-purchasing-fast.css": "7600b9d744dbd831f49f43b3ce41bc9f62aa10fbb0bf4cddf9ae929baf578cb1",
+      "tests/purchasing-e14-browser-server.mjs": "222e903857f50c70566ef9c12c85a5ed9bd3575dd91418595223892c5beec71c",
+      "tests/purchasing-e14-browser-flow.mjs": "05d1c3f251b6bc04789d4ccb21a5f73421509c6235ec8efe6c08deff08d48e55",
+      "tests/purchasing-e14-run.mjs": "3db41d38dabefce41a90aba2c8b429be4cfe54eac3bcbd31b79ca9e09bd3ea2f",
+      "scripts/release/browser-isolation.mjs": "cca4e7d06aba249162542d833083321a96217d34bdb5b22cf4d1566ef46f9bea"
+    },
+    "sourceStable": true,
+    "unrelatedPreserved": true,
+    "browserClosed": true,
+    "independentlyRemovedOwnedTemporaryRoot": true,
+    "releaseSummaryVerified": true,
+    "actualPairedTransport": false
+  },
+  "supplementaryMemoryBrowsers": [
+    {
+      "runner": "tests/inventory222-run.mjs",
+      "main": 57,
+      "controlled": 3,
+      "failed": 0
+    },
+    {
+      "runner": "tests/audit270-stock-run.mjs",
+      "main": 23,
+      "failed": 0
+    }
+  ],
+  "limits": [
+    "No production store, outside request, live supplier/carrier/payment account, physical scanner/printer/drawer/scale or actual novice trial was used.",
+    "Synthetic station contexts share one canonical protected API queue; no paired transport claim.",
+    "Primary full release integration and actual operator commissioning remain separate.",
+    "Primary already corrected the inherited E05 invalid text byte; preserve that correction while merging the E14-only delta."
+  ]
+}

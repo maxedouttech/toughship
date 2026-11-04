@@ -892,10 +892,16 @@
         "Receive ten cases of a reviewed 12-unit item as exactly 120 units, with damaged units separate.",
         "A lost receiving reply recovers the original unit posting once."
       ],
-      "evidence": [],
-      "remaining": [],
+      "evidence": [
+        "docs/implementation/E14-Scan-First-Receiving.md",
+        "docs/implementation/E14-Receiving-Verification.json"
+      ],
+      "remaining": [
+        "Run the combined source-bound release gates and independent package acceptance.",
+        "Actual novice-operator receiving and physical scanner commissioning remain R15 acceptance."
+      ],
       "updated": "2026-11-04",
-      "notes": "Implementation is isolated from this release. Combined source, browser and release acceptance remain pending."
+      "notes": "Isolated development checks pass; combined release acceptance is pending. Search/pagination, scan/typeahead, owner CAS supplier references, all-arrived minus damaged case evidence and original receipt recovery are software verified. Ten reviewed 12-unit cases add 120 units; two damaged units in those same cases add 118. Legacy canonical usable quantities and receipt hashes are preserved. No live purchase, supplier transmission or physical-device claim."
     },
     {
       "id": "E15",
