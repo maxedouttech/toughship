@@ -1,3 +1,4 @@
+import './release-client.mjs';
 import {continuityDisplay,initContinuityUI} from './continuity-ui.mjs';
 const root=document.getElementById('witness-status'),button=document.getElementById('witness-check');let running=false;
 let state=null;const ownerMessage=document.getElementById('witness-setup-message'),ownerButton=document.getElementById('witness-setup');

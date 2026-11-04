@@ -1,3 +1,4 @@
+import {releaseToken} from '../lib/release-compatibility.mjs';
 // Three real loopback TLS register runtimes; disposable memory records and fake hardware.
 // Pairing and every business seed use the same HTTP API as the counter.
 import http from 'node:http';
@@ -6,12 +7,12 @@ import {randomUUID,createHash} from 'node:crypto';
 import {readFile,readdir} from 'node:fs/promises';
 import {createBrowserNetwork29Fixture} from './browser-network29-server.mjs';
 
-export async function createMultiRegister233Fixture(){
- const fixture=await createBrowserNetwork29Fixture({additionalClients:1,requireStaffIdentity:true}),nodes=[fixture.main,fixture.client,...fixture.extraClients],sessions=new Map(),events=[];
+export async function createMultiRegister233Fixture({enforceRelease=false}={}){
+ const fixture=await createBrowserNetwork29Fixture({additionalClients:1,requireStaffIdentity:true,enforceRelease}),nodes=[fixture.main,fixture.client,...fixture.extraClients],sessions=new Map(),events=[];
  const origins=nodes.map(n=>'http://127.0.0.1:'+n.port),hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
  async function request(index,path,payload,method=payload===undefined?'GET':'POST'){
   let state=sessions.get(index);if(!state){const route=path.startsWith('/api/store-network/join')?'/api/store-network/local-state':'/api/session',res=await fetch(origins[index]+route),value=await res.json();state={cookie:res.headers.get('set-cookie')?.split(';')[0],csrfToken:value.csrfToken};sessions.set(index,state);}
-  const res=await fetch(origins[index]+path,{method,headers:{cookie:state.cookie,origin:origins[index],'x-csrf-token':state.csrfToken,'Content-Type':'application/json'},...(payload===undefined?{}:{body:JSON.stringify(payload)})});let value;try{value=await res.json();}catch{throw Error(method+' '+path+' returned a non-JSON reply');}if(!res.ok)throw Object.assign(Error(index+' '+method+' '+path+': '+JSON.stringify(value)),{status:res.status,data:value});return value;
+  const res=await fetch(origins[index]+path,{method,headers:{cookie:state.cookie,origin:origins[index],'x-csrf-token':state.csrfToken,'Content-Type':'application/json','x-shipsimple-browser-release':releaseToken(nodes[index].server.releaseIdentity)},...(payload===undefined?{}:{body:JSON.stringify(payload)})});let value;try{value=await res.json();}catch{throw Error(method+' '+path+' returned a non-JSON reply');}if(!res.ok)throw Object.assign(Error(index+' '+method+' '+path+': '+JSON.stringify(value)),{status:res.status,data:value});return value;
  }
  let control;
  try{

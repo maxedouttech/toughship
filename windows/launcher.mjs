@@ -19,7 +19,7 @@ export function probeServer({port = 4173, timeoutMs = 1000} = {}) {
         try {
           const value = JSON.parse(body);
           const ours=res.statusCode===200&&value.app==='shipsimple'&&value.protocol===2&&value.status==='ok';
-          finish(ours?(value.version===APP_VERSION?'ready':'outdated'):'occupied');
+          finish(res.statusCode===200&&value.app==='shipsimple'&&value.protocol===2&&value.status==='maintenance'?'maintenance':ours?(value.version===APP_VERSION?'ready':'outdated'):'occupied');
         } catch {finish('occupied');}
       });
       res.on('error', () => finish('occupied'));
@@ -56,6 +56,7 @@ export async function createDesktopShortcut() {
 export async function launch({openBrowser = true} = {}) {
   if (Number(process.versions.node.split('.')[0]) < 22) throw new Error('ShipSimple needs its included Windows runtime or Node.js 22 or later. Please extract the complete ShipSimple download and try again.');
   const initial = await probeServer();
+  if(initial==='maintenance')throw new Error('ShipSimple is protected while its store update is paused. Keep this PC on and connected, then continue App updates on the controlling register. Do not set up an independent store.');
   if (initial === 'outdated') throw new Error('Another ShipSimple version is still running. Finish any current shipment, restart Windows, then open this version of Start ShipSimple. Your saved settings and shipments stay on this Windows account.');
   if (initial === 'occupied') throw new Error('Another program is using ShipSimple’s local address (port 4173). Close that program or ask your administrator for help. ShipSimple has not changed or stopped it.');
   if (initial !== 'ready') {

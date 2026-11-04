@@ -14,7 +14,7 @@ import {createStoreNetworkIdentity} from '../windows/store-network-certificate.m
 import {createTestLabel} from '../lib/printer.mjs';
 
 const listen=async server=>{server.listen(0,'127.0.0.1');await once(server,'listening');return server.address().port;};
-export async function createBrowserNetwork29Fixture({additionalClients=0,requireStaffIdentity=false}={}){
+export async function createBrowserNetwork29Fixture({additionalClients=0,requireStaffIdentity=false,enforceRelease=false}={}){
  if(!Number.isSafeInteger(additionalClients)||additionalClients<0||additionalClients>14)throw Error('Use a bounded disposable register count.');
  const certificate=await createStoreNetworkIdentity({hosts:['127.0.0.1'],allowLoopbackForTests:true}),reservation=http.createServer(),tlsPort=await listen(reservation);await new Promise(resolve=>reservation.close(resolve));
  const origin={streetLines:['1 Synthetic Test Street'],city:'Modesto',state:'CA',postalCode:'95354',countryCode:'US',timeZone:'America/Los_Angeles',contact:{name:'Synthetic Test Store',phone:'2095550100'}},spools=[],firewalls=[],nodes=[];
@@ -27,7 +27,7 @@ export async function createBrowserNetwork29Fixture({additionalClients=0,require
     res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({memoryOnly:true,spools,firewalls,mode:runtime.service.publicState().mode,station:name,staffId:person.id}));return true;}
    return api(req,res,url,context);
   };Object.assign(handler,{emptyStoreGuard:api.emptyStoreGuard,close:api.close});
-  const server=await createAppServer({store,security,apiHandler:handler,storeNetworkRuntime:runtime}),port=await listen(server);const result={store,security,runtime,api,server,port,name};nodes.push(result);return result;
+  const server=await createAppServer({store,security,apiHandler:handler,storeNetworkRuntime:runtime,releaseOptions:{enforceBrowser:enforceRelease}}),port=await listen(server);const result={store,security,runtime,api,server,port,name};nodes.push(result);return result;
  }
  const main=await node(mainStore,'Main',staffStore),client=await node(clientStore,'Second');
  const extraClients=[];for(let index=0;index<additionalClients;index++)extraClients.push(await node(createMemoryStore(),'Extra-'+(index+3)));

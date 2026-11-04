@@ -184,7 +184,9 @@
     "Counter-Features-2.34.0.md",
     "Validation-Report-2.34.0.md",
     "implementation/Software-Verification-{version}.json",
-    "implementation/R12-Draft-Recovery-Design.md"
+    "implementation/R12-Draft-Recovery-Design.md",
+    "App-Updates.md",
+    "implementation/R04-Coordinated-Updates-Design.md"
   ],
   "aliases": {
     "READ FIRST.txt": "docs/Windows-Quick-Start.txt"

@@ -1,0 +1,83 @@
+{
+  "scope": "R04 software capabilities and explicit R03/signing commissioning boundary; no live cluster installation",
+  "baseCommit": "688cbf9c2a135da137c51fe029daf45c7824449c",
+  "verifiedAt": "2026-11-04T07:34:00Z",
+  "versionChanged": false,
+  "realStoreTouched": false,
+  "realSigningIdentityGenerated": false,
+  "productionTrustEnrolled": false,
+  "node": {
+    "command": "node --test --test-reporter=spec tests/*.test.mjs",
+    "tests": 2195,
+    "passed": 2195,
+    "failed": 0,
+    "skipped": 0
+  },
+  "r04FocusedTests": 18,
+  "coordinatorInterruptedExternalStepCases": 23,
+  "nodeInterruptedProcessStepCases": [
+    "stop",
+    "launch pointer",
+    "start"
+  ],
+  "browser": {
+    "command": "node tests/cluster-update-r04-run.mjs",
+    "passed": 13,
+    "checks": [
+      "Employee sign-in works through strict installed-browser compatibility checks",
+      "The loaded HTML carries its exact original release identity",
+      "App updates clearly explains the remaining Windows setup",
+      "The publisher trust requirement is explicit",
+      "An uncommissioned store cannot choose an executable update",
+      "Apply cannot be enabled by bypassing the missing supervisor",
+      "A stale browser mutation is refused before creating a cart",
+      "The recovery notice explains that current entries remain",
+      "A release mismatch never reloads or erases the unfinished address",
+      "Stale-client refusal preserves every saved cart and sale",
+      "The update notice fits a 1024-pixel register screen",
+      "The full update-readiness and stale-client path has no uncaught browser error",
+      "No carrier, card, printer or external service was contacted"
+    ],
+    "errors": [],
+    "external": [],
+    "strictReleaseChecks": true,
+    "actualFullApp": true,
+    "actualTls": true,
+    "registers": 3,
+    "cleanup": {
+      "pid": 22280,
+      "exitCode": 0,
+      "portsClosed": true,
+      "ownedResourcesOnly": true
+    }
+  },
+  "sourceFence": {
+    "files": 1449,
+    "beforeFiles": 1449,
+    "sourceByteDifferences": 0,
+    "changed": []
+  },
+  "softwareCapabilities": [
+    "Exact startup release identity and original HTML token; stale/legacy browser writes refused before local/forwarded actions",
+    "Independent receiver preflight plus installed peer checks for register TLS and signed continuity mutations",
+    "Strict Ed25519 manifest/archive/tree verifier with synthetic test keys only",
+    "Protected CAS/idempotent update coordinator with durable pre-effect intents",
+    "Real isolated-directory staging, retained previous app and stop/pointer/start recovery",
+    "Code-only rollback preserves current business and physical-device bytes",
+    "Health-only held startup before any store/network/continuity/background initialization",
+    "Truthful owner readiness menu with unavailable Apply until publisher/supervisor/devices checked"
+  ],
+  "remainingAcceptance": [
+    "R03 persistent Windows supervisor commissioning and original startup/shortcut migration",
+    "Persistent authority maintenance barrier and cross-node plan recovery; no promotion or independent store fallback",
+    "Fresh all-node preservation and original authority-head verification before coordinated resume",
+    "R12 acknowledgments protecting every active browser before drain",
+    "Production publisher custody, signed release manifest and separately provisioned public trust",
+    "First legacy rollout and independent Windows-PC power/partition/install/rollback rehearsals",
+    "Physical Zebra, cash drawer and other hardware acceptance"
+  ],
+  "authenticode": {
+    "nodeRuntimeSigningIsNotAppSigning": true,
+    "applicationAuthenticodeVerified": false
+  }
+}

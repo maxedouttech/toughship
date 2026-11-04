@@ -75,3 +75,15 @@ after the exact extracted ZIP passed45 setup checks. It preserved35 protected
 files,17 saved carts, the open drawer shift and20% markup, with zero installed
 source differences. Machine evidence is output/release234-final/installed-parity.json.
 This is not acceptance of physical devices, real-store networking or accounts.
+
+Signed cluster-update validation
+-------------------------------
+
+`node scripts/release/verify-signed-release.mjs MANIFEST PUBLISHER_TRUST ARCHIVE
+EXTRACTED_FOLDER` verifies an exact detached Ed25519 manifest, explicitly
+provisioned publisher public-key fingerprints, archive and extracted files. It
+performs no installation and does not claim application Authenticode signing.
+No production signing identity or trust key is supplied. Coordinated installation
+also requires the commissioned R03 Windows supervisor, persistent authority pause,
+verified backup and all-browser drain. See docs/App-Updates.md and
+R04-Coordinated-Updates-Design.md. The standalone updater still refuses clusters.

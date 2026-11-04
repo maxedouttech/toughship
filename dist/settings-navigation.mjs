@@ -15,6 +15,7 @@ const words=value=>String(value).toLocaleLowerCase('en-US').replace(/[^\p{L}\p{N
 const setButtonText=(button,text)=>{if(!button||button.textContent.trim()===text)return;const label=button.querySelector('.ss-icon-label');if(label)label.textContent=text;else{const svg=button.querySelector(':scope > svg');button.replaceChildren();if(svg)button.append(svg);button.append(document.createTextNode(text));}};
 // Existing live nodes and their original handlers are retained.
 const DEFINITIONS=[
+ ['#manager-app-updates','app-updates','App updates','staff','Check one approved update for every register and the store backup device.','version upgrade release install rollback compatibility'],
  ['#manager-setup-guide','setup-guide','Friendly setup guide','store','Set up the store one step at a time, with pictures and saved progress.','first start setup welcome onboarding wizard help beginner'],
  ['#store-form','store-details','Store name, address & shipping prices','store','Change store details, markup or the extra shipment fee.','address zip phone contact markup percentage 20 pickup business'],
  ['#store-identity-settings','store-identity','Company name, logo & color theme','store','Make the whole counter feel familiar with your company name, saved logo and color theme.','branding personalize identity company welcome colors theme'],

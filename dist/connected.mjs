@@ -1,3 +1,4 @@
+import './release-client.mjs';
 import {applyStoreSettings,packageData,copyText,announce,clearQuotes,invalidateManualQuoteDrafts,setShipmentDraftReview} from './app.mjs';
 import {requestLocalJson} from './local-api-response.mjs';
 import {isCounterSession,requireCounterSession} from './counter-session-core.mjs';

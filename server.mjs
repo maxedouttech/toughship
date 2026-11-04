@@ -1,3 +1,6 @@
+export const MANAGED_MAINTENANCE_PROTOCOL=1;
+import {readUpdatePause,createUpdateMaintenanceServer} from './lib/update-maintenance.mjs';
+import {RUNNING_RELEASE,releaseToken,assertReleaseToken,mutation} from './lib/release-compatibility.mjs';
 import http from 'node:http';
 import {readFile, realpath} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -13,8 +16,10 @@ const policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
 
 function sendJson(res, status, value) {res.writeHead(status, {'Content-Type': 'application/json; charset=utf-8'}); res.end(JSON.stringify(value));}
 
-export async function createAppServer({store,security,apiHandler,publicDir=defaultRoot,fetchImpl=globalThis.fetch,storeNetworkRuntime,networkOptions,continuityRuntime,continuityOptions,apiOptions={},storeOptions={},securityOptions={}}={}) {
-  const customApi=!!apiHandler;
+export async function createAppServer({store,security,apiHandler,publicDir=defaultRoot,fetchImpl=globalThis.fetch,storeNetworkRuntime,networkOptions,continuityRuntime,continuityOptions,apiOptions={},storeOptions={},securityOptions={},releaseOptions={},maintenanceOptions}={}) {
+  if(maintenanceOptions){const pause=readUpdatePause(maintenanceOptions.readPauseState);if(pause.paused)return createUpdateMaintenanceServer({release:releaseOptions.identity||RUNNING_RELEASE,initialPause:pause,...maintenanceOptions});}
+  const customApi=!!apiHandler,releaseIdentity=releaseOptions.identity||RUNNING_RELEASE,enforceRelease=releaseOptions.enforceBrowser??(!store&&!customApi);
+  const checkRelease=(req,url)=>{if(!enforceRelease||!mutation(req.method))return;assertReleaseToken(req.headers['x-shipsimple-browser-release'],releaseIdentity);if(url.pathname.startsWith('/api/helper/')&&req.headers['x-shipsimple-helper-protocol']!==undefined&&req.headers['x-shipsimple-helper-protocol']!=='1')throw new SecurityError(409,'Update the ShipSimple browser helper before using it again.','RELEASE_HELPER_MISMATCH');};
   const continuityModule=!customApi||continuityRuntime?await import('./lib/continuity-runtime.mjs'):null;
   const continuityDirectory=continuityOptions?.directory||((store?.directory||storeOptions.directory)?path.join(path.dirname(store?.directory||storeOptions.directory),path.basename(store?.directory||storeOptions.directory)+'-Continuity'):!store&&process.env.LOCALAPPDATA?path.join(process.env.LOCALAPPDATA,'ShipSimple-Continuity'):undefined);
   const bootstrap=!customApi&&!continuityRuntime&&(!store||store.directory||continuityOptions?.directory)?await continuityModule.readContinuityBootstrap({...continuityOptions,directory:continuityDirectory}):null;
@@ -53,7 +58,8 @@ export async function createAppServer({store,security,apiHandler,publicDir=defau
     await buildApi();
   }
   const dispatchApi=async(req,res,url,auth)=>{
-    if(url.pathname==='/api/health'&&req.method==='GET'){sendJson(res,200,{app:'shipsimple',protocol:2,version:APP_VERSION,status:'ok'});return true;}
+    checkRelease(req,url);apiHandler.guardUpdates?.(req,url);
+    if(url.pathname==='/api/health'&&req.method==='GET'){sendJson(res,200,{app:'shipsimple',protocol:2,version:APP_VERSION,status:'ok',release:releaseIdentity});return true;}
     const work=async response=>{const session=security.getSession(req,response,auth||runtime?.localContext?.());return runWithStation(auth||stationFromSession(session),async()=>{runtime?.noteMutation?.(req,response,url);return apiHandler(req,response,url,{store,security,session});});};
     return continuity?continuity.wrapBusiness(req,res,url,work):work(res);
   };
@@ -66,8 +72,10 @@ export async function createAppServer({store,security,apiHandler,publicDir=defau
       if(!['127.0.0.1','::ffff:127.0.0.1'].includes(address)||req.headers.host!==`127.0.0.1:${req.socket.localPort}`)throw new SecurityError(403,'ShipSimple is available only on this computer.','host_rejected');
       if(!req.url?.startsWith('/')||req.url.startsWith('//'))throw new SecurityError(400,'Invalid request.','invalid_request');
       const url=new URL(req.url,`http://${req.headers.host}`);
-      if(url.pathname==='/api/health'&&req.method==='GET')return sendJson(res,200,{app:'shipsimple',protocol:2,version:APP_VERSION,status:'ok'});
+      if(url.pathname==='/api/health'&&req.method==='GET')return sendJson(res,200,{app:'shipsimple',protocol:2,version:APP_VERSION,status:'ok',release:releaseIdentity});
       if(url.pathname.startsWith('/api/')){
+        if(url.pathname==='/api/release'&&req.method==='GET')return sendJson(res,200,{release:releaseIdentity,enforced:enforceRelease});
+        checkRelease(req,url);apiHandler.guardUpdates?.(req,url);
         // A protective lock must discard this browser's credential even when
         // the shared store cannot save its normal sign-out audit. The original
         // request still carries its cookie for the ordinary audited path.
@@ -85,6 +93,7 @@ export async function createAppServer({store,security,apiHandler,publicDir=defau
       const landing=continuity?.backendMode?.()==='arbiter'?'witness-status.html':'index.html',target=path.resolve(root,requested==='/'?landing:requested.slice(1));
       if(!target.startsWith(root+path.sep)||!types[path.extname(target).toLowerCase()])throw new SecurityError(404,'Not found.','not_found');
       let actual,data;try{actual=await realpath(target);if(!actual.startsWith(root+path.sep))throw Error();data=await readFile(actual);}catch{throw new SecurityError(404,'Not found.','not_found');}
+      if(path.extname(actual).toLowerCase()==='.html')data=Buffer.from(data.toString('utf8').replace('<head>','<head><meta name="shipsimple-release" content="'+releaseToken(releaseIdentity)+'">'));
       res.writeHead(200,{'Content-Type':types[path.extname(actual).toLowerCase()]});res.end(req.method==='HEAD'?undefined:data);
     }catch(error){
       if(res.headersSent)return res.end();
@@ -95,7 +104,7 @@ export async function createAppServer({store,security,apiHandler,publicDir=defau
   server.requestTimeout=120000;server.headersTimeout=15000;server.keepAliveTimeout=5000;server.maxHeadersCount=50;
   const closeResources=()=>closing??=(async()=>{await continuity?.close?.();await runtime?.close?.();await apiHandler.close?.();})();
   server.once('listening',()=>{listening=true;server.startupPromise=(async()=>{await runtime?.onListening?.();await continuity?.onListening?.();})();server.startupPromise.catch(()=>{});});
-  server.storeNetworkRuntime=runtime;server.continuityRuntime=continuity;server.closeResources=closeResources;
+  server.releaseIdentity=releaseIdentity;server.storeNetworkRuntime=runtime;server.continuityRuntime=continuity;server.closeResources=closeResources;
   server.on('close',()=>{listening=false;closeResources().catch(()=>{});});
   return server;
 }

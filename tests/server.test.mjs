@@ -5,6 +5,7 @@ import {once} from 'node:events';
 import {mkdtemp, writeFile, readFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
+import {RUNNING_RELEASE} from '../lib/release-compatibility.mjs';
 import {createAppServer} from '../server.mjs';
 import {createMemoryStore} from '../lib/store.mjs';
 import {probeServer} from '../windows/launcher.mjs';
@@ -43,7 +44,7 @@ function rawRequest(port, requestPath, headers = {}) {
 test('server serves local files with security headers and a session-free health check', async t => {
   const {base, port} = await start(t);
   const health = await fetch(`${base}/api/health`);
-  assert.deepEqual(await health.json(), {app: 'shipsimple', protocol: 2, version:APP_VERSION, status: 'ok'});
+  assert.deepEqual(await health.json(), {app: 'shipsimple', protocol: 2, version:APP_VERSION, status: 'ok',release:RUNNING_RELEASE});
   assert.equal(health.headers.get('set-cookie'), null);
   const page = await fetch(base);
   assert.equal(page.status, 200);
