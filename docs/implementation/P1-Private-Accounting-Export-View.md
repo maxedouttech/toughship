@@ -1,0 +1,9 @@
+# Private accounting-export view
+
+The actual browser baseline reproduced late options being adopted by another authorized employee, a completed preview rendering for a Bookkeeper without private-cost access, and an accepted ZIP reply causing a download after the employee changed. The test uses synthetic records and holds responses only after the original service accepted them.
+
+The export UI now uses the shared stable employee/policy/owner/register scope and the current private-cost capability. A staff change, new owner lease, policy change or real expiry masks the old body immediately, even during loading. The old preview, review approval and file URL are cleared. Every run owns its loading state; an older success, error or finally callback cannot populate, clear or unlock a later view. A late ZIP response cannot create a Blob or click a download link. Current reviewed downloads verify their size/hash and retain a temporary URL only until revocation; closing or masking the view revokes it immediately.
+
+Only date range and the optional employee-time selection are remembered per original employee in this window. Reopening is deliberate and checks current access. It never restores a financial preview, a review checkbox, a ZIP or a request to review/export automatically. The existing markup and theme are retained; controls preserve their original disabled state through loading.
+
+The final browser walkthrough includes authorized-employee and restricted-Bookkeeper switches under an unchanged owner lease, a newer view loading before an older reply settles, external owner lock, a late error, separate safe date recall and a fresh deliberately reviewed ZIP download. The original paid receipt remains exact. This frontend change does not alter accounting source calculations, export contents or the separately implemented server request-scope guards. No live store or physical device is touched.
