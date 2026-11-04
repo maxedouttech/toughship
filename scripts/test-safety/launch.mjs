@@ -14,4 +14,4 @@ try{
  // the private run root without manufacturing a normal-closed receipt.
  console.error('Test run root retained for checked shutdown evidence: '+execution.descriptor.root);
  process.exitCode=code;
-}catch(error){console.error(error.message);if(execution)console.error('Registered run root retained: '+execution.descriptor.root);process.exitCode=1;}
+}catch(error){console.error(error.message);if(execution)console.error('Registered run root retained: '+execution.descriptor.root);else if(error.testRunRegistration)console.error('Incomplete test registration retained: '+JSON.stringify(error.testRunRegistration));process.exitCode=1;}
