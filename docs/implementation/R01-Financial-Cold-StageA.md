@@ -24,6 +24,10 @@ state reference; opening a reader does not clone a second complete projection.
 * Original request lookup, cumulative refund cents/quantities, and sorted stock
   movement UUID pages are explicit reader operations. Returned originals do not
   gain provenance fields that would change financial or source fingerprints.
+* Ordered creation-date pages and exact UUID relations are explicit source
+  capabilities. Current-shift and closure lookups require supported original
+  indexes; a missing capability fails closed. Legacy adapters sort only original
+  IDs and retain the existing tie order, without copying full financial bodies.
 
 Legacy adapters are explicit and limited to the existing complete v1-v3 state.
 An engine advertising `financialColdStateAvailable:true` cannot fall back to
@@ -43,6 +47,7 @@ original point/scan adapters; collecting all financial records is not allowed.
 | Carrier invoice review | Fetch only matching original sales via point reads; preserve exact paid shipping subtotals and package links. |
 | Source payment proof helpers | Keep exact frozen source-tax/subtotal/gross and original refund allocations. Storage/access failures never mean unpaid. Duplicate saved payments force review. |
 | Receipt / saved-sale search API | Bounded original sale views and refund pages, with exact cumulative per-line quantities/tax/cents and captured-head cursor. Original refund-request lookup recovers an accepted/lost reply outside the visible page without another refund POST. Printed receipt totals and refund entry use the complete summary. Ordinary short-history DTOs remain unchanged. |
+| Cash drawer reads | Stream original sales, refunds and movements into the selected shifts’ exact totals. Keep each register’s current shift, starting cash and closure separate. Cash movement history uses head-bound pages and an exact original request lookup; an accepted/lost response never depends on the first visible page. |
 
 Distinct async `validate*LinksReader({...existingInputs,registerReader})` adapters
 now cover purchasing, stocktake, private completed drafts, return charges, carrier
@@ -57,7 +62,7 @@ originals and recheck access before returning.
 | Remaining consumer | Required conversion / invariant |
 | --- | --- |
 | Remaining register internal reads | Replace paid-cart/payment-return and internal synchronous sale/report projections before activation; API receipt/search conversion does not make those internal paths cold-safe. |
-| Register totals / tills / settlements | Stream source totals, preserve exact station drawer closure and opening cash. Closed till data must not become a live drawer. |
+| Register internal totals / settlements | The read-only cash drawer API is converted. Internal synchronous `publicState`, financial write totals and settlement projections still need conversion before activation; closed till data must never become a live drawer. |
 | Retail / accounting / shipping reports | Bounded aggregation and point source closures; current head/fingerprint checks; no full-cold source materialization or invented historical retail cost. |
 | Purchases, manual continuation, forwarding, closeout | Async preparation with synchronous trusted final guards under the same original store/authority. Missing or unreadable originals cannot authorize payment/label replay. |
 | Account / mail / notification validators | Reserved for the collaborating backend agent after private UI race fixes. Preserve original invoice/tax/payment/forwarding/notification source identities. |
