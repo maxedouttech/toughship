@@ -1,0 +1,101 @@
+{
+  "kind": "bounded_mail_payment_custody_fence_verification",
+  "base": "36a49aa603862c9bb8dc0a0b1e9f30479e2c5298",
+  "inheritedPickupBase": "65a24f9d866678c58f07628b79f3f7135634fd67",
+  "branch": "fix/mail-related-payment240",
+  "startedAt": "2026-11-04T17:10:46.051Z",
+  "recordedAt": "2026-11-04T17:10:56.605Z",
+  "runtime": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "sourceHashes": {
+    "lib/mail-services.mjs": "5c8bf540fb658078a3fe2098652766bbfbdd3ff54f1814b566557d64323b75b0",
+    "lib/mail-services-store.mjs": "0f09d05e1108b80f32bbac41ea323427c6c612ee66c136c672bd391a389fa457",
+    "lib/payment-access-context.mjs": "b6538f87afa363958c4c182b0903eacaf04ff911f22c9371538e7f34cf360f4c",
+    "lib/financial-payment-guards.mjs": "5c3a4335cfa0f5ee53b62a91492b2d581fcc7cfe59116a62360adc0a7b8bdc3b",
+    "lib/financial-proofs.mjs": "df9fa3677027cbc7e1719f97d8630abb1f06a551a13fc2f8eacb2f96d7968fde",
+    "lib/financial-reader.mjs": "60f6956d49822697c628c37d0069c264071f6d1d3d47ce9e1e7dcc40a4e93e39",
+    "lib/register-store.mjs": "6bc733fa7f633a2c908638b0ac14b469590b3af85cd4fce36bf9c4082d33a2c0",
+    "lib/register.mjs": "53b9aef531c40ea116abac105e6b681f581f214c9a4caddb37e2c78eacb148ee",
+    "lib/continuity-context.mjs": "9cd98d19f0da7a022be3411f7ed7aadd95554096948fdd8928f2fea2691648c8",
+    "lib/station-context.mjs": "5df4a46fd1454bfeb9dcfd2e1b198e282580361e9430bd70add3c2ba7112425d",
+    "lib/staff.mjs": "e9aa54540164d5da74d36b9824a92e31cee6220beb6bc6c0ace7162684355539",
+    "dist/staff-policy-core.mjs": "cec5afbe27b05c0661ab511d929b9448e25301b03c34b9d69f0cd9ca2aeba62d"
+  },
+  "testHashes": {
+    "tests/mail-related-payment-fence240.test.mjs": "7982d678245b14413d5a587ff1429615afaf2426281788d665faeacf1ea0c19b",
+    "tests/mail-pickup-payment-fence240.test.mjs": "b337fcf599684e0e4a7c535c8a258895cb1959fe512919e6fe34493999dc1719",
+    "tests/mail-services.test.mjs": "c6cbac3f8e8cc619ec7fafd803a6a6ea3d7a3c947ffb9612c0660caf2e8e40ec",
+    "tests/mail-services-extras.test.mjs": "6fd6ae8b9963330b8e91ee781ca2791c796867c71169896e4cace3a15ffeaedd",
+    "tests/mailbox-rate-recovery270.test.mjs": "d51fe812006cea00e6a31efd9ce724ad329a162b1f6cdd5ce2c10aed70499e0d",
+    "tests/mailbox-changes.test.mjs": "5dae927b63f476f54d70c8507e46302bd7947e56dba7d3ecae4cf1047c60098e",
+    "tests/mailbox-setup.test.mjs": "9ef2bb71439edef345121cf0e82e59109420ed72c4de4c091a70107c59ceabb8",
+    "tests/mailbox-wall.test.mjs": "2674590d5af94cd0a2f6e348372643e473825778f8f362099962a76843163123",
+    "tests/mailbox-forms.test.mjs": "4690531946a774751521d42f946fd0e2990ce01cb8bb3b9a81cca20639e55966",
+    "tests/phase27-mailbox-payments.test.mjs": "66355ecfef79885c781df3f3148c06cc2b4815ba5488130543ae3d33219ab067",
+    "tests/forwarding-payment.test.mjs": "3c447040aaf17c9db6b6703900b7bd96736d0755b03708fc40b0766adcc45f1c",
+    "tests/register218-mailbox.test.mjs": "c6b2ba18ad7abb871177dd1e409415fa36122e4d644fbf58f867197dcbe08cb9",
+    "tests/mailbox-stations30.test.mjs": "c84934cc1c9ba09a5878a79aaf0939b2d12f9efe4f8b7f4b3d9384e4bdb3a66c"
+  },
+  "sourceStable": true,
+  "testsStable": true,
+  "baseline": {
+    "tests": 23,
+    "failed": 21,
+    "passedAlreadySafeControls": 2,
+    "sourceCommit": "36a49aa603862c9bb8dc0a0b1e9f30479e2c5298",
+    "log": "output/mail-related-payment-before.tap",
+    "sha256": "d794eaa1eac0888c1aa10097a69041735e7e0a9817e23036f95046c797732546"
+  },
+  "combined": {
+    "command": [
+      "runtime/node.exe",
+      "--test",
+      "tests/mail-related-payment-fence240.test.mjs",
+      "tests/mail-pickup-payment-fence240.test.mjs",
+      "tests/mail-services.test.mjs",
+      "tests/mail-services-extras.test.mjs",
+      "tests/mailbox-rate-recovery270.test.mjs",
+      "tests/mailbox-changes.test.mjs",
+      "tests/mailbox-setup.test.mjs",
+      "tests/mailbox-wall.test.mjs",
+      "tests/mailbox-forms.test.mjs",
+      "tests/phase27-mailbox-payments.test.mjs",
+      "tests/forwarding-payment.test.mjs",
+      "tests/register218-mailbox.test.mjs",
+      "tests/mailbox-stations30.test.mjs"
+    ],
+    "tests": 150,
+    "passed": 150,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "exitCode": 0,
+    "log": "output/mail-related-payment-regression.tap",
+    "sha256": "a5c60fcb64f007174f1ebf0a4d815424f90c784b141c7818b27acffe6cc91c64"
+  },
+  "focused": {
+    "newRelatedTests": 23,
+    "inheritedPickupTests": 11,
+    "protectedEncryptionAndNativeLockNegativeCases": 20,
+    "strictRuntimePlainProofNegative": 1,
+    "postRenameAcceptedTruthControls": 2
+  },
+  "boundaries": {
+    "actualCanonicalRegisterPayAndRefund": true,
+    "actualProtectedSyntheticAesFileAndNativeRename": true,
+    "syntheticContinuityLockController": true,
+    "syntheticOriginalActorCheck": true,
+    "directModelPlainProofCompatibilityOnlyWithoutPaymentContext": true,
+    "actualMainApiNewTests": false,
+    "newBrowserProof": false,
+    "newSchema": false,
+    "newCaps": false,
+    "newCanonicalFinancialFormat": false,
+    "realStoreTouched": false,
+    "liveCardCarrierOrPhysicalDeviceAcceptance": false,
+    "tempRootsIdentityCheckedAndRemoved": true,
+    "noPostRenameAuthorizationGate": true
+  }
+}
