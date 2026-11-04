@@ -156,3 +156,6 @@ body.counter-station.cs-shell #retail-inventory-dialog[data-inventory-view="migr
 body.counter-station.cs-shell #retail-inventory-dialog[data-inventory-view="migration"]>.ri-foot{flex:0 0 auto;position:relative;bottom:auto;z-index:5}
 
 .ri-availability{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 18px;margin:0 0 20px;border:1px solid var(--ui-border,#bed2d6);border-radius:12px;background:var(--ui-soft,#e8f1ee);color:var(--ui-text,#203d47)}
+
+/* Keep import recovery in place without crowding an ordinary item editor. */
+#retail-inventory-dialog[data-inventory-view=editor]>.import-draft-panel{display:none}
