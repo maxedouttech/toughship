@@ -2,7 +2,7 @@
   "format": "shipsimple-implementation-verification-v1",
   "version": "2.40.1",
   "date": "2026-11-04",
-  "verifiedAtUTC": "2026-11-04T21:36:04.257Z",
+  "verifiedAtUTC": "2026-11-04T21:42:22.774Z",
   "scope": "Original mail-fee source admission, protected employee/native save boundaries, simultaneous payment and charge review, explicit original-receipt recovery, immediate private ZIP cleanup, tracking and shipping-overview output privacy, common owner PIN typing and delayed replies, and tracked accessibility fixtures; full regression matrix",
   "node": {
     "tests": 2901,
@@ -67,9 +67,9 @@
         "controlled": 0,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release2401-candidate4/browser-4-proof.json",
-        "proofSha256": "99a65cc72d9ee48af42f2aad54c8d38d57368ef03a345e281f0926faded266db",
-        "rawSummarySha256": "01612a085c6d250e4d4a851d960da8c0623708756db49ff5f407edb40532fd54"
+        "proofPath": "output/release2401-candidate4/browser-4-docs-proof.json",
+        "proofSha256": "dcf27dfaa449b639e00f24926cb7ffb2acc261dc63dc9520e20af54104faf5ad",
+        "rawSummarySha256": "07005511b2d5e979b332e69a8d993ed1acda7f391b34d6d2f7fc331d204c9a1e"
       },
       {
         "name": "Themes and keyboard pickup",
@@ -78,9 +78,9 @@
         "controlled": 0,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release2401-candidate4/browser-5-proof.json",
-        "proofSha256": "82dd5c39f2637d09dc186d1754d5cd7eeaf208dc4f72f615a5345fffe081f77e",
-        "rawSummarySha256": "5e2bb9d43975be21b58f97011f059290e36498ac194a017a97568de06d2b58df"
+        "proofPath": "output/release2401-candidate4/browser-5-docs-proof.json",
+        "proofSha256": "3e72fb3e4c7709ab0d30f238b55bdbba06a6f0b5c55c0ea6a2671964a9ebe15a",
+        "rawSummarySha256": "337d2e1f2af8bcde17c1a50b09c62423cc2364c34bf5abbf82448d76471b35ad"
       },
       {
         "name": "Address units and return labels",
@@ -166,9 +166,9 @@
         "controlled": 1,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release2401-candidate4/browser-13-proof.json",
-        "proofSha256": "697a7f750a30a99b650b7561f7e657f8935d4a6a3d555e7d86fcfee7f6f11f86",
-        "rawSummarySha256": "459c99f2986ac0bac259a41f8eeaac4aff3d8f085a897372ba63ff12ef242ecf"
+        "proofPath": "output/release2401-candidate4/browser-13-docs-proof.json",
+        "proofSha256": "c7e898607d72528b6103b81de721cedc6193cd79b8dfc96d810b3579f2332d13",
+        "rawSummarySha256": "1b31de764d65b9086c8c3f23aaa55dbf95f29f84743c0661f6ce8996e2cd4ae1"
       },
       {
         "name": "Find and store trial regression",
@@ -177,9 +177,9 @@
         "controlled": 8,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release2401-candidate4/browser-14-proof.json",
-        "proofSha256": "d7e96203890b926c5fd53375a991db610c1b2fe92b740f9cc40e1dfffc620594",
-        "rawSummarySha256": "bb9991357eb38c2db0f6d249aa4bb0a08ae1296552a27ce613eeac42fd4aef0a"
+        "proofPath": "output/release2401-candidate4/browser-14-docs-proof.json",
+        "proofSha256": "934dbe4d4be5c74e96819f06bb6b9d015e7958bb0cfbf6affa2b235568884c18",
+        "rawSummarySha256": "b94c7e7816965c2431a24500132d7c94bf44c438504630a613fcb3c892f690f9"
       },
       {
         "name": "Retired catalog owner workflow",

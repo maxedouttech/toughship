@@ -1,6 +1,6 @@
 # ShipSimple 2.40.1 verification
 
-Verified 2026-11-04T21:36:04.257Z. Fresh source-bound checks passed: **2901/2901 Node tests** and **2111/2111 browser assertions** across 53 suites. Browser totals are 1823 main assertions and 288 explicitly controlled assertions. No Node failures, skipped tests or cancellations are included as passing evidence.
+Verified 2026-11-04T21:42:22.774Z. Fresh source-bound checks passed: **2901/2901 Node tests** and **2111/2111 browser assertions** across 53 suites. Browser totals are 1823 main assertions and 288 explicitly controlled assertions. No Node failures, skipped tests or cancellations are included as passing evidence.
 
 This maintenance update keeps original mail-service fees consistent with simultaneous register payments, owner waivers and price corrections. An original package or mailbox remains protected through its native save. A payment accepted in the register but not yet linked to its mail charge blocks a conflicting waiver or replacement. The exact original receipt can be found and opened without creating another cart or collecting more money; recording that receipt against the exact charge remains a separate deliberate action. Ordinary shelf or contact corrections retain their own audited path.
 
