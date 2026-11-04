@@ -84,7 +84,7 @@ async function resumeCheckout(){
     if(sequence!==jobLoadSequence||!checkoutAccess()||!dialog.open)return;
     if(fresh.stationId&&fresh.stationId!==context().state?.station?.id)throw Error('This shipment is at another register. Open Register → Unfinished sales there to continue it.');
     job=fresh;
-    if(job.status==='prepared'&&fastCashActive&&fastCash.snapshot()?.cart){await fastCash.resume(job);return;}
+    if(job.status==='prepared'&&fastCashActive&&fastCash.snapshot()?.cart){const originalCartId=fastCash.snapshot().cart.id;if(await fastCash.resume(job))return;if(sequence!==jobLoadSequence||!checkoutAccess()||!dialog.open)return;job.resumeCartId=originalCartId;}
     if(job.status==='prepared')job.registerPayment=await api('/api/register/shipping/'+encodeURIComponent(job.id)+'/payment',undefined,'GET');
     if(sequence===jobLoadSequence&&checkoutAccess()&&dialog.open)renderJob(job);
   }catch(error){fastCash?.reset();stale=true;setError(errorMessage(error));$('label-details-form').hidden=true;$('checkout-payment').hidden=true;$('shipment-result').hidden=true;}
@@ -272,7 +272,7 @@ function renderJob(value){
 
 function renderPreparedPayment(area){
   const payment=job.registerPayment;
-  if(!payment?.paid){area.append(node('p',payment?.lookupFailed?'The saved payment could not be checked. Review Register → Saved sales before collecting any money.':'No paid register receipt is linked to these prepared details. Return to the shipment to review a current price before taking payment.','notice'));return;}
+  if(!payment?.paid){area.append(node('p',payment?.lookupFailed?'The saved payment could not be checked. Review Register → Saved sales before collecting any money.':job.resumeCartId?'Your unfinished sale is saved. Open it to check the total and enter the cash received again. No payment or label purchase has been recorded.':'No paid register receipt is linked to these prepared details. Return to the shipment to review a current price before taking payment.','notice'));if(job.resumeCartId&&!payment?.lookupFailed){const shipmentId=job.id;area.append(action('Open saved sale',()=>openRegister({cartId:job.resumeCartId,shipmentId,quoteId:job.quoteId,packingLines:job.packingLines||[],packingCatalogRevision:job.packingCatalogRevision,onPaid:()=>loadJob(shipmentId)}),'primary-button full-width'));}return;}
   paidSaleId=payment.saleId;area.append(node('p',`Payment is already saved on receipt ${payment.receiptNumber}. Do not charge the customer again.`,'notice'),action('View paid register receipt',()=>openRegister({saleId:payment.saleId}),'secondary-button full-width'));
   if(payment.fulfillmentStatus==='paid'&&!context().state?.shipping?.hold&&!job.resumeRateUnavailable){const count=jobBoxCount(job),resume=action(count>1?`Buy & print ${count} paid labels`:'Buy & print this paid label',()=>{stale=false;purchaseLabel();},'primary-button full-width');resume.id='resume-paid-shipment';area.append(node('p','This buys postage from the store’s carrier account and prints the labels. The saved customer payment will be checked again.','checkout-small'),resume);}
   area.append(node('p','An expired price, changed setup or lost browser session can require manager review. The cash receipt stays saved; do not start another payment for this package.','checkout-small'));
