@@ -1,0 +1,50 @@
+{
+  "format": "shipsimple-notification-source-ambiguity-verification-v1",
+  "sourceParent": "5465283578a8a53c02b6ee006f2b953234568c5e",
+  "tests": 33,
+  "passed": 33,
+  "failed": 0,
+  "skipped": 0,
+  "exitCode": 0,
+  "newChecks": 8,
+  "kind": "focused actual-main memory HTTP plus component and private-expiry regression; no browser/native acceptance",
+  "command": "C:/Users/maxwa/Documents/ShipSimple/worktrees/native-storage-safety2402/runtime/node.exe scripts/test-safety/launch.mjs --test --test-reporter=tap tests/notification-reference-case2402.test.mjs tests/notification-context.test.mjs tests/notifications-api.test.mjs tests/notification-templates.test.mjs tests/private-response-expiry.test.mjs",
+  "runtime": {
+    "path": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\native-storage-safety2402\\runtime\\node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "hashFileCount": 1722,
+  "sourceAndTestsBeforeAfterEqual": true,
+  "manifestSha256": "f96fe83dc2a837056ef3990853891ab809104174698e00e0308b32e80c3a6f40",
+  "fullProof": "output/notification-source-ambiguity2402/final2-proof.json",
+  "fullProofSha256": "688100305f4abc39e3d62a12755cf388329220e0e040315f7c065da6e62786b4",
+  "tap": "output/notification-source-ambiguity2402/final2-focused-memory.tap",
+  "tapSha256": "41d1a7dbd06318dbf0a41329076da3015fe5b1c25d33d6082544b92806cac979",
+  "registeredRoot": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-H8NquQ",
+  "rootRetained": true,
+  "manualCleanup": false,
+  "earlierRetainedRoots": [
+    "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-Vr3U7N",
+    "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-93FMbl",
+    "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-xA09r9"
+  ],
+  "baselineEvidenceHashes": {
+    "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\native-storage-safety2402\\output\\storage-safety2402\\notification-baseline1-result.json": "ecad70e8c17481d26cb2322bf2d8fd07e0c457ef89b50751d2d3f0b8ba7ffc1c",
+    "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\native-storage-safety2402\\output\\storage-safety2402\\notification-baseline1.tap": "337ec9a78473439c7a4b53e05aceced2b8c83e9fd35335bc0f2a4ff56668e7d4"
+  },
+  "forbiddenActualEffects": {
+    "smtp": 0,
+    "fetchOutsideLoopback": 0,
+    "print": 0,
+    "carrier": 0
+  },
+  "syntheticAcceptedTransport": true,
+  "sourceChecks": "Original memory graph and job equality; named synthetic case-twin injections explicitly accounted for. No real store inspection in this run.",
+  "nativeGuardBaseline": "Root separately reported 35 real protected files unchanged and native adversarial5/5 before authorization.",
+  "remainingBoundaries": [
+    "No global ID rewrite, data repair or accepted-history invalidation",
+    "Account/mail/cart/message selected-ID candidates remain separate",
+    "No Reader runtime activation",
+    "No native backup fixture, full application, release or physical acceptance claimed"
+  ]
+}
