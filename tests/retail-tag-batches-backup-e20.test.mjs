@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes,randomUUID,createCipheriv,createDecipheriv} from 'node:crypto';
+import {mkdtemp,readFile,writeFile,unlink,rm} from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import {createStore} from '../lib/store.mjs';
+import {createSecurity} from '../lib/security.mjs';
+import {createStaffStore} from '../lib/staff-store.mjs';
+import {createStaffService} from '../lib/staff.mjs';
+import {createRegisterStore} from '../lib/register-store.mjs';
+import {createRetailTagBatchStore,validateRetailTagBatchLinks} from '../lib/retail-tag-batches-store.mjs';
+import {createRetailTagBatchesApi} from '../lib/retail-tag-batches-api.mjs';
+import {tagAttemptsDigest} from '../lib/retail-tag-batches.mjs';
+import {createStationPrintStore} from '../lib/station-print-store.mjs';
+import {createStationPrinter} from '../lib/station-print.mjs';
+import {printerFingerprint} from '../lib/station-print-core.mjs';
+import {createBackupService,applyPendingRestore} from '../lib/backups.mjs';
+import {preparedFixture,printRequest,goodCounts,req,info} from './retail-tag-batches-fixture-e20.mjs';
+const passphrase='SYNTHETIC E20 offline backup phrase only';
+function cipher(id){const key=randomBytes(32);return {id,async encrypt(text){const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',key,iv);return Buffer.concat([iv,c.update(text),c.final(),c.getAuthTag()]).toString('base64');},async decrypt(text){const b=Buffer.from(text,'base64'),d=createDecipheriv('aes-256-gcm',key,b.subarray(0,12));d.setAuthTag(b.subarray(-16));return Buffer.concat([d.update(b.subarray(12,-16)),d.final()]).toString();}};}
+
+test('an unknown nonfinancial tag result survives protected backup and restart without blocking normal backup or authorizing an original replay on a replacement PC',async t=>{
+ const root=await mkdtemp(path.join(os.tmpdir(),'shipsimple-tags-backup-e20-'));t.after(async()=>{assert.equal(path.dirname(path.resolve(root)),path.resolve(os.tmpdir()));await rm(root,{recursive:true,force:true});});
+ const first=cipher('synthetic-e20-source'),directory=path.join(root,'Source'),store=await createStore({directory,cipher:first,restrictPermissions:false});
+ await createSecurity({store}).setupManager('824691');
+ const staffStore=await createStaffStore({directory:path.join(directory,'staff'),cipher:first,restrictPermissions:false}),staff=createStaffService(staffStore,{now:()=>Date.UTC(2026,10,4)}),person=await staff.savePerson({managerUnlocked:true},req({name:'SYNTHETIC original employee',role:'supervisor',active:true,pin:'246810'}));
+ const register=await createRegisterStore({directory:path.join(directory,'register'),cipher:first,restrictPermissions:false}),storage=await createRetailTagBatchStore({directory:path.join(directory,'retail-tag-batches'),cipher:first,restrictPermissions:false}),queue=await createStationPrintStore({directory:path.join(root,'Original Queue'),cipher:first,restrictPermissions:false});
+ const actor={kind:'staff',authenticated:true,staffId:person.id,name:person.name,role:person.role,signedInAt:1,authGeneration:'synthetic-original'},f=await preparedFixture({storage,store,register,queue,actor});
+ f.setSpoolHook(async count=>{if(count===1)throw Object.assign(Error('SYNTHETIC unknown Windows result'),{needsManualCheck:true});});
+ const result=await f.call('/batches/'+f.batch.id+'/print',printRequest(f));assert.equal(result.status,200);assert.equal(result.batch.attempts[0].status,'unknown');assert.equal(f.spools.length,1);
+ assert.equal(validateRetailTagBatchLinks({retailTagBatches:storage.read(),registerState:register.read(),staff:staffStore.read()}),true);
+ const original=storage.read(),backup=await createBackupService({store,cipher:first,restrictPermissions:false});await backup.setup({folder:path.join(root,'Backups'),passphrase,automatic:false});
+ const metadata=await backup.create(),download=await backup.download(metadata.id);assert.ok(metadata.id);assert.equal(download.bytes.includes(Buffer.from(person.name)),false);
+ const staffFile=path.join(directory,'staff','state.protected.json'),staffBytes=await readFile(staffFile);await unlink(staffFile);await assert.rejects(backup.create(),{code:'BACKUP_INCOMPLETE'});await writeFile(staffFile,staffBytes);
+ const second=cipher('synthetic-e20-replacement'),target=path.join(root,'Replacement'),targetStore=await createStore({directory:target,cipher:second,restrictPermissions:false});await createSecurity({store:targetStore}).setupManager('937462');const targetHash=targetStore.read().managerPinHash;
+ const recovery=await createBackupService({store:targetStore,cipher:second,restrictPermissions:false}),input={backup:download.bytes.toString('utf8'),passphrase},inspection=await recovery.inspect(input);await recovery.stageRestore({...input,inspectionDigest:inspection.inspectionDigest,confirmed:true});await applyPendingRestore({directory:target,cipher:second,restrictPermissions:false});
+ const recoveredStore=await createStore({directory:target,cipher:second,restrictPermissions:false}),recovered=await createRegisterStore({directory:path.join(target,'register'),cipher:second,restrictPermissions:false}),tags=await createRetailTagBatchStore({directory:path.join(target,'retail-tag-batches'),cipher:second,restrictPermissions:false}),people=await createStaffStore({directory:path.join(target,'staff'),cipher:second,restrictPermissions:false}),freshQueue=await createStationPrintStore({directory:path.join(root,'Replacement Queue'),cipher:second,restrictPermissions:false});
+ assert.deepEqual(tags.read(),original);assert.equal(recoveredStore.read().managerPinHash,targetHash);assert.equal(recoveredStore.read().shipping.verifiedAt,undefined);assert.ok(recoveredStore.read().restoreReviewRequired);assert.equal(validateRetailTagBatchLinks({retailTagBatches:tags.read(),registerState:recovered.read(),staff:people.read()}),true);
+ let newSpools=0;const replacementPrinter=createStationPrinter({store:recoveredStore,queueStore:freshQueue,nativePrinter:{listPrinters:async()=>[info],async printZpl(_request,options){options.assertCurrent();newSpools++;return {status:'queued',windowsJobId:100+newSpools};}}});await replacementPrinter.ready;
+ const owner={kind:'owner',authenticated:true,name:'SYNTHETIC replacement owner',role:'owner'},session={managerUnlocked:true,retailTagRequestAssertNow:()=>true,counterPermissionCheckNow:()=>owner,inventoryEmployeeNow:()=>owner},security={requireManager(s){assert.equal(s.managerUnlocked,true);},assertMutation(){},rateLimit(){}},api=createRetailTagBatchesApi({store:recoveredStore,security,getRegisterStore:()=>recovered,retailTagBatchStore:tags,printer:replacementPrinter});
+ async function call(route,payload){let status,value;await api.handle({method:payload===undefined?'GET':'POST'},{writeHead(code){status=code;},end(text){value=JSON.parse(text);}},new URL('http://synthetic/api/retail-tag-batches'+route),session,payload);return {status,...value};}
+ const viewed=await call('/batches/'+f.batch.id);assert.equal(viewed.batch.originalQueueAvailable,false);assert.equal(viewed.batch.needsReview,true);assert.equal(freshQueue.read().queueId,undefined);assert.equal(newSpools,0);
+ assert.equal((await call('/batches/'+f.batch.id+'/print',printRequest(f,'continue'))).code,'TAG_RECOVERY_REQUIRED');
+ await recoveredStore.update(data=>{delete data.restoreReviewRequired;const fingerprint=printerFingerprint(info);data.shipping={...data.shipping,printerName:info.name,dpi:203,widthInches:4,heightInches:6,verifiedAt:'2099-01-01',printerFingerprint:fingerprint,test:{id:randomUUID(),windowsJobId:42,printerFingerprint:fingerprint}};});
+ assert.equal((await call('/state')).profileNeedsReview,true);assert.equal(freshQueue.read().queueId,undefined);
+ const observation=await call('/batches/'+f.batch.id+'/review',req({expectedAttemptsDigest:tagAttemptsDigest(tags.read().batches[0]),goodCounts:goodCounts(f.batch,[1,0,0]),queueChecked:true}));assert.equal(observation.status,200,JSON.stringify(observation));assert.equal(observation.batch.reviews.at(-1).originalSourceAvailable,false);
+ const refused=await call('/batches/'+f.batch.id+'/print',printRequest(f,'remaining',{reviewId:observation.batch.reviews.at(-1).id}));assert.equal(refused.code,'TAG_ORIGINAL_SOURCE_UNAVAILABLE');assert.equal(newSpools,0);assert.equal(freshQueue.read().queueId,undefined);
+ const profile=await call('/profile',req({expectedRevision:0,labelSizeId:'3x2',includeBarcodes:true}));assert.equal(profile.status,200);assert.notEqual(profile.profile.queueBinding.queueId,f.profile.queueBinding.queueId);
+ const fresh=await call('/prepare',req({profileRevision:profile.profile.revision,items:f.items.map((item,i)=>({itemId:item.id,quantity:[1,3,1][i]}))}));assert.equal(fresh.status,200);assert.equal(fresh.batch.totalTags,5);assert.equal(newSpools,0);
+ assert.equal(tags.read().batches[0].attempts[0].status,'unknown');assert.deepEqual(tags.read().batches[0].items,original.batches[0].items);assert.equal((await call('/batches/'+f.batch.id)).batch.sourcesCurrent,false);
+ const preparedCurrent=await call('/batches/'+fresh.batch.id+'/print',req({expectedFingerprint:fresh.batch.fingerprint,type:'initial',reviewId:null,confirmed:true,stockLoaded:true,printerChecked:false}));assert.equal(preparedCurrent.status,200,JSON.stringify(preparedCurrent));assert.equal(newSpools,3);assert.deepEqual(preparedCurrent.batch.attempts.map(row=>row.quantity),[1,3,1]);
+ await api.close();await replacementPrinter.stop();await f.printer.stop();
+});

@@ -1034,9 +1034,9 @@
       "title": "Print a reviewed batch of price tags across multiple products",
       "phase": "speed",
       "priority": "P2",
-      "implementation": "queued",
-      "acceptance": "not_tested",
-      "owner": null,
+      "implementation": "implemented",
+      "acceptance": "software_verified",
+      "owner": "Codex E20 isolated worktree",
       "dependencies": [
         "station-local media/printer profiles",
         "safe print-job queue and attempt history",
@@ -1048,9 +1048,18 @@
         "A price change during review requires explicit refresh.",
         "An uncertain job never silently prints another full batch; reprint only reviewed originals/remaining items."
       ],
-      "evidence": [],
-      "remaining": [],
-      "updated": "2026-11-03"
+      "evidence": [
+        "docs/implementation/E20-Batch-Retail-Tags.md",
+        "docs/implementation/E20-Batch-Retail-Tags-Verification.json"
+      ],
+      "remaining": [
+        "Merge the isolated delta with current primary R01 lifecycle families, E21 item actions and request-entry guards, then run full release gates.",
+        "Commission actual Windows Zebra media/203 or 300 DPI, barcode scanning and interruption behavior at each physical register.",
+        "Paired TLS transport acceptance is not part of the synthetic E20 browser proof.",
+        "A dedicated retail printer override remains outside this existing-queue integration."
+      ],
+      "updated": "2026-11-04",
+      "notes": "Reviewed multi-product copies, immutable sources, paused original attempts, original queue identity and explicit physical-count remainder/reprint are implemented. Software proof uses protected disposable disk and fake native printing; no physical output or hardware readiness is claimed."
     },
     {
       "id": "E21",

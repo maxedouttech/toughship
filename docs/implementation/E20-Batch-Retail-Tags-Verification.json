@@ -1,0 +1,57 @@
+{
+  "feature": "E20",
+  "baselineCommit": "8dfdf7c3730e39bfcd5130045953217972257b71",
+  "date": "2026-11-04",
+  "isolatedOnly": true,
+  "versionChanged": false,
+  "node": {
+    "passed": 148,
+    "failed": 0,
+    "e20Passed": 31
+  },
+  "browser": {
+    "passed": 29,
+    "main": 17,
+    "controlled": 12,
+    "strictReleaseProofVerified": true,
+    "actualFullApp": true,
+    "protectedDisposableDisk": true,
+    "fakeNativeOnly": true,
+    "actualPairedTransport": false,
+    "physicalPrintersUsed": false,
+    "externalRequests": 0,
+    "sourceStable": true,
+    "unrelatedPreserved": true,
+    "browserClosed": true,
+    "rootConfirmedBeforeBrowser": true,
+    "rootRemoved": true,
+    "portClosed": true,
+    "release": {
+      "version": "2.37.0",
+      "protocol": 1,
+      "build": "626ee58884378564102493bfed831f0567e464809afc45fb8850f7ada7a46e20"
+    },
+    "runner": "tests/retail-tags-e20-run.mjs",
+    "summary": "output/playwright/retail-tags-e20-summary.json",
+    "controlledChecks": [
+      "A controlled print reply is held only after the original three fake Windows jobs finish",
+      "The held original requests six tags and records the employee who actually sent it",
+      "An external-tab lock immediately removes the busy tag view before the PIN handover",
+      "Scanner-shaped Enter in the owner PIN cannot unlock tag tools",
+      "The old accepted reply cannot repaint the replacement employee view or print another copy",
+      "A controlled price change during review blocks printing before a queue command is saved",
+      "Explicit refresh creates a current-price batch while keeping the original reviewed prices unchanged",
+      "An injected unknown fake spool result stops before any later product",
+      "Reload opens the saved interrupted batch without retrying its original attempt",
+      "Products never attempted default to zero good tags without pretending a queued tag physically printed",
+      "Saving physical counts does not print and clears the loaded-stock approval for the remainder",
+      "Explicit remainder sends1/3/1 copies and keeps the original unknown attempt instead of replaying the full batch"
+    ]
+  },
+  "remaining": [
+    "Current-primary merge/full release gates",
+    "Actual Zebra/media/barcode and each physical register commissioning",
+    "Paired TLS transport acceptance",
+    "Dedicated retail-printer override outside scope"
+  ]
+}
