@@ -1,0 +1,23 @@
+{
+  "scope": "R01 return-fee native approval fence",
+  "baseline": "0f29cf4649fc3b4ae3be673eafc1c94d050d0f5e",
+  "rootSource": "4abe304dece40abe25b71fd57a30464d14ad9cda",
+  "tests": 41,
+  "newProtectedRegressions": 6,
+  "fail": 0,
+  "skip": 0,
+  "log": "output/returnfee-native-review-node.log",
+  "logSha256": "be382ce5e7d90804d7f101556163f39d1ab355d6a0d41288907e5bf3cb8e8b3b",
+  "sourceSha256": "3007dc5344029e256fd1da1444aadd984be7cd3779649685017fb07911ab5686",
+  "testSha256": "82ca819329c316871d63ff1011a33894bbc043fbc264ff101315d8ea07e3a5bf",
+  "beforeFixReproLog": "output/review-returnfee-native-lock.log",
+  "beforeFixReproSha256": "ecb150350d01249a72a77e1ea66828e0fc2796db73d8dcd5de68ae62e13c6d5e",
+  "nativeContinuityLockWaitActuallyHeld": true,
+  "originalSourceAndEmployeeErrorsPreserved": true,
+  "postCommitAcknowledgementPreserved": true,
+  "realStoreTouched": false,
+  "physicalDevicesUsed": false,
+  "versionChanged": false,
+  "schemasOrLimitsChanged": false,
+  "wholeReleaseGatesRun": false
+}
