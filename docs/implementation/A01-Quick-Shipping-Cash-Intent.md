@@ -1,0 +1,9 @@
+# A01 follow-up: deliberate quick-shipping cash payment
+
+An additional actual-app audit reproduced an implicit-submit defect in the quick-shipping cash form. A six-digit numeric barcode followed by Enter, while the cash input was focused, saved one synthetic cash receipt, made one fake grouped carrier purchase and queued two fake labels. No real account, payment, printer or store data was used. The reproduction is retained under output/shipping240-scanner-intent-initial.log in the isolated shipping-ui240 worktree.
+
+The quick cash payment control is now a normal button. Form submission only cancels the browser default; the unchanged payment, original-request recovery, source/quote and purchase logic runs only when the payment button is activated. A barcode or ordinary Enter in the cash field cannot implicitly activate it. Native keyboard activation of the focused payment button remains available.
+
+The strict original-cart/PIN-resume walkthrough now has 28 checks, including numeric, alphanumeric and typed-cash Enter refusals with unchanged canonical sale count and zero buys/spools. A separate fresh-counter walkthrough has 19 checks and completes the entire genuine fake-ledger two-box cash, purchase, print-queue and deliberate-label-check path using Enter on the focused payment button. Both strict v2 wrappers pass with original-source/test identities, one unrelated saved shipment unchanged and all owned listeners/browser closed. Peer source review found no blocker; the full integrated release must be rerun after this source change.
+
+This is an input-intent fix, not a replacement for staff authorization, CSRF, original-price validation, payment idempotency or printer-result recovery. Those boundaries remain in place. It adds no automatic payment, new account or hardware claim.
