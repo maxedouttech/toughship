@@ -34,7 +34,8 @@ async function fixture(t) {
     const pending=api(request,response,new URL('http://127.0.0.1:15551'+route),{session});
     afterStarted?.();
     try {await pending;} catch(error) {return {status:error.status||500,code:error.code,raw:error.message};}
-    return {status,raw,body:JSON.parse(raw)};
+    const parsed=JSON.parse(raw);
+    return {status,raw,body:parsed,code:parsed.code};
   }
   assert.equal((await call('/api/staff/sign-in',{staffId:person.id,pin:'246810'})).status,200);
   return {store,staffStore,session,call};
