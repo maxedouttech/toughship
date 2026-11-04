@@ -1,0 +1,93 @@
+{
+  "kind": "bounded_private_output_followup_verification",
+  "recordedAt": "2026-11-04T17:03:04.048073+00:00",
+  "parent": "51e170989f25a3c11f91bd2f6d39f0c392b07a45",
+  "branch": "work/private-output-followup240",
+  "runtime": {
+    "version": "24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "sourceHashes": {
+    "lib/api.mjs": "d076dc359fd1e425ebc314f7e04d167451d31e9290b6d7de5c846562139f6deb",
+    "lib/carrier-closeout-api.mjs": "2cd08c7431d6d1f734cf0a8d87d60b103a3f7ca8bf06c8cb45a269a772f8743a",
+    "lib/mail-services-api.mjs": "8752afb2fe2aa0ade653f4034ec2c1ac1d27cae240a198afec05588f90fdde45",
+    "lib/mail-services-extras-api.mjs": "0ac023b90681174f380415050c5b36aeb014fea0022e5a116e6a47440b77fe8e",
+    "lib/mailbox-id-report-api.mjs": "728ee63603932857f75355f01c7cf6b9561df0d735805e8827a7a5c657548d37",
+    "lib/shipping-overview-api.mjs": "daec89e76e7c14fca3e9f222ccad1812566b5867fabc31f7fc41342ab75e1a4c",
+    "lib/staff-owner-read-scope.mjs": "75c95dc9c7ccb5d066ec720ff761fe01b28fed3447a2a1867fd9dae73a916e53"
+  },
+  "testHashes": {
+    "tests/accounting-export-api.test.mjs": "3dcad1db1304d7211f7e70f779d80c940a88f1fce6cec8a1897d0d65f53dd631",
+    "tests/carrier-billing-native-review240.test.mjs": "38eb25284bfe8cca4b238ce7eb086ab94036a2dc2b5a0b2d3b9ad0f4fa808691",
+    "tests/carrier-billing222.test.mjs": "27a93bc5ce3c78ee230d273f3d801b527e2fa6b5bf1bacc523895ef072089ccd",
+    "tests/carrier-closeout.test.mjs": "3794b8d773220236b6c17f13a3ccd8c9ec771ac9e457d874114fcb1449372728",
+    "tests/customer-accounts.test.mjs": "a210e7351ab9e1d0cdd50cf6dffe17c07115e11be7b50e6ab492948f5c4690ee",
+    "tests/customer-import-attribution233.test.mjs": "cdfbbc11b01bc2e4748aba63b44a031c49428768d7f4d1d5818a15860dcb9326",
+    "tests/customer-import.test.mjs": "245fb452bf0b9e560bebe576711522c1cbe3781add85975fcb8aca4f09d13ead",
+    "tests/label-designer.test.mjs": "695f96acee5c042c24ad280240ca83304034f1227100332f90695fd7e1462592",
+    "tests/mail-services-extras.test.mjs": "6fd6ae8b9963330b8e91ee781ca2791c796867c71169896e4cace3a15ffeaedd",
+    "tests/mail-services.test.mjs": "c6cbac3f8e8cc619ec7fafd803a6a6ea3d7a3c947ffb9612c0660caf2e8e40ec",
+    "tests/mailbox-forms.test.mjs": "4690531946a774751521d42f946fd0e2990ce01cb8bb3b9a81cca20639e55966",
+    "tests/mailbox-id-report-api.test.mjs": "a01d21bd399cf6b8ba9ee3370a46b2276b7286950dcdd72a5633391b4b8065e4",
+    "tests/mailbox-id-report.test.mjs": "ad06ba1cfff5de9724edecaf286da76f1473002fbf89eaa11f08e66f6c6aa4d2",
+    "tests/notifications-api.test.mjs": "c80949c1750af04d33129f2ebeb0fbca99861de1a274ce974f29f95573c687eb",
+    "tests/notifications.test.mjs": "62a1b0c91621a343f2c7e446e75054e5c2ffcc4e71e9a3889d7a5659724dd45e",
+    "tests/owner-health-canonical240.test.mjs": "8746df4dcb4dc1cbe2dd950ab4a8b6d4b798b81e4a88fe581dc4fb2d2f843b81",
+    "tests/payment-effect-guards-stagea240.test.mjs": "8cef98035ebb5f740ff6439c6713dbf19d9da2e3d3986d71cf3f19c08c469039",
+    "tests/payment-guards-stagea240.test.mjs": "4e58b9c8ebb3aa814655f2b51372e32412a37a11f69e61f32a25e47c2a303c3d",
+    "tests/payment-native-commit-stagea240.test.mjs": "0b947fa5f23feeaf8f121089be13c0d78cbf523cd725388c9e32052e25887828",
+    "tests/private-output-followup240.test.mjs": "d7ce6f9448e647f6d08de7ca943bddec6737a3ad9e3f255e08a1dd1efc756f4a",
+    "tests/private-output-main240.test.mjs": "b901560ced79046a31e5f60bd25a275ff38d91057f6c18e69b0099ef3428bf85",
+    "tests/private-output-services240.test.mjs": "a0f59db1c8d0a19a0955143c4ab74d327decc61da060c95ecaf158e8b2d6d3ec",
+    "tests/retail-tags-origin-e20.test.mjs": "81ab74955727391023af3a2e99a207681e8312c88a510f05c82db0676857f5bf",
+    "tests/shipping-overview.test.mjs": "53c3309ddcc7a3dc085166104c006601d2bbd606d8556b35012a2b7fe0b8a105",
+    "tests/source-text237.test.mjs": "cc8d891cb569f73520f36f48ea5a4ee08de67245086456c21220e97a574c703c"
+  },
+  "sourceStable": true,
+  "beforeManifest": {
+    "path": "output/private-output-followup-source-before.json",
+    "sha256": "5fa2310838f675b4e7f0fecb8e6a9c8684d07b8881ff1e997004c805e08e24de"
+  },
+  "logs": {
+    "output/private-output-followup-before.mjs": "6dc89ba5079439623141ba50bf11a2f536ed46c3da770c81ad7c0b3e772ab438",
+    "output/private-output-followup-before.log": "42dfb7c40281bd64a629be637fd115c5d17af48d1206e418405da7d7768ce384",
+    "output/private-output-followup-after.log": "4f3ef9d2ede0707d457949c98d3a36ab63886d7692512dd108a7e0909ec90716",
+    "output/private-output-followup-combined.log": "3be88515d194cbe892494a5e5e0d81535f4317f241aa65f10a2dd0983d9907f0"
+  },
+  "command": "runtime/node.exe --test tests/accounting-export-api.test.mjs tests/carrier-billing-native-review240.test.mjs tests/carrier-billing222.test.mjs tests/carrier-closeout.test.mjs tests/customer-accounts.test.mjs tests/customer-import-attribution233.test.mjs tests/customer-import.test.mjs tests/label-designer.test.mjs tests/mail-services-extras.test.mjs tests/mail-services.test.mjs tests/mailbox-forms.test.mjs tests/mailbox-id-report-api.test.mjs tests/mailbox-id-report.test.mjs tests/notifications-api.test.mjs tests/notifications.test.mjs tests/owner-health-canonical240.test.mjs tests/payment-effect-guards-stagea240.test.mjs tests/payment-guards-stagea240.test.mjs tests/payment-native-commit-stagea240.test.mjs tests/private-output-followup240.test.mjs tests/private-output-main240.test.mjs tests/private-output-services240.test.mjs tests/retail-tags-origin-e20.test.mjs tests/shipping-overview.test.mjs tests/source-text237.test.mjs",
+  "combined": {
+    "tests": 301,
+    "pass": 301,
+    "fail": 0
+  },
+  "focused": {
+    "tests": 18,
+    "actualMainHttp": 15,
+    "heldMainHttp": 12,
+    "ordinaryCounterPositives": 3,
+    "serviceCases": 3,
+    "baseline12": {
+      "missingRefusalFailures": 10,
+      "alreadyRefusedOwnerLeaseCases": 2
+    }
+  },
+  "protectedFixtures": {
+    "settingsAndStaff": "explicit synthetic memory",
+    "sidecars": "AES-GCM uniquely owned OS temp",
+    "unchangedSourceBytes": true,
+    "originalRealpathDeviceInodeChecked": true,
+    "symlinksRejectedBeforeCleanup": true,
+    "removalVerified": true,
+    "noProductionPorts": true,
+    "noRealDeviceAccountOrStore": true
+  },
+  "newBrowserClaim": false,
+  "physicalCommissioningClaim": false,
+  "canonicalWriterOrSchemaChanges": false,
+  "postEffectOriginalResultRetained": true,
+  "remaining": [
+    "Not an all-endpoints closure claim.",
+    "Utilities and operations are a separately reported follow-up.",
+    "Pickup financial/native commit code is separately owned; this delta leaves lib/mail-services.mjs unchanged."
+  ]
+}
