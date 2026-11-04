@@ -26,3 +26,21 @@ test('actual owner disabling carrier purchases after preparation blocks new cash
 test('saved prepared payment eligibility rejects loss of printer acceptance or an otherwise valid changed configuration before new cash',async t=>{
  for(const change of [s=>{delete s.shipping.verifiedAt;},s=>{s.shipping.printerName='Other reviewed queue';},s=>{s.shipping.uspsUntracked4x6Validated=true;}]){const f=await easyPostApiFixture(t,{useRealRegister:true});await f.configure();await f.request('/api/register/settings',own({expectedRevision:0,taxRules:rules}));const job=await f.prepare();await f.store.update(change);const result=await f.request('/api/register/shipping-checkout',{action:'begin',shipmentId:job.id});assert.equal(result.status,409,JSON.stringify(result.body));assert.equal((await f.request('/api/register/sales')).body.sales.length,0);assert.equal(f.buyCount(),0);}
 });
+
+async function readerCheckoutFixture(){
+ const now=()=>Date.UTC(2099,0,2,16),raw=normalizeShipment(packageDetails,settings,'2099-01-02'),job={id:randomUUID(),quoteId:randomUUID(),status:'prepared',shipment:{...raw,serviceCode:'Ground',label:{format:'ZPL',dpi:203,widthInches:4,heightInches:6}},packingLines:[],packingCatalogRevision:0,customerTotalCents:12000,configFingerprint:'a'.repeat(64)},store=createMemoryStore({settings:structuredClone(settings)});let allowed=true;
+ const session={counterActor:{kind:'staff',authenticated:true,name:'SYNTHETIC FIRST EMPLOYEE'},counterPermissionCheckNow(){if(!allowed)throw Object.assign(Error('Original employee changed'),{code:'STAFF_SIGN_IN_CHANGED'});return this.counterActor;},async counterPermissionCheck(){return this.counterPermissionCheckNow();}},security={requireManager(){}},verifyShipment=async()=>structuredClone(job),verifyQuote=async()=>({quote:{id:job.quoteId,carrier:'ups',serviceCode:'Ground',serviceName:'UPS Ground',totalCents:12000},shipment:raw,packing:{lines:[]},totalCents:12000,expiresAt:now()+600000,assertCurrent(){return true;}}),register=await createRegisterStore({memory:true,now,business:()=>store.read().settings,verifyQuote,verifyShipment});
+ await register.configure(own({expectedRevision:0,taxRules:rules}));const fast=createFastCheckout({store,security,getRegister:async()=>register,verifyQuote,verifyShipment,withShipmentLock:(_id,action)=>action(),assertPreparedCurrent:()=>true,now});return {register,fast,job,session,signOut(){allowed=false;},begin:()=>fast.execute({action:'begin',shipmentId:job.id},session)};
+}
+
+test('quick shipping reuses its exact unfinished cart without requesting a full financial projection',async()=>{
+ const f=await readerCheckoutFixture();f.register.read=()=>{throw Error('A full financial projection must not be requested');};const first=await f.begin(),again=await f.begin();assert.equal(first.cart.id,again.cart.id);assert.equal(again.cart.totalCents,12000);assert.equal(Object.keys(f.register.snapshot().carts).length,1);assert.equal(Object.keys(f.register.snapshot().sales).length,0);
+});
+
+test('an empty quick-checkout cart search rechecks original employee after its final asynchronous source wait',async()=>{
+ const f=await readerCheckoutFixture(),original=f.register.financialSnapshot.bind(f.register);let arrived,release;const started=new Promise(resolve=>arrived=resolve),held=new Promise(resolve=>release=resolve);f.register.financialSnapshot=async options=>{const reader=await original(options);return {...reader,async *scan(...args){yield* reader.scan(...args);arrived();await held;}};};const pending=f.begin();await started;f.signOut();release();await assert.rejects(pending,{code:'STAFF_SIGN_IN_CHANGED'});assert.deepEqual(f.register.snapshot().carts,{});assert.deepEqual(f.register.snapshot().sales,{});
+});
+
+test('an original financial head changed after a quick-checkout search cannot create a second cart',async()=>{
+ const f=await readerCheckoutFixture(),original=f.register.financialSnapshot.bind(f.register);let changed;f.register.financialSnapshot=async options=>{const reader=await original(options);return {...reader,async *scan(...args){yield* reader.scan(...args);changed=await f.register.createCart(own());}};};await assert.rejects(f.begin(),{code:'REGISTER_READER_SOURCE_CHANGED'});assert.deepEqual(Object.keys(f.register.snapshot().carts),[changed.id]);assert.deepEqual(f.register.snapshot().sales,{});
+});
