@@ -1,0 +1,57 @@
+# Accounting reader closure, in progress
+
+The existing v3 accounting exporter remains active. This work does not introduce
+a storage format, cold activation, purchase/payment retry or larger capacity.
+
+## First checkpoint: original source fingerprint
+
+`accountingReaderFingerprint` is currently unused by runtime callers. It hashes
+the same stable JSON as `accountingSourceFingerprint`, using bounded financial
+pages and an explicit ascending original-ID index. The current/retired catalog
+uses its ID-reference index. Original financial records are not decorated, cloned
+as a ledger or substituted by a reduced synthetic state.
+
+All eleven original fingerprint collections remain present, including empty
+optional collections: sales, refunds, fulfillments, settlements, stock adjustments,
+till shifts/closures, cash movements, invoice reservations/releases and delivery
+receipts. Private account, purchasing, shipment and optional employee-time
+projections retain the old field selection and ordering. Current catalog costs
+are source fingerprint evidence; this does not create historical cost of goods.
+
+Stable JSON is emitted in pieces, with a 128 MiB fingerprint guard. **That guard
+is not a measurement of the complete legacy source snapshot.** Before the new
+export builder can be activated, it must also enforce the old `checked(source)`
+128 MiB total-source budget, including all original register maps/carts/root
+framing and the other captured families. A captured `logicalStateBytes` reader
+capability is planned; missing measurement must fail closed. Hot-only bytes
+cannot stand in for the complete logical source after future compaction.
+
+The source must already have validated its canonical financial graph and private
+family links. The helper verifies original access throughout awaited reads and
+the captured head before returning a hash. It refuses a missing ordered index or
+a `registerState` fallback. It is not a substitute for original graph validation,
+an owner approval or an original request-result/replay proof.
+
+## Remaining checkpoints before API activation
+
+1. Capture the original owner lease, actual employee generation and station before
+   lazy dependencies; preserve the current request's private-output binding.
+2. Collect existing bounded private families and shipment metadata without a full
+   financial clone or a lifetime sale-ID set. Bind exact logical source bytes and
+   independent original head/current-family checks.
+3. Emit all existing CSVs in their original order. Sale/refund files use UUID
+   order; invoice payment/refund and several till files use original insertion
+   order. Preserve invoice opening/closing balances, prior-period reference
+   receipts, installment tax, refund pennies and both zero-difference controls.
+4. Preserve whole ZIP contents, file/source hashes, column definitions, notes,
+   review snapshot and the existing 32 MiB output cap. Use bounded minimal invoice
+   counters, caches/ID metadata and CSV chunks, not arrays of financial originals.
+5. Check complete ZIP parity and delayed employee/owner/station changes before
+   changing the active source collector, preview or reviewed download path.
+
+The fingerprint checkpoint has eight focused tests. Genuine canonical fixtures
+include saved receipts, refunds, cash drawer/count records, invoice reserve/void,
+counted delivery and retirement. Separate synthetic encoding-only adapters prove
+all-map ordering and the byte-cap refusal; those are explicitly not journal or
+cold-activation acceptance. No live account, hardware or real business store is
+used. Broader cohort and browser regression evidence are recorded separately.
