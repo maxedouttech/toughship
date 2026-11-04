@@ -8,7 +8,7 @@ For every group: reproduce in an isolated store; implement; check employee chang
 
 Implementation is separate from acceptance. A provider setup field does not establish an integration. A simulated printer does not establish a physical print. A capacity warning is not a finished archival lifecycle. Live account, hardware, store-network and novice-user checks stay explicit.
 
-Current status: 17 implemented, 5 partial, 2 in progress, 30 queued. This is progress through the roadmap, not completion of the whole project.
+Current status: 17 implemented, 5 partial, 3 in progress, 29 queued. This is progress through the roadmap, not completion of the whole project.
 
 ## 1. Fix safety and remove dead ends
 
@@ -54,7 +54,7 @@ Current status: 17 implemented, 5 partial, 2 in progress, 30 queued. This is pro
 | E06 | Support multiple retail barcodes and supplier identifiers per product | implemented | software verified |
 | E07 | Add a migration import mapper for real retailer exports | implemented | software verified |
 | E09 | Collect several held packages for one customer in one reviewed pickup | queued | not tested |
-| E12 | Show clock and break status beside the employee name | queued | not tested |
+| E12 | Show clock and break status beside the employee name | in progress | not tested |
 | E14 | Make supplier ordering and receiving scan-first and searchable | in progress | not tested |
 | E18 | Offer a simpler daily workspace tailored to the employee’s actual jobs | queued | not tested |
 | E20 | Print a reviewed batch of price tags across multiple products | queued | not tested |
@@ -125,11 +125,11 @@ Remaining: A production application signing identity/publisher trust, clean-clon
 
 ### R01 — Supported record lifecycle and capacity forecasting before a valid employee is locked out
 
-Protected employee and register history generations retain original IDs, event hashes, retry deduplication and correction overlays. Full-PIN maintenance leads to owner archiving; non-auth employee saves can roll over automatically. A single atomic checkpoint/state pointer commits prepared groups only after fresh owner/employee/station checks inside continuity locks. Portable and signed independent-key continuity promotion preserve original receipts, refunds, stock, saved sales and local drawer/printer boundaries; 100,000 archived events include real synthetic paid receipts and refund links.
+Protected employee and register history generations retain original IDs, event hashes, retry deduplication and correction overlays. Full-PIN maintenance leads to owner archiving; non-auth employee saves can roll over automatically. A single atomic checkpoint/state pointer commits prepared groups only after fresh owner/employee/station checks inside continuity locks. Portable and signed independent-key continuity promotion preserve original receipts, refunds, stock, saved sales and local drawer/printer boundaries; 100,000 archived events include real synthetic paid receipts and refund links. R01 foundation adds a committed all-family count/byte registry, explicit POST-only anonymous measurements with bounded CAS and honest growth estimates, owner/emergency reserved working capacity, immutable owner/passive restore/recovery/commissioning generations, original receipt lookup, independent-key portable graph validation and owner-friendly supported navigation. Logical-limit recovery preserves all original owner rows and consumed-key proof; it does not bypass physical storage or exhausted total recovery budgets.
 
-Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `tests/capacity234.test.mjs`, `tests/staff-archive235.test.mjs`, `tests/register-archive235.test.mjs`, `tests/lifecycle235.test.mjs`, `tests/lifecycle235-api.test.mjs`, `tests/history-care235-run.mjs`, `docs/History-and-Catalog-Recovery.md`, `docs/implementation/Software-Verification-2.35.0.json`.
+Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `tests/capacity234.test.mjs`, `tests/staff-archive235.test.mjs`, `tests/register-archive235.test.mjs`, `tests/lifecycle235.test.mjs`, `tests/lifecycle235-api.test.mjs`, `tests/history-care235-run.mjs`, `docs/History-and-Catalog-Recovery.md`, `docs/implementation/Software-Verification-2.35.0.json`, `docs/implementation/R01-Record-Lifecycle-Foundation.md`, `tests/record-history-r01.test.mjs`, `tests/owner-history-r01.test.mjs`, `tests/evidence-generations-r01.test.mjs`, `tests/capacity-r01.test.mjs`, `tests/capacity-r01-browser-run.mjs`.
 
-Remaining: The 64 MiB derived financial state remains a separate supported bound: financial cold-record pruning is not implemented. Archive generations are bounded at 128 groups, 32 MiB compressed and 128 MiB opened per family; portable total budgets remain unchanged. Growth-rate forecasting and lifecycle policies/rollover for the other protected domains remain open. Real independent Windows-PC recovery and store failover acceptance remain separate. New recovery, owner-security and commissioning families retain explicit finite bounds; their general archival/rollover policies remain part of this unfinished all-domain lifecycle work.
+Remaining: The64MiB derived financial projection still needs the authenticated cold reader/index, original UUID lookup, pinned live crosslinks and immutable refund/invoice overlays described in the R01 design. No financial pruning is implemented. Original-record families without a supported lifecycle action still have their existing finite limits and explicit verified-backup/capacity-review guidance; there is no generic deletion. Device-local authority and real independent Windows-PC recovery/failover acceptance are separate.
 
 ### R02 — Independent offsite backup and cold replacement-PC recovery
 

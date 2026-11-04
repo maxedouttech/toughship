@@ -2,6 +2,8 @@
 
 This is a safe foundation, not completion of financial cold storage. The64 MiB derived financial-state limit, existing register/staff event budgets, portable64 MiB record-data budget and96 MiB encrypted-backup limit are unchanged. A valid finite budget can still require an owner capacity review. No original financial projection, source receipt, label, invoice, stock movement, identifier claim or approval-use record is deleted.
 
+The capacity browser cohort loads the shipped history components against their real protected backend in an isolated component fixture. Its controlled employee changes and delayed/lost replies are explicit boundary tests. It is separate from the full counter walkthroughs and does not establish a real store-network or physical-device pass.
+
 ## What the owner sees
 
 Open **Store settings → Saved history & space**. Existing employee/register history and eligible zero-stock item retirement keep their own supported workflows. **Check whole-store space** reads the committed store graph without saving telemetry. **Save a space measurement** is the explicit action that stores anonymous counts and byte totals. It does not contain customer details, product costs, filenames, tender data, approval secrets or PINs.

@@ -196,7 +196,10 @@
     "implementation/R15-Commissioning-Evidence.md",
     "implementation/E05-Stocktake-Design.md",
     "implementation/E06-Retail-Identifier-Design.md",
-    "implementation/E07-Inventory-CSV-Mapping.md"
+    "implementation/E07-Inventory-CSV-Mapping.md",
+    "implementation/R01-Record-Lifecycle-Foundation.md",
+    "implementation/R07-Employee-Permissions.md",
+    "implementation/E12-Clock-Status-Header.md"
   ],
   "aliases": {
     "READ FIRST.txt": "docs/Windows-Quick-Start.txt"

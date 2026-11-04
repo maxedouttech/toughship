@@ -832,9 +832,9 @@
       "title": "Show clock and break status beside the employee name",
       "phase": "speed",
       "priority": "P2",
-      "implementation": "queued",
+      "implementation": "in_progress",
       "acceptance": "not_tested",
-      "owner": null,
+      "owner": "clock",
       "dependencies": [
         "actual staff time state",
         "cross-register same-employee refresh"
@@ -847,7 +847,8 @@
       ],
       "evidence": [],
       "remaining": [],
-      "updated": "2026-11-03"
+      "updated": "2026-11-04",
+      "notes": "Integrated in the unreleased candidate; combined release acceptance remains pending."
     },
     {
       "id": "E13",
