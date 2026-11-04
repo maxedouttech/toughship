@@ -65,6 +65,34 @@ overbudget/invalid measurements fail clearly. This still does not activate the
 new CSV/ZIP path. The collector checkpoint passes a 103-test combined cohort;
 no browser coverage of a new active accounting path is claimed yet.
 
+The next read-only checkpoint binds the native customer-account, purchasing and
+employee models by their exact original validated JSON bytes. Its digest and
+assertion remain nonenumerable/private; no credential, approval or model field
+is added to exports or protected state. A byte-identical replacement is allowed
+under the original authorization, while a committed change invalidates the
+capture. Once observed, a changed model remains invalid even after a byte-level
+revert. A completely unobserved exact full-state ABA is only byte identity, not
+an invented mutation-generation guarantee; real audited customer edits and staff
+archive rollovers change retained revisions/evidence and are tested explicitly.
+
+Managed captures also retain the original continuity operation/controller,
+cluster/node, term and lease ID. Ordinary renewal of the same lease deadline
+does not invalidate a read. A different operation, ended operation, term, lease
+or standalone/managed transition refuses delivery. The capture does not acquire
+or renew authority and does not start any business effect. Stable private model
+digests and authority bindings are retained privately for the later preview/
+download comparison; original request closures are never reused as fresh
+authority in a later request. The ZIP builder and active API remain unchanged.
+
+This guard checkpoint passes 210 Node checks across the collector/fingerprint,
+logical reader, existing export/API, original link proofs, accounts/purchasing and
+staff/archive/owner/permissions suites. The existing isolated browser regression
+passes 36 checks (including three controlled response-loss/scope cases), with the
+new source files included in its unchanged-start/end hash fence. Its business
+state is memory-only, its allocated loopback port and owned browser are closed,
+and no real account or device is used. It does not exercise an activated new
+accounting path and is reported only as regression coverage.
+
 1. Capture the original owner lease, actual employee generation and station before
    lazy dependencies; preserve the current request's private-output binding.
 2. Collect existing bounded private families and shipment metadata without a full
