@@ -1,0 +1,133 @@
+{
+  "format": "shipsimple-shipping-overview-private-view-verification-v1",
+  "baseCommit": "73e376464881fe0590896ccabb2a1c1c871cf389",
+  "sourceVersionUnchanged": "2.40.1",
+  "productionFiles": [
+    "dist/shipping-overview-ui.mjs"
+  ],
+  "schemaChanged": false,
+  "apiChanged": false,
+  "calculationChanged": false,
+  "versionBumped": false,
+  "readerConversionIncluded": false,
+  "runtime": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "node": {
+    "command": [
+      "runtime/node.exe",
+      "scripts/release/run-node-validation.mjs",
+      ".",
+      "2.40.1",
+      "output/overview-private240-node-proof1.json",
+      "output/overview-private240-node1.tap"
+    ],
+    "counts": {
+      "tests": 2877,
+      "pass": 2877,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "newActualComponentTests": 11,
+    "proof": "output/overview-private240-node-proof1.json"
+  },
+  "browser": {
+    "command": [
+      "runtime/node.exe",
+      "scripts/release/run-browser-validation.mjs",
+      ".",
+      "2.40.1",
+      "tests/shipping-overview-private240-run.mjs",
+      "output/playwright/shipping-overview-private240-summary.json",
+      "output/overview-private240-browser-proof1.json"
+    ],
+    "checks": 34,
+    "mainChecks": 16,
+    "controlledChecks": 18,
+    "strictProofVerified": true,
+    "sourceStable": true,
+    "unrelatedPreserved": true,
+    "browserClosed": true,
+    "cleanup": {
+      "pid": 33608,
+      "exitCode": 0,
+      "portClosed": true,
+      "ownedResourcesOnly": true,
+      "isolation": {
+        "format": "shipsimple-disposable-browser-store-v1",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-health-canonical240-yGK1PS",
+        "nonce": "65f88c59-292c-4ad6-a40c-92ed7b8ab5fe",
+        "syntheticOnly": true,
+        "realStoreTouched": false,
+        "encryptedTemporaryFiles": true,
+        "identity": {
+          "device": "1991382611",
+          "inode": "16888498605230308",
+          "createdMs": 1793825821954.1401
+        }
+      },
+      "rootRemoved": true
+    },
+    "managedBrowser": {
+      "mode": "managed",
+      "name": "chromium",
+      "version": "157.0.8103.15",
+      "revision": "1252",
+      "executableSha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21",
+      "content": {
+        "files": 308,
+        "bytes": 467066989,
+        "sha256": "3c0f87977f1f0896acdefe2eec386507d6b5cff69b77f65ebd227dac4edaf514"
+      },
+      "acceptanceLabel": null
+    }
+  },
+  "baseline": {
+    "summary": "output/overview-private240-original-ui-baseline-summary.json",
+    "oldUiSha256": "e5f705f377f07ae374e8e9e30d5d0fd6db30e106c82393dea22adbd2153028e5",
+    "sameUiGitBytesAt73eAnd11b": true,
+    "passed": 11,
+    "failed": 1,
+    "scope": "Actual accepted-report UI leak reproduced in isolated R01 child; UI bytes identical to maintenance base. Its backend conversion is not included here."
+  },
+  "preservedFailedFixture": {
+    "path": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-health-canonical240-PmgVoT",
+    "device": "1991382611",
+    "inode": "34058472182368030",
+    "createdMs": 1793825473230.6804,
+    "reason": "Pre-metadata extra policy setup invalidated setup staff session; no passing proof claimed.",
+    "manualCleanupAttempted": false
+  },
+  "independentReview": {
+    "reviewer": "imports agent",
+    "scope": "Read-only production UI diff",
+    "concreteP0P1": false,
+    "cohortsIndependentlyRun": false
+  },
+  "fileSha256": {
+    "dist/shipping-overview-ui.mjs": "54ed6ac0035840eb43dc439eaa9cf07785c41b35a0ce8dd52bee4394699e726a",
+    "dist/private-view-scope.mjs": "567e1ef02102f943abacf53b328064bc07c717c7bd4a0098032d545a4168e4a4",
+    "tests/shipping-overview-private240.test.mjs": "1612f6478da36a4843477d4068d03f20b6e8fab1152c2332d126d1454b36e967",
+    "tests/shipping-overview-private240-browser-server.mjs": "eec892e7d4ced037dcf024f3732d8c149a335fe566397192ccbf19321fee6cc0",
+    "tests/shipping-overview-private240-browser-flow.mjs": "e5137d1910a97c822462ac2b725cf380ca3b6f1e1649954dd3b791e37c51bc5a",
+    "tests/shipping-overview-private240-run.mjs": "b471fdc8dc6e79f318db94f33e3f10c0b7ab6a082ad4202e4879c5cb56369a6e",
+    "tests/owner-health-canonical240-fixture.mjs": "87516ef5f89648833e2cbf5dfd80cabf1dadef4078a86e4b237b28b511f888f1"
+  },
+  "artifactSha256": {
+    "output/overview-private240-node-proof1.json": "dc42f9034411ec7d915bc6c94e7a7c0f5a21b0763bdc06f81d7f26d81ee07c77",
+    "output/overview-private240-node1.tap": "cec41a1693b4c4af24ae1982eac45d03450f6dea8c8a514aae0c79cd04397aaf",
+    "output/overview-private240-browser-proof1.json": "04739a632240a41a44c79ebe7b4477bc869f4e3418d71b5b355578a27a831aa1",
+    "output/overview-private240-browser-proof1-raw-summary.json": "cbe6aaad09bf93f953e6a8d789bf279ac18faff92761fd298003d82abf182866",
+    "output/overview-private240-browser-proof1-run.log": "103faa7b52d882c88f1c145110653d14202138da42bcafd64dd72284e6d123e7",
+    "output/overview-private240-original-ui-baseline-summary.json": "00b0d59f0b4ad4426d0b6d4671e8429cceccfba33c6b05a0f22714814bc64ccc",
+    "output/overview-private240-original-ui-baseline.log": "363dcccb47d4dcf3eb2b0e547e5181f6882687f6f66d47da5f917409949ae96b",
+    "output/playwright/shipping-overview-private240-narrow.png": "8dddd02c8ecfc9fd96acf92bc36d474c40cf0c415dd04d5a6c1d95ba6c9c9275"
+  },
+  "realStoreTouched": false,
+  "physicalAcceptance": false,
+  "installedOrReleased": false
+}
