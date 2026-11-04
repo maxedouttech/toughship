@@ -1,5 +1,5 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.34.0 - software guide, November 3, 2026
+Version 2.35.0 - software guide, November 3, 2026
 
 START HERE
 Open ShipSimple from its desktop shortcut. Choose your name, enter your PIN
@@ -341,10 +341,10 @@ Never guess tariff codes, export filings or restricted-goods approval.
 CAPACITY AND RECOVERY (OWNER)
 Store setup shows counts and warnings before saved-record limits. A full
 employee audit allows checked maintenance sign-in and owner tools, while
-sales and clock changes remain paused. Make a full backup and export time
-records. These copies do not free space. Never delete protected files to
-clear the warning. Supported history archival is still on the improvement
-plan; an owner must review capacity before normal work can resume.
+sales and clock changes remain paused. Open Saved history & space and choose
+Keep earlier history and make room. Original records are kept. Make a full
+backup on another drive. Never delete protected files to clear a warning.
+If a supported recovery budget is full, ask for a capacity review.
 
 SOFTWARE CHECKS AND STORE CHECKS ARE DIFFERENT
 Practice and automated tests use synthetic data. Before store use, test
@@ -352,3 +352,20 @@ the actual scale, each printer, drawer, network failover and approved
 carrier accounts. Cards and automatic rent billing remain unavailable
 until the real payment provider is connected and tested. Unknown equipment
 is not automatically compatible merely because a setup option is present.
+
+SAVED HISTORY AND RETIRED ITEMS
+Owner: Store settings > Reports & backups > Saved history & space.
+Keep earlier history and make room keeps original records; it does not delete them.
+Employee history is kept automatically as working records fill. At a pause,
+the owner can use Review saved history. PIN sign-in itself never archives records.
+
+Items & stock > Retired items finds earlier products. Stop selling an item and
+make sure its stock is zero before choosing Retire item. Finish open sales,
+stock orders, invoice obligations and packing links first. Restore brings back
+the same item stopped, ready for owner review. Old refunds may return stock to
+a retired item; it remains unavailable for sale until restored and enabled.
+
+All connected registers share these records. Each keeps its own drawer and
+printer. Use a verified backup on another drive. Archiving does not replace a
+backup or permit unlimited record growth. Ask for a review before a recovery
+budget is reached; never remove protected history files to make space.

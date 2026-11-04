@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {randomUUID,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto';
+import {mkdtemp,rm} from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import {createMemoryStore} from '../lib/store.mjs';
+import {createSecurity} from '../lib/security.mjs';
+import {createApi} from '../lib/api.mjs';
+import {createAppServer} from '../server.mjs';
+import {createStaffStore} from '../lib/staff-store.mjs';
+import {createRegisterStore} from '../lib/register-store.mjs';
+import {settings} from './easypost-fixture.mjs';
+
+const request=patch=>({requestId:randomUUID(),...patch});
+async function fixture(t){
+ const directory=await mkdtemp(path.join(os.tmpdir(),'shipsimple-lifecycle235-api-isolated-'));let pauseCodec=null,entered,release;const key=randomBytes(32),secure={id:'synthetic-lifecycle235-api',async encrypt(text){const parsed=JSON.parse(text);if(parsed.codec===pauseCodec&&pauseCodec){pauseCodec=null;entered?.();await new Promise(resolve=>{release=resolve;});}const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',key,iv);return Buffer.concat([iv,c.update(text),c.final(),c.getAuthTag()]).toString('base64');},async decrypt(text){const bytes=Buffer.from(text,'base64'),d=createDecipheriv('aes-256-gcm',key,bytes.subarray(0,12));d.setAuthTag(bytes.subarray(-16));return Buffer.concat([d.update(bytes.subarray(12,-16)),d.final()]).toString();}};
+ const store=createMemoryStore(),clock={value:Date.now()},staffStore=await createStaffStore({directory:path.join(directory,'staff'),cipher:secure,restrictPermissions:false,now:()=>clock.value}),register=await createRegisterStore({directory:path.join(directory,'register'),cipher:secure,restrictPermissions:false,now:()=>clock.value,business:()=>store.read().settings}),security=createSecurity({store,now:()=>clock.value}),bindings=[];let stationCurrent=true;const getSession=security.getSession;security.getSession=(req,res,station)=>getSession(req,res,{...station,assertCurrent:()=>stationCurrent});const api=createApi({store,security,now:()=>clock.value,staffStore,registerStore:register,requireStaffIdentity:true,registerCipher:secure,staffCipher:secure,backupCipher:secure,restrictPermissions:false,continuityRuntime:{bindOperationActor:async value=>bindings.push(structuredClone(value))},fetchImpl:async()=>{throw Error('External requests forbidden in lifecycle API tests');}}),server=await createAppServer({store,security,apiHandler:api});server.listen(0,'127.0.0.1');await once(server,'listening');const origin='http://127.0.0.1:'+server.address().port;let cookie='',csrf='';
+ const call=async(route,payload)=>{const response=await fetch(origin+route,{method:payload===undefined?'GET':'POST',headers:{cookie,...(payload===undefined?{}:{origin,'content-type':'application/json','x-csrf-token':csrf})},...(payload===undefined?{}:{body:JSON.stringify(payload)})}),body=await response.json();if(response.headers.get('set-cookie'))cookie=response.headers.get('set-cookie').split(';')[0];if(body.csrfToken)csrf=body.csrfToken;return {status:response.status,body};};
+ t.after(async()=>{release?.();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await api.close();if(!path.resolve(directory).startsWith(path.join(os.tmpdir(),'shipsimple-lifecycle235-api-isolated-')))throw Error('Unsafe test cleanup');await rm(directory,{recursive:true,force:true});});
+ await call('/api/session');assert.equal((await call('/api/setup',{pin:'824691',settings:{...settings,businessName:'Synthetic archive API'}})).status,200);const a=(await call('/api/staff/people',request({name:'Synthetic employee A',role:'supervisor',active:true,pin:'246810'}))).body,b=(await call('/api/staff/people',request({name:'Synthetic employee B',role:'supervisor',active:true,pin:'135790'}))).body;assert.ok(a.id);assert.ok(b.id);assert.equal((await call('/api/staff/settings',request({expectedRevision:0,enabled:true,autoLockMinutes:0}))).status,200);assert.equal((await call('/api/staff/sign-in',{staffId:a.id,pin:'246810'})).status,200);await call('/api/unlock',{pin:'824691'});assert.equal((await call('/api/register/settings',request({expectedRevision:0,taxRules:Object.fromEntries(['products','packing','postage','services'].map(name=>[name,{exempt:true}]))}))).status,200);
+ await staffStore.update(next=>{const actor={kind:'owner',authenticated:true,name:'Synthetic owner',verifiedAt:clock.value};for(let i=0;i<1100;i++){next.audit.push({id:randomUUID(),at:clock.value,action:'synthetic_action',actor});next.requests.push({id:randomUUID(),kind:'synthetic',fingerprint:'1'.repeat(64),at:clock.value});}});bindings.length=0;
+ return {store,clock,staffStore,register,call,bindings,a,b,pause(codec){pauseCodec=codec;return new Promise(resolve=>{entered=resolve;});},release:()=>release?.(),revoke:()=>{stationCurrent=false;}};
+}
+const regPayload=f=>request({confirmed:true,expectedSequence:f.register.historyArchiveStatus().sequence,expectedHash:f.register.historyArchiveStatus().headHash});
+const staffPayload=()=>request({confirmed:true,expectedHistoryRevision:0});
+
+test('owner history API binds both archive actions to the continuity actor and physical register',async t=>{
+ const f=await fixture(t);assert.equal((await f.call('/api/register/history')).status,200);const reg=await f.call('/api/register/history',regPayload(f));assert.equal(reg.status,200,JSON.stringify(reg.body));assert.equal(f.bindings.length,1);assert.equal(f.bindings[0].actor.staffId,f.a.id);assert.ok(f.bindings[0].station.stationId);f.bindings.length=0;const staff=await f.call('/api/staff/history',staffPayload());assert.equal(staff.status,200,JSON.stringify(staff.body));assert.equal(f.bindings.length,1,'Staff history must enter the same continuity actor binding as register history.');assert.equal(f.bindings[0].actor.staffId,f.a.id);
+});
+
+test('history API denies locked owner access, client actor spoofing and unknown fields without archiving',async t=>{
+ const f=await fixture(t);for(const [route,payload]of [['/api/register/history',{...regPayload(f),actor:{kind:'owner',name:'Spoof'}}],['/api/register/history',{...regPayload(f),unknown:true}],['/api/staff/history',{...staffPayload(),actor:{kind:'owner'}}],['/api/staff/history',{...staffPayload(),unknown:true}]])assert.equal((await f.call(route,payload)).status,400);assert.equal(f.register.historyArchiveStatus().archivedJournalActions,0);assert.equal(f.staffStore.read().history,undefined);await f.call('/api/lock',{});for(const route of ['/api/register/history','/api/staff/history'])assert.equal((await f.call(route)).status,401);for(const[route,payload]of [['/api/register/history',regPayload(f)],['/api/staff/history',staffPayload()]])assert.equal((await f.call(route,payload)).status,401);
+});
+
+test('both manual archive actions stop during a carrier purchase hold and retain the original records',async t=>{
+ const f=await fixture(t),registerBefore=f.register.read(),staffBefore=f.staffStore.read();await f.store.update(next=>{next.shippingHold={type:'synthetic_unresolved_purchase'};});for(const[route,payload]of [['/api/register/history',regPayload(f)],['/api/staff/history',staffPayload()]]){const result=await f.call(route,payload);assert.equal(result.status,409,route+' '+JSON.stringify(result.body));}assert.deepEqual(f.register.read(),registerBefore);assert.deepEqual(f.staffStore.read(),staffBefore);
+});
+
+for(const kind of ['register','staff'])test(kind+' queued archive rechecks the employee after encryption and keeps unfinished work on switch',async t=>{
+ const f=await fixture(t);let cart=(await f.call('/api/register/carts',request())).body;cart=(await f.call('/api/register/carts/'+cart.id+'/service',request({expectedRevision:cart.revision,name:'Synthetic unfinished service',amountCents:500}))).body;assert.ok(cart.id);const before=f.register.read(),staffBefore=f.staffStore.read(),entered=f.pause(kind==='register'?'gzip-base64':'gzip-json-v1'),pending=f.call('/api/'+kind+'/history',kind==='register'?regPayload(f):staffPayload());await entered;let signingOut;if(kind==='staff'){signingOut=f.call('/api/staff/sign-out',{});let signedOut=false;for(let i=0;i<20;i++){if((await f.call('/api/session')).body.staff.current===null){signedOut=true;break;}}assert.equal(signedOut,true);}else{const switched=await f.call('/api/staff/sign-in',{staffId:f.b.id,pin:'135790'});assert.equal(switched.status,200);}f.release();const result=await pending;if(signingOut){await signingOut;assert.equal((await f.call('/api/staff/sign-in',{staffId:f.b.id,pin:'135790'})).status,200);}assert.notEqual(result.status,200,JSON.stringify(result.body));assert.deepEqual(f.register.read(),before);assert.equal(f.staffStore.read().history,undefined);assert.equal(f.register.read().carts[cart.id].lines[0].name,'Synthetic unfinished service');assert.ok(f.staffStore.read().audit.length>=staffBefore.audit.length);
+});
+
+test('register archive rechecks physical register revocation before its commit point',async t=>{
+ const f=await fixture(t),before=f.register.read(),entered=f.pause('gzip-base64'),pending=f.call('/api/register/history',regPayload(f));await entered;f.revoke();f.release();assert.notEqual((await pending).status,200);assert.deepEqual(f.register.read(),before);assert.equal(f.register.historyArchiveStatus().archivedJournalActions,0);
+});
+
+test('exact25000 audit maintenance permits owner history recovery through continuity while ordinary sales stay paused',async t=>{
+ const f=await fixture(t);await f.staffStore.update(next=>{const actor={kind:'owner',authenticated:true,name:'Synthetic owner',verifiedAt:f.clock.value};while(next.audit.length<25000)next.audit.push({id:randomUUID(),at:f.clock.value,action:'synthetic_exact_capacity',actor});},{allowArchive:false});
+ assert.equal(f.staffStore.read().audit.length,25000);const state=(await f.call('/api/session')).body;assert.equal(state.staff.maintenanceRequired,true);assert.equal(state.staff.current.id,f.a.id);assert.equal(state.manager.unlocked,true);const denied=await f.call('/api/register/carts',request());assert.equal(denied.status,409);assert.equal(denied.body.code,'STAFF_MAINTENANCE_REQUIRED');f.bindings.length=0;
+ const register=await f.call('/api/register/history',regPayload(f));assert.equal(register.status,200,JSON.stringify(register.body));assert.equal(f.bindings.length,1);assert.equal((await f.call('/api/register/carts',request())).body.code,'STAFF_MAINTENANCE_REQUIRED');const staff=await f.call('/api/staff/history',staffPayload());assert.equal(staff.status,200,JSON.stringify(staff.body));assert.equal(f.bindings.length,2);assert.ok(f.staffStore.read().audit.length<25000);assert.equal(f.staffStore.storageMetrics().maintenanceRequired,false);assert.equal((await f.call('/api/session')).body.staff.current.id,f.a.id);assert.equal((await f.call('/api/register/carts',request())).status,200);
+});
+

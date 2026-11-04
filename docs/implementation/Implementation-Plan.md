@@ -8,7 +8,7 @@ For every group: reproduce in an isolated store; implement; check employee chang
 
 Implementation is separate from acceptance. A provider setup field does not establish an integration. A simulated printer does not establish a physical print. A capacity warning is not a finished archival lifecycle. Live account, hardware, store-network and novice-user checks stay explicit.
 
-Current status: 8 implemented, 3 partial, 0 in progress, 43 queued. This is progress through the roadmap, not completion of the whole project.
+Current status: 9 implemented, 2 partial, 0 in progress, 43 queued. This is progress through the roadmap, not completion of the whole project.
 
 ## 1. Fix safety and remove dead ends
 
@@ -19,7 +19,7 @@ Current status: 8 implemented, 3 partial, 0 in progress, 43 queued. This is prog
 | A03 | Finish contrast and keyboard-scroll accessibility across the shared theme | implemented | software verified |
 | A05 | Make the verified release pipeline reproducible and sign application releases | partial | software verified |
 | R01 | Supported record lifecycle and capacity forecasting before a valid employee is locked out | partial | software verified |
-| E03 | Catalog capacity advice reaches a dead end at 500 saved items | partial | software verified |
+| E03 | Catalog capacity advice reaches a dead end at 500 saved items | implemented | software verified |
 | E17 | Provide an accessible alternative to the mandatory pointer-only pickup signature | implemented | needs live acceptance |
 | S01 | An old apartment survives choosing a different street | implemented | software verified |
 | S02 | Full carrier barcode payloads can hit the returns dead end | implemented | needs live acceptance |
@@ -125,11 +125,11 @@ Remaining: Application signing, clean-clone runtime/tool provisioning, pinned br
 
 ### R01 — Supported record lifecycle and capacity forecasting before a valid employee is locked out
 
-Measured domain warnings and full-audit maintenance sign-in preserve originals, allow owner backup/time export, and block ordinary business writes. Protected-copy/restore tests include 25,000 audit entries and near-limit authentication growth.
+Protected employee and register history generations retain original IDs, event hashes, retry deduplication and correction overlays. Full-PIN maintenance leads to owner archiving; non-auth employee saves can roll over automatically. A single atomic checkpoint/state pointer commits prepared groups only after fresh owner/employee/station checks inside continuity locks. Portable and signed independent-key continuity promotion preserve original receipts, refunds, stock, saved sales and local drawer/printer boundaries; 100,000 archived events include real synthetic paid receipts and refund links.
 
-Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `tests/capacity234.test.mjs`.
+Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `tests/capacity234.test.mjs`, `tests/staff-archive235.test.mjs`, `tests/register-archive235.test.mjs`, `tests/lifecycle235.test.mjs`, `tests/lifecycle235-api.test.mjs`, `tests/history-care235-run.mjs`, `docs/History-and-Catalog-Recovery.md`, `docs/implementation/Software-Verification-2.35.0.json`.
 
-Remaining: Supported protected history generations, rollover, original receipt lookup/refund links after archival, forecasting and retention policy remain open. An export does not release capacity.
+Remaining: The 64 MiB derived financial state remains a separate supported bound: financial cold-record pruning is not implemented. Archive generations are bounded at 128 groups, 32 MiB compressed and 128 MiB opened per family; portable total budgets remain unchanged. Growth-rate forecasting and lifecycle policies/rollover for the other protected domains remain open. Real independent Windows-PC recovery and store failover acceptance remain separate.
 
 ### R11 — Avoid treating read-only protected searches as continuity mutations
 
@@ -141,11 +141,9 @@ Remaining: Large-history (20,000/100,000) and real Wi-Fi/background-backup laten
 
 ### E03 — Catalog capacity advice reaches a dead end at 500 saved items
 
-Catalog counts distinguish active/inactive/total. Advice no longer claims disabling an item frees a slot. Existing item updates and history links remain usable at 500 records.
+A stopped zero-stock product can retire from the bounded working catalog, retaining immutable identity/barcode history and a separate refund-stock balance. Owner search/restore, stale import checks and shared reference-save serialization preserve receipts, invoice/delivery links and local drawer/printer boundaries across three TLS registers.
 
-Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `tests/capacity234.test.mjs`.
-
-Remaining: A history-safe retirement/archive path that actually permits a new product at the limit remains open.
+Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `tests/capacity234.test.mjs`, `tests/catalog-archive235.test.mjs`, `tests/catalog-archive235-multiregister.test.mjs`, `tests/catalog-archive235-reference-race.test.mjs`, `tests/lifecycle235.test.mjs`, `tests/catalog-archive235-run.mjs`, `docs/implementation/Software-Verification-2.35.0.json`.
 
 ### E16 — Replace the stale feature matrix and staff guide with a current source-backed guide
 

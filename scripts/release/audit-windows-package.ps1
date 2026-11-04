@@ -256,9 +256,15 @@ foreach ($relative in $seen) { if ($relative -match '\.(sqlite3?|7z|part)$' -or 
 foreach ($relative in @($required | Sort-Object -Unique)) { if (-not $seen.Contains($relative) -or -not (Test-Path -LiteralPath (Join-Path $package $relative) -PathType Leaf)) { throw ('Missing final release source or guide: '+$relative) } }
 $helper=Get-Content -LiteralPath (Join-Path $package 'browser-helper\manifest.json') -Raw | ConvertFrom-Json
 if ($app.version -ne $Version -or $helper.version -ne $ExpectedHelperVersion) { throw 'App/helper versions do not match this release.' }
-foreach ($versionFile in @('server.mjs','lib\api.mjs','windows\launcher.mjs')) {
+$versionModule=Join-Path $package 'lib\app-version.mjs'
+if (-not (Test-Path -LiteralPath $versionModule -PathType Leaf)) { throw 'The shared runtime version module is missing.' }
+$versionDeclaration="export const APP_VERSION='$Version';"
+if (-not ([IO.File]::ReadAllText($versionModule)).Contains($versionDeclaration)) { throw 'Runtime version module differs from the app manifest.' }
+$versionImports=@{'server.mjs'='./lib/app-version.mjs';'lib\api.mjs'='./app-version.mjs';'windows\launcher.mjs'='../lib/app-version.mjs'}
+foreach ($versionFile in $versionImports.Keys) {
   $versionSource=[IO.File]::ReadAllText((Join-Path $package $versionFile))
-  if (-not $versionSource.Contains($Version) -or $versionSource.Contains('1.12.0')) { throw ('Embedded app version mismatch: '+$versionFile) }
+  $expectedImport="import {APP_VERSION} from '"+$versionImports[$versionFile]+"';"
+  if (-not $versionSource.Contains($expectedImport) -or $versionSource.Contains('1.12.0') -or $versionSource -match 'const\s+APP_VERSION\s*=') { throw ('Shared runtime version import mismatch: '+$versionFile) }
 }
 foreach ($helperVersionFile in @('browser-helper\counter-bridge.js','browser-helper\quote-entry-protocol.mjs','dist\quote-entry.mjs')) {
   $helperVersionSource=[IO.File]::ReadAllText((Join-Path $package $helperVersionFile))

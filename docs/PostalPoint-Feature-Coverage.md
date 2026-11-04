@@ -1,8 +1,8 @@
 # ShipSimple capability map
 
-Source checkpoint: **2.34.0**, November 3, 2026. This replaces the old 2.5-2.8 comparison. It describes independently implemented ShipSimple features. It is not a current review or certification of PostalPoint and makes no claim of complete product parity.
+Source checkpoint: **2.35.0**, November 3, 2026. This replaces the old 2.5-2.8 comparison. It describes independently implemented ShipSimple features. It is not a current review or certification of PostalPoint and makes no claim of complete product parity.
 
-**Implemented** means working source exists for the stated workflow. **Bounded** means the stated restriction matters. **Prepared** means guidance or setup exists without a working automatic integration. Software verification and live store acceptance are separate in the [validation report](Validation-Report-2.34.0.md). Remaining work is in the [implementation tracker](implementation/progress.json).
+**Implemented** means working source exists for the stated workflow. **Bounded** means the stated restriction matters. **Prepared** means guidance or setup exists without a working automatic integration. Software verification and live store acceptance are separate in the [validation report](Validation-Report-2.35.0.md). Remaining work is in the [implementation tracker](implementation/progress.json).
 
 | Area | Working capability | Status and boundary | Source entry points |
 | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ Source checkpoint: **2.34.0**, November 3, 2026. This replaces the old 2.5-2.8 c
 | Devices | Local Zebra/Windows queues, receipts, USB HID scales and device checks | Bounded by implemented protocols and configured drivers. UPS 300 DPI support does not establish every carrier/model/DPI profile. Test each physical station. | `lib/printer.mjs`, `windows/`, `dist/device-check-ui.mjs` |
 | Shared store | Additional Windows registers with independent station hardware | Implemented approved pairing and TLS. This is one shared store, not unrestricted cloud or multiple-store support. | `lib/store-network-runtime.mjs`, `lib/store-network-transport.mjs` |
 | Recovery | Encrypted backups, checked spare and independent witness | Implemented bounded workflows. Takeover requires configured supported topology and an actual rehearsal. Offsite/cold recovery, coordinated upgrades and renewal improvements remain planned. | `lib/backups.mjs`, `lib/continuity-runtime.mjs` |
-| Capacity | Counts, warnings and maintenance sign-in | Implemented non-destructive access to owner tools at a full employee audit. Full archival and safe catalog retirement remain pending; exports do not release space. | `lib/storage-health.mjs`, `lib/staff-capacity.mjs` |
+| Capacity | Counts, warnings and maintenance sign-in | Protected employee/register history generations, owner recovery and retired catalog identities retain originals, refunds and stock links across backup and register recovery. Working catalog stays limited to 500 items; register derived state and portable recovery remain bounded. Forecasting and other-domain rollover remain open. | `lib/storage-health.mjs`, `lib/staff-capacity.mjs` |
 | Reports | Sales, refunds, item history, stock, time, accounting and carrier bill review | Implemented reports of known records. Historic profit is not invented from unknown costs. Immutable sale costs and carrier-adjustment accounting remain planned. | `lib/retail-reports.mjs`, `lib/accounting-export.mjs`, `lib/carrier-billing.mjs` |
 | Help | Illustrated setup, Practice, Find anything and settings search | Implemented. Practice uses synthetic data. Novice timing and persistent station commissioning evidence remain separate work. | `dist/setup-guide-ui.mjs`, `dist/find-anything-ui.mjs`, `lib/practice.mjs` |
 

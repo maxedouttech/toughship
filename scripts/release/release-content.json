@@ -179,7 +179,12 @@
     "audits/2026-11-03/evidence/roadmap-interface-check.json",
     "audits/2026-11-03/evidence/source-references.json",
     "carrier-barcode-formats.md",
-    "implementation/Software-Verification-2.34.0.json"
+    "implementation/Software-Verification-2.34.0.json",
+    "History-and-Catalog-Recovery.md",
+    "Counter-Features-2.34.0.md",
+    "Validation-Report-2.34.0.md",
+    "implementation/Software-Verification-{version}.json",
+    "implementation/R12-Draft-Recovery-Design.md"
   ],
   "aliases": {
     "READ FIRST.txt": "docs/Windows-Quick-Start.txt"

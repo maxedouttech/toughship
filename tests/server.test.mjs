@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {once} from 'node:events';
-import {mkdtemp, writeFile, rm} from 'node:fs/promises';
+import {mkdtemp, writeFile, readFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createAppServer} from '../server.mjs';
 import {createMemoryStore} from '../lib/store.mjs';
 import {probeServer} from '../windows/launcher.mjs';
+const APP_VERSION=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;
 
 async function start(t) {
   const directory = await mkdtemp(path.join(tmpdir(), 'shipsimple-server-test-'));
@@ -42,7 +43,7 @@ function rawRequest(port, requestPath, headers = {}) {
 test('server serves local files with security headers and a session-free health check', async t => {
   const {base, port} = await start(t);
   const health = await fetch(`${base}/api/health`);
-  assert.deepEqual(await health.json(), {app: 'shipsimple', protocol: 2, version:'2.34.0', status: 'ok'});
+  assert.deepEqual(await health.json(), {app: 'shipsimple', protocol: 2, version:APP_VERSION, status: 'ok'});
   assert.equal(health.headers.get('set-cookie'), null);
   const page = await fetch(base);
   assert.equal(page.status, 200);
