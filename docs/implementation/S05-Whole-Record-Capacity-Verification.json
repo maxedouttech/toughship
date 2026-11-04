@@ -1,0 +1,309 @@
+{
+  "format": "shipsimple-s05-whole-record-capacity-verification-v1",
+  "parent": "e75860b8ef2411f380be767402d831b8e4cfdf22",
+  "sourceFiles": {
+    "lib/shipment-store.mjs": "dfaae23a7101c938bac2edd878b96d2abaa17cef328d2a1a90cb5a15634edee8",
+    "lib/cancellation-checks.mjs": "9179ec17125142432324406828d649d401c583d179178876c55b5da16a415309",
+    "lib/cancellation-service.mjs": "5e9434ddb5da65489981a837d5c8d0f998af85f0151bb851ef3c13a30c322e5d",
+    "tests/cancellation-record-capacity-s05.test.mjs": "9f2e3bf264e071879d46b7cd25533c47a9ba27d62eb8e1d263a4f34ad0e98a4a"
+  },
+  "before": {
+    "log": "output/cancellation-s05-record-capacity-before.log",
+    "sha256": "c8486f347554e946e03c8ce0f14e67b3f52b01fe9599b6533d96523debe31e17",
+    "expectedFailingControls": 3,
+    "passingControl": 1,
+    "observedProviderGetsPerNearFullOriginal": 3,
+    "limits": [
+      8388608,
+      65536,
+      49152
+    ]
+  },
+  "focused": {
+    "log": "output/cancellation-s05-record-capacity-after.log",
+    "sha256": "0e0e2e845434f641d685e89c5fee78b7a5411e5a80d3a87a9595b351645c61e6",
+    "pass": 10,
+    "fail": 0,
+    "providerGetsOnCapacityDenial": 0,
+    "nativeRecordAndIndexPreserved": true,
+    "noClockOrWriteFromCapacityCapability": true,
+    "acceptedRecoveryWhenFull": true
+  },
+  "node": {
+    "counts": {
+      "tests": 227,
+      "pass": 227,
+      "fail": 0,
+      "skipped": 0
+    },
+    "runtime": {
+      "version": "v24.22.1",
+      "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+    },
+    "sourceStable": true,
+    "files": 1722,
+    "tests": [
+      "tests/cancellation-record-capacity-s05.test.mjs",
+      "tests/cancellation-api-s05.test.mjs",
+      "tests/cancellation-checks-s05.test.mjs",
+      "tests/cancellation-native-s05.test.mjs",
+      "tests/easypost-cancellation-s05.test.mjs",
+      "tests/cancellation-backup-s05.test.mjs",
+      "tests/shipment-store.test.mjs",
+      "tests/shipping-source-r05.test.mjs",
+      "tests/easypost.test.mjs",
+      "tests/shipment-history.test.mjs",
+      "tests/backups.test.mjs",
+      "tests/continuity.test.mjs",
+      "tests/contents-reviews-s09.test.mjs",
+      "tests/carrier-capabilities-s03.test.mjs",
+      "tests/carrier-capabilities-api-s03.test.mjs",
+      "tests/carrier-capabilities-passive-s03.test.mjs",
+      "tests/payment-effect-guards-stagea240.test.mjs",
+      "tests/private-response-expiry.test.mjs",
+      "tests/private-view-scope.test.mjs",
+      "tests/private-output-entry239.test.mjs",
+      "tests/staff-permissions-r07.test.mjs",
+      "tests/source-text237.test.mjs"
+    ],
+    "proof": "output/cancellation-s05-capacity-final-node-proof.json",
+    "sha256": "754d37218d3e7651701c5ed1717a1f1f25a7c6d7cb6f93695c06df7cb0f48560",
+    "log": "output/cancellation-s05-capacity-final-node.log",
+    "logSha256": "acdb317dd689b9bce1fb9578b814f193ba9fa7993acf35ef56b98a61a99f906a"
+  },
+  "browser": {
+    "summary": "output/playwright/cancellation-s05-summary.json",
+    "sha256": "16bd2f86fa6138634f7abc9a73681f5536e612402e036fde0d40a50c83e0c750",
+    "pass": 26,
+    "main": [
+      "The original two-box label group is linked to a genuine canonical cash receipt",
+      "Shipment history prominently marks the old first-child result as needing review",
+      "The legacy first-child completion is prominently marked for original-account review",
+      "Each original box has its own readable matched status",
+      "One deliberate check reads exactly one original order and both original children",
+      "A mixed result stays held rather than claiming whole-group cancellation",
+      "Another actual TLS register sees the same saved original box observations",
+      "Actual owner PIN returns to this same saved shipment without starting a provider check",
+      "Interrupted owner entry does not contact the carrier",
+      "Every independently matched refunded box resolves the current cancellation hold",
+      "A fresh owner review restores a clear next action without losing the shared original history",
+      "The recovered observation keeps the actual replacement owner who deliberately ran it",
+      "The narrow-screen cancellation action is readable, unobstructed and large enough to click",
+      "The scrolling heading sits flush against the dialog so old content cannot clip above its title",
+      "Rechecks preserve the original customer cash receipt and every purchase/refund submission count",
+      "All registers retain their own Zebra bindings, original queue history and unfinished cart",
+      "The real application has no browser module errors or outside page requests"
+    ],
+    "controlled": [
+      "A held owner-entry reply cannot open the old PIN form after the same employee signs in again",
+      "Cancelling the actual owner form does not reopen an old shipment or start a check",
+      "A later original-account outage retains the earlier complete all-box proof",
+      "A genuinely matched rejected child after full proof creates an explicit original-account review hold",
+      "A held reply cannot expose old owner box details after the replacement employee signs in",
+      "The employee change discards read-only results before native append",
+      "A replacement owner can check the original missing receipt without replaying the departed employee request",
+      "A deliberately lost accepted reply leaves one durable observation under its original request",
+      "Check saved result recovers the accepted observation without another provider GET or duplicate append"
+    ],
+    "sourceStable": true,
+    "unrelatedPreserved": true,
+    "browserClosed": true,
+    "cleanup": {
+      "pid": 93244,
+      "exitCode": 0,
+      "portClosed": true,
+      "ownedResourcesOnly": true,
+      "isolation": {
+        "format": "shipsimple-disposable-browser-store-v1",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-cancellation-s05-PSWm92",
+        "nonce": "289e82e6-431c-46bc-bf54-308a608e096a",
+        "syntheticOnly": true,
+        "realStoreTouched": false,
+        "encryptedTemporaryFiles": true,
+        "identity": {
+          "device": "1991382611",
+          "inode": "19140298418972030",
+          "createdMs": 1793824189692.5615
+        }
+      },
+      "rootRemoved": true
+    },
+    "toolchain": {
+      "format": "shipsimple-qa-run-v1",
+      "before": {
+        "format": "shipsimple-qa-identity-v1",
+        "node": {
+          "version": "v24.22.1",
+          "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+          "platform": "win32",
+          "arch": "x64"
+        },
+        "sources": {
+          "scripts/qa/toolchain.mjs": "b5934328a9827496997b9cbb3fbe9e109b00173bd8ca23fe213e1ddde5dfed1e",
+          "scripts/qa/runner.mjs": "055eff36be0eeb5056243b997bc7a453e5076e89acfec054fb153fe08a14d657",
+          "scripts/qa/provision.mjs": "0c16e363c3e498a7ac2ecdc862abb203df0cfb243f68ee552e00e814335c5a90",
+          "scripts/qa/read-browser-version.ps1": "9122d32266b3bcb6b57aa053a34ec87e805f43bc3a2e25b02e9c78e799743e06",
+          "tools/qa/package.json": "6c3b0834ddddfa6e431f68859da57757d97a7dd8fd75d9aef629cfd56526ab27",
+          "tools/qa/package-lock.json": "180da69bec1f9d56e84e83e95af3a5fd93d6175629fae83ce50bb3d1bde131d0",
+          "tools/qa/policy.json": "ff4f6c12d3923f586ba17522d7966152f708a079c9ffd76e5ace4dd0ac651274",
+          "tools/qa/package-files.json": "2af8f6800155ae99983ccb40afeb752a723c60b09fbdf18bdbaf8b84382d1a7a",
+          "tools/qa/browser-win32-x64-files.json": "1d74d4f344697b77021645d30699f17b0f3c3006a034d0520deb3746d8c5c3d3",
+          "scripts/release/audit-windows-package.ps1": "951975d9301b8b78e9d7eeab39bdac98133505e44876e624c6c28d107bf076d7",
+          "scripts/release/browser-isolation.mjs": "f08facea71608d9bf657bfc456b13a064dcae0ce6110f386ba16f00078ef384f",
+          "scripts/release/release-content.json": "a3ea95318bdc2124ec43d23084acf53531bde6c6a298a115de49ad497e8f7c0c",
+          "scripts/release/release-paths.ps1": "4317841b27b1c88dec9d6c999ea3fb428ede6ea8885ab353c3279c3319cdc55f",
+          "scripts/release/release-proof.mjs": "2e9aef9ec2463df4b9917179a2cdcaca90d00a9cde8ea19cb10c6998d8227f93",
+          "scripts/release/run-browser-validation.mjs": "5ac7e6ee7198d05fee6964548261fe9927ac54fe0bf8c262f69d0f9bed4fb115",
+          "scripts/release/run-node-validation.mjs": "ac9e630e834c0ca73da37429a83253309858a00195065197effaec7c0b8affa2",
+          "scripts/release/update-standalone.ps1": "210427b7b3ed26f7d7a3a7e0abd1430e22eecc89d9612cd618be397c62215bb5",
+          "scripts/release/validate-release.mjs": "d57aa9dc3986b413d62e78161c4f2b67dd7b0eb9909937ec65893840ce3c897a",
+          "scripts/release/verify-signed-release.mjs": "8d0c29952c6ad88662bd883a92c3459de68ff40c8dd30a75bff297c0cec0b915",
+          "scripts/release/write-provenance.mjs": "dbe720e63aac89f8c805c1d107936faea1358e5cbe173ba4e4070dca50121a31",
+          "scripts/package-windows.ps1": "1286190409ff8e3c820b80f64db3ade24a1f4e99985da87b9d7a55de9d92a04b"
+        },
+        "packages": {
+          "packages": [
+            {
+              "name": "@playwright/cli",
+              "version": "0.1.23",
+              "files": 16,
+              "bytes": 114656,
+              "sha256": "19a1ab80539a4d161ae52586397855c941b239193cc8bc69db0673c3be619410"
+            },
+            {
+              "name": "playwright",
+              "version": "1.65.0-alpha-2026-10-30",
+              "files": 60,
+              "bytes": 5066537,
+              "sha256": "10c2b2b268002930edb7801dca783b309fea254af5c32189defef3721854f5a1"
+            },
+            {
+              "name": "playwright-core",
+              "version": "1.65.0-alpha-2026-10-30",
+              "files": 116,
+              "bytes": 13747382,
+              "sha256": "5ca76309bc5fa4e5ac3b55c317d10ba64d3081d7e2734ff06afb4aed50bc6fe8"
+            }
+          ],
+          "inventorySha256": "2af8f6800155ae99983ccb40afeb752a723c60b09fbdf18bdbaf8b84382d1a7a"
+        },
+        "browser": {
+          "mode": "managed",
+          "name": "chromium",
+          "version": "157.0.8103.15",
+          "revision": "1252",
+          "executableSha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21",
+          "content": {
+            "files": 308,
+            "bytes": 467066989,
+            "sha256": "3c0f87977f1f0896acdefe2eec386507d6b5cff69b77f65ebd227dac4edaf514"
+          },
+          "acceptanceLabel": null
+        },
+        "command": {
+          "executable": "node",
+          "cli": "tools/qa/node_modules/@playwright/cli/playwright-cli.js",
+          "cliSha256": "1eec823b7446f0814e490f97bdb7b9d7b4cdd53212829673f91808f0058bf152",
+          "dynamicNpx": false
+        }
+      },
+      "after": {
+        "format": "shipsimple-qa-identity-v1",
+        "node": {
+          "version": "v24.22.1",
+          "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+          "platform": "win32",
+          "arch": "x64"
+        },
+        "sources": {
+          "scripts/qa/toolchain.mjs": "b5934328a9827496997b9cbb3fbe9e109b00173bd8ca23fe213e1ddde5dfed1e",
+          "scripts/qa/runner.mjs": "055eff36be0eeb5056243b997bc7a453e5076e89acfec054fb153fe08a14d657",
+          "scripts/qa/provision.mjs": "0c16e363c3e498a7ac2ecdc862abb203df0cfb243f68ee552e00e814335c5a90",
+          "scripts/qa/read-browser-version.ps1": "9122d32266b3bcb6b57aa053a34ec87e805f43bc3a2e25b02e9c78e799743e06",
+          "tools/qa/package.json": "6c3b0834ddddfa6e431f68859da57757d97a7dd8fd75d9aef629cfd56526ab27",
+          "tools/qa/package-lock.json": "180da69bec1f9d56e84e83e95af3a5fd93d6175629fae83ce50bb3d1bde131d0",
+          "tools/qa/policy.json": "ff4f6c12d3923f586ba17522d7966152f708a079c9ffd76e5ace4dd0ac651274",
+          "tools/qa/package-files.json": "2af8f6800155ae99983ccb40afeb752a723c60b09fbdf18bdbaf8b84382d1a7a",
+          "tools/qa/browser-win32-x64-files.json": "1d74d4f344697b77021645d30699f17b0f3c3006a034d0520deb3746d8c5c3d3",
+          "scripts/release/audit-windows-package.ps1": "951975d9301b8b78e9d7eeab39bdac98133505e44876e624c6c28d107bf076d7",
+          "scripts/release/browser-isolation.mjs": "f08facea71608d9bf657bfc456b13a064dcae0ce6110f386ba16f00078ef384f",
+          "scripts/release/release-content.json": "a3ea95318bdc2124ec43d23084acf53531bde6c6a298a115de49ad497e8f7c0c",
+          "scripts/release/release-paths.ps1": "4317841b27b1c88dec9d6c999ea3fb428ede6ea8885ab353c3279c3319cdc55f",
+          "scripts/release/release-proof.mjs": "2e9aef9ec2463df4b9917179a2cdcaca90d00a9cde8ea19cb10c6998d8227f93",
+          "scripts/release/run-browser-validation.mjs": "5ac7e6ee7198d05fee6964548261fe9927ac54fe0bf8c262f69d0f9bed4fb115",
+          "scripts/release/run-node-validation.mjs": "ac9e630e834c0ca73da37429a83253309858a00195065197effaec7c0b8affa2",
+          "scripts/release/update-standalone.ps1": "210427b7b3ed26f7d7a3a7e0abd1430e22eecc89d9612cd618be397c62215bb5",
+          "scripts/release/validate-release.mjs": "d57aa9dc3986b413d62e78161c4f2b67dd7b0eb9909937ec65893840ce3c897a",
+          "scripts/release/verify-signed-release.mjs": "8d0c29952c6ad88662bd883a92c3459de68ff40c8dd30a75bff297c0cec0b915",
+          "scripts/release/write-provenance.mjs": "dbe720e63aac89f8c805c1d107936faea1358e5cbe173ba4e4070dca50121a31",
+          "scripts/package-windows.ps1": "1286190409ff8e3c820b80f64db3ade24a1f4e99985da87b9d7a55de9d92a04b"
+        },
+        "packages": {
+          "packages": [
+            {
+              "name": "@playwright/cli",
+              "version": "0.1.23",
+              "files": 16,
+              "bytes": 114656,
+              "sha256": "19a1ab80539a4d161ae52586397855c941b239193cc8bc69db0673c3be619410"
+            },
+            {
+              "name": "playwright",
+              "version": "1.65.0-alpha-2026-10-30",
+              "files": 60,
+              "bytes": 5066537,
+              "sha256": "10c2b2b268002930edb7801dca783b309fea254af5c32189defef3721854f5a1"
+            },
+            {
+              "name": "playwright-core",
+              "version": "1.65.0-alpha-2026-10-30",
+              "files": 116,
+              "bytes": 13747382,
+              "sha256": "5ca76309bc5fa4e5ac3b55c317d10ba64d3081d7e2734ff06afb4aed50bc6fe8"
+            }
+          ],
+          "inventorySha256": "2af8f6800155ae99983ccb40afeb752a723c60b09fbdf18bdbaf8b84382d1a7a"
+        },
+        "browser": {
+          "mode": "managed",
+          "name": "chromium",
+          "version": "157.0.8103.15",
+          "revision": "1252",
+          "executableSha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21",
+          "content": {
+            "files": 308,
+            "bytes": 467066989,
+            "sha256": "3c0f87977f1f0896acdefe2eec386507d6b5cff69b77f65ebd227dac4edaf514"
+          },
+          "acceptanceLabel": null
+        },
+        "command": {
+          "executable": "node",
+          "cli": "tools/qa/node_modules/@playwright/cli/playwright-cli.js",
+          "cliSha256": "1eec823b7446f0814e490f97bdb7b9d7b4cdd53212829673f91808f0058bf152",
+          "dynamicNpx": false
+        }
+      },
+      "sessions": [
+        {
+          "session": "shipsimple-qa-05618457-204b-49e2-aa94-05b4bee8bea8-f022506eb0a4",
+          "requestedSession": "cancellation-s05-1793824189223",
+          "opened": true,
+          "closed": true,
+          "browserVersion": "157.0.8103.15",
+          "executableSha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21"
+        }
+      ]
+    },
+    "actualTls": true,
+    "memoryOnly": false,
+    "realStoreTouched": false,
+    "fakeNativeOnly": true
+  },
+  "limitsChanged": false,
+  "formatsChanged": false,
+  "labelsOrDocumentsPruned": false,
+  "carrierOrFinancialActionsAdded": false,
+  "physicalAcceptanceClaimed": false,
+  "parentUnionGatesRequired": true
+}

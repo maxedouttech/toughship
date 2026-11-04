@@ -1,0 +1,17 @@
+# S05 whole-record capacity follow-up
+
+This separate correction follows e75860b. It closes a pre-GET gap without changing a record format, native ceiling, label/document retention, permission or carrier action.
+
+The earlier preflight reserved the 16 KiB observation and 128 KiB observation-history budgets, but not the remaining space in the whole original shipment. The regression reproduced three GETs followed by a failed append for valid originals at 8,388,592 of 8,388,608 bytes, 65,520 of 65,536 protected bytes, and a smaller trusted 48 KiB memory ceiling. These sizes describe clear original-record JSON, not encrypted-envelope bytes. The original purchased labels and a complete synthetic PDF remained in the record.
+
+The original shipment guard now provides a trusted synchronous assertUpdateCapacity(candidate, {reservedBytes}) capability. It checks the original protected source before and after reusing native normalization and that store's actual maxRecordBytes. The reservation must be a bounded nonnegative integer. The candidate must keep the original IDs and supply its proposed timestamp, so preflight generates no ID or timestamp, calls no clock, mutates no input and writes no file. It does not expose or guess a generic eight-MiB fallback.
+
+Before reading credentials or starting a GET, S05 constructs a maximum valid observation and the complete same-shaped eventual update: existing original data, appended observation, longest JSON-encoded message/status, maximum ISO timestamp and existing capped event rule. It reserves remaining status-width bytes and measures actual UTF-8 JSON, including escaping. The real commit uses that same complete-candidate builder. The native final normalization and byte ceiling remain unchanged.
+
+An absent, false or asynchronous trusted capability refuses a new lookup. Exact accepted replay and original receipt lookup still precede capacity and current-credential lookup, including after the original record fills. No label, document or earlier cancellation observation is pruned to make room.
+
+Ten focused controls pass: the exact near-full protected/default and custom-small ceilings refuse with zero GETs and byte-identical record/index; a smaller memory ceiling is authoritative; observation-only room cannot omit the other fields; the guard is synchronous, source-bound, byte-exact for escaped UTF-8 and free of clock/write side effects; missing/false/asynchronous capability fails closed; an ample protected update succeeds once and its exact accepted receipt remains recoverable when full; all result statuses fit the conservative complete candidate across a capped event list.
+
+Final current-source verification passed 227 of 227 Node checks, no skips, with 1,722 source/test files unchanged. The existing real protected three-register TLS browser passed 26 checks: 17 ordinary and 9 controlled. Its source/test proof, browser closure, five closed owned ports, independently removed encrypted temporary root, original cash receipt, unrelated cart/stock/shifts and local printer bindings/spools were verified. This remains synthetic software/native-file evidence, with no real carrier, physical printer or store acceptance claim.
+
+Exact hashes and proof locations are in S05-Whole-Record-Capacity-Verification.json. The original S05 feature evidence remains historical to e75860b; this follow-up must be included and the parent union gates rerun before integration is accepted.
