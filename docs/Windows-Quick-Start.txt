@@ -223,4 +223,3 @@ buys postage, prints a label or retries a held job.
 Save support summary creates a local file without customer details, employee or
 register names, label documents, passwords, PINs or original request IDs.
 A configured device or saved test does not mean it is connected right now.
-
