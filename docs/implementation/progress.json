@@ -157,7 +157,7 @@
       "priority": "P2",
       "implementation": "partial",
       "acceptance": "software_verified",
-      "owner": "Codex A06 isolated worktree",
+      "owner": "Codex next-release integration worktree",
       "dependencies": [
         "R15 commissioning records",
         "R01 all-domain health counters",
@@ -176,12 +176,12 @@
         "docs/implementation/A06-Owner-Health-Verification.json"
       ],
       "remaining": [
-        "Integrate frozen R01 financial reader and test actual canonical paid-shipping, refund and cash-closure originals across registers and recovery; baseline9c930c7 reports these checks unavailable.",
-        "Merge with current primary source and run complete combined release gates.",
+        "Complete source-consumer closure and bounded reducers before any future cold v4 activation; native v3 owner-health reader integration is now exercised.",
+        "Run whole-release gates and deliver the reviewed next-release union.",
         "Commission actual equipment, carrier/payment accounts, network/recovery and novice use in the store."
       ],
       "updated": "2026-11-04",
-      "notes": "Owner settings health/support UI, bounded diagnostic adapters, current saved queue/test provenance, anonymous export, original authority/head checks and opening/closing review filters implemented. Supplied financial-reader contract is tested; real frozen-reader union remains deliberately unclaimed. No automatic retry, new writer or store-ready certification."
+      "notes": "Owner settings health/support UI, bounded native v3 financial reader, current saved queue/test provenance, anonymous export, original authority/head checks and opening/closing review filters are implemented. Protected three-register TLS and independent-key recovery tests preserve original money, UUIDs, tax pennies, station drawers and printer bindings. Forty canonical browser assertions include ten controlled employee/fresh-PIN checks. No automatic retry, cold activation, new canonical writer or store-ready certification."
     },
     {
       "id": "A07",

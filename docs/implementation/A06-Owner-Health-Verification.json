@@ -1,62 +1,278 @@
 {
   "feature": "A06",
-  "baselineCommit": "9c930c7aa355cd13620e7f2ddab4272e7728fa46",
-  "parentCapacityFix": "18ce5e79b034e0691a5c9cc3fe0b26af08b8e007",
+  "baselineCommit": "03855b8383302caef200a5a6b271d0cc016dc4d7",
   "date": "2026-11-04",
   "isolatedOnly": true,
   "implementation": "partial",
-  "realFrozenFinancialReaderIntegrated": false,
-  "financialContractTestsOnly": true,
+  "realFrozenFinancialReaderIntegrated": true,
+  "financialContractTestsOnly": false,
   "noFinancialReadFallback": true,
   "versionChanged": false,
-  "node": {
-    "passed": 109,
-    "failed": 0,
-    "a06Tests": 18,
-    "log": "output/support-health-a06-node.log",
-    "logSha256": "6b4f847115d30657f6b6f3f005c5c45e921d4fede7c66fc1d306bbcf3301543a"
-  },
-  "browser": {
-    "passed": 29,
-    "main": 23,
-    "controlled": 6,
-    "actualFullApp": true,
-    "honestFinancialUnavailableBranch": true,
-    "strictReleaseProofVerified": true,
-    "memoryOnly": false,
-    "protectedDisposableDisk": true,
-    "fakeNativeOnly": true,
-    "actualPairedTransport": false,
-    "physicalPrintersUsed": false,
-    "externalRequests": 0,
-    "fullFinancialProjectionUnchanged": true,
-    "sourceStable": true,
-    "unrelatedPreserved": true,
-    "browserClosed": true,
-    "rootConfirmedBeforeBrowser": true,
-    "rootRemoved": true,
-    "portClosed": true,
-    "release": {
-      "version": "2.39.0",
-      "protocol": 1,
-      "build": "c5769052fc13b1389b499da5c5e89c6965e84d30fe90be74c2da425703f978f5"
+  "coldV4Activated": false,
+  "noNewPersistentFamily": true,
+  "automaticRemediation": false,
+  "originalIsolatedEvidence": {
+    "feature": "A06",
+    "baselineCommit": "9c930c7aa355cd13620e7f2ddab4272e7728fa46",
+    "parentCapacityFix": "18ce5e79b034e0691a5c9cc3fe0b26af08b8e007",
+    "date": "2026-11-04",
+    "isolatedOnly": true,
+    "implementation": "partial",
+    "realFrozenFinancialReaderIntegrated": false,
+    "financialContractTestsOnly": true,
+    "noFinancialReadFallback": true,
+    "versionChanged": false,
+    "node": {
+      "passed": 109,
+      "failed": 0,
+      "a06Tests": 18,
+      "log": "output/support-health-a06-node.log",
+      "logSha256": "6b4f847115d30657f6b6f3f005c5c45e921d4fede7c66fc1d306bbcf3301543a"
     },
-    "runner": "tests/owner-health-a06-run.mjs",
-    "summary": "output/playwright/owner-health-a06-summary.json",
-    "controlledChecks": [
-      "A controlled saved-health response is held after server authorization finishes",
-      "Locking immediately removes the busy owner-health body before the next employee PIN",
-      "The old accepted response cannot repaint or unlock the replacement employee view",
-      "A controlled anonymous export reply is held before any local Blob exists",
-      "A same-employee new owner lease masks the old support view even when refreshed state is already unlocked",
-      "A stale owner-lease export cannot create a late local Blob or download"
-    ]
+    "browser": {
+      "passed": 29,
+      "main": 23,
+      "controlled": 6,
+      "actualFullApp": true,
+      "honestFinancialUnavailableBranch": true,
+      "strictReleaseProofVerified": true,
+      "memoryOnly": false,
+      "protectedDisposableDisk": true,
+      "fakeNativeOnly": true,
+      "actualPairedTransport": false,
+      "physicalPrintersUsed": false,
+      "externalRequests": 0,
+      "fullFinancialProjectionUnchanged": true,
+      "sourceStable": true,
+      "unrelatedPreserved": true,
+      "browserClosed": true,
+      "rootConfirmedBeforeBrowser": true,
+      "rootRemoved": true,
+      "portClosed": true,
+      "release": {
+        "version": "2.39.0",
+        "protocol": 1,
+        "build": "c5769052fc13b1389b499da5c5e89c6965e84d30fe90be74c2da425703f978f5"
+      },
+      "runner": "tests/owner-health-a06-run.mjs",
+      "summary": "output/playwright/owner-health-a06-summary.json",
+      "controlledChecks": [
+        "A controlled saved-health response is held after server authorization finishes",
+        "Locking immediately removes the busy owner-health body before the next employee PIN",
+        "The old accepted response cannot repaint or unlock the replacement employee view",
+        "A controlled anonymous export reply is held before any local Blob exists",
+        "A same-employee new owner lease masks the old support view even when refreshed state is already unlocked",
+        "A stale owner-lease export cannot create a late local Blob or download"
+      ]
+    },
+    "remaining": [
+      "Integrate frozen R01 financial reader and exercise actual canonical shipping/refund/drawer originals, cross-register and recovery",
+      "Current-primary union and whole release gates",
+      "Actual device/account/store-network/recovery and novice acceptance"
+    ],
+    "noNewPersistentFamily": true,
+    "automaticRemediation": false
+  },
+  "canonicalIntegration": {
+    "sourceCommits": [
+      "0fc062c5",
+      "2a6f106",
+      "fdc0b147",
+      "649b9b4",
+      "71dad608",
+      "bc5d8c0",
+      "b38935d",
+      "e8134c66",
+      "0a146934",
+      "bd9ddd2",
+      "2d60d6b"
+    ],
+    "nodeCombined": {
+      "passed": 285,
+      "failed": 0,
+      "log": "output/stagea240-combined-node.log",
+      "logSha256": "ef7044f460077ca3f12e8a472e0275a66d253ba55b33fff4c7c04a36599d1d41"
+    },
+    "independentKeyRecovery": {
+      "test": "tests/owner-health-canonical240.test.mjs",
+      "actualProtectedBackupAndStagedRestore": true,
+      "targetOwnerCredentialPreserved": true,
+      "originalFinancialMapsExactlyEqual": true,
+      "originalReceiptNumberAndTaxPenniesPreserved": true,
+      "stockAndUnfinishedCartPreserved": true,
+      "restoreReviewRequired": true,
+      "printerAndCarrierApprovalsCleared": true,
+      "liveDevicesOrAccounts": false
+    },
+    "browser": {
+      "runner": "tests/owner-health-canonical240-run.mjs",
+      "summary": "output/playwright/owner-health-canonical240-summary.json",
+      "summarySha256": "9cf1872771d85f8d47a24b16bd375ea9c70a1f5b49e6aeb9c2808c42e3c4629b",
+      "passed": 40,
+      "main": 30,
+      "controlled": 10,
+      "controlledChecks": [
+        "A real protected source read is paused before employee handover",
+        "Lock masks all busy owner-health records immediately before the replacement PIN",
+        "The replacement employee can open a fresh authorized view while the original read is pending",
+        "The delayed protected read rejects its original employee binding at the final source boundary",
+        "A late old response cannot erase, repaint or unlock the newer employee view",
+        "A real protected source read is paused during a fresh PIN generation",
+        "Same employee fresh PIN invalidates the original view even under the unchanged owner lease",
+        "The replacement PIN generation can open a fresh authorized view while the original read is pending",
+        "The delayed protected read rejects its original PIN generation binding at the final source boundary",
+        "A late old response cannot erase, repaint or unlock the newer PIN generation view"
+      ],
+      "actualFullApp": true,
+      "actualPairedTls": true,
+      "registers": 3,
+      "protectedDisposableDisk": true,
+      "memoryOnly": false,
+      "browserChannel": "system Chrome",
+      "physicalPrintersUsed": false,
+      "fakeNativeOnly": true,
+      "syntheticSetupLabels": 3,
+      "carrierPurchases": 0,
+      "postagePrints": 0,
+      "outsideRequests": 0,
+      "completeExceptionCounts": {
+        "paid_shipping": 25,
+        "cash_difference": 1,
+        "carrier_credit": 1,
+        "overdue": 1
+      },
+      "originalShippingReferenceLimit": 20,
+      "anonymousExportChecked": true,
+      "financialFilesAndStationBindingsPreserved": true,
+      "strictSourceAndTestProofVerified": true,
+      "browserClosed": true,
+      "rootConfirmedBeforeBrowser": true,
+      "rootRemoved": true,
+      "allFivePortsClosed": true,
+      "release": {
+        "version": "2.39.0",
+        "protocol": 1,
+        "build": "f37ffe48b26a7bb7c6f2d43658eb8f1855bea06947529775714004703b7b5a35"
+      }
+    },
+    "nodeFull": {
+      "passed": 2616,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "log": "output/stagea240-full-node.log",
+      "logSha256": "d18e3ce317cd6ddd42cfa369623f1cd68d5134308f51278002a14e96b0869ec5"
+    },
+    "browserCohorts": [
+      {
+        "summary": "output/playwright/owner-health-canonical240-summary.json",
+        "sha256": "9cf1872771d85f8d47a24b16bd375ea9c70a1f5b49e6aeb9c2808c42e3c4629b",
+        "passed": 40,
+        "main": 30,
+        "controlled": 10,
+        "memoryOnly": false,
+        "sourceStable": true,
+        "browserClosed": true,
+        "exitCode": 0
+      },
+      {
+        "summary": "output/playwright/owner-health-a06-summary.json",
+        "sha256": "e59c7525f7d647e0164a4de0060035cf6f7bc8ac2d1123f966fc35873d9618bf",
+        "passed": 29,
+        "main": 23,
+        "controlled": 6,
+        "memoryOnly": false,
+        "sourceStable": true,
+        "browserClosed": true,
+        "exitCode": 0
+      },
+      {
+        "summary": "output/playwright/financial-queries-r01a-summary.json",
+        "sha256": "67d0352cf229707c3f15f14a9c3ff923aa20c18f9a0520158148a88985fb4e51",
+        "passed": 26,
+        "main": 23,
+        "controlled": 3,
+        "memoryOnly": true,
+        "sourceStable": true,
+        "browserClosed": true,
+        "exitCode": 0
+      },
+      {
+        "summary": "output/playwright/reports-scope-r01-summary.json",
+        "sha256": "7ac356f87d3e30da6d421d61c82520ce97ae9c333e21187fc17441cb4e3d9792",
+        "passed": 16,
+        "main": 11,
+        "controlled": 5,
+        "memoryOnly": true,
+        "sourceStable": true,
+        "browserClosed": true,
+        "exitCode": 0
+      },
+      {
+        "summary": "output/playwright/staff-permissions-r07-summary.json",
+        "sha256": "b4c9c7d75a1f455ed33377a1012370d9861ab694055445df43175b40e5167340",
+        "passed": 23,
+        "main": 20,
+        "controlled": 3,
+        "memoryOnly": true,
+        "sourceStable": true,
+        "browserClosed": true,
+        "exitCode": 0
+      },
+      {
+        "summary": "output/playwright/private-staff-retail-p1-summary.json",
+        "sha256": "3422e682dd46cf14bbba7762c024216a8c08b4a0e57ef186fd903d1f6998e828",
+        "passed": 25,
+        "main": 14,
+        "controlled": 11,
+        "memoryOnly": true,
+        "sourceStable": true,
+        "browserClosed": true,
+        "exitCode": 0
+      },
+      {
+        "summary": "output/playwright/private-accounting-p1-summary.json",
+        "sha256": "b4f2e9ba2a4efaa22f26e56c2023c377baf99c7536f9a71897f896a8d10b70d0",
+        "passed": 28,
+        "main": 18,
+        "controlled": 10,
+        "memoryOnly": true,
+        "sourceStable": true,
+        "browserClosed": true,
+        "exitCode": 0
+      },
+      {
+        "summary": "output/playwright/retail-tags-identity-p2-summary.json",
+        "sha256": "57b553258ee16e51829f0c2dd515a3aadc894a189932f048eb3f328790533faf",
+        "passed": 19,
+        "main": 6,
+        "controlled": 13,
+        "memoryOnly": false,
+        "sourceStable": true,
+        "browserClosed": true,
+        "exitCode": 0
+      },
+      {
+        "summary": "output/playwright/private-label-ui239-summary.json",
+        "sha256": "d14d9bd6de1bee92e04231d4cbc4249a77992e0f8954a1440c11e93e339b0db4",
+        "passed": 21,
+        "main": 5,
+        "controlled": 16,
+        "memoryOnly": true,
+        "sourceStable": true,
+        "browserClosed": true,
+        "exitCode": 0
+      }
+    ],
+    "browserTotals": {
+      "passed": 227,
+      "main": 150,
+      "controlled": 77
+    }
   },
   "remaining": [
-    "Integrate frozen R01 financial reader and exercise actual canonical shipping/refund/drawer originals, cross-register and recovery",
-    "Current-primary union and whole release gates",
-    "Actual device/account/store-network/recovery and novice acceptance"
-  ],
-  "noNewPersistentFamily": true,
-  "automaticRemediation": false
+    "Finish complete consumer/reducer source closure before any future cold activation; v3 only is active.",
+    "Whole next-release gates and reviewed delivery.",
+    "Actual devices/accounts/network/physical recovery and novice store acceptance."
+  ]
 }
