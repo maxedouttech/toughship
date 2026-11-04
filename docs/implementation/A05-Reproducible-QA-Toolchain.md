@@ -202,7 +202,7 @@ results, not upgrades of the historical development-executor counts.
 A clean 2.40.1 candidate exposed six older accessibility fixtures still reading
 an ignored audit-output copy of axe-core. Those failed runs are diagnostic
 evidence, not passing accessibility checks. The fixtures now read the tracked
-`tests/vendor/axe-core/axe.min.js`; no accessibility assertion is skipped.
+`tests/qa-vendor/axe-core/axe.min.js`; no accessibility assertion is skipped.
 
 The unmodified 4.14.0 minified file is byte-identical to the earlier audit copy.
 Its official npm tarball was checked against the pinned SHA-512 integrity.
