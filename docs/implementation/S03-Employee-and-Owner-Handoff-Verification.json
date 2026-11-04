@@ -1,0 +1,78 @@
+{
+  "format": "shipsimple-s03-owner-handoff-verification-v1",
+  "base": "f74e9fed91d6359123fd44529c154094165fc33c",
+  "sharedHelperCommit": "4d426024091756ce5965f70f9b6f416128590dde",
+  "appVersion": "2.40.0",
+  "scope": "Isolated UI handoff follow-up; no main/release/version/live change",
+  "node": {
+    "tests": 28,
+    "pass": 28,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "originalAssertionsRetained": 39,
+    "newAssertions": 24,
+    "total": 63,
+    "controlled": 21,
+    "proofPath": "output/s03-handoff-final/browser-proof.json",
+    "proofSha256": "e56c4ac6f30a276e1a7c31943d23833c5ea089d178c62f278a4f9de0023089bd",
+    "rawSummary": "output/s03-handoff-final/browser-proof-raw-summary.json",
+    "managedToolchain": {
+      "mode": "managed",
+      "name": "chromium",
+      "version": "157.0.8103.15",
+      "revision": "1252",
+      "executableSha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21",
+      "content": {
+        "files": 308,
+        "bytes": 467066989,
+        "sha256": "3c0f87977f1f0896acdefe2eec386507d6b5cff69b77f65ebd227dac4edaf514"
+      },
+      "acceptanceLabel": null
+    },
+    "sourceStable": true,
+    "unrelatedPreserved": true,
+    "sourceAndTestsBound": true,
+    "firstEmployeeFixture": {
+      "origin": "http://127.0.0.1:61747",
+      "memoryOnly": true,
+      "realStoreTouched": false,
+      "actualFullApp": true,
+      "staffPeople": 0
+    }
+  },
+  "cleanup": {
+    "pid": 91992,
+    "exitCode": 0,
+    "portClosed": true,
+    "ownedResourcesOnly": true,
+    "isolation": {
+      "format": "shipsimple-disposable-browser-store-v1",
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-carrier-programs-s03-q4bFzI",
+      "nonce": "fa41a748-25ed-4085-8a19-54ce45f52cbe",
+      "syntheticOnly": true,
+      "realStoreTouched": false,
+      "encryptedTemporaryFiles": true,
+      "identity": {
+        "device": "1991382611",
+        "inode": "20829148276647856",
+        "createdMs": 1793821691846.8206
+      }
+    },
+    "rootRemoved": true
+  },
+  "memoryOnly": false,
+  "realStoreTouched": false,
+  "physicalHardwareUsed": false,
+  "sourceHashes": {
+    "dist/carrier-capabilities-ui.mjs": "2b6ff1519d385dd7913e18f8d15696a8a0414df4b29cc23670fa77048ba1d20b",
+    "dist/connected.mjs": "a64dd5c4682c5f07f0084cfb9299b8277ead19bd1290af168724259bff04db6b",
+    "dist/counter.mjs": "74addb762bdaecf9486259ddd68ddf968d0fbb2c291880f4c0f9bd5b8ef53494",
+    "tests/carrier-programs-s03-browser-server.mjs": "b9e5e973607a605b581cdaf53c43bc0b0c02221ed9e703918a42408d438950b4",
+    "tests/carrier-programs-s03-browser-flow.mjs": "9d77f3c622b8a404d990e9c4cc1a186e8dbc166e1182601db176691671520d5c",
+    "tests/carrier-handoff-s03-browser-flow.mjs": "9e3c4ca5337e74546c1f4e3185eb7bca89ead9a3a128b0521d4ee68c821bd96c",
+    "tests/carrier-programs-s03-run.mjs": "083f05eaecedadf44826fa365caeaaf54322105fe0a443b8dc4888f4265db2fc"
+  }
+}
