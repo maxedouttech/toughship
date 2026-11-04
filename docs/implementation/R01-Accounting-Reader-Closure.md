@@ -93,12 +93,37 @@ state is memory-only, its allocated loopback port and owned browser are closed,
 and no real account or device is used. It does not exercise an activated new
 accounting path and is reported only as regression coverage.
 
+The unused async renderer checkpoint now emits all fixed tables and the complete
+ZIP. It copies only existing bounded private family snapshots, retains selected
+sale/shift UUID membership and charge-bounded invoice counters/references, and
+reads financial bodies in bounded original pages or a 64-record/2 MiB cache.
+Reference payload has an explicit 8 MiB logical budget with a visible refusal;
+this is not a claim about exact JavaScript heap use. Each CSV is assembled in
+64 KiB chunks under the unchanged combined 32 MiB output cap. No whole financial
+projection, lifetime body collection, `read()` or `journal()` fallback is used.
+The original source assertion function is captured before the first await and
+is checked throughout and after ZIP creation. Static layout definitions are a
+separate unused copy; the existing synchronous builder remains untouched as the
+independent oracle.
+
+Fifteen focused tests include exact whole-ZIP bytes, every CSV, manifest/file/
+source hashes, headers and CRCs for genuine receipt/invoice/installment/refund/
+void/till/receiving/retirement cases and optional recorded employee time. A real
+126-refund case crosses financial pages and retains original penny amounts.
+Held page/fingerprint reads reject an ended original callback despite callback
+replacement, changed private records and later financial heads. A changed
+caller-owned private copy cannot change the already-copied CSV inputs. Separate
+schema-shaped encoding-only fixtures exercise 32 MiB output and 8 MiB reference
+refusals; they are not genuine financial capacity or cold-activation proof.
+The combined renderer/collector/reader/link/existing-export/API cohort passes
+99 Node tests. No browser activation of this new renderer is claimed.
+
 1. Capture the original owner lease, actual employee generation and station before
    lazy dependencies; preserve the current request's private-output binding.
 2. Collect existing bounded private families and shipment metadata without a full
    financial clone or a lifetime sale-ID set. Bind exact logical source bytes and
    independent original head/current-family checks.
-3. Emit all existing CSVs in their original order. Sale/refund files use UUID
+3. The unused renderer emits all existing CSVs in their original order. Sale/refund files use UUID
    order; invoice payment/refund and several till files use original insertion
    order. Preserve invoice opening/closing balances, prior-period reference
    receipts, installment tax, refund pennies and both zero-difference controls.
