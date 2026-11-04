@@ -1,0 +1,151 @@
+{
+  "format": "shipsimple-next-release-stagea-checkpoint-v1",
+  "baselineCommit": "03855b8383302caef200a5a6b271d0cc016dc4d7",
+  "firstCheckpoint": "f2b1f46",
+  "sourceHead": "cafc188",
+  "date": "2026-11-04",
+  "versionChanged": false,
+  "coldV4Activated": false,
+  "financialLimitsChanged": false,
+  "canonicalWritersChanged": false,
+  "retailSources": [
+    {
+      "source": "c7e757af21ae6bd67f3ec36cf68b50dc978e664d",
+      "integration": "f67e05a"
+    },
+    {
+      "source": "7011c795f51e55ecee29baa8fc89cf784b2f492e",
+      "integration": "cafc188"
+    }
+  ],
+  "conflict": {
+    "file": "tests/financial-queries-r01a-browser-flow.mjs",
+    "resolution": "Combined incoming raw CSV byte capture with existing explicit controlled assertion labels; kept all earlier privacy and lost-reply checks."
+  },
+  "node": [
+    {
+      "log": "output/stagea240-frozen-retail-cafc188/stagea240-retail-full-node.log",
+      "sha256": "bbeb6ac51c97b17262a8735976bea9c2c7d03cb28fc663dd5e31d0bee9bd45df",
+      "passed": 2630,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    {
+      "log": "output/stagea240-frozen-retail-cafc188/stagea240-retail-combined-node.log",
+      "sha256": "8308e04419d6946f13ed5e8a28b069f44e43306c28d20919b7a9c46b43dbb03d",
+      "passed": 132,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    }
+  ],
+  "browserTotals": {
+    "passed": 115,
+    "main": 94,
+    "controlled": 21
+  },
+  "browserCohorts": [
+    {
+      "summary": "output/stagea240-frozen-retail-cafc188/owner-health-canonical240-summary.json",
+      "sha256": "8ed17c9fdfcf6c10293597b2b5e92a6ee423969e1036c62afaf9048577f72834",
+      "passed": 40,
+      "main": 30,
+      "controlled": 10,
+      "memoryOnly": false,
+      "sourceStable": true,
+      "browserClosed": true,
+      "cleanup": {
+        "pid": 81232,
+        "exitCode": 0,
+        "portClosed": true,
+        "ownedResourcesOnly": true,
+        "isolation": {
+          "format": "shipsimple-disposable-browser-store-v1",
+          "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-health-canonical240-SukC1l",
+          "nonce": "6dd1ca7f-019a-4173-9498-45766af46875",
+          "syntheticOnly": true,
+          "realStoreTouched": false,
+          "encryptedTemporaryFiles": true,
+          "identity": {
+            "device": "1991382611",
+            "inode": "21392098232560716",
+            "createdMs": 1793800897353.676
+          }
+        },
+        "rootRemoved": true
+      },
+      "strictTestProof": true
+    },
+    {
+      "summary": "output/stagea240-frozen-retail-cafc188/financial-queries-r01a-summary.json",
+      "sha256": "b2dbff4404cedda202fbb9e996550f0851d2bce852a2aa84204814a31baea89d",
+      "passed": 36,
+      "main": 33,
+      "controlled": 3,
+      "memoryOnly": true,
+      "sourceStable": true,
+      "browserClosed": true,
+      "cleanup": {
+        "pid": 77972,
+        "exitCode": 0,
+        "portClosed": true,
+        "ownedResourcesOnly": true
+      },
+      "strictTestProof": false
+    },
+    {
+      "summary": "output/stagea240-frozen-retail-cafc188/reports-scope-r01-summary.json",
+      "sha256": "679a69b677609231c7ce76d04d17f324a3bdccc74d1980a32bfe300c8aa69802",
+      "passed": 16,
+      "main": 11,
+      "controlled": 5,
+      "memoryOnly": true,
+      "sourceStable": true,
+      "browserClosed": true,
+      "cleanup": {
+        "pid": 46084,
+        "exitCode": 0,
+        "portClosed": true,
+        "ownedResourcesOnly": true
+      },
+      "strictTestProof": false
+    },
+    {
+      "summary": "output/stagea240-frozen-retail-cafc188/staff-permissions-r07-summary.json",
+      "sha256": "585e1db2243daff7b3eb4dc9fc232e567fa68568cabd4db84f20f5459f0c1b6a",
+      "passed": 23,
+      "main": 20,
+      "controlled": 3,
+      "memoryOnly": true,
+      "sourceStable": true,
+      "browserClosed": true,
+      "cleanup": {
+        "pid": 72504,
+        "exitCode": 0,
+        "portsClosed": true,
+        "ownedResourcesOnly": true
+      },
+      "strictTestProof": false
+    }
+  ],
+  "canonicalRecovery": {
+    "realProtectedNormalBackup": true,
+    "existingStagedRestoreController": true,
+    "differentCipherAndFreshTargetOwner": true,
+    "exactOriginalFinancialMapsPreserved": true,
+    "receiptAndRefundTaxPenniesPreserved": true,
+    "stockAndUnfinishedCartPreserved": true,
+    "perStationMediaBindingsPreserved": true,
+    "restoreReviewAndPrinterApprovalReset": true
+  },
+  "physicalPrintersUsed": false,
+  "carrierPurchases": 0,
+  "postagePrints": 0,
+  "outsideRequests": 0,
+  "remaining": [
+    "Current-v3 only: complete future cold source/reducer/writer/portable closure remains separate.",
+    "Whole release gates and reviewed delivery have not been run for this next-release branch.",
+    "Physical hardware, real carrier/payment accounts, physical networking/failover/recovery and novice commissioning remain unperformed."
+  ]
+}

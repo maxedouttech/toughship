@@ -268,11 +268,14 @@
       "passed": 227,
       "main": 150,
       "controlled": 77
-    }
+    },
+    "checkpoint": "f2b1f46",
+    "evidenceScope": "Historical first checkpoint; current follow-up source evidence is separately frozen in StageA-2.40-Verification.json."
   },
   "remaining": [
     "Finish complete consumer/reducer source closure before any future cold activation; v3 only is active.",
     "Whole next-release gates and reviewed delivery.",
     "Actual devices/accounts/network/physical recovery and novice store acceptance."
-  ]
+  ],
+  "currentNextReleaseManifest": "docs/implementation/StageA-2.40-Verification.json"
 }
