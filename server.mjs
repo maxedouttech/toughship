@@ -8,6 +8,8 @@ import path from 'node:path';
 import {createStore} from './lib/store.mjs';
 import {createSecurity, SecurityError} from './lib/security.mjs';
 import {runWithStation,stationFromSession} from './lib/station-context.mjs';
+import {resolveStorageTarget} from './lib/storage-target.mjs';
+import {assertTestStoragePath} from './lib/test-storage-scope.mjs';
 
 const defaultRoot = fileURLToPath(new URL('./dist/', import.meta.url));
 import {APP_VERSION} from './lib/app-version.mjs';
@@ -16,15 +18,37 @@ const policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
 
 function sendJson(res, status, value) {res.writeHead(status, {'Content-Type': 'application/json; charset=utf-8'}); res.end(JSON.stringify(value));}
 
+// Only the deliberate desktop entry point chooses Windows user defaults.
+// Library/fixture callers supply an original store or an explicit data target.
+export function desktopStorageOptions({localAppData=process.env.LOCALAPPDATA}={}){
+  if(typeof localAppData!=='string'||!localAppData.trim()||!path.isAbsolute(localAppData))throw new TypeError('Windows local application data is unavailable. Open ShipSimple with its desktop launcher.');
+  const root=path.resolve(localAppData),directory=path.join(root,'ShipSimple'),networkDirectory=path.join(root,'ShipSimple-Network'),continuityDirectory=path.join(root,'ShipSimple-Continuity'),postageReferenceDirectory=path.join(root,'ShipSimple-Reference'),localAddressDirectory=path.join(root,'ShipSimple-Address-Data');
+  for(const target of [directory,networkDirectory,continuityDirectory,postageReferenceDirectory,localAddressDirectory])assertTestStoragePath(target);
+  return {storeOptions:{directory},networkOptions:{directory:networkDirectory},continuityOptions:{directory:continuityDirectory},apiOptions:{postageReferenceDirectory,localAddressDirectory}};
+}
+
 export async function createAppServer({store,security,apiHandler,publicDir=defaultRoot,fetchImpl=globalThis.fetch,storeNetworkRuntime,networkOptions,continuityRuntime,continuityOptions,apiOptions={},storeOptions={},securityOptions={},releaseOptions={},maintenanceOptions}={}) {
   if(maintenanceOptions){const pause=readUpdatePause(maintenanceOptions.readPauseState);if(pause.paused)return createUpdateMaintenanceServer({release:releaseOptions.identity||RUNNING_RELEASE,initialPause:pause,...maintenanceOptions});}
   const customApi=!!apiHandler,releaseIdentity=releaseOptions.identity||RUNNING_RELEASE,enforceRelease=releaseOptions.enforceBrowser??(!store&&!customApi);
+  // Validate original intent before continuity lookup or staged restore can read
+  // or activate anything. Never discard an unsupported memory flag first.
+  if(!store){const target=resolveStorageTarget(storeOptions,{name:'Application settings',supportsMemory:false});storeOptions={...storeOptions,directory:target.directory};}
+  const originalDirectory=store?.directory||storeOptions.directory;
+  if(originalDirectory)assertTestStoragePath(originalDirectory);
+  if(!customApi&&!storeNetworkRuntime&&originalDirectory){
+    if(!networkOptions)throw new TypeError('A native application server needs an explicit register connection directory or memory connection mode. Use the desktop launcher for normal Windows startup.');
+    resolveStorageTarget(networkOptions,{name:'Register connection',supportsMemory:true});
+  }
+  if(continuityOptions&&Object.hasOwn(continuityOptions,'directory')&&(typeof continuityOptions.directory!=='string'||!continuityOptions.directory.trim()))throw new TypeError('Continuity needs its explicit original directory.');
+  if(originalDirectory){const parent=path.dirname(originalDirectory),base=path.basename(originalDirectory);apiOptions={postageReferenceDirectory:path.join(parent,base+'-Reference'),localAddressDirectory:path.join(parent,base+'-Address-Data'),...apiOptions};for(const target of [apiOptions.postageReferenceDirectory,apiOptions.localAddressDirectory])if(target!==undefined&&target!==null)assertTestStoragePath(target);}
   const checkRelease=(req,url)=>{if(!enforceRelease||!mutation(req.method))return;assertReleaseToken(req.headers['x-shipsimple-browser-release'],releaseIdentity);if(url.pathname.startsWith('/api/helper/')&&req.headers['x-shipsimple-helper-protocol']!==undefined&&req.headers['x-shipsimple-helper-protocol']!=='1')throw new SecurityError(409,'Update the ShipSimple browser helper before using it again.','RELEASE_HELPER_MISMATCH');};
   const continuityModule=!customApi||continuityRuntime?await import('./lib/continuity-runtime.mjs'):null;
-  const continuityDirectory=continuityOptions?.directory||((store?.directory||storeOptions.directory)?path.join(path.dirname(store?.directory||storeOptions.directory),path.basename(store?.directory||storeOptions.directory)+'-Continuity'):!store&&process.env.LOCALAPPDATA?path.join(process.env.LOCALAPPDATA,'ShipSimple-Continuity'):undefined);
+  const continuityDirectory=continuityOptions?.directory||(originalDirectory?path.join(path.dirname(originalDirectory),path.basename(originalDirectory)+'-Continuity'):undefined);
+  if(continuityDirectory)assertTestStoragePath(continuityDirectory);
   const bootstrap=!customApi&&!continuityRuntime&&(!store||store.directory||continuityOptions?.directory)?await continuityModule.readContinuityBootstrap({...continuityOptions,directory:continuityDirectory}):null;
   if(!store){
-    const target=bootstrap?.activeDirectory||storeOptions.directory||(process.env.LOCALAPPDATA?path.join(process.env.LOCALAPPDATA,'ShipSimple'):undefined);
+    const target=bootstrap?.activeDirectory||storeOptions.directory;
+    assertTestStoragePath(target);
     const {applyPendingRestore}=await import('./lib/backups.mjs');
     if(target)await applyPendingRestore({directory:target,cipher:storeOptions.cipher,restrictPermissions:storeOptions.restrictPermissions});
     store=await createStore({...storeOptions,...(target?{directory:target}:{})});
@@ -111,7 +135,7 @@ export async function createAppServer({store,security,apiHandler,publicDir=defau
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const server = await createAppServer();
+    const server = await createAppServer(desktopStorageOptions());
     server.on('error', error => {
       const message = error.code === 'EADDRINUSE' ? 'ShipSimple port 4173 is already in use. Close the other service and try again.' : 'ShipSimple could not start. Please use the desktop launcher.';
       if (process.send) process.send({type: 'shipsimple-start-error', message});

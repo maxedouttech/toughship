@@ -5,6 +5,7 @@ import {randomUUID} from 'node:crypto';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {inspectQaToolchain,qaHash,qaPath,requireQa} from './toolchain.mjs';
+import {requireTestStorageScope,testChildEnvironment,testNodeArguments} from '../../lib/test-storage-scope.mjs';
 
 const run=promisify(execFile),extract=stdout=>{const m=stdout.match(/### Result\s*\r?\n([^\r\n]+)/);return m?JSON.parse(m[1]):null;};
 export function qaOpenArguments(args,configPath){
@@ -18,13 +19,14 @@ export function qaOpenArguments(args,configPath){
 // Initialized before the caller creates its fixture. It never installs packages,
 // changes a global browser/profile or resolves npx at test-execution time.
 export async function createQaRunner(importUrl,{environment=process.env}={}){
+ requireTestStorageScope();environment=testChildEnvironment(environment);
  const runner=fileURLToPath(importUrl),sourceRoot=path.dirname(path.dirname(runner));requireQa(path.basename(path.dirname(runner))==='tests','QA runner must belong to this source checkout.');
  const snapshot=await inspectQaToolchain({sourceRoot,environment}),runId=randomUUID(),runRelative='tools/qa/.cache/runs/'+runId,runRoot=await qaPath(sourceRoot,runRelative,{missing:true});
  const evidence={format:'shipsimple-qa-run-v1',before:snapshot.identity,after:null,sessions:[]},sessions=new Map();
- const env={...environment,PLAYWRIGHT_BROWSERS_PATH:path.join(sourceRoot,'tools/qa/.cache/browsers'),PLAYWRIGHT_SKIP_BROWSER_GC:'1',NO_UPDATE_NOTIFIER:'1',CI:'1',PWTEST_DAEMON_SESSION_DIR:path.join(runRoot,'daemon'),PWTEST_CLI_CHANNEL_SCAN_DISABLED_FOR_TEST:'1',TEMP:path.join(runRoot,'tmp'),TMP:path.join(runRoot,'tmp')};
+ const env={...environment,PLAYWRIGHT_BROWSERS_PATH:path.join(sourceRoot,'tools/qa/.cache/browsers'),PLAYWRIGHT_SKIP_BROWSER_GC:'1',NO_UPDATE_NOTIFIER:'1',CI:'1',PWTEST_DAEMON_SESSION_DIR:path.join(runRoot,'daemon'),PWTEST_CLI_CHANNEL_SCAN_DISABLED_FOR_TEST:'1'};
  const current=async()=>{const actual=await inspectQaToolchain({sourceRoot,environment});requireQa(JSON.stringify(actual.identity)===JSON.stringify(snapshot.identity),'QA source, dependency or browser changed during this run.');return actual.identity;};
  const ownedSession=session=>'shipsimple-qa-'+runId+'-'+qaHash(session).slice(0,12);
- const raw=(session,args,options)=>run(process.execPath,[snapshot.cli,'--session',ownedSession(session),...args],{...options,cwd:sourceRoot,env,windowsHide:true});
+ const raw=(session,args,options)=>run(process.execPath,testNodeArguments([snapshot.cli,'--session',ownedSession(session),...args]),{...options,cwd:sourceRoot,env:testChildEnvironment(env),windowsHide:true});
  const clean=async()=>{if([...sessions.values()].every(s=>s.closed)){try{await qaPath(sourceRoot,runRelative);}catch(e){if(e.code==='ENOENT')return;throw e;}await rm(runRoot,{recursive:true,force:true,maxRetries:10,retryDelay:100});}};
  return {evidence,async exec(session,args,options={}){
   requireQa(typeof session==='string'&&session.length>0&&session.length<=180&&!/[\x00-\x1f\x7f]/.test(session),'Use a bounded isolated QA session name.');
