@@ -1,6 +1,6 @@
 # E14 — Searchable stock orders and reviewed case receiving
 
-Approved baseline: primary `7e2d840`. Work is isolated in `worktrees/purchasing-e14`; no release/version, production store, live account or physical device changes.
+The isolated development baseline was primary `7e2d840`. Its delta is integrated in the 2.39.0 candidate; the current validation report records combined release acceptance. No production store, live account or physical device was used in the tests.
 
 Keep Stock & orders as the single workflow. Add product scan/typeahead, bounded order/supplier search pages, owner-managed preferred supplier/SKU references, and original receiving receipt lookup. Preserve existing purchasing journals and the canonical register inventory ledger; do not introduce POS sales or a second stock-posting controller.
 
@@ -27,6 +27,6 @@ A controlled response is held only after its original owner draft commits. An in
 
 The existing memory-only inventory/staff/mailbox browser passed 57 main plus 3 controlled checks, and the memory-only stock/report/export browser passed 23 checks with updated all-arrived wording and controls. They supplement the independently isolated encrypted E14 browser, rather than replacing its protected-file evidence.
 
-`verifyBrowserSummary(..., {verifyTests:false})` accepted the final E14 summary against the current executable source. It confirmed the independent owned temporary-root identity, encrypted disk fixture, stable source digests, closed browser/port and removal of the original temporary root. E14-owned text passed strict UTF-8 decoding. The whole-tree text check also found an unrelated inherited E05 test apostrophe; primary has already corrected that file and should retain its correction on merge.
+`verifyBrowserSummary(..., {verifyTests:false})` accepted the final E14 summary against its frozen isolated executable source. It confirmed the independent owned temporary-root identity, encrypted disk fixture, stable source digests, closed browser/port and removal of the original temporary root. E14-owned text passed strict UTF-8 decoding. The whole-tree text check also found an unrelated inherited E05 test apostrophe; primary has already corrected that file and should retain its correction on merge.
 
 No physical scanner, scale, drawer, printer, carrier, supplier transmission, card terminal or real store was used. The two browser station contexts share one canonical protected API queue; they do not claim paired TLS transport or physical commissioning. Primary integration/full release verification and a short actual novice-operator receiving trial remain separate acceptance steps.

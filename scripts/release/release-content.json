@@ -199,7 +199,9 @@
     "implementation/E07-Inventory-CSV-Mapping.md",
     "implementation/R01-Record-Lifecycle-Foundation.md",
     "implementation/R07-Employee-Permissions.md",
-    "implementation/E12-Clock-Status-Header.md"
+    "implementation/E12-Clock-Status-Header.md",
+    "implementation/E14-Scan-First-Receiving.md",
+    "implementation/E14-Receiving-Verification.json"
   ],
   "aliases": {
     "READ FIRST.txt": "docs/Windows-Quick-Start.txt"
