@@ -1,0 +1,292 @@
+{
+  "format": "shipsimple-mail-charge-admission-maintenance-verification-v1",
+  "baseCommit": "1c5b5ff32434ecc55336074681f4e971b228bc7b",
+  "sourceVersionUnchanged": "2.40.0",
+  "schemaChanged": false,
+  "versionBumped": false,
+  "productionSourceAndTestsFrozen": true,
+  "runtime": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "node": {
+    "command": [
+      "runtime/node.exe",
+      "--test",
+      "tests/mail-source-admission.test.mjs",
+      "tests/mail-source-gate.test.mjs",
+      "tests/mail-source-recovery.test.mjs",
+      "tests/mail-source-native-fence.test.mjs",
+      "tests/register.test.mjs",
+      "tests/api.test.mjs",
+      "tests/mail-services.test.mjs",
+      "tests/mail-related-payment-fence240.test.mjs",
+      "tests/mail-pickup-payment-fence240.test.mjs",
+      "tests/owner-entry-guard240.test.mjs"
+    ],
+    "pass": 152,
+    "fail": 0,
+    "newTests": 39,
+    "scope": "targeted native/API/domain regression, not the whole release suite",
+    "log": "output/mail-source-admission-verified-node.tap"
+  },
+  "browser": {
+    "command": [
+      "runtime/node.exe",
+      "tests/mail-source-admission-browser-run.mjs"
+    ],
+    "checks": 28,
+    "mainChecks": 23,
+    "controlledChecks": 5,
+    "fail": 0,
+    "strictSummaryVerified": true,
+    "sourceStable": true,
+    "unrelatedPreserved": true,
+    "browserClosed": true,
+    "allSixPortsClosed": true,
+    "ownedRootRemoved": true,
+    "exitCode": 0,
+    "unexpected500s": [],
+    "toolchain": {
+      "format": "shipsimple-qa-run-v1",
+      "before": {
+        "format": "shipsimple-qa-identity-v1",
+        "node": {
+          "version": "v24.22.1",
+          "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+          "platform": "win32",
+          "arch": "x64"
+        },
+        "sources": {
+          "scripts/qa/toolchain.mjs": "b5934328a9827496997b9cbb3fbe9e109b00173bd8ca23fe213e1ddde5dfed1e",
+          "scripts/qa/runner.mjs": "055eff36be0eeb5056243b997bc7a453e5076e89acfec054fb153fe08a14d657",
+          "scripts/qa/provision.mjs": "0c16e363c3e498a7ac2ecdc862abb203df0cfb243f68ee552e00e814335c5a90",
+          "scripts/qa/read-browser-version.ps1": "9122d32266b3bcb6b57aa053a34ec87e805f43bc3a2e25b02e9c78e799743e06",
+          "tools/qa/package.json": "6c3b0834ddddfa6e431f68859da57757d97a7dd8fd75d9aef629cfd56526ab27",
+          "tools/qa/package-lock.json": "180da69bec1f9d56e84e83e95af3a5fd93d6175629fae83ce50bb3d1bde131d0",
+          "tools/qa/policy.json": "ff4f6c12d3923f586ba17522d7966152f708a079c9ffd76e5ace4dd0ac651274",
+          "tools/qa/package-files.json": "2af8f6800155ae99983ccb40afeb752a723c60b09fbdf18bdbaf8b84382d1a7a",
+          "tools/qa/browser-win32-x64-files.json": "1d74d4f344697b77021645d30699f17b0f3c3006a034d0520deb3746d8c5c3d3",
+          "scripts/release/audit-windows-package.ps1": "951975d9301b8b78e9d7eeab39bdac98133505e44876e624c6c28d107bf076d7",
+          "scripts/release/browser-isolation.mjs": "7e5f443dac1aee3c7b747b2b5d74fa6dff05c81cc40905919a08eea5546ad24d",
+          "scripts/release/release-content.json": "91f90d8552956fdb47e10b50f8c5fc9ebbe523f972d22bb45d2288d472d6c244",
+          "scripts/release/release-paths.ps1": "4317841b27b1c88dec9d6c999ea3fb428ede6ea8885ab353c3279c3319cdc55f",
+          "scripts/release/release-proof.mjs": "2e9aef9ec2463df4b9917179a2cdcaca90d00a9cde8ea19cb10c6998d8227f93",
+          "scripts/release/run-browser-validation.mjs": "5ac7e6ee7198d05fee6964548261fe9927ac54fe0bf8c262f69d0f9bed4fb115",
+          "scripts/release/run-node-validation.mjs": "ac9e630e834c0ca73da37429a83253309858a00195065197effaec7c0b8affa2",
+          "scripts/release/update-standalone.ps1": "210427b7b3ed26f7d7a3a7e0abd1430e22eecc89d9612cd618be397c62215bb5",
+          "scripts/release/validate-release.mjs": "d57aa9dc3986b413d62e78161c4f2b67dd7b0eb9909937ec65893840ce3c897a",
+          "scripts/release/verify-signed-release.mjs": "8d0c29952c6ad88662bd883a92c3459de68ff40c8dd30a75bff297c0cec0b915",
+          "scripts/release/write-provenance.mjs": "dbe720e63aac89f8c805c1d107936faea1358e5cbe173ba4e4070dca50121a31",
+          "scripts/package-windows.ps1": "1286190409ff8e3c820b80f64db3ade24a1f4e99985da87b9d7a55de9d92a04b"
+        },
+        "packages": {
+          "packages": [
+            {
+              "name": "@playwright/cli",
+              "version": "0.1.23",
+              "files": 16,
+              "bytes": 114656,
+              "sha256": "19a1ab80539a4d161ae52586397855c941b239193cc8bc69db0673c3be619410"
+            },
+            {
+              "name": "playwright",
+              "version": "1.65.0-alpha-2026-10-30",
+              "files": 60,
+              "bytes": 5066537,
+              "sha256": "10c2b2b268002930edb7801dca783b309fea254af5c32189defef3721854f5a1"
+            },
+            {
+              "name": "playwright-core",
+              "version": "1.65.0-alpha-2026-10-30",
+              "files": 116,
+              "bytes": 13747382,
+              "sha256": "5ca76309bc5fa4e5ac3b55c317d10ba64d3081d7e2734ff06afb4aed50bc6fe8"
+            }
+          ],
+          "inventorySha256": "2af8f6800155ae99983ccb40afeb752a723c60b09fbdf18bdbaf8b84382d1a7a"
+        },
+        "browser": {
+          "mode": "managed",
+          "name": "chromium",
+          "version": "157.0.8103.15",
+          "revision": "1252",
+          "executableSha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21",
+          "content": {
+            "files": 308,
+            "bytes": 467066989,
+            "sha256": "3c0f87977f1f0896acdefe2eec386507d6b5cff69b77f65ebd227dac4edaf514"
+          },
+          "acceptanceLabel": null
+        },
+        "command": {
+          "executable": "node",
+          "cli": "tools/qa/node_modules/@playwright/cli/playwright-cli.js",
+          "cliSha256": "1eec823b7446f0814e490f97bdb7b9d7b4cdd53212829673f91808f0058bf152",
+          "dynamicNpx": false
+        }
+      },
+      "after": {
+        "format": "shipsimple-qa-identity-v1",
+        "node": {
+          "version": "v24.22.1",
+          "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+          "platform": "win32",
+          "arch": "x64"
+        },
+        "sources": {
+          "scripts/qa/toolchain.mjs": "b5934328a9827496997b9cbb3fbe9e109b00173bd8ca23fe213e1ddde5dfed1e",
+          "scripts/qa/runner.mjs": "055eff36be0eeb5056243b997bc7a453e5076e89acfec054fb153fe08a14d657",
+          "scripts/qa/provision.mjs": "0c16e363c3e498a7ac2ecdc862abb203df0cfb243f68ee552e00e814335c5a90",
+          "scripts/qa/read-browser-version.ps1": "9122d32266b3bcb6b57aa053a34ec87e805f43bc3a2e25b02e9c78e799743e06",
+          "tools/qa/package.json": "6c3b0834ddddfa6e431f68859da57757d97a7dd8fd75d9aef629cfd56526ab27",
+          "tools/qa/package-lock.json": "180da69bec1f9d56e84e83e95af3a5fd93d6175629fae83ce50bb3d1bde131d0",
+          "tools/qa/policy.json": "ff4f6c12d3923f586ba17522d7966152f708a079c9ffd76e5ace4dd0ac651274",
+          "tools/qa/package-files.json": "2af8f6800155ae99983ccb40afeb752a723c60b09fbdf18bdbaf8b84382d1a7a",
+          "tools/qa/browser-win32-x64-files.json": "1d74d4f344697b77021645d30699f17b0f3c3006a034d0520deb3746d8c5c3d3",
+          "scripts/release/audit-windows-package.ps1": "951975d9301b8b78e9d7eeab39bdac98133505e44876e624c6c28d107bf076d7",
+          "scripts/release/browser-isolation.mjs": "7e5f443dac1aee3c7b747b2b5d74fa6dff05c81cc40905919a08eea5546ad24d",
+          "scripts/release/release-content.json": "91f90d8552956fdb47e10b50f8c5fc9ebbe523f972d22bb45d2288d472d6c244",
+          "scripts/release/release-paths.ps1": "4317841b27b1c88dec9d6c999ea3fb428ede6ea8885ab353c3279c3319cdc55f",
+          "scripts/release/release-proof.mjs": "2e9aef9ec2463df4b9917179a2cdcaca90d00a9cde8ea19cb10c6998d8227f93",
+          "scripts/release/run-browser-validation.mjs": "5ac7e6ee7198d05fee6964548261fe9927ac54fe0bf8c262f69d0f9bed4fb115",
+          "scripts/release/run-node-validation.mjs": "ac9e630e834c0ca73da37429a83253309858a00195065197effaec7c0b8affa2",
+          "scripts/release/update-standalone.ps1": "210427b7b3ed26f7d7a3a7e0abd1430e22eecc89d9612cd618be397c62215bb5",
+          "scripts/release/validate-release.mjs": "d57aa9dc3986b413d62e78161c4f2b67dd7b0eb9909937ec65893840ce3c897a",
+          "scripts/release/verify-signed-release.mjs": "8d0c29952c6ad88662bd883a92c3459de68ff40c8dd30a75bff297c0cec0b915",
+          "scripts/release/write-provenance.mjs": "dbe720e63aac89f8c805c1d107936faea1358e5cbe173ba4e4070dca50121a31",
+          "scripts/package-windows.ps1": "1286190409ff8e3c820b80f64db3ade24a1f4e99985da87b9d7a55de9d92a04b"
+        },
+        "packages": {
+          "packages": [
+            {
+              "name": "@playwright/cli",
+              "version": "0.1.23",
+              "files": 16,
+              "bytes": 114656,
+              "sha256": "19a1ab80539a4d161ae52586397855c941b239193cc8bc69db0673c3be619410"
+            },
+            {
+              "name": "playwright",
+              "version": "1.65.0-alpha-2026-10-30",
+              "files": 60,
+              "bytes": 5066537,
+              "sha256": "10c2b2b268002930edb7801dca783b309fea254af5c32189defef3721854f5a1"
+            },
+            {
+              "name": "playwright-core",
+              "version": "1.65.0-alpha-2026-10-30",
+              "files": 116,
+              "bytes": 13747382,
+              "sha256": "5ca76309bc5fa4e5ac3b55c317d10ba64d3081d7e2734ff06afb4aed50bc6fe8"
+            }
+          ],
+          "inventorySha256": "2af8f6800155ae99983ccb40afeb752a723c60b09fbdf18bdbaf8b84382d1a7a"
+        },
+        "browser": {
+          "mode": "managed",
+          "name": "chromium",
+          "version": "157.0.8103.15",
+          "revision": "1252",
+          "executableSha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21",
+          "content": {
+            "files": 308,
+            "bytes": 467066989,
+            "sha256": "3c0f87977f1f0896acdefe2eec386507d6b5cff69b77f65ebd227dac4edaf514"
+          },
+          "acceptanceLabel": null
+        },
+        "command": {
+          "executable": "node",
+          "cli": "tools/qa/node_modules/@playwright/cli/playwright-cli.js",
+          "cliSha256": "1eec823b7446f0814e490f97bdb7b9d7b4cdd53212829673f91808f0058bf152",
+          "dynamicNpx": false
+        }
+      },
+      "sessions": [
+        {
+          "session": "shipsimple-qa-824663a8-69d2-4d1e-9820-3a141afb54b4-448e2a8b91b3",
+          "requestedSession": "mail-source-admission240-1793821438411",
+          "opened": true,
+          "closed": true,
+          "browserVersion": "157.0.8103.15",
+          "executableSha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "reproducedCases": 8,
+    "appSourceUnchangedDuringReproduction": true,
+    "actualThreeRegisterTls": true,
+    "protectedAes": true,
+    "receiptAndSourceContradiction": true,
+    "raw": "output/e09-mail-admission-repro.json"
+  },
+  "notificationFixtureDiagnostic": {
+    "productionNotificationCodeChanged": false,
+    "originalBaselineStatus": 500,
+    "originalBaselineCode": "INTERNAL_ERROR",
+    "singleTestFixtureVerifyStubOnly": true,
+    "baselineAfterStatus": 200,
+    "patchedAfterStatus": 200,
+    "emailTransportCalls": 0,
+    "rawSyntheticBodiesRetained": [
+      "output/notifications-baseline-original500.json",
+      "output/notifications-baseline-diagnostic200.json",
+      "output/notifications-patched-diagnostic200.json"
+    ]
+  },
+  "limits": {
+    "operations": 64,
+    "parentKeys": 1024,
+    "keysPerOperation": 201,
+    "uncertainRequests": 64,
+    "uncertainParentKeys": 1024,
+    "unknownHasTtl": false
+  },
+  "limitations": [
+    "process-local source admission; not a distributed or portable lock",
+    "current global Reader head can require re-review after unrelated financial work",
+    "storage-unknown absence does not permit replay; keep exact request, validated restart and explicit original-result review required",
+    "no physical cash, custody, carrier, printer, card, scale or email acceptance",
+    "larger E09 feature remains separate and unshipped"
+  ],
+  "sourceAndTestSha256": {
+    "lib/mail-source-gate.mjs": "917f105f38f2f33c5aa68af7d76002ae34fa75bd080ca4807af6b5a11a2827c9",
+    "lib/mail-services.mjs": "1f7996fe0ad1e1987035a3b5fc68085caa31e6cdcc4a63b495d205519a0c2b53",
+    "lib/mail-services-api.mjs": "353c9ab7b26262234768aa85baf967fc445611fa0c8fcfb67cc57cd2017b264f",
+    "lib/register.mjs": "ab0553b23916d704e17572956e69bd7fd088bd4aea5b5b3c8995c61c86530e7f",
+    "lib/register-api.mjs": "0fddf12f121e6e96384fffdd27520990907dc9ff9f72e1f0226fd5968fefd675",
+    "lib/api.mjs": "a9cdbff1dffb91bfecc2518e333eba1a73ed2ae5558dc7a5b065b0fd7b5cedba",
+    "dist/mail-source-recovery-ui.mjs": "8048159ff1aa8f7bdd6c97469f7f1446c268800b3b8e99e124e80f6ab77e8b51",
+    "dist/mail-services-ui.mjs": "9d402cccf8ea2c4443d8574725ecd33756201532a3e0d8b9150fef22f22b3e99",
+    "tests/mail-source-admission.test.mjs": "714a204cdc4d9534aa030e1a111d76222c43422e0c84a8fd180fcda7e3047a6d",
+    "tests/mail-source-gate.test.mjs": "b99b39c9fc325cf3a86b169010fe9d6cfbb291543c43edfc254547aeb7bdde73",
+    "tests/mail-source-recovery.test.mjs": "39deb0b2b736d0c3f500ebce15251ea839eecc2371ea9f9d37d0b30005e8564e",
+    "tests/mail-source-native-fence.test.mjs": "79888e77b8fa8b5f736efe9e76159e8c7e06bcf823c8f02c774a97496c837e05",
+    "tests/mail-source-admission-fixture.mjs": "7f0a6160ff70fd819c8a1f6f36fee88f5fbfebe418eaad9b01a27a95b663aab9",
+    "tests/mail-source-admission-browser-server.mjs": "da738e03b8be15ab892568c5df9560632477c2b4971e777ffae4b1eb57e2d8f5",
+    "tests/mail-source-admission-browser-flow.mjs": "98443dccb1324a375677a2e13e7751ebae115744e58212ca5bf2fb94e48b3bbc",
+    "tests/mail-source-admission-browser-run.mjs": "295a00bb3cb7f4d1f7e1baf7fc40393acfca3706e2dabd46e519c2781a289dcf",
+    "tests/owner-health-canonical240-fixture.mjs": "87516ef5f89648833e2cbf5dfd80cabf1dadef4078a86e4b237b28b511f888f1",
+    "tests/register.test.mjs": "2fee3fbacf1dae41e5dcffe9919f90367057014475f881b22d586306aa16aa36",
+    "tests/api.test.mjs": "84a9ada0344602b67a4534e1e0d95d7906cd7b498d4ddfb0ebe102a1a262b9f3",
+    "tests/mail-services.test.mjs": "c6cbac3f8e8cc619ec7fafd803a6a6ea3d7a3c947ffb9612c0660caf2e8e40ec",
+    "tests/mail-related-payment-fence240.test.mjs": "7982d678245b14413d5a587ff1429615afaf2426281788d665faeacf1ea0c19b",
+    "tests/mail-pickup-payment-fence240.test.mjs": "b337fcf599684e0e4a7c535c8a258895cb1959fe512919e6fe34493999dc1719",
+    "tests/owner-entry-guard240.test.mjs": "4783a0c074492ce2fc5986b4f9ac782edaf043a5b3d0c3c36bbddd384b94eda2",
+    "docs/implementation/Mail-Charge-Admission-2401.md": "8f270e4d12215e4eb62195ac48c72b4957a02c85f9dcc6e7f406755b043c0fa9"
+  },
+  "artifactSha256": {
+    "output/mail-source-admission-exact1c5.log": "0b4f00b47c1fe05b8795666a02075baab7d0d91dd2b43ab2152067e3cbad3940",
+    "output/e09-mail-admission-repro.json": "6573e543aaaba01ae08c312dba50241d7443e74eeb23376012ed9499167040d9",
+    "output/mail-source-admission-verified-node.tap": "16e5d1a04133323aebc721b58a908943d0cc8fcf054ab35990f9623bd93dd37e",
+    "output/mail-source-admission-frozen-browser.log": "2a70f32ab2016fffa97d484b12f9c85a38e011a86254d0ce23f9a495749795c1",
+    "output/playwright/mail-source-admission240-summary.json": "bd99d0538ba0172c7f73d2ea2348f9a26fd23cc38c8751a8a18ea19ab553fda1",
+    "output/playwright/mail-source-admission240-narrow.png": "445629b477abc1944e15680cc368dd6952abed7a59610ee2e316ba3b45a94d80",
+    "output/notifications-baseline-original500.json": "3d3ae0946f8cdcf49316dcff5cce38f28122edcccd41fb94ae1a9f9e2172488f",
+    "output/notifications-baseline-diagnostic200.json": "491df7fe413110de5df7ca7812b01b310e8ab2b6f10a700e1054fc06c622a830",
+    "output/notifications-patched-diagnostic200.json": "aa8bf24aa1e1c093d394c3cee04891b96715d84f48a7737366503e67c4e315fb"
+  }
+}

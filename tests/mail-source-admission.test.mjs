@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import path from 'node:path';
+import http from 'node:http';
+import {createMailAdmissionFixture,mailAdmissionReq} from './mail-source-admission-fixture.mjs';
+import {createMailServicesStore} from '../lib/mail-services-store.mjs';
+
+const defer=()=>{let resolve;return {promise:new Promise(r=>resolve=r),resolve:()=>resolve()};};
+async function hold(f,predicate){const original=f.cipher.encrypt,entered=defer(),release=defer();let armed=true;f.cipher.encrypt=async text=>{const result=await original(text);if(armed&&predicate(text)){armed=false;entered.resolve();await release.promise;}return result;};return {entered:entered.promise,release:release.resolve};}
+const state=async f=>(await createMailServicesStore({directory:path.join(f.directory,'mail-services'),cipher:f.cipher,restrictPermissions:false})).read();
+async function prepare(f,index=1){const review=await f.prepare(index);return review.packages[0].charges.find(c=>c.status==='pending');}
+async function cartFor(f,charges,index=1){let cart=await f.clients[index].call('/api/register/carts',mailAdmissionReq());for(const charge of charges)cart=await f.clients[index].call('/api/register/carts/'+cart.id+'/source',mailAdmissionReq({expectedRevision:cart.revision,sourceType:'mail-services',sourceId:charge.id}));return cart;}
+const pay=(f,cart,index=1,input)=>f.clients[index].raw('/api/register/carts/'+cart.id+'/pay',input||mailAdmissionReq({expectedRevision:cart.revision,tenderType:'cash',tenderedCents:cart.totalCents}));
+const waive=(f,charge,index=2)=>f.clients[index].raw('/api/mail-services/charges/'+charge.id+'/waive',{reason:'SYNTHETIC deliberate charge review'});
+const payBody=text=>text.includes('"tenders"')&&text.includes('"payment":{"status":"paid"');
+
+for(const kind of ['waive','correct'])for(const change of ['replacement','fresh PIN','owner lease'])test(kind+' refuses original-person/owner '+change+' during actual protected mail encryption',async()=>{
+ const f=await createMailAdmissionFixture();let gate;try{const charge=await prepare(f),record=f.packages[0],file=path.join(f.directory,'mail-services/state.protected.json'),before=await readFile(file),lease=(await f.clients[1].call('/api/session')).manager.leaseId;gate=await hold(f,text=>text.includes('"packages"')&&(kind==='waive'?text.includes('"status":"waived"'):text.includes('SYNTHETIC CHANGED SHELF')));
+  const pending=f.clients[1].raw(kind==='waive'?'/api/mail-services/charges/'+charge.id+'/waive':'/api/mail-services/packages/'+record.id+'/correct',kind==='waive'?{reason:'SYNTHETIC waiver'}:{shelf:'SYNTHETIC CHANGED SHELF',reason:'SYNTHETIC correction'});await gate.entered;
+  if(change==='owner lease'){await f.clients[1].call('/api/lock',{});await f.clients[1].call('/api/unlock',{pin:f.metadata.ownerPin});}else{const person=f.metadata.people[change==='replacement'?1:0];await f.clients[1].call('/api/staff/sign-in',{staffId:person.id,pin:person.pin});assert.equal((await f.clients[1].call('/api/session')).manager.leaseId,lease);}
+  gate.release();const result=await pending;assert.ok(result.status>=400,result.text);assert.deepEqual(await readFile(file),before);const current=await state(f);assert.equal(current.charges.find(c=>c.id===charge.id).status,'pending');assert.equal(current.packages[0].shelf,record.shelf);assert.equal(current.packages[0].status,'received');await f.preserved();
+ }finally{gate?.release();await f.stop();}
+});
+
+for(const kind of ['waive','pricing'])test('a genuine accepted but unconfirmed receipt blocks '+kind+' without blocking ordinary shelf correction',async()=>{
+ const f=await createMailAdmissionFixture();try{const charge=await prepare(f),cart=await cartFor(f,[charge]),sale=await pay(f,cart);assert.equal(sale.status,200,sale.text);const result=await f.clients[2].raw(kind==='waive'?'/api/mail-services/charges/'+charge.id+'/waive':'/api/mail-services/packages/'+f.packages[0].id+'/correct',kind==='waive'?{reason:'SYNTHETIC accepted receipt'}:{pricing:{initialCents:0,dailyCents:0,freeDays:0},reason:'SYNTHETIC price correction'});assert.equal(result.status,409,result.text);assert.equal(result.body.code,'MAIL_SERVICE_SOURCE_HAS_RECEIPT');assert.equal((await state(f)).charges.find(c=>c.id===charge.id).status,'pending');
+  assert.equal((await f.clients[2].raw('/api/mail-services/packages/'+f.packages[0].id+'/correct',{shelf:'SYNTHETIC audited shelf',reason:'SYNTHETIC safe shelf correction'})).status,200);
+  const linked=await f.clients[1].call('/api/mail-services/charges/'+charge.id+'/confirm-payment',{saleId:sale.body.id});assert.equal(linked.charge.status,'paid');assert.equal(linked.charge.saleId,sale.body.id);await f.preserved();
+ }finally{await f.stop();}
+});
+
+for(const first of ['pay','waive'])test('same-parent '+first+' admission stays held through native Register/mail publication; the competing action cannot contradict it',async()=>{
+ const f=await createMailAdmissionFixture();let gate;try{const charge=await prepare(f),cart=await cartFor(f,[charge]);gate=await hold(f,text=>first==='pay'?payBody(text):text.includes('"packages"')&&text.includes('"status":"waived"'));const pending=first==='pay'?pay(f,cart):waive(f,charge);await gate.entered;let finished=false;const other=(first==='pay'?waive(f,charge):pay(f,cart)).then(value=>{finished=true;return value;});await new Promise(r=>setTimeout(r,40));assert.equal(finished,false,'same-parent operation bypassed the publication gate');
+  gate.release();const a=await pending,b=await other;assert.equal(a.status,200,a.text);assert.ok(b.status>=400,b.text);const proof=await f.clients[0].call('/api/register/source/mail-services/'+charge.id+'/payment'),current=await state(f);assert.equal(proof.paid===true,first==='pay');assert.equal(current.charges.find(c=>c.id===charge.id).status,first==='pay'?'pending':'waived');assert.equal(current.packages[0].status,'received');await f.preserved();
+ }finally{gate?.release();await f.stop();}
+});
+
+test('five original parent sources pay once, original request retry recovers its receipt, and all exact charges remain confirmable',async()=>{
+ const f=await createMailAdmissionFixture({packageCount:5});try{const review=await f.prepare(),charges=review.packages.flatMap(row=>row.charges.filter(c=>c.status==='pending')),cart=await cartFor(f,charges),input=mailAdmissionReq({expectedRevision:cart.revision,tenderType:'cash',tenderedCents:cart.totalCents}),first=await pay(f,cart,1,input),retry=await pay(f,cart,1,input);assert.equal(first.status,200,first.text);assert.equal(retry.status,200,retry.text);assert.equal(first.body.id,retry.body.id);assert.equal(first.body.lines.length,5);for(const charge of charges)await f.clients[1].call('/api/mail-services/charges/'+charge.id+'/confirm-payment',{saleId:first.body.id});const current=await state(f);assert.equal(current.charges.filter(c=>c.status==='paid').length,5);assert.equal(current.packages.filter(c=>c.status==='received').length,5);await f.preserved();}finally{await f.stop();}
+});
+
+test('a refunded accepted but unconfirmed source is review, never unpaid permission to waive or supersede it',async()=>{
+ const f=await createMailAdmissionFixture();try{const charge=await prepare(f),cart=await cartFor(f,[charge]),sale=await pay(f,cart);assert.equal(sale.status,200,sale.text);await f.clients[1].call('/api/register/sales/'+sale.body.id+'/refunds',mailAdmissionReq({lines:[{lineId:sale.body.lines[0].id,quantity:1}],reason:'SYNTHETIC original source refund'}));const result=await waive(f,charge);assert.equal(result.status,409,result.text);assert.equal(result.body.code,'MAIL_SERVICE_SOURCE_HAS_RECEIPT');assert.equal((await state(f)).charges[0].status,'pending');await f.preserved();}finally{await f.stop();}
+});
+
+for(const action of ['waive','pricing'])for(const identity of ['replacement','fresh PIN'])test('direct original hub '+action+' body cannot adopt '+identity+' under the same owner lease',async()=>{
+ const f=await createMailAdmissionFixture();let request;try{const charge=await prepare(f,0),client=f.clients[0],route=action==='waive'?'/api/mail-services/charges/'+charge.id+'/waive':'/api/mail-services/packages/'+f.packages[0].id+'/correct',payload=action==='waive'?{reason:'SYNTHETIC delayed original owner'}:{pricing:{initialCents:0,dailyCents:0,freeDays:0},reason:'SYNTHETIC delayed original pricing'},body=JSON.stringify(payload),file=path.join(f.directory,'mail-services/state.protected.json'),before=await readFile(file),started=defer(),lease=(await client.call('/api/session')).manager.leaseId;
+  const observe=req=>{if(req.url===route)req.once('data',started.resolve);};f.nodes[0].server.prependListener('request',observe);const pending=new Promise((resolve,reject)=>{request=http.request(client.origin+route,{method:'POST',headers:client.headers},response=>{let text='';response.setEncoding('utf8');response.on('data',b=>text+=b);response.on('end',()=>resolve({status:response.statusCode,body:JSON.parse(text),text}));});request.on('error',reject);request.write(body.slice(0,8));});await started.promise;f.nodes[0].server.removeListener('request',observe);const person=f.metadata.people[identity==='replacement'?1:0];await client.call('/api/staff/sign-in',{staffId:person.id,pin:person.pin});assert.equal((await client.call('/api/session')).manager.leaseId,lease);request.end(body.slice(8));const result=await pending;assert.ok(result.status>=400,result.text);assert.deepEqual(await readFile(file),before);assert.equal((await state(f)).charges.find(c=>c.id===charge.id).status,'pending');await f.preserved();
+ }finally{request?.destroy();await f.stop();}
+});
+
+test('rental and renewal preflight stays outside the Register queue, and an accepted unconfirmed rental blocks pending-source closure',async()=>{
+ const f=await createMailAdmissionFixture();try{const client=f.clients[1],box=(await client.call('/api/mail-services/mailboxes',{number:'SYNTHETIC 101',size:'Small',active:true})).mailbox,plan=(await client.call('/api/mail-services/rate-plans',mailAdmissionReq({name:'SYNTHETIC Monthly',size:'Small',periodUnit:'months',periodCount:1,amountCents:500,enabled:true}))).ratePlan,created=await client.call('/api/mail-services/leases',mailAdmissionReq({mailboxId:box.id,ratePlanId:plan.id,startDate:'2026-11-01',customer:{name:'SYNTHETIC renter',phone:'2095550100'}})),cart=await cartFor(f,[created.charge]),sale=await pay(f,cart);assert.equal(sale.status,200,sale.text);
+  const closed=await f.clients[2].raw('/api/mail-services/leases/'+created.lease.id+'/close',{reason:'SYNTHETIC pending-source closure'});assert.equal(closed.status,409,closed.text);assert.equal(closed.body.code,'MAIL_SERVICE_SOURCE_HAS_RECEIPT');await client.call('/api/mail-services/charges/'+created.charge.id+'/confirm-payment',{saleId:sale.body.id});const renewal=await client.call('/api/mail-services/leases/'+created.lease.id+'/renew',mailAdmissionReq({ratePlanId:plan.id})),renewalCart=await cartFor(f,[renewal.charge]),renewalSale=await pay(f,renewalCart);assert.equal(renewalSale.status,200,renewalSale.text);await client.call('/api/mail-services/charges/'+renewal.charge.id+'/confirm-payment',{saleId:renewalSale.body.id});const current=await state(f);assert.equal(current.leases.find(l=>l.id===created.lease.id).status,'active');assert.equal(current.charges.filter(c=>c.recordId===created.lease.id&&c.status==='paid').length,2);await f.preserved();
+ }finally{await f.stop();}
+});
