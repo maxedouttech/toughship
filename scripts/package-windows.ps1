@@ -1,40 +1,58 @@
-$ErrorActionPreference = 'Stop'
-$projectDirectory = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$outputDirectory = Join-Path $projectDirectory 'output'
-$stagingDirectory = Join-Path $outputDirectory ('windows-package-' + [Guid]::NewGuid().ToString('N'))
-$packageDirectory = Join-Path $stagingDirectory 'ShipSimple'
-$releaseVersion = (Get-Content -LiteralPath (Join-Path $projectDirectory 'package.json') -Raw | ConvertFrom-Json).version
-$archiveName = 'ShipSimple-Windows-' + $releaseVersion + '.zip'
-$archivePath = Join-Path $outputDirectory $archiveName
+# Packages only the tracked production policy. This does not install or update a store.
+param(
+ [string]$SourceRoot=(Join-Path $PSScriptRoot '..'),
+ [string]$OutputDirectory,
+ [string]$ExpectedRuntimePublisher='OpenJS Foundation',
+ [switch]$PlanOnly
+)
+$ErrorActionPreference='Stop'
+Set-StrictMode -Version Latest
+. (Join-Path $PSScriptRoot 'release\release-paths.ps1')
+$projectDirectory=Get-ReleaseFullPath $SourceRoot
+if(-not $OutputDirectory){$OutputDirectory=Join-Path $projectDirectory 'output'}
+$outputDirectory=Get-ReleaseFullPath $OutputDirectory
+Assert-ReleaseNoLinks $projectDirectory
+Assert-ReleaseNoLinks $outputDirectory
+$releaseVersion=(Get-Content -LiteralPath (Join-Path $projectDirectory 'package.json') -Raw | ConvertFrom-Json).version
+if($releaseVersion -notmatch '^\d+\.\d+\.\d+$'){throw 'A concrete app release version is required'}
+$policyPath=Join-Path $PSScriptRoot 'release\release-content.json'
+$policy=Get-Content -LiteralPath $policyPath -Raw | ConvertFrom-Json
+if($policy.format -ne 'shipsimple-release-content-v1'){throw 'Unsupported production-content policy'}
+$entries=[Collections.Generic.Dictionary[string,string]]::new([StringComparer]::OrdinalIgnoreCase)
+function Add-Production([string]$relative,[string]$source=$relative){
+ Assert-ReleaseRelative $relative;Assert-ReleaseRelative $source
+ $relative=$relative.Replace('/','\');$source=$source.Replace('/','\')
+ $filename=Join-Path $projectDirectory $source
+ Assert-ReleaseNoLinks $filename
+ if(-not (Test-Path -LiteralPath $filename -PathType Leaf)){throw ('A required production source is missing: '+$source)}
+ if($entries.ContainsKey($relative)){if($entries[$relative] -ne $filename){throw 'Conflicting production alias'};return}
+ $entries.Add($relative,$filename)
+}
+foreach($root in $policy.trees){
+ if($root -notin @('dist','lib','windows','runtime')){throw 'Unexpected production tree; curate the release policy explicitly'}
+ $folder=Join-Path $projectDirectory $root;Assert-ReleaseNoLinks $folder
+ $queue=[Collections.Generic.Queue[string]]::new();$queue.Enqueue($folder)
+ while($queue.Count){foreach($entry in Get-ChildItem -LiteralPath $queue.Dequeue() -Force){if($entry.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Linked production entries are not supported'};if($entry.PSIsContainer){$queue.Enqueue($entry.FullName)}else{Add-Production $entry.FullName.Substring($projectDirectory.TrimEnd('\').Length+1)}}}
+}
+foreach($name in $policy.files){Add-Production $name}
+foreach($name in $policy.helperFiles){Add-Production ('browser-helper\'+$name)}
+foreach($name in $policy.documentation){Add-Production ('docs\'+$name.Replace('{version}',$releaseVersion))}
+foreach($alias in $policy.aliases.PSObject.Properties){Add-Production $alias.Name $alias.Value}
+$runtimePath=Join-Path $projectDirectory 'runtime\node.exe'
+$signature=Get-AuthenticodeSignature -LiteralPath $runtimePath
+if($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch [regex]::Escape($ExpectedRuntimePublisher)){throw 'Runtime signature or publisher verification failed'}
+$archiveName='ShipSimple-Windows-'+$releaseVersion+'.zip'
+$archivePath=Join-Path $outputDirectory $archiveName
+if((Test-Path -LiteralPath $archivePath) -or (Test-Path -LiteralPath ($archivePath+'.sha256'))){throw 'Keep existing release artifacts; choose a new output directory'}
+if($PlanOnly){[ordered]@{planOnly=$true;version=$releaseVersion;productionFiles=$entries.Count;archive=$archivePath;applicationSigned=$false;runtimeSignature=$signature.Status.ToString();runtimeSignatureDoesNotSignApplication=$true;productionPolicySha256=(Get-FileHash -LiteralPath $policyPath -Algorithm SHA256).Hash.ToLowerInvariant()}|ConvertTo-Json;return}
+$stagingDirectory=Join-Path $outputDirectory ('windows-package-'+[Guid]::NewGuid().ToString('N'))
+$packageDirectory=Join-Path $stagingDirectory 'ShipSimple'
 New-Item -ItemType Directory -Path $packageDirectory -Force | Out-Null
-$runtimePath = Join-Path $projectDirectory 'runtime\node.exe'
-if (-not (Test-Path -LiteralPath $runtimePath)) { throw 'The verified Windows runtime is missing.' }
-$signature = Get-AuthenticodeSignature -LiteralPath $runtimePath
-if ($signature.Status -ne 'Valid') { throw 'Runtime signature verification failed.' }
-$sourceItems = @('dist','lib','windows','runtime','server.mjs','package.json','README.md','Start ShipSimple.cmd')
-foreach ($item in $sourceItems) { Copy-Item -LiteralPath (Join-Path $projectDirectory $item) -Destination $packageDirectory -Recurse }
-$helperDirectory = Join-Path $packageDirectory 'browser-helper'
-New-Item -ItemType Directory -Path $helperDirectory -Force | Out-Null
-# Only production extension files belong in the staff download.
-foreach ($item in @('manifest.json','background.mjs','popup.html','popup.mjs','popup.css','page-tools.mjs','website-tools.mjs','dhl-package-import.mjs','dhl-auto-sync.mjs','dhl-quote-import.mjs','carrier-quote-import.mjs','rate-parser.mjs','tab-bindings.mjs','counter-bridge.js','quote-entry-protocol.mjs','quote-runner.mjs','quote-form-tools.mjs','dhl-quote-form.mjs','README.md')) {
-  Copy-Item -LiteralPath (Join-Path $projectDirectory ('browser-helper\' + $item)) -Destination $helperDirectory
-}
-New-Item -ItemType Directory -Path (Join-Path $packageDirectory 'docs') -Force | Out-Null
-foreach ($item in @('Counter-Features-2.33.0.md','Validation-Report-2.33.0.md','Counter-Features-2.32.0.md','Validation-Report-2.32.0.md','Counter-Features-2.31.0.md','Validation-Report-2.31.0.md','Counter-Features-2.30.0.md','Validation-Report-2.30.0.md','Counter-Features-2.29.0.md','Validation-Report-2.29.0.md','Counter-Features-2.28.0.md','Validation-Report-2.28.0.md','Counter-Features-2.27.1.md','Validation-Report-2.27.1.md','UPS-300-DPI.md','Counter-Features-2.27.0.md','Validation-Report-2.27.0.md','Workflow-Audit-2.27.0.md','Mettler-USB-Scale.md','Counter-Features-2.26.2.md','Validation-Report-2.26.2.md','Counter-Features-2.26.1.md','Validation-Report-2.26.1.md','Counter-Features-2.26.0.md','Validation-Report-2.26.0.md','Counter-Features-2.25.3.md','Validation-Report-2.25.3.md','Counter-Features-2.25.2.md','Validation-Report-2.25.2.md','Counter-Features-2.25.1.md','Validation-Report-2.25.1.md','Counter-Features-2.25.0.md','Validation-Report-2.25.0.md','Counter-Features-2.24.0.md','Validation-Report-2.24.0.md','Counter-Features-2.23.0.md','Validation-Report-2.23.0.md','Counter-Features-2.22.0.md','Validation-Report-2.22.0.md','Automatic-Store-Backup.md','Counter-Features-2.21.0.md','Validation-Report-2.21.0.md','Counter-Features-2.20.0.md','Validation-Report-2.20.0.md','Counter-Features-2.19.0.md','Validation-Report-2.19.0.md','Counter-Features-2.18.0.md','Validation-Report-2.18.0.md','Counter-Features-2.17.0.md','Validation-Report-2.17.0.md','Counter-Features-2.16.0.md','Validation-Report-2.16.0.md','Counter-Features-2.15.0.md','Validation-Report-2.15.0.md','Counter-Features-2.14.1.md','Validation-Report-2.14.1.md','Counter-Features-2.14.0.md','Validation-Report-2.14.0.md','Counter-Features-2.13.0.md','Validation-Report-2.13.0.md','Counter-Features-2.12.0.md','Validation-Report-2.12.0.md','Counter-Features-2.11.0.md','Validation-Report-2.11.0.md','Counter-Features-2.10.0.md','Validation-Report-2.10.0.md','Counter-Features-2.1.md','Validation-Report-2.1.md','Counter-Features-2.2.md','Validation-Report-2.2.md','Counter-Features-2.3.md','Validation-Report-2.3.md','Counter-Features-2.4.md','Validation-Report-2.4.md','Counter-Features-2.5.md','Validation-Report-2.5.md','Counter-Features-2.6.md','Validation-Report-2.6.md','Counter-Features-2.7.md','Validation-Report-2.7.md','Counter-Features-2.8.md','Validation-Report-2.8.md','Counter-Features-2.9.md','Validation-Report-2.9.md','Counter-Features-2.9.1.md','Validation-Report-2.9.1.md','Counter-Features-2.9.2.md','Validation-Report-2.9.2.md','Counter-Features-2.9.3.md','Validation-Report-2.9.3.md','Counter-Features-2.9.4.md','Validation-Report-2.9.4.md','Counter-Features-2.9.5.md','Validation-Report-2.9.5.md','Standard-Packaging-Catalog.md','Two-Register-Plan.md')) { Copy-Item -LiteralPath (Join-Path $projectDirectory ('docs\' + $item)) -Destination (Join-Path $packageDirectory 'docs') }
-foreach ($item in @('Windows-Quick-Start.txt','Counter-Staff-Guide.txt','fedex-ups-api.md','dhl-usps-api.md','fedex-ups-shipping.md','dhl-usps-shipping.md','multi-box-carriers.md','zebra-printing.md','Validation-Report-1.5.md','Validation-Report-1.6.md','Validation-Report-1.7.md','Validation-Report-1.7.1.md','Validation-Report-1.8.md','Validation-Report-1.9.md','Validation-Report-1.10.md','Validation-Report-1.11.md','Validation-Report-1.12.md','Validation-Report-1.13.md','Validation-Report-1.14.md','Validation-Report-1.14.1.md','Validation-Report-1.15.md','Validation-Report-1.16.md','Validation-Report-2.0.md','PostalPoint-Feature-Coverage.md','Counter-Utilities.md','EasyPost-Setup.md','Enter-Once-Carrier-Quotes.md','DHL-Box-Import.md','DHL-Automatic-Prices.md','Automatic-Carrier-Prices.md','Guided-Buy-Print.md','Carrier-Service-Names.md','counter-operations.md')) { Copy-Item -LiteralPath (Join-Path $projectDirectory ('docs\' + $item)) -Destination (Join-Path $packageDirectory 'docs') }
-Copy-Item -LiteralPath (Join-Path $projectDirectory 'docs\Windows-Quick-Start.txt') -Destination (Join-Path $packageDirectory 'READ FIRST.txt')
-# Batch files use Windows line endings in the release, without changing source files.
-Get-ChildItem -LiteralPath $packageDirectory -Filter '*.cmd' -File -Recurse | ForEach-Object {
-  $batchText = [IO.File]::ReadAllText($_.FullName)
-  [IO.File]::WriteAllText($_.FullName, (($batchText -replace "`r?`n", "`r`n")), [Text.UTF8Encoding]::new($false))
-}
-Get-ChildItem -LiteralPath $packageDirectory -File -Recurse | ForEach-Object {
-  $packagePrefix = $packageDirectory.TrimEnd('\') + '\'
-  if (-not $_.FullName.StartsWith($packagePrefix, [StringComparison]::OrdinalIgnoreCase)) { throw 'A package file resolved outside its staging folder.' }
-  $relative = $_.FullName.Substring($packagePrefix.Length)
-  '{0}  {1}' -f (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $relative
-} | Set-Content -LiteralPath (Join-Path $packageDirectory 'SHA256SUMS.txt') -Encoding utf8
-Compress-Archive -LiteralPath $packageDirectory -DestinationPath $archivePath -Force
-$hash = (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
-"$hash  $archiveName" | Set-Content -LiteralPath ($archivePath + '.sha256') -Encoding ascii
-[ordered]@{archive=$archivePath;sha256=$hash;sizeBytes=(Get-Item -LiteralPath $archivePath).Length;staging=$packageDirectory;runtimeSignature=$signature.Status.ToString()} | ConvertTo-Json
+foreach($relative in $entries.Keys){$target=Join-Path $packageDirectory $relative;if(-not (Test-ReleaseWithin $target $packageDirectory)){throw 'Production copy escaped staging'};$parent=Split-Path -Parent $target;if(-not (Test-Path -LiteralPath $parent)){New-Item -ItemType Directory -Path $parent -Force|Out-Null};Copy-Item -LiteralPath $entries[$relative] -Destination $target}
+# Normalize copied batch files only; source files remain unchanged.
+Get-ChildItem -LiteralPath $packageDirectory -Filter '*.cmd' -File -Recurse | ForEach-Object {$text=[IO.File]::ReadAllText($_.FullName);[IO.File]::WriteAllText($_.FullName,($text -replace "`r?`n","`r`n"),[Text.UTF8Encoding]::new($false))}
+Get-ChildItem -LiteralPath $packageDirectory -File -Recurse | Sort-Object FullName | ForEach-Object {$relative=$_.FullName.Substring($packageDirectory.Length+1);'{0}  {1}' -f (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(),$relative} | Set-Content -LiteralPath (Join-Path $packageDirectory 'SHA256SUMS.txt') -Encoding utf8
+Compress-Archive -LiteralPath $packageDirectory -DestinationPath $archivePath
+$hash=(Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
+"$hash  $archiveName" | Set-Content -LiteralPath ($archivePath+'.sha256') -Encoding ascii
+[ordered]@{archive=$archivePath;sha256=$hash;sizeBytes=(Get-Item -LiteralPath $archivePath).Length;staging=$packageDirectory;runtimeSignature=$signature.Status.ToString();runtimePublisher=$ExpectedRuntimePublisher;applicationSigned=$false;runtimeSignatureDoesNotSignApplication=$true;productionFiles=$entries.Count;productionPolicySha256=(Get-FileHash -LiteralPath $policyPath -Algorithm SHA256).Hash.ToLowerInvariant()}|ConvertTo-Json

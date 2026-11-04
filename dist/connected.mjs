@@ -14,6 +14,7 @@ import {filterCarrierRates} from './rate-filter.mjs';
 import {reviewShipment} from './shipment-guards.mjs';
 import {automaticShipmentReady,createAutoQuoteScheduler} from './auto-quote-core.mjs';
 import {deliveryAddressNeedsReview} from './shipping-assistance-ui.mjs';
+import {addressUnitReviewErrors} from './address-fields.mjs';
 
 const $=id=>document.getElementById(id);
 const NAMES={dhl:'DHL Express',fedex:'FedEx',ups:'UPS',usps:'USPS'};
@@ -173,10 +174,11 @@ function renderSelected(){
   document.dispatchEvent(new CustomEvent('shipsimple:selection'));
 }
 
-function automaticReady(){if(!state||!automatic||document.querySelector('dialog[open]'))return false;let today;try{const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:state.settings.origin?.timeZone||'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(part=>[part.type,part.value]));today=`${parts.year}-${parts.month}-${parts.day}`;}catch{return false;}return automaticShipmentReady(shipmentPayload(),state,{addressReviewRequired:deliveryAddressNeedsReview(),today});}
+function automaticReady(){if(!state||!automatic||document.querySelector('dialog[open]'))return false;let today;try{const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:state.settings.origin?.timeZone||'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(part=>[part.type,part.value]));today=`${parts.year}-${parts.month}-${parts.day}`;}catch{return false;}return automaticShipmentReady(shipmentPayload(),state,{addressReviewRequired:deliveryAddressNeedsReview()||Object.keys(addressUnitReviewErrors()).length>0,today});}
 function pollPause(signal){return new Promise((resolve,reject)=>{const stop=()=>{clearTimeout(timer);reject(signal.reason||new DOMException('Aborted','AbortError'));},timer=setTimeout(()=>{signal.removeEventListener('abort',stop);resolve();},350);if(signal.aborted)stop();else signal.addEventListener('abort',stop,{once:true});});}
 async function findRates({quiet=false}={}){
   if(!state||!automatic||quiet&&!automaticReady())return;
+  const units=addressUnitReviewErrors();if(Object.keys(units).length){if(!quiet){announce('Check the apartment / suite for the changed address first.');$(Object.keys(units)[0]+'-review-keep')?.focus();}return;}
   if(!quiet&&!validateSenderFields({show:true,focus:true}).valid){announce('Finish the highlighted customer and return-address fields first.');return;}
   const payload=shipmentPayload(),key=JSON.stringify(payload);if(controller&&!controller.signal.aborted&&activeRateFingerprint===key||search&&Date.now()<search.expiresAt&&search.fingerprint===key)return;
   if(!state.settings.configured){if(!quiet)openManager();return;}

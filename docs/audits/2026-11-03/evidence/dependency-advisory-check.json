@@ -1,0 +1,33 @@
+{
+  "source": "https://registry.npmjs.org/-/npm/v1/security/advisories/bulk",
+  "status": 200,
+  "checkedAt": "2026-11-04T01:40:04.134Z",
+  "publicDependencyVersionsOnly": true,
+  "packages": {
+    "@cantoo/pdf-lib": [
+      "2.11.1"
+    ],
+    "culori": [
+      "4.0.2"
+    ],
+    "fflate": [
+      "0.8.3"
+    ],
+    "html-entities": [
+      "2.6.0"
+    ],
+    "node-html-better-parser": [
+      "1.5.9"
+    ],
+    "tslib": [
+      "2.8.1"
+    ],
+    "nodemailer": [
+      "10.2.1"
+    ],
+    "pdfjs-dist": [
+      "6.4.299"
+    ]
+  },
+  "response": {}
+}

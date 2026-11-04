@@ -1,0 +1,1299 @@
+{
+  "schemaVersion": 1,
+  "baseline": "docs/audits/2026-11-03/findings.json",
+  "baselineVersion": "2.33.0",
+  "started": "2026-11-03",
+  "policy": {
+    "productionData": "Never use the live store for automated test fixtures.",
+    "completion": "Implementation and acceptance are separate. No item is complete merely because a UI or configuration field exists.",
+    "external": "Real account, provider, physical hardware and novice-user acceptance remain explicit."
+  },
+  "items": [
+    {
+      "id": "A01",
+      "title": "A barcode can submit the cash-payment form instead of adding an item",
+      "phase": "stabilize",
+      "priority": "P0",
+      "implementation": "implemented",
+      "acceptance": "software_verified",
+      "owner": "scanner",
+      "dependencies": [
+        "Explicit input-intent model",
+        "Scanner profile and focused-field acceptance"
+      ],
+      "scope": "Create one scanner-aware input boundary and require a deliberate payment-control action. Barcode input must never authorize a cash/check payment, clock action or other financial mutation. Do not rely on typing speed alone to identify or authorize scanning. Support explicit scanner prefixes/profiles and ordinary keyboard access to the payment button.",
+      "acceptanceCriteria": [
+        "Scanning numeric and alphanumeric product codes while cash, check, price, PIN, address or search fields are focused cannot finish payment.",
+        "Typing a legitimate amount and activating the payment button with mouse or keyboard still completes exactly one reviewed sale.",
+        "Holding or changing employee identity while scan/payment work is pending cannot run the previous employee's task.",
+        "Canonical receipt, stock and drawer totals stay unchanged in every rejected scan case."
+      ],
+      "evidence": [
+        "docs/implementation/Software-Verification-2.34.0.json"
+      ],
+      "remaining": [
+        "Physical scanner profile acceptance remains a store check."
+      ],
+      "updated": "2026-11-03",
+      "notes": "Explicit operator activation is required by the current register UI. Numeric/alphanumeric scans in financial and identity fields cannot finish payment; keyboard button activation remains supported."
+    },
+    {
+      "id": "A02",
+      "title": "A second scan can disappear while the first item is saving",
+      "phase": "stabilize",
+      "priority": "P1",
+      "implementation": "implemented",
+      "acceptance": "software_verified",
+      "owner": "scanner",
+      "dependencies": [
+        "A01 scanner intent boundary",
+        "Canonical request recovery and bounded queue ownership"
+      ],
+      "scope": "Use a bounded, visible scan queue with accepted/pending/failed counts and a distinct acknowledgement after each canonical save. Preserve the same request identifier during uncertain-save recovery. Pause on lock, ownership change or lost connection; never silently drop, auto-pay or blindly replay an uncertain scan.",
+      "acceptanceCriteria": [
+        "A burst of at least 100 configured test scans is either saved exactly once per accepted scan or explicitly retained as pending/failed.",
+        "Interleave slow saves, repeats, unknown codes, employee switches and register transfers without losing or duplicating a scanned item.",
+        "Queue overflow and disconnected states show an actionable stop message before accepting more scans.",
+        "The customer total and scan confirmation follow the canonical saved cart."
+      ],
+      "evidence": [
+        "docs/implementation/Software-Verification-2.34.0.json"
+      ],
+      "remaining": [
+        "The waiting queue is window memory, not a restart-safe journal. It does not move with a sale. Durable draft work remains R12."
+      ],
+      "updated": "2026-11-03",
+      "notes": "A visible, bounded serial queue retains original request IDs, pauses on uncertain saves and employee/ownership changes, and blocks checkout until resolved."
+    },
+    {
+      "id": "A03",
+      "title": "Finish contrast and keyboard-scroll accessibility across the shared theme",
+      "phase": "stabilize",
+      "priority": "P1",
+      "implementation": "implemented",
+      "acceptance": "software_verified",
+      "owner": "root",
+      "dependencies": [
+        "Supported browser/theme matrix",
+        "E17 accessible signature handling"
+      ],
+      "scope": "Adjust shared color tokens for secondary text and validate each supported theme. Review scrollable sale lines using keyboard and assistive technology on the supported Windows browser. Add automated axe checks plus a short manual keyboard/zoom checklist to release verification.",
+      "acceptanceCriteria": [
+        "The six reproduced contrast targets meet the applicable contrast requirement in light, dark and large-text states.",
+        "A keyboard user can reach, read and operate long sale lists without a pointer.",
+        "Repeat the 12-screen axe set after changes, then manually check focus order, errors and announcements.",
+        "No accessibility fix reduces financial intent checks or removes accessible payment-button activation."
+      ],
+      "evidence": [
+        "docs/implementation/Software-Verification-2.34.0.json"
+      ],
+      "remaining": [
+        "Assistive-technology and observed novice acceptance are separate from automated axe and keyboard-shaped input."
+      ],
+      "updated": "2026-11-03",
+      "notes": "The six original contrast targets use shared theme tokens. The automated walkthrough covers all five palettes, light/dark and normal/large text, plus the original menu set. Long sale lists have labelled keyboard scrolling."
+    },
+    {
+      "id": "A04",
+      "title": "Set store-PC performance budgets and load infrequent workspaces on demand",
+      "phase": "speed",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "Baseline field measurements",
+        "A05 repeatable release checks",
+        "R12 draft ownership contracts"
+      ],
+      "scope": "Measure startup, scan-to-cart acknowledgement, search, multi-box quotes and long-history actions on the actual store PCs. Introduce budgets, then lazy-initialize infrequent owner workspaces and their CSS. Share state/navigation contracts and theme tokens rather than appending more global patches.",
+      "acceptanceCriteria": [
+        "Record p50/p95 task latency and long tasks on a representative store PC; publish goals separately from measurements.",
+        "PIN and everyday sale work do not initialize unrelated label design, accounting or owner tools before use.",
+        "Lazy opening preserves saved work, focus, roles, receipt ownership and browser back/close behavior.",
+        "Compare cold/warm startup and memory before and after; retain the change only with measured benefit."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "A05",
+      "title": "Make the verified release pipeline reproducible and sign application releases",
+      "phase": "stabilize",
+      "priority": "P1",
+      "implementation": "partial",
+      "acceptance": "software_verified",
+      "owner": "capacity-release",
+      "dependencies": [
+        "R04 coordinated shared-register update design",
+        "Signing/provenance ownership and supported recovery policy"
+      ],
+      "scope": "Track parameterized validation, package audit, clean-machine bootstrap and update commands. Pin test tools and runtime provisioning, generate a complete dependency inventory and signed release manifest, and run the same commands locally and in optional CI. Keep the existing data-preservation and exact-source gates.",
+      "acceptanceCriteria": [
+        "A clean supported Windows PC can reproduce package validation without copying developer output scripts or private store data.",
+        "The final manifest identifies the exact app commit, runtime, package hashes and test evidence; altered application files fail verification.",
+        "An update and rollback rehearsal preserves carts, paid records, print intents, station identity and drawer state.",
+        "A stale browser build is detected and offered a safe refresh after unfinished work is protected; no forced reload mid-transaction."
+      ],
+      "evidence": [
+        "docs/implementation/Software-Verification-2.34.0.json",
+        "scripts/release/README.md"
+      ],
+      "remaining": [
+        "Application signing, clean-clone runtime/tool provisioning, pinned browser tooling, coordinated cluster upgrades, stale-client protection and automatic post-stop rollback remain open."
+      ],
+      "updated": "2026-11-03",
+      "notes": "Tracked source/test-bound runners, immutable browser execution proofs, an independent ZIP audit, curated package policy and a guarded standalone updater replace developer-output-only templates."
+    },
+    {
+      "id": "A06",
+      "title": "Give the owner one privacy-safe health and support report",
+      "phase": "money",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "R15 commissioning records",
+        "R01 all-domain health counters",
+        "A05 release provenance"
+      ],
+      "scope": "Build one owner-only health report and optional support bundle containing app/build versions, station roles, capacity, backup/restore age, queue counts, device profiles and redacted error correlations. Show one plain next action for each unresolved item. Exclude customer addresses, labels, PINs, API keys and payment credentials by default.",
+      "acceptanceCriteria": [
+        "An owner can identify the failing register and last confirmed step without opening developer tools.",
+        "Unknown payment, postage and print outcomes link to original saved-result checks, never a blind retry.",
+        "Exported support data passes automated checks for private names, addresses, labels, secrets and authentication material.",
+        "Diagnostics state what was measured versus configured and can be used without exposing the local API to the Internet.",
+        "Opening and closing show one source-backed exception list linking paid labels, cash variance, carrier credits and overdue actions to their existing tools."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "A07",
+      "title": "Record cost evidence at sale before offering historical item margin",
+      "phase": "money",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "Owner/bookkeeper-approved valuation policy",
+        "E05 stocktake and E14 receiving controls",
+        "R09 actual carrier-bill integration for shipping margins"
+      ],
+      "scope": "Introduce immutable known/unknown cost-at-sale evidence with source and cost basis. Add recorded estimated-margin reports only after that foundation. Agree the valuation method, opening costs, delivery/freight allocation and returns treatment before calling the result landed COGS or accounting profit.",
+      "acceptanceCriteria": [
+        "A sale retains its original recorded cost after catalog price/cost edits.",
+        "Missing cost remains unknown, distinct from explicitly entered zero; historical records are never backfilled from current cost silently.",
+        "Discounts and partial refunds use original sale/cost evidence; restock, damage and non-restock follow the approved policy.",
+        "Cross-register sales, invoice reservations, backups, restores and exports preserve the same cost source and basis."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "R01",
+      "title": "Supported record lifecycle and capacity forecasting before a valid employee is locked out",
+      "phase": "stabilize",
+      "priority": "P1",
+      "implementation": "partial",
+      "acceptance": "software_verified",
+      "owner": "capacity",
+      "dependencies": [
+        "Business retention policy and supported archive format",
+        "Backup and restoration format compatibility"
+      ],
+      "scope": "Design verified archive generations with searchable original receipts and stable cross-record links, smaller active projections, all-domain capacity metrics, growth forecasts and a guided owner rollover. Do not simply lift constants or delete journals. Ensure valid sign-in remains possible for safe archive/recovery at limits.",
+      "acceptanceCriteria": [
+        "A synthetic store crossing 25,000 staff audit entries still offers a supported owner recovery path without editing protected files.",
+        "Archiving and restoring 100,000 register events preserves sale, refund, invoice and stock links and original hashes.",
+        "Capacity alerts cover staff audits, requests, shifts, customer imports, notifications, labels and backup budgets.",
+        "Original receipts remain searchable and refundable according to store policy after rollover."
+      ],
+      "evidence": [
+        "docs/implementation/Software-Verification-2.34.0.json",
+        "tests/capacity234.test.mjs"
+      ],
+      "remaining": [
+        "Supported protected history generations, rollover, original receipt lookup/refund links after archival, forecasting and retention policy remain open. An export does not release capacity."
+      ],
+      "updated": "2026-11-03",
+      "notes": "Measured domain warnings and full-audit maintenance sign-in preserve originals, allow owner backup/time export, and block ordinary business writes. Protected-copy/restore tests include 25,000 audit entries and near-limit authentication growth."
+    },
+    {
+      "id": "R02",
+      "title": "Independent offsite backup and cold replacement-PC recovery",
+      "phase": "commission",
+      "priority": "P1",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "Owner choice of backup destination and passphrase custody",
+        "Capacity and retention design R01",
+        "Remote provider setup if selected"
+      ],
+      "scope": "Add an optional approved independent/offsite destination for encrypted backups, verified upload/download identity, backup-age alerts and an owner-friendly cold restore kit with explicit passphrase custody. Establish measurable recovery point and recovery time targets through a real spare-PC drill.",
+      "acceptanceCriteria": [
+        "Restore on an empty different Windows PC and user while the source PC is unavailable.",
+        "Reconcile exact sales, stock, mailbox, label and employee records after restoration.",
+        "A disconnected destination preserves the verified local copy and clearly reports the missing independent copy.",
+        "A planned loss-of-all-primary-devices drill meets agreed recovery time and recovery point targets."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "R03",
+      "title": "Unattended restart and startup recovery beyond Windows user sign-in",
+      "phase": "commission",
+      "priority": "P1",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "Windows deployment and secure storage identity",
+        "Owner IT policy and service account setup",
+        "Cold recovery R02"
+      ],
+      "scope": "Provide a supported optional managed Windows service or equivalent unattended host mode with a deliberate secure storage identity, health watchdog, restart policy and recovery instructions. Do not silently switch to SYSTEM and assume user-DPAPI records remain readable.",
+      "acceptanceCriteria": [
+        "Power-cycle the backup device and hosts without interactive Windows sign-in; the supported services safely resume or state the documented manual requirement.",
+        "Encrypted records remain restricted to the intended Windows identity and portable backups support cold recovery.",
+        "A crash or restart never opens an independent stale store or repeats a payment or label purchase."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "R04",
+      "title": "Coordinated cluster updates, compatibility checks and rollback",
+      "phase": "commission",
+      "priority": "P1",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "Release signing and trust model",
+        "Migration and rollback strategy",
+        "Uncertain external-action recovery"
+      ],
+      "scope": "Build an owner update wizard with a signed release manifest, backup preflight, active-work drain, cluster compatibility checks, staged installation, browser refresh notice, startup and shortcut migration, and a supported rollback plan. Refuse incompatible peers before business work.",
+      "acceptanceCriteria": [
+        "Mixed old and new clients are either verified compatible or blocked before business mutations.",
+        "An update preserves unpaid carts, open tills, employee attribution and each station's printer binding.",
+        "A power interruption at each upgrade step can resume or roll back without creating independent shared stores.",
+        "Each station independently verifies the downloaded package and running release.",
+        "Different server and browser build versions are detected; safe upgrade prompts preserve unfinished work and incompatible writes fail with a recovery path."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "R05",
+      "title": "Guided renewal of register credentials, certificates and changed network addresses",
+      "phase": "commission",
+      "priority": "P1",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "Coordinated cluster maintenance R04",
+        "Trusted certificate rotation and overlapping approval",
+        "Router reservation or stable service discovery"
+      ],
+      "scope": "Add a scheduled owner renewal task that rotates identities and distributes newly approved pins to all relevant nodes with overlap, exact topology checks and resumable progress. Provide network-address change/replacement-PC migration without disabling safety guards.",
+      "acceptanceCriteria": [
+        "Advance test time beyond both credential and certificate expiration, then renew through the supported workflow without losing records or station identity.",
+        "An incomplete renewal or offline station cannot create a second write authority.",
+        "An expired connection gives a specific recovery action instead of a generic failed quote."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "R06",
+      "title": "Real processor/terminal integration and tender reconciliation",
+      "phase": "money",
+      "priority": "P1",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "Actual processor, terminal model and approved integration",
+        "Merchant account and any required provider certification",
+        "External-action recovery"
+      ],
+      "scope": "Choose an explicitlysupported payment processor/terminal first, then implement external-terminal authorisation/capture/cancel/refund with durable request IDs, uncertain-result reconciliation, split tenders and settlement reporting. Keep card entry off ShipSimple screens and use the processor-supported terminal path.",
+      "acceptanceCriteria": [
+        "Declines, cancellations, timeouts and approved payments with lost replies reconcile to the original request without double charging.",
+        "An employee switch or sale transfer during approval preserves the correct sale and terminal ownership.",
+        "Partial refunds and settlements reconcile exact cents to receipts and processor statements."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "R07",
+      "title": "Granular employee permissions and approval policies",
+      "phase": "speed",
+      "priority": "P1",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "Owner permission and approval policies",
+        "Role migration and audit history",
+        "reliability audit auth/approval design",
+        "migration of existing roles",
+        "all API and asynchronous guard tests"
+      ],
+      "scope": "Add simple optional role presets such as Counter, Shift lead, Inventory manager and Bookkeeper, then owner-controlled permission and amount thresholds. Record the approver separately from the employee performing the task. Keep the ordinary counter screen limited to permitted tasks.",
+      "acceptanceCriteria": [
+        "A bookkeeper can export permitted reports but cannot refund, edit prices or move cash.",
+        "A refund or discount above its threshold records the approver and operator and rechecks their authority before saving.",
+        "A role change or PIN reset while an action is queued blocks the stale action safely.",
+        "A receiving-only employee can count an approved delivery but cannot refund, change tax, view owner costs or manage a drawer.",
+        "Approval expires after the named action and cannot be reused for another sale or source."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "R08",
+      "title": "Drawer custody, blind count, variance review and deposit tracking",
+      "phase": "money",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "Owner cash handling policy",
+        "Granular roles R07"
+      ],
+      "scope": "Offer an optional blind denomination count, employee handover count, variance reason and approval threshold, and bank deposit batch. Preserve a quick count option for stores that do not require those controls.",
+      "acceptanceCriteria": [
+        "Denomination counts equal the declared total in integer cents.",
+        "A variance above the configured threshold requires a reason and the appropriate approval.",
+        "Cash handovers and deposits retain the correct physical register and shift and cannot duplicate on retry."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "R09",
+      "title": "Integrate reconciled carrier bills into bookkeeper exports and margin analysis",
+      "phase": "money",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "Versioned accounting capture schema",
+        "Carrier bill review conventions",
+        "Cost basis policy"
+      ],
+      "scope": "Add reviewed carrier bills and lines to the same immutable accounting capture. Join them by shipment, box and original receipt IDs. Show estimated and invoiced costs with coverage and maturity labels; partial or unverified bills must not claim final profit.",
+      "acceptanceCriteria": [
+        "A two-box shipment with a partial invoice, later surcharge and credit joins every saved cost row without counting customer revenue twice.",
+        "Cancelling a local bill import preserves the original receipt and excludes that import from approved cost totals.",
+        "Exports preserve unknown, partial and finalized status and source hashes."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "R10",
+      "title": "House-account credit limits and overdue collection workflow",
+      "phase": "money",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "Owner credit policy",
+        "Granular roles R07",
+        "Notification consent and setup"
+      ],
+      "scope": "Add optional credit limits, approved terms, overdue holds, collection notes and reminders, and supervised overrides. Consider an explicit review of long-held stock reservations. Keep ordinary cash sales available when an account hold blocks new credit, according to owner policy.",
+      "acceptanceCriteria": [
+        "Concurrent invoice issues cannot both exceed the remaining credit limit.",
+        "Balances correctly account for original refunds, voids and verified installments.",
+        "An overdue account blocks only the configured credit action, and overrides record their approval."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "R11",
+      "title": "Avoid treating read-only protected searches as continuity mutations",
+      "phase": "speed",
+      "priority": "P2",
+      "implementation": "implemented",
+      "acceptance": "needs_live_acceptance",
+      "owner": "root",
+      "dependencies": [
+        "Shared route effect metadata",
+        "Representative continuity benchmark",
+        "Read consistency policy"
+      ],
+      "scope": "Centralize route effect metadata. Give side-effect-free protected searches a verified read path without mutation intent or business capture, while preserving employee authorization, fencing and a documented read consistency policy. Do not exempt endpoints with hidden writes.",
+      "acceptanceCriteria": [
+        "Find searches with 20,000 and 100,000 history entries do not create witness mutation intents or capture business snapshots.",
+        "Real payments, purchases, voids, prints and email still checkpoint their external effects.",
+        "Measure median and p95 search and checkout latency with realistic Wi-Fi latency, three active registers and background backup traffic."
+      ],
+      "evidence": [
+        "docs/implementation/Software-Verification-2.34.0.json"
+      ],
+      "remaining": [
+        "Large-history (20,000/100,000) and real Wi-Fi/background-backup latency measurements remain to be performed."
+      ],
+      "updated": "2026-11-03",
+      "notes": "One exact route-effects policy covers shared refresh and continuity. Successful and rejected read-only searches avoid snapshots/intents, keep leadership fencing, and cannot obtain an external-effect permit."
+    },
+    {
+      "id": "R12",
+      "title": "Durable recoverable drafts with explicit station and employee ownership",
+      "phase": "speed",
+      "priority": "P1",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "Encrypted draft schema and retention R01",
+        "Privacy and consent policy",
+        "Common navigation and suspension lifecycle",
+        "private per-employee draft storage",
+        "retention policy and backup/restore behavior",
+        "schema migration and stale-preview rebuild"
+      ],
+      "scope": "Add encrypted autosaved drafts with a limited retention period, employee and station ownership, conflict versions, and clear resume or discard actions. Keep private contact files out of public counter state. Never persist PINs or automatically apply an old quote, payment or purchase after recovery.",
+      "acceptanceCriteria": [
+        "A browser crash and PC restart restore typed shipment and import corrections to the authorized employee.",
+        "Another employee cannot read private drafts without an explicit approved handover.",
+        "Resuming checks the current catalog and quote, clears old approvals, and performs no automatic payment or purchase.",
+        "A corrected import resumes after a controlled restart for the original authorized employee.",
+        "Other employees see no filenames, contacts or costs.",
+        "Restore requires fresh review; uncertain accepted saves recover the original request before any rebuild."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "R13",
+      "title": "Sealed rescue capture when an unresolved purchase hold blocks normal backups",
+      "phase": "money",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "Backup validation and catalog of uncertain states",
+        "Private rescue bundle",
+        "Cold recovery R02"
+      ],
+      "scope": "Provide a read-only encrypted rescue capture with the current records, pending intents and version proof. Clearly distinguish it from a normal ready-to-restore backup. A separate owner recovery review must reconcile uncertain external actions; do not relax normal backup consistency gates.",
+      "acceptanceCriteria": [
+        "A purchase hold still blocks normal backup, while rescue capture preserves exact records without clearing the hold.",
+        "A restored rescue capture keeps purchases disabled until the owner reconciles original carrier results.",
+        "The rescue bundle uses owner-controlled encryption and excludes plaintext PINs and secrets."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "R14",
+      "title": "Owner credential rotation and documented emergency access recovery",
+      "phase": "commission",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "Owner recovery threat model and custody",
+        "Backup restoration compatibility",
+        "Cluster-wide session revocation"
+      ],
+      "scope": "Add an authenticated owner credential change with current credential verification and revocation of old owner sessions. Design a separately held offline recovery key or equivalent owner proof and an audited recovery procedure. Do not introduce a universal master PIN or unauthenticated reset.",
+      "acceptanceCriteria": [
+        "Rotating owner access invalidates old owner sessions on every register without altering employee or financial records.",
+        "Lost-credential recovery requires previously established owner proof and writes a recovery audit.",
+        "Portable backup restoration and continuity takeover respect the current credential generation."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "R15",
+      "title": "Persist commissioning evidence per station, version and hardware",
+      "phase": "commission",
+      "priority": "P1",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "Actual store devices and approved carrier/payment accounts",
+        "Cold recovery R02",
+        "Agreed recovery targets and measurable acceptance scenarios",
+        "S03"
+      ],
+      "scope": "Add explicit owner-approved commissioning records with scenario, station, hardware identity, release, timestamp, employee, evidence, result and any waiver. Mark relevant checks for review after a device, driver or critical software change. Keep the ordinary walkthrough short and friendly.",
+      "acceptanceCriteria": [
+        "Run actual main-PC power loss, network partition, witness restart, Windows restart and connected equipment checks with customer data isolated.",
+        "Resume the original work with no duplicate postage, stock or cash movement and record each result.",
+        "Device or critical version changes mark the affected evidence for review without claiming an automatic failure.",
+        "A changed printer queue, DPI, stock profile or device connection invalidates only its affected acceptance record.",
+        "The actual BCA-222 is checked for zero, two reference loads, settling, unplug/replug, browser restart and employee lock; raw weights need not enter support logs.",
+        "Both registers retain distinct devices and pass one actual sale/label/receipt plus a planned main-PC restart and recovery drill."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "E03",
+      "title": "Catalog capacity advice reaches a dead end at 500 saved items",
+      "phase": "stabilize",
+      "priority": "P1",
+      "implementation": "partial",
+      "acceptance": "software_verified",
+      "owner": "capacity",
+      "dependencies": [
+        "history-safe catalog version/archive design",
+        "capacity and restored-backup tests"
+      ],
+      "scope": "Give actionable capacity warnings before the limit and implement a reviewed retired-catalog archive that keeps immutable receipt/stock references. Do not simply raise limits without storage and startup benchmarks.",
+      "acceptanceCriteria": [
+        "At 500 items with inactive history, the app offers a route that actually permits a new product.",
+        "Historical receipts/refunds/barcodes and stock reports still resolve archived products.",
+        "Warn at documented thresholds; current counts and supported capacity appear in readiness."
+      ],
+      "evidence": [
+        "docs/implementation/Software-Verification-2.34.0.json",
+        "tests/capacity234.test.mjs"
+      ],
+      "remaining": [
+        "A history-safe retirement/archive path that actually permits a new product at the limit remains open."
+      ],
+      "updated": "2026-11-03",
+      "notes": "Catalog counts distinguish active/inactive/total. Advice no longer claims disabling an item frees a slot. Existing item updates and history links remain usable at 500 records."
+    },
+    {
+      "id": "E04",
+      "title": "Use one accurate vocabulary for shared store versus this register",
+      "phase": "speed",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "small centralized terminology/context helper"
+      ],
+      "scope": "Apply a reviewed vocabulary: saved to the store for business records; only on this register for hardware/display favorites; in this window for unsaved entry. Generate wording from actual connection mode.",
+      "acceptanceCriteria": [
+        "All record-save notices describe the correct scope in standalone and shared modes.",
+        "Printer, drawer, favorites and unsaved-window text still describe their actual local scope."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "E05",
+      "title": "Add a guided physical stocktake and cycle-count session",
+      "phase": "speed",
+      "priority": "P1",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "durable count-session records",
+        "A01/A02 scanner routing and acknowledgments",
+        "concurrent stock revision checks"
+      ],
+      "scope": "Create a scan-first count session with progress, optional blind counts, discrepancy review and owner-approved posting through the existing inventory ledger.",
+      "acceptanceCriteria": [
+        "Count 30 products without reopening the item list for each one.",
+        "A sale on another register during a count forces an explicit recount/conflict decision, never a silent stock overwrite.",
+        "Pause, lock and resume retain counts; accepted posting cannot add or subtract twice."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "E06",
+      "title": "Support multiple retail barcodes and supplier identifiers per product",
+      "phase": "speed",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "catalog schema/versioning",
+        "barcode uniqueness and packing-code namespaces",
+        "CSV import/export extension"
+      ],
+      "scope": "Use stable product IDs plus reviewed barcode aliases and optional supplier SKU/case identifiers. Define whether a case scan means one case or a reviewed unit quantity.",
+      "acceptanceCriteria": [
+        "Either approved alias adds the same product ID and one expected unit quantity.",
+        "An alias collision is rejected across active and historical products.",
+        "Case scans never infer an unreviewed quantity or tax change."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "E07",
+      "title": "Add a migration import mapper for real retailer exports",
+      "phase": "speed",
+      "priority": "P1",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "same canonical preview/import contracts",
+        "strict limits and formula-safe input handling"
+      ],
+      "scope": "Add a local migration staging screen that maps uploaded columns, previews representative rows, detects formats, preserves text barcodes and saves a reusable mapping. Treat XLSX as a separately bounded, hardened optional adapter.",
+      "acceptanceCriteria": [
+        "Map a common renamed-column CSV without modifying the original file.",
+        "Barcodes with leading zeros remain exact, and price/cost/stock columns require clear reviewed mappings.",
+        "Unknown fields never become financial balances, tax rates or customer permission."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "E09",
+      "title": "Collect several held packages for one customer in one reviewed pickup",
+      "phase": "speed",
+      "priority": "P1",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "A01/A02 scanner router",
+        "cross-record payment and custody safeguards",
+        "customer/mailbox identity links"
+      ],
+      "scope": "Build an explicit selected-package pickup bundle with scanned physical-package confirmation, the intersection of authorized pickup people, exact charge links and one receipt/signature consent for the enumerated packages.",
+      "acceptanceCriteria": [
+        "Collect five packages through one review with every package shown and physically confirmed.",
+        "A paid or released package racing another register is rejected/reconciled without partial duplicate release.",
+        "A bundle cannot expand a pickup authorization or treat an unrelated payment as storage payment."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "E10",
+      "title": "Add a read-only customer timeline without automatically merging people",
+      "phase": "follow",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "stable reviewed customer-to-source linking",
+        "per-source consent and permissions",
+        "source-backed actions rather than copied financial records"
+      ],
+      "scope": "Add a customer workspace/timeline built from explicit links to the original records. Resolve ambiguous people through reviewed linking; a shared phone or address must never auto-merge profiles.",
+      "acceptanceCriteria": [
+        "A linked customer view opens each original receipt/shipment/rental without altering the active sale.",
+        "Two household members sharing a phone remain distinct unless an authorized person links them.",
+        "Archived/withdrawn contact consent does not silently authorize new messages or shipments."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "E12",
+      "title": "Show clock and break status beside the employee name",
+      "phase": "speed",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "actual staff time state",
+        "cross-register same-employee refresh"
+      ],
+      "scope": "Add a small explicit status beside the name and a direct Clock in/End break shortcut. An owner may choose a nonblocking reminder; do not invent clock times or automatically end breaks.",
+      "acceptanceCriteria": [
+        "Clocked out, working and on-break elapsed states remain correct after register switches.",
+        "A reminder cannot alter a time record without an explicit employee action.",
+        "Switch employee still never clocks anyone out."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "E13",
+      "title": "Add comparative reports and saved report views before more report menus",
+      "phase": "money",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "frozen report snapshots and aligned period definitions",
+        "cost-at-sale foundation for profit",
+        "access-controlled preferences"
+      ],
+      "scope": "Add current-versus-previous comparable periods, a few simple charts and saved views. Only label a measure profit after cost-at-sale/valuation support exists; separate margin evidence from incomplete costs.",
+      "acceptanceCriteria": [
+        "Today versus last comparable day handles store time zone and DST correctly.",
+        "Charts reconcile exactly to existing CSV control totals and refund semantics.",
+        "Unknown costs remain visibly unknown and never become zero-profit estimates."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "E14",
+      "title": "Make supplier ordering and receiving scan-first and searchable",
+      "phase": "speed",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "E06 product aliases",
+        "A01/A02 scanner routing",
+        "unit conversion model and stock-posting guards"
+      ],
+      "scope": "Add typeahead/barcode product selection, order/supplier search and safe pagination, reviewed case-to-unit conversion and saved preferred supplier references.",
+      "acceptanceCriteria": [
+        "Find an old order beyond the first 150 without exporting.",
+        "Receive ten cases of a reviewed 12-unit item as exactly 120 units, with damaged units separate.",
+        "A lost receiving reply recovers the original unit posting once."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "E15",
+      "title": "Turn Practice into short guided operator rehearsals",
+      "phase": "commission",
+      "priority": "P1",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "A01/A02 safe scanner behavior",
+        "deterministic practice seed/task state",
+        "clear distinction from live-store checklist"
+      ],
+      "scope": "Add optional five-minute missions for scan two products, cash/change, recover an unfinished sale, receive/pick up a package and rent/renew a mailbox. Keep the practice boundary always obvious and never certify real equipment from a lesson.",
+      "acceptanceCriteria": [
+        "A new employee can finish a basic sale lesson without a supervisor navigating for them.",
+        "Practice cannot call the real printer, carrier or email transport.",
+        "A lesson score records practice completion only, never live certification."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "E16",
+      "title": "Replace the stale feature matrix and staff guide with a current source-backed guide",
+      "phase": "commission",
+      "priority": "P1",
+      "implementation": "implemented",
+      "acceptance": "software_verified",
+      "owner": "root",
+      "dependencies": [
+        "canonical capability registry",
+        "release documentation check"
+      ],
+      "scope": "Maintain one current capability/status matrix and role-specific staff guide generated/checked against release metadata. Preserve old documents as historical with explicit banners and links to the current guide.",
+      "acceptanceCriteria": [
+        "Packaged help names the installed release and current settings labels.",
+        "Shared-register, automatic-failover and hardware support descriptions match configured/verified behavior.",
+        "Historical pages cannot appear as the current guide without a clear age banner.",
+        "Current shared registers, scale support, UPS300 and all existing safety bounds are represented accurately.",
+        "A release cannot advertise a provider/hardware path without explicit evidence references.",
+        "Historic parity reports remain available and clearly marked as snapshots."
+      ],
+      "evidence": [
+        "docs/implementation/Software-Verification-2.34.0.json"
+      ],
+      "remaining": [],
+      "updated": "2026-11-03",
+      "notes": "Current feature map, staff guide and Windows quick start replace the stale current-facing descriptions. Versioned historical reports remain historical."
+    },
+    {
+      "id": "E17",
+      "title": "Provide an accessible alternative to the mandatory pointer-only pickup signature",
+      "phase": "stabilize",
+      "priority": "P1",
+      "implementation": "implemented",
+      "acceptance": "needs_live_acceptance",
+      "owner": "root",
+      "dependencies": [
+        "owner pickup policy",
+        "custody/audit model",
+        "accessibility validation"
+      ],
+      "scope": "Provide a reviewed accessible signing method or a separately authorized exception workflow with a reason and audit record. Have the owner confirm their acceptance policy; do not silently fabricate a signature or claim legal equivalence.",
+      "acceptanceCriteria": [
+        "Complete the permitted alternative by keyboard with a screen reader.",
+        "Every exceptional release records the chosen policy, approving actor, reason and original package IDs.",
+        "Signature and consent are never asserted when none was captured."
+      ],
+      "evidence": [
+        "docs/implementation/Software-Verification-2.34.0.json"
+      ],
+      "remaining": [
+        "A real screen-reader/operator check is still required. Existing stores keep typed signatures off until owner approval."
+      ],
+      "updated": "2026-11-03",
+      "notes": "An owner-approved typed-name signature is available alongside drawing. Fresh policy, consent, authorized identity and paid custody are enforced on save; each typed pickup snapshots the approving actor and policy."
+    },
+    {
+      "id": "E18",
+      "title": "Offer a simpler daily workspace tailored to the employee’s actual jobs",
+      "phase": "speed",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "E11 role/task permissions",
+        "central route/return-state model",
+        "observed task testing"
+      ],
+      "scope": "Add owner-selected workspace presets such as Shipping counter, Retail counter and Mailbox desk, with three to five primary actions. Use one active-work breadcrumb and consistent Return to task; preserve a visible All tools route.",
+      "acceptanceCriteria": [
+        "A mailbox desk employee reaches Receive, Collect packages and Renew in one action.",
+        "Hiding a shortcut never changes permissions or discards a cart.",
+        "Every nested screen has a predictable close/back destination and stable employee/register identity.",
+        "An optional non-sensitive parked-sale nickname or resume code identifies the right saved sale without exposing another employee’s drafts or moving it implicitly."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "E19",
+      "title": "Validate novice task success and time with real users, not just synthetic checks",
+      "phase": "commission",
+      "priority": "P1",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "A01/A02 safety fixes",
+        "safe practice versus real-hardware trial plan",
+        "representative store equipment and shared network"
+      ],
+      "scope": "Run a consented pilot with three to five novice staff and a short scenario sheet. Measure completion, help requests, recoverable mistakes and time; prioritize observed friction before adding more controls.",
+      "acceptanceCriteria": [
+        "Report observations per task: first sale, repeated sale, unknown barcode, return, mailbox pickup/renewal, employee switch, move sale, printer problem and hub restart.",
+        "Use actual measurements with sample size and conditions; make no universal 15-second blank-address promise.",
+        "No private customer payloads or PINs are captured in telemetry."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "E20",
+      "title": "Print a reviewed batch of price tags across multiple products",
+      "phase": "speed",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "station-local media/printer profiles",
+        "safe print-job queue and attempt history",
+        "E06 aliases if used"
+      ],
+      "scope": "Add a reviewed label batch with one media profile, per-item quantities and original price/barcode snapshots, plus a clear pause/reprint-remaining workflow. Consider an optional dedicated retail printer to avoid roll switching.",
+      "acceptanceCriteria": [
+        "Print three products with quantities 2/3/1 as six correctly matched tags on the selected media.",
+        "A price change during review requires explicit refresh.",
+        "An uncertain job never silently prints another full batch; reprint only reviewed originals/remaining items."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "E21",
+      "title": "Use the same stop-selling action before and after product imports",
+      "phase": "speed",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "consistent item action presentation"
+      ],
+      "scope": "Use one plain Stop selling/Restore item action in a consistent location for all items, with the same history-preserving confirmation. Avoid deletion wording for a deactivation.",
+      "acceptanceCriteria": [
+        "Imported and manually created products expose the same stop/restore action.",
+        "Stopping removes the product from new sales and favorites while preserving receipts, barcodes and stock history."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "E22",
+      "title": "Add automatic mailbox billing only after a real tokenized payment connection",
+      "phase": "follow",
+      "priority": "P3",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "real supported card processor/terminal",
+        "tokenized stored-payment mandate and owner policy",
+        "idempotent charge/refund/reconciliation foundation"
+      ],
+      "scope": "After selecting and validating the actual processor/terminal, add opt-in tokenized autopay, customer consent, upcoming-charge notices, retry/failed-payment handling, reconciliation and explicit cancellation.",
+      "acceptanceCriteria": [
+        "A declined renewal never extends paid dates; a lost successful reply cannot charge twice.",
+        "Cancellation stops future charges while preserving past receipts and agreed paid service.",
+        "No card numbers or security codes enter ShipSimple storage."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "S01",
+      "title": "An old apartment survives choosing a different street",
+      "phase": "stabilize",
+      "priority": "P1",
+      "implementation": "implemented",
+      "acceptance": "software_verified",
+      "owner": "addresses-returns",
+      "dependencies": [],
+      "scope": "Track the base address associated with the unit. Preserve manually typed units during completion of that same address. When the base street/locality changes, require an explicit keep-or-clear unit choice or visibly flag it for review before payment.",
+      "acceptanceCriteria": [
+        "Select synthetic 123 MAIN ST/APT 1, then select 99 RETURN AVE without a unit: old APT 1 cannot silently remain approved.",
+        "Typing Suite 9 then choosing the completion of the same street keeps Suite 9.",
+        "Same protections apply to sender and recipient, saved address changes, delayed results and employee switches."
+      ],
+      "evidence": [
+        "docs/implementation/Software-Verification-2.34.0.json"
+      ],
+      "remaining": [
+        "Carrier deliverability and the store address dataset still need real operational review."
+      ],
+      "updated": "2026-11-03",
+      "notes": "Units are associated with the base address. Same-address completion retains manual suites; changed bases or conflicting units require an inline choice and block quote/recipient-save readiness."
+    },
+    {
+      "id": "S02",
+      "title": "Full carrier barcode payloads can hit the returns dead end",
+      "phase": "stabilize",
+      "priority": "P1",
+      "implementation": "implemented",
+      "acceptance": "needs_live_acceptance",
+      "owner": "addresses-returns",
+      "dependencies": [
+        "R15"
+      ],
+      "scope": "Add strict, carrier-specific normalization for documented barcode payloads and supported scanner prefixes. Decode only known structures, show the extracted number and carrier for physical comparison, and preserve ambiguity. Do not accept arbitrary substring matches as valid postage.",
+      "acceptanceCriteria": [
+        "Documented synthetic full FedEx payload extracts the correct tracking number and matches the human-readable number.",
+        "Configured AIM-prefix scans, CR/LF suffixes and normal 1D tracking values work; unknown GS1 or unrelated QR payloads remain blocked.",
+        "The scanner test exercises product, shipping, returns and shelf-label modes without adding anything to a real sale."
+      ],
+      "evidence": [
+        "docs/implementation/Software-Verification-2.34.0.json"
+      ],
+      "remaining": [
+        "Check each physical scanner profile and the supported/unsupported label modes in the real store. Other full formats retain a typed tracking-number fallback."
+      ],
+      "updated": "2026-11-03",
+      "notes": "A strict documented numeric FedEx FDX1D envelope and Code 128 AIM prefix whitelist normalize to the existing tracking identity. No substring guessing or retailer QR authorization is added."
+    },
+    {
+      "id": "S03",
+      "title": "Save each store’s actual FedEx/FASC operating path and approvals",
+      "phase": "commission",
+      "priority": "P1",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [],
+      "scope": "Add a location-specific carrier capability record: sold shipping, drop-off scanning, QR returns and HAL each with approved system, evidence/reference, checked date and owner. Allow the approved RetailShip or other approved portal as the store’s FedEx destination. Keep unsupported paths visibly in guided handoff mode until program approval is established.",
+      "acceptanceCriteria": [
+        "FedEx setup distinguishes account login, resale permission, approved automation, QR returns and HAL instead of one connected checkbox.",
+        "A stored RetailShip/approved portal opens from the normal shipping and returns actions without entering credentials into ShipSimple.",
+        "Unknown or unapproved programs cannot be portrayed as live, approved FedEx automation."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "S05",
+      "title": "Resolve pending postage voids through read-only carrier status checks",
+      "phase": "follow",
+      "priority": "P1",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "S03"
+      ],
+      "scope": "Add Recheck carrier cancellation as a GET-only reconciliation against the original account, shipment/refund IDs and all boxes. Preserve submitted/approved/rejected/unknown history and link actual invoice credit separately. Reconciliation must never submit another refund request, automatically refund the customer or infer money received from approval.",
+      "acceptanceCriteria": [
+        "A submitted refund later reported refunded updates the original pending record without another POST or a second request ID.",
+        "Rejected and partial multi-box results remain explicit; outages keep unknown state.",
+        "Customer receipt/refund ledger, stock and drawer totals remain unchanged; an approved carrier refund is not labelled settled cash."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "S06",
+      "title": "Persist tracking and surface a small actionable exception inbox",
+      "phase": "follow",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "S03",
+        "R15"
+      ],
+      "scope": "Start with a bounded main-hub polling worker for already purchased EasyPost jobs, durable normalized per-box carrier events, provenance, last checked time and acknowledged exception tasks. Keep the Windows PC private; public webhooks are optional architecture later. Bringing external tracking into an account requires explicit review of provider fees and eligibility.",
+      "acceptanceCriteria": [
+        "Restarts retain events and acknowledgements; replay/out-of-order duplicate events do not regress a delivered box or create duplicate alerts.",
+        "Polling is bounded, respects account throttles and pauses safely during authority loss or restore.",
+        "One card highlights only actionable exceptions with a clear owner, next action and stale-data indicator."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "S07",
+      "title": "Scan boxes out and reconcile staff handover with carrier acceptance",
+      "phase": "follow",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "S02",
+        "S06"
+      ],
+      "scope": "Add a scan-out checklist for the expected physical boxes, unexpected/duplicate/missing-box resolution, and a separate acceptance-reconciliation task after collection. Preserve the existing whole-group safety rule unless a carrier-approved partial-group workflow is explicitly designed.",
+      "acceptanceCriteria": [
+        "A two-box pickup cannot silently record both boxes as present after only one scan.",
+        "Duplicate or foreign-carrier scans cannot alter custody.",
+        "Carrier acceptance event proof is kept separate from employee handover and cannot mark unsent labels physically collected."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "S08",
+      "title": "Add a saved customs commodity library and supported-route checklist",
+      "phase": "follow",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "S03",
+        "R15"
+      ],
+      "scope": "Create owner-reviewed reusable commodity profiles with description, origin, classification source/review date and optional item SKU. Copy factual attributes but re-review quantities, actual value, weight and filing statement each shipment. Add a clear supported-destination capability checklist and approved tax-identifier fields only when provider/account requirements are verified. Do not automatically guess HS classification or exemptions.",
+      "acceptanceCriteria": [
+        "A reused profile snapshots its version into each original box and later edits do not rewrite history.",
+        "Changing quantity/value, country, route or contents resets required review.",
+        "Unsupported restrictions, tax identifiers or route forms stop before payment and open a clear specialist handoff."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "S09",
+      "title": "Turn hazardous or uncertain contents into a clear referral task",
+      "phase": "commission",
+      "priority": "P1",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "S03"
+      ],
+      "scope": "Add Needs experienced staff with a private retained case, exact facts/questions still missing, permitted store action and printable customer instructions. Apply the location-specific carrier program profile: a manager PIN must never be treated as carrier permission to ship hazardous goods.",
+      "acceptanceCriteria": [
+        "A battery/chemical/unknown case can be safely saved for review without opening a carrier purchase or weakening the existing guard.",
+        "The specialist records the basis for either an allowed ordinary parcel, supported external handoff or refusal.",
+        "The FedEx FASC path cannot claim dangerous-goods authority merely because an employee is trained or an API key exists."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "S10",
+      "title": "Offer explicit declared-value/insurance and a claims evidence case",
+      "phase": "follow",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "S03",
+        "S06",
+        "S12"
+      ],
+      "scope": "First add a manual claims case linked to receipt, package, purchase proof, packing responsibility and carrier events. Later support an explicitly eligible protection product with a separate paid source, quote, purchase/recovery state and exclusions. Clearly distinguish carrier declared value from separate insurance; do not sell unsupported cover.",
+      "acceptanceCriteria": [
+        "Customer confirms the actual product, price and declared goods value before any extra financial effect.",
+        "A label success/insurance uncertainty is recovered without buying another label or coverage twice.",
+        "Evidence and status revisions survive handoff/restore; no claim is shown filed or paid on local draft creation."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "S11",
+      "title": "Add a requested-delivery-date helper tied to local pickup cutoffs",
+      "phase": "follow",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "S03",
+        "S07"
+      ],
+      "scope": "Add an owner-maintained store pickup/cutoff calendar with timezone, exceptions and last-confirmed collection. Let staff enter Need it by once and show only carrier-supplied dates/estimates with clear uncertainty. Keep unknown-date options visible as needs confirmation rather than pretending a guarantee.",
+      "acceptanceCriteria": [
+        "Before/after-cutoff, weekends, holidays and DST use the store timezone and never invent a carrier commitment.",
+        "Missing delivery dates are labelled unknown; no automatic service selection or payment occurs.",
+        "Multi-box quotes remain one real group and the customer total includes markup once."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "S12",
+      "title": "Link imported return-label pages to boxes and printing fees",
+      "phase": "follow",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "S02"
+      ],
+      "scope": "Add local supported-barcode reading and a visible page-to-box matching review. Attach immutable imported document hash, page number and confirmed tracking to the eventual return record. Suggest chargeable printing quantity but let staff review spoiled/free copies; never treat barcode recognition as validity or automatic retailer redemption.",
+      "acceptanceCriteria": [
+        "Two-page/two-box imports cannot silently swap labels or reuse one tracking number for both boxes.",
+        "Unreadable barcode goes to an explicit manual comparison, not guessed OCR.",
+        "A reprint or lost reply preserves the original link and cannot add a second fee without deliberate reviewed new work."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "S13",
+      "title": "Show and extend printer/carrier compatibility as tested profiles",
+      "phase": "commission",
+      "priority": "P1",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "S03",
+        "R15"
+      ],
+      "scope": "Expose a simple tested matrix during setup: this printer, this resolution, label stock, carrier/provider, supported route and last physical scan. Prioritize an approved native FedEx300 path if needed, preserving original barcode geometry and provenance. Add future models through explicit adapters/profiles rather than a universal any-device toggle.",
+      "acceptanceCriteria": [
+        "Each carrier’s original label is physically printed and scanned at the claimed DPI; unsupported resizing or cropping is rejected.",
+        "Changing model, resolution or media invalidates the relevant approval and preserves old label/reprint compatibility.",
+        "Receipt printer, cash drawer and scale adapters identify actual protocol/model and retain manual alternatives."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "S14",
+      "title": "Make carrier-bill import easier and connect adjustments to follow-up",
+      "phase": "money",
+      "priority": "P2",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [
+        "S05"
+      ],
+      "scope": "Add reviewed column mapping with saved known carrier export layouts, original-file fingerprint, adjustment reason classification and linked review tasks. Show quoted, purchase-response and invoiced costs separately. Actual bank settlement remains a separate fact.",
+      "acceptanceCriteria": [
+        "A new export layout requires mapping review and cannot reinterpret tracking scientific notation or multiply totals.",
+        "Later surcharge/credit lines link to the same original box while preserving earlier paid receipt and purchase proof.",
+        "An adjustment case closes only with an actual recorded resolution; partial bills never become complete profit."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    },
+    {
+      "id": "S15",
+      "title": "Keep the current USPS guide connected to reviewed stamp catalog changes",
+      "phase": "follow",
+      "priority": "P3",
+      "implementation": "queued",
+      "acceptance": "not_tested",
+      "owner": null,
+      "dependencies": [],
+      "scope": "Provide an owner-reviewed change list mapping selected postage-reference products to catalog SKUs. Preview old/new selling prices and effective date with the store’s chosen policy. Preserve Forever/non-denominated postage meaning and existing stock values; do not silently equate face value, carrier fee and store selling price.",
+      "acceptanceCriteria": [
+        "A new verified effective edition creates a preview rather than altering inventory automatically.",
+        "Future editions wait until the effective store date and a changed catalog triggers re-review.",
+        "Only explicitly mapped SKUs change, with a clear audit and exact cents."
+      ],
+      "evidence": [],
+      "remaining": [],
+      "updated": "2026-11-03"
+    }
+  ],
+  "release": "2.34.0"
+}

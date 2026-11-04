@@ -18,7 +18,7 @@ import {formatMoney} from './quote-core.mjs';
 import {getPackingSelection} from './packing-state.mjs';
 import {initCounterTools} from './counter-tools.mjs';
 import {initSenderSection,getSenderInput,validateSenderFields,senderLines} from './sender-ui.mjs';
-import {createAddressFields} from './address-fields.mjs';
+import {createAddressFields,addressUnitReviewErrors} from './address-fields.mjs';
 import {initWebsiteWorkflow} from './website-workflow.mjs';
 import {initSimpleCounter} from './simple-counter.mjs';
 import {initRegisterUI,openRegister,openInventory,getManualRegisterPayment,getActiveRegisterCartId,setRegisterCartPreference} from './register-ui.mjs';
@@ -119,6 +119,7 @@ function recipientSaveAccess(){const state=context().state,staff=state?.staff;re
 function resetRecipientSave(message=''){recipientSaveSequence++;const consent=$('save-customer-consent');consent.checked=false;consent.disabled=false;consent.removeAttribute('aria-busy');$('save-customer-status').textContent=message;}
 async function saveCustomer(){
   const consent=$('save-customer-consent');if(!consent.checked||consent.disabled)return;
+  if(addressUnitReviewErrors().destinationStreet2){consent.checked=false;$('save-customer-status').textContent='Check the apartment / suite below before saving this recipient.';$('destinationStreet2-review-keep')?.focus();return;}
   const own=++recipientSaveSequence,snapshot=currentContact(),signature=JSON.stringify(snapshot),access=recipientSaveAccess();
   const current=()=>own===recipientSaveSequence&&consent.checked&&signature===JSON.stringify(currentContact())&&access===recipientSaveAccess()&&document.body.dataset.staffEntryRequired!=='true';
   consent.disabled=true;consent.setAttribute('aria-busy','true');$('save-customer-status').textContent='Saving recipient...';
@@ -147,12 +148,9 @@ function createSuggestions(input,{status}){
 
 function applyAddress(candidate){
   const address=candidate.address;if(!address||!Array.from($('country').options).some(option=>option.value===address.countryCode)){announce('This address country is not supported by the form. Enter it manually.');return false;}
-  const oldUnit=$('destinationStreet2').value.trim(),newUnit=address.streetLines?.slice(1).join(', ')||'';
-  if(oldUnit&&newUnit&&oldUnit!==newUnit&&!confirm(`This package already has apartment / suite “${oldUnit}”. Replace it with the selected saved address unit “${newUnit}”?`))return false;
-  recipientAddressController?.reset();
-  if($('country').value!==address.countryCode){$('country').value=address.countryCode;$('country').dispatchEvent(new Event('change',{bubbles:true}));}$('destinationStreet').value=address.streetLines?.[0]||'';$('destinationStreet2').value=candidate.source==='local'?newUnit:newUnit||oldUnit;$('destinationCity').value=address.city||'';$('destinationState').value=address.state||'';$('destination').value=address.postalCode||'';
+  if(!recipientAddressController?.applyAddress(address))return false;
   if(candidate.source==='local'){for(const key of ['name','company','phone','email'])$('counter-recipient-'+key).value=candidate[key]||'';if(typeof address.residential==='boolean')$('addressType').value=address.residential?'residential':'commercial';localCustomer=candidate;}
-  invalidatePackage();$('destination').dispatchEvent(new Event('input',{bubbles:true}));resetRecipientSave(candidate.source!=='local'&&oldUnit&&!newUnit?'Kept the entered apartment / suite. Check it for this address.':'');if(candidate.source==='local')document.dispatchEvent(new CustomEvent('shipsimple:address-filled',{detail:{party:'recipient'}}));return true;
+  invalidatePackage();$('destination').dispatchEvent(new Event('input',{bubbles:true}));resetRecipientSave();if(candidate.source==='local')document.dispatchEvent(new CustomEvent('shipsimple:address-filled',{detail:{party:'recipient'}}));return true;
 }
 
 function createCounterSettings(){
@@ -239,7 +237,7 @@ initRegisterUI();
 const returnFeeSetup=node('button','Usual printing & packing prices','secondary-button');returnFeeSetup.id='manager-return-fees';returnFeeSetup.type='button';returnFeeSetup.disabled=!context().state;returnFeeSetup.addEventListener('click',()=>openReturnChargeSettings({api,getContext}));document.querySelector('.register-manager-shortcut')?.append(returnFeeSetup);
 let pendingStaffSetup;
 function requestStaffSetup(){pendingStaffSetup?.();const currentOwner=context().state?.manager;if(currentOwner?.unlocked===true&&(!Number.isFinite(currentOwner.expiresAt)||currentOwner.expiresAt>Date.now())){staffTools.openManager();return;}const manager=$('manager-dialog');const cleanup=()=>{document.removeEventListener('shipsimple:manager',ready);manager?.removeEventListener('close',cleanup);pendingStaffSetup=null;};const ready=()=>{if(context().state?.manager?.unlocked){cleanup();queueMicrotask(()=>{if(manager?.open)manager.close();staffTools.openManager();});}};pendingStaffSetup=cleanup;document.addEventListener('shipsimple:manager',ready);manager?.addEventListener('close',cleanup);openManager();}
-const staffTools=initStaff({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),onSetup:requestStaffSetup});
+const staffTools=initStaff({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),onSetup:requestStaffSetup,onStoreSetup:openManager});
 let deviceTools;
 const networkTools=initStoreNetworkUI({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),openManager,openStaffSetup:()=>staffTools.openManager(),openDevices:()=>deviceTools?.open()});
 initContinuityUI({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),onOpenRegisters:()=>networkTools.open()});

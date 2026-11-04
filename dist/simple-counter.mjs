@@ -131,7 +131,7 @@ export function initSimpleCounter(){
 function compactFastAddresses(){
   const recipient=document.querySelector('.people-recipient');if(!recipient)return;
   const street=node('div',undefined,'fast-delivery-street'),town=node('div',undefined,'fast-delivery-town');
-  for(const id of ['destinationStreet','destinationStreet2'])move($(id)?.closest('label'),street);
+  for(const id of ['destinationStreet','destinationStreet2'])move($(id)?.closest('.address-unit-field')||$(id)?.closest('label'),street);
   for(const id of ['destination','destinationCity','destinationState','country'])move($(id)?.closest('label'),town);
   const choices=$('destination-city-choice')?.closest('label');if(choices)town.append(choices);
   const contact=recipient.querySelector('.counter-contact-grid');contact?.after(street,town);
@@ -139,7 +139,7 @@ function compactFastAddresses(){
   // A full-width status stays readable without making the ZIP column several lines tall.
   for(const[id,parent]of [['destination-postal-status',town],['counter-sender-postal-status',senderTown]]){const status=$(id);if(status&&parent){status.classList.add('fast-postal-status');parent.append(status);}}
   for(const[inputId,parent]of [['destinationStreet',street],['counter-sender-street',senderStreet]]){const hint=$(inputId)?.closest('label')?.querySelector('.counter-status');if(hint&&parent){hint.classList.add('fast-postal-status');parent.append(hint);}}
-  for(const[id,label]of [['destinationStreet','Delivery street address'],['destinationStreet2','Apartment / suite (if any)'],['destinationCity','City'],['destinationState','State / province'],['country','Country']]){const wrap=$(id)?.closest('label'),text=[...(wrap?.childNodes||[])].find(child=>child.nodeType===Node.TEXT_NODE&&child.textContent.trim());if(text)text.textContent=label;}
+  for(const[id,label]of [['destinationStreet','Delivery street address'],['destinationStreet2','Apartment / suite '],['destinationCity','City'],['destinationState','State / province'],['country','Country']]){const wrap=$(id)?.closest('label'),text=[...(wrap?.childNodes||[])].find(child=>child.nodeType===Node.TEXT_NODE&&child.textContent.trim());if(text)text.textContent=label;}
   for(const[id,label]of [['counter-sender-zip','ZIP code'],['counter-sender-city','City'],['counter-sender-state','State']]){const wrap=$(id)?.closest('label'),text=[...(wrap?.childNodes||[])].find(child=>child.nodeType===Node.TEXT_NODE&&child.textContent.trim());if(text)text.textContent=label;}
   const extras=recipient.querySelector('.counter-contact-extras');if(extras)town.after(extras);
   const generic=/^(Enter the full street address, including the building number\.|Enter the ZIP code first, then the street address\. Choose a matching address below\.|Enter the postal code or city first, then choose a matching street address\.|Enter ZIP code first to fill city and state from this PC\.|Enter the full postal code to fill city and province from this PC\.|Enter the postal code, city and state \/ province from the address\.)$/;

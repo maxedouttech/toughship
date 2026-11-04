@@ -1,5 +1,5 @@
 SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.23.0
+Version 2.34.0 - software guide, November 3, 2026
 
 START HERE
 Open ShipSimple from its desktop shortcut. Choose your name, enter your PIN
@@ -13,7 +13,9 @@ adds the staff names and enables Require staff sign-in before counter work.
 Use ShipSimple Register for new payments; do not also charge in Silver.
 Check this register's name before starting work.
 Use your own counted cash drawer and Zebra. Keep the main PC on.
-If the main PC is offline, keep the unfinished details and reconnect before continuing.
+If the main PC stops, keep unfinished work. A configured and store-tested
+automatic backup can take over after its checked connection recovers.
+Without that setup, reconnect the main PC before continuing shared work.
 Each Zebra needs its own physical test. A changed printer may need a fresh test.
 
 FIRST-TIME SETUP (OWNER)
@@ -28,6 +30,8 @@ Every new sale and return records the authenticated employee. Keep your
 PIN private; entering someone else's name in a note does not sign them in.
 
 MOVE AN UNFINISHED SALE
+Finish or review waiting scans on the original register first. Only saved
+items move with the sale; a waiting scan list stays in its original window.
 Sign in at the other register with your own PIN. Open Register, then
 Unfinished sales. Check the saved register name, items and total.
 Choose Move here. The old register stops editing that same sale.
@@ -43,6 +47,11 @@ SHIP A PACKAGE
    and Enter choose a saved sender. Paste address opens an editable review;
    choose Use before it fills the shipment. Check apartment, phone and ZIP.
    Enter moves to the next visible field. Tab works too.
+   When a different street or city leaves an old apartment number, answer
+   the question beside that field. Use followed by the old unit adds it
+   deliberately; No apartment or suite leaves it blank. If a suggestion
+   names a different apartment, choose the correct unit shown on its button.
+   Typing the correct new unit works too.
 2. Weigh and measure every packed box. Saved size buttons fill size only.
    Add same-size box copies dimensions; always enter the new actual weight.
    Standard box or envelope has preloaded carrier/store choices. Use measured
@@ -67,14 +76,24 @@ all labels on the carrier website, then record tracking and save completion.
 Never buy postage again just to reprint a saved label.
 
 REGISTER AND UNFINISHED SALES
-Scan an item barcode or find the product. Add only this customer's items.
-Enter the money actually received; check the total and change before paying.
+Click Scan barcode or type item name, then scan the product. A scanner set
+to finish with Enter adds it. A bare number without Enter stays in the field.
+The scan list shows saved, waiting and need help counts. Keep scanning
+while a save runs; the queue keeps them in order. If it stops, check its
+saved result with Check saved scans before retrying. After locking, the
+original employee can use Resume my waiting scans. A full queue asks you to
+wait and rescan the new item; it does not silently accept more scans.
+Do not leave unresolved scans.
+Add only this customer's items. Enter the money actually received, check
+the total and change, then deliberately choose Finish cash sale. Pressing
+Enter inside the cash amount does not finish a sale. Keyboard users can
+Tab to the Finish cash sale button and press Enter or Space.
 Cards are not connected. Never type card details here.
 A shipment, mailbox or invoice opens its matching sale. Other unfinished
 sales remain saved. Unfinished sales shows items, dates, totals and register names.
 Starting New sale does not discard another unfinished sale.
 To move an unpaid saved sale, open Unfinished sales on the next register
-and choose Continue here. Stop using the old counter for that sale.
+and choose Move here. Stop using the old counter for that sale.
 Start cash drawer shift records actual money already inside, including
 the change float. Enter 0 if empty. A supervisor handles drawer counts.
 Saved sales finds receipts. Authorized staff handle refunds. A register
@@ -85,6 +104,10 @@ Choose Returns in the top bar, then choose what the customer brought.
 For A shipping label, scan each box's actual attached prepaid label.
 Enter adds the box; it does not receive it yet. Check the carrier printed
 on the label. Use one carrier per batch, up to 20 boxes.
+The supported FedEx 34-digit format beginning 100 and the Code 128 scanner
+prefixes ]C0 and ]C1 can be read directly. Other full barcode formats may
+need the readable tracking number. If a code is not supported, use that
+number printed on the same label. Never invent or shorten a number.
 Tick the label check only after comparing every box. Receive packages saves
 the custody record. Print drop-off receipt gives the customer a store receipt.
 That receipt is not carrier acceptance or a retailer refund.
@@ -102,21 +125,21 @@ Back to return brings you to the same record. Reopening it shows its saved
 cart or paid receipt. An unrelated unfinished sale is kept separately.
 The Current sale panel also shows the saved cart beside the shipping form.
 Owners can save usual printing and packing prices in Store settings >
-Items & register > Usual printing & packing prices. Blank prices stay unset.
+Items & payments > Usual printing & packing prices. Blank prices stay unset.
 Printing and packing work use the store's Services tax setting; supplies
 use their saved item tax category. Shipping markup does not apply to these fees.
 
 FIND A SETTING
 The owner opens More tools > Store settings and enters the owner PIN.
-Choose Store details; Shipping & printer; Items & register;
-Mailboxes & customers; Staff & registers; or Backups & reports.
+Choose Your store; Shipping; Items & payments;
+Mailboxes & customers; Staff & equipment; or Reports & backups.
 Or use Find a setting and type logo, printer, tax, mailbox, PIN or backup.
 Choose the task, change only what is needed and use its Save button.
 Back returns to settings and keeps unfinished fields while the window is open.
 Back to counter closes settings and locks owner access.
 
 RECEIPT LOGO
-The owner can add a logo in Store settings > Store details > Receipt logo.
+The owner can add a logo in Store settings > Your store > Receipt logo.
 Choose an image, check the preview and Save logo. Remove logo returns to
 plain receipts. All connected registers use the shared saved logo.
 Receipt printing is still an explicit browser Print or PDF action. Check a
@@ -181,7 +204,12 @@ For several packages, Save & add another for this customer keeps the customer,
 carrier and shelf. Enter a NEW tracking number. Change customer starts blank.
 Search updates while typing; shelf barcode Find still works. Check identity and authorized
 pickup names using store policy. Settle any current charge before handover.
-Record the actual pickup once. Forwarding starts at the customer's mailbox;
+If a signature is required, ask the person to draw on screen. The owner can
+allow Type their name instead in Package storage prices. When enabled, the
+typed name must match the authorized pickup person. Confirm their agreement
+to use and save the signature. Switching
+employees keeps the signature draft, but the next employee must check
+identity again. Record the actual pickup once. Forwarding starts at the customer's mailbox;
 review their written instructions, complete the ordinary paid shipment, then
 record the actual outgoing handoff separately. Labels alone do not release
 packages from store custody.
@@ -285,7 +313,7 @@ dates. Find prices on the shipping screen for an actual package.
 
 PACKAGES HERE AND CARRIER PICKUP
 Packages here lists the physical boxes you have received, including returns
-and customer holds. Each box keeps its own tracking number and stage.
+and customer holds. Tracked boxes keep their tracking numbers and recorded stage.
 Saved labels need a physical check-in before they count as boxes in the store.
 Carrier pickup lists outgoing boxes ready for the driver. Review the selected
 boxes and record the actual handover. A staff handover is not a carrier scan.
@@ -309,3 +337,18 @@ Batteries, liquids, aerosols and other flagged contents need a carrier review.
 For international goods, describe the actual items, quantity, value, weight
 and country of manufacture in each box. Copy repeated items when useful.
 Never guess tariff codes, export filings or restricted-goods approval.
+
+CAPACITY AND RECOVERY (OWNER)
+Store setup shows counts and warnings before saved-record limits. A full
+employee audit allows checked maintenance sign-in and owner tools, while
+sales and clock changes remain paused. Make a full backup and export time
+records. These copies do not free space. Never delete protected files to
+clear the warning. Supported history archival is still on the improvement
+plan; an owner must review capacity before normal work can resume.
+
+SOFTWARE CHECKS AND STORE CHECKS ARE DIFFERENT
+Practice and automated tests use synthetic data. Before store use, test
+the actual scale, each printer, drawer, network failover and approved
+carrier accounts. Cards and automatic rent billing remain unavailable
+until the real payment provider is connected and tested. Unknown equipment
+is not automatically compatible merely because a setup option is present.

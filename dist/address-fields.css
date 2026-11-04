@@ -1,0 +1,6 @@
+.address-unit-review{margin:10px 0 0;padding:14px;border:1px solid var(--line,#b7c8c8);border-radius:12px;background:var(--paper,#f0f5f3);color:var(--ink,#243b43);font-size:.95rem;line-height:1.45}
+.address-unit-review[hidden]{display:none}
+.address-unit-review p{margin:0 0 10px;overflow-wrap:anywhere}
+.address-unit-review-actions{display:flex;flex-wrap:wrap;gap:8px}
+.address-unit-review-actions button{min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.address-unit-field{min-width:0;display:grid;align-content:start}

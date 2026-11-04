@@ -11,6 +11,7 @@ export function getSenderInput(){
   return {name:value.name,phone:value.phone,address:{streetLines:[value.street,value.street2],city:value.city,state:value.state,postalCode:value.zip,countryCode:'US'}};
 }
 export function validateSenderFields({show=false,focus=false}={}){
+  const unit=$('counter-sender-street2');if(unit?.dataset.addressUnitReview==='required'){const message=unit.validationMessage||'Check the apartment / suite for this return address.';if(focus)$(unit.id+'-review-keep')?.focus();return {valid:false,errors:{[unit.id]:message},message};}
   if(show)for(const key of fields){const el=$('counter-sender-'+key);if(el)el.removeAttribute('aria-invalid');const error=$('counter-sender-'+key+'-error');if(error)error.textContent='';}
   try{normalizeSender(getSenderInput());return {valid:true,errors:{}};}catch(error){
     const errors=error.fields||error.errors||{'counter-sender-name':error.message};

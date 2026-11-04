@@ -1,0 +1,250 @@
+{
+  "scope": "Synthetic tests only; no actual customers, device acceptance or live account operations",
+  "scanner": {
+    "findings": [
+      {
+        "id": "A01",
+        "title": "Scanner-shaped numeric input can complete a cash sale from the cash field",
+        "observed": true,
+        "physicalScannerUsed": false,
+        "input": "000233001",
+        "totalCents": 600,
+        "tenderedCents": 23300100,
+        "changeCents": 23299500,
+        "actor": {
+          "kind": "staff",
+          "staffId": "056f7d4c-a23b-4d14-8d39-5ebfb35d7c4f",
+          "name": "Synthetic Rebecca",
+          "role": "supervisor"
+        },
+        "steps": [
+          "Open a fresh sale and add a product by barcode",
+          "Focus Cash received",
+          "Type the saved numeric barcode quickly followed by Enter",
+          "Read canonical saved sales without clicking Finish cash sale"
+        ]
+      },
+      {
+        "id": "A02",
+        "title": "A second scan while the first item save is pending is not retained",
+        "observed": true,
+        "controlledLatency": true,
+        "scanCount": 2,
+        "cartLines": [
+          {
+            "itemId": "5a1969ff-6f3e-4cca-ada8-155de9bd603e",
+            "quantity": 1
+          }
+        ],
+        "typedInputAfterSave": ""
+      }
+    ],
+    "sourceStable": true,
+    "unrelatedPreserved": true,
+    "cleanup": {
+      "pid": 82508,
+      "exitCode": 0,
+      "portsClosed": true,
+      "portStates": [
+        {
+          "origin": "http://127.0.0.1:61250",
+          "open": false
+        },
+        {
+          "origin": "http://127.0.0.1:61251",
+          "open": false
+        },
+        {
+          "origin": "http://127.0.0.1:61252",
+          "open": false
+        },
+        {
+          "origin": "http://127.0.0.1:61263",
+          "open": false
+        },
+        {
+          "origin": "https://127.0.0.1:61249",
+          "open": false
+        }
+      ],
+      "ownedResourcesOnly": true
+    }
+  },
+  "address": {
+    "realStoreTouched": false,
+    "liveCarrierUsed": false,
+    "fixture": {
+      "memoryOnly": true,
+      "realStoreTouched": false,
+      "actualFullApp": true,
+      "requireStaffIdentity": true,
+      "pid": 47884,
+      "port": 57822,
+      "origin": "http://127.0.0.1:57822",
+      "people": [
+        {
+          "id": "e5d2744b-e25b-44bf-bf82-46dc9094e40b",
+          "name": "Synthetic Address Alex",
+          "pin": "246810"
+        },
+        {
+          "id": "89907ff8-8c74-4d2a-bfd6-854d279376b4",
+          "name": "Synthetic Address Blair",
+          "pin": "135790"
+        }
+      ],
+      "ownerPin": "824691",
+      "cartId": "8d7a0606-1ecc-4614-9383-7be6f95e8fd5"
+    },
+    "raw": "### Result\n{\"first\":{\"street\":\"123 MAIN ST\",\"unit\":\"APT 1\"},\"second\":{\"street\":\"99 RETURN AVE\",\"unit\":\"APT 1\"},\"unitRetained\":true,\"streetChanged\":true}\n### Ran Playwright code\n```js\nawait (async page=>{const f={\"memoryOnly\":true,\"realStoreTouched\":false,\"actualFullApp\":true,\"requireStaffIdentity\":true,\"pid\":47884,\"port\":57822,\"origin\":\"http://127.0.0.1:57822\",\"people\":[{\"id\":\"e5d2744b-e25b-44bf-bf82-46dc9094e40b\",\"name\":\"Synthetic Address Alex\",\"pin\":\"246810\"},{\"id\":\"89907ff8-8c74-4d2a-bfd6-854d279376b4\",\"name\":\"Synthetic Address Blair\",\"pin\":\"135790\"}],\"ownerPin\":\"824691\",\"cartId\":\"8d7a0606-1ecc-4614-9383-7be6f95e8fd5\"};await page.locator('#staff-entry-person').selectOption(f.people[0].id);await page.locator('#staff-entry-pin').fill(f.people[0].pin);await page.locator('#staff-entry-submit').click();await page.locator('#staff-entry-dialog').waitFor({state:'hidden'});for(const [id,value]of Object.entries({destination:'95354',destinationCity:'Modesto',destinationState:'CA',destinationStreet:'123 MAIN'}))await page.locator('#'+id).fill(value);await page.locator('#destinationStreet-suggestions [role=option]').first().click();const first={street:await page.locator('#destinationStreet').inputValue(),unit:await page.locator('#destinationStreet2').inputValue()};for(const [id,value]of Object.entries({destination:'95814',destinationCity:'Sacramento',destinationState:'CA',destinationStreet:'99 RETURN'}))await page.locator('#'+id).fill(value);await page.locator('#destinationStreet-suggestions [role=option]').first().click();const second={street:await page.locator('#destinationStreet').inputValue(),unit:await page.locator('#destinationStreet2').inputValue()};await page.screenshot({path:'output/deep-audit-2026-11-03/shipping-address-unit-carryover.png'});return {first,second,unitRetained:first.unit===second.unit,streetChanged:first.street!==second.street};})(page);\n```\n### Page\n- Page URL: http://127.0.0.1:57822/\n- Page Title: ISOLATED QA - NOT A REAL SHIPPING STORE · Store counter\n- Console: 5 errors, 0 warnings\n### Events\n- New console entries: .playwright-cli\\console-2026-11-04T01-36-05-828Z.log#L8-L11\n",
+    "status": {
+      "memoryOnly": true,
+      "realStoreTouched": false,
+      "original": {
+        "register": "02aaf89c95b7a87839d67fd29a77710f0c3c9ac6463ea905f0f62058386b8cff",
+        "contacts": "2efd2d30058827a635cd2ddde1603d056cbd349626c1b6e44aaf06e6ece26f23",
+        "shipments": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "preserved": {
+        "register": "02aaf89c95b7a87839d67fd29a77710f0c3c9ac6463ea905f0f62058386b8cff",
+        "contacts": "2efd2d30058827a635cd2ddde1603d056cbd349626c1b6e44aaf06e6ece26f23",
+        "shipments": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/session"
+        },
+        {
+          "method": "GET",
+          "path": "/api/operations"
+        },
+        {
+          "method": "GET",
+          "path": "/api/setup-guide/status"
+        },
+        {
+          "method": "GET",
+          "path": "/api/staff/state"
+        },
+        {
+          "method": "GET",
+          "path": "/api/session"
+        },
+        {
+          "method": "GET",
+          "path": "/api/continuity/status"
+        },
+        {
+          "method": "POST",
+          "path": "/api/staff/sign-in"
+        },
+        {
+          "method": "GET",
+          "path": "/api/session"
+        },
+        {
+          "method": "GET",
+          "path": "/api/packing/catalog"
+        },
+        {
+          "method": "GET",
+          "path": "/api/website-workflows"
+        },
+        {
+          "method": "POST",
+          "path": "/api/counter/suggest"
+        },
+        {
+          "method": "POST",
+          "path": "/api/address/local-suggest"
+        },
+        {
+          "method": "GET",
+          "path": "/api/continuity/status"
+        },
+        {
+          "method": "POST",
+          "path": "/api/counter/suggest"
+        },
+        {
+          "method": "POST",
+          "path": "/api/address/local-suggest"
+        },
+        {
+          "method": "GET",
+          "path": "/api/continuity/status"
+        },
+        {
+          "method": "GET",
+          "path": "/api/continuity/status"
+        }
+      ],
+      "external": 0,
+      "counters": {
+        "rateSearches": 0,
+        "purchases": 0,
+        "prints": 0,
+        "testPrints": 0,
+        "voids": 0,
+        "blockedExternalRequests": 0
+      },
+      "staffShifts": [],
+      "startupSources": {
+        "dist/address-fields.mjs": "bd0801dcb17824385ff40591e96248a89aaeb10161d09601ee924687bdf8614a",
+        "dist/postal-core.mjs": "40b743afbc5295add3d7f1184707bcf9e5c0a4249231959898badc01286c2883",
+        "dist/counter.mjs": "ffcd17d61268061da92b7bf06d1945ba6104888dd5dc8635aa9cb5bcef0fddd7",
+        "lib/counter-api.mjs": "e026296c16979b6ae0422219df7ae463f8fa0dc248b991db4c10d3785fd7ab4f",
+        "lib/counter-data.mjs": "60d7d90be7ad67c28b3ea47114741f706694c754a6fd44406aeba1677382a3e8",
+        "lib/local-addresses.mjs": "1b45d63bc8d88494c4d4a3b826b1bacabd3517d31ea5dbb177fa37f4cd0e6337",
+        "lib/local-addresses-worker.mjs": "b12c4ba8ccfdd31cc3ba6fb49374271e0a4e95840579adca939000f49e916b02",
+        "lib/api.mjs": "c13e55845519bde915c76c020d0b60bd7465bdd098405da7856813819d1a9fbc",
+        "lib/offline-postal.mjs": "9f5ace7f5c8f5dcd4361113576106ac7ee00e2e8200cfc7e115c6cbbdaab73b0"
+      },
+      "currentSources": {
+        "dist/address-fields.mjs": "bd0801dcb17824385ff40591e96248a89aaeb10161d09601ee924687bdf8614a",
+        "dist/postal-core.mjs": "40b743afbc5295add3d7f1184707bcf9e5c0a4249231959898badc01286c2883",
+        "dist/counter.mjs": "ffcd17d61268061da92b7bf06d1945ba6104888dd5dc8635aa9cb5bcef0fddd7",
+        "lib/counter-api.mjs": "e026296c16979b6ae0422219df7ae463f8fa0dc248b991db4c10d3785fd7ab4f",
+        "lib/counter-data.mjs": "60d7d90be7ad67c28b3ea47114741f706694c754a6fd44406aeba1677382a3e8",
+        "lib/local-addresses.mjs": "1b45d63bc8d88494c4d4a3b826b1bacabd3517d31ea5dbb177fa37f4cd0e6337",
+        "lib/local-addresses-worker.mjs": "b12c4ba8ccfdd31cc3ba6fb49374271e0a4e95840579adca939000f49e916b02",
+        "lib/api.mjs": "c13e55845519bde915c76c020d0b60bd7465bdd098405da7856813819d1a9fbc",
+        "lib/offline-postal.mjs": "9f5ace7f5c8f5dcd4361113576106ac7ee00e2e8200cfc7e115c6cbbdaab73b0"
+      }
+    },
+    "browserClosed": true,
+    "fixtureExit": 0,
+    "tcpPortClosed": true,
+    "sourceStable": true,
+    "baselinePreserved": true
+  },
+  "capacity": {
+    "scope": "synthetic in-memory staff store only; no listeners, real Windows data or private store API",
+    "productionDataTouched": false,
+    "sourceCommit": "66662915f6a7850108072761b2669df8a5c688b8",
+    "beforeSources": {
+      "lib/staff.mjs": "4941505c14e7c70d1e6595a7bda12abbe2b83971b55eb1f7b50456fe02086917",
+      "lib/staff-store.mjs": "757bdc02932364a5da92023af7420295772464e059c101860876a20ee5212af1",
+      "lib/storage-health.mjs": "4256ba65dd7b50be4d2be3fa2aaf5b1eb56d5a9fa0e5363ac9ba114e996e8def"
+    },
+    "afterSources": {
+      "lib/staff.mjs": "4941505c14e7c70d1e6595a7bda12abbe2b83971b55eb1f7b50456fe02086917",
+      "lib/staff-store.mjs": "757bdc02932364a5da92023af7420295772464e059c101860876a20ee5212af1",
+      "lib/storage-health.mjs": "4256ba65dd7b50be4d2be3fa2aaf5b1eb56d5a9fa0e5363ac9ba114e996e8def"
+    },
+    "sourceStable": true,
+    "seededAuditRecords": 25000,
+    "persistedStateBytes": 6875962,
+    "validEmployeePin": true,
+    "signInRejected": {
+      "code": "STAFF_CAPACITY",
+      "message": "The staff audit needs an owner export/archive review.",
+      "status": 413
+    },
+    "currentEmployee": null,
+    "originalStateSha256": "b3c023d7b41a0832e4c59c36d2e8fb62497cf5c89a9039ae3a319e0fe60c084d",
+    "resultStateSha256": "b3c023d7b41a0832e4c59c36d2e8fb62497cf5c89a9039ae3a319e0fe60c084d",
+    "originalStatePreserved": true
+  }
+}

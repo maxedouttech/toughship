@@ -16,6 +16,10 @@
   --ink:var(--ui-text);--muted:var(--ui-muted);--white:var(--ui-surface);--surface:var(--ui-surface);
   --line:var(--ui-border);--border:var(--ui-border);--green:var(--ui-primary);--accent:var(--ui-primary);
  }
+ /* Secondary copy uses the same measured-contrast token in every store theme. */
+ html:root body.counter-station.cs-shell :is(.cs-cart-state,.cs-cart-empty>span,footer,.ms-facts dt,#ms-notifications>p),
+ html:root body.counter-station.cs-shell .weight-group .suffix-field>span:not(.sr-only){color:var(--ui-muted)!important}
+ body.cs-shell .register-lines:focus-visible{outline:3px solid var(--ui-focus);outline-offset:3px}
  body.cs-shell dialog {
   color:var(--ui-text)!important;background:var(--ui-bg)!important;border-color:var(--ui-border)!important;
   border-radius:14px;box-shadow:0 24px 80px #102c3740;font-family:inherit!important;

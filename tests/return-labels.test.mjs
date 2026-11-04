@@ -27,7 +27,7 @@ test('return number hints normalize scanner text but do not claim postage valida
  for(const value of ['12345678901234567890','1234567890123456789012']){const result=classifyReturnTracking(value);assert.equal(result.ambiguous,true);assert.deepEqual(result.candidates,['fedex','usps']);assert.match(result.message,/Check the carrier/);}
 });
 test('QR URLs, structured codes, markup and unsupported identifiers never become tracking hints',()=>{
- for(const value of ['https://returns.amazon.com/qr/SECRET','{"return":"SECRET"}','AMAZON-RETURN-CODE','<script>',null,{},'X'.repeat(121),']C1123456789012','12345678901','1234567890123456']){const result=classifyReturnTracking(value);assert.equal(result.kind,'unsupported');assert.equal(result.normalized,'');assert.deepEqual(result.candidates,[]);}
+ for(const value of ['https://returns.amazon.com/qr/SECRET','{"return":"SECRET"}','AMAZON-RETURN-CODE','<script>',null,{},'X'.repeat(121),']Q1123456789012','12345678901','1234567890123456']){const result=classifyReturnTracking(value);assert.equal(result.kind,'unsupported');assert.equal(result.normalized,'');assert.deepEqual(result.candidates,[]);}
 });
 test('return metadata accepts only the explicit prepaid-label schema',()=>{
  assert.deepEqual(normalizeReturnDetails({version:1,retailer:'amazon',source:'prepaid_label'}),{version:1,retailer:'amazon',source:'prepaid_label'});

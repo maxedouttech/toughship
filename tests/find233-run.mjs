@@ -11,7 +11,7 @@ async function cli(args,name){let result;try{result=await run(process.execPath,[
 try{
  for(let i=0;i<300&&!stdout.includes('\n');i++){if(fixture.exitCode!==null)throw Error(stderr);await pause(100);}metadata=JSON.parse(stdout.split('\n')[0]);
  if(!metadata.memoryOnly||!metadata.actualFullApp||!metadata.actualTls||metadata.fixedTrustedFixtureIdentities||metadata.nodes.length!==3||metadata.nodes.some(n=>[4173,4174,4175].includes(Number(new URL(n.origin).port))))throw Error('Disposable three-node paired TLS app required');summary.fixture=metadata;
- await cli(['open',metadata.nodes[0].origin+'/','--browser','chrome','--headed'],'open');opened=true;await cli(['snapshot'],'initial-snapshot');
+ await cli(['open',metadata.nodes[0].origin+'/','--browser','chrome'],'open');opened=true;await cli(['snapshot'],'initial-snapshot');
  const bootstrap=out+'/'+label+'-bootstrap.mjs';await writeFile(bootstrap,'async page=>{page.context().__find233Fixture='+JSON.stringify(metadata)+';return {ready:true};}');await cli(['run-code','--filename',bootstrap],'bootstrap');
  const raw=await cli(['run-code','--filename','tests/find233-flow.mjs'],'flow');summary.browser=extract(await cli(['run-code','async page=>page.context().__find233Result'],'result'));if(raw.includes('### Error'))throw Error(raw.slice(0,2000));if(!summary.browser?.actualTls||!Number.isSafeInteger(summary.browser.passed)||summary.browser.passed<30)throw Error('Full three-register browser result missing');
 }catch(error){summary.runnerError=error.stack;}

@@ -1,0 +1,1234 @@
+[
+  {
+    "finding": "A01",
+    "path": "dist/register-ui.mjs",
+    "line": 275,
+    "note": "Barcode handling is limited to the item-search form.",
+    "lineText": "  scan.addEventListener('submit',event=>{event.preventDefault();const query=search.field.value.trim(),exact=catalog.find(item=>item.barcode&&item.barcode===query);if(exact&&!choosingFavorites)run(async()=>{await mutate('"
+  },
+  {
+    "finding": "A01",
+    "path": "dist/register-ui.mjs",
+    "line": 291,
+    "note": "Cash-form submit calls finishPayment after amount validation.",
+    "lineText": "    const cashEntry=el('div',undefined,'register-cash-entry'),exactCash=action('Exact cash',()=>{tender.field.value=String(Math.trunc(cart.totalCents/100))+'.'+String(cart.totalCents%100).padStart(2,'0');tender.field.dis"
+  },
+  {
+    "finding": "A01",
+    "path": "lib/register.mjs",
+    "line": 34,
+    "note": "The synthetic barcode amount fits the allowed money bound.",
+    "lineText": "const money=(v,label,max=100000000)=>{if(!Number.isSafeInteger(v)||v<0||v>max)fail('REGISTER_INVALID_AMOUNT',`Enter a valid ${label}.`);return v;};"
+  },
+  {
+    "finding": "A02",
+    "path": "dist/register-ui.mjs",
+    "line": 81,
+    "note": "run returns immediately while busy and disables buttons, with no scan buffer.",
+    "lineText": "async function run(work){if(busy)return;const focusKey=document.activeElement?.dataset?.registerFocus,previousView=currentView,scroll=dialog.scrollTop;busy=true;dialog.setAttribute('aria-busy','true');dialog.querySelecto"
+  },
+  {
+    "finding": "A02",
+    "path": "dist/register-ui.mjs",
+    "line": 275,
+    "note": "Each scan invokes the same single-action runner.",
+    "lineText": "  scan.addEventListener('submit',event=>{event.preventDefault();const query=search.field.value.trim(),exact=catalog.find(item=>item.barcode&&item.barcode===query);if(exact&&!choosingFavorites)run(async()=>{await mutate('"
+  },
+  {
+    "finding": "A03",
+    "path": "dist/index.html",
+    "line": 32,
+    "note": "Weight suffixes originate in the package form.",
+    "lineText": "            <div class=\"measurements\"><fieldset class=\"weight-group\"><legend>Packed weight</legend><div class=\"field-pair\"><label class=\"suffix-field\"><span class=\"sr-only\">Pounds</span><input id=\"weightLb\" name=\"weightL"
+  },
+  {
+    "finding": "A03",
+    "path": "dist/counter-shell.mjs",
+    "line": 83,
+    "note": "Cart status and empty state are rendered together.",
+    "lineText": "  const s=state(),can=allowed()&&status!=='locked',lines=can&&cart?.status==='open'?cart.lines||[]:[],count=lines.reduce((n,row)=>n+(Number(row.quantity)||0),0),staffButton=document.getElementById('station-staff');"
+  },
+  {
+    "finding": "A03",
+    "path": "dist/register-ui.mjs",
+    "line": 280,
+    "note": "Sale-line container rendering.",
+    "lineText": "  const lines=el('div',undefined,'register-lines');if(!cart.lines?.length){const noItems=el('div',undefined,'register-cart-empty');noItems.append(icon('register',42),el('strong','Ready for the next customer'),empty('Scan"
+  },
+  {
+    "finding": "A04",
+    "path": "dist/counter.mjs",
+    "line": 1,
+    "note": "Eager imports and initializers for many workspaces.",
+    "lineText": "import {initCounterWorkspaces} from './counter-workspaces.mjs';"
+  },
+  {
+    "finding": "A04",
+    "path": "dist/index.html",
+    "line": 10,
+    "note": "Initial style/module loading.",
+    "lineText": "  <link rel=\"icon\" href=\"./mark.svg\" type=\"image/svg+xml\"><link rel=\"stylesheet\" href=\"./styles.css\"><link rel=\"stylesheet\" href=\"./connected.css\"><link rel=\"stylesheet\" href=\"./checkout.css\"><link rel=\"stylesheet\" href="
+  },
+  {
+    "finding": "A05",
+    "path": ".gitignore",
+    "line": 1,
+    "note": "Release evidence/scripts under output are ignored.",
+    "lineText": "output/"
+  },
+  {
+    "finding": "A05",
+    "path": "scripts/package-windows.ps1",
+    "line": 12,
+    "note": "Current signature gate verifies the runtime.",
+    "lineText": "$signature = Get-AuthenticodeSignature -LiteralPath $runtimePath"
+  },
+  {
+    "finding": "A05",
+    "path": "scripts/package-windows.ps1",
+    "line": 31,
+    "note": "Current package generates checksum files and ZIP.",
+    "lineText": "Get-ChildItem -LiteralPath $packageDirectory -File -Recurse | ForEach-Object {"
+  },
+  {
+    "finding": "A06",
+    "path": "server.mjs",
+    "line": 91,
+    "note": "Top-level errors return safe error/code fields.",
+    "lineText": "      const safe=['ContinuityError','StoreNetworkError','StationPrintError'].includes(error?.name)||error instanceof SecurityError||(Number.isInteger(error.status)&&error.status>=400&&error.status<500);"
+  },
+  {
+    "finding": "A06",
+    "path": "lib/storage-health.mjs",
+    "line": 12,
+    "note": "Existing owner capacity checks provide a foundation.",
+    "lineText": "export function buildStorageHealth(input={}){"
+  },
+  {
+    "finding": "A06",
+    "path": "dist/readiness-ui.mjs",
+    "line": 1,
+    "note": "Current readiness surface is a separate tool.",
+    "lineText": "// Optional owner view. The server remains authoritative for every operation."
+  },
+  {
+    "finding": "A07",
+    "path": "lib/retail-reports.mjs",
+    "line": 30,
+    "note": "Item view deliberately reports null cost/stock-value fields.",
+    "lineText": "function itemView(item,retailCategories){return {id:item.id,name:item.name,barcode:item.barcode||'',category:item.category,retailCategoryId:item.retailCategoryId||null,retailCategoryName:retailCategories.find(value=>valu"
+  },
+  {
+    "finding": "A07",
+    "path": "lib/register.mjs",
+    "line": 477,
+    "note": "Add item captures selling fields, not a cost allocation.",
+    "lineText": "    async addItem(id,payload){const own=attempt(payload,'add-item:'+id);return storage.update(s=>{const cart=findCart(s,id);return act(s,cart,own,payload,()=>{const item=findItem(s,uuid(payload.itemId,'item ID'));cart.li"
+  },
+  {
+    "finding": "A07",
+    "path": "lib/register.mjs",
+    "line": 707,
+    "note": "Paid sales freeze calculated sale lines.",
+    "lineText": "      const audit=await permissionAudit(session,'counter');if(session?.counterPaymentCheckNow!==undefined){if(typeof session.counterPaymentCheckNow!=='function')fail('REGISTER_PAYMENT_CHECK_REQUIRED','The final cash chec"
+  },
+  {
+    "finding": "A07",
+    "path": "lib/accounting-export.mjs",
+    "line": 45,
+    "note": "Export does not guess historical unit cost.",
+    "lineText": " add('stock-movements.csv',['movement_id','item_id','recorded_utc','recorded_local_date','quantity_delta','movement_kind','source_reference','source_sha256'],rows(r.stockAdjustments).filter(v=>inRange(v.at)).map(v=>[v.id"
+  },
+  {
+    "finding": "R01",
+    "path": "lib/staff.mjs",
+    "line": 11,
+    "note": "Hard limits includeaudit25k,requests20k,shifts10k",
+    "lineText": "const MAX_PEOPLE=500,MAX_SHIFTS=10000,MAX_AUDIT=25000,MAX_REQUESTS=20000,SESSION_MS=8*60*60*1000;"
+  },
+  {
+    "finding": "R01",
+    "path": "lib/staff.mjs",
+    "line": 51,
+    "note": "Audit appends fail at capacity",
+    "lineText": "  function audit(s,action,actor,extra={}){if(s.audit.length>=MAX_AUDIT)fail('STAFF_CAPACITY','The staff audit needs an owner export/archive review.',413);const savedActor=copy(actor);delete savedActor.authGeneration;s.au"
+  },
+  {
+    "finding": "R01",
+    "path": "lib/staff.mjs",
+    "line": 60,
+    "note": "Correct PIN still writes a sign-in audit record",
+    "lineText": "    signIn(session,payload){const operation=authQueue.then(async()=>{const id=uid(payload.staffId),s=storage.read(),p=s.people.find(p=>p.id===id&&p.active);if(!p)fail('STAFF_SIGN_IN_FAILED','That name or PIN is not avail"
+  },
+  {
+    "finding": "R01",
+    "path": "lib/register-store.mjs",
+    "line": 86,
+    "note": "New financial action rejected at journal ceiling",
+    "lineText": "          if(sequence>=MAX_REGISTER_HISTORY_EVENTS)throw new RegisterError('REGISTER_HISTORY_FULL','The register reached its protected history limit. Keep the saved receipts and ask the setup person to review recovery st"
+  },
+  {
+    "finding": "R01",
+    "path": "lib/storage-health.mjs",
+    "line": 12,
+    "note": "Current capacity summaries do not include staff counters",
+    "lineText": "export function buildStorageHealth(input={}){"
+  },
+  {
+    "finding": "R01",
+    "path": "lib/backups.mjs",
+    "line": 37,
+    "note": "Backup plaintext total64MiB and per-file16MiB",
+    "lineText": "const MAX_FILE = 16 * 1024 * 1024, MAX_TOTAL = 64 * 1024 * 1024;"
+  },
+  {
+    "finding": "R02",
+    "path": "lib/backups.mjs",
+    "line": 319,
+    "note": "Backups run from application ticks",
+    "lineText": "    async tick(){if(!config?.automatic||busy)return null;return serialize(async()=>{if(!config?.automatic)return null;if(config.lastSuccessAt&&now()-config.lastSuccessAt<DAY){if(config.secondCopyFolder&&config.lastId&&co"
+  },
+  {
+    "finding": "R02",
+    "path": "lib/backups.mjs",
+    "line": 304,
+    "note": "Safe rehearsal runs in a temporary workspace",
+    "lineText": "    testRecovery(_input,{authorizeNow=()=>{}}={}){return serialize(async()=>{"
+  },
+  {
+    "finding": "R02",
+    "path": "docs/Automatic-Store-Backup.md",
+    "line": 43,
+    "note": "Continuity does not replace separate backups or recovery testing",
+    "lineText": "## Keep a separate backup too"
+  },
+  {
+    "finding": "R03",
+    "path": "windows/continuity-startup.mjs",
+    "line": 10,
+    "note": "Explicitly starts after user sign-in only",
+    "lineText": "const NOTICE='Starts quietly after this Windows user signs in. Keep this PC on and connected to the store network. It does not sign in to Windows for you.';"
+  },
+  {
+    "finding": "R03",
+    "path": "windows/launcher.mjs",
+    "line": 62,
+    "note": "Launch spawns detached local server rather than managedservice",
+    "lineText": "    const child = spawn(process.execPath, [path.join(root, 'server.mjs')], {cwd: root, windowsHide: true, detached: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc']});"
+  },
+  {
+    "finding": "R04",
+    "path": "windows/launcher.mjs",
+    "line": 59,
+    "note": "Recovery currently instructs finishshipment/restartWindows",
+    "lineText": "  if (initial === 'outdated') throw new Error('Another ShipSimple version is still running. Finish any current shipment, restart Windows, then open this version of Start ShipSimple. Your saved settings and shipments stay"
+  },
+  {
+    "finding": "R04",
+    "path": "lib/store-network.mjs",
+    "line": 23,
+    "note": "Pair payload hasconnectionformat1 but no app release compatibility descriptor",
+    "lineText": " const pairResponse=(data,device)=>({version:1,hubOrigin:data.hub.origin,certificatePem:data.hub.identity.certificatePem,fingerprintSha256:data.hub.identity.fingerprintSha256,deviceId:device.id,stationId:device.stationId"
+  },
+  {
+    "finding": "R04",
+    "path": "windows/continuity-startup.mjs",
+    "line": 31,
+    "note": "Startup file can become outdated when appfolder/runtimechanges",
+    "lineText": " let config;try{config=options(input);if(!config.supported)return {supported:false,enabled:false,notice:'Automatic start is available in the installed Windows app, after Windows sign-in.'};const current=await existing(co"
+  },
+  {
+    "finding": "R05",
+    "path": "lib/store-network-core.mjs",
+    "line": 8,
+    "note": "DeviceTTL180days",
+    "lineText": "export const STORE_NETWORK_DEVICE_TTL=180*24*60*60*1000;"
+  },
+  {
+    "finding": "R05",
+    "path": "windows/store-network-certificate.mjs",
+    "line": 9,
+    "note": "Selfsigned identityoneyear",
+    "lineText": " const passphrase=randomBytes(32).toString('base64url'),script=\"$ErrorActionPreference='Stop'; $rsa=$null; $cert=$null; try { $value=ConvertFrom-Json -InputObject ([Console]::In.ReadToEnd()); $rsa=[Security.Cryptography."
+  },
+  {
+    "finding": "R05",
+    "path": "lib/readiness.mjs",
+    "line": 41,
+    "note": "Readiness warns but delegates coordinated renewal",
+    "lineText": "    if(positiveStamp(certificate)&&certificate-at<=soon)item('network-certificate','Store connection renewal','attention',certificate<=at?'The protected store connection has expired. Ask the setup person to renew it befo"
+  },
+  {
+    "finding": "R05",
+    "path": "lib/continuity-topology.mjs",
+    "line": 7,
+    "note": "Ordinaryconnectionreplacementblocked whilemanaged",
+    "lineText": "export function assertContinuityNetworkChange({enabled,action,stationId,protectedStationIds}={}){"
+  },
+  {
+    "finding": "R06",
+    "path": "lib/register.mjs",
+    "line": 705,
+    "note": "All other tender types explicitly rejected",
+    "lineText": "      const raw=payload.tenders??[{method:payload.tenderType||'cash',amountCents:payload.tenderedCents}],tenders=[];if(!Array.isArray(raw)||!raw.length||raw.length>10)fail('REGISTER_INVALID_TENDER','Choose cash or an ena"
+  },
+  {
+    "finding": "R06",
+    "path": "dist/store-trial-ui.mjs",
+    "line": 7,
+    "note": "Realprovider/terminal information stillrequired",
+    "lineText": " {title:'3. Confirm the card-payment connection',copy:'Have the payment company name and terminal model ready. The payment company must confirm the supported connection before card sales can be enabled. Do not enter card"
+  },
+  {
+    "finding": "R07",
+    "path": "lib/staff.mjs",
+    "line": 9,
+    "note": "",
+    "lineText": "export const STAFF_PERMISSIONS=Object.freeze({counter:Object.freeze(['counter']),supervisor:Object.freeze(['counter','reports','refunds','catalog','cash_management'])});"
+  },
+  {
+    "finding": "R07",
+    "path": "lib/staff-permissions.mjs",
+    "line": 24,
+    "note": "Permissionsmappedbyactionfamilies",
+    "lineText": "    if(p.includes('/refunds'))return 'refunds';"
+  },
+  {
+    "finding": "R07",
+    "path": "lib/staff.mjs",
+    "line": 8,
+    "note": "",
+    "lineText": "const ROLES=new Set(['counter','supervisor']);"
+  },
+  {
+    "finding": "R07",
+    "path": "lib/staff-permissions.mjs",
+    "line": 17,
+    "note": "",
+    "lineText": "  if(p.startsWith('/api/inventory-purchasing'))return 'catalog';"
+  },
+  {
+    "finding": "R08",
+    "path": "lib/register.mjs",
+    "line": 701,
+    "note": "Countrecorddifference exists; note is optional",
+    "lineText": "    async closeTill(payload,session){const own=attempt(payload,'till-close');return storage.update(async s=>{const previous=priorFinancial(s,own);if(previous)return copy(previous);const shift=activeTill(s);if(!shift||shi"
+  },
+  {
+    "finding": "R08",
+    "path": "lib/register.mjs",
+    "line": 699,
+    "note": "Existing attributedcashmovement ledger",
+    "lineText": "    async moveCash(payload,session){const own=attempt(payload,'till-movement');return storage.update(async s=>{const previous=priorFinancial(s,own);if(previous)return copy(previous);const shift=activeTill(s);if(!shift||s"
+  },
+  {
+    "finding": "R08",
+    "path": "lib/register.mjs",
+    "line": 725,
+    "note": "Settlement snapshots alreadyexist",
+    "lineText": "    async settle(payload,session){const own=attempt(payload,'settlement');return storage.update(async s=>{const previous=priorFinancial(s,own);if(previous)return copy(previous);const audit=await permissionAudit(session,'"
+  },
+  {
+    "finding": "R09",
+    "path": "lib/api.mjs",
+    "line": 97,
+    "note": "Sourcebuilderwiredwithoutcarrierbilling",
+    "lineText": "  const accountingSources=createAccountingSources({getSettings:()=>store.read().settings,getRegister:()=>register.getStore(),getAccounts:async()=>(await accounts()).getStore(),getPurchasing:async()=>(await purchasing())."
+  },
+  {
+    "finding": "R09",
+    "path": "lib/accounting-context.mjs",
+    "line": 5,
+    "note": "Snapshotcontainsregister/accounts/purchasing/staff/shipments only",
+    "lineText": "export function createAccountingSources({getSettings,getRegister,getAccounts,getPurchasing,getStaff,getShipments}={}){"
+  },
+  {
+    "finding": "R09",
+    "path": "lib/accounting-export.mjs",
+    "line": 51,
+    "note": "Currentexportexplicitlimitation",
+    "lineText": " const notes='ShipSimple bookkeeper export\\r\\n\\r\\nStore: '+s.businessName+'\\r\\nStore time zone: '+zone+'\\r\\nSelected local dates: '+range.from+' through '+range.to+' (inclusive)\\r\\nCaptured UTC: '+accountingUtc(capturedA"
+  },
+  {
+    "finding": "R09",
+    "path": "lib/carrier-billing.mjs",
+    "line": 41,
+    "note": "Existingperboxcoverage and finalProfitKnownfalse",
+    "lineText": "export function billCoverage(rows){const groups=new Map();for(const row of rows)if(row.match){let group=groups.get(row.match.shipmentId);if(!group){group={shipmentId:row.match.shipmentId,packageCount:row.match.packageCou"
+  },
+  {
+    "finding": "R10",
+    "path": "lib/customer-accounts.mjs",
+    "line": 33,
+    "note": "Profiles donotdefinecreditpolicyfields",
+    "lineText": "function contact(input){if(!object(input))fail('ACCOUNT_CUSTOMER_REQUIRED','Enter the customer details.');const value={name:plain(input.name,'customer name',100,true),company:plain(input.company,'company',100),phone:plai"
+  },
+  {
+    "finding": "R10",
+    "path": "lib/customer-accounts.mjs",
+    "line": 105,
+    "note": "Previewchecksconsent/currentitems/tax, no creditlimitgate",
+    "lineText": "  async function previewInvoice(payload){const current=await options();if(!current.taxConfigured)fail('ACCOUNT_TAX_SETUP_REQUIRED','Finish the approved register tax settings first.',409);const state=storage.read(),custom"
+  },
+  {
+    "finding": "R10",
+    "path": "lib/customer-accounts.mjs",
+    "line": 101,
+    "note": "Balance/partpaid/overdueprojectionalreadyexists",
+    "lineText": "  function invoiceView(state,invoice){const paid=paidParts(state,invoice.id),paidCents=sum(paid.subtotalCents,paid.taxCents);if(paidCents>invoice.totalCents)fail('ACCOUNT_PAYMENT_REVIEW_REQUIRED','Invoice receipts exceed"
+  },
+  {
+    "finding": "R11",
+    "path": "lib/continuity-runtime.mjs",
+    "line": 73,
+    "note": "NonGETPOSTsearchclassification recordsintent andcaptures exceptaddressreads",
+    "lineText": " async function wrapBusiness(req,res,url,work){const sessionOnly=req.method==='GET'&&url.pathname==='/api/session'||req.method==='POST'&&url.pathname==='/api/lock',initialAuth=!profile().enabled&&req.method==='POST'&&['/"
+  },
+  {
+    "finding": "R11",
+    "path": "lib/continuity-coordinator.mjs",
+    "line": 29,
+    "note": "Intent invokesbegin/completeoperation andcapture pipeline",
+    "lineText": " async function execute(request,operation,access){auth(access);if(uncertain)continuityFail('CONTINUITY_REVIEW_REQUIRED','A previous shared save has an uncertain result. Reconnect and check its saved record before continu"
+  },
+  {
+    "finding": "R11",
+    "path": "lib/continuity-source.mjs",
+    "line": 28,
+    "note": "Capturevalidatescompleteportablebusinessentries",
+    "lineText": "  const entries=first.map(file=>file.entry);if(cp){validateRegisterHistoryRecords({events:first.filter(file=>file.path.startsWith('register/events/')).map(file=>({path:file.path,data:file.entry.data,protectedSha256:file."
+  },
+  {
+    "finding": "R11",
+    "path": "lib/store-network-runtime.mjs",
+    "line": 22,
+    "note": "SharednotifieralreadyhasexplicitreadonlyPOSTclassification",
+    "lineText": "const READ_ONLY_BUSINESS_POSTS=new Set(['/api/operations/search','/api/mail-services/search','/api/operations/pickups/preview','/api/register/inventory/preview','/api/register/inventory/preview/amend','/api/register/inve"
+  },
+  {
+    "finding": "R12",
+    "path": "docs/Counter-Features-2.33.0.md",
+    "line": 21,
+    "note": "Explicitcurrentwindow-onlylimitation",
+    "lineText": "Locking hides private import details. The original employee can return, unlock Store setup and choose **Resume your import**. Corrections and the selected contacts file remain in that window's memory; another employee do"
+  },
+  {
+    "finding": "R12",
+    "path": "dist/register-ui.mjs",
+    "line": 36,
+    "note": "Typedcash/searchentries arewindowmemorymap",
+    "lineText": "const saleEntryDrafts=new Map();"
+  },
+  {
+    "finding": "R12",
+    "path": "dist/customer-import-ui.mjs",
+    "line": 9,
+    "note": "",
+    "lineText": "  const suspendedImports=new Map(),employee=()=>((access||getContext()?.state?.staff)?.current?.id);"
+  },
+  {
+    "finding": "R12",
+    "path": "dist/retail-inventory-ui.mjs",
+    "line": 25,
+    "note": "",
+    "lineText": "  const suspendedImports=new Map(),staff=()=>staffAccess||getContext()?.state?.staff,employee=()=>staff()?.current?.id;"
+  },
+  {
+    "finding": "R12",
+    "path": "dist/customer-import-ui.mjs",
+    "line": 18,
+    "note": "",
+    "lineText": "  function expire(){if(owner()&&(!draftIdentity||draftIdentity===identity()))return;clearTimeout(timer);const file=fileInput?.files?.[0];if(draftEmployee&&(csvBase64||file))suspendedImports.set(draftEmployee,{csvBase64,f"
+  },
+  {
+    "finding": "R13",
+    "path": "lib/backups.mjs",
+    "line": 261,
+    "note": "Shippingholdorbusyworkblocksnormalbackupandrestore",
+    "lineText": "  async function assertIdle(){if(await restorePending())fail('RESTORE_PENDING','Recovery is already staged. Close and reopen ShipSimple before making changes.',409);if(store?.read().shippingHold||await isBusy())fail('BAC"
+  },
+  {
+    "finding": "R13",
+    "path": "docs/Automatic-Store-Backup.md",
+    "line": 37,
+    "note": "Externaleffectsrequireoriginalrecordandaccountreview",
+    "lineText": "## Payments and labels that were interrupted"
+  },
+  {
+    "finding": "R14",
+    "path": "lib/security.mjs",
+    "line": 90,
+    "note": "Initialset rejectswhenmanagerhashalreadyexists",
+    "lineText": "  async function setupManager(pin) {"
+  },
+  {
+    "finding": "R14",
+    "path": "lib/security.mjs",
+    "line": 135,
+    "note": "Exportedsecurityserviceincludesnoownercredentialrotation",
+    "lineText": "  return {getSession, assertMutation, requireManager, setupManager, unlock, touchManager, lock, rateLimit, readJson};"
+  },
+  {
+    "finding": "R14",
+    "path": "lib/staff.mjs",
+    "line": 59,
+    "note": "StaffPINresetexistsandisaseparatecapability",
+    "lineText": "    async savePerson(session,payload){owner(session);const id=payload.id?uid(payload.id):randomUUID(),name=text(payload.name,'staff name'),role=payload.role,active=payload.active;if(!ROLES.has(role)||typeof active!=='boo"
+  },
+  {
+    "finding": "R15",
+    "path": "dist/store-trial-ui.mjs",
+    "line": 2,
+    "note": "Guideexplicitlydoesnotverifymerelybyopening",
+    "lineText": "// a live account verified merely because the guide was opened."
+  },
+  {
+    "finding": "R15",
+    "path": "dist/store-trial-ui.mjs",
+    "line": 10,
+    "note": "ActualPC/mainrestarttestremainsmanual",
+    "lineText": " {title:'6. Try the other registers',copy:'Use the actual store PCs. Check shared stock and mailboxes, simultaneous sales and moving an unfinished sale. Each PC must keep its own printer and cash drawer. Plan the main-PC"
+  },
+  {
+    "finding": "R15",
+    "path": "docs/Automatic-Store-Backup.md",
+    "line": 47,
+    "note": "Physical3PCacceptance explicitlyrequired",
+    "lineText": "Before using this in the store, test unplugging the main register's network connection, switching work to the other register, reconnecting the first register, and checking both cash drawers and printers. Software tests o"
+  },
+  {
+    "finding": "R15",
+    "path": "dist/store-trial-ui.mjs",
+    "line": 4,
+    "note": "Eight trial steps link to tools and a printable worksheet; opening does not mark completion.",
+    "lineText": "export const STORE_TRIAL_STEPS=Object.freeze(["
+  },
+  {
+    "finding": "R15",
+    "path": "dist/usb-scale-ui.mjs",
+    "line": 21,
+    "note": "Scale test already compares a current reading with the physical display.",
+    "lineText": " const testDialog=el('dialog',undefined,'usb-scale-test-dialog');testDialog.id='usb-scale-test-dialog';testDialog.setAttribute('aria-labelledby','usb-scale-test-title');const testHeader=el('header',undefined,'usb-scale-t"
+  },
+  {
+    "finding": "R15",
+    "path": "docs/Mettler-USB-Scale.md",
+    "line": 3,
+    "note": "BCA-222-60U-1101-110 is intended, but its actual report and physical weights need an on-site check.",
+    "lineText": "ShipSimple can read a Mettler Toledo scale that exposes the standard USB HIDPOS weighing collection. Keep the scale in HIDPOS mode and connect its USB-B to USB-A cable directly to the register PC. The store's BCA-222-60U"
+  },
+  {
+    "finding": "R15",
+    "path": "lib/readiness.mjs",
+    "line": 57,
+    "note": "Printer readiness is based on prior saved acceptance, not live paper, connectivity or output.",
+    "lineText": "  item('printer','Zebra label printer',providerPrinterMismatch?'attention':printerSaved?'ready':'attention',providerPrinterMismatch?'Automatic labels at 300 DPI need the approved UPS connection with only UPS enabled for "
+  },
+  {
+    "finding": "E03",
+    "path": "lib/register.mjs",
+    "line": 86,
+    "note": "",
+    "lineText": "  if(items.length>500)fail('REGISTER_CATALOG_FULL','The catalog has reached 500 saved items. Disable old items instead of deleting their history.',409);"
+  },
+  {
+    "finding": "E03",
+    "path": "lib/counter-utilities.mjs",
+    "line": 179,
+    "note": "",
+    "lineText": "  if(result.items.length>500)result.errors.push({row:0,field:'catalog',message:'The merged catalog would exceed 500 saved items. Disabled items retain history and count toward this limit.'});"
+  },
+  {
+    "finding": "E03",
+    "path": "dist/retail-inventory-ui.mjs",
+    "line": 74,
+    "note": "",
+    "lineText": "    const counts=make('div',undefined,'ri-counts');counts.setAttribute('aria-label','Inventory summary');for(const[label,value,kind]of [['Selling now',active.length,'store'],['Low stock',low.length,'packing'],['Saved ite"
+  },
+  {
+    "finding": "E04",
+    "path": "dist/inventory-purchasing-ui.mjs",
+    "line": 37,
+    "note": "",
+    "lineText": "  function supplierForm(data,existing={},resumeRequestId){if(!owner())throw Error('Unlock owner access to edit suppliers.');begin('suppliers');ownerOnScreen=true;const form=el('form',undefined,'ip-panel ip-form');form.da"
+  },
+  {
+    "finding": "E04",
+    "path": "dist/inventory-purchasing-ui.mjs",
+    "line": 41,
+    "note": "",
+    "lineText": "    for(const value of existing.lines?.length?existing.lines:[{}])addLine(value);const add=button('Add another item',()=>{addLine();dirty=true;rows.at(-1)?.item.input.focus();}),memo=field('Order note — optional','order-"
+  },
+  {
+    "finding": "E04",
+    "path": "dist/mail-services-ui.mjs",
+    "line": 38,
+    "note": "",
+    "lineText": "  const heading=node('header',undefined,'ms-heading'),titles=node('div');titles.append(node('p','LOCAL COUNTER SERVICES','ms-kicker'));"
+  },
+  {
+    "finding": "E05",
+    "path": "dist/retail-inventory-ui.mjs",
+    "line": 84,
+    "note": "",
+    "lineText": "  async function openStockAdjustment(item){const sequence=++generation,latest=await api('/api/register/catalog?costs=1',undefined,'GET');if(!fresh(sequence))return;catalog=latest;const current=latest.items.find(row=>row."
+  },
+  {
+    "finding": "E05",
+    "path": "dist/retail-inventory-ui.mjs",
+    "line": 90,
+    "note": "",
+    "lineText": "  function renderStockReview(item,fields,review){"
+  },
+  {
+    "finding": "E05",
+    "path": "lib/retail-inventory.mjs",
+    "line": 64,
+    "note": "",
+    "lineText": "    if(route==='/api/register/inventory/stock/preview'){"
+  },
+  {
+    "finding": "E06",
+    "path": "lib/register.mjs",
+    "line": 81,
+    "note": "",
+    "lineText": "    const barcode=text(raw.barcode,'barcode',80);if(barcode&&(barcodes.has(barcode)||!/^[A-Za-z0-9 _.-]+$/.test(barcode)))fail('REGISTER_INVALID_CATALOG','Use a unique plain-text barcode.');if(barcode)barcodes.add(barcod"
+  },
+  {
+    "finding": "E06",
+    "path": "lib/register.mjs",
+    "line": 82,
+    "note": "",
+    "lineText": "    const item={id,name,category,unitPriceCents:money(raw.unitPriceCents,'item price'),barcode,trackStock:raw.trackStock===true,stockQuantity:quantity(raw.stockQuantity??0,true),reorderPoint:quantity(raw.reorderPoint??0,"
+  },
+  {
+    "finding": "E06",
+    "path": "dist/register-ui.mjs",
+    "line": 275,
+    "note": "",
+    "lineText": "  scan.addEventListener('submit',event=>{event.preventDefault();const query=search.field.value.trim(),exact=catalog.find(item=>item.barcode&&item.barcode===query);if(exact&&!choosingFavorites)run(async()=>{await mutate('"
+  },
+  {
+    "finding": "E07",
+    "path": "lib/counter-utilities.mjs",
+    "line": 120,
+    "note": "",
+    "lineText": "export const RETAIL_CSV_HEADERS=Object.freeze(['item_id','item_name','category','selling_price','barcode','track_stock','stock_quantity','low_stock_at','unit_cost','active','retail_category']);"
+  },
+  {
+    "finding": "E07",
+    "path": "lib/counter-utilities.mjs",
+    "line": 155,
+    "note": "",
+    "lineText": "  if(missing.length||unknown.length||new Set(header).size!==header.length){result.errors.push({row:1,field:'headers',message:`Use these exact headers once each: ${(retail?RETAIL_CSV_HEADERS:CATALOG_CSV_HEADERS).join(', '"
+  },
+  {
+    "finding": "E07",
+    "path": "dist/retail-inventory-ui.mjs",
+    "line": 115,
+    "note": "",
+    "lineText": "    const upload=field('Choose your filled-in CSV file','ri-import-file',{type:'file'});upload.input.accept='.csv,text/csv';upload.input.removeAttribute('maxlength');upload.input.addEventListener('change',()=>{dirty=fals"
+  },
+  {
+    "finding": "E09",
+    "path": "dist/mail-services-ui.mjs",
+    "line": 175,
+    "note": "",
+    "lineText": "  function pickupForm(record,result){"
+  },
+  {
+    "finding": "E09",
+    "path": "dist/mail-services-ui.mjs",
+    "line": 138,
+    "note": "",
+    "lineText": "    if(saved){const notice=node('section',undefined,'ms-receive-next');notice.id='ms-receive-next';notice.setAttribute('role','status');notice.append(node('strong','Package saved: '+saved.trackingNumber),node('p','Next p"
+  },
+  {
+    "finding": "E09",
+    "path": "lib/mail-services-api.mjs",
+    "line": 35,
+    "note": "",
+    "lineText": "      if(action==='pickup')return send(res,200,{package:await service.pickup(key,payload)});"
+  },
+  {
+    "finding": "E10",
+    "path": "dist/find-anything-core.mjs",
+    "line": 17,
+    "note": "",
+    "lineText": "  {key:'receipts',title:'Sales receipts',path:'/api/register/sales?query='+encoded,method:'GET'},"
+  },
+  {
+    "finding": "E10",
+    "path": "dist/find-anything-core.mjs",
+    "line": 22,
+    "note": "",
+    "lineText": "  {key:'customers',title:'Customer accounts',path:'/api/customer-accounts?query='+encoded,method:'GET'},"
+  },
+  {
+    "finding": "E10",
+    "path": "dist/customer-accounts-ui.mjs",
+    "line": 48,
+    "note": "",
+    "lineText": "  async function showCustomers(query=''){const sequence=begin('customers');if(!local()){localOnly();return;}const response=await call(query?'?query='+encodeURIComponent(query):'',undefined,'GET');if(!same(sequence))retur"
+  },
+  {
+    "finding": "E12",
+    "path": "dist/staff-entry.mjs",
+    "line": 8,
+    "note": "",
+    "lineText": " const who=el('div',undefined,'sg-who'),name=el('strong','Not signed in');name.id='staff-current-name';who.append(icon('customers',22),name);"
+  },
+  {
+    "finding": "E12",
+    "path": "dist/staff-ui.mjs",
+    "line": 81,
+    "note": "",
+    "lineText": "      const timer=el('p',undefined,'staff-break-elapsed'),duration=el('strong');timer.id='staff-break-elapsed';timer.setAttribute('role','timer');timer.setAttribute('aria-live','off');timer.append(el('span','On break for"
+  },
+  {
+    "finding": "E13",
+    "path": "dist/reports-hub-ui.mjs",
+    "line": 7,
+    "note": "",
+    "lineText": "const KINDS={overview:'Sales summary',daily:'Sales by day',categories:'Sales by category / item type',registers:'Sales by register',payments:'Cash & check totals',refunds:'Refund details',items:'Retail item sales',item:'"
+  },
+  {
+    "finding": "E13",
+    "path": "dist/reports-hub-ui.mjs",
+    "line": 8,
+    "note": "",
+    "lineText": "const PRESETS=[['today','Today'],['week','This week'],['month','This month'],['custom','Custom dates']];"
+  },
+  {
+    "finding": "E13",
+    "path": "lib/retail-reports.mjs",
+    "line": 30,
+    "note": "",
+    "lineText": "function itemView(item,retailCategories){return {id:item.id,name:item.name,barcode:item.barcode||'',category:item.category,retailCategoryId:item.retailCategoryId||null,retailCategoryName:retailCategories.find(value=>valu"
+  },
+  {
+    "finding": "E14",
+    "path": "dist/inventory-purchasing-ui.mjs",
+    "line": 33,
+    "note": "",
+    "lineText": "    const saved=el('section',undefined,'ip-panel');saved.append(el('h3',options.deliveries?'Orders waiting for a delivery':'Saved stock orders'));if(!data.orders.length)saved.append(el('p','No orders yet. Start a draft w"
+  },
+  {
+    "finding": "E14",
+    "path": "dist/inventory-purchasing-ui.mjs",
+    "line": 40,
+    "note": "",
+    "lineText": "    function addLine(value={}){const index=lineSequence++,row=el('div',undefined,'ip-order-line'),item=field('Stock item','line-item-'+index,{options:[['','Choose an item'],...data.catalog.map(row=>[row.id,row.name])],va"
+  },
+  {
+    "finding": "E14",
+    "path": "lib/inventory-purchasing.mjs",
+    "line": 16,
+    "note": "",
+    "lineText": "export function normalizeSupplier(value){return {name:purchasingText(value.name,'the supplier name',100,true),contact:purchasingText(value.contact,'the supplier contact',100),phone:purchasingText(value.phone,'the supplie"
+  },
+  {
+    "finding": "E15",
+    "path": "dist/store-trial-ui.mjs",
+    "line": 6,
+    "note": "",
+    "lineText": " {title:'2. Try the everyday tasks',copy:'Start in Practice using ShipSimple. Try a retail sale, two-box shipment, return and mailbox rental. Switch employees during unfinished work and check that it is still there.',act"
+  },
+  {
+    "finding": "E15",
+    "path": "dist/counter-guidance.mjs",
+    "line": 12,
+    "note": "",
+    "lineText": " const title=el('h3','Introductory tips'),copy=el('p','Show extra introductions while you learn. Hide them when you want more room. Instructions and warnings stay visible.');"
+  },
+  {
+    "finding": "E15",
+    "path": "dist/settings-navigation.mjs",
+    "line": 63,
+    "note": "",
+    "lineText": " ['#settings-open-practice','practice','Practice using ShipSimple','store','Try the counter with temporary sample records.','help training demo learn']"
+  },
+  {
+    "finding": "E16",
+    "path": "docs/PostalPoint-Feature-Coverage.md",
+    "line": 3,
+    "note": "Document explicitly describes2.5.0, while current package is2.33.0.",
+    "lineText": "This inventory describes **ShipSimple 2.5.0**, based on local source and isolated tests. The original public-product review was on 2026-10-27. This is not a claim of complete PostalPoint parity. ShipSimple retains its ow"
+  },
+  {
+    "finding": "E16",
+    "path": "docs/PostalPoint-Feature-Coverage.md",
+    "line": 88,
+    "note": "Unavailable list still names simultaneous networked registers and automatic scale drivers.",
+    "lineText": "Unavailable: native ESC/POS/drawer commands, automatic scale/tare/dimensioner drivers, non-Zebra printer protocols, camera/serial scanner routing, unattended kiosks, simultaneous networked registers, multi-store/cloud sy"
+  },
+  {
+    "finding": "E16",
+    "path": "docs/Counter-Staff-Guide.txt",
+    "line": 2,
+    "note": "",
+    "lineText": "Version 2.23.0"
+  },
+  {
+    "finding": "E16",
+    "path": "docs/Counter-Features-2.22.0.md",
+    "line": 5,
+    "note": "Later release already documents shared registers and independent third-device automatic takeover.",
+    "lineText": "The owner can connect two register PCs and an independent Windows backup device through **Settings → Staff & registers → Keep store running**. The third device checks which register may save changes and keeps a protected"
+  },
+  {
+    "finding": "E16",
+    "path": "docs/Counter-Features-2.26.2.md",
+    "line": 15,
+    "note": "Later release documents automatic compatible Mettler HIDPOS readings.",
+    "lineText": "Use **Connect USB scale** in the shipping form on each register. In Edge or Chrome, select the attached Mettler Toledo scale and allow access once. Keep HIDPOS mode selected. The app displays a steady weight; choose **Us"
+  },
+  {
+    "finding": "E17",
+    "path": "dist/mail-services-ui.mjs",
+    "line": 165,
+    "note": "",
+    "lineText": "  function signaturePad(parent){"
+  },
+  {
+    "finding": "E17",
+    "path": "dist/mail-services-ui.mjs",
+    "line": 170,
+    "note": "",
+    "lineText": "    canvas.addEventListener('pointerdown',event=>{if(busy||event.button!==0||strokes.length>=30||strokes.reduce((sum,stroke)=>sum+stroke.length,0)>=2000)return;event.preventDefault();current=[point(event)];strokes.push(c"
+  },
+  {
+    "finding": "E17",
+    "path": "dist/mail-services-ui.mjs",
+    "line": 181,
+    "note": "",
+    "lineText": "    entry.addEventListener('submit',event=>{event.preventDefault();run(async()=>{const signed=signature.value();if(state?.settings?.signatureRequired&&!signed)throw Object.assign(new Error('Collect the required pickup si"
+  },
+  {
+    "finding": "E18",
+    "path": "dist/settings-navigation.mjs",
+    "line": 4,
+    "note": "",
+    "lineText": "const GROUPS=Object.freeze(["
+  },
+  {
+    "finding": "E18",
+    "path": "dist/settings-navigation.mjs",
+    "line": 17,
+    "note": "",
+    "lineText": "const DEFINITIONS=["
+  },
+  {
+    "finding": "E18",
+    "path": "dist/counter-shell.mjs",
+    "line": 48,
+    "note": "",
+    "lineText": " const navButtons=[];for(const[id,label,picture]of [['station-new-shipment','New shipment','parcel'],['station-returns','Returns','return'],['station-register','Register','register']]){"
+  },
+  {
+    "finding": "E19",
+    "path": "docs/Validation-Report-2.33.0.md",
+    "line": 19,
+    "note": "",
+    "lineText": "Unfinished import files and corrections remain private in the originating window's memory until it closes. They are not a persistent backup or a cross-register draft transfer. Saved inventory and contacts use the shared "
+  },
+  {
+    "finding": "E19",
+    "path": "dist/store-trial-ui.mjs",
+    "line": 1,
+    "note": "",
+    "lineText": "// A human-led trial guide. No step creates a sale, operates equipment or marks"
+  },
+  {
+    "finding": "E20",
+    "path": "dist/retail-inventory-ui.mjs",
+    "line": 56,
+    "note": "",
+    "lineText": "  async function openBarcodeLabel(saved,{priceTag=false}={}){if(dirty)throw Error('Save this item before making its barcode sticker.');if(!priceTag&&!/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,23}$/.test(saved.barcode||''))throw Err"
+  },
+  {
+    "finding": "E20",
+    "path": "dist/counter-utilities-ui.mjs",
+    "line": 37,
+    "note": "",
+    "lineText": "  function labelValue(){return {presetId:inputs.preset.input.value,title:inputs.title.input.value,note:inputs.note.input.value,barcode:retailBinding&&retailMode==='price'&&!retailShowBarcode?'':inputs.barcode.input.value"
+  },
+  {
+    "finding": "E20",
+    "path": "dist/counter-utilities-ui.mjs",
+    "line": 69,
+    "note": "",
+    "lineText": "      const sizeField=field('Sticker size','retail-label-size',{options:retailSizes().map(size=>[size.id,size.label])});sizeField.input.value=retailSizeId;const sizeHelp=el('p','Use a matching label roll. After stickers,"
+  },
+  {
+    "finding": "E21",
+    "path": "dist/retail-inventory-ui.mjs",
+    "line": 79,
+    "note": "",
+    "lineText": "      for(const item of matching){const row=make('article',undefined,'ri-item'+(item.active===false?' ri-stopped':'')),picture=make('div',undefined,'ri-item-icon');picture.append(icon(item.category==='packing'?'packing':"
+  },
+  {
+    "finding": "E21",
+    "path": "dist/retail-inventory-ui.mjs",
+    "line": 107,
+    "note": "",
+    "lineText": "    const optional=make('details',undefined,'ri-optional');optional.append(make('summary','More item details: tax type & private cost'));const cost=field('Store cost per item ($)','ri-item-cost',{value:dollars(item.unitC"
+  },
+  {
+    "finding": "E21",
+    "path": "dist/retail-inventory-ui.mjs",
+    "line": 118,
+    "note": "",
+    "lineText": "  function renderRemoveItem(item){"
+  },
+  {
+    "finding": "E22",
+    "path": "dist/mail-services-ui.mjs",
+    "line": 249,
+    "note": "",
+    "lineText": "    const finish=panel('3. Rent the mailbox','Choose a mailbox, enter the customer and collect the rental payment. Review the signed agreement and identity paperwork separately.');const rent=button('Open mailbox rentals'"
+  },
+  {
+    "finding": "E22",
+    "path": "dist/register-ui.mjs",
+    "line": 294,
+    "note": "",
+    "lineText": "  right.append(el('p','Card payments are not connected. Never enter card numbers here.','register-card-unavailable'));layout.append(left,right);if((state.station?.effectiveRequireOpenTill??state.settings?.requireOpenTill"
+  },
+  {
+    "finding": "S01",
+    "path": "dist/address-fields.mjs",
+    "line": 38,
+    "note": "Replacement confirmation happens only when both old and new suggestions contain different units.",
+    "lineText": "    const oldUnit=unit.value.trim(),newUnit=address.streetLines?.slice(1).join(', ')||'';"
+  },
+  {
+    "finding": "S01",
+    "path": "dist/address-fields.mjs",
+    "line": 40,
+    "note": "unit.value=newUnit||oldUnit retains the prior unit when the new suggestion has none.",
+    "lineText": "    close();street.value=address.streetLines[0]||'';unit.value=newUnit||oldUnit;city.value=address.city||'';state.value=address.state||'';postal.value=address.postalCode||'';"
+  },
+  {
+    "finding": "S01",
+    "path": "tests/address-fields-browser.js",
+    "line": 47,
+    "note": "Existing test deliberately preserves a typed suite for completion of the same base address; this must keep working.",
+    "lineText": "  assert(await read('destinationStreet2') === 'Suite 9' && await read('counter-recipient-name') === 'Alex Recipient' && await read('counter-recipient-phone') === '2125550188', 'A street choice preserves apartment and rec"
+  },
+  {
+    "finding": "S02",
+    "path": "dist/return-labels-core.mjs",
+    "line": 4,
+    "note": "Classifier accepts a small tracking-number shape set and allows only letters, numbers, spaces and hyphens.",
+    "lineText": " const empty={normalized:'',kind:'unsupported',candidates:[],ambiguous:false,message:'Scan the tracking barcode on the printed shipping label. A return QR code is different.'};"
+  },
+  {
+    "finding": "S02",
+    "path": "dist/return-labels-core.mjs",
+    "line": 8,
+    "note": "FedEx candidates cover 12/15/20/22 digits, not the documented full 34-character barcode payload.",
+    "lineText": " if(/^\\d{12}$|^\\d{15}$/.test(normalized))candidates.push('fedex');"
+  },
+  {
+    "finding": "S02",
+    "path": "dist/returns-ui.mjs",
+    "line": 44,
+    "note": "Any unsupported classifier result tells the user to scan the tracking barcode or use the QR path.",
+    "lineText": "  function addScan(){clearFieldError();say('');if(pending)return;const result=classifyReturnTracking(scan.value);if(result.kind!=='tracking'){showFieldError('Scan the tracking barcode on the printed shipping label. For a"
+  },
+  {
+    "finding": "S03",
+    "path": "lib/easypost.mjs",
+    "line": 40,
+    "note": "Setup stores a resaleConfirmed boolean, account IDs and environment; it does not establish FedEx-approved automation status.",
+    "lineText": "  if(typeof input.resaleConfirmed!=='boolean')fail('INVALID_CREDENTIALS','Confirm whether the selected store-owned accounts permit resale and markup.');"
+  },
+  {
+    "finding": "S03",
+    "path": "dist/website-carriers.mjs",
+    "line": 3,
+    "note": "The main FedEx website destination and guidance are hardcoded to FedEx Ship Manager.",
+    "lineText": "  fedex:{name:'FedEx',url:'https://www.fedex.com/en-us/shipping/ship-manager.html',history:'FedEx Ship History → select shipment → Reprint',shipping:'Use FedEx Ship Manager. Add every package with its own weight and outs"
+  },
+  {
+    "finding": "S03",
+    "path": "dist/returns-ui.mjs",
+    "line": 63,
+    "note": "QR guidance correctly distinguishes RetailShip access from FASCnet membership.",
+    "lineText": "  function network(value){area.replaceChildren();if(!value){area.append(el('p','No package is received or code redeemed from this screen.','rd-muted'));return;}if(value==='fedex'){area.append(el('h3','FedEx RetailShip'),"
+  },
+  {
+    "finding": "S03",
+    "path": "docs/Counter-Features-2.27.0.md",
+    "line": 39,
+    "note": "Existing documentation already identifies confirmation of the store’s FASCnet shipping program as unresolved.",
+    "lineText": "Software checks do not prove physical weighing, barcode scanning, Bluetooth printing, card-terminal support or live carrier account acceptance. Card payments and automatic card subscriptions remain unconnected. FedEx/FAS"
+  },
+  {
+    "finding": "S05",
+    "path": "lib/easypost.mjs",
+    "line": 282,
+    "note": "Refund submission returns voided only on immediate refunded response; all other results become void_requested.",
+    "lineText": "  try{const response=await request(`/shipments/${firstId}/refund`,c,{...options,method:'POST',body:{}});return {status:response.refund_status==='refunded'?'voided':'void_requested',warnings:['The refund request applies t"
+  },
+  {
+    "finding": "S05",
+    "path": "lib/shipping.mjs",
+    "line": 448,
+    "note": "An exact original void request returns the saved job without another provider inquiry.",
+    "lineText": "        if(job.voidReview&&job.voidReview.requestId===payload.requestId){if(fingerprint(job.voidReview)!==fingerprint({requestId:payload.requestId,reason:payload.reason?.trim(),unusedConfirmed:payload.unusedConfirmed,lab"
+  },
+  {
+    "finding": "S05",
+    "path": "lib/shipping.mjs",
+    "line": 460,
+    "note": "Pending or uncertain outcomes are saved as void_requested.",
+    "lineText": "        try{const adapter=await adapterFor(job.carrier,provider);assertOwner();await checkpointContinuityEffect('carrier-void',job.id);assertOwner();const result=await adapter.voidShipment(job,credentials,{fetchImpl,time"
+  },
+  {
+    "finding": "S05",
+    "path": "dist/checkout.mjs",
+    "line": 261,
+    "note": "The UI directs the owner to the carrier account for final status and billing adjustment.",
+    "lineText": "  if(['void_requested','voided','handled_on_carrier'].includes(job.status))area.append(node('p','Check the carrier account for the final shipment status and any billing adjustment. Do not attach a voided label.','notice "
+  },
+  {
+    "finding": "S06",
+    "path": "lib/shipping-assistance.mjs",
+    "line": 7,
+    "note": "Tracking snapshots currently live in in-memory maps.",
+    "lineText": "  const addressCache=new Map(),trackingCache=new Map(),pendingAddress=new Map(),pendingTracking=new Map();"
+  },
+  {
+    "finding": "S06",
+    "path": "lib/shipping-assistance.mjs",
+    "line": 14,
+    "note": "Tracking is requested on demand, cached for 60 seconds and limited to the original EasyPost-purchased shipment.",
+    "lineText": "    async tracking(id){if(!shippingAssistanceState(store).tracking)fail('TRACKING_UPDATES_DISABLED','Carrier tracking updates are off. Use the carrier tracking link or ask a manager to enable updates.');const records=awa"
+  },
+  {
+    "finding": "S06",
+    "path": "dist/shipping-assistance-ui.mjs",
+    "line": 24,
+    "note": "Delivery panel is shown only for EasyPost purchased/void states and starts its read when created.",
+    "lineText": "  if(job.kind==='untracked_postage'||!installed?.getContext().state?.shippingAssistance?.tracking||job.provider!=='easypost'||!['purchased','void_requested','voided'].includes(job.status))return null;"
+  },
+  {
+    "finding": "S06",
+    "path": "lib/easypost.mjs",
+    "line": 316,
+    "note": "Each read projects only the last 30 returned events.",
+    "lineText": "    const events=(Array.isArray(tracker.tracking_details)?tracker.tracking_details:[]).slice(-30).map(event=>({at:validTime(event.datetime),message:plain(event.message,240),status:TRACKING_STATUSES.has(event.status)?even"
+  },
+  {
+    "finding": "S07",
+    "path": "lib/package-board.mjs",
+    "line": 12,
+    "note": "Pickup selects complete saved package groups by IDs, then fingerprints them.",
+    "lineText": "export function pickupSelection(intakes,payload={}){"
+  },
+  {
+    "finding": "S07",
+    "path": "lib/package-board.mjs",
+    "line": 25,
+    "note": "Rows deliberately expose carrierAcceptanceConfirmed:false even after staff handover.",
+    "lineText": "function rowForIntake(record,job){const stage=stageFor(record,job);return {key:'intake:'+record.id,kind:record.returnDetails?'return':record.type==='dropoff'?'dropoff':'shipping',source:'operations',sourceId:record.id,sh"
+  },
+  {
+    "finding": "S07",
+    "path": "lib/package-board.mjs",
+    "line": 38,
+    "note": "Board notice correctly distinguishes staff handover from carrier acceptance.",
+    "lineText": " return {version:1,checkedAt:now,view,summary,records:copy(filtered.slice(offset,offset+limit)),total:filtered.length,offset,limit,hasMore:offset+limit<filtered.length,pickups:copy((operations.pickups||[]).slice(-20).rev"
+  },
+  {
+    "finding": "S08",
+    "path": "dist/customs-core.mjs",
+    "line": 8,
+    "note": "International customs already requires itemized entries for every box, reviewed export statement and recipient-paid duties.",
+    "lineText": "export function normalizeInternationalCustoms(input,pieces){"
+  },
+  {
+    "finding": "S08",
+    "path": "dist/customs-core.mjs",
+    "line": 20,
+    "note": "Each item carries description, checked HS code, manufacture country, quantity, value and net weight.",
+    "lineText": "      const description=plain(raw.description,70,true),hsCode=plain(raw.hsCode,14,true).replace(/[. ]/g,''),countryOfManufacture=plain(raw.countryOfManufacture,2,true).toUpperCase(),quantity=integer(Number(raw.quantity),"
+  },
+  {
+    "finding": "S08",
+    "path": "dist/customs-entry.mjs",
+    "line": 55,
+    "note": "Copy this item and Copy items from Box 1 operate within the current form.",
+    "lineText": "  const actions=el('div',undefined,'customs-item-actions'),duplicate=el('button','Copy this item','text-button'),remove=el('button','Remove item','text-button');duplicate.type=remove.type='button';const item={row,inputs}"
+  },
+  {
+    "finding": "S08",
+    "path": "dist/customs-core.mjs",
+    "line": 33,
+    "note": "Provider output is deliberately DAP/return-on-nondelivery with restriction_type none, not a general international compliance model.",
+    "lineText": "export function easyPostCustomsInfo(customs,box){return {contents_type:{SALE:'merchandise',GIFT:'gift',RETURN:'returned_goods',SAMPLE:'sample',DOCUMENTS:'documents'}[customs.reason],customs_certify:true,customs_signer:cu"
+  },
+  {
+    "finding": "S09",
+    "path": "dist/contents-safety-core.mjs",
+    "line": 2,
+    "note": "Seven pictured contents categories and an ordinary/review/unsure declaration already exist.",
+    "lineText": "export const CONTENTS_SCREENING_CATEGORIES=Object.freeze(["
+  },
+  {
+    "finding": "S09",
+    "path": "dist/contents-safety-core.mjs",
+    "line": 32,
+    "note": "Flagged or uncertain items stop automatic prices and labels.",
+    "lineText": " if(checked&&checked.answer!=='ordinary')throw new ContentsSafetyError('This package needs a carrier specialist before shipping. Automatic prices and labels are unavailable for flagged or uncertain contents. Use the carr"
+  },
+  {
+    "finding": "S09",
+    "path": "dist/contents-safety-core.mjs",
+    "line": 43,
+    "note": "Keywords are explicitly an incomplete screen, not a dangerous-goods classifier.",
+    "lineText": "/** Obvious words trigger a human check, never an inferred hazard class. This is"
+  },
+  {
+    "finding": "S09",
+    "path": "dist/customs-entry.mjs",
+    "line": 17,
+    "note": "Unsupported military/territory routes offer carrier-website guidance.",
+    "lineText": " const routeHelp=el('section',undefined,'customs-route-help');routeHelp.id='customs-route-help';routeHelp.hidden=true;routeHelp.setAttribute('aria-labelledby','customs-route-title');const routeTitle=el('h3','This address"
+  },
+  {
+    "finding": "S10",
+    "path": "lib/easypost.mjs",
+    "line": 120,
+    "note": "Positive declared value or extra insurance explicitly requires the carrier website.",
+    "lineText": "  if(pieces.some(p=>p.declaredValueCents!==null&&p.declaredValueCents!==undefined&&p.declaredValueCents!==0))fail('UNSUPPORTED_OPTION','Use the carrier website when declared value or extra insurance is needed. ShipSimple"
+  },
+  {
+    "finding": "S10",
+    "path": "lib/shipment.mjs",
+    "line": 60,
+    "note": "Declared value is represented and validated but automatic EasyPost does not silently omit it.",
+    "lineText": "  let declaredValueCents=null;"
+  },
+  {
+    "finding": "S10",
+    "path": "lib/notifications-sources.mjs",
+    "line": 28,
+    "note": "Delivery update emails report carrier status; they are not claims or insurance submission.",
+    "lineText": "  else if(proof.kind==='delivery'){subject=`Shipping update from ${b.name}`;body.push('The carrier supplied this tracking update for your saved shipment.');for(const box of proof.tracking.boxes)body.push(`Box ${box.seque"
+  },
+  {
+    "finding": "S11",
+    "path": "dist/rate-filter.mjs",
+    "line": 2,
+    "note": "Comparison already filters carrier estimated business-day speed and sorts by price/fastest.",
+    "lineText": "export function filterCarrierRates(quotes,{carrier='all',sort='price',maxDays=0}={}){"
+  },
+  {
+    "finding": "S11",
+    "path": "dist/operations.mjs",
+    "line": 74,
+    "note": "Requested delivery date is currently a reminder in the intake, to be checked on carrier websites.",
+    "lineText": "  if(type==='shipment'){const contents=field('What is inside the boxes?','contents',{value:source.contents||current?.contents||'',max:500}),packed=field('Who packs the boxes?','packedBy',{value:source.packedBy||'customer"
+  },
+  {
+    "finding": "S11",
+    "path": "lib/carriers/dhl.mjs",
+    "line": 85,
+    "note": "Existing carrier warnings note tender time and daily cutoff dependency.",
+    "lineText": "    const warnings=['DHL estimates depend on tender time, address validation, and daily cutoff. Final carrier charges can change after inspection.'];"
+  },
+  {
+    "finding": "S12",
+    "path": "lib/imported-labels.mjs",
+    "line": 34,
+    "note": "Imported record stores the original file/hash, DPI and bitmap pages, without a return/box tracking association.",
+    "lineText": "  return {filename:input.filename,mime,originalBase64:input.originalBase64,originalBytes:bytes.length,originalSha256:importedLabelDigest(bytes),dpi,widthInches:4,heightInches:6,pages};"
+  },
+  {
+    "finding": "S12",
+    "path": "dist/returns-ui.mjs",
+    "line": 63,
+    "note": "Approved external QR tools print a label, after which staff attach and scan it into the label intake.",
+    "lineText": "  function network(value){area.replaceChildren();if(!value){area.append(el('p','No package is received or code redeemed from this screen.','rd-muted'));return;}if(value==='fedex'){area.append(el('h3','FedEx RetailShip'),"
+  },
+  {
+    "finding": "S12",
+    "path": "lib/return-charges.mjs",
+    "line": 72,
+    "note": "Label printing is a reviewed quantity/unit price entry tied to a received return.",
+    "lineText": "  const steps=[];if(input.printing!==undefined){if(!keys(input.printing,['quantity','unitPriceCents']))fail('RETURN_CHARGE_INPUT','Enter the label count and price for printing.');const quantity=integer(input.printing.qua"
+  },
+  {
+    "finding": "S13",
+    "path": "lib/shipping.mjs",
+    "line": 188,
+    "note": "UPS automatic labels support 203/300 DPI; other EasyPost carrier labels currently require 203.",
+    "lineText": "    if(provider==='easypost'&&c.dpi!==203&&!(carrier==='ups'&&c.dpi===300))fail('UNSUPPORTED_DPI','Choose a tested 4 × 6 Zebra printer. UPS supports 203 or 300 DPI; other automatic carrier labels currently require 203 DP"
+  },
+  {
+    "finding": "S13",
+    "path": "lib/printer.mjs",
+    "line": 107,
+    "note": "Model identification recognizes only ZD421 variants.",
+    "lineText": "  const model = /\\bZD421(?:[DTC])?(?=\\b|[-_])/i.test(`${name} ${driverName}`) ? 'ZD421' : null;"
+  },
+  {
+    "finding": "S13",
+    "path": "lib/printer.mjs",
+    "line": 149,
+    "note": "RAW printing requires that model, Zebra ZPL and supported confirmed DPI.",
+    "lineText": "  if (!printer || !printer.isZebra || printer.model !== 'ZD421' || !/\\bZPL\\b/i.test(printer.driverName) || ![203, 300].includes(printer.dpi)) throw new PrintError('PRINTER_NOT_READY', 'Select the installed Zebra ZD421 ZP"
+  },
+  {
+    "finding": "S13",
+    "path": "dist/hid-scale-core.mjs",
+    "line": 20,
+    "note": "Automatic HID scale selection is scoped to Mettler and a weighing collection; generic keyboard input remains separate.",
+    "lineText": "export function isMettlerHidScale(device){return device?.vendorId===METTLER_VENDOR_ID&&Array.isArray(device.collections)&&device.collections.some(c=>c.usagePage===SCALE_USAGE_PAGE&&c.usage===SCALE_USAGE);}"
+  },
+  {
+    "finding": "S14",
+    "path": "lib/carrier-billing.mjs",
+    "line": 5,
+    "note": "Current invoice input is a strict four-column reviewed CSV.",
+    "lineText": "export const CARRIER_BILL_TEMPLATE='\\uFEFFtracking_number,description,charge_type,amount_usd\\r\\n';"
+  },
+  {
+    "finding": "S14",
+    "path": "lib/carrier-billing.mjs",
+    "line": 36,
+    "note": "Existing review matches exact tracking and shows ambiguous/unmatched rows.",
+    "lineText": "export function reviewCarrierBill(parsed,index){const choices=carrierBillCandidates(index,parsed.carrier,parsed.lines.map(line=>line.trackingNumber));return {...copy(parsed),rows:parsed.lines.map(line=>{const candidates="
+  },
+  {
+    "finding": "S14",
+    "path": "lib/carrier-billing.mjs",
+    "line": 41,
+    "note": "Coverage explicitly retains partial-box and unknown-final-profit status.",
+    "lineText": "export function billCoverage(rows){const groups=new Map();for(const row of rows)if(row.match){let group=groups.get(row.match.shipmentId);if(!group){group={shipmentId:row.match.shipmentId,packageCount:row.match.packageCou"
+  },
+  {
+    "finding": "S14",
+    "path": "dist/carrier-billing-ui.mjs",
+    "line": 34,
+    "note": "Owner downloads/fills a template before importing the actual carrier invoice lines.",
+    "lineText": " async function list(){const seq=begin(),data=await call('',undefined,'GET');if(!fresh(seq))return;body.append(make('p','Compare a carrier invoice with saved shipping packages. This records what you reviewed; it does not"
+  },
+  {
+    "finding": "S15",
+    "path": "dist/postage-prices-ui.mjs",
+    "line": 19,
+    "note": "Saved official retail reference presents effective date, checked date and stale/future notices.",
+    "lineText": " async function load(own){try{const value=await api('/api/postage-prices',undefined,'GET');if(own!==generation||!dialog.open)return;if(!value.referenceOnly||!Array.isArray(value.rows))throw Error('The price guide could n"
+  },
+  {
+    "finding": "S15",
+    "path": "docs/Counter-Features-2.23.0.md",
+    "line": 9,
+    "note": "Reference deliberately does not alter catalog stamp prices or add a sale.",
+    "lineText": "**Postage prices** opens a searchable USPS retail reference: stamped and metered letters, postcards, large envelopes, domestic flat-rate packaging, selected extra services and international 1 oz letters. It shows the eff"
+  }
+]

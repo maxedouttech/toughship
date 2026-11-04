@@ -1,0 +1,53 @@
+{
+  "passed": 17,
+  "checks": [
+    "All 54 distinct findings load from the embedded dataset",
+    "Reproduced-only filter shows exactly the four saved reproductions",
+    "Opening a critical finding resets filters and expands its actual details",
+    "Priority filter isolates the critical payment-intent issue",
+    "Workstream filter matches the complete 10-item counter portfolio",
+    "Search finds relevant barcode items without losing their acceptance checks",
+    "First-stage filter returns exactly the nine scoped stabilization work items",
+    "Expand makes every visible finding readable",
+    "Roadmap has no horizontal clipping and usable controls at 1366 pixels",
+    "Roadmap has no horizontal clipping and usable controls at 1024 pixels",
+    "Roadmap has no horizontal clipping and usable controls at 620 pixels",
+    "Roadmap has no horizontal clipping and usable controls at 390 pixels",
+    "Linked findings.json is included and readable",
+    "Linked roadmap.csv is included and readable",
+    "Linked ShipSimple-Deep-Audit.md is included and readable",
+    "The roadmap itself has no findings in the selected automated accessibility rules",
+    "No uncaught script error in report interactions"
+  ],
+  "errors": [],
+  "views": [
+    {
+      "width": 1366,
+      "scroll": 1366,
+      "viewport": 1366,
+      "controls": true
+    },
+    {
+      "width": 1024,
+      "scroll": 1024,
+      "viewport": 1024,
+      "controls": true
+    },
+    {
+      "width": 620,
+      "scroll": 620,
+      "viewport": 620,
+      "controls": true
+    },
+    {
+      "width": 390,
+      "scroll": 390,
+      "viewport": 390,
+      "controls": true
+    }
+  ],
+  "accessibility": {
+    "version": "4.14.0",
+    "violations": []
+  }
+}

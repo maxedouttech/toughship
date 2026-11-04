@@ -1,0 +1,77 @@
+ShipSimple release workflow
+===========================
+
+These tracked scripts replace release-specific scripts previously kept only in
+the ignored output folder. They are developer tools, not counter staff menus.
+Historical output remains historical evidence; no 2.33 counts become 2.34 results.
+
+1. Freeze runtime source and tests. Run the complete Node suite with
+   `runtime/node.exe scripts/release/run-node-validation.mjs SOURCE_ROOT VERSION
+   output/UNIQUE-node-proof.json output/UNIQUE-node.log`.
+   The runner hashes executable sources and tests before and after the real run.
+   It records no passing proof for failed, cancelled, skipped or changed runs.
+2. Run the reviewed actual-app browser matrix through `run-browser-validation.mjs
+   SOURCE_ROOT VERSION tests/NAME-run.mjs output/SUMMARY.json
+   output/UNIQUE-browser-proof.json [RELATIVE_ENV_CONFIG.json]`. The wrapper binds
+   a new execution, its entire test tree, runtime, exact raw summary and log. It
+   preserves a previous mutable summary and creates an immutable current copy.
+   Optional environment JSON may set explicit *_LABEL or SHIPSIMPLE_QA_* values.
+   It preserves the runner's
+   source hashes, preservation checks, exact main/controlled assertion cohorts,
+   browser closure and owned TCP-listener cleanup. Account and physical-device
+   checks remain separate. An old summary with changed source hashes is rejected.
+3. Write a release spec using format `shipsimple-release-validation-spec-v1`, a
+   concrete `version`, relative `nodeProof` path and `browserSuites` array of
+   `{ "name": "Reviewed workflow", "proof": "output/...-browser-proof.json" }`.
+   Run `validate-release.mjs SOURCE_ROOT RELATIVE_SPEC RELATIVE_SOFTWARE_OUTPUT`.
+   New outputs are exclusive: choose a new name instead of overwriting evidence.
+   Executable hashing excludes release documentation to avoid the cycle where a
+   validation report changes when its final counts are written. Final production
+   proof includes the reviewed documentation separately.
+4. Review `release-content.json`. Its exact files include the safe original audit
+   and implementation plan; it never sweeps all of docs or output into a package.
+   `scripts/package-windows.ps1 -PlanOnly` checks the package plan. The real packer
+   creates a new archive and SHA256 sidecar, normalizing copied CMD line endings.
+5. Run `audit-windows-package.ps1` with explicit Version, SourceRoot, ArchivePath,
+   AuditParent, OutputPath, SoftwareEvidencePath, expected archive SHA256/bytes,
+   exact Node/browser/production counts and expected runtime/helper identity.
+   This independently enumerates current source, audits ZIP paths, compares every
+   packaged byte with the source proof and checks the runtime/vendor provenance.
+   `AllowDraftDocumentation` always leaves the result preliminary, unsuitable for
+   installation. Keep the final audit's own SHA256 for the updater.
+6. `write-provenance.mjs ARCHIVE AUDIT SOFTWARE OUTPUT ARCHIVE_SHA AUDIT_SHA`
+   records exact release identity and the external application-signing slot.
+   It truthfully reports that no ShipSimple signing identity has been configured.
+   OpenJS's signature covers the bundled Node runtime and does not sign ShipSimple.
+7. `update-standalone.ps1` requires explicit prior/new release paths, data/network/
+   continuity roots, archive/audit/count paths, snapshot/report/shortcut paths,
+   version and digest identities. Its default is a plan only: no endpoint calls,
+   extraction, process stop, shortcut change or store write. `-Execute` performs
+   fresh standalone/continuity-off, exact-process/listener, anonymous PIN policy,
+   cart/drawer/public-metadata and encrypted-byte checks, then copies an owner-only
+   protected snapshot and preserves the previous release. The launcher currently
+   uses port 4173, so other ports are intentionally rejected. A configured shared
+   store or automatic backup requires a coordinated updater and is refused.
+
+Still requires acceptance
+-------------------------
+
+The generic updater has guarded dry-run and failure tests. Those tests do not
+prove an actual store update or a clean Windows installation. Current legacy
+browser runners use a dynamically resolved @playwright/cli; the toolchain is not
+fully pinned. Clean-clone provisioning of the signed Node runtime, a verified
+application signing service/certificate, a real guarded standalone upgrade and
+coordinated shared-store upgrades remain open. No script here obtains credentials,
+signs an app, changes a live register, or claims physical acceptance by itself.
+
+If a post-stop update check fails, preserve the candidate, protected snapshot and
+previous release for review. Do not delete data or stop unrelated Node processes.
+Automatic post-stop rollback is not claimed by this foundation.
+
+2.34.0 developer-install rehearsal
+---------------------------------
+The guarded standalone update was exercised on the existing development PC
+after the exact extracted ZIP passed45 setup checks. It preserved35 protected
+files,17 saved carts, the open drawer shift and20% markup, with zero installed
+source differences. Machine evidence is output/release234-final/installed-parity.json.
+This is not acceptance of physical devices, real-store networking or accounts.

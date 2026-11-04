@@ -371,4 +371,21 @@ html[data-counter-theme=dark] .register-dialog .register-discount-editor{backgro
  #register-dialog .register-favorite-choice[aria-pressed=true] .register-favorite-star{color:inherit}
  #register-dialog .register-favorite-choice .register-product-copy>.register-favorite-choice-label{font-size:15px;line-height:1.4;font-weight:650;color:var(--ui-muted);margin-top:7px}
  @media(max-width:620px){#register-dialog .register-favorites-edit{margin-left:0}}
+ #register-dialog .register-scan-panel{margin:12px 0;border:1px solid var(--ui-border);border-radius:12px;padding:12px 14px;background:var(--ui-soft);color:var(--ui-text)}
+ #register-dialog .register-scan-status{margin:0;font-size:16px;font-weight:750;line-height:1.5}
+ #register-dialog .register-scan-confirmation{margin:4px 0;font-size:14px;color:var(--ui-text)}
+ #register-dialog .register-scanner-options{margin-top:5px;font-size:14px}
+ #register-dialog .register-scanner-options summary{font-size:14px;min-height:32px;padding:5px 0}
+ #register-dialog .register-scan-warning{font-weight:650;margin:10px 0;line-height:1.5}
+ #register-dialog .register-scan-list{padding:0;list-style:none;margin:10px 0;max-height:250px;overflow:auto}
+ #register-dialog .register-scan-list li{display:flex;align-items:center;flex-wrap:wrap;gap:10px;border-top:1px solid var(--ui-border);padding:10px 0}
+ #register-dialog .register-scan-list li>div{flex:1 1 180px;min-width:0}
+ #register-dialog .register-scan-list small{display:block;line-height:1.5}
+ #register-dialog .register-scan-list button{min-height:44px;white-space:normal}
+ #register-dialog .register-lines:has(.register-cart-empty){max-height:none;overflow:visible;scrollbar-gutter:auto}
+ #register-dialog .register-scan-panel[data-waiting=false]{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:8px 12px}
+ #register-dialog .register-scan-panel[data-waiting=false] .register-scan-detail:empty{display:none}
+ #register-dialog .register-scan-panel[data-waiting=false] .register-scanner-options{margin:0}
+ #register-dialog .register-scan-panel[data-waiting=false] .register-scanner-options[open],#register-dialog .register-scan-panel[data-waiting=false] .register-scan-detail:not(:empty){grid-column:1/-1}
+ @media(max-width:620px){#register-dialog .register-scan-panel[data-waiting=false]{grid-template-columns:minmax(0,1fr)}}
 }

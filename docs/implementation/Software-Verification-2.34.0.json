@@ -1,0 +1,171 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "2.34.0",
+  "date": "2026-11-03",
+  "scope": "First audited implementation group; software verification only",
+  "node": {
+    "tests": 2115,
+    "passed": 2115,
+    "failed": 0,
+    "logSha256": "d074d4d30b2973c1324cd4f3253402b604af9af1c703064dc4bc0b3e08809135",
+    "sourceProofSha256": "07680c2a369a37b70be88eb71e1bab219ac900f7c0422cf0dde3d23b6e6164cc"
+  },
+  "browser": {
+    "assertions": 1101,
+    "mainAssertions": 1049,
+    "controlledAssertions": 52,
+    "suites": [
+      {
+        "name": "Scanner safety and recovery",
+        "runner": "tests/scanner234-run.mjs",
+        "assertions": 46,
+        "controlled": 17,
+        "proofPath": "output/release234-final/browser-0-proof.json",
+        "proofSha256": "61f630939c1f1d5054343681f5596cfec9e1497bc24b8ad01584a692c7bdccc5",
+        "rawSummarySha256": "88b619bbd179f548735c890707eb1075761ac94af087c0da9bf377a329af22da"
+      },
+      {
+        "name": "Favorites and sale ownership",
+        "runner": "tests/favorites233-run.mjs",
+        "assertions": 38,
+        "controlled": 3,
+        "proofPath": "output/release234-final/browser-1-proof.json",
+        "proofSha256": "97e952cc70e78bd237bdac059bb346deb4b031303608173d6578144682cf7207",
+        "rawSummarySha256": "6ffcb0989a09ba1f66812915ffa7f846b60fd0d19ae61eb98c8adbf2c6079f5c"
+      },
+      {
+        "name": "Favorites and payment regression",
+        "runner": "tests/register-favorites232-run.mjs",
+        "assertions": 62,
+        "controlled": 5,
+        "proofPath": "output/release234-final/browser-2-proof.json",
+        "proofSha256": "f37374151922e35b0ba4576bc39f5a3de69528f815bc4be345134b96c402b875",
+        "rawSummarySha256": "a94edd4c78bc874d240a160a7a1e8acfe0e3c2ee72eae0aac2b5e76a7b8637df"
+      },
+      {
+        "name": "Register browse and payment",
+        "runner": "tests/register-roomier230-run.mjs",
+        "assertions": 153,
+        "controlled": 0,
+        "proofPath": "output/release234-final/browser-3-proof.json",
+        "proofSha256": "af6b2d471db7b25debc25b4aff61b28cadaceb871659c7b07d5dc68a6e78b241",
+        "rawSummarySha256": "80d4cecf9bd02bd327bf79307a691dc511a8a4fd5b55aa607427410d53a7fb18"
+      },
+      {
+        "name": "Whole app menus",
+        "runner": "tests/roomier-app231-run.mjs",
+        "assertions": 298,
+        "controlled": 0,
+        "proofPath": "output/release234-final/browser-4-proof.json",
+        "proofSha256": "15c6476eb6eab3c01fc6161c8d4c030cf9de175d0ca30bff73ddbe08cb2944ae",
+        "rawSummarySha256": "902c4571f955edf809c498c30149440afea40b270c369c016d081b10a44b2245"
+      },
+      {
+        "name": "Themes and keyboard pickup",
+        "runner": "tests/accessibility234-run.mjs",
+        "assertions": 109,
+        "controlled": 0,
+        "proofPath": "output/release234-final/browser-5-proof.json",
+        "proofSha256": "8ff30dde94e73991910d5ef39e9c349ce909c267ae864f3335d45612060addf8",
+        "rawSummarySha256": "0a143aa32ffa00759c9ededa2c2fd62def11acf3167cc7f0e6d6287d8ea3d60b"
+      },
+      {
+        "name": "Address units and return labels",
+        "runner": "tests/address234-browser-run.mjs",
+        "assertions": 46,
+        "controlled": 0,
+        "proofPath": "output/release234-final/browser-6-proof.json",
+        "proofSha256": "5893fb8b60d10c2a1f53b7e29697a3d8597bab96edda9fd918620da86e9fdb2c",
+        "rawSummarySha256": "069464ac81f73dd6df93c6c4478c2acdc5328da734b9a6846213d6093fcb5d40"
+      },
+      {
+        "name": "Address regression",
+        "runner": "tests/address224-browser-run.mjs",
+        "assertions": 41,
+        "controlled": 4,
+        "proofPath": "output/release234-final/browser-7-proof.json",
+        "proofSha256": "a8e516bb4f49fbd5c26f7d496365a7394133be98abf2ed597e52bd3c7ae2e3e9",
+        "rawSummarySha256": "abecb63e9dd79005a781286879f3252128066f62b25478e1d4d2476d9f2a4540"
+      },
+      {
+        "name": "Capacity owner recovery",
+        "runner": "tests/capacity234-run.mjs",
+        "assertions": 11,
+        "controlled": 0,
+        "proofPath": "output/release234-final/browser-8-proof.json",
+        "proofSha256": "dc0694a77acc90e5efe2ddb799a9b55623c98b4a2323dd3459e1566867f05c8e",
+        "rawSummarySha256": "864982a829c11b290e2a87c4b4f50ea366ef92bc4dc303f05931da4ef135caff"
+      },
+      {
+        "name": "Find across three registers",
+        "runner": "tests/find233-run.mjs",
+        "assertions": 86,
+        "controlled": 7,
+        "proofPath": "output/release234-final/browser-9-proof.json",
+        "proofSha256": "cbec64370d69c38ffb1d2a98160a32db1ce7eaf1526b56d6bf2728787699af05",
+        "rawSummarySha256": "a8efe5ca2c84274839b221df311a1b707b64eaed212ad48856f43da1cddee53f"
+      },
+      {
+        "name": "Imports across three registers",
+        "runner": "tests/imports233-run.mjs",
+        "assertions": 40,
+        "controlled": 7,
+        "proofPath": "output/release234-final/browser-10-proof.json",
+        "proofSha256": "baf2ab357c2d16027e044a7a62e29e14bd2dcf9d766d54cfb13438d001a663e9",
+        "rawSummarySha256": "ef907e51a42b8a33d56ea5ff6d93e3e2c4ec3d43ce530f69c38abbf3fca73541"
+      },
+      {
+        "name": "Cash and discounts",
+        "runner": "tests/ui226-register-run.mjs",
+        "assertions": 37,
+        "controlled": 0,
+        "proofPath": "output/release234-final/browser-11-proof.json",
+        "proofSha256": "8e641744978750d282f7de4bb484d3ff714640cce923f3dcde8fbd85acf6de96",
+        "rawSummarySha256": "893cc17866b12599230a00a4d3db6daa37ec0585a9f68b601d27569193d40762"
+      },
+      {
+        "name": "Settings search and imports",
+        "runner": "tests/search-import232-run.mjs",
+        "assertions": 47,
+        "controlled": 0,
+        "proofPath": "output/release234-final/browser-12-proof.json",
+        "proofSha256": "c4e8453f60effbcc6a12bff6227a43a17a408393c5b244513c333563081b5697",
+        "rawSummarySha256": "4fbd8cd3c78187abb85e048ca0c32c382afd323043b0111e5e27384f3c55f58f"
+      },
+      {
+        "name": "Counter guidance",
+        "runner": "tests/guidance232-run.mjs",
+        "assertions": 30,
+        "controlled": 1,
+        "proofPath": "output/release234-final/browser-13-proof.json",
+        "proofSha256": "2bca9a294476a776039808503df855749481b1e28f5dbbec7b0a511f3658a24c",
+        "rawSummarySha256": "1196c1e2f77d2001b9cfadfe5026c486a636ac0743fcb5ac883bbbb9eb0fbf5a"
+      },
+      {
+        "name": "Find and store trial regression",
+        "runner": "tests/find-anything232-run.mjs",
+        "assertions": 57,
+        "controlled": 8,
+        "proofPath": "output/release234-final/browser-14-proof.json",
+        "proofSha256": "cd36d568b045ad5cf93dc3a9f90cc2053cee290f738ad8176143f2a7f6dc62e5",
+        "rawSummarySha256": "ede50628d7759eba3860212732c616619a12c168f5ba8f4b93c33a8c87ee4a07"
+      }
+    ]
+  },
+  "runtime": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "sourceAndTestsBoundToActualRuns": true,
+  "realStoreUsedForAutomatedTests": false,
+  "liveAccountsTested": false,
+  "physicalDevicesTested": false,
+  "externalAcceptance": [
+    "Physical scanner, scale, printer and drawer acceptance per station",
+    "Actual carrier/resale and payment-provider approval",
+    "Real LAN/Wi-Fi/failover and screen-reader acceptance",
+    "Observed novice task success and timings"
+  ]
+}

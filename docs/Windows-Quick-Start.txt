@@ -1,205 +1,188 @@
-AUTOMATIC STORE BACKUP
-Use Settings > Staff & equipment > Keep store running on the current main PC.
-This needs two register PCs plus a separate, empty Windows backup PC.
-On the third PC, open windows > Set up Store Backup Device.cmd.
-Follow docs > Automatic-Store-Backup.md and test the actual three PCs before use.
-Keep a separate encrypted backup too.
+SHIPSIMPLE 2.34.0 - WINDOWS 11 QUICK START
+Software guide - November 3, 2026
 
-FIRST OPEN: FRIENDLY SETUP
-A new main PC opens a picture guide. Choose Set up our first register.
-For another register, choose This PC joins an existing store instead.
-Save the store details and owner PIN, add employee names and PINs,
-then sign in with your own employee PIN to continue setup.
-Save each finished step, or choose Save & finish later. More tools > Setup guide reopens it.
-If you leave before saving the store, choose Open setup guide to start again.
-Existing store records and unfinished sales are kept.
+INSTALL AND OPEN
+1. Extract the complete ShipSimple-Windows-2.34.0.zip to a permanent folder.
+2. Open Start ShipSimple.cmd.
+3. Use the same Windows account each day for this PC's protected records.
+   Staff do not need to open a terminal or install development tools.
+
+A new main PC opens the illustrated setup guide. Choose Set up our first
+register. On another PC joining this store, choose This PC joins an existing
+store. Do not start another independent store for the same business.
+
+FIRST-TIME SETUP (OWNER)
+Follow the guide one step at a time. Save the store name, physical shipping
+address and owner PIN. Add employee names and individual PINs, then sign in
+with your employee PIN. Check the 20% markup and set the actual packing prices.
+Enter the approved rate for EVERY tax category, or explicitly choose No tax /
+exempt. ShipSimple does not decide the store's tax obligations.
+
+Save inside each settings task, then use Back to setup guide. Save & finish
+later keeps saved progress. Open More tools > Setup guide to continue.
+Check pending steps before customer use. Opening a printer task alone does
+not complete a physical print test.
+
+FIND A SETTING
+Open More tools > Store settings. The current groups are:
+Your store; Shipping; Items & payments; Mailboxes & customers;
+Staff & equipment; Reports & backups.
+Use Find a setting for logo, tax, printer, mailbox, employee PIN or backup.
+Use the form's Save button to keep changes. Back returns to settings;
+Back to counter closes settings and locks owner access.
+
+A receipt logo belongs under Your store > Receipt logo. Choose an image,
+review it and save it. The shared logo appears on supported receipts and
+shipment summaries; it does not change carrier labels or retail stickers.
+Print a physical sample on the store's receipt printer.
+
+SIGN IN AND START THE DRAWER
+Choose your own name and enter your PIN. Your name stays at the top.
+Switch employee and Lock register keep ordinary unfinished details in the
+current window. They do not clock anyone in or out; use Time clock for that.
+Save a record before closing the browser. A supervisor uses Start cash drawer
+shift to enter the cash actually already in that register, including its float.
+
+REGISTER AND SCANNER
+Click Scan barcode or type item name, then scan a product with an Enter suffix.
+Accepted scans enter the visible waiting list and save in order. If a save is
+uncertain, use Check saved scans before retrying. Do not move away from a
+sale with unresolved scans. A full queue asks you to wait and scan the new
+item again; it does not silently accept it. After locking, the original
+employee can use Resume my waiting scans.
+
+Check the items and total, enter the money received, then choose Finish cash
+sale. Enter inside a money field does not take payment. Keyboard users can
+Tab to the payment button and press Enter or Space. Cards are not connected;
+never type card numbers here. Use ShipSimple for new payments and do not
+also collect the same payment in Silver.
+
+ADD REGISTERS AND MOVE A SAVED SALE
+Every PC needs the same complete app version. On the existing main PC, use
+Store settings > Staff & equipment > Add or rename registers. Name each
+counter and create its own temporary connection file. On that PC, use Register
+setup > Open connection file before it expires. The store supports up to 16
+registered counters, including the main PC, on the approved private network.
+Each counter keeps its own drawer, starting cash count and Windows printers.
+
+Before moving a sale, resolve waiting scans on its original register. Sign in
+on the other PC, open Register > Unfinished sales and choose Move here.
+Continue sale opens a saved sale already at this register. Only saved items
+move; unsaved browser fields and waiting scans do not automatically follow.
+The person who finishes payment is recorded at the receiving register.
+If a reply is interrupted, check the original sale or receipt before retrying.
+
+AUTOMATIC STORE BACKUP
+Without a configured takeover arrangement, keep the main PC on and reconnect
+it before continuing shared saves. With tested automatic backup, two designated
+register PCs hold checked store copies and a separate Windows backup device
+controls which PC may save. Additional counters follow the active register.
+Use Staff & equipment > Keep store running. On the separate, unused PC, run
+windows > Set up Store Backup Device.cmd. Follow Automatic-Store-Backup.md.
+
+Test the real three-PC arrangement, including a restart, before using it.
+Takeover includes a safety wait and connection checks. If the required safe
+copies are unavailable, saves pause. Do not repeat a payment or label purchase
+while its result is uncertain. Keep a separate encrypted backup as well;
+a shared automatic recovery copy does not replace that backup.
+
+SHIPPING
+Enter the sender's return address separately from the recipient's delivery
+address. Saved customers and Paste address reduce typing; check every field.
+When a street or locality changes, the previous apartment is removed from
+the shipping field and an inline question asks whether it belongs there.
+Choose the button showing the correct unit, choose No apartment or suite,
+or type the correct new unit. A conflicting suggested unit also needs a choice.
+
+Weigh and measure EVERY packed box. Saved sizes fill dimensions, not weight.
+Add same-size box copies dimensions; enter each new box's actual weight.
+Carrier-branded packaging requires the matching packaging and service.
+For international shipping, describe the real contents in each box and complete
+required customs and contents checks. Do not guess hazard or export approval.
+
+Automatic rates and purchases require supported configured accounts, applicable
+provider fees, carrier eligibility and live acceptance. FASCnet membership alone
+is not confirmed API eligibility. Start in test mode and use EasyPost-Setup.md.
+With a working connection, complete details start prices automatically. Choose
+the service and review the total. Markup and selected packing are applied once.
+For cash, Record cash & buy + print labels records the exact payment first.
+Other payment opens Register. Check every physical label and required document.
+
+Using carrier websites remains an explicit alternative: enter the carrier's
+final cost for ALL boxes, collect the linked ShipSimple payment, then buy and
+print on that carrier's site. Save each box's tracking number here. FedEx's
+actual shipping program still needs confirmation; a FASCnet link is not a
+universal automatic connector. Do not enter an already marked-up carrier cost.
+A 15-second shipment from blank, including unknown addresses and printing,
+is not guaranteed.
 
 RETURNS
-Returns in the top bar separates shipping labels from retailer QR codes.
-Scan each attached prepaid label, check every box, then Receive packages.
-A store receipt records custody only. Partner QR codes require the approved network's tool.
-On a received return, Printing & packing charges adds fees and supplies to
-its saved cart. Choose Take payment to finish in Register without retyping.
-Current sale shows the selected saved cart beside the shipping form.
+Choose Returns, then A shipping label for attached prepaid shipping labels.
+Scan each box, check the carrier and tracking numbers, and confirm the labels
+before Receive packages. Up to 20 boxes use one carrier per batch.
+The supported FedEx numeric 34-digit format beginning 100 and Code 128 prefixes
+]C0 and ]C1 can be read directly. Other full formats need the human-readable
+tracking-number fallback. Unsupported partner QR codes stay a separate workflow.
+A custody receipt is not carrier acceptance, new postage or a retailer refund.
 
-SHIPSIMPLE 2.27.1 - WINDOWS 11 QUICK START
+Printing & packing charges adds fees and supplies to that return's saved cart.
+Choose Take payment to finish in Register without retyping. An unrelated saved
+sale stays separate. A QR code or return code uses the approved network named
+in the customer's instructions. ShipSimple does not redeem partner-only codes.
 
-OPEN THE APP
-1. Extract the complete ShipSimple-Windows-2.27.1.zip into a permanent folder.
-2. Double-click Start ShipSimple.cmd.
-3. Use the same Windows account each day to access the protected records.
-   Staff do not need to install anything else or use a terminal.
+ITEMS, MAILBOXES AND INCOMING PACKAGES
+Items & stock manages products, categories, prices, barcodes and counts.
+Import inventory offers a downloadable template and a review before saving.
+Keep barcode cells as Text to preserve leading zeros. Edit or remove uploaded
+rows during review. Export existing items first when preparing an update.
 
-EMPLOYEE PIN SCREEN
-After store setup, choose Save employee & continue to save your name and
-PIN. Sign-in opens automatically, then continues to prices and tax.
-Each employee chooses their name and enters their PIN. The top bar shows
-who is signed in. Switch employee or Lock register keeps the saved sale.
-Sign-in, switch and lock never clock someone in or out.
+A saved item offers barcode stickers and price tags. Choose the loaded size
+and Number of stickers, then check a real printed barcode before a batch.
+Reload 4 x 6 stock before shipping. Reprint the original saved carrier label
+instead of buying postage again. A void request and a customer refund are
+separate actions; neither should be assumed successful without its saved result.
 
-ONE-TIME MANAGER SETUP
-Open More tools > Store settings. First-time setup opens the store and owner PIN form.
-Save the store's actual shipping origin, business name and contact details.
-Check the default 20% markup and enter actual packing prices.
-Search settings for tax, then open the register setup task. For EVERY tax category, enter the approved
-percentage or explicitly select No tax / exempt. The app does not guess tax.
-Enable checks only if the store accepts them. Card payments are not connected.
-Set an encrypted backup folder/password. Keep a backup copy off this PC and
-keep its password separately. Daily backups run only while the app is running.
+Mailboxes has a visual wall and Mailbox setup for numbers and rental prices.
+Rent or renew using the exact saved Register charge. Agreement and identity
+paperwork still need review. Automatic card renewals are not connected.
+Incoming packages records shelves, charges and authorized pickup people.
+Settle charges and check identity before pickup. A required signature is drawn
+unless the owner permits Type their name instead in Package storage prices.
+When enabled, the typed name must match the authorized person, with consent.
+After an employee switch, recheck identity.
 
-SIMPLER SETTINGS
-Settings home has Store details; Shipping & printer; Items & register;
-Mailboxes & customers; Staff & registers; and Backups & reports.
-Use Find a setting for logo, printer, tax, mailbox, PIN or backup.
-Choose a task to see its form or open the existing setup window.
-Use Back to return without saving. Use Save on the form to keep changes.
-Back to counter closes settings and locks owner access. If changes are unfinished,
-choose Keep entering details or Leave without saving. An employee PIN prompt
-returns directly to the chosen settings task after sign-in. Advanced carrier
-credentials are kept inside an Advanced task.
+CHECK EQUIPMENT AND PRACTICE
+Open More tools > Printers & equipment and follow one check at a time.
+Select the real Zebra ZD421 Windows queue, its confirmed resolution and 4 x 6
+stock. Supported 203 and 300 DPI paths include a UPS 300 DPI path; support is
+specific to the carrier, provider and label profile. This does not establish
+all models or every resolution. Inspect the entire printed label and scan it.
+Test each register's own scale, receipt printer, scanner, drawer and Zebra.
+A Windows paired/queued message alone does not prove a real weight or print.
 
-OPTIONAL RECEIPT LOGO
-Open Store settings > Store details > Receipt logo.
-Choose a PNG or JPG image (up to 5 MB), check the preview and Save logo.
-The app prepares a compact image for printed receipts. Choosing a file alone
-never saves or prints it. Remove logo returns to receipts with the store name.
-The saved logo is shared by all connected registers and included in encrypted backups.
-It appears on register receipts and shipment summaries, not shipping labels
-or retail barcode stickers. Print one sample and check the real output.
+More tools > Help & practice opens a separate practice counter. Its sample
+prices, pretend cash and sample labels do not charge carrier accounts or print
+to the real devices. Cards and automatic card billing need the actual payment
+provider and terminal before integration can be completed. Unknown equipment
+is not automatically compatible merely because a setup option exists.
 
-ADD AND NAME REGISTERS
-Keep the existing store on the main PC. Every PC needs the same complete app.
-Main PC: Store settings > Staff & registers > Add or rename registers.
-Add staff names/PINs first if asked, then Make this the main register.
-Approve the private Windows connection. Add a name for each counter.
-For EACH additional PC, choose its own Create connection file. Open that
-file on that PC within five minutes using Register setup > Open connection file.
-Use the same private store network. Keep the main PC on during store hours.
-The current supported limit is 16 registers including the main PC.
-Each keeps its own cash drawer and Zebra. More tools > Check devices helps
-verify the scanner, local printer setup, actual receipt paper and manual drawer.
-In Register, Start cash drawer shift records the actual starting cash.
-To continue an unpaid saved sale elsewhere, use Unfinished sales > Continue here.
-Only one counter owns that sale. Paid or uncertain purchases keep their recovery steps.
-Prepared shipping needs the original unexpired quote and approved destination Zebra.
-See docs/Counter-Features-2.13.0.md for setup and transfer limits.
+BACK UP, UPDATE AND RECOVER
+Use Reports & backups to create encrypted copies on another connected drive.
+Keep the backup password separately. Daily backups need ShipSimple running.
+Test recovery safely before relying on the backup. Never delete protected
+records to clear a warning or capacity limit; exporting does not free space.
 
-AUTOMATIC FEDEX AND UPS
-A manager can connect EasyPost to the store's own approved carrier accounts.
-This requires a provider account, applicable fees and resale eligibility.
-Start in test mode. Test prices cannot be sold or used to buy postage.
-Check live account prices before accepting a customer's first shipment.
-Read docs/EasyPost-Setup.md for steps, costs and current boundaries.
+Before upgrading or moving PCs, finish/reconcile active work, make a backup
+and keep the old app folder. Extract the new app to a new permanent folder.
+Use the same Windows account for an update; use the supported encrypted
+backup/restore workflow for migration. Do not start two copies of the store.
 
-Choose the Zebra ZD421 Windows queue, actual resolution and 4 x 6 stock.
-Print and inspect the setup test before enabling automatic label purchases.
-Automatic EasyPost labels initially support 203 DPI ZPL. Physical output,
-barcodes and Bluetooth operation still need a test on this store's equipment.
+If something stops, check its saved sale, shipment and Windows queue first.
+Open an already-paid receipt instead of charging again. Reprint its original
+label instead of buying again. Keep uncertain work for recovery review.
 
-DAILY SHIPPING - ONE SCREEN
-Enter or choose the sender and recipient, then weigh/measure every box.
-Paste address can read copied address text locally for explicit field review.
-The existing optional online address-help setting still applies after entry.
-With a connected account, prices start automatically when details are valid;
-each carrier appears as it finishes. Choose a real shipping service.
-Review the contents. For cash, enter the money actually handed over and use
-Record cash & buy + print labels. The exact paid receipt is saved first.
-Check every physical label, then finish; required customs documents retain
-separate review. Other payment opens the full Register for checks/shop items.
-Without an automatic carrier connection, enter the actual website cost for
-ALL boxes, take the linked Register payment and finish labels on that site.
-Fifteen seconds from blank, including unknown addresses, cash and printing,
-is not guaranteed. Saved details and fewer screens make routine work faster.
-
-ShipSimple's register replaces Silver for new sales. Old Silver ticket numbers
-are historical references. Do not take the same payment in both systems.
-The saved markup applies once; packing applies once; approved register tax is
-shown separately. Never enter an already marked-up price as carrier cost.
-
-CARRIER WEBSITE OPTION
-FedEx opens FASCnet; UPS opens its website. The store's actual FedEx shipping
-program still needs to be identified. Finish website labels there AFTER the
-linked ShipSimple sale is paid. Save each box's tracking number here.
-International and unsupported automatic options use the carrier website.
-
-PRACTICE FIRST
-More tools > Quick guide > Open practice workspace opens a separate temporary counter.
-Use Fill a sample two-box shipment and use the same counter and explicit payment/label checks.
-Sample prices, pretend cash and sample labels never charge accounts or print.
-Close practice when finished. The original counter records stay unchanged.
-
-RETAIL BARCODE STICKERS
-Items & stock > Print barcode sticker opens a saved item's sticker.
-Choose 2 x 1, 2.25 x 1.25, 3 x 2 or 4 x 6 inches to match the label roll.
-Set Number of stickers from 1 to 100. Each newly opened item starts at 1.
-Confirm the matching stock, then use the Print button showing that quantity.
-The printed sticker has barcode bars and the readable number. The browser
-preview is approximate. Check and scan a physical sample before a large batch.
-The browser remembers the size on this PC; it never remembers a bulk quantity.
-If the barcode is too wide, choose a wider size; it is never shortened.
-Reload 4 x 6 stock before shipping. Shipping label settings do not change.
-If a batch result is uncertain, some or all stickers may already have printed.
-Check the Windows queue and physical output before requesting another batch.
-
-OTHER COUNTER TOOLS
-Register: products/services, cash and change, optional checks, saved receipts.
-Incoming packages & mailboxes: receiving, shelf locations, authorized pickups,
-explicit storage fees and manual mailbox rentals/renewals.
-Labels & product import: handling labels and manager-reviewed product CSV.
-Customer display: open it inside Register and move it to the customer monitor.
-Manager setup shortcuts open register, mailbox and product-import settings.
-Email starts off. The owner must connect and approve it before any message
-can be sent. Card payments and automatic card renewals are not connected.
-
-IF SOMETHING STOPS
-Open the original saved sale or shipment first. If a paid shipment changed,
-recover or reconcile its paid receipt before collecting money again.
-If an uncertain payment already has a paid receipt, open that original receipt
-in Saved sales. Do not take payment again. For a definite rejected cash payment,
-fix the stated problem and correct the amount if needed.
-An unavailable inventory download shows a retry message and saves no file.
-Check the carrier account and Windows print queue before retrying. Reprint the saved original label instead
-of buying another one. Never delete protected records to clear a hold.
-
-UPGRADING OR MOVING PCS
-Finish/reconcile active work, create a backup and keep the old app folder.
-Extract the new version into a new permanent folder. Restart Windows and open
-it under the same Windows account. Use encrypted backup/restore for migration.
-
-WEB PREVIEW AND ACCEPTANCE
-The hosted preview shows the layout and manual calculations. Protected sales,
-records, keys, labels, backups and printing use the Windows app.
-No production account purchase or physical printer acceptance was performed
-during implementation. Complete the store's live checks before customer use.
-See docs/Validation-Report-2.27.1.md, docs/Workflow-Audit-2.27.0.md and
-docs/Counter-Staff-Guide.txt.
-
-OPTIONAL TOOLS ADDED IN 2.4
-Shipment history: search a customer, phone, email, tracking or receipt.
-Use Narrow by date, carrier or status only when needed. More shipments
-shows older matches. Searching does not buy or print anything.
-
-Incoming packages: open a received package and choose Make shelf label.
-Preview it, then deliberately print one label. Scan/type its shelf code
-in the existing package search to open the current package record.
-A shelf code does not release a package or confirm a pickup person.
-
-Store settings > Backups & reports: Shipping sales & costs shows paid-sale dates, refunds and
-known/missing costs separately. Use Register daily reports for money
-received/refunded on a particular day. This is not complete business profit.
-
-The owner can optionally link an ordinary saved box code to one current
-packing item. Its price is visible before payment. Repeat scans do not
-add duplicate charges. Dimension-only saved codes still work as before.
-See docs/Counter-Features-2.4.md for details and limits.
-
-ITEMS, SETTINGS AND MAILBOXES
-More tools > Items & stock: download the inventory template, fill in the CSV, upload it and review before saving. Scan an existing barcode or create a store barcode; save the item before making its barcode label.
-More tools > Store settings: choose one of six groups, or Find a setting by name. Back keeps unfinished fields; use the form Save button to keep changes. Back to counter stays visible and locks settings.
-More tools > Mailboxes: choose Mailbox setup to add mailbox numbers and rental prices. Rent the mailbox and collect the saved charge in Register. Renewals are manual; automatic card billing is not connected.
-
-TWO-REGISTER HELP
-Read docs/Two-Register-Plan.md for setup, connection recovery and acceptance.
-Both PCs share stock, mailboxes and reports. Each keeps its own cart, counted
-drawer and Zebra. Keep the main PC on. If it is unavailable, reconnect before
-continuing; an interrupted sale or uncertain print is never replayed automatically.
+The hosted web preview shows the interface. Protected records, keys, backups
+and local printing use the Windows app. Software tests use synthetic data;
+real account, physical hardware, store failover and novice workflow checks
+remain separate acceptance work. Read Validation-Report-2.34.0.md and
+Counter-Staff-Guide.txt for the current evidence and daily routine.

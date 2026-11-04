@@ -1,0 +1,12 @@
+ShipSimple audit and improvement roadmap
+November 3, 2026 - reviewed release 2.33.0
+
+1. Open ShipSimple-Audit-Map.html in your normal browser.
+2. Start with the four reproduced issues.
+3. Use Search, Priority and Workstream to explore all 54 items.
+4. Open ShipSimple-Deep-Audit.md for the full technical report.
+5. Open roadmap.csv in Excel for a planning checklist.
+
+This is an audit report, not an app installer. The installed program and store records were not changed. Physical devices, live carrier/processor accounts and the actual store network were not commissioned by this audit.
+
+The spreadsheet and report include evidence, dependencies, relative effort and acceptance checks. The evidence folder includes synthetic reproductions and selected measurements.

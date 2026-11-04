@@ -8,6 +8,7 @@ import {calculateShippingPrice} from './shipping-pricing-core.mjs';
 import {getCustomsInput,getContentsScreeningInput} from './customs-entry.mjs';
 import {getPackagingInput} from './packaging-ui.mjs';
 import {normalizePackagingDetails,packagingCarrierCompatible} from './packaging-core.mjs';
+import {addressUnitReviewErrors} from './address-fields.mjs';
 
 const $ = id => document.getElementById(id);
 const CARRIERS = [
@@ -53,7 +54,7 @@ export function manualCarrierPackagingCompatible(carrier){return packagingCarrie
 function manualPackagingReviewed(carrier){try{return packagingCarrierCompatible(normalizePackagingDetails(getPackagingInput(),packageCount()),carrier);}catch{return false;}}
 function getSelection(){if(!selected||!currentPackageReady()||!settings.configured||!manualPackagingReviewed(selected))return null;const q=quotes[selected];if(!validQuote(q))return null;const shipping=calculateShippingPrice(quoteCents(q),selected,q.service,settings,shippingPricing);if(!shipping)return null;const packing=packingTotal(),totalCents=shipping.totalCents+packing;if(!Number.isSafeInteger(totalCents)||totalCents>1000000000)return null;const result={...shipping,shippingCustomerTotalCents:shipping.totalCents,packingTotalCents:packing,totalCents};return {carrier:CARRIERS.find(c=>c.id===selected),q,result};}
 
-function validate(show=false){const result=validatePackage(packageData()),sender=validateSenderFields({show});if(!sender.valid){Object.assign(result.errors,sender.errors);result.valid=false;}for(const [index,box]of getPackageInputs().entries())if(box.declaredValue!==''&&parseMoneyToCents(box.declaredValue)===null){result.errors[index===0?'declaredValue':`packages.${index}.declaredValue`]=`Box ${index+1}: enter a USD amount, such as 100.00.`;result.valid=false;}if(international()&&!$('customs-check').checked){result.errors.customs='Confirm the customs and duty check below.';result.valid=false;}if(show){for(const key of PACKAGE_FIELDS){const e=$(key+'-error');if(e){e.textContent=result.errors[key]||'';$(key).setAttribute('aria-invalid',String(Boolean(result.errors[key])));}}showPackageErrors(result.errors);$('customs-check').setAttribute('aria-invalid',String(Boolean(result.errors.customs)));}return result;}
+function validate(show=false){const result=validatePackage(packageData()),sender=validateSenderFields({show}),units=addressUnitReviewErrors();if(!sender.valid){Object.assign(result.errors,sender.errors);result.valid=false;}if(Object.keys(units).length){Object.assign(result.errors,units);result.valid=false;}for(const [index,box]of getPackageInputs().entries())if(box.declaredValue!==''&&parseMoneyToCents(box.declaredValue)===null){result.errors[index===0?'declaredValue':`packages.${index}.declaredValue`]=`Box ${index+1}: enter a USD amount, such as 100.00.`;result.valid=false;}if(international()&&!$('customs-check').checked){result.errors.customs='Confirm the customs and duty check below.';result.valid=false;}if(show){for(const key of PACKAGE_FIELDS){const e=$(key+'-error');if(e){e.textContent=result.errors[key]||'';$(key).setAttribute('aria-invalid',String(Boolean(result.errors[key])));}}showPackageErrors(result.errors);$('customs-check').setAttribute('aria-invalid',String(Boolean(result.errors.customs)));}return result;}
 
 function renderCards(){
   $('carrier-cards').replaceChildren();
