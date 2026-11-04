@@ -30,7 +30,8 @@
       ],
       "evidence": [
         "docs/implementation/Software-Verification-2.34.0.json",
-        "docs/implementation/A01-Quick-Shipping-Cash-Intent.md"
+        "docs/implementation/A01-Quick-Shipping-Cash-Intent.md",
+        "docs/implementation/Software-Verification-2.40.0.json"
       ],
       "remaining": [
         "Physical scanner profile acceptance remains a store check."

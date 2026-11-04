@@ -95,7 +95,7 @@ Current status: 24 implemented, 5 partial, 0 in progress, 25 queued. This is pro
 
 Register cash/check controls and quick shipping require deliberate payment-button activation. A quick-shipping numeric/text barcode or typed cash followed by Enter cannot implicitly submit payment. The focused payment button retains native keyboard activation. Original monetary, actor, source and request checks remain in place.
 
-Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `docs/implementation/A01-Quick-Shipping-Cash-Intent.md`.
+Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `docs/implementation/A01-Quick-Shipping-Cash-Intent.md`, `docs/implementation/Software-Verification-2.40.0.json`.
 
 Remaining: Physical scanner profile acceptance remains a store check.
 

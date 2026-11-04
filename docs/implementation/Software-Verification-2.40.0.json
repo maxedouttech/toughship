@@ -2,19 +2,19 @@
   "format": "shipsimple-implementation-verification-v1",
   "version": "2.40.0",
   "date": "2026-11-04",
-  "verifiedAtUTC": "2026-11-04T15:37:31.982Z",
-  "scope": "Owner health and anonymous support; bounded original receipts, drawer and retail reports; original paid-source guards; shipping lock recovery; final native return-fee and carrier-invoice fences; reproducible pinned browser QA",
+  "verifiedAtUTC": "2026-11-04T17:52:00.070Z",
+  "scope": "Explicit quick-shipping payment; original private output and local configuration; mail pickup and rental native payment guards; owner health; bounded original readers; reproducible pinned browser QA",
   "node": {
-    "tests": 2699,
-    "passed": 2699,
+    "tests": 2823,
+    "passed": 2823,
     "failed": 0,
-    "logSha256": "b9bc29878e3199c4e82997f584b5d7bdab8fa830b02989ad95df74d16a7a5d77",
-    "sourceProofSha256": "275900dd970380651763dffd53dc021c52808f68e45a75840b9fc4d59dcc2345"
+    "logSha256": "bfb7e5902dedccb9caeb180bd2f0f69905f91e1a4c60fa10ea0f9a9ef4718e95",
+    "sourceProofSha256": "ccafd8a5249d1cc573d196ce11ef488cc3a8472375a4da0f6c7a412d9eecc186"
   },
   "browser": {
-    "assertions": 1957,
-    "mainAssertions": 1727,
-    "controlledAssertions": 230,
+    "assertions": 2010,
+    "mainAssertions": 1767,
+    "controlledAssertions": 243,
     "suites": [
       {
         "name": "Scanner safety and recovery",
@@ -23,9 +23,9 @@
         "controlled": 17,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-0-proof.json",
-        "proofSha256": "0c62a848ca13a18b6e792b85cea8ba8543ecb78d2b43b659169434ce1d5c2a67",
-        "rawSummarySha256": "bc36bd1581b25588170158c89907bb469e03a8b539e5bb207895aa66afb6c484"
+        "proofPath": "output/release240-candidate6/browser-0-proof.json",
+        "proofSha256": "e8c94684638d49d67f75364874c1d2d8569978e8470e235e7a6e28c7f684a23e",
+        "rawSummarySha256": "44d3c6d0db47db4b804f0d06627fa65b0e476234ee9fea6b15be722e641dfa6a"
       },
       {
         "name": "Favorites and sale ownership",
@@ -34,9 +34,9 @@
         "controlled": 3,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-1-proof.json",
-        "proofSha256": "f2d698c89c502158e29684852f5be40767cb8dde28d4944fd78793e5223fd2ef",
-        "rawSummarySha256": "567f6e124c728d9edcd5a3971cb308a8b79bcea3e765ccccc00ab1fb6d1189db"
+        "proofPath": "output/release240-candidate6/browser-1-proof.json",
+        "proofSha256": "e9265acd98142430bb91241c5918078347f58e0c920b7972345cd6c748ec3942",
+        "rawSummarySha256": "627564274d45bfb5e553bdd4d9b0f183e05c4ce542a04c96966eeb632993d09f"
       },
       {
         "name": "Favorites and payment regression",
@@ -45,9 +45,9 @@
         "controlled": 5,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-2-proof.json",
-        "proofSha256": "c270877c096de3dc91cf07c5ff246ef850fc7d5844f8464c778f1517c98b501a",
-        "rawSummarySha256": "b569ef138625c4cd293f19b0ecf26bc3a589279291aff20ca2cb5461a8c8a1dd"
+        "proofPath": "output/release240-candidate6/browser-2-proof.json",
+        "proofSha256": "546eb24ae4874f4e34d4dbffbe9564c51ad4306044892f86632982d5d46f5cd8",
+        "rawSummarySha256": "f173816052fd6a7ba59e025f078eb6db318c40836a30eff0f70adf2611e37654"
       },
       {
         "name": "Register browse and payment",
@@ -56,9 +56,9 @@
         "controlled": 0,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-3-proof.json",
-        "proofSha256": "8a3e1af55323476d0cc9c0ccf860f2de3c96f545e73be965dc6065a2e103472b",
-        "rawSummarySha256": "6ab6bf4e76f5322a8b63a038cce0a73bceeb47681d1c6637220544820b99d2ca"
+        "proofPath": "output/release240-candidate6/browser-3-proof.json",
+        "proofSha256": "232ff9bd84793e270be65c2dc4f967871eb7199e7afacb9c6bfc45aabaf67058",
+        "rawSummarySha256": "4d0fe85f0b8d86ca7e8cf55d689d24b58aaad83670084cd96f4f8cfc82d130ad"
       },
       {
         "name": "Whole app menus",
@@ -67,9 +67,9 @@
         "controlled": 0,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-4-proof.json",
-        "proofSha256": "4538efa54380349b0ca0e7a715896b26da044a45482a75fbe8816b399626da09",
-        "rawSummarySha256": "8dd48e857309ba5966c1bd0cbd9d3659ef08883051d2c33fcb7a9880005f87ed"
+        "proofPath": "output/release240-candidate6/browser-4-proof.json",
+        "proofSha256": "13fa4aa76ac37e0b2bde122360d5fa194fb999365e158c6012aa218bff468b30",
+        "rawSummarySha256": "775f4f152c0304410f8047f7a2c954da9a5831e5cc1645f74aec498501b10742"
       },
       {
         "name": "Themes and keyboard pickup",
@@ -78,9 +78,9 @@
         "controlled": 0,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-5-proof.json",
-        "proofSha256": "772df6fcd6817845fc811822f1fffe10b35365062cc3f11cab630e0e780f7d64",
-        "rawSummarySha256": "086e1c7867b35f7559f5fc92aa1a42d983e35d28dfcf67d1f3ae83b2bd8689df"
+        "proofPath": "output/release240-candidate6/browser-5-proof.json",
+        "proofSha256": "3a81a8ae1b723258ac548feec6e02e54cbf13e5f14ae1cd6e44ca75934196835",
+        "rawSummarySha256": "290c162a940eae058b77dc9fe94bb69af767c796dcd2949cfe98ff8eacce8ca7"
       },
       {
         "name": "Address units and return labels",
@@ -89,9 +89,9 @@
         "controlled": 0,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-6-proof.json",
-        "proofSha256": "f3e7b1266def36cbb79f822105369c4bde371126f25ec8b9eac6f9f1525adac8",
-        "rawSummarySha256": "2f264760ade2b45870bcb2b5816f881c16234ac21da2ab61ff0acefacbcb31fc"
+        "proofPath": "output/release240-candidate6/browser-6-proof.json",
+        "proofSha256": "1fbded1a9d33a3de3118baaf3a675eb11953fe59e8d223926f965621cf855e87",
+        "rawSummarySha256": "7c150c861cbddb09599195d817012c54b35b1d1ad0bd0e7e584cb6018c251f10"
       },
       {
         "name": "Address regression",
@@ -100,9 +100,9 @@
         "controlled": 4,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-7-proof.json",
-        "proofSha256": "bf467f11243d4cef7b14b40b44e061b95e95fe286e6522b6f1ec9ec7a318e71c",
-        "rawSummarySha256": "640d51d1bad4d09aebf8fdb21596380f1ff4e0457333e0dcf2145d8b469f6cbd"
+        "proofPath": "output/release240-candidate6/browser-7-proof.json",
+        "proofSha256": "56f44147d423f5f3b8e7830929d5bcf49efa21dfb1bcaacccbd304fc5680eea1",
+        "rawSummarySha256": "f6ec0f3d58c9119a47a2ed0cd59fdb6ec1ff639b1b3bd8e7e549162550be012f"
       },
       {
         "name": "Capacity owner recovery",
@@ -111,9 +111,9 @@
         "controlled": 0,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-8-proof.json",
-        "proofSha256": "e70d9a37aff7f91ea3bd1c541f0980d013eaa4826a59243fabbf9da75613e8e6",
-        "rawSummarySha256": "50a35141bc45c521927fbae064604a538f6ab26b89c5d4dbd80b5eb2d19c3ab8"
+        "proofPath": "output/release240-candidate6/browser-8-proof.json",
+        "proofSha256": "f543f9bd5548d077fcb2923b24f77a822b6d5c4a68565a504ed1525f040148c3",
+        "rawSummarySha256": "a5c17f219b302953d33c065fc77427fe33948ec7d0b097b06d65ed2bbe9a4827"
       },
       {
         "name": "Find across three registers",
@@ -122,9 +122,9 @@
         "controlled": 7,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-9-proof.json",
-        "proofSha256": "ac9c41a4dd37cc19110207ee9f701570b3c690ccfeae7dfa1d017e7929efb720",
-        "rawSummarySha256": "22e6a98c57036ded09ea0b89f75ed093c78dd2e4c060009ef874642fc7f5604c"
+        "proofPath": "output/release240-candidate6/browser-9-proof.json",
+        "proofSha256": "70ded782f6710ed477a6e8949422b7486b071a5e2988245c1119aa28379523ad",
+        "rawSummarySha256": "bcbc80def23b0de9990bfb3a02c81ebd33a0199fa98d5c9def9141424b4a098c"
       },
       {
         "name": "Imports across three registers",
@@ -133,9 +133,9 @@
         "controlled": 7,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-10-proof.json",
-        "proofSha256": "b435a9baacc530778d8a9f56e977cabcf3e4149423aafe17cc89fdb6e5e20647",
-        "rawSummarySha256": "b3df870a86ee5865677be1c15409245090ad96f27a7cd318d8ae35f36754219a"
+        "proofPath": "output/release240-candidate6/browser-10-proof.json",
+        "proofSha256": "d9e207d8504f441fc58562f822ad3ccced2a6a0164b2ba2ecaef5dca297ed035",
+        "rawSummarySha256": "653b3106990b46af36036dd031c122ccf743bb26c2e8b103b183182e4e862b64"
       },
       {
         "name": "Cash and discounts",
@@ -144,9 +144,9 @@
         "controlled": 0,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-11-proof.json",
-        "proofSha256": "1fb1cfc2455561d8ced2e086acb3b5083902b21abf2e3b6128f7978175e09025",
-        "rawSummarySha256": "b4ce37a2fbec14a8155ca365d5342b3f210f18640eb8ca594abacf5a3ce681d4"
+        "proofPath": "output/release240-candidate6/browser-11-proof.json",
+        "proofSha256": "6c234f19160eadf5c73749a7b160ac50cd00c6490d45048ec77982d01e0dbf45",
+        "rawSummarySha256": "1a430ef24ec73592412ce2b94c6405639734e63f79460f9ca40d6dc514f140b4"
       },
       {
         "name": "Settings search and imports",
@@ -155,9 +155,9 @@
         "controlled": 0,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-12-proof.json",
-        "proofSha256": "9fccdcfa49b437704da910bb0f8c831129eb0b13ee4ebcb2ff990f027d3e481e",
-        "rawSummarySha256": "5d0d15342da847ffee2916c8246cf58b95b9bafc0347aeab133716044465e73e"
+        "proofPath": "output/release240-candidate6/browser-12-proof.json",
+        "proofSha256": "e440587f550cecd72f6ca994fd1a45a25c9bf9a47641c8daf5f1564fb3d92bef",
+        "rawSummarySha256": "be5a65a102ca3e3532be3cb4a0f2c206874aba1b7cc0713355963819804d0888"
       },
       {
         "name": "Counter guidance",
@@ -166,9 +166,9 @@
         "controlled": 1,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-13-proof.json",
-        "proofSha256": "af5b31bb98e236816ef1b444c0f314b59f42d14202a25bd93c2f08a17c1b25b0",
-        "rawSummarySha256": "a433d6ed8b89807f9b066a03b1d2ad51b40397e1bd9dcbe8f77df0eae4251969"
+        "proofPath": "output/release240-candidate6/browser-13-proof.json",
+        "proofSha256": "1a7d4bfc606a74d5e9c6bee45510c8ad92876dd1285f815258c8540a0c68d6bb",
+        "rawSummarySha256": "0e8db2b3fd9ff983f8d48ede32e9b090125d448a9a81b053a6eb5b9097fedd0e"
       },
       {
         "name": "Find and store trial regression",
@@ -177,9 +177,9 @@
         "controlled": 8,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-14-proof.json",
-        "proofSha256": "0bad9ece3cf282e76f676e829ee2c0049f3ddc5f53a756874537fd39bd88535c",
-        "rawSummarySha256": "6807da956c97a07424a946e316835c01d445fb5ca117bec33128808d1032739e"
+        "proofPath": "output/release240-candidate6/browser-14-proof.json",
+        "proofSha256": "65d5e70ba127af1cee10ace87afab0c2a6368952b3e1f24692b7bc17aed7ec6d",
+        "rawSummarySha256": "92ba62f8ac1ce47069e435943fa3a371b2bd9f3dd7ad3d5182776ae86ce59c29"
       },
       {
         "name": "Retired catalog owner workflow",
@@ -188,9 +188,9 @@
         "controlled": 0,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-15-proof.json",
-        "proofSha256": "c0886cc882e7e14a13877cf49bb3be2d74e7ffd5f97ea0e2b7fe650fed692ac4",
-        "rawSummarySha256": "7f14a557e49c072ee12e8435c346c7b295c33b861b4b3c98c04394bf9997dc58"
+        "proofPath": "output/release240-candidate6/browser-15-proof.json",
+        "proofSha256": "aa243ab474f63fb2cb07cab06ee76864da83b1eba89f26f51c7e0265908bd53d",
+        "rawSummarySha256": "9fe60b2cf74cf4f31a26790eae64596d65a76ea417d46b982d8395a94420aeca"
       },
       {
         "name": "Safe history owner recovery",
@@ -199,9 +199,9 @@
         "controlled": 3,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-16-proof.json",
-        "proofSha256": "8a2acf8333dc441561edffadcff7da20cdf40f23a43427ff7915089c5f551a6d",
-        "rawSummarySha256": "bb4762f3420d0882d1ec44115ff14187e820d8380024b439b7e1b6a62d5f3d90"
+        "proofPath": "output/release240-candidate6/browser-16-proof.json",
+        "proofSha256": "9b64ed5bc6e828ec5109cfbafbf4d83ceb152de2dac76c2309552ee207c06b4d",
+        "rawSummarySha256": "9988aae9967be09bf18026fd8b35e607a201d522ac99b86ab611cfce6c18f39c"
       },
       {
         "name": "Private import recovery",
@@ -210,9 +210,9 @@
         "controlled": 14,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-17-proof.json",
-        "proofSha256": "0a1c17c6c61d36dc8f4e633f0d8db9d909602472c566bf8d647ea2ad1fd1ec9d",
-        "rawSummarySha256": "74eca1cebe3896cc4eb07080b747ae166955281ed135b31580243b25bda7aeec"
+        "proofPath": "output/release240-candidate6/browser-17-proof.json",
+        "proofSha256": "f77c9a11e763ccaaacc2dc6775a5f9a9478db98781c0ee7270ba428bf575d605",
+        "rawSummarySha256": "e010f4ab30cd58a4559bb3a16c93169f87010514196776b8ad9da445825a28a7"
       },
       {
         "name": "Private shipment recovery",
@@ -221,9 +221,9 @@
         "controlled": 7,
         "storeIsolation": "disposable-encrypted-disk",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-18-proof.json",
-        "proofSha256": "d0848b2b9fecaab8a9baf10e1ad6c7aadc6b1029b515f864dd1f112743a8f046",
-        "rawSummarySha256": "d7f5cfc1699e6738fc88073a8f8947aec903ec51d76e5fddaa9dc8409bb3e0af"
+        "proofPath": "output/release240-candidate6/browser-18-proof.json",
+        "proofSha256": "bfb5d93730b755ec3b37d2ab01c51c97758bf7be50057bce5f9c8fcde9a7040b",
+        "rawSummarySha256": "a12c44abdb15819a358d6609e3ed3d76fee0a9ebcad78a146c12ef1bf96f3488"
       },
       {
         "name": "Owner draft recovery",
@@ -232,9 +232,9 @@
         "controlled": 2,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-19-proof.json",
-        "proofSha256": "1b0d86bbfa7a6839f4867eebfcbb5f27b3618736a8a55652e317f81f70cbb11f",
-        "rawSummarySha256": "37b464a3f46453dd18e78f35926bfdee649f8bf3e824ba994626954a5bc4ca1e"
+        "proofPath": "output/release240-candidate6/browser-19-proof.json",
+        "proofSha256": "a56d47af26424b7036116b1749450a69dc0446b341d02f4d57298d767aa19fc9",
+        "rawSummarySha256": "fa6919a29ea80691c69374c4bb5a882c63477e322de6e787236032e7aa691190"
       },
       {
         "name": "Owner PIN and recovery",
@@ -243,9 +243,9 @@
         "controlled": 0,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-20-proof.json",
-        "proofSha256": "1e3a8a71cf354ff26e9a4eca01afd661d446b157dc53b737ae89a97d1debcf55",
-        "rawSummarySha256": "0bb7b332411c4a43167f1e3e9452e6157137476bfb6824501a2e5176b26d0b2b"
+        "proofPath": "output/release240-candidate6/browser-20-proof.json",
+        "proofSha256": "a49c6f82c396b10c108d0fb2373287a5a4a8e60deba0b6be9b43cfa5d68a9545",
+        "rawSummarySha256": "e0354905730e52870b7849eaa667ada71014405db8ddad80e1974efb689428e4"
       },
       {
         "name": "Recovery kit and owner drill",
@@ -254,9 +254,9 @@
         "controlled": 0,
         "storeIsolation": "disposable-encrypted-disk",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-21-proof.json",
-        "proofSha256": "cb82dcd21f3c914215903facb21b5875c8e91caf7af6e5eb2f88f64c2c6f1cfc",
-        "rawSummarySha256": "07da96e5b239584c93a0d120bd23abf9c3675f8e79b97784d9a0c5c039b9ba63"
+        "proofPath": "output/release240-candidate6/browser-21-proof.json",
+        "proofSha256": "89912ec23857852a008d7f0aa99812f3a48be58080dfe6557ca36e71d4f9b2cb",
+        "rawSummarySha256": "1f241e3c7541747d77f39d7f220cd336892a5822c57169e78578345d4243ee39"
       },
       {
         "name": "Sealed rescue and saved files",
@@ -265,9 +265,9 @@
         "controlled": 0,
         "storeIsolation": "disposable-encrypted-disk",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-22-proof.json",
-        "proofSha256": "53a491b116d859ca498bbdc0ff3955c8773e37ffe3805df23c2b00edf04f75ff",
-        "rawSummarySha256": "b195cc1f5e59eb61bff44d1665260acf5932b13fa4e3b0688d07cd47340a733e"
+        "proofPath": "output/release240-candidate6/browser-22-proof.json",
+        "proofSha256": "2ed0a5650b3b7161806679be4c489bcfd3ad480a54c1b4bd986dae8369c6d493",
+        "rawSummarySha256": "82d614e55ec390cfe5810213ab9710c88ffb272635a38516b19b40a07004cc18"
       },
       {
         "name": "Rescue activation and review",
@@ -276,9 +276,9 @@
         "controlled": 0,
         "storeIsolation": "disposable-encrypted-disk",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-23-proof.json",
-        "proofSha256": "9f85015f1e6d4a87266c5f8a80f541b7b0f275b3dd59a46b6f431b48fa345d40",
-        "rawSummarySha256": "4da7b264563beba2fef447cca6bafdd934259f2e9665858f8e9822ad2e264b76"
+        "proofPath": "output/release240-candidate6/browser-23-proof.json",
+        "proofSha256": "80995764a75ee512e8a0e4ad46bcbba3f10f267d65b3ff677de188db60b6c5a9",
+        "rawSummarySha256": "b592842f59a452e81130733b41cd20f7efe3b7b10693b3d5a32ce88464258bba"
       },
       {
         "name": "Strict browser release and update readiness",
@@ -287,9 +287,9 @@
         "controlled": 0,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-24-proof.json",
-        "proofSha256": "096d26fc2f5661e70a30371d8b5b2d27a209aec23a65d193adcfd12e64bb993a",
-        "rawSummarySha256": "8b4be7b8a6e1b4c829498afaf69519fb1555fcb601156f18cef99f79d19ffcf3"
+        "proofPath": "output/release240-candidate6/browser-24-proof.json",
+        "proofSha256": "d3c54dba0ec01a48a1d2ee57deddbd687967c15302ebaaf0c67f5bdc7438cf64",
+        "rawSummarySha256": "ec752e89c7b7406371a96a58c9836d578d25c89b4f97418368a012256db094b4"
       },
       {
         "name": "Station trial evidence",
@@ -298,9 +298,9 @@
         "controlled": 0,
         "storeIsolation": "disposable-encrypted-disk",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-25-proof.json",
-        "proofSha256": "ab21a08ea1133d42565de276eabbf58d60b45af51fd575874cb0d24f1a867e6b",
-        "rawSummarySha256": "8d9d293801295d6d51a0bbb572742998ea3c5530ae82bcdfe1ad17844925f8e1"
+        "proofPath": "output/release240-candidate6/browser-25-proof.json",
+        "proofSha256": "29816930e8b5ee72a9128948a0cab27fd10afa13728d300532a7e59df5ddaa6e",
+        "rawSummarySha256": "90e23b5eeac1ac77e4b32562f2d049d6ac5ae11c30027d57440c739dd2ab062e"
       },
       {
         "name": "Original register renewal",
@@ -309,9 +309,9 @@
         "controlled": 10,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-26-proof.json",
-        "proofSha256": "b8cb10ba7f14b8c2e4a930a8d9fb30c0f96b455d3daec5cde95590ae8566fb9d",
-        "rawSummarySha256": "005eb9a8ea6e9a40863c27698f0165980d1844b8e7307cda9ba8f909ffd3a654"
+        "proofPath": "output/release240-candidate6/browser-26-proof.json",
+        "proofSha256": "563fe950a244b21f3a00230f2f226a5454ccb77d4291fdf940af23f28dc8dc31",
+        "rawSummarySha256": "03e631173c8355f70eafa93abbc9e639866aaf875601652098d1550b07807c21"
       },
       {
         "name": "Physical stock count and handover",
@@ -320,9 +320,9 @@
         "controlled": 9,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-27-proof.json",
-        "proofSha256": "ec8c101173b0a2341d859ddfb2c62933f96081e8e87264b44a77f553cf3be353",
-        "rawSummarySha256": "a8f23d9c394c956895ccb777bc721262ef14a19119d5eee086a690e238932aaf"
+        "proofPath": "output/release240-candidate6/browser-27-proof.json",
+        "proofSha256": "856cde754c6f8a9ebca76b77f1aa4da3c4b7fd0b386f9af8eb653a0130097918",
+        "rawSummarySha256": "0c6a00f7c6b6d5698d27280b4730a8bc5a3f8d5ede9d7681804be26462b27257"
       },
       {
         "name": "Extra product codes and case quantities",
@@ -331,9 +331,9 @@
         "controlled": 0,
         "storeIsolation": "disposable-encrypted-disk",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-28-proof.json",
-        "proofSha256": "ec1d7f34bfb57ec3f9ab6f75f1e3e26902fd6df597b506f2a4ca5724b1c430ed",
-        "rawSummarySha256": "56e92a5942dfb9c315337994a5c123cbd291c1ca463ad75e79dcf4987866d4c6"
+        "proofPath": "output/release240-candidate6/browser-28-proof.json",
+        "proofSha256": "8265c38262ad4d13a24d1185469b0e08e2e0f38efe477c296ad24603842a60c7",
+        "rawSummarySha256": "fdbcd3e836a38bb2512d92f7b5b8105ed7237b9fe88c2c69298d12d5f29a47d9"
       },
       {
         "name": "Retailer CSV column matching",
@@ -342,9 +342,9 @@
         "controlled": 2,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-29-proof.json",
-        "proofSha256": "fc9cbb3fdd5721d599c599dec749bd6bea68f5fa24a619570fecd283bd4429de",
-        "rawSummarySha256": "9118a41d2ffe9de6ce36207a01f2c1fb7d720ea61ff4388428029149edc4b863"
+        "proofPath": "output/release240-candidate6/browser-29-proof.json",
+        "proofSha256": "8dca7e89b7f2dd856109332622f6bcea182c868997216a42ce7f3ff8f0a18188",
+        "rawSummarySha256": "22266ecc16bac5f1ae33b44c592011ad8b60182c3ac845589b6edb4540f69dfa"
       },
       {
         "name": "Protected history capacity component",
@@ -353,9 +353,9 @@
         "controlled": 6,
         "storeIsolation": "disposable-encrypted-disk",
         "componentFixture": true,
-        "proofPath": "output/release240-candidate3/browser-30-proof.json",
-        "proofSha256": "8fc9a3005038a81ff0d807bc6afe05bfbb867e3a665ac24252a29c0479b4b75d",
-        "rawSummarySha256": "411015137208871b2b58119207a405c7dd6f9f97397f435151cb267172699e1e"
+        "proofPath": "output/release240-candidate6/browser-30-proof.json",
+        "proofSha256": "afe698b716533233465ee05cf2d84b773e608c5ef25fb0930eb323243fd88291",
+        "rawSummarySha256": "f0bcfbec4eb601ecfa52773aa4686088af42b80fa9a91059a1f3cb614ebc8aa4"
       },
       {
         "name": "Employee permissions and exact approvals",
@@ -364,9 +364,9 @@
         "controlled": 3,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-31-proof.json",
-        "proofSha256": "070a96602e658900e29e65d0386d3ed6b0c1a4fece6d698623263b22237ff0c4",
-        "rawSummarySha256": "049130bc2855637acd70eb8bde1a59a83654ac490b03de58bd4f2cb5d286e0ae"
+        "proofPath": "output/release240-candidate6/browser-31-proof.json",
+        "proofSha256": "e52b7b1159925b09d175b4e074e88075d772f5bfc21b7a1ac364814ccda983bd",
+        "rawSummarySha256": "537430d4ae0b2f0c96afdb8c893d723d63da3da373c699eabbae33c9b3c2b877"
       },
       {
         "name": "Employee clock status and original action recovery",
@@ -375,9 +375,9 @@
         "controlled": 5,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-32-proof.json",
-        "proofSha256": "11120491699992a9876dfe072feb3fbcf87c0eb171a3ed2686e38c23fb589ad2",
-        "rawSummarySha256": "ab17a34b81001043ad95ba873953bb865786f07d3b82382f3c52d2398fc4bd22"
+        "proofPath": "output/release240-candidate6/browser-32-proof.json",
+        "proofSha256": "d50fa6590ff3a452cc08054f59764f118c18a1c137f034edabc7d34803acbb7b",
+        "rawSummarySha256": "65498e376d6754443fc66f7c80bc5f7220950c63dff2aae66662e600bec2c748"
       },
       {
         "name": "Scan-first receiving and private save boundaries",
@@ -386,9 +386,9 @@
         "controlled": 9,
         "storeIsolation": "disposable-encrypted-disk",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-33-proof.json",
-        "proofSha256": "96f7841e4befb30e38cb2c3d6fc154a6db82f3d24e43ac1b8d8cc4c33546e208",
-        "rawSummarySha256": "da8567ccb6aef6740e2747c4e25b3b0e8e4aeb7ff536c5f79c12180299d92b37"
+        "proofPath": "output/release240-candidate6/browser-33-proof.json",
+        "proofSha256": "e46eafb8c96a39437e0b99fe958278300b039d8723a041b4a128beb9a27a114f",
+        "rawSummarySha256": "47627ed4f7d82bd5cda1343bd44c9d04425ac710615dc5f07857cb74f3012f90"
       },
       {
         "name": "Legacy stock, staff and mailbox workflows",
@@ -397,9 +397,9 @@
         "controlled": 3,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-34-proof.json",
-        "proofSha256": "55e5bd27b9a80afa5f2c1d547dd9b3b80ebc60582d116e4754621d9e2f7a5303",
-        "rawSummarySha256": "4e39e3e8e0a967da023da08ace3e2195c5a28d6bf341b1e8d6e9ddfcbbe544b8"
+        "proofPath": "output/release240-candidate6/browser-34-proof.json",
+        "proofSha256": "6be90ab5f528dcd4af721c2d00f2a2ca9857e13b20848890369d3981fe4f77d4",
+        "rawSummarySha256": "6f6a6e438a541941e56e0c2d656a12b0bb5225e1c40756e8f20e819f5e042155"
       },
       {
         "name": "Legacy stock reporting and exports",
@@ -408,9 +408,9 @@
         "controlled": 0,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-35-proof.json",
-        "proofSha256": "d8826e43a64a462a474dbe7f61408e1527281b008595c4f806cf3a96cfb47251",
-        "rawSummarySha256": "b80e965817abdef0b92bea223f5247a6ac2dec0e88a538412f5a1106c7bfd7d3"
+        "proofPath": "output/release240-candidate6/browser-35-proof.json",
+        "proofSha256": "3dd12feda18255d58c87c41717624e8de86b7842fea406be7a39d40efa17888a",
+        "rawSummarySha256": "bb0a38fa1e2b65f7dd65ca7c702b810e3f2c0630b1f83c44a65e4a6bd19b0ad0"
       },
       {
         "name": "Consistent item availability and save scope",
@@ -419,9 +419,9 @@
         "controlled": 5,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-36-proof.json",
-        "proofSha256": "7492c19f5e731e84af0b6ef0a9afc7e1706dcf32f4aaac75e8d2c9416b7f9889",
-        "rawSummarySha256": "f16998f39e9b032cb6b7fd4f515c6f0ada01fc6656b337e10920758486f6df5a"
+        "proofPath": "output/release240-candidate6/browser-36-proof.json",
+        "proofSha256": "4df92c77edc3daefdee6ce8272b78e1b75900305f8dc11e6c101f5e205aba876",
+        "rawSummarySha256": "8ba31d938be6f0ad65ed2f8bf40371575d7510e35fdc303e57366246d4ca08e9"
       },
       {
         "name": "Private retail and staff screens during employee changes",
@@ -430,9 +430,9 @@
         "controlled": 11,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-37-proof.json",
-        "proofSha256": "e221fe913d57e1892c8da2e0ac6bc6f3628927a35caf377af060b42e8880cc2c",
-        "rawSummarySha256": "dd595c1dc3d2532ed1ce68fe15a32332d8c0b6a5a9d43e3e1b25179474e41b51"
+        "proofPath": "output/release240-candidate6/browser-37-proof.json",
+        "proofSha256": "9bacdd0639a64eb452f7b46714d6d282dc0069f53bc68114424be266d0eb05a3",
+        "rawSummarySha256": "97186184f2a3320131c67dc72ad6ea1b767f4a982b6170b4708afd78d41427cf"
       },
       {
         "name": "Original staff mutation receipts and time corrections",
@@ -441,9 +441,9 @@
         "controlled": 14,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-38-proof.json",
-        "proofSha256": "b4f6b5fce9b719976bfd7c02e4c44527bec5ac93e45d8135e5e8e5650d9195e0",
-        "rawSummarySha256": "d04bf1aed779d35e3c2259e22fec21b030b9f97a9d0b00faa26c8f97b1e63388"
+        "proofPath": "output/release240-candidate6/browser-38-proof.json",
+        "proofSha256": "7ff940f48a0e1fe64326431fff720d06b946198a8e6ed7e00bbbb253cfd4194c",
+        "rawSummarySha256": "7b5760724418c3f48174683f4bd753c367ed9fe54ca162515ca21ac55343d1a2"
       },
       {
         "name": "Private accounting review and downloads",
@@ -452,9 +452,9 @@
         "controlled": 10,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-39-proof.json",
-        "proofSha256": "3a0a7625a380ca3728a013e30a7e9cdeaa452989b3dffef8d2101d1f32aa0c6c",
-        "rawSummarySha256": "4183ff1404c34c06c050b42a33118c50dfa6560a482ea62594f6823508658d68"
+        "proofPath": "output/release240-candidate6/browser-39-proof.json",
+        "proofSha256": "a21123159b04b3f236367d2ff5c46a0bc3534dd292bdf6b0b5ee449b36987fd6",
+        "rawSummarySha256": "ee6f7202a6b448cff5dbf8175b27233789baf48afc7e44cce23dc77b7336be55"
       },
       {
         "name": "Private existing-label views and exact upload recovery",
@@ -463,9 +463,9 @@
         "controlled": 16,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-40-proof.json",
-        "proofSha256": "9cb94011cee7d97e58c442d289a7aacd9867b3f691a1893b60641f561163c900",
-        "rawSummarySha256": "22fbe614235d86c225bd8443099ce2430e7fdb710d55ca392d9e743e2710e9f9"
+        "proofPath": "output/release240-candidate6/browser-40-proof.json",
+        "proofSha256": "19feebd18adb61b47d6a56713a0f615768dd780fd116560b03781b382ce50694",
+        "rawSummarySha256": "df7dfb5e6bcdecb3b48283b3467eb8c18ec29e57fd36f9b3637e8c137b42264d"
       },
       {
         "name": "Protected retail price-tag batches and original queue recovery",
@@ -474,9 +474,9 @@
         "controlled": 12,
         "storeIsolation": "disposable-encrypted-disk",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-41-proof.json",
-        "proofSha256": "864653f6e290502c338e6e312f0121123f121d12957675a50c43f542998ca629",
-        "rawSummarySha256": "032cfedbea13d653efa00599975d477c29c45cf6c12715e1d0305d4d6a85f571"
+        "proofPath": "output/release240-candidate6/browser-41-proof.json",
+        "proofSha256": "54accfffa0242ad56b497192b481fc3d852dc2f93728e9d1b82f3055147b0aeb",
+        "rawSummarySha256": "1a97c4f91ed89bb0dc5190cbc177a7287f3a30de5b42fe811962cae2fc4dd84e"
       },
       {
         "name": "Price-tag owner lease and policy boundaries",
@@ -485,9 +485,9 @@
         "controlled": 13,
         "storeIsolation": "disposable-encrypted-disk",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-42-proof.json",
-        "proofSha256": "c880b70f4b699be141875157593719b0051a7bcd3688893003d65e5b0b5e7a20",
-        "rawSummarySha256": "f48950ce7a1cb5a452b13cdd26b7cdaa11b750c0e6e4c55fb502e161623d0561"
+        "proofPath": "output/release240-candidate6/browser-42-proof.json",
+        "proofSha256": "139f4f7d231428b1986d855dc5881e53add39830036c94801e3f1bba06593399",
+        "rawSummarySha256": "a629c7eaf3b22ce73789bb49d2e8ecaf2805dd312ae3feb950e3eaf073002eca"
       },
       {
         "name": "Canonical protected owner health and recovery",
@@ -496,9 +496,9 @@
         "controlled": 10,
         "storeIsolation": "disposable-encrypted-disk",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-43-proof.json",
-        "proofSha256": "5172b26ca6d0a25f1b096d6181be9bf94bd86f1b92840da2e69f53b42d067c46",
-        "rawSummarySha256": "a7e876d63d568612d4555300c45c81f95491d8b840d3cc119556b42639cdc5c1"
+        "proofPath": "output/release240-candidate6/browser-43-proof.json",
+        "proofSha256": "78a46fc026f46685995c0606c49b90be336ef0f2fe7b75811b7d843cd75c1c19",
+        "rawSummarySha256": "175542866f29b0ec8e6adb4a4ec99c676bae9ae742a5a94aed9c10e679e80f29"
       },
       {
         "name": "Owner health and private support export",
@@ -507,9 +507,9 @@
         "controlled": 6,
         "storeIsolation": "disposable-encrypted-disk",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-44-proof.json",
-        "proofSha256": "da79c60a2caadea4b8480e0a0e3bac544a8e856d693f2ae93606ada11d7bea9c",
-        "rawSummarySha256": "abe2941c985df1a16255c5e3d8201633641a3ab2e8a45048fb48c40897904c7c"
+        "proofPath": "output/release240-candidate6/browser-44-proof.json",
+        "proofSha256": "2957e8c6a6db4853208af9eee9acf4e8a12765cd39391fc8dbaf8b4e41242a45",
+        "rawSummarySha256": "4d324d44a0ab99ddfa8d4f3febd414a78eae27ed38972d3ef87aa1e827fff46e"
       },
       {
         "name": "Original receipts drawers and retail CSV",
@@ -518,9 +518,9 @@
         "controlled": 3,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-45-proof.json",
-        "proofSha256": "833a9a0b9f1196ebdd459786e8be654b8eea1a8649d502d528700f43e1ab64c9",
-        "rawSummarySha256": "9dee5af90691f97449ecfea5fdf976f62a9d809063f54fc198bafd6b266dba87"
+        "proofPath": "output/release240-candidate6/browser-45-proof.json",
+        "proofSha256": "08fd30c08519c6b975fa4e262d23de20a3df066aafe1ae0b8757514180ed4e85",
+        "rawSummarySha256": "70c0f6228f2070d9667281d86039c561b3c96068264bb4e1b52c826a8793b162"
       },
       {
         "name": "Report employee scope and local downloads",
@@ -529,20 +529,42 @@
         "controlled": 5,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-46-proof.json",
-        "proofSha256": "88cd884d0495709171350f587899ccbf85ab08a3c79d0555169fb3174e10a7ff",
-        "rawSummarySha256": "20fec98ee445de11d66977999b1eff3d655864cd2f90df63a50ec1df9c8eeda0"
+        "proofPath": "output/release240-candidate6/browser-46-proof.json",
+        "proofSha256": "1e75e36a2c905c2fb64c0bae13bcba3ae74b17bf38b55b5e526e8c9c44fed8cb",
+        "rawSummarySha256": "0381c7c01d733ee05db29763947d92daeef7475aaf15f50bf7d4a87389423496"
       },
       {
         "name": "Two-box shipping PIN recovery payment and labels",
         "runner": "tests/shipping240-checkout-run.mjs",
-        "assertions": 24,
+        "assertions": 28,
         "controlled": 0,
         "storeIsolation": "memory",
         "componentFixture": false,
-        "proofPath": "output/release240-candidate3/browser-47-proof.json",
-        "proofSha256": "df93e98580eed81777310de371dcaac051be7609c8658b93cdb5699731d47bf6",
-        "rawSummarySha256": "97556a87109b5e12af67201d6d3d4d886608cbf604a3f881f5676203f4238ad1"
+        "proofPath": "output/release240-candidate6/browser-47-proof.json",
+        "proofSha256": "9fe0fa48c77cb4c87093f1474c2d62e44b85cd5fe3479f4c72a1ed7bd5aaa1d5",
+        "rawSummarySha256": "b5b897dd518cedc58a20c294b76cbf8942a484720762970f15b8b9ea8a81ddfa"
+      },
+      {
+        "name": "Quick shipping deliberate keyboard payment",
+        "runner": "tests/shipping240-checkout-run.mjs",
+        "assertions": 19,
+        "controlled": 0,
+        "storeIsolation": "memory",
+        "componentFixture": false,
+        "proofPath": "output/release240-candidate6/browser-48-proof.json",
+        "proofSha256": "706593cb83245899e17201c9ef219c944bf30af1b674af99d75126b90b7ffecf",
+        "rawSummarySha256": "f93af58c76db14818b3e923feb61e9a95595d572bfc41c8242ee421a8e88e2ca"
+      },
+      {
+        "name": "Protected shipment reports and private CSV during employee changes",
+        "runner": "tests/shipping-report-private240-run.mjs",
+        "assertions": 30,
+        "controlled": 13,
+        "storeIsolation": "memory",
+        "componentFixture": false,
+        "proofPath": "output/release240-candidate6/browser-49-proof.json",
+        "proofSha256": "6e51144260514d7b0ca8cb1156edb0a51ab61b504b3311d3c56bf1439f5009d7",
+        "rawSummarySha256": "2c80fb209e6f0f3451747fed269ffbee8d2aaee55eab0b2d15643c59a541a3ab"
       }
     ]
   },
@@ -563,7 +585,5 @@
     "Production signing, publisher custody and coordinated cluster-update commissioning",
     "Observed novice tasks and screen-reader acceptance"
   ],
-  "financialColdStateComplete": false,
-  "status": "superseded_pending_cash_intent_release_gate",
-  "supersededCheckpoint": "output/release240-candidate3/Software-Verification-superseded.json"
+  "financialColdStateComplete": false
 }
