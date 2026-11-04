@@ -1,0 +1,26 @@
+{
+  "scope": "Carrier invoice native approval fence",
+  "baseline": "62548d1451f55f5e7a774e62db65cb23305c5b32",
+  "tests": 64,
+  "newProtectedRegressions": 5,
+  "fail": 0,
+  "skip": 0,
+  "beforeFix": {
+    "tests": 5,
+    "pass": 1,
+    "fail": 4
+  },
+  "hashes": {
+    "lib/carrier-billing-store.mjs": "a449197d79970d9d50b5c655ee50408862ab5e90556381cfb4acab0eccf2f9f4",
+    "tests/carrier-billing-native-review240.test.mjs": "38eb25284bfe8cca4b238ce7eb086ab94036a2dc2b5a0b2d3b9ad0f4fa808691",
+    "output/billing-native-review-before.log": "e6db7a859c85520c2b7638f6bc783ff284004a620bbb0e8193a22804b1201f9b",
+    "output/billing-native-review-node.log": "d33b3f49bbbc718fa5afb80f802d652de783fe48d454bde3098d331130bb6962"
+  },
+  "actualContinuityNativeLockWait": true,
+  "originalOwnerEmployeeStationErrorsPreserved": true,
+  "postCommitOriginalResultRecoveryPreserved": true,
+  "schemasLimitsVersionChanged": false,
+  "realStoreTouched": false,
+  "physicalDevicesUsed": false,
+  "wholeReleaseGatesRun": false
+}
