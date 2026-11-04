@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {digest,nodeCounts,sourceHashes,testHashes} from '../scripts/release/release-proof.mjs';
 import {requireTestStorageScope,testChildEnvironment,testNodeArguments} from '../lib/test-storage-scope.mjs';
 
-const testStorageScope=requireTestStorageScope(),root=path.resolve(fileURLToPath(new URL('..',import.meta.url))),out=path.join(root,'output/e18-backend-guarded');
+const testStorageScope=requireTestStorageScope(),root=path.resolve(fileURLToPath(new URL('..',import.meta.url))),out=path.join(root,'output/e18-backend-current');
 assert.equal(process.version,'v24.22.1');
 const runtime=path.join(root,'runtime/node.exe'),runtimeSha256=digest(await readFile(runtime));
 assert.equal(path.resolve(process.execPath).toLowerCase(),runtime.toLowerCase());

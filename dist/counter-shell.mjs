@@ -54,7 +54,7 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
   if(key===layoutKey)return;
   // A changed preference never closes, replaces or moves focus in an active task.
   const focused=document.activeElement,typing=focused?.closest?.('main')&&focused.matches('input,select,textarea,[contenteditable=true]');
-  if(document.querySelector('dialog[open],main [aria-busy=true],main[aria-busy=true]')||typing||primary.contains(focused)||document.getElementById('fast-more-tools')?.open)return;
+  if(document.querySelector('dialog[open],main [aria-busy=true],main[aria-busy=true]')||typing||primary.contains(focused)||originalNav?.contains(focused)||document.getElementById('fast-more-tools')?.open)return;
   const ids=preset.actions.map(action=>actions[action]),buttons=ids.map(id=>document.getElementById(id));if(buttons.some(button=>!button))return;
   tools.organize(ids);for(const button of buttons){button.classList.remove('cs-package-task','cs-package-task-first');move(button,primary);}layoutKey=key;renderKey='';primary.dataset.workspace=key;primary.style.setProperty('--workspace-actions',String(buttons.length));workspaceLabel.textContent=preset.name+' workspace';primary.setAttribute('aria-label',preset.name+' shortcuts');
  }
