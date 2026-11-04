@@ -8,7 +8,7 @@ For every group: reproduce in an isolated store; implement; check employee chang
 
 Implementation is separate from acceptance. A provider setup field does not establish an integration. A simulated printer does not establish a physical print. A capacity warning is not a finished archival lifecycle. Live account, hardware, store-network and novice-user checks stay explicit.
 
-Current status: 23 implemented, 5 partial, 0 in progress, 26 queued. This is progress through the roadmap, not completion of the whole project.
+Current status: 23 implemented, 6 partial, 0 in progress, 25 queued. This is progress through the roadmap, not completion of the whole project.
 
 ## 1. Fix safety and remove dead ends
 
@@ -64,7 +64,7 @@ Current status: 23 implemented, 5 partial, 0 in progress, 26 queued. This is pro
 
 | ID | Improvement | Implementation | Acceptance |
 | --- | --- | --- | --- |
-| A06 | Give the owner one privacy-safe health and support report | queued | not tested |
+| A06 | Give the owner one privacy-safe health and support report | partial | software verified |
 | A07 | Record cost evidence at sale before offering historical item margin | queued | not tested |
 | R06 | Real processor/terminal integration and tender reconciliation | queued | not tested |
 | R08 | Drawer custody, blind count, variance review and deposit tracking | queued | not tested |
@@ -122,6 +122,14 @@ Tracked source/test-bound runners, immutable browser execution proofs, an indepe
 Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `scripts/release/README.md`, `tests/vendor-checkout237.test.mjs`, `tests/browser-isolation237.test.mjs`, `tests/source-text237.test.mjs`, `docs/implementation/Software-Verification-2.37.0.json`.
 
 Remaining: A production application signing identity/publisher trust, clean-clone signed-runtime and pinned browser/axe-tool provisioning, and commissioned coordinated cluster upgrades/rollback remain open.
+
+### A06 — Give the owner one privacy-safe health and support report
+
+Owner settings health/support UI, bounded native v3 financial reader, current saved queue/test provenance, anonymous export, original authority/head checks and opening/closing review filters are implemented. Protected three-register TLS and independent-key recovery tests preserve original money, UUIDs, tax pennies, station drawers and printer bindings. Forty canonical browser assertions include ten controlled employee/fresh-PIN checks. No automatic retry, cold activation, new canonical writer or store-ready certification.
+
+Evidence: `docs/implementation/A06-Owner-Health-Design.md`, `docs/implementation/A06-Owner-Health-Verification.json`.
+
+Remaining: Complete source-consumer closure and bounded reducers before any future cold v4 activation; native v3 owner-health reader integration is now exercised. Run whole-release gates and deliver the reviewed next-release union. Commission actual equipment, carrier/payment accounts, network/recovery and novice use in the store.
 
 ### R01 — Supported record lifecycle and capacity forecasting before a valid employee is locked out
 

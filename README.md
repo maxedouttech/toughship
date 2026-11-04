@@ -1,4 +1,6 @@
-# ShipSimple 2.39.0 — Windows pack-and-ship counter
+# ShipSimple 2.40.0 candidate — Windows pack-and-ship counter
+
+The installed app and download remain at verified 2.39.0 while this 2.40.0 candidate undergoes its complete release gates.
 
 ShipSimple is a local Windows 11 shipping counter and cash/check register for a small pack-and-ship store. Its daily counter shows **sender, recipient, boxes and shipping options together**, with large controls and separate customer return and delivery addresses. **ShipSimple's saved paid receipt replaces Silver as the payment record for new shipments.** Old Silver ticket references remain historical.
 
@@ -6,7 +8,7 @@ FedEx and UPS are the daily defaults; the owner can explicitly enable supported 
 
 The default 20% markup is applied once to carrier cost; selected packing charges are added once. The register applies the manager's approved tax settings. Multi-box shipments retain every box's own weight, dimensions, tracking number and label. Test prices cannot be sold. New postage purchases require an exact saved, paid and unrefunded register source line.
 
-Version 2.39.0 adds measured history capacity, optional employee permissions and exact refund/discount approvals, direct clock actions, scan-first stock receiving, consistent Stop selling / Restore item controls, and reviewed batches of retail price tags. Private owner and label screens clear immediately when employees change; earlier accepted saves can be checked by their original identifier. Restoring unfinished work never takes payment, buys postage or prints. See the [current feature guide](docs/Counter-Features-2.39.0.md), [validation report](docs/Validation-Report-2.39.0.md) and [54-item implementation plan](docs/implementation/Implementation-Plan.md).
+Version 2.39.0 adds measured history capacity, optional employee permissions and exact refund/discount approvals, direct clock actions, scan-first stock receiving, consistent Stop selling / Restore item controls, and reviewed batches of retail price tags. Private owner and label screens clear immediately when employees change; earlier accepted saves can be checked by their original identifier. Restoring unfinished work never takes payment, buys postage or prints. See the [current candidate guide](docs/Counter-Features-2.40.0.md), [validation report](docs/Validation-Report-2.40.0.md) and [54-item implementation plan](docs/implementation/Implementation-Plan.md).
 
 Version 2.35.0 adds protected history archiving and a safe retired-item list. Owner settings include Saved history & space; stopped zero-stock items can free working catalog slots without losing their original receipts, barcodes or stock history.
 
