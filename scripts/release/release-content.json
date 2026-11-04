@@ -224,7 +224,9 @@
     "implementation/R01-Original-Payment-Guards-Verification.json",
     "implementation/R01-Return-Fee-Native-Fence.md",
     "implementation/R01-Return-Fee-Native-Fence-Verification.json",
-    "implementation/Shipping-Checkout-Resume-2.40.md"
+    "implementation/Shipping-Checkout-Resume-2.40.md",
+    "implementation/R01-Carrier-Billing-Native-Fence.md",
+    "implementation/R01-Carrier-Billing-Native-Fence-Verification.json"
   ],
   "aliases": {
     "READ FIRST.txt": "docs/Windows-Quick-Start.txt"
