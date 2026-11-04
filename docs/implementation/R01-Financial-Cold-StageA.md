@@ -21,7 +21,7 @@ state reference; opening a reader does not clone a second complete projection.
   Checks run before and after asynchronous source work and iterator cleanup.
 * `checkCurrent()` also requires the original financial head, for reviews such as
   a stock count that must not save against concurrent movements.
-* Original request lookup, cumulative refund cents/quantities, and sorted stock
+* Current-projection request matches, cumulative refund cents/quantities, and sorted stock
   movement UUID pages are explicit reader operations. Returned originals do not
   gain provenance fields that would change financial or source fingerprints.
 * Ordered creation-date pages and exact UUID relations are explicit source
@@ -34,6 +34,12 @@ An engine advertising `financialColdStateAvailable:true` cannot fall back to
 `.read()` or legacy point getters. There is no Proxy or full cold materializer.
 The future cold source must supply a sorted movement-ID index and validated
 original point/scan adapters; collecting all financial records is not allowed.
+Request matches include immutable consumed-approval evidence and are explicitly
+marked `complete:false,coverage:'current_projection'`. The v3 projection cannot
+resolve a nonfinancial cart result pruned from its recent request window; a
+missing match is not permission to repeat an action. Stage B still needs the
+authenticated original-event UUID/result index before using this as a permanent
+retry or reservation proof.
 
 ## Converted consumers in this checkpoint
 
