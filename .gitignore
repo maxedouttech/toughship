@@ -5,6 +5,7 @@ tools/qa/.cache/
 .playwright-cli/
 *.tar.gz
 *.log
+/output-overview-reader-*.tap
 runtime/node.exe
 .env
 .env.*

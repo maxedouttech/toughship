@@ -1,0 +1,154 @@
+{
+  "format": "shipsimple-r01-shipping-overview-reader-verification-v1",
+  "baseCommit": "11b09788319cd0b5005f96cf314893693cde7f28",
+  "uiDependency": {
+    "original": "91b2a750ebb1c2650bda15165e7ea22f519634d8",
+    "local": "c988f7b8ff562f43d1e472de63ab5c25ffa70b86",
+    "mixedIntoReaderDelta": false
+  },
+  "sourceVersionUnchanged": "2.40.0",
+  "runtime": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "financialWriterChanged": false,
+  "storedSchemaChanged": false,
+  "capsRaised": false,
+  "coldActivated": false,
+  "costAtSaleActivated": false,
+  "fullRegisterFallback": false,
+  "oracle": {
+    "fullValidationRetained": true,
+    "buildFunctionBodyUnchanged": true,
+    "normalizedBodySha256": "a6370191dfcacebd1eeee123d57bdc7cafd30c560629226f1b138aced9a17617",
+    "dtoFingerprintCsvExact": true
+  },
+  "limits": {
+    "days": 366,
+    "selectedJobs": 10000,
+    "historyProjectionBytes": 67108864,
+    "jobPlaintextBytes": 8388608,
+    "protectedJobReadBytes": 16777216,
+    "csvBytes": 4194304,
+    "rows": 10000,
+    "dtoBytes": 16777216,
+    "fingerprintInputBytes": 134217728
+  },
+  "node": {
+    "command": [
+      "runtime/node.exe",
+      "scripts/release/run-node-validation.mjs",
+      ".",
+      "2.40.0",
+      "output/overview-reader-r01-node-proof2.json",
+      "output/overview-reader-r01-node2.tap"
+    ],
+    "counts": {
+      "tests": 3166,
+      "pass": 3166,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "newTests": 46,
+    "proof": "output/overview-reader-r01-node-proof2.json"
+  },
+  "browser": {
+    "command": [
+      "runtime/node.exe",
+      "scripts/release/run-browser-validation.mjs",
+      ".",
+      "2.40.0",
+      "tests/shipping-overview-reader-browser-run.mjs",
+      "output/playwright/shipping-overview-reader-r01-summary.json",
+      "output/overview-reader-r01-browser-proof2.json"
+    ],
+    "checks": 36,
+    "mainChecks": 16,
+    "controlledChecks": 20,
+    "strictCurrentSourceProofVerified": true,
+    "sourceStable": true,
+    "unrelatedPreserved": true,
+    "browserClosed": true,
+    "cleanup": {
+      "pid": 84172,
+      "exitCode": 0,
+      "portClosed": true,
+      "ownedResourcesOnly": true,
+      "isolation": {
+        "format": "shipsimple-disposable-browser-store-v1",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-health-canonical240-overview-JzAA5g",
+        "nonce": "213ace5b-bb6a-4aa9-8419-5457f4b5ca05",
+        "syntheticOnly": true,
+        "realStoreTouched": false,
+        "encryptedTemporaryFiles": true,
+        "identity": {
+          "device": "1991382611",
+          "inode": "26177172836757010",
+          "createdMs": 1793827927321.9768
+        }
+      },
+      "rootRemoved": true
+    },
+    "managedBrowser": {
+      "mode": "managed",
+      "name": "chromium",
+      "version": "157.0.8103.15",
+      "revision": "1252",
+      "executableSha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21",
+      "content": {
+        "files": 308,
+        "bytes": 467066989,
+        "sha256": "3c0f87977f1f0896acdefe2eec386507d6b5cff69b77f65ebd227dac4edaf514"
+      },
+      "acceptanceLabel": null
+    }
+  },
+  "diagnosticEvidenceNotAcceptance": [
+    "output-overview-reader-after1.log",
+    "output-overview-reader-after2.log",
+    "output/overview-reader-r01-browser-proof1.json",
+    "output/overview-reader-r01-node1.tap"
+  ],
+  "preservedFailedRoot": {
+    "path": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-health-canonical240-PmgVoT",
+    "untouched": true
+  },
+  "independentReview": {
+    "reviewer": "imports agent",
+    "scope": "Static reader/native capture/API source pass; no independent test rerun",
+    "concreteP0P1Found": false,
+    "uppercaseFinalFollowupReview": "Static rereview complete; no concrete P0/P1, no independent test rerun"
+  },
+  "fileSha256": {
+    "lib/shipping-overview-reader.mjs": "a1cb036a75dd8282c94f1bbdbc002a5dd920e663391581e157bb21b9051e78ce",
+    "lib/shipping-history-capture.mjs": "bb677e3d4cf95cb6c98087ab1bef90cefb6279f6fe4f29ee533e113993816146",
+    "lib/shipping-overview-api.mjs": "6802bec80dd30da27d988055c43f60d8b2ad0d862fb1ad7447f8f5b3c58f067f",
+    "lib/shipping-overview.mjs": "4f42553f43add7ecd27d8432c094a93513e909b4b54c2771798d5afab8ec7733",
+    "lib/store.mjs": "191ee0f30badf0b8123009f50052765b4770ce8260f35b33287012ad2b33f125",
+    "lib/shipment-store.mjs": "02458d928833e8e0701e8a6676b53204335524a1ce0db09835733f066c23bfd3",
+    "lib/api.mjs": "9dffb056be24a79c2c5736a6b9e81b76b0f02fb350e2bccf2f3e4b701d2da4d5",
+    "tests/shipping-overview-reader-r01.test.mjs": "e8c0f1d7f003a670d23aebfef1dfbb62b83a1a4c6ce978388fd61d28805b3c1a",
+    "tests/shipping-overview-native-r01.test.mjs": "1efb57130004d2e8e4ffb3eca56c6e6115cdb4b65c3c190ee3854d7f965b7329",
+    "tests/shipping-overview-reader-browser-server.mjs": "4872b09705d2a4d69716265fe5cd9f7cf5e97a8400efdb1d003fca7318b79421",
+    "tests/shipping-overview-reader-browser-flow.mjs": "9bc5c2830003813f0eb9b8b30c01cef3d6f46d9eb6f79ab38ce028be164133c6",
+    "tests/shipping-overview-reader-browser-run.mjs": "2afd926e443590d17a719b28087a1c67d1db042f9d911bd8b57121ed765a770b",
+    "tests/shipping-overview-fixture.mjs": "c7c345dffe937647d7308c511bd64583120ac918e196ca3a457915bdab84b920",
+    "tests/shipping-overview.test.mjs": "08a016ae561810e1df3774527f8866f162e213c885ff113d3490d9d58fd859e6",
+    "tests/private-output-followup240.test.mjs": "1be144c70f2fe7c172e465a9da1f49e0f2d9ff1bd1dd9392c3652b5835ac305f"
+  },
+  "artifactSha256": {
+    "output/overview-reader-r01-node-proof2.json": "19bf4fc4f7f1adedc6270d437a3a3a2cabdb29393d8b32c1e3307907725b09f8",
+    "output/overview-reader-r01-node2.tap": "3fa81d8b66410349c26af3483f42ee1b43b1918f668bc45028b85766405f912a",
+    "output/overview-reader-r01-browser-proof2.json": "982644d450b8bfcdfdae4233ec49dc30448d4b4f9a197cf3a360d2cc4bd8fdac",
+    "output/overview-reader-r01-browser-proof2-raw-summary.json": "8b6c19c7f6b52f7d59d5f9c953de3e161dc8ac84fee95014c04da84e65f2f70f",
+    "output/overview-reader-r01-browser-proof2-run.log": "4fe49c1a85e8fcffeb7859978653268ec7753207d9251a9ee03e132657554766",
+    "output/playwright/shipping-overview-reader-r01-narrow.png": "8dddd02c8ecfc9fd96acf92bc36d474c40cf0c415dd04d5a6c1d95ba6c9c9275"
+  },
+  "realStoreTouched": false,
+  "physicalAcceptance": false,
+  "published": false,
+  "R01Complete": false
+}
