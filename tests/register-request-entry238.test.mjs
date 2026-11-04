@@ -19,6 +19,17 @@ for(const replacement of ['other employee','new sign-in generation'])test('a del
  assert.ok([401,409].includes(result.status),JSON.stringify(result.body));assert.ok(['owner_operator_changed','STAFF_SIGN_IN_CHANGED'].includes(result.body.code));assert.deepEqual(f.register.read(),before);
 });
 
+test('a purchasing request waiting for another catalog-reference save retains its entry employee',async t=>{
+ const f=await fixture(t),started=Promise.withResolvers(),release=Promise.withResolvers();let secondBodyRead=false;
+ const held=f.post('/api/inventory-purchasing/SYNTHETIC-gate',{}, {onBody:async()=>{started.resolve();await release.promise;}});
+ t.after(()=>release.resolve());await started.promise;
+ const waiting=f.post('/api/inventory-purchasing/suppliers',{requestId:randomUUID(),name:'SYNTHETIC must not adopt later employee',active:true},{onBody:async()=>{secondBodyRead=true;}});
+ await new Promise(resolve=>setImmediate(resolve));assert.equal(secondBodyRead,false,'The second request is waiting for the original store reference gate');
+ await f.signIn(1);release.resolve();await held;const result=await waiting;
+ assert.equal(result.status,409,JSON.stringify(result.body));assert.equal(result.body.code,'STAFF_SIGN_IN_CHANGED');
+ const current=await f.get('/api/inventory-purchasing');assert.equal(current.status,200,JSON.stringify(current.body));assert.equal(current.body.suppliers.length,0,'No supplier was written under the later employee');
+});
+
 for(const replacement of ['other employee','new sign-in generation'])test('an owner-only register write retains its original '+replacement+' boundary before reading the body',async t=>{
  const f=await fixture(t),before=structuredClone(f.register.read()),payload={requestId:randomUUID(),expectedRevision:before.settings.revision,taxRules:Object.fromEntries(['products','packing','postage','services'].map(key=>[key,{exempt:true}])),acceptChecks:true,receiptFooter:'SYNTHETIC reviewed owner change'},result=await f.post('/api/register/settings',payload,{onBody:()=>f.signIn(replacement==='other employee'?1:0)});
  assert.ok([401,409].includes(result.status),JSON.stringify(result.body));assert.ok(['owner_operator_changed','STAFF_SIGN_IN_CHANGED'].includes(result.body.code));assert.deepEqual(f.register.read(),before);
