@@ -70,12 +70,63 @@ originals and recheck access before returning.
 | --- | --- |
 | Remaining register internal reads | Replace paid-cart/payment-return and internal synchronous sale/report projections before activation; API receipt/search conversion does not make those internal paths cold-safe. |
 | Register internal totals / settlements | The read-only cash drawer and summary-report APIs are converted. Internal synchronous `publicState`, financial write totals and settlement projections still need conversion before activation; closed till data must never become a live drawer. |
-| Retail / accounting / shipping reports | Bounded aggregation and point source closures; current head/fingerprint checks; no full-cold source materialization or invented historical retail cost. |
+| Accounting / shipping reports | Retail reports now use the bounded reader described below. Accounting and shipping still need bounded aggregation and point source closures; current head/fingerprint checks; no full-cold source materialization or invented historical retail cost. |
 | Purchases, manual continuation, forwarding, closeout | Async preparation with synchronous trusted final guards under the same original store/authority. Missing or unreadable originals cannot authorize payment/label replay. |
 | Account / mail / notification validators | Reserved for the collaborating backend agent after private UI race fixes. Preserve original invoice/tax/payment/forwarding/notification source identities. |
 | Canonical financial graph validator | Async point/stream sale/cart/refund/stock/fulfillment/till/approval closure with original body/hash verification. Keep pure v3 validator and original UUID reservations. |
 | Portable / backup / continuity union | Select and validate the same committed source prefix, original financial and private-family links, independent-key recovery and signed continuity. Keep prepared/orphan files excluded. |
 | Optional E20 tag-batch family | On integration, retain stable current/retired item anchors and device-local queue binding IDs; do not guess schema availability or current measurements in an older source union. |
+
+## Retail report reader
+
+`retail-report-reader.mjs` now serves the existing retail report API. The pure v3
+builder remains as an independent compatibility oracle. All ten report types,
+date/register/item/low-stock filters, current and retired catalog views, historical
+item names, original refund pennies, JSON row order and capture fingerprints keep
+their existing meaning. Current costs and historical profit remain unreported.
+
+The first pass streams original sales/refunds into derived counters. Distinct
+receipt counts are deduplicated within each original record, rather than retaining
+global sets of financial IDs. Original receipt points, current/retired item points
+and historical item-reference points use separate bounded LRU caches (64 entries
+and 2 MiB each). Derived groups are capped at 20,000 / 8 MiB and register metadata
+at 64 KiB. The calendar cache retains 512 entries. A supported view that exceeds
+those bounds asks for fewer dates, one register or one item; no original records
+or totals are silently truncated.
+
+Detail/refund/movement rows use a second explicit ordered-index pass; stock uses
+the ordered catalog-reference index. Two ordered event streams are merged without
+collecting their financial bodies. The original capture JSON is hashed a row at
+a time. Only the requested page is retained (at most 500 rows / 2 MiB). CSV rows
+use the same formatter in bounded chunks, preserving the existing 32 MiB export
+budget, BOM, quoting, formula neutralization and leading-zero barcodes.
+
+Canonical cumulative refund and financial graph validation remains the original
+source's responsibility. The reducer checks individual record/line money and
+named source links, but does not recreate a global refund projection to revalidate
+an already validated journal. A future cold adapter must first satisfy the full
+canonical graph/authenticated-index closure; this conversion alone cannot enable
+it. Original employee generation, station, owner lease and current head are checked
+across awaited source reads and before returning rows or CSV. No write, external
+purchase retry, schema migration or cold activation is introduced.
+
+Verification includes genuine canonical activity across two stations, check/cash
+payments, discounts, fractional tax, partial refunds, rename/inactive/retirement
+and historical-only item cases. A larger case uses 260 actual paid sales and 260
+actual refunds (520 matching detail rows), while a three-row result page has the
+same complete capture hash and CSV as the v3 oracle. This is report-conversion
+evidence, not the later 100,000-event financial lifecycle acceptance workload.
+
+The retail checkpoint passes 291 focused/related Node tests and 36 full-app Chrome
+checks, including three controlled existing receipt/drawer/export recovery cases.
+The browser additionally checks 127 genuine item-history rows across two pages,
+complete integer totals, the exact v3 capture fingerprint, raw intercepted CSV
+bytes including the BOM, current stock and movement attribution. Download clicks
+are intercepted; no physical file download or printing is asserted. All business
+fixtures in that browser run are memory-only; source hashes stay fixed and the
+owned browser/allocated loopback port are closed. The separate corrected report
+sign-in UI checkpoint has its own 41 Node and 16 browser / five-race evidence;
+those overlapping tests are not added to the 291 as new unique coverage.
 
 ## Later stages remain separately gated
 
