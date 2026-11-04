@@ -209,7 +209,17 @@
     "implementation/P1-Private-Imported-Label-Views.md",
     "implementation/E20-Batch-Retail-Tags.md",
     "implementation/E20-Batch-Retail-Tags-Verification.json",
-    "implementation/E20-Private-View-Identity-P2.md"
+    "implementation/E20-Private-View-Identity-P2.md",
+    "implementation/R01-Financial-Cold-StageA.md",
+    "implementation/R01-Financial-Reader-Link-Validators.md",
+    "implementation/R01-Report-View-Signin-Check.md",
+    "implementation/R01-Accounting-Reader-Closure.md",
+    "implementation/R01-Cart-Reader-Closure.md",
+    "implementation/A06-Owner-Health-Design.md",
+    "implementation/A06-Owner-Health-Verification.json",
+    "implementation/StageA-2.40-Integration.md",
+    "implementation/StageA-2.40-Verification.json",
+    "implementation/A05-Reproducible-QA-Toolchain.md"
   ],
   "aliases": {
     "READ FIRST.txt": "docs/Windows-Quick-Start.txt"

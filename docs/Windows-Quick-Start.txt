@@ -1,8 +1,8 @@
-SHIPSIMPLE 2.39.0 - WINDOWS 11 QUICK START
+SHIPSIMPLE 2.40.0 - WINDOWS 11 QUICK START
 Software guide - November 4, 2026
 
 INSTALL AND OPEN
-1. Extract the complete ShipSimple-Windows-2.39.0.zip to a permanent folder.
+1. Extract the complete ShipSimple-Windows-2.40.0.zip to a permanent folder.
 2. Open Start ShipSimple.cmd.
 3. Use the same Windows account each day for this PC's protected records.
    Staff do not need to open a terminal or install development tools.
@@ -210,5 +210,17 @@ label instead of buying again. Keep uncertain work for recovery review.
 The hosted web preview shows the interface. Protected records, keys, backups
 and local printing use the Windows app. Software tests use synthetic data;
 real account, physical hardware, store failover and novice workflow checks
-remain separate acceptance work. Read Validation-Report-2.39.0.md and
+remain separate acceptance work. Read Validation-Report-2.40.0.md and
 Counter-Staff-Guide.txt for the current evidence and daily routine.
+
+OWNER HEALTH AND SAVED WORK IN 2.40
+
+Store settings > Store health & support shows saved work that needs attention,
+backup age, saved equipment tests and measured record space. Open the suggested
+tool to check its original saved result. Checking health never charges a customer,
+buys postage, prints a label or retries a held job.
+
+Save support summary creates a local file without customer details, employee or
+register names, label documents, passwords, PINs or original request IDs.
+A configured device or saved test does not mean it is connected right now.
+
