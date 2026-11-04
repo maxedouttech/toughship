@@ -49,12 +49,12 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
  const workspaceLabel=el('span','Standard workspace','cs-workspace-label');workspaceLabel.id='cs-workspace-label';identity.append(workspaceLabel);
  const actions={ship:'station-new-shipment',returns:'station-returns',register:'station-register',packages:'station-packages',items:'station-inventory','mail-receive':'station-mail-receive','mail-collect':'station-mail-collect','mail-renew':'station-mail-renew'};
  let navigationReady=false,layoutKey='';
- function applyNavigation(){
-  if(!navigationReady)return;const s=getContext?.()?.state,value=s?.dailyWorkspace,preset=workspacePreset(validPublicWorkspaceLayout(value)?value.preset:'standard'),key=preset.id;
+ function applyNavigation({initial=false}={}){
+  if(!navigationReady)return;const s=getContext?.()?.state,value=s?.dailyWorkspace,preset=workspacePreset(!initial&&validPublicWorkspaceLayout(value)?value.preset:'standard'),key=preset.id;
   if(key===layoutKey)return;
   // A changed preference never closes, replaces or moves focus in an active task.
-  const focused=document.activeElement,typing=focused?.closest?.('main')&&focused.matches('input,select,textarea,[contenteditable=true]');
-  if(document.querySelector('dialog[open],main [aria-busy=true],main[aria-busy=true]')||typing||primary.contains(focused)||originalNav?.contains(focused)||document.getElementById('fast-more-tools')?.open)return;
+  const focused=document.activeElement,typing=focused?.closest?.('main')&&focused.matches('input,select,textarea,[contenteditable=true]')&&(focused.isContentEditable||focused.value!==focused.defaultValue);
+  if(!initial&&(document.querySelector('dialog[open],main [aria-busy=true],main[aria-busy=true]')||typing||primary.contains(focused)||originalNav?.contains(focused)||document.getElementById('fast-more-tools')?.open))return;
   const ids=preset.actions.map(action=>actions[action]),buttons=ids.map(id=>document.getElementById(id));if(buttons.some(button=>!button))return;
   tools.organize(ids);for(const button of buttons){button.classList.remove('cs-package-task','cs-package-task-first');move(button,primary);}layoutKey=key;renderKey='';primary.dataset.workspace=key;primary.style.setProperty('--workspace-actions',String(buttons.length));workspaceLabel.textContent=preset.name+' workspace';primary.setAttribute('aria-label',preset.name+' shortcuts');
  }
@@ -126,5 +126,5 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
  document.addEventListener('shipsimple:shared-update',event=>{if((event.detail?.domains||[]).some(d=>['all','register','inventory-purchasing','workspace-layouts'].includes(d)))refresh({force:true});});
  const timer=setInterval(()=>{if(document.visibilityState==='visible')refresh();},2500);
  const fitHeader=()=>{document.documentElement.style.setProperty('--cs-header-height',Math.ceil(header.getBoundingClientRect().height)+'px');document.documentElement.style.setProperty('--cs-viewport-width',document.documentElement.clientWidth+'px');};new ResizeObserver(fitHeader).observe(header);fitHeader();refresh({force:true});
- const controller={refresh,selectCart,registerNavigation(){navigationReady=true;applyNavigation();renderKey='';render();},get requestedCartId(){return allowed()?chosen():null;},get selectedCartId(){return cart?.status==='open'?cart.id:null;},disconnect(){stopped=true;sequence++;clearInterval(timer);clearTimeout(expiryTimer);primary.removeEventListener('click',taskClicked);document.removeEventListener('close',taskClosed,true);tools.disconnect();}};header.counterShell=controller;return controller;
+ const controller={refresh,selectCart,registerNavigation(){if(navigationReady)return;navigationReady=true;applyNavigation({initial:true});renderKey='';render();},get requestedCartId(){return allowed()?chosen():null;},get selectedCartId(){return cart?.status==='open'?cart.id:null;},disconnect(){stopped=true;sequence++;clearInterval(timer);clearTimeout(expiryTimer);primary.removeEventListener('click',taskClicked);document.removeEventListener('close',taskClosed,true);tools.disconnect();}};header.counterShell=controller;return controller;
 }
