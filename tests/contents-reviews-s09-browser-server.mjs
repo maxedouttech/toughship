@@ -1,0 +1,2 @@
+import {createCanonicalHealthFixture} from './owner-health-canonical240-fixture.mjs';
+const fixture=await createCanonicalHealthFixture({shipments:0,tempPrefix:'shipsimple-contents-review-s09-',additionalTestFiles:['tests/contents-reviews-s09-browser-server.mjs','tests/contents-reviews-s09-browser-flow.mjs','tests/contents-reviews-s09-run.mjs']});console.log(JSON.stringify(fixture.metadata));for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>fixture.stop().then(()=>process.exit(0)));

@@ -1,3 +1,4 @@
+import {initContentsReviews} from './contents-reviews-ui.mjs';
 import {initCarrierCapabilities} from './carrier-capabilities-ui.mjs';
 import {initSupportHealth} from './support-health-ui.mjs';
 import {privateViewIdentity,privateViewAllowed} from './private-view-scope.mjs';
@@ -251,6 +252,7 @@ initCustomsEntry({getContext:getConnectionAccess});
 initPackaging({getContext:getConnectionAccess,invalidatePackage,announce});
 const shipmentDraftStyle=document.createElement('link');shipmentDraftStyle.rel='stylesheet';shipmentDraftStyle.href=new URL('./shipment-draft-ui.css',import.meta.url).href;document.head.append(shipmentDraftStyle);
 document.addEventListener('shipsimple:shipment-draft-replacing',()=>{localCustomer=null;const search=$('counter-customer-search'),status=$('customer-search-status');if(search)search.value='';if(status)status.textContent='Or enter a new recipient below.';suggestionControllers.forEach(controller=>controller.close());if($('save-customer-consent'))resetRecipientSave();});
+initContentsReviews({api,getContext,openOwner:openManager,dismissOwnerDialog:()=>document.getElementById('manager-dialog')?.close(),refreshContext:refreshConnectedState,announce});
 initShipmentDraftUI({api,getContext,onAnnounce:announce,onOpenSavedShipment:id=>openSavedShipment(id,{requireOpen:true}),canRestore:access=>access?.state?.restorePending||access?.state?.restoreReviewRequired?'Finish the restored-store review before continuing this shipment.':access?.state?.shipping?.hold||document.querySelector('#checkout-dialog[open],#manual-completion-dialog[open],#register-dialog[open]')?'Finish or save the transaction on screen before continuing this shipment. Your draft is kept.':true});
 initBoxBarcodes({api,getContext,refreshContext:refreshConnectedState,invalidatePackage,announce});
 initRegisterUI();
