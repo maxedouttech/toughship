@@ -25,6 +25,10 @@ The baseline independently reproduced one stale Blob before the fix. The tests
 use actual PIN/API/report flows against a disposable in-memory full-app server,
 intercept download clicks and touch no printer, payment provider or live account.
 Canonical register, full business state and staff shifts remain byte-identical.
+The 41 focused Node checks include displayed item-label matching with original
+UTF-8 separators, retired labels and leading-zero barcodes. The original UI
+punctuation is preserved; this also guards the text-encoding correction caught
+while expanding the separate retail-reader browser fixture.
 The owned browser and allocated fixture port are closed afterward. Expected
 startup 401/continuity 404 and deliberately aborted fetch resources are separate
 from uncaught browser errors; the final flow has no uncaught page errors.
