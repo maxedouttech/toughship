@@ -47,6 +47,24 @@ an owner approval or an original request-result/replay proof.
 
 ## Remaining checkpoints before API activation
 
+The second checkpoint, `createAccountingReaderSources`, is now implemented but
+also remains unused by runtime callers. It requires the native captured reader
+and an original-owner authorization callback, captures the original private-output
+employee guard before dependencies, and rechecks it after every awaited source.
+Relevant shipments use a 64-entry cache of named sale activity, not a lifetime
+sale-ID set. At most two full original shipments are read together and only the
+existing metadata whitelist is retained. The calendar cache is capped at 512.
+The exact old source-object framing combines the complete logical register bytes
+with the bounded private families and selected shipment views; the original
+128 MiB source guard is enforced independently of the fingerprint byte guard.
+Seven new collector tests compare legacy selection/complete JSON byte totals,
+including more than 10,000 irrelevant lifetime metadata rows, and hold replies at
+engine/private/shipment/measurement boundaries while changing the actual employee.
+They also verify missing relevant originals, later heads, unsupported readers and
+overbudget/invalid measurements fail clearly. This still does not activate the
+new CSV/ZIP path. The collector checkpoint passes a 103-test combined cohort;
+no browser coverage of a new active accounting path is claimed yet.
+
 1. Capture the original owner lease, actual employee generation and station before
    lazy dependencies; preserve the current request's private-output binding.
 2. Collect existing bounded private families and shipment metadata without a full
