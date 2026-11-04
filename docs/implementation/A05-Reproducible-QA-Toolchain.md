@@ -196,3 +196,7 @@ development executable was refused by the original exact-bundle guard before
 any fixture/summary/proof changed. Provisioning with the explicit reviewed
 npm10.9.2 JavaScript CLI also completed under24.22.1. These are corrected fresh
 results, not upgrades of the historical development-executor counts.
+
+## Current dialog-continuation follow-up
+
+The stock-count and address walkthroughs now wait for an explicit finished result before collecting their assertions. The pinned browser CLI can return a native-dialog notice while an already accepted confirmation or before-unload continuation is still running. A partially populated result is not passing evidence. The original 41 stock-count assertions (including nine controlled races) and 47 address/return-label assertions remain required and pass through the strict bundled-runtime wrapper on the isolated follow-up. This changes test completion handling only; it changes no application approval, address or stock behavior. Whole integrated release evidence still requires a fresh run after these test-source changes.
