@@ -62,3 +62,24 @@ test('opening a preview privately snapshots locators, memberships and family ava
 test('an original membership handle cannot change while its source read waits',async()=>{
  const f=await fixture(),member=f.open().requestMembership(f.oldest.requestId).memberships.find(row=>row.slot>=0);let arrived,release;const started=new Promise(resolve=>arrived=resolve),held=new Promise(resolve=>release=resolve),index=f.open({readOriginalEvent:async sequence=>{arrived();await held;return f.events[sequence-1];}}),pending=index.resolveMembership(f.oldest.requestId,member);await started;member.slot=199;member.recordId=randomUUID();release();const resolved=await pending;assert.equal(resolved.note.requestId,f.oldest.requestId);assert.equal(resolved.record.id,f.cart.id);
 });
+
+
+test('a caller head cannot expand the reviewed committed prefix while events are streaming',async()=>{
+ const f=await fixture(),prefix=f.events.slice(0,-1);validateRegisterHistoryRecords({events:prefix.map(event=>({path:'register/events/'+event.id+'.protected.json',data:event}))});
+ const reviewed={sequence:prefix.length,hash:prefix.at(-1).hash},head={...reviewed};
+ async function* changed(){for(let i=0;i<f.events.length;i++){if(i===1)Object.assign(head,f.head);yield f.events[i];}}
+ await assert.rejects(buildFinancialIndexPreview({...f.options,events:changed(),head,sourceGeneration:hash(reviewed)}),{code:'INDEX_PREFIX_CHANGED'});
+});
+
+test('an original-event provider cannot mutate the verified borrowed body during the async handoff',async()=>{
+ const f=await fixture();let borrowed,arm=false;const index=f.open({assertValidatedSourceNow:()=>{if(arm){arm=false;queueMicrotask(()=>{borrowed.patch.sales[f.sale.id].lines[0].unitPriceCents=198;});}return true;},readOriginalEvent:async sequence=>{borrowed=structuredClone(f.events[sequence-1]);arm=true;return borrowed;}});
+ const sale=await index.get('sales',f.sale.id);assert.equal(sale.lines[0].unitPriceCents,199);assert.equal(f.register.read().sales[f.sale.id].lines[0].unitPriceCents,199);
+});
+
+test('the measured JSON metadata snapshot cannot retain a hidden body or advertise an unmeasured family',async()=>{
+ const f=await fixture(),input=structuredClone(f.preview),ids=input.shards.filter(s=>s.kind==='identities').flatMap(s=>s.payload.rows),original=f.sale.id;
+ for(const shard of input.shards.filter(s=>s.kind==='identities')){const i=shard.payload.rows.indexOf(original);if(i>=0)shard.payload.rows[i]={privateBody:'x'.repeat(1024*1024),toString:()=>original,toJSON:()=>original};}
+ const absent=REGISTER_MAPS.find(map=>!input.maps.includes(map));assert.ok(absent);const measuredMaps=[...input.maps];input.maps.push(absent);input.maps.toJSON=()=>measuredMaps;
+ const index=openFinancialIndexPreview(input,{head:f.head,sourceGeneration:f.options.sourceGeneration,expectedDigest:f.preview.sha256,assertValidatedSourceNow:()=>true,readOriginalEvent:async sequence=>f.events[sequence-1]});
+ assert.ok(index.ids('sales').every(id=>typeof id==='string'));assert.equal(index.has(absent),false);assert.equal((await index.get('sales',original)).lines[0].unitPriceCents,199);assert.equal(ids.includes(original),true);
+});
