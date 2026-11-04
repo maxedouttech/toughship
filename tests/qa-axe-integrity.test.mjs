@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {testHashes,productionSources} from '../scripts/release/release-proof.mjs';
-const root=new URL('..',import.meta.url),asset='tests/vendor/axe-core/';
+const root=new URL('..',import.meta.url),asset='tests/qa-vendor/axe-core/';
 test('accessibility fixture assets retain exact pinned upstream source, minified bytes and licenses',async()=>{
  const source=JSON.parse(await readFile(new URL(asset+'SOURCE.json',root),'utf8'));assert.equal(source.name,'axe-core');assert.equal(source.version,'4.14.0');assert.equal(source.license,'MPL-2.0');assert.equal(source.integrity,'sha512-9WTZxEjsZ7b13TH8JPmbV2z8CHbl80/2hm3XPEG4JgNdQLK81IBRXmSxHfMAOkSqQeRxT/0dwNDz2GOm3zzpcQ==');assert.equal(source.unmodifiedUpstream,true);assert.equal(source.developmentOnly,true);
  const hashes=await testHashes(fileURLToPath(root));
