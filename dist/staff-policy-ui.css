@@ -1,0 +1,5 @@
+[data-staff-hidden="true"]{display:none!important}
+.staff-permission-home{margin:24px auto;padding:24px;max-width:780px;border:1px solid var(--line,#cbdcda);border-radius:20px;background:var(--surface,#fff);color:var(--text,#263f47)}
+.staff-permission-home h2{margin-top:0}
+
+.action-approval-dialog{width:min(680px,calc(100vw - 40px))}.action-approval-dialog .staff-actions{margin:0}.action-approval-dialog .staff-body{gap:16px}

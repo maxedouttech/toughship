@@ -87,7 +87,7 @@ test('legacy hashes remain unchanged before first count, strict protected count 
 
 test('count routes share protected read fencing and expose only owner posting/recovery/cleanup actions',()=>{
  for(const route of ['/api/stocktakes/list','/api/stocktakes/'+randomUUID()+'/review','/api/stocktakes/cleanup']){assert.equal(isReadOnlyBusinessRequest('GET',route),true);assert.equal(continuityRequestEffects('GET',route).capture,false);}
- for(const route of ['post','recovery','handover','resolve','cleanup'])assert.equal(staffPermission('POST',new URL('/api/stocktakes/'+route,'http://fixture.test')),'owner');assert.equal(staffPermission('POST',new URL('/api/stocktakes/count','http://fixture.test')),'counter');assert.deepEqual(storeNetworkChangeDomains('POST','/api/stocktakes/post'),['stocktakes','register']);assert.equal(continuityRequestEffects('POST','/api/stocktakes/count').recordIntent,true);
+ for(const route of ['post','recovery','handover','resolve','cleanup'])assert.equal(staffPermission('POST',new URL('/api/stocktakes/'+route,'http://fixture.test')),'owner');assert.equal(staffPermission('POST',new URL('/api/stocktakes/count','http://fixture.test')),'stock_count');assert.deepEqual(storeNetworkChangeDomains('POST','/api/stocktakes/post'),['stocktakes','register']);assert.equal(continuityRequestEffects('POST','/api/stocktakes/count').recordIntent,true);
 });
 
 test('entry-captured employee and owner lease reject a later sign-in rather than adopting it',()=>{

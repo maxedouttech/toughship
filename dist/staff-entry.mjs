@@ -1,3 +1,4 @@
+import {reflectStaffPolicy} from './staff-policy-ui.mjs';
 import {icon} from './counter-icons.mjs';
 const el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(css)n.className=css;return n;};
 
@@ -33,8 +34,8 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSet
  }
  function privateDialogClose(){suspendTask();for(const d of document.querySelectorAll('dialog[open]'))if(!(locking&&['customer-import-dialog','retail-inventory-dialog'].includes(d.id))&&!['staff-entry-dialog','manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)&&!(d.id==='readiness-dialog'&&ownerSetup())&&!(d.id==='staff-dialog'&&setupInProgress)&&!guidedStaffSetup(d)){if(resumableTasks.has(d.id)&&d.id!==suspendedTask)document.dispatchEvent(new CustomEvent('shipsimple:suspend-task',{detail:{dialogId:d.id}}));if(d.open&&d.getAttribute('aria-busy')!=='true')d.close();}}
  function resumeTask(){
-  if(!suspendedTask||busy||required()||!current()||setupInProgress||document.body.dataset.hubOffline==='true')return;const dialogId=suspendedTask;suspendedTask=null;
-  requestAnimationFrame(()=>{if(!busy&&!required()&&current()&&document.body.dataset.hubOffline!=='true'&&!document.querySelector('dialog[open]'))document.dispatchEvent(new CustomEvent('shipsimple:resume-task',{detail:{dialogId}}));});
+  if(!suspendedTask||busy||required()||!current()||setupInProgress||document.body.dataset.hubOffline==='true')return;const dialogId=suspendedTask,permission=dialogId==='ip-dialog'?'inventory_receive':'counter',mayResume=()=>!state()?.staff?.permissionPolicy||state()?.staff?.permissions?.includes(permission);if(!mayResume())return;suspendedTask=null;
+  requestAnimationFrame(()=>{if(mayResume()&&!busy&&!required()&&current()&&document.body.dataset.hubOffline!=='true'&&!document.querySelector('dialog[open]'))document.dispatchEvent(new CustomEvent('shipsimple:resume-task',{detail:{dialogId}}));});
  }
  function notify(){document.dispatchEvent(new CustomEvent('shipsimple:staff-entry',{detail:{required:required(),busy,locking}}));}
  function schedule(){clearTimeout(deadline);const until=current()?.expiresAt;if(Number.isFinite(until))deadline=setTimeout(()=>{render();refreshContext({invalidateQuotes:false}).then(render).catch(()=>{lockFailed=true;render();});},Math.min(2147483647,Math.max(1,until-Date.now()+20)));}
@@ -75,6 +76,7 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSet
   const ownerTools=el('div',undefined,'sg-entry-owner-tools'),setup=el('button',undefined,'sg-entry-owner');setup.id='staff-entry-owner';setup.type='button';setup.append(icon('settings',18),el('span','Manage employees'));setup.addEventListener('click',()=>{if(busy)return;setupInProgress=true;dialog.close();onSetup?.();});ownerTools.append(setup,el('small','Owner PIN required'));body.append(form,ownerTools);
  }
  function render(){
+  reflectStaffPolicy(state());
   // A timed-out employee returns to the employee PIN screen even when settings
   // were underneath an import. First-time owner setup still opens normally.
   const activeEmployee=current();if(hadEmployee&&!activeEmployee&&document.querySelector('#manager-dialog[open]')){setupInProgress=false;settingsEntry={label:'continue your work'};setupSignIn=true;viewKey='';}hadEmployee=!!activeEmployee;
