@@ -48,6 +48,7 @@ original point/scan adapters; collecting all financial records is not allowed.
 | Source payment proof helpers | Keep exact frozen source-tax/subtotal/gross and original refund allocations. Storage/access failures never mean unpaid. Duplicate saved payments force review. |
 | Receipt / saved-sale search API | Bounded original sale views and refund pages, with exact cumulative per-line quantities/tax/cents and captured-head cursor. Original refund-request lookup recovers an accepted/lost reply outside the visible page without another refund POST. Printed receipt totals and refund entry use the complete summary. Ordinary short-history DTOs remain unchanged. |
 | Cash drawer reads | Stream original sales, refunds and movements into the selected shifts’ exact totals. Keep each register’s current shift, starting cash and closure separate. Cash movement history uses head-bound pages and an exact original request lookup; an accepted/lost response never depends on the first visible page. |
+| Register summary report | Fold every original selected-date monetary record into complete integer totals. Only source record samples are bounded; explicit coverage counts never substitute for totals. Source receipt/cash drawer views provide individual history. Original staff generation and owner lease are checked before rendering and before creating a local export Blob. |
 
 Distinct async `validate*LinksReader({...existingInputs,registerReader})` adapters
 now cover purchasing, stocktake, private completed drafts, return charges, carrier
@@ -62,7 +63,7 @@ originals and recheck access before returning.
 | Remaining consumer | Required conversion / invariant |
 | --- | --- |
 | Remaining register internal reads | Replace paid-cart/payment-return and internal synchronous sale/report projections before activation; API receipt/search conversion does not make those internal paths cold-safe. |
-| Register internal totals / settlements | The read-only cash drawer API is converted. Internal synchronous `publicState`, financial write totals and settlement projections still need conversion before activation; closed till data must never become a live drawer. |
+| Register internal totals / settlements | The read-only cash drawer and summary-report APIs are converted. Internal synchronous `publicState`, financial write totals and settlement projections still need conversion before activation; closed till data must never become a live drawer. |
 | Retail / accounting / shipping reports | Bounded aggregation and point source closures; current head/fingerprint checks; no full-cold source materialization or invented historical retail cost. |
 | Purchases, manual continuation, forwarding, closeout | Async preparation with synchronous trusted final guards under the same original store/authority. Missing or unreadable originals cannot authorize payment/label replay. |
 | Account / mail / notification validators | Reserved for the collaborating backend agent after private UI race fixes. Preserve original invoice/tax/payment/forwarding/notification source identities. |
