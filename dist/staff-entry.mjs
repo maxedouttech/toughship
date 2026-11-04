@@ -1,3 +1,4 @@
+import {initStaffClockHeader} from './staff-clock-header.mjs';
 import {reflectStaffPolicy} from './staff-policy-ui.mjs';
 import {icon} from './counter-icons.mjs';
 const el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(css)n.className=css;return n;};
@@ -6,7 +7,7 @@ const el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefine
 export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSetup,onStoreSetup,beforeEmployeeChange=async()=>{},announce=()=>{}}={}){
  const css=el('link');css.rel='stylesheet';css.href=new URL('./staff-entry.css',import.meta.url).href;document.head.append(css);
  const identity=el('section',undefined,'sg-identity');identity.setAttribute('aria-label','Signed-in employee');
- const who=el('div',undefined,'sg-who'),name=el('strong','Not signed in');name.id='staff-current-name';who.append(icon('customers',22),name);
+ const who=el('div',undefined,'sg-who'),name=el('strong','Not signed in');name.id='staff-current-name';const personLabel=el('div',undefined,'sg-person-label');personLabel.append(name);who.append(icon('customers',22),personLabel);initStaffClockHeader({parent:personLabel,api,getContext,refreshContext,announce});
  const switcher=el('button','Switch employee','sg-top-button'),lock=el('button',undefined,'sg-top-button');switcher.id='staff-switch';lock.id='staff-lock';switcher.type=lock.type='button';lock.append(icon('lock',19),el('span','Lock register'));identity.append(who,switcher,lock);
  (document.querySelector('.cs-utilities')||document.querySelector('header')||document.body).prepend(identity);
  const dialog=el('dialog',undefined,'sg-entry-dialog');dialog.id='staff-entry-dialog';dialog.setAttribute('aria-labelledby','staff-entry-title');dialog.setAttribute('aria-describedby','staff-entry-copy');
