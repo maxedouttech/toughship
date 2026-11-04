@@ -208,7 +208,8 @@
     "implementation/P1-Private-Accounting-Export-View.md",
     "implementation/P1-Private-Imported-Label-Views.md",
     "implementation/E20-Batch-Retail-Tags.md",
-    "implementation/E20-Batch-Retail-Tags-Verification.json"
+    "implementation/E20-Batch-Retail-Tags-Verification.json",
+    "implementation/E20-Private-View-Identity-P2.md"
   ],
   "aliases": {
     "READ FIRST.txt": "docs/Windows-Quick-Start.txt"
