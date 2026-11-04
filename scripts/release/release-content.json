@@ -34,6 +34,7 @@
     "README.md"
   ],
   "documentation": [
+    "Unattended-Windows-Host.md",
     "Counter-Features-{version}.md",
     "Validation-Report-{version}.md",
     "Counter-Features-2.27.0.md",
