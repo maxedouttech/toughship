@@ -1,0 +1,76 @@
+{
+  "format": "shipsimple-tracking-method-maintenance-v1",
+  "parent": "96b4fac2de28b6fd7686e7ebcb6c1c379581dce5",
+  "startedAt": "2026-11-04T20:59:50.913Z",
+  "finishedAt": "2026-11-04T20:59:56.048Z",
+  "before": {
+    "source": "96b4fac2de28b6fd7686e7ebcb6c1c379581dce5",
+    "authorizedDeleteStatus": 500,
+    "logPath": "output/tracking-method-before.tap",
+    "logSha256": "010999f8f01f29b061b05d022e1443af15556cbb7c9424a8ad2dfa937d5cf0d0"
+  },
+  "after": {
+    "authorizedDeleteStatus": 404,
+    "privateShipmentReads": 0,
+    "providerGets": 0,
+    "ordinaryCounterPostStatus": 200,
+    "ordinaryCounterPostBoxes": 2,
+    "ordinaryCounterPostGets": 1,
+    "businessPreserved": true
+  },
+  "node": {
+    "tests": 172,
+    "pass": 172,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "exitCode": 0,
+    "command": [
+      "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\tracking-output-maintenance\\runtime\\node.exe",
+      "--test",
+      "tests/tracking-private-output240.test.mjs",
+      "tests/easypost-assistance.test.mjs",
+      "tests/easypost.test.mjs",
+      "tests/private-response-expiry.test.mjs",
+      "tests/private-view-scope.test.mjs",
+      "tests/private-output-main240.test.mjs",
+      "tests/private-output-services240.test.mjs",
+      "tests/private-output-followup240.test.mjs",
+      "tests/private-output-tools240.test.mjs",
+      "tests/private-output-entry239.test.mjs",
+      "tests/payment-guards-stagea240.test.mjs",
+      "tests/payment-effect-guards-stagea240.test.mjs",
+      "tests/staff-permissions-r07.test.mjs",
+      "tests/station-security29.test.mjs",
+      "tests/source-text237.test.mjs"
+    ],
+    "logPath": "output/tracking-method-final-node.log",
+    "logSha256": "bcf93d544a195c6efa0589d4fc1de0b22084fdb1902a1481876cd6bb5a99afe6"
+  },
+  "runtime": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "sourceStable": true,
+  "testStable": true,
+  "sourceFiles": 760,
+  "testFiles": 955,
+  "orderedProductionMapSha256": "ee421b3d40c0e5b407893e83fa2b587d39c543f57ba7b1824c359d3e3ff68ccf",
+  "orderedTestMapSha256": "74847b388f836653fbf46fffcc65d2d73e56ec2eed39d69c98a3b429359312ae",
+  "bindings": {
+    "lib/api.mjs": "ed9afa768563f8409172afd3d71fbebfb560333f8a57b823228c143a927672fc",
+    "lib/shipping-assistance.mjs": "447d5beb8e9bafb6d44dffa2df291d40e50f2760bf309550eacb39668068bd1b",
+    "tests/tracking-private-output240.test.mjs": "921d274a3f0852e937d5c865ff02d5f98d6daced2ed3bef6df244c0c7d17c828",
+    "tests/tracking-private-output-fixture240.mjs": "804a819fac716ff67ddae34ae6a2b50c435958e0e2de67979d8a57150ba6cf62"
+  },
+  "isolation": {
+    "memoryOnly": true,
+    "realStoreTouched": false,
+    "syntheticProviderAndPrinters": true,
+    "ownedEphemeralPortsIndependentlyClosed": true,
+    "filesystemCleanupAttempted": false,
+    "browserRun": false,
+    "pairedTlsRun": false,
+    "physicalHardwareVerified": false
+  }
+}
