@@ -6,13 +6,15 @@ import path from 'node:path';
 import {once} from 'node:events';
 import {createHash} from 'node:crypto';
 import {pathToFileURL,fileURLToPath} from 'node:url';
+import {requireTestStorageScope,assertTestStoragePath} from '../lib/test-storage-scope.mjs';
+requireTestStorageScope();
 const appRoot=path.resolve(process.env.STARTUP261_APP_ROOT||fileURLToPath(new URL('..',import.meta.url)));
-const {createAppServer}=await import(pathToFileURL(path.join(appRoot,'server.mjs')).href);
-const {createWindowsCipher}=await import(pathToFileURL(path.join(appRoot,'lib/store.mjs')).href);
 
 if(process.platform!=='win32')throw Error('This regression needs the real Windows protected store.');
 const root=await mkdtemp(path.join(tmpdir(),'ShipSimple-startup261-'));
-process.env.LOCALAPPDATA=path.join(root,'LocalAppData');await mkdir(process.env.LOCALAPPDATA,{recursive:true});
+assertTestStoragePath(root);process.env.LOCALAPPDATA=path.join(root,'LocalAppData');assertTestStoragePath(process.env.LOCALAPPDATA);await mkdir(process.env.LOCALAPPDATA,{recursive:true});
+const {createAppServer}=await import(pathToFileURL(path.join(appRoot,'server.mjs')).href);
+const {createWindowsCipher}=await import(pathToFileURL(path.join(appRoot,'lib/store.mjs')).href);
 const cipher=createWindowsCipher(),nodes=[],requests=[],counts={external:0,printers:0,prints:0,firewall:0,addressDownloads:0};
 const tracked=['server.mjs','lib/api.mjs','lib/setup-guide.mjs','lib/setup-guide-api.mjs','lib/staff.mjs','lib/staff-permissions.mjs','lib/store.mjs','dist/connected.mjs','dist/counter.mjs','dist/setup-guide-ui.mjs','dist/setup-guide-ui.css','dist/staff-entry.mjs','dist/staff-entry.css','dist/staff-ui.mjs','dist/staff-ui.css'];
 const hashes=async()=>Object.fromEntries(await Promise.all(tracked.map(async file=>[file,createHash('sha256').update(await readFile(path.join(appRoot,file))).digest('hex')]))),startupSources=await hashes();

@@ -1,4 +1,5 @@
 import {createQaRunner} from '../scripts/qa/runner.mjs';
+import {testChildEnvironment,testNodeArguments} from '../lib/test-storage-scope.mjs';
 const qaToolchain=await createQaRunner(import.meta.url);
 import {spawn,execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -6,7 +7,7 @@ import {mkdir,writeFile,rm,realpath} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 const run=promisify(execFile),mode=process.env.SETUP_RETURN271_MODE||'after',label=process.env.SETUP_RETURN271_LABEL||'setup-return271',session=label+'-'+Date.now(),out='output/playwright',runtime=process.env.SETUP_RETURN271_APP_ROOT?path.join(process.env.SETUP_RETURN271_APP_ROOT,'runtime/node.exe'):process.execPath;
-const fixture=spawn(runtime,['tests/setup-return271-server.mjs'],{windowsHide:true,stdio:['ignore','pipe','pipe']}),summary={toolchain:qaToolchain.evidence,actualFullApp:true,diskProtected:true,realStoreTouched:false,startedAt:new Date().toISOString()};let stdout='',stderr='',metadata,opened=false;fixture.stdout.on('data',b=>stdout+=b);fixture.stderr.on('data',b=>stderr+=b);await mkdir(out,{recursive:true});
+const fixture=spawn(runtime,testNodeArguments(['tests/setup-return271-server.mjs']),{env:testChildEnvironment(),windowsHide:true,stdio:['ignore','pipe','pipe']}),summary={toolchain:qaToolchain.evidence,actualFullApp:true,diskProtected:true,realStoreTouched:false,startedAt:new Date().toISOString()};let stdout='',stderr='',metadata,opened=false;fixture.stdout.on('data',b=>stdout+=b);fixture.stderr.on('data',b=>stderr+=b);await mkdir(out,{recursive:true});
 const pause=ms=>new Promise(r=>setTimeout(r,ms)),extract=raw=>{const m=raw.match(/### Result\s*\r?\n([^\r\n]+)/);return m?JSON.parse(m[1]):null;};
 async function cli(args,name){let result;try{result=await qaToolchain.exec(session,args,{windowsHide:true,timeout:240000,maxBuffer:30*1024*1024});}catch(error){if(!error.stdout)throw error;result={stdout:error.stdout,stderr:error.stderr||''};}if(name)await writeFile(out+'/'+label+'-'+name+'.log',result.stdout+result.stderr);return result.stdout;}
 try{

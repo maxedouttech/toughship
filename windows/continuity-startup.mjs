@@ -4,6 +4,7 @@ import * as filesystem from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
+import {assertTestNativeEffect} from '../lib/test-storage-scope.mjs';
 
 const MARKER="' ShipSimple automatic store backup startup v1";
 const FILENAME='ShipSimple automatic backup.vbs';
@@ -15,6 +16,7 @@ function options(input={}){
  if(platform!=='win32')return {supported:false,fs:input.fs||filesystem};
  const appData=safePath(env.APPDATA,'Windows account'),root=safePath(input.root||fileURLToPath(new URL('../',import.meta.url)),'ShipSimple folder'),executable=safePath(input.executable||process.execPath,'Windows runtime');
  const folder=path.win32.join(appData,'Microsoft','Windows','Start Menu','Programs','Startup'),filename=path.win32.join(folder,FILENAME);
+ assertTestNativeEffect('startup-file',{target:filename,injected:input.fs!==undefined&&input.fs!==filesystem});
  return {supported:true,fs:input.fs||filesystem,root,executable,folder,filename};
 }
 export function continuityStartupScript({root,executable}){
