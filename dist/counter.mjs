@@ -1,4 +1,5 @@
 import {flushPrivateDraftsBeforeEmployeeChange} from './draft-lifecycle.mjs';
+import {initOwnerSecurity} from './owner-security-ui.mjs';
 import {initCounterWorkspaces} from './counter-workspaces.mjs';
 import {initFindAnything} from './find-anything-ui.mjs';
 import {initCounterGuidance} from './counter-guidance.mjs';
@@ -312,6 +313,7 @@ let setupGuide,staffEntry;
 const setupGuideOwner=node('button','Friendly setup guide','secondary-button');setupGuideOwner.id='manager-setup-guide';setupGuideOwner.type='button';setupGuideOwner.addEventListener('click',()=>setupGuide?.open({review:true}));$('manager-lock')?.before(setupGuideOwner);
 const setupGuideNav=node('button','Setup guide','station-nav-button');setupGuideNav.id='station-setup-guide';setupGuideNav.type='button';setupGuideNav.dataset.counterIcon='store';setupGuideNav.addEventListener('click',()=>setupGuide?.open());document.querySelector('#fast-more-tools .fast-more-content')?.append(setupGuideNav);
 initAddressDatabaseSetup({api,getContext});
+initOwnerSecurity({api,getContext,refreshContext:refreshConnectedState,announce});
 let historyCare;
 async function openHistoryCare(){try{historyCare??=(await import('./history-care-ui.mjs')).initHistoryCare({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),openItems:()=>openInventory()});await historyCare.open();}catch(error){announce(error.message);}}
 const historyCareButton=node('button','Saved history & space','secondary-button');historyCareButton.id='manager-saved-history';historyCareButton.type='button';historyCareButton.addEventListener('click',openHistoryCare);$('manager-lock')?.before(historyCareButton);

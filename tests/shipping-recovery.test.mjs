@@ -17,15 +17,17 @@ const contact = {name: 'Fixture Contact', phone: '2095550100', email: 'fixture@e
 const label = createTestLabel({dpi: 203});
 
 function deferred() {let resolve; const promise = new Promise(done => {resolve = done;}); return {promise, resolve};}
-function fixture({shipping = {}, inventory = async () => [primary, secondary], validate = () => {}, voidUnsupported = false} = {}) {
+async function fixture({shipping = {}, inventory = async () => [primary, secondary], validate = () => {}, voidUnsupported = false} = {}) {
   const quoteId = randomUUID();
   const settings = {origin: {streetLines: ['1 Fixture Street'], city: 'Modesto', state: 'CA', postalCode: '95354', countryCode: 'US', timeZone: 'America/Los_Angeles', contact}, configured: true, pickupMethod: 'dropoff', markupPercent: '20', flatFee: '0.00'};
   const ready = {printerName: primary.name, dpi: 203, widthInches: 4, heightInches: 6, enabledCarriers: ['ups'], verifiedAt: '2099-01-01T00:00:00.000Z', ...shipping};
   const store = createMemoryStore({settings, carriers: {ups: {environment: 'production', clientId: 'FAKE_CLIENT', clientSecret: 'FAKE_SECRET', accountNumber: 'FAKE_ACCOUNT'}}, shipping: ready});
   const shipmentStore = createMemoryShipmentStore(); let purchases = 0, prints = 0, voids = 0;
   const quoteRecord = {quote: {id: quoteId, carrier: 'ups', serviceCode: '03', serviceName: 'Fixture Ground', baseCents: 1000, totalCents: 1200, environment: 'production'}, shipment: {shipDate: '2099-01-01', origin: structuredClone(settings.origin), destination: {streetLines: ['2 Fixture Street'], city: 'New York', state: 'NY', postalCode: '10001', countryCode: 'US', residential: false}, weight: {pounds: 2}, dimensions: {length: 12, width: 9, height: 6, unit: 'IN'}, signature: 'none', packaging: 'CUSTOM', pickupMethod: 'dropoff', contents: {kind: 'goods', description: 'Fixture contents', valueCents: 1000}, dutiesPayer: 'recipient'}};
-  const service = createShippingService({paymentLedger:fixturePaymentLedger,store, security: createSecurity({store}), shipmentStore, getQuote: id => {assert.equal(id, quoteId); return structuredClone(quoteRecord);}, printer: {listPrinters: inventory, createTestLabel, printZpl: async () => {prints++; return {status: 'queued', windowsJobId: 100 + prints};}}, shippingAdapters: {ups: {validateShipment: validate, async createShipment() {purchases++; return {carrier: 'ups', trackingNumber: 'FIXTURE-NOT-POSTAGE', shipmentId: 'FIXTURE-SHIP', labels: [{format: 'ZPL', dataBase64: label, dpi: 203}], documents: [], carrierChargeCents: 1000, currency: 'USD', warnings: []};}, async voidShipment() {voids++; if (voidUnsupported) throw new CarrierError('VOID_UNSUPPORTED', 'Use the carrier website for this cancellation.'); return {status: 'void_requested', warnings: []};}}}, fetchImpl: async () => {throw new Error('Real network calls are forbidden in recovery tests.');}});
+  const security=createSecurity({store}),ownerSession=security.getSession({headers:{}},{setHeader(){}});await security.setupManager('824691');await security.unlock(ownerSession,'824691');
+  const service = createShippingService({paymentLedger:fixturePaymentLedger,store, security, shipmentStore, getQuote: id => {assert.equal(id, quoteId); return structuredClone(quoteRecord);}, printer: {listPrinters: inventory, createTestLabel, printZpl: async () => {prints++; return {status: 'queued', windowsJobId: 100 + prints};}}, shippingAdapters: {ups: {validateShipment: validate, async createShipment() {purchases++; return {carrier: 'ups', trackingNumber: 'FIXTURE-NOT-POSTAGE', shipmentId: 'FIXTURE-SHIP', labels: [{format: 'ZPL', dataBase64: label, dpi: 203}], documents: [], carrierChargeCents: 1000, currency: 'USD', warnings: []};}, async voidShipment() {voids++; if (voidUnsupported) throw new CarrierError('VOID_UNSUPPORTED', 'Use the carrier website for this cancellation.'); return {status: 'void_requested', warnings: []};}}}, fetchImpl: async () => {throw new Error('Real network calls are forbidden in recovery tests.');}});
   async function request(route, payload, session = staff, method = 'POST') {
+    if(session===manager)session=ownerSession;
     let status, body;
     const response = {writeHead(code) {status = code;}, end(value) {body = JSON.parse(value);}};
     try {const handled = await service.handle({method}, response, new URL(route, 'http://127.0.0.1:4173'), session, payload); assert.equal(handled, true); return {status, body};}
@@ -37,7 +39,7 @@ function fixture({shipping = {}, inventory = async () => [primary, secondary], v
 
 test('manager account checks recover durable holds in every interrupted state without buying or discarding purchased labels', async () => {
   for (const state of ['prepared', 'purchasing', 'purchase_unknown', 'purchase_rejected', 'purchased']) {
-    const app = fixture(), prepared = await app.prepare();
+    const app = await fixture(), prepared = await app.prepare();
     await app.shipmentStore.update(prepared.id, value => {value.status = state; if (state === 'purchased') {value.trackingNumber = 'SAVED-TRACKING'; value.labels = [{format: 'ZPL', dataBase64: label, dpi: 203}];}});
     await app.store.update(value => {value.shippingHold = {id: prepared.id, carrier: 'ups'};});
     const payload = {confirmed: true, outcome: state === 'purchased' ? 'handled_on_carrier' : 'not_created', note: 'Manager checked this exact reference in the carrier account.'};
@@ -54,7 +56,7 @@ test('manager account checks recover durable holds in every interrupted state wi
 });
 
 test('printer inspection confirmation cannot verify a different queue changed by an already pending settings write', async () => {
-  const app = fixture({shipping: {verifiedAt: undefined, test: {id: 'prior-test', windowsJobId: 17}}});
+  const app = await fixture({shipping: {verifiedAt: undefined, test: {id: 'prior-test', windowsJobId: 17}}});
   const gate = deferred(), entered = deferred();
   const change = app.store.update(async value => {entered.resolve(); await gate.promise; value.shipping = {...value.shipping, printerName: secondary.name}; delete value.shipping.test; delete value.shipping.verifiedAt;});
   await entered.promise;
@@ -68,7 +70,7 @@ test('printer inspection confirmation cannot verify a different queue changed by
 
 test('saving printer policy does not resurrect verification removed during its inventory lookup', async () => {
   const entered = deferred(), gate = deferred();
-  const app = fixture({shipping: {test: {id: 'old-test', windowsJobId: 17}}, inventory: async () => {entered.resolve(); await gate.promise; return [primary, secondary];}});
+  const app = await fixture({shipping: {test: {id: 'old-test', windowsJobId: 17}}, inventory: async () => {entered.resolve(); await gate.promise; return [primary, secondary];}});
   const saving = app.request('/api/shipping/setup', {printerName: primary.name, dpi: 203, widthInches: 4, heightInches: 6, enabledCarriers: ['ups'], dhl4x6Validated: false}, manager);
   await entered.promise;
   await app.store.update(value => {delete value.shipping.verifiedAt; delete value.shipping.test;});
@@ -80,7 +82,7 @@ test('saving printer policy does not resurrect verification removed during its i
 
 test('disabling purchases during an inventory lookup cannot bill the stale prepared shipment', async () => {
   const entered = deferred(), gate = deferred(); let wait = false;
-  const app = fixture({inventory: async () => {if (wait) {entered.resolve(); await gate.promise;} return [primary, secondary];}}), prepared = await app.prepare();
+  const app = await fixture({inventory: async () => {if (wait) {entered.resolve(); await gate.promise;} return [primary, secondary];}}), prepared = await app.prepare();
   wait = true;
   const buying = app.request(`/api/shipments/${prepared.id}/purchase`, {paymentConfirmed: true, customerTotalCents: prepared.customerTotalCents});
   await entered.promise;
@@ -92,7 +94,7 @@ test('disabling purchases during an inventory lookup cannot bill the stale prepa
 });
 
 test('manager printer tests require an explicit request and physical confirmation of the latest test', async () => {
-  const app = fixture({shipping: {verifiedAt: undefined}});
+  const app = await fixture({shipping: {verifiedAt: undefined}});
   assert.equal((await app.request('/api/printers', undefined, staff, 'GET')).status, 401);
   assert.equal((await app.request('/api/printer/test', {confirmed: true})).status, 401);
   assert.equal((await app.request('/api/printer/test', {confirmed: false}, manager)).body.code, 'CONFIRM_TEST');
@@ -109,7 +111,7 @@ test('manager printer tests require an explicit request and physical confirmatio
 });
 
 test('stock and DPI mismatches fail before a printer or carrier side effect', async () => {
-  const app = fixture();
+  const app = await fixture();
   const payload = {printerName: primary.name, dpi: 203, widthInches: 4, heightInches: 6, enabledCarriers: ['ups']};
   assert.equal((await app.request('/api/shipping/setup', {...payload, widthInches: 8.5}, manager)).body.code, 'LABEL_SIZE_REQUIRED');
   assert.equal((await app.request('/api/shipping/setup', {...payload, dpi: 300}, manager)).body.code, 'PRINTER_REQUIRED');
@@ -119,14 +121,14 @@ test('stock and DPI mismatches fail before a printer or carrier side effect', as
 
 test('carrier-specific pure validation rejects an unsupported shipment before a job or paid purchase is created', async () => {
   let validations = 0;
-  const app = fixture({validate() {validations++; throw new CarrierError('UNSUPPORTED_SHIPMENT', 'Use the carrier workflow for these fixture options.');}});
+  const app = await fixture({validate() {validations++; throw new CarrierError('UNSUPPORTED_SHIPMENT', 'Use the carrier workflow for these fixture options.');}});
   const result = await app.request('/api/shipments/prepare', {quoteId: app.quoteId, recipientContact: contact, contentsAllowed: true});
   assert.equal(result.body.code, 'UNSUPPORTED_SHIPMENT'); assert.equal(validations, 1);
   assert.deepEqual(await app.shipmentStore.list(), []); assert.equal(app.purchases(), 0); assert.equal(app.prints(), 0);
 });
 
 test('an unsupported manager void preserves the purchased label for reprint without buying again', async () => {
-  const app = fixture({voidUnsupported: true}), prepared = await app.prepare();
+  const app = await fixture({voidUnsupported: true}), prepared = await app.prepare();
   await app.request(`/api/shipments/${prepared.id}/purchase`, {paymentConfirmed: true, customerTotalCents: prepared.customerTotalCents});
   assert.equal((await app.request(`/api/shipments/${prepared.id}/void`, {confirmed: true})).status, 401);
   const result = await app.request(`/api/shipments/${prepared.id}/void`, {requestId:randomUUID(),confirmed:true,unusedConfirmed:true,labelsRemovedConfirmed:true,carrierAccountChecked:true,reason:'Owner checked this unused shipment in the original account.'}, manager);
@@ -136,7 +138,7 @@ test('an unsupported manager void preserves the purchased label for reprint with
 });
 
 test('two journal failures after a Windows queue acceptance cannot downgrade uncertainty to a freely retryable print failure', async () => {
-  const app = fixture(), prepared = await app.prepare(), originalUpdate = app.shipmentStore.update;
+  const app = await fixture(), prepared = await app.prepare(), originalUpdate = app.shipmentStore.update;
   let failures = 0;
   app.shipmentStore.update = async (id, mutator) => {
     const saved = await originalUpdate(id, mutator);

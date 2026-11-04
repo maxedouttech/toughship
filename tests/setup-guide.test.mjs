@@ -53,7 +53,7 @@ test('real HTTP setup guide retains CSRF, owner lock, canonical state and secret
 });
 
 test('the real first-setup HTTP session retains its fresh-start proof through saving the owner PIN',async t=>{
- const f=await easyPostApiFixture(t,{useRealRegister:true});await f.request('/api/lock',{});const original=f.store.read().settings;await f.store.update(main=>{main.managerPinHash=null;main.settings.configured=false;});
+ const f=await easyPostApiFixture(t,{useRealRegister:true});await f.request('/api/lock',{});const original=f.store.read().settings;await f.store.update(main=>{main.managerPinHash=null;delete main.ownerSecurity;main.settings.configured=false;});
  const first=await f.request('/api/setup-guide/status');assert.equal(first.status,200);assert.equal(first.body.autoOpen,true);const saved=await f.request('/api/setup',{pin:'824691',settings:original});assert.equal(saved.status,200);const progress=await f.request('/api/setup-guide/progress',payload());assert.equal(progress.status,200);assert.equal(progress.body.autoOpen,true);assert.equal(f.store.read().setupGuide.startedFresh,true);assert.equal(f.calls.length,0);assert.equal(f.prints(),0);
 });
 

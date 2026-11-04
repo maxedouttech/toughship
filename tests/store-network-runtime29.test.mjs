@@ -10,6 +10,7 @@ import path from 'node:path';
 import {createAppServer} from '../server.mjs';
 import {createApi} from '../lib/api.mjs';
 import {createMemoryStore} from '../lib/store.mjs';
+import {ownerCredentialEpoch} from '../lib/owner-security-format.mjs';
 import {createSecurity,hashPin} from '../lib/security.mjs';
 import {createStoreNetworkRuntime} from '../lib/store-network-runtime.mjs';
 import {createStoreNetworkStore} from '../lib/store-network-store.mjs';
@@ -216,7 +217,7 @@ test('an expired protected client at restart stays in client mode and never open
 test('network owner actions reject asynchronous or unauthenticated permission callbacks',async t=>{
  const f=await fixture(t);await f.pair();
  for(const proof of [()=>Promise.resolve({kind:'owner',authenticated:true}),()=>false,()=>({kind:'staff',authenticated:true}),()=>({kind:'owner',authenticated:false})]){
-  const session={managerUnlocked:true,managerUntil:Date.now()+60000,counterPermissionCheckNow:proof};
+  const session={managerUnlocked:true,managerUntil:Date.now()+60000,managerCredentialEpoch:ownerCredentialEpoch(f.main.store.read()),counterPermissionCheckNow:proof};
   await assert.rejects(f.main.runtime.service.createPairing(session,{requestId:id(),stationId:SECOND,stationName:'Register 2'}),{code:'NETWORK_OWNER_REQUIRED'});
  }
 });

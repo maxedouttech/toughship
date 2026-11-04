@@ -1,0 +1,73 @@
+{
+  "scope": "R14 isolated software verification; not a store commissioning claim",
+  "baseCommit": "79ed6ba",
+  "verifiedAt": "2026-11-04T06:55:04Z",
+  "realStoreTouched": false,
+  "realKeysEnrolled": false,
+  "versionChanged": false,
+  "node": {
+    "command": "node --test --test-reporter=spec tests/*.test.mjs",
+    "tests": 2177,
+    "passed": 2177,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "command": "node tests/owner-security-r14-run.mjs",
+    "passed": 16,
+    "checks": [
+      "Owner access has a clear named entry in Staff & equipment",
+      "A new random key is shown for explicit owner custody",
+      "An unconfirmed displayed key does not grant recovery access",
+      "Confirmation removes the plaintext key from the screen",
+      "The owner can see that emergency recovery is ready",
+      "Changing owner credentials keeps the actual employee signed in",
+      "The success message clearly preserves unfinished work",
+      "Recovery clearly explains one-use key consumption",
+      "A used recovery key cannot reset access a second time",
+      "The owner is prompted to enroll a new recovery key",
+      "Exactly one immutable recovery action is recorded",
+      "Recovery keeps the employee identity attached to unfinished work",
+      "Owner status never returns the recovery key",
+      "The owner screen has no horizontal clipping at a 1024-pixel register width",
+      "The full owner workflow has no uncaught browser errors",
+      "No external account, carrier, payment or hardware service was contacted"
+    ],
+    "uncaughtErrors": [],
+    "externalRequests": [],
+    "actualFullApp": true,
+    "actualTls": true,
+    "registers": 3,
+    "cleanup": {
+      "pid": 87800,
+      "exitCode": 0,
+      "portsClosed": true,
+      "ownedResourcesOnly": true
+    }
+  },
+  "sourceFence": {
+    "files": 1385,
+    "beforeFiles": 1385,
+    "changed": [],
+    "sourceByteDifferences": 0
+  },
+  "credentials": {
+    "confirmedOneUseRecovery": true,
+    "currentOwnerEpochRevokesAllCounterOwnerApprovals": true,
+    "employeeAndUnfinishedWorkPreserved": true,
+    "configuredRestorePreservesTargetCredentials": true,
+    "sourceAuditPreservedAsPassiveHistory": true,
+    "failedFinalAuthorizationPreservesOriginalProtectedBytes": true
+  },
+  "limits": {
+    "currentOwnerAuditOperations": 256,
+    "passiveRestoreGroups": 8,
+    "passiveRestoreBytes": 524288,
+    "pendingKeyMinutes": 15
+  },
+  "remainingAcceptance": [
+    "Real owner establishes and independently stores a recovery key",
+    "Independent Windows PCs exercise backup recovery and continuity promotion",
+    "Separate backup-device PIN, Windows, pairing, TLS and external account credentials remain separate commissioning tasks"
+  ]
+}

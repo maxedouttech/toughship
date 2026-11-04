@@ -55,6 +55,7 @@ const DEFINITIONS=[
  ['#manager-shipping-overview','shipping-reports','Shipping sales & costs','records','Review shipping sales and carrier costs.','profit margin report'],
  ['#manager-carrier-paperwork','carrier-paperwork','Carrier pickup paperwork','records','Prepare the paperwork for packages being collected by a carrier.','manifest closeout pickup scan sheet'],
  ['.counter-manager-tools','backups','Backups & restore','records','Save a spare copy or recover store records.','backup recovery password encrypted restore'],
+ ['#manager-owner-security','owner-access','Owner PIN & recovery','staff','Change the owner PIN and prepare a private recovery key.','owner manager pin passphrase forgotten emergency recovery security'],
  ['#manager-saved-history','saved-history','Saved history & space','records','Keep earlier history safely and make room for new work.','archive history capacity room storage retired items time employee'],
  ['#local-reports-button','shipment-reports','Shipment reports','records','Review the saved shipment reports.','report shipping'],
  ['.shipment-history-strip','shipment-history','Saved shipments','records','Find a shipment in the saved history.','history tracking search'],

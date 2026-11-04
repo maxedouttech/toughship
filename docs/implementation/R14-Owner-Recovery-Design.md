@@ -1,0 +1,15 @@
+# R14 implementation and boundaries
+
+The shared store credential is versioned in the existing protected settings record. A successful first unlock migrates a legacy salted verifier without changing it. Every verified owner session binds to the persisted opaque epoch; rotation or one-use recovery changes the epoch and revokes owner approvals across all hub registers while leaving employee sessions intact.
+
+Credential operations share unlock serialization. Asynchronous verifier results recheck the original hash and epoch before issuing access or changing state. Change requires the current credential, repeated new credential, reviewed intent, exact epoch and a stable trusted employee/station binding. One atomic protected settings replacement commits the verifier, epoch, bounded audit and request receipt together.
+
+`owner-authorization.mjs` captures the first owner proof per API request. Protected rename checks it after an awaited continuity write lock, and external-effect checkpoints check it before proceeding. Directory scoping fences business writes while permitting the already-authorized continuity capture to replicate the newly committed rotation. Explicit synchronous `authorizeNow` callbacks protect direct credential/store use outside the API wrapper. Owner overrides of permissions bind the same proof.
+
+An emergency key is 256 random bits encoded for copying. Enrollment stores only a salted verifier and remains pending until an owner confirms possession and attests off-PC custody. Recovery requires that confirmed proof, records its opaque ID, consumes it, changes the owner verifier and epoch, and leaves financial, employee and physical-device state intact. No master credential, Windows-user bypass or unsupported file editing is provided.
+
+Portable restore preserves configured target credentials and current audit/consumption. The verified original encrypted-backup SHA and exact source owner audit are retained in a passive, strictly validated, flattened history; neither historical requests nor old key hashes are made actionable. Target and source passive groups are merged by immutable group ID and content, bounded at eight groups/512 KiB without raising the existing whole-settings backup budget. Capacity or authorization failure leaves current records and accepted credentials unchanged.
+
+Normal continuity promotion does not transform credential state. The separate arbiter's locally configured PIN, network device identities and TLS credentials remain separate commissioning concerns. Key custody is owner-attested, not physically verified by software. No live key or real store enrollment is performed by verification.
+
+Synthetic evidence is provided by `tests/owner-security-r14.test.mjs`, `tests/owner-security-r14-backup.test.mjs` and the disposable actual-app three-register TLS runner `tests/owner-security-r14-run.mjs`. Broader existing security, backup, staff, shipping, network and full regression suites remain required before integration. No application version is changed in this branch.
