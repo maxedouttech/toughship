@@ -1,0 +1,25 @@
+# A04 scoped lazy workspaces: correctness prototype
+
+Status: isolated, unshipped correctness prototype. This is not performance-budget acceptance. The final production delta must be rebased onto one complete frozen union, with the same S03/E09/S05/S06/R01 and other changes held identical before and after, before a separately authorized matched measurement. No long timing cohort ran for this change.
+
+## Behavior
+
+The existing Items & stock, Stock & orders, Make a store label and Bookkeeper export actions now load their public module code when requested. Purchasing, label and bookkeeping styles and closed dialogs are deferred too. Labels, page layout, permissions, APIs, canonical records, cash drawer and printer selection stay in their existing controllers. A tiny eager stock-orders-open bridge remains in counter.mjs; the lazy purchasing instance disables only its duplicate default event listener. Direct users of initInventoryPurchasing keep the original listener by default.
+
+The shared lazy-workspace.mjs is 5,613 bytes, under the approved 15 KiB source budget. It captures public employee/PIN, policy/permissions, owner lease/epoch, station/device, store origin/setup, entry state and expiry status before its first import await. Unchanged live deadline extensions remain valid. The existing controller remains responsible for initial locked/first-sign-in guidance and every business authorization. The loader does not acquire, renew or recreate access.
+
+All four deferred tools share one document navigation intent. Replacement navigation/dialogs, Escape, identity/access/entry changes, or expiry during the load cancel the original opening. A successful load is rechecked after styles and after its existing pre-open callback. Old catch/finally cannot reopen/close another tool, steal focus, clear fields, enable buttons or replace a newer message. Only the original trigger's aria-busy marker is owned by that run. Controllers are initialized once and retained; their existing forms, draft/review safeguards, focus and shared-state listeners keep working. No PIN, customer record or form value is copied into the loader or persisted.
+
+## Failure and local operation
+
+Imports and stylesheet failures leave the workspace closed and explain that the same existing action can be selected to retry. Module URL variants are bounded to the original plus two fixed local retry variants; the original failed graph is not replaced by an unbounded cache-buster. The managed Chromium157 investigation and complete full-app controls both show genuine repeated fetch recovery: four consecutive503 root failures and four consecutive503 dependency failures, then a fifth deliberate successful open, using at most three root-module URLs. This is actual evidence for the tested pinned browser, not an assertion about every historical browser. Failed styles retry without another controller/listener. A failed held stylesheet released after a replacement task cannot open or disturb it.
+
+All source/style URLs are fixed relative local paths. There is no CDN, new dependency, font, framework, CSP change, private-data preload, automatic retry or new counter step. The actual app fixture blocks external requests; physical disconnected-WiFi/store-browser acceptance is not claimed.
+
+## Validation and remaining gate
+
+Final focused Node:86/86, including14new scope/cache/initialization contracts plus existing inventory/import/purchasing/backup/counter/PIN checks. Final source-bound managed browser:33assertions,17controlled. These use the actual memory-only full app, three loopback TLS register runtimes and500products. They cover original first-PIN/native owner entry, every first/reopen tool, last-product lookup, dirty editor Keep editing, unfinished sender and a genuinely scanned unpaid cart, the delivery bridge before/after initialization, held import/CSS identity and navigation changes, bounded repeated failures/recovery, and late CSS failure feedback isolation. A controlled browser clock tests client owner-deadline expiry; it is not a server clock/lease commissioning claim.
+
+Fresh separate synthetic authorization checks prove source/test identity, original business and catalog, the unrelated saved cart, zero paid sales and zero hardware spools. Business data is memory-only; owned QA profiles/caches use this worktree. All six allocated fixture ports close and normal QA cleanup finishes. The development Windows PC is not store hardware. Exact logs/hashes are in A04-Lazy-Workspaces-Verification.json. Earlier failed pilot artifacts remain under ignored output/a04-lazy-correctness-pilots, including selector/path-counter mistakes and an absent formal-output directory; none are passing evidence.
+
+Remaining: root union review/rebase, complete matching before/after samples of at least20per accepted profile in a coordinated quiet window, actual resource/latency budget evaluation and real-store browser/hardware acceptance. Original incomplete40-case timings are not a passing baseline and are not used here. No 15-second blank-address or novice timing claim is made.

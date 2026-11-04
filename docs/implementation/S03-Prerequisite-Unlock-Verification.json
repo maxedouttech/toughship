@@ -1,0 +1,100 @@
+{
+  "format": "shipsimple-s03-prerequisite-unlock-verification-v1",
+  "base": "6de789bb970d27b2d79f1231fc2e05d4015ecb4b",
+  "publicEpochCommit": "8c6d204bec9ca3e3e67d137cc8bc0ee81e3721dd",
+  "guardedOpenManagerDependency": "4d426024091756ce5965f70f9b6f416128590dde",
+  "appVersion": "2.40.0",
+  "scope": "Isolated common textbox/reply and Carrier programs prerequisite follow-ups; no primary/release/version/live change",
+  "node": {
+    "tests": 62,
+    "pass": 62,
+    "fail": 0,
+    "skipped": 0,
+    "log": "output/s03-prerequisite-unlock-final/node.tap",
+    "logSha256": "7e4e1d94aaf0e1c392fc32ee91de988b866b91941124733880f8546f6f54677b"
+  },
+  "browser": {
+    "originalAssertionsRetained": 39,
+    "total": 96,
+    "controlled": 44,
+    "proofPath": "output/s03-prerequisite-unlock-final/browser-proof.json",
+    "proofSha256": "fb667b8b20fb9812f9768d519b293d0b9a98745bcf02435841ca2e1a3586e506",
+    "rawSummary": "output/s03-prerequisite-unlock-final/browser-proof-raw-summary.json",
+    "rawSummarySha256": "07c9cca75d690e4842a4f8a2487af86a9b6e8ef20c7cc4c81d62a5e57a5e4c36",
+    "sourceStable": true,
+    "unrelatedPreserved": true,
+    "memoryOnly": false,
+    "firstEmployeeFixture": {
+      "origin": "http://127.0.0.1:58801",
+      "memoryOnly": true,
+      "realStoreTouched": false,
+      "actualFullApp": true,
+      "staffPeople": 0
+    },
+    "epochFixture": {
+      "origin": "http://127.0.0.1:58802",
+      "memoryOnly": true,
+      "realStoreTouched": false,
+      "actualFullApp": true,
+      "staffPeople": 0
+    },
+    "managedToolchain": {
+      "mode": "managed",
+      "name": "chromium",
+      "version": "157.0.8103.15",
+      "revision": "1252",
+      "executableSha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21",
+      "content": {
+        "files": 308,
+        "bytes": 467066989,
+        "sha256": "3c0f87977f1f0896acdefe2eec386507d6b5cff69b77f65ebd227dac4edaf514"
+      },
+      "acceptanceLabel": null
+    }
+  },
+  "cleanup": {
+    "pid": 7536,
+    "exitCode": 0,
+    "portClosed": true,
+    "ownedResourcesOnly": true,
+    "isolation": {
+      "format": "shipsimple-disposable-browser-store-v1",
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-carrier-programs-s03-QypwK1",
+      "nonce": "2f529dfb-91fe-4298-bad3-b021c2ec3b94",
+      "syntheticOnly": true,
+      "realStoreTouched": false,
+      "encryptedTemporaryFiles": true,
+      "identity": {
+        "device": "1991382611",
+        "inode": "3096224746469965",
+        "createdMs": 1793825394224.7766
+      }
+    },
+    "rootRemoved": true
+  },
+  "sha256": {
+    "lib/api.mjs": "7060d14f6fd7c2c84ea9e0c4be3cf1ea52aede7b5ebc15a35368090795d827a6",
+    "lib/owner-security-format.mjs": "44fdfbe70a5da81f6764ea4b17ef37a9ffd0565aecfd66e7b8653bed5868574c",
+    "dist/connected.mjs": "0831f5f87717c2a635c37f72ceca103b884a75bd39d0381ed42979a2c7b66f00",
+    "dist/counter-session-core.mjs": "6f2b78e35efd6faf1fa17ccd9acb1ffe6ae655d3916d081930b7f1f26ea16bbc",
+    "dist/carrier-capabilities-ui.mjs": "924a5a8f44a108fac1f76d1962794b7a52b19fe57c421791d2f9e8f46037dfb0",
+    "dist/counter.mjs": "42b3b1f735aee1e1014a940319d060c73245d792ecfa83fb8eef0bd14609674a",
+    "tests/manager-unlock-view-s03.test.mjs": "3e9655153df44bbd7dda15e97b21ac599802e5cf68ef0fc83075297936b6df54",
+    "tests/owner-visible-epoch-s03.test.mjs": "d8dc9f663ab6c5bff0538b585b50befd21f9f00fe0a850e598960126e1d48a9b",
+    "tests/carrier-programs-s03-browser-server.mjs": "4fe7425a0b59973c997d1a28e5507eea48f5a2a8ccab4fe6d14abc9aedc3a6ac",
+    "tests/carrier-programs-s03-run.mjs": "009b48c1b03eeb88eb768146744b0ededf933bca3ea3e35bc7529d50b05c8a9e",
+    "tests/carrier-handoff-s03-browser-flow.mjs": "f7668b9e64e5a334b66ba5f34b4d6776476507cddc4dfb1df440cbc999039cfa",
+    "tests/carrier-prerequisite-s03-browser-flow.mjs": "5db1656f088c3320ca18e94cddf480bd40c0608f0b4f732b68a507a924c41904",
+    "tests/manager-unlock-s03-browser-flow.mjs": "b78a80e9637a90733accb4e90b17346c48dc1d206d3f1d4121719d47c3fe300d",
+    "tests/manager-unlock-reply-s03-browser-flow.mjs": "df1e1e472bb85bbbd49fae4ad9b33e9213b33f9c5cd0fa63bc330b54d7a41240"
+  },
+  "noLiveOrPhysicalAcceptance": true,
+  "noPerformanceClaim": true,
+  "genericApiBehaviorChanged": false,
+  "supersededFailures": [
+    "output/s03-held-unlock-repro/first-summary.json",
+    "output/s03-held-unlock-repro/confirmed-summary.json",
+    "output/s03-unlock-reply-pilot/strict-selector-summary.json"
+  ],
+  "commonTextboxReplyCommit": "494bce230b07725d0b9c512e93528df489370d7f"
+}

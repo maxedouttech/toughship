@@ -31,7 +31,7 @@ async function fixture(t,mode){
  const options={};let store,route;
  if(mode==='overview'){
   original=await createShippingOverviewFixture({olderCount:0,now:time});store=original.store;options.registerStore=original.register;
-  options.shipmentStore=new Proxy(original.shipmentStore,{get(target,name){const value=Reflect.get(target,name);if(name==='historySnapshot')return async(...args)=>{await held.wait();return value.apply(target,args);};return typeof value==='function'?value.bind(target):value;}});route='/api/shipping-overview';
+  options.shipmentStore=new Proxy(original.shipmentStore,{get(target,name){const value=Reflect.get(target,name);if(name==='captureShippingHistoryReadGuard')return options=>{const source=value.call(target,options);return {...source,async read(...args){await held.wait();return source.read(...args);}};};return typeof value==='function'?value.bind(target):value;}});route='/api/shipping-overview';
  }else{
   root=await mkdtemp(path.join(tmpdir(),'shipsimple-private-output-followup240-'));rootIdentity=await lstat(root);assert.equal(await realpath(root),root);t.after(async()=>{if(filename)assert.equal(digest(await readFile(filename)),sourceBefore);const current=await lstat(root);assert.equal(current.ino,rootIdentity.ino);assert.equal(current.dev,rootIdentity.dev);assert.equal(await realpath(root),root);assert.equal(current.isSymbolicLink(),false);await rm(root,{recursive:true,force:true});await assert.rejects(lstat(root),{code:'ENOENT'});});
   store=createMemoryStore();Object.defineProperty(store,'directory',{value:root});

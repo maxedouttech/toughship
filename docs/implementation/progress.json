@@ -100,7 +100,7 @@
       "title": "Set store-PC performance budgets and load infrequent workspaces on demand",
       "phase": "speed",
       "priority": "P2",
-      "implementation": "queued",
+      "implementation": "in_progress",
       "acceptance": "not_tested",
       "owner": null,
       "dependencies": [
@@ -117,7 +117,8 @@
       ],
       "evidence": [],
       "remaining": [],
-      "updated": "2026-11-03"
+      "updated": "2026-11-04",
+      "notes": "An isolated on-demand workspace prototype has passed its functional protected-browser pilot. Final exact-union source binding, before/after performance measurements and store-PC budgets remain pending; no speed improvement is accepted yet."
     },
     {
       "id": "A05",
@@ -145,14 +146,15 @@
         "tests/browser-isolation237.test.mjs",
         "tests/source-text237.test.mjs",
         "docs/implementation/Software-Verification-2.37.0.json",
-        "docs/implementation/Software-Verification-2.40.0.json"
+        "docs/implementation/Software-Verification-2.40.0.json",
+        "docs/implementation/Software-Verification-2.40.1.json"
       ],
       "remaining": [
         "Production application signing identity and publisher trust/custody are not configured.",
         "Commission coordinated store-register upgrades, managed host/broker and rollback with the actual equipment/network."
       ],
       "updated": "2026-11-04",
-      "notes": "Tracked source/test-bound runners, immutable browser execution proofs, an independent ZIP audit, curated package policy and a guarded standalone updater replace developer-output-only templates. Version 2.37 adds exact original-browser/peer release checks, a strict signed-manifest verifier, truthful disk-fixture evidence and a Windows Git checkout byte-preservation regression. No production signing identity is claimed. Version 2.40 pins the exact QA packages and managed browser, provisions through a reviewed npm entrypoint under the exact bundled Node, and binds package/browser/helper/runtime identities in v2 execution proofs. Fresh source installation and malformed/changed proof refusal are tested. Native-dialog walkthroughs must finish before their counts are accepted."
+      "notes": "Tracked source/test-bound runners, immutable browser execution proofs, an independent ZIP audit, curated package policy and a guarded standalone updater replace developer-output-only templates. Version 2.37 adds exact original-browser/peer release checks, a strict signed-manifest verifier, truthful disk-fixture evidence and a Windows Git checkout byte-preservation regression. No production signing identity is claimed. Version 2.40 pins the exact QA packages and managed browser, provisions through a reviewed npm entrypoint under the exact bundled Node, and binds package/browser/helper/runtime identities in v2 execution proofs. Fresh source installation and malformed/changed proof refusal are tested. Native-dialog walkthroughs must finish before their counts are accepted. Version 2.40.1 pins the exact accessibility fixture assets, matching source and licenses in the tracked QA tree; a fresh checkout no longer depends on ignored audit output. The customer Windows archive excludes these developer assets."
     },
     {
       "id": "A06",
@@ -258,7 +260,7 @@
         "Original-record families without a supported lifecycle action still have their existing finite limits and explicit verified-backup/capacity-review guidance; there is no generic deletion. Device-local authority and real independent Windows-PC recovery/failover acceptance are separate."
       ],
       "updated": "2026-11-04",
-      "notes": "Protected employee and register history generations retain original IDs, event hashes, retry deduplication and correction overlays. Full-PIN maintenance leads to owner archiving; non-auth employee saves can roll over automatically. A single atomic checkpoint/state pointer commits prepared groups only after fresh owner/employee/station checks inside continuity locks. Portable and signed independent-key continuity promotion preserve original receipts, refunds, stock, saved sales and local drawer/printer boundaries; 100,000 archived events include real synthetic paid receipts and refund links. R01 foundation adds a committed all-family count/byte registry, explicit POST-only anonymous measurements with bounded CAS and honest growth estimates, owner/emergency reserved working capacity, immutable owner/passive restore/recovery/commissioning generations, original receipt lookup, independent-key portable graph validation and owner-friendly supported navigation. Logical-limit recovery preserves all original owner rows and consumed-key proof; it does not bypass physical storage or exhausted total recovery budgets. The unreleased 2.40 candidate adds bounded original receipt, drawer, retail report and cart readers. These changes retain the full v3 journal and limits; cold-source activation and smaller working state remain unfinished."
+      "notes": "Protected employee and register history generations retain original IDs, event hashes, retry deduplication and correction overlays. Full-PIN maintenance leads to owner archiving; non-auth employee saves can roll over automatically. A single atomic checkpoint/state pointer commits prepared groups only after fresh owner/employee/station checks inside continuity locks. Portable and signed independent-key continuity promotion preserve original receipts, refunds, stock, saved sales and local drawer/printer boundaries; 100,000 archived events include real synthetic paid receipts and refund links. R01 foundation adds a committed all-family count/byte registry, explicit POST-only anonymous measurements with bounded CAS and honest growth estimates, owner/emergency reserved working capacity, immutable owner/passive restore/recovery/commissioning generations, original receipt lookup, independent-key portable graph validation and owner-friendly supported navigation. Logical-limit recovery preserves all original owner rows and consumed-key proof; it does not bypass physical storage or exhausted total recovery budgets. Delivered 2.40 adds bounded original receipt, drawer, retail report and cart readers. These changes retain the full v3 journal and limits; cold-source activation and smaller working state remain unfinished."
     },
     {
       "id": "R02",
@@ -815,8 +817,8 @@
       "title": "Collect several held packages for one customer in one reviewed pickup",
       "phase": "speed",
       "priority": "P1",
-      "implementation": "queued",
-      "acceptance": "not_tested",
+      "implementation": "implemented",
+      "acceptance": "needs_live_acceptance",
       "owner": null,
       "dependencies": [
         "A01/A02 scanner router",
@@ -829,9 +831,16 @@
         "A paid or released package racing another register is rejected/reconciled without partial duplicate release.",
         "A bundle cannot expand a pickup authorization or treat an unrelated payment as storage payment."
       ],
-      "evidence": [],
-      "remaining": [],
-      "updated": "2026-11-03"
+      "evidence": [
+        "docs/implementation/E09-Grouped-Package-Pickup.md",
+        "docs/implementation/E09-Grouped-Package-Pickup-Verification.json",
+        "docs/implementation/Mail-Charge-Admission-2401.md"
+      ],
+      "remaining": [
+        "Complete final combined release/package gates. Observe a real clerk, signature device and physical package handover at the store."
+      ],
+      "updated": "2026-11-04",
+      "notes": "Unreleased 2.41 source supports one reviewed pickup for 2-20 held packages linked to the same customer, one signature and receipt, original fee/payment admission through the native save, and explicit original-receipt recovery. The combined protected three-register cohort passed 33 assertions. No second payment cart, silent partial release or duplicate pickup is used to resolve an uncertain reply."
     },
     {
       "id": "E10",
@@ -940,8 +949,8 @@
       "title": "Turn Practice into short guided operator rehearsals",
       "phase": "commission",
       "priority": "P1",
-      "implementation": "queued",
-      "acceptance": "not_tested",
+      "implementation": "implemented",
+      "acceptance": "needs_live_acceptance",
       "owner": null,
       "dependencies": [
         "A01/A02 safe scanner behavior",
@@ -954,9 +963,15 @@
         "Practice cannot call the real printer, carrier or email transport.",
         "A lesson score records practice completion only, never live certification."
       ],
-      "evidence": [],
-      "remaining": [],
-      "updated": "2026-11-03"
+      "evidence": [
+        "docs/implementation/E15-Guided-Practice-Lessons.md",
+        "docs/implementation/E15-Paired-Practice-Launch.md"
+      ],
+      "remaining": [
+        "Complete final combined release/package gates. Real novice task success and timing remain E19 and physical commissioning remains R15."
+      ],
+      "updated": "2026-11-04",
+      "notes": "Unreleased 2.41 source provides guided practice lessons and an explicit isolated practice launch from paired registers. Practice retains clear banners and its own synthetic records; it does not spend postage, send messages or use a physical drawer/printer. Ordinary and interrupted launch paths are covered by source-bound browser proofs."
     },
     {
       "id": "E16",
@@ -1194,8 +1209,8 @@
       "title": "Save each store’s actual FedEx/FASC operating path and approvals",
       "phase": "commission",
       "priority": "P1",
-      "implementation": "queued",
-      "acceptance": "not_tested",
+      "implementation": "implemented",
+      "acceptance": "needs_live_acceptance",
       "owner": null,
       "dependencies": [],
       "scope": "Add a location-specific carrier capability record: sold shipping, drop-off scanning, QR returns and HAL each with approved system, evidence/reference, checked date and owner. Allow the approved RetailShip or other approved portal as the store’s FedEx destination. Keep unsupported paths visibly in guided handoff mode until program approval is established.",
@@ -1204,17 +1219,25 @@
         "A stored RetailShip/approved portal opens from the normal shipping and returns actions without entering credentials into ShipSimple.",
         "Unknown or unapproved programs cannot be portrayed as live, approved FedEx automation."
       ],
-      "evidence": [],
-      "remaining": [],
-      "updated": "2026-11-03"
+      "evidence": [
+        "docs/implementation/S03-Employee-and-Owner-Handoff.md",
+        "docs/implementation/S03-Employee-and-Owner-Handoff-Verification.json",
+        "docs/implementation/S03-Prerequisite-Request-Scope.md",
+        "docs/implementation/S03-Prerequisite-Unlock-Verification.json"
+      ],
+      "remaining": [
+        "Complete final combined release/package gates. Confirm this store's carrier programs, accounts, approval scope and supported automation with the actual provider; a saved configuration is not approval."
+      ],
+      "updated": "2026-11-04",
+      "notes": "Unreleased 2.41 source records the actual carrier-program operating path and reviewed approvals, with source-bound owner review and read-only employee/owner prerequisite return. FASCnet is not assumed to be a shipping API. The complete feature cohort covers 96 actual/controlled browser assertions; the common owner-PIN foundation is independently covered on maintenance source."
     },
     {
       "id": "S05",
       "title": "Resolve pending postage voids through read-only carrier status checks",
       "phase": "follow",
       "priority": "P1",
-      "implementation": "queued",
-      "acceptance": "not_tested",
+      "implementation": "partial",
+      "acceptance": "software_verified",
       "owner": null,
       "dependencies": [
         "S03"
@@ -1225,16 +1248,26 @@
         "Rejected and partial multi-box results remain explicit; outages keep unknown state.",
         "Customer receipt/refund ledger, stock and drawer totals remain unchanged; an approved carrier refund is not labelled settled cash."
       ],
-      "evidence": [],
-      "remaining": [],
-      "updated": "2026-11-03"
+      "evidence": [
+        "docs/implementation/S05-Cancellation-Native-Guard.md",
+        "docs/implementation/S05-Cancellation-Recheck-Design.md",
+        "docs/implementation/S05-Cancellation-Rechecks-Verification.json",
+        "docs/implementation/S05-Whole-Record-Capacity-Followup.md",
+        "docs/implementation/S05-Whole-Record-Capacity-Verification.json"
+      ],
+      "remaining": [
+        "Implement and prove deliberate terminal manual closure for rejected/not-applicable or unsupported original-account requests.",
+        "Complete final combined release/package gates and real provider/account credit acceptance. No cancellation POST retry or automatic credit is added."
+      ],
+      "updated": "2026-11-04",
+      "notes": "Unreleased 2.41 source saves exact original EasyPost cancellation-status observations using only explicit GET checks for the original order and every child. It preserves accepted receipts after lost replies, original native authorization and actual whole-record capacity before any GET. All-box provider evidence, partial results, outages and contradictions remain distinct from customer refunds or settled invoice credit. The latest combined protected three-register cohort passed 26 assertions."
     },
     {
       "id": "S06",
       "title": "Persist tracking and surface a small actionable exception inbox",
       "phase": "follow",
       "priority": "P2",
-      "implementation": "queued",
+      "implementation": "in_progress",
       "acceptance": "not_tested",
       "owner": null,
       "dependencies": [
@@ -1249,7 +1282,8 @@
       ],
       "evidence": [],
       "remaining": [],
-      "updated": "2026-11-03"
+      "updated": "2026-11-04",
+      "notes": "A bounded explicit-only saved tracking/inbox contract is approved for isolated implementation. No new tracking feature is released or accepted yet."
     },
     {
       "id": "S07",
@@ -1300,8 +1334,8 @@
       "title": "Turn hazardous or uncertain contents into a clear referral task",
       "phase": "commission",
       "priority": "P1",
-      "implementation": "queued",
-      "acceptance": "not_tested",
+      "implementation": "implemented",
+      "acceptance": "needs_live_acceptance",
       "owner": null,
       "dependencies": [
         "S03"
@@ -1312,9 +1346,15 @@
         "The specialist records the basis for either an allowed ordinary parcel, supported external handoff or refusal.",
         "The FedEx FASC path cannot claim dangerous-goods authority merely because an employee is trained or an API key exists."
       ],
-      "evidence": [],
-      "remaining": [],
-      "updated": "2026-11-03"
+      "evidence": [
+        "docs/implementation/S09-Contents-Review-Notes.md",
+        "docs/implementation/S09-Contents-Review-Notes-Verification.json"
+      ],
+      "remaining": [
+        "Complete final combined release/package gates. This is referral support, not dangerous-goods certification or legal permission; verify actual carrier training and operating policy at the store."
+      ],
+      "updated": "2026-11-04",
+      "notes": "Unreleased 2.41 source gives uncertain or restricted contents a bounded, employee-attributed referral case and owner-appended outcome. The instruction sheet says PACKAGE NOT ACCEPTED and NO POSTAGE BOUGHT. Restrictions cannot be cleared into ordinary shipping; clarification requires a new reviewed shipment. Protected backup/continuity and three-register browser controls preserve the original case."
     },
     {
       "id": "S10",

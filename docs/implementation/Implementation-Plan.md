@@ -8,7 +8,7 @@ For every group: reproduce in an isolated store; implement; check employee chang
 
 Implementation is separate from acceptance. A provider setup field does not establish an integration. A simulated printer does not establish a physical print. A capacity warning is not a finished archival lifecycle. Live account, hardware, store-network and novice-user checks stay explicit.
 
-Current status: 24 implemented, 5 partial, 0 in progress, 25 queued. This is progress through the roadmap, not completion of the whole project.
+Current status: 28 implemented, 6 partial, 2 in progress, 18 queued. This is progress through the roadmap, not completion of the whole project.
 
 ## 1. Fix safety and remove dead ends
 
@@ -34,18 +34,18 @@ Current status: 24 implemented, 5 partial, 0 in progress, 25 queued. This is pro
 | R05 | Guided renewal of register credentials, certificates and changed network addresses | partial | software verified |
 | R14 | Owner credential rotation and documented emergency access recovery | implemented | software verified |
 | R15 | Persist commissioning evidence per station, version and hardware | implemented | needs live acceptance |
-| E15 | Turn Practice into short guided operator rehearsals | queued | not tested |
+| E15 | Turn Practice into short guided operator rehearsals | implemented | needs live acceptance |
 | E16 | Replace the stale feature matrix and staff guide with a current source-backed guide | implemented | software verified |
 | E19 | Validate novice task success and time with real users, not just synthetic checks | queued | not tested |
-| S03 | Save each store’s actual FedEx/FASC operating path and approvals | queued | not tested |
-| S09 | Turn hazardous or uncertain contents into a clear referral task | queued | not tested |
+| S03 | Save each store’s actual FedEx/FASC operating path and approvals | implemented | needs live acceptance |
+| S09 | Turn hazardous or uncertain contents into a clear referral task | implemented | needs live acceptance |
 | S13 | Show and extend printer/carrier compatibility as tested profiles | queued | not tested |
 
 ## 3. Make repeated counter tasks faster
 
 | ID | Improvement | Implementation | Acceptance |
 | --- | --- | --- | --- |
-| A04 | Set store-PC performance budgets and load infrequent workspaces on demand | queued | not tested |
+| A04 | Set store-PC performance budgets and load infrequent workspaces on demand | in progress | not tested |
 | R07 | Granular employee permissions and approval policies | implemented | software verified |
 | R11 | Avoid treating read-only protected searches as continuity mutations | implemented | needs live acceptance |
 | R12 | Durable recoverable drafts with explicit station and employee ownership | implemented | software verified |
@@ -53,7 +53,7 @@ Current status: 24 implemented, 5 partial, 0 in progress, 25 queued. This is pro
 | E05 | Add a guided physical stocktake and cycle-count session | implemented | software verified |
 | E06 | Support multiple retail barcodes and supplier identifiers per product | implemented | software verified |
 | E07 | Add a migration import mapper for real retailer exports | implemented | software verified |
-| E09 | Collect several held packages for one customer in one reviewed pickup | queued | not tested |
+| E09 | Collect several held packages for one customer in one reviewed pickup | implemented | needs live acceptance |
 | E12 | Show clock and break status beside the employee name | implemented | software verified |
 | E14 | Make supplier ordering and receiving scan-first and searchable | implemented | software verified |
 | E18 | Offer a simpler daily workspace tailored to the employee’s actual jobs | queued | not tested |
@@ -80,8 +80,8 @@ Current status: 24 implemented, 5 partial, 0 in progress, 25 queued. This is pro
 | --- | --- | --- | --- |
 | E10 | Add a read-only customer timeline without automatically merging people | queued | not tested |
 | E22 | Add automatic mailbox billing only after a real tokenized payment connection | queued | not tested |
-| S05 | Resolve pending postage voids through read-only carrier status checks | queued | not tested |
-| S06 | Persist tracking and surface a small actionable exception inbox | queued | not tested |
+| S05 | Resolve pending postage voids through read-only carrier status checks | partial | software verified |
+| S06 | Persist tracking and surface a small actionable exception inbox | in progress | not tested |
 | S07 | Scan boxes out and reconcile staff handover with carrier acceptance | queued | not tested |
 | S08 | Add a saved customs commodity library and supported-route checklist | queued | not tested |
 | S10 | Offer explicit declared-value/insurance and a claims evidence case | queued | not tested |
@@ -117,9 +117,9 @@ Remaining: Assistive-technology and observed novice acceptance are separate from
 
 ### A05 — Make the verified release pipeline reproducible and sign application releases
 
-Tracked source/test-bound runners, immutable browser execution proofs, an independent ZIP audit, curated package policy and a guarded standalone updater replace developer-output-only templates. Version 2.37 adds exact original-browser/peer release checks, a strict signed-manifest verifier, truthful disk-fixture evidence and a Windows Git checkout byte-preservation regression. No production signing identity is claimed. Version 2.40 pins the exact QA packages and managed browser, provisions through a reviewed npm entrypoint under the exact bundled Node, and binds package/browser/helper/runtime identities in v2 execution proofs. Fresh source installation and malformed/changed proof refusal are tested. Native-dialog walkthroughs must finish before their counts are accepted.
+Tracked source/test-bound runners, immutable browser execution proofs, an independent ZIP audit, curated package policy and a guarded standalone updater replace developer-output-only templates. Version 2.37 adds exact original-browser/peer release checks, a strict signed-manifest verifier, truthful disk-fixture evidence and a Windows Git checkout byte-preservation regression. No production signing identity is claimed. Version 2.40 pins the exact QA packages and managed browser, provisions through a reviewed npm entrypoint under the exact bundled Node, and binds package/browser/helper/runtime identities in v2 execution proofs. Fresh source installation and malformed/changed proof refusal are tested. Native-dialog walkthroughs must finish before their counts are accepted. Version 2.40.1 pins the exact accessibility fixture assets, matching source and licenses in the tracked QA tree; a fresh checkout no longer depends on ignored audit output. The customer Windows archive excludes these developer assets.
 
-Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `scripts/release/README.md`, `tests/vendor-checkout237.test.mjs`, `tests/browser-isolation237.test.mjs`, `tests/source-text237.test.mjs`, `docs/implementation/Software-Verification-2.37.0.json`, `docs/implementation/Software-Verification-2.40.0.json`.
+Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `scripts/release/README.md`, `tests/vendor-checkout237.test.mjs`, `tests/browser-isolation237.test.mjs`, `tests/source-text237.test.mjs`, `docs/implementation/Software-Verification-2.37.0.json`, `docs/implementation/Software-Verification-2.40.0.json`, `docs/implementation/Software-Verification-2.40.1.json`.
 
 Remaining: Production application signing identity and publisher trust/custody are not configured. Commission coordinated store-register upgrades, managed host/broker and rollback with the actual equipment/network.
 
@@ -133,7 +133,7 @@ Remaining: Commission actual equipment, carrier/payment accounts, network/recove
 
 ### R01 — Supported record lifecycle and capacity forecasting before a valid employee is locked out
 
-Protected employee and register history generations retain original IDs, event hashes, retry deduplication and correction overlays. Full-PIN maintenance leads to owner archiving; non-auth employee saves can roll over automatically. A single atomic checkpoint/state pointer commits prepared groups only after fresh owner/employee/station checks inside continuity locks. Portable and signed independent-key continuity promotion preserve original receipts, refunds, stock, saved sales and local drawer/printer boundaries; 100,000 archived events include real synthetic paid receipts and refund links. R01 foundation adds a committed all-family count/byte registry, explicit POST-only anonymous measurements with bounded CAS and honest growth estimates, owner/emergency reserved working capacity, immutable owner/passive restore/recovery/commissioning generations, original receipt lookup, independent-key portable graph validation and owner-friendly supported navigation. Logical-limit recovery preserves all original owner rows and consumed-key proof; it does not bypass physical storage or exhausted total recovery budgets. The unreleased 2.40 candidate adds bounded original receipt, drawer, retail report and cart readers. These changes retain the full v3 journal and limits; cold-source activation and smaller working state remain unfinished.
+Protected employee and register history generations retain original IDs, event hashes, retry deduplication and correction overlays. Full-PIN maintenance leads to owner archiving; non-auth employee saves can roll over automatically. A single atomic checkpoint/state pointer commits prepared groups only after fresh owner/employee/station checks inside continuity locks. Portable and signed independent-key continuity promotion preserve original receipts, refunds, stock, saved sales and local drawer/printer boundaries; 100,000 archived events include real synthetic paid receipts and refund links. R01 foundation adds a committed all-family count/byte registry, explicit POST-only anonymous measurements with bounded CAS and honest growth estimates, owner/emergency reserved working capacity, immutable owner/passive restore/recovery/commissioning generations, original receipt lookup, independent-key portable graph validation and owner-friendly supported navigation. Logical-limit recovery preserves all original owner rows and consumed-key proof; it does not bypass physical storage or exhausted total recovery budgets. Delivered 2.40 adds bounded original receipt, drawer, retail report and cart readers. These changes retain the full v3 journal and limits; cold-source activation and smaller working state remain unfinished.
 
 Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `tests/capacity234.test.mjs`, `tests/staff-archive235.test.mjs`, `tests/register-archive235.test.mjs`, `tests/lifecycle235.test.mjs`, `tests/lifecycle235-api.test.mjs`, `tests/history-care235-run.mjs`, `docs/History-and-Catalog-Recovery.md`, `docs/implementation/Software-Verification-2.35.0.json`, `docs/implementation/R01-Record-Lifecycle-Foundation.md`, `tests/record-history-r01.test.mjs`, `tests/owner-history-r01.test.mjs`, `tests/evidence-generations-r01.test.mjs`, `tests/capacity-r01.test.mjs`, `tests/capacity-r01-browser-run.mjs`, `docs/implementation/Software-Verification-2.39.0.json`, `docs/implementation/R01-Financial-Cold-StageA.md`, `docs/implementation/R01-Financial-Reader-Link-Validators.md`, `docs/implementation/R01-Accounting-Reader-Closure.md`, `docs/implementation/R01-Cart-Reader-Closure.md`, `docs/implementation/StageA-2.40-Verification.json`, `docs/implementation/Software-Verification-2.40.0.json`.
 
@@ -253,6 +253,14 @@ Evidence: `docs/implementation/Software-Verification-2.38.0.json`.
 
 Remaining: Real supplier export acceptance and observed novice task testing remain separate. Unknown tax and account-balance columns are ignored visibly rather than treated as approved financial input.
 
+### E09 — Collect several held packages for one customer in one reviewed pickup
+
+Unreleased 2.41 source supports one reviewed pickup for 2-20 held packages linked to the same customer, one signature and receipt, original fee/payment admission through the native save, and explicit original-receipt recovery. The combined protected three-register cohort passed 33 assertions. No second payment cart, silent partial release or duplicate pickup is used to resolve an uncertain reply.
+
+Evidence: `docs/implementation/E09-Grouped-Package-Pickup.md`, `docs/implementation/E09-Grouped-Package-Pickup-Verification.json`, `docs/implementation/Mail-Charge-Admission-2401.md`.
+
+Remaining: Complete final combined release/package gates. Observe a real clerk, signature device and physical package handover at the store.
+
 ### E12 — Show clock and break status beside the employee name
 
 The top bar reflects actual saved clock state and offers direct clock-in/end-break actions. Unknown replies resolve their original clock request before any explicit same-request retry; signing in and moving registers never invent clock records.
@@ -266,6 +274,14 @@ Searchable suppliers/orders, scan/typeahead, case/loose/damaged receiving and or
 Evidence: `docs/implementation/E14-Scan-First-Receiving.md`, `docs/implementation/E14-Receiving-Verification.json`, `docs/implementation/Software-Verification-2.39.0.json`.
 
 Remaining: Run the combined source-bound release gates and independent package acceptance. Actual novice-operator receiving and physical scanner commissioning remain R15 acceptance.
+
+### E15 — Turn Practice into short guided operator rehearsals
+
+Unreleased 2.41 source provides guided practice lessons and an explicit isolated practice launch from paired registers. Practice retains clear banners and its own synthetic records; it does not spend postage, send messages or use a physical drawer/printer. Ordinary and interrupted launch paths are covered by source-bound browser proofs.
+
+Evidence: `docs/implementation/E15-Guided-Practice-Lessons.md`, `docs/implementation/E15-Paired-Practice-Launch.md`.
+
+Remaining: Complete final combined release/package gates. Real novice task success and timing remain E19 and physical commissioning remains R15.
 
 ### E16 — Replace the stale feature matrix and staff guide with a current source-backed guide
 
@@ -310,4 +326,28 @@ A strict documented numeric FedEx FDX1D envelope and Code 128 AIM prefix whiteli
 Evidence: `docs/implementation/Software-Verification-2.34.0.json`.
 
 Remaining: Check each physical scanner profile and the supported/unsupported label modes in the real store. Other full formats retain a typed tracking-number fallback.
+
+### S03 — Save each store’s actual FedEx/FASC operating path and approvals
+
+Unreleased 2.41 source records the actual carrier-program operating path and reviewed approvals, with source-bound owner review and read-only employee/owner prerequisite return. FASCnet is not assumed to be a shipping API. The complete feature cohort covers 96 actual/controlled browser assertions; the common owner-PIN foundation is independently covered on maintenance source.
+
+Evidence: `docs/implementation/S03-Employee-and-Owner-Handoff.md`, `docs/implementation/S03-Employee-and-Owner-Handoff-Verification.json`, `docs/implementation/S03-Prerequisite-Request-Scope.md`, `docs/implementation/S03-Prerequisite-Unlock-Verification.json`.
+
+Remaining: Complete final combined release/package gates. Confirm this store's carrier programs, accounts, approval scope and supported automation with the actual provider; a saved configuration is not approval.
+
+### S05 — Resolve pending postage voids through read-only carrier status checks
+
+Unreleased 2.41 source saves exact original EasyPost cancellation-status observations using only explicit GET checks for the original order and every child. It preserves accepted receipts after lost replies, original native authorization and actual whole-record capacity before any GET. All-box provider evidence, partial results, outages and contradictions remain distinct from customer refunds or settled invoice credit. The latest combined protected three-register cohort passed 26 assertions.
+
+Evidence: `docs/implementation/S05-Cancellation-Native-Guard.md`, `docs/implementation/S05-Cancellation-Recheck-Design.md`, `docs/implementation/S05-Cancellation-Rechecks-Verification.json`, `docs/implementation/S05-Whole-Record-Capacity-Followup.md`, `docs/implementation/S05-Whole-Record-Capacity-Verification.json`.
+
+Remaining: Implement and prove deliberate terminal manual closure for rejected/not-applicable or unsupported original-account requests. Complete final combined release/package gates and real provider/account credit acceptance. No cancellation POST retry or automatic credit is added.
+
+### S09 — Turn hazardous or uncertain contents into a clear referral task
+
+Unreleased 2.41 source gives uncertain or restricted contents a bounded, employee-attributed referral case and owner-appended outcome. The instruction sheet says PACKAGE NOT ACCEPTED and NO POSTAGE BOUGHT. Restrictions cannot be cleared into ordinary shipping; clarification requires a new reviewed shipment. Protected backup/continuity and three-register browser controls preserve the original case.
+
+Evidence: `docs/implementation/S09-Contents-Review-Notes.md`, `docs/implementation/S09-Contents-Review-Notes-Verification.json`.
+
+Remaining: Complete final combined release/package gates. This is referral support, not dangerous-goods certification or legal permission; verify actual carrier training and operating policy at the store.
 

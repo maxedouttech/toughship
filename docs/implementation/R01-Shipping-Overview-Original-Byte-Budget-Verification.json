@@ -1,0 +1,118 @@
+{
+  "format": "shipsimple-r01-shipping-overview-original-bytes-verification-v1",
+  "baseCommit": "c87a4ebe11238f5978c8e084396cc918dfd2d352",
+  "versionUnchanged": "2.40.0",
+  "limits": {
+    "uniqueCompleteOriginalBytes": 134217728,
+    "downwardOnlyTestInjection": true,
+    "existingProjectionAndPerFileLimitsUnchanged": true
+  },
+  "financialWriterChanged": false,
+  "storedSchemaChanged": false,
+  "capsRaised": false,
+  "coldActivated": false,
+  "notificationRuntimeChanged": false,
+  "sourceFiles": {
+    "lib/shipping-history-capture.mjs": "a42839de1b0dff00d9238933fceefebbeb2b057733dd0adb16b1ec061cf00197",
+    "lib/shipment-store.mjs": "270ad2518a6ca6a78e43030b34e92d464c44451174e66cb359159b85dde44c2a",
+    "tests/shipping-overview-native-r01.test.mjs": "fd763de1e2f9efe5cb980879f2440644cc7570f793337cb4295023c33944ac47",
+    "tests/shipping-overview-reader-browser-server.mjs": "a92173ee4c22cf9310fc3007f05239c6fc0a27c6d9e42d98f9e70e5eb67206be",
+    "tests/shipping-overview-reader-browser-flow.mjs": "3657f11a773de79c27c20d1b16bbf0edbf9ededef1dc6d269475f568c44e805d"
+  },
+  "node": {
+    "scope": "141 focused tests; not a whole-tree Node gate",
+    "newTests": 7,
+    "command": [
+      "runtime/node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=3",
+      "tests/shipping-overview-native-r01.test.mjs",
+      "tests/shipping-overview-reader-r01.test.mjs",
+      "tests/shipping-overview.test.mjs",
+      "tests/shipping-overview-private240.test.mjs",
+      "tests/private-output-followup240.test.mjs",
+      "tests/shipment-store.test.mjs",
+      "tests/accounting-native-source-r01.test.mjs"
+    ],
+    "counts": {
+      "tests": 141,
+      "pass": 141,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "proof": "output/overview-original-bytes-targeted-proof.json",
+    "proofSha256": "d45e9d22d1924b739a0dd7c2ac5295ff415e942f1e2c33f2ef7862059f60df99",
+    "logPath": "output/overview-original-bytes-targeted.tap",
+    "logSha256": "310e9105e680be60f8a8cb27f01189649c78344d0b06191809121e78ec00e5e7",
+    "beforeAfterSourceTestsUnchanged": true
+  },
+  "browser": {
+    "command": [
+      "runtime/node.exe",
+      "scripts/release/run-browser-validation.mjs",
+      ".",
+      "2.40.0",
+      "tests/shipping-overview-reader-browser-run.mjs",
+      "output/playwright/shipping-overview-reader-r01-summary.json",
+      "output/overview-original-bytes-browser-proof.json"
+    ],
+    "counts": {
+      "main": 16,
+      "controlled": 26,
+      "total": 42
+    },
+    "newControlledChecks": 6,
+    "proof": "output/overview-original-bytes-browser-proof.json",
+    "proofSha256": "41414a8d9f5c978f18cfd0153e6680a7a6c468d79bfffd9a2e136c8db85d70b4",
+    "rawSummaryPath": "output/overview-original-bytes-browser-proof-raw-summary.json",
+    "rawSummarySha256": "9dff0e4d08ee0520e09e2bbb99aa1f66942b4eb1d98dc381a3c4c3b36f41020a",
+    "currentProofIndependentlyVerified": true,
+    "sourceStable": true,
+    "unrelatedPreserved": true,
+    "browserClosed": true,
+    "cleanup": {
+      "pid": 94392,
+      "exitCode": 0,
+      "portClosed": true,
+      "ownedResourcesOnly": true,
+      "isolation": {
+        "format": "shipsimple-disposable-browser-store-v1",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-health-canonical240-overview-AWdjcs",
+        "nonce": "a21e1049-939b-42ed-b645-247bb6519992",
+        "syntheticOnly": true,
+        "realStoreTouched": false,
+        "encryptedTemporaryFiles": true,
+        "identity": {
+          "device": "1991382611",
+          "inode": "45317471253097940",
+          "createdMs": 1793829306561.7273
+        }
+      },
+      "rootRemoved": true
+    },
+    "purchases": 0,
+    "prints": 0,
+    "hardwareCalls": {
+      "drawer": 0,
+      "scale": 0,
+      "email": 0,
+      "outside": 0
+    }
+  },
+  "runtime": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "independentPeerReview": "Requested; no independent source verdict claimed at freeze",
+  "realStoreOrPhysicalAcceptance": false,
+  "cleanupPolicy": {
+    "manualDeletionUsed": false,
+    "rejectedCleanupRetried": false,
+    "registeredLifecycleOnly": true,
+    "eightProtectedResiduesUntouched": true,
+    "PmgVoTPreserved": true,
+    "removed75pAdiNeverRecreated": true
+  }
+}

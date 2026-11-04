@@ -1,0 +1,15 @@
+// Functional managed-browser module-cache investigation; no store or timings.
+import {createQaRunner} from '../scripts/qa/runner.mjs';
+import {createServer} from 'node:http';
+import {once} from 'node:events';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
+const qa=await createQaRunner(import.meta.url),session='a04-cache-'+randomUUID(),requests=[];
+const server=createServer((req,res)=>{requests.push(req.url);res.setHeader('Cache-Control','no-store');if(req.url==='/'){res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; connect-src 'self'");res.setHeader('Content-Type','text/html');res.end('<title>A04 synthetic module cache probe</title>');}else if(req.url.includes('/root.mjs')){res.setHeader('Content-Type','text/javascript');res.end("import {value} from './dependency.mjs';export {value};");}else if(req.url.endsWith('/dependency.mjs')){res.setHeader('Content-Type','text/javascript');res.end('export const value=42;');}else{res.writeHead(404);res.end();}});
+const summary={functionalOnly:true,memoryOnly:true,realStoreTouched:false,timingAcceptance:false,toolchain:qa.evidence};let opened=false;
+const cli=async args=>{const r=await qa.exec(session,args,{timeout:60000,maxBuffer:2*1024*1024});if(r.stdout.includes('### Error'))throw Error(r.stdout);return r.stdout;};
+try{
+ server.listen(0,'127.0.0.1');await once(server,'listening');summary.origin='http://127.0.0.1:'+server.address().port;await cli(['open',summary.origin,'--browser','chrome']);opened=true;
+ const code=`async page=>{const results=[];for(const kind of ['aborted-dependency','http-dependency','http-root']){const base='/'+kind,target=kind==='http-root'?'/root.mjs':'/dependency.mjs';let fail=true;await page.route('**'+base+target,route=>{if(fail){fail=false;return kind==='aborted-dependency'?route.abort():route.fulfill({status:503,contentType:'text/javascript',body:'Synthetic unavailable module'});}return route.continue();});const first=await page.evaluate(url=>import(url).then(()=>true,()=>false),base+'/root.mjs');const same=await page.evaluate(url=>import(url).then(()=>true,()=>false),base+'/root.mjs');const newRoot=await page.evaluate(url=>import(url).then(m=>m.value,()=>false),base+'/root.mjs?retry=1');await page.unroute('**'+base+target);results.push({kind,first,same,newRoot});}return results;}`;
+ const raw=await cli(['run-code',code]);const match=raw.match(/### Result\s*\r?\n([^\r\n]+)/);summary.result=JSON.parse(match[1]);summary.requests=requests;
+}catch(error){summary.error=error.stack;}finally{if(opened){await cli(['close']);summary.browserClosed=true;}server.closeAllConnections();if(server.listening)await new Promise(resolve=>server.close(resolve));summary.serverClosed=!server.listening;await mkdir('output/a04-cache-probe',{recursive:true});await writeFile('output/a04-cache-probe/summary.json',JSON.stringify(summary,null,2)+'\n');console.log(JSON.stringify(summary.result||{error:summary.error}));}process.exitCode=summary.error?1:0;
