@@ -219,7 +219,12 @@
     "implementation/A06-Owner-Health-Verification.json",
     "implementation/StageA-2.40-Integration.md",
     "implementation/StageA-2.40-Verification.json",
-    "implementation/A05-Reproducible-QA-Toolchain.md"
+    "implementation/A05-Reproducible-QA-Toolchain.md",
+    "implementation/R01-Original-Payment-Guards.md",
+    "implementation/R01-Original-Payment-Guards-Verification.json",
+    "implementation/R01-Return-Fee-Native-Fence.md",
+    "implementation/R01-Return-Fee-Native-Fence-Verification.json",
+    "implementation/Shipping-Checkout-Resume-2.40.md"
   ],
   "aliases": {
     "READ FIRST.txt": "docs/Windows-Quick-Start.txt"
