@@ -1,0 +1,28 @@
+{
+  "format": "shipsimple-prefix-access-review-v1",
+  "baseline": "c5ea16e76c2f9973d26a8a144f9f34d958f62b35",
+  "reviewedAncestors": [
+    "52e0673",
+    "94f0be7",
+    "8a7bab3"
+  ],
+  "nodePassed": 78,
+  "newTests": 10,
+  "realStoreTouched": false,
+  "unused": true,
+  "activation": false,
+  "versionOrLimitsChanged": false,
+  "browserAcceptance": false,
+  "source": {
+    "lib/financial-prefix-capture.mjs": "4e5488074409a464d4e15f8e541340286b6505d266614ec60cc9f1a50ed24e3c",
+    "lib/register-store.mjs": "6af57c8c3659b3b1fc9fbd4a26eae3fe6d7061b007f91962d99c11bf8d6c2010",
+    "tests/financial-prefix-access-review-r01b.test.mjs": "f177239d5bbca23ef8e0c7a32e632453ce24d52213bcb5f206a20ebceaac5d53",
+    "docs/implementation/R01-Prefix-Access-Review.md": "a320fef750042e977f89eed31f60e50022cafacd35acb243997b35a7f74aac74"
+  },
+  "evidence": {
+    "output/financial-prefix-access-before.log": "4278b0acc8f1d0f688ccdbe40c86a40cb1a0a293eb47ff9aebde732fd707bd0e",
+    "output/financial-prefix-physical-before.log": "0b1091780fb05be5aa67675c0663f28670b689a2fcdc69c473e7930fe057c64d",
+    "output/financial-prefix-access-after.log": "ea7ef664d78cc5e100daa9c35f2cb66295b8b2ea54c910ea78f4a3fa14a1b677",
+    "output/financial-prefix-access-review-final.log": "17428607b911c8fb0076b6bbb93442fbf1d85ce23ab6b2b57aa5670e9d891c4c"
+  }
+}
