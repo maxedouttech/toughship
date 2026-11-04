@@ -1,0 +1,9 @@
+# Private label screens and original-result recovery
+
+An employee change, a new sign-in by the same employee, changed access, owner lock, or expired sign-in immediately clears label previews, filenames, and active download URLs, even while a response is held. Each asynchronous action belongs to its original view. An older response or finally block cannot draw, download, or unlock a newer view.
+
+The original employee can explicitly reopen the tool and check an earlier upload by its original request identifier. A print check reads the original saved label and attempt. Neither action sends another print job. A deliberate retry retains the exact original identifier and payload; the server's existing idempotency rules retain the original outcome. A print retry also requires a physical queue check. Creating another full copy continues to require the existing queue-check confirmation.
+
+Unconfirmed request details and selected files stay in bounded private memory in that window, separated by original employee and station. They are not shared with a replacement employee or written into browser storage. Closing the window discards that unsaved private memory; acknowledged labels remain in the protected local label store and can be reopened from Recently saved labels.
+
+Verification uses three disposable loopback TLS register runtimes, the actual shipped label interface and API, synthetic PDFs, and held/aborted browser responses. The pre-fix screen reproduced nine failures. The fixed flow checks accepted-upload recovery without a second upload, deliberate same-ID retry after an unaccepted upload, ordinary original-file download, another employee, Bookkeeper without counter permission, and same-employee reauthentication. This fixture does not prove physical Zebra output or a carrier purchase. Separate native-operation tests preserve the first queued page and stop the second page after an employee switch.

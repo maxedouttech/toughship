@@ -4,6 +4,7 @@ import {mkdtemp,readdir,rm} from 'node:fs/promises';import path from 'node:path'
 import {createShippingBrowserFixture,QA_PIN} from './shipping-browser-server.mjs';
 import {createApi} from '../lib/api.mjs';import {createStaffStore} from '../lib/staff-store.mjs';import {createStaffService} from '../lib/staff.mjs';import {createImportedLabelsStore} from '../lib/imported-labels-store.mjs';import {importedLabelInput} from './imported-labels-fixtures.mjs';
 import {registerContinuityWriteRoot,runContinuityOperation} from '../lib/continuity-context.mjs';
+import {normalizeImportedLabel,importedLabelFingerprint} from '../lib/imported-labels.mjs';
 
 async function fixture(t,{disk=false,delayedRead=false}={}){
  const base=await createShippingBrowserFixture({log:()=>{}}),staffStore=await createStaffStore({memory:true}),seed=createStaffService(staffStore),people=[];
@@ -56,4 +57,11 @@ test('an original-label read cannot adopt a replacement employee while its prote
 test('the final imported-original write checks the original employee after the continuity record lock',{timeout:10000},async t=>{
  const f=await fixture(t,{disk:true}),entered=Promise.withResolvers(),release=Promise.withResolvers(),controller={assertWritable(){},async lockRecordWrite(){entered.resolve();await release.promise;return ()=>{};}},unregister=registerContinuityWriteRoot(f.root,controller);t.after(()=>{release.resolve();unregister();});
  const pending=runContinuityOperation(controller,{},()=>f.request('/api/imported-labels',{requestId:randomUUID(),...importedLabelInput()}));await entered.promise;await f.signIn(1);release.resolve();const result=await pending;assert.equal(result.status,409,result.body.code);assert.equal(result.body.code,'STAFF_SIGN_IN_CHANGED');assert.equal(f.records.list().length,0);assert.equal((await readdir(f.root)).some(name=>name.endsWith('.protected.json')),false);
+});
+
+test('an idempotent saved-file POST cannot reveal the original after a lazy store read and employee switch',{timeout:10000},async t=>{
+ const f=await fixture(t,{delayedRead:true}),requestId=randomUUID(),payload={requestId,...importedLabelInput()},normalized=normalizeImportedLabel(payload,{dpi:203}),at='2026-11-04T12:00:00.000Z';
+ await f.records.create({version:1,id:requestId,createdAt:at,updatedAt:at,actorName:'SYNTHETIC original operator',fingerprint:importedLabelFingerprint(normalized),...normalized,attempts:[]});
+ const pending=f.request('/api/imported-labels',payload);await f.readEntered.promise;await f.signIn(1);f.releaseRead.resolve();const result=await pending;
+ assert.equal(result.status,409,result.body.code);assert.equal(result.body.code,'STAFF_SIGN_IN_CHANGED');assert.equal(result.body.filename,undefined);assert.equal(f.records.list().length,1);
 });
