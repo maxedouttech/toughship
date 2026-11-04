@@ -4,7 +4,7 @@ import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 
 const FORMAT='shipsimple-disposable-browser-store-v1';
-const PREFIXES=['shipsimple-contents-review-s09-','shipsimple-practice-lessons-e15-','shipsimple-carrier-programs-s03-','shipsimple-accounting-reader-r01-','shipsimple-health-canonical240-','shipsimple-owner-health-a06-','shipsimple-retail-tags-e20-','shipsimple-capacity-r01-browser-','shipsimple-shipment-draft236-','shipsimple-recovery-r02-browser-','shipsimple-rescue-browser-r13-','shipsimple-rescue-activation-','shipsimple-commissioning-browser-r15-','shipsimple-identifiers-e06-','shipsimple-purchasing-e14-'];
+const PREFIXES=['shipsimple-cancellation-s05-','shipsimple-contents-review-s09-','shipsimple-practice-lessons-e15-','shipsimple-carrier-programs-s03-','shipsimple-accounting-reader-r01-','shipsimple-health-canonical240-','shipsimple-owner-health-a06-','shipsimple-retail-tags-e20-','shipsimple-capacity-r01-browser-','shipsimple-shipment-draft236-','shipsimple-recovery-r02-browser-','shipsimple-rescue-browser-r13-','shipsimple-rescue-activation-','shipsimple-commissioning-browser-r15-','shipsimple-identifiers-e06-','shipsimple-purchasing-e14-'];
 function requireValue(value,message){if(!value)throw Error(message);}
 function boundary(root){
  requireValue(typeof root==='string'&&path.isAbsolute(root),'A concrete disposable browser root is required');
