@@ -231,7 +231,15 @@
     "implementation/P1-Shipment-Reports-Private-Scope-2.40.md",
     "implementation/P1-Shipment-Reports-Private-Scope-2.40-Verification.json",
     "implementation/Private-Output-Original-Scope-240.md",
-    "implementation/Private-Output-Original-Scope-240-Verification.json"
+    "implementation/Private-Output-Original-Scope-240-Verification.json",
+    "implementation/Private-Output-Mail-Carrier-240.md",
+    "implementation/Private-Output-Mail-Carrier-240-Verification.json",
+    "implementation/Private-Output-Tools-240.md",
+    "implementation/Private-Output-Tools-240-Verification.json",
+    "implementation/Mail-Payment-Custody-Fences-240.md",
+    "implementation/Mail-Payment-Custody-Fences-240-Verification.json",
+    "implementation/Owner-Configuration-Original-Scope-240.md",
+    "implementation/Owner-Configuration-Original-Scope-240-Verification.json"
   ],
   "aliases": {
     "READ FIRST.txt": "docs/Windows-Quick-Start.txt"

@@ -173,9 +173,9 @@ Remaining: Certificate activation and continuity-managed identity distribution r
 
 ### R07 — Granular employee permissions and approval policies
 
-Optional job presets, explicit task permissions and distinct-employee one-use refund/discount approvals are implemented. Exact actor, station, amount, request, source and approval proofs survive original-result recovery. Owner/private cost boundaries and changed-employee delayed requests are covered by the combined release gates.
+Optional job presets, explicit task permissions and distinct-employee one-use refund/discount approvals are implemented. Exact actor, station, amount, request, source and approval proofs survive original-result recovery. Owner/private cost boundaries and changed-employee delayed requests are covered by the combined release gates. Version 2.40 retains original employee, PIN/policy, owner and station scope through delayed private outputs and local configuration writes. Mail-service pickup, payment confirmation, renewal and refund review retain their exact original payment through native publication; already completed outcomes remain saved.
 
-Evidence: `docs/implementation/Software-Verification-2.39.0.json`.
+Evidence: `docs/implementation/Software-Verification-2.39.0.json`, `docs/implementation/P1-Shipment-Reports-Private-Scope-2.40.md`, `docs/implementation/Private-Output-Original-Scope-240.md`, `docs/implementation/Private-Output-Mail-Carrier-240.md`, `docs/implementation/Private-Output-Tools-240.md`, `docs/implementation/Owner-Configuration-Original-Scope-240.md`, `docs/implementation/Mail-Payment-Custody-Fences-240.md`.
 
 ### R11 — Avoid treating read-only protected searches as continuity mutations
 

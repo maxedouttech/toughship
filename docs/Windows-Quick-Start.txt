@@ -231,3 +231,11 @@ button and press Enter there.
 If an employee or owner approval changes while a private tool is loading,
 reopen that tool with the current sign-in. Accepted sales, reports, messages
 and print jobs stay saved. Check the original result before repeating work.
+
+Package pickup and mailbox payment checks run again before saving. If another
+register changes the payment or employee, keep the package here and review its
+original receipt. Do not collect the same payment again. A completed pickup
+or rental save remains in its original record even if the counter locks.
+
+For a settings save that stops after a lock or employee change, reopen that
+settings task with the current owner approval, review the values and save.

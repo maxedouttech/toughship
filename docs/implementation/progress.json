@@ -430,11 +430,17 @@
         "Approval expires after the named action and cannot be reused for another sale or source."
       ],
       "evidence": [
-        "docs/implementation/Software-Verification-2.39.0.json"
+        "docs/implementation/Software-Verification-2.39.0.json",
+        "docs/implementation/P1-Shipment-Reports-Private-Scope-2.40.md",
+        "docs/implementation/Private-Output-Original-Scope-240.md",
+        "docs/implementation/Private-Output-Mail-Carrier-240.md",
+        "docs/implementation/Private-Output-Tools-240.md",
+        "docs/implementation/Owner-Configuration-Original-Scope-240.md",
+        "docs/implementation/Mail-Payment-Custody-Fences-240.md"
       ],
       "remaining": [],
       "updated": "2026-11-04",
-      "notes": "Optional job presets, explicit task permissions and distinct-employee one-use refund/discount approvals are implemented. Exact actor, station, amount, request, source and approval proofs survive original-result recovery. Owner/private cost boundaries and changed-employee delayed requests are covered by the combined release gates."
+      "notes": "Optional job presets, explicit task permissions and distinct-employee one-use refund/discount approvals are implemented. Exact actor, station, amount, request, source and approval proofs survive original-result recovery. Owner/private cost boundaries and changed-employee delayed requests are covered by the combined release gates. Version 2.40 retains original employee, PIN/policy, owner and station scope through delayed private outputs and local configuration writes. Mail-service pickup, payment confirmation, renewal and refund review retain their exact original payment through native publication; already completed outcomes remain saved."
     },
     {
       "id": "R08",

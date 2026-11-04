@@ -15,3 +15,7 @@ If locking invalidates the old quick-shipping rate screen, **Open saved sale** r
 Quick shipping takes payment only when the employee activates its payment button. Enter in a cash text field cannot finish the sale. Keyboard users can still focus and activate the payment button.
 
 Private reports, contact exports, customer statements, messages, label details and printer lists recheck the original employee, PIN generation, permissions, register and required owner approval after delayed work. A replaced sign-in cannot receive the previous person's result. **Shipment reports** clears its private fields and downloads when access changes, explains who can open it and keeps Close available after a lock. A report already saved stays saved; refresh saved reports before repeating an unclear save.
+
+Mail storage pickup, rental payment confirmation, renewal and refund review retain the original payment through the final protected save. A refund or changed employee at another register stops an unfinished attempt before it releases custody or extends a rental. A save that already completed remains saved. Review the original package, rental and receipt before repeating a payment or pickup.
+
+Local store details, packing prices, shipping preferences, appearance and receipt-logo saves keep the employee and owner approval with which they started. An old settings window cannot save through a newer employee's approval. Reopen the task under the current sign-in to review and save it normally.
