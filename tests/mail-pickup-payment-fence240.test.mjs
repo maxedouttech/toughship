@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {mkdtemp,readFile,readdir,rm,lstat,realpath} from 'node:fs/promises';
+import path from 'node:path';import os from 'node:os';
+import {createMailServices} from '../lib/mail-services.mjs';
+import {createMailServicesStore} from '../lib/mail-services-store.mjs';
+import {createRegisterStore} from '../lib/register-store.mjs';
+import {readPaidSourceGuard} from '../lib/financial-payment-guards.mjs';
+import {capturePaymentAccess,runWithPaymentAccess} from '../lib/payment-access-context.mjs';
+import {registerContinuityWriteRoot,runContinuityOperation} from '../lib/continuity-context.mjs';
+import {syntheticCipher} from './owner-health-canonical240-fixture.mjs';
+
+const req=x=>({requestId:randomUUID(),...x}),defer=()=>{let resolve;return {promise:new Promise(r=>resolve=r),resolve:()=>resolve()};};
+async function fixture(t,{plainProof=false}={}){
+ const root=await mkdtemp(path.join(os.tmpdir(),'shipsimple-mail-pickup240-')),identity=await lstat(root,{bigint:true}),directory=path.join(root,'Mail'),originalCipher=syntheticCipher('synthetic-mail-pickup-only'),gate={entered:defer(),release:defer()};let armed=false,allowed=true,cleanup=()=>{};
+ const cipher={...originalCipher,async encrypt(text){const result=await originalCipher.encrypt(text);if(armed){armed=false;gate.entered.resolve();await gate.release.promise;}return result;}};
+ const storage=await createMailServicesStore({directory,cipher,restrictPermissions:false});let service;
+ const register=await createRegisterStore({memory:true,resolveSource:p=>service.getChargeForSale(p)}),authorizeNow=()=>{if(!allowed)throw Object.assign(Error('Synthetic original employee ended'),{name:'StaffError',code:'STAFF_SIGN_IN_CHANGED',status:409});return true;};
+ service=createMailServices(storage,{validatePaidSource:async p=>{const proof=await readPaidSourceGuard(register,p,{authorizeNow});return plainProof?{...proof}:proof;}});
+ await register.configure(req({expectedRevision:0,taxRules:Object.fromEntries(['products','packing','postage','services'].map(k=>[k,{exempt:true}]))}));
+ await service.saveSettings({staff:'SYNTHETIC original',storage:{initialCents:200,dailyCents:0,freeDays:0},signatureRequired:false});
+ const record=await service.receive(req({staff:'SYNTHETIC original',trackingNumber:'SYNTHETIC-STORED-'+randomUUID(),carrier:'ups',kind:'hold',customerName:'Synthetic Receiver',customerPhone:'2095550100',shelf:'A1'})),prepared=await service.preparePickup(record.id,{staff:'SYNTHETIC original'});
+ let cart=await register.createCart(req());cart=await register.addSource(cart.id,req({expectedRevision:cart.revision,sourceType:'mail-services',sourceId:prepared.charge.id}));const sale=await register.pay(cart.id,req({expectedRevision:cart.revision,tenderType:'cash',tenderedCents:cart.totalCents}));await service.confirmChargePayment(prepared.charge.id,{staff:'SYNTHETIC original',saleId:sale.id});
+ const input=req({staff:'SYNTHETIC original',pickedUpBy:'Synthetic Receiver',identityChecked:true}),file=path.join(directory,'state.protected.json');
+ t.after(async()=>{gate.release.resolve();cleanup();const resolved=await realpath(root),current=await lstat(root,{bigint:true});assert.equal(path.resolve(resolved).toLowerCase(),path.resolve(root).toLowerCase());assert.equal(path.dirname(resolved).toLowerCase(),path.resolve(os.tmpdir()).toLowerCase());assert.ok(path.basename(resolved).startsWith('shipsimple-mail-pickup240-'));assert.equal(current.dev,identity.dev);assert.equal(current.ino,identity.ino);assert.equal(current.isSymbolicLink(),false);await rm(resolved,{recursive:true,force:true});});
+ return {root,directory,cipher,storage,register,service,record,sale,input,file,gate,arm:()=>armed=true,deny:()=>allowed=false,setCleanup:fn=>cleanup=fn,async refund(){await register.refund(sale.id,req({lines:[{lineId:sale.lines[0].id,quantity:1}],reason:'Synthetic storage payment refunded at another register'}));}};
+}
+for(const phase of ['encryption','native-lock'])for(const change of ['refund','employee','unrelated-head'])test('protected pickup refuses '+change+' during '+phase+' and keeps original custody bytes',async t=>{
+ const f=await fixture(t),before=await readFile(f.file),state=f.storage.read();let pending,releases=0;
+ if(phase==='encryption'){f.arm();pending=f.service.pickup(f.record.id,f.input);}
+ else{const controller={assertWritable(){},async lockRecordWrite(){f.gate.entered.resolve();await f.gate.release.promise;return ()=>releases++;}},unregister=registerContinuityWriteRoot(f.directory,controller);f.setCleanup(unregister);pending=runContinuityOperation(controller,{id:randomUUID()},()=>f.service.pickup(f.record.id,f.input));}
+ await f.gate.entered.promise;if(change==='refund')await f.refund();else if(change==='employee')f.deny();else await f.register.createCart(req());f.gate.release.resolve();
+ await assert.rejects(pending,{code:change==='employee'?'STAFF_SIGN_IN_CHANGED':'REGISTER_READER_SOURCE_CHANGED'});assert.deepEqual(await readFile(f.file),before);assert.deepEqual(f.storage.read(),state);assert.equal(f.storage.read().packages[0].status,'received');assert.equal((await readdir(f.directory)).some(name=>name.endsWith('.tmp')),false);assert.equal(Object.keys(f.register.read().sales).length,1);assert.equal(Object.keys(f.register.read().refunds).length,change==='refund'?1:0);if(phase==='native-lock')assert.equal(releases,1);
+ const reopened=await createMailServicesStore({directory:f.directory,cipher:f.cipher,restrictPermissions:false});assert.deepEqual(reopened.read(),state);
+});
+
+test('unchanged paid source releases custody once and preserves the original request on an explicit retry',async t=>{const f=await fixture(t),first=await f.service.pickup(f.record.id,f.input),again=await f.service.pickup(f.record.id,f.input);assert.equal(first.status,'picked_up');assert.deepEqual(first,again);assert.equal(f.storage.read().packages[0].events.filter(e=>e.action==='package_picked_up').length,1);assert.equal(f.storage.read().packages[0].pickup.requestId,f.input.requestId);assert.equal(Object.keys(f.register.read().sales).length,1);});
+
+test('a real request context cannot use an unguarded paid proof even though trusted legacy direct models remain compatible',async t=>{const f=await fixture(t,{plainProof:true}),before=await readFile(f.file);await assert.rejects(runWithPaymentAccess({check:()=>true},()=>f.service.pickup(f.record.id,f.input)),{code:'MAIL_SERVICE_PAYMENT_CHECK_REQUIRED'});assert.deepEqual(await readFile(f.file),before);assert.equal(f.storage.read().packages[0].status,'received');assert.equal((await f.service.pickup(f.record.id,f.input)).status,'picked_up');});
+
+test('a no-charge package still retains its original employee and policy across encryption',async t=>{const f=await fixture(t);await f.service.saveSettings({staff:'SYNTHETIC original',storage:{initialCents:0,dailyCents:0,freeDays:0},signatureRequired:false});const free=await f.service.receive(req({staff:'SYNTHETIC original',trackingNumber:'SYNTHETIC-FREE',carrier:'ups',kind:'hold',customerName:'Synthetic Receiver',shelf:'A2'})),before=await readFile(f.file);let revision=0;const person={id:randomUUID(),name:'SYNTHETIC original',role:'counter',signInKey:'original',signedInAt:1},session={counterPermissionCheckNow:()=>({kind:'staff',authenticated:true,staffId:person.id})},access=capturePaymentAccess({session,staffEngineNow:()=>({publicState:()=>({current:person,permissionPolicy:{version:1,revision}})}),security:{requireManager(){}}});f.arm();const pending=runWithPaymentAccess(access,()=>f.service.pickup(free.id,f.input));await f.gate.entered.promise;revision=2;f.gate.release.resolve();await assert.rejects(pending,{code:'STAFF_SIGN_IN_CHANGED'});assert.deepEqual(await readFile(f.file),before);assert.equal(f.storage.read().packages.find(p=>p.id===free.id).status,'received');});
+
+test('a completed native custody commit stays accepted when the original employee ends just after rename',async t=>{const f=await fixture(t);let released=0;const controller={assertWritable(){},async lockRecordWrite(){return ()=>{f.deny();released++;};}},unregister=registerContinuityWriteRoot(f.directory,controller);f.setCleanup(unregister);const result=await runContinuityOperation(controller,{id:randomUUID()},()=>f.service.pickup(f.record.id,f.input));assert.equal(released,1);assert.equal(result.status,'picked_up');assert.equal(result.pickup.requestId,f.input.requestId);const reopened=await createMailServicesStore({directory:f.directory,cipher:f.cipher,restrictPermissions:false});assert.equal(reopened.read().packages[0].pickup.requestId,f.input.requestId);assert.equal(Object.keys(f.register.read().sales).length,1);});
+
+test('a cold legacy employee service and warm revision-zero policy share the same initial access boundary',()=>{let engine;const session={counterPermissionCheckNow:()=>({kind:'disabled',authenticated:false})},access=capturePaymentAccess({session,security:{},staffEngineNow:()=>engine});engine={publicState:()=>({current:null,permissionPolicy:{version:1,revision:0}})};assert.equal(access.check(),true);engine={publicState:()=>({current:null,permissionPolicy:{version:1,revision:1}})};assert.throws(access.check,{code:'STAFF_SIGN_IN_CHANGED'});});
