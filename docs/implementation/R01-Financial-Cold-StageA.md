@@ -42,6 +42,7 @@ original point/scan adapters; collecting all financial records is not allowed.
 | Completed private imports | Load immutable original receipt before the synchronous private completion check, and match the actual corrected cells/editor and original pending request. |
 | Carrier invoice review | Fetch only matching original sales via point reads; preserve exact paid shipping subtotals and package links. |
 | Source payment proof helpers | Keep exact frozen source-tax/subtotal/gross and original refund allocations. Storage/access failures never mean unpaid. Duplicate saved payments force review. |
+| Receipt / saved-sale search API | Bounded original sale views and refund pages, with exact cumulative per-line quantities/tax/cents and captured-head cursor. Original refund-request lookup recovers an accepted/lost reply outside the visible page without another refund POST. Printed receipt totals and refund entry use the complete summary. Ordinary short-history DTOs remain unchanged. |
 
 Distinct async `validate*LinksReader({...existingInputs,registerReader})` adapters
 now cover purchasing, stocktake, private completed drafts, return charges, carrier
@@ -55,7 +56,7 @@ originals and recheck access before returning.
 
 | Remaining consumer | Required conversion / invariant |
 | --- | --- |
-| Receipt, search, refund screens | Bounded originals plus cumulative per-line refunded quantities and cents; original refund request lookup must not depend on a first page. Keep legacy printed refund total correct. |
+| Remaining register internal reads | Replace paid-cart/payment-return and internal synchronous sale/report projections before activation; API receipt/search conversion does not make those internal paths cold-safe. |
 | Register totals / tills / settlements | Stream source totals, preserve exact station drawer closure and opening cash. Closed till data must not become a live drawer. |
 | Retail / accounting / shipping reports | Bounded aggregation and point source closures; current head/fingerprint checks; no full-cold source materialization or invented historical retail cost. |
 | Purchases, manual continuation, forwarding, closeout | Async preparation with synchronous trusted final guards under the same original store/authority. Missing or unreadable originals cannot authorize payment/label replay. |
