@@ -67,3 +67,10 @@ for(const mode of ['false','rejected Promise'])test('trusted tracking read guard
 test('actual main held tracking rejects a changed trusted logical register binding while the same employee and physical request remain',async t=>{
  const f=await trackingOutputFixture(t),held=f.gate('provider'),pending=f.call(trackingPath(f.job.id),{});await held.entered.promise;const reset=f.rebindLogicalStation();held.release.resolve();try{denied(await pending);}finally{reset();}assert.equal(gets(f),1);await f.preserve();
 });
+
+
+test('actual main authorized DELETE tracking is refused without a private read or GET while POST still works',async t=>{
+ const f=await trackingOutputFixture(t),headers=f.headers(),held=f.gate('record'),response=await fetch(f.origin+trackingPath(f.job.id),{method:'DELETE',headers:{cookie:headers.cookie,origin:f.origin,'content-type':'application/json','x-csrf-token':headers.csrf,'x-shipsimple-browser-release':headers.release},body:'{}',signal:AbortSignal.timeout(15000)}),body=await response.json();
+ assert.ok([404,405].includes(response.status),JSON.stringify({status:response.status,body}));assert.equal(privateResult({body}),false);assert.equal(f.control.record,held);assert.equal(gets(f),0);f.control.record=null;
+ const positive=await f.call(trackingPath(f.job.id),{});assert.equal(positive.status,200,JSON.stringify(positive));assert.equal(positive.body.boxes.length,2);assert.equal(gets(f),1);await f.preserve();
+});
