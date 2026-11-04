@@ -683,7 +683,7 @@
       "title": "Use one accurate vocabulary for shared store versus this register",
       "phase": "speed",
       "priority": "P2",
-      "implementation": "queued",
+      "implementation": "in_progress",
       "acceptance": "not_tested",
       "owner": null,
       "dependencies": [
@@ -696,7 +696,8 @@
       ],
       "evidence": [],
       "remaining": [],
-      "updated": "2026-11-03"
+      "updated": "2026-11-04",
+      "notes": "Integrated consistent item actions and save-scope wording. Combined source and full release acceptance are pending."
     },
     {
       "id": "E05",
@@ -1034,8 +1035,8 @@
       "title": "Print a reviewed batch of price tags across multiple products",
       "phase": "speed",
       "priority": "P2",
-      "implementation": "implemented",
-      "acceptance": "software_verified",
+      "implementation": "in_progress",
+      "acceptance": "not_tested",
       "owner": "Codex E20 isolated worktree",
       "dependencies": [
         "station-local media/printer profiles",
@@ -1059,14 +1060,14 @@
         "A dedicated retail printer override remains outside this existing-queue integration."
       ],
       "updated": "2026-11-04",
-      "notes": "Reviewed multi-product copies, immutable sources, paused original attempts, original queue identity and explicit physical-count remainder/reprint are implemented. Software proof uses protected disposable disk and fake native printing; no physical output or hardware readiness is claimed."
+      "notes": "Integrated with the primary lifecycle families, request-entry guards and item actions. Focused checks pass; combined full release gates are pending. Physical Zebra output and paired store-network acceptance remain separate."
     },
     {
       "id": "E21",
       "title": "Use the same stop-selling action before and after product imports",
       "phase": "speed",
       "priority": "P2",
-      "implementation": "queued",
+      "implementation": "in_progress",
       "acceptance": "not_tested",
       "owner": null,
       "dependencies": [
@@ -1079,7 +1080,8 @@
       ],
       "evidence": [],
       "remaining": [],
-      "updated": "2026-11-03"
+      "updated": "2026-11-04",
+      "notes": "Integrated consistent item actions and save-scope wording. Combined source and full release acceptance are pending."
     },
     {
       "id": "E22",

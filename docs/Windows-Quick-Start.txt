@@ -181,6 +181,15 @@ up a one-use emergency recovery key. Keep the key securely away from the store
 PCs. It is separate from employee PINs and the encrypted backup password.
 A PIN change locks other owner windows and keeps saved counter work.
 
+SIMPLER DAILY TOOLS IN 2.39
+Items & stock has Edit, Stop selling and Restore item for imported and manual
+products. Print price tags lets you review multiple products and copies together.
+Check the label roll and preview before printing. Unknown output never restarts
+the whole batch automatically; check the original queue and physical tags.
+Employee changes immediately hide private owner and label screens, even when
+a reply is delayed. The original employee can reopen the tool and check the
+earlier saved result. This does not charge, upload or print again automatically.
+
 BACK UP, UPDATE AND RECOVER
 Use Reports & backups to create encrypted copies on another connected drive.
 Keep the backup password separately. Download recovery kit includes the exact

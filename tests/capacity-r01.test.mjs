@@ -6,11 +6,20 @@ import {capacityObservation,buildCapacityForecasts,createCapacityObservationsSto
 import {createStore} from '../lib/store.mjs';import {createBackupService,applyPendingRestore,validatePortableBusinessEntries} from '../lib/backups.mjs';
 import {createBackupApi} from '../lib/backup-api.mjs';
 import {createRegisterStore} from '../lib/register-store.mjs';
+import {initialRetailTagBatchState,RETAIL_TAG_BATCH_PATH,RETAIL_TAG_LIMITS,MAX_RETAIL_TAG_BATCH_BYTES,MAX_RETAIL_TAG_BATCH_PROTECTED_BYTES} from '../lib/retail-tag-batches.mjs';
 const NOW=Date.UTC(2099,0,1),DAY=86400000,SECRET='SYNTHETIC R01 recovery phrase';
 function cipher(){const key=randomBytes(32);return {id:'SYNTHETIC-CAPACITY-R01',async encrypt(value){const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',key,iv);return Buffer.concat([iv,c.update(value),c.final(),c.getAuthTag()]).toString('base64');},async decrypt(value){const b=Buffer.from(value,'base64'),d=createDecipheriv('aes-256-gcm',key,b.subarray(0,12));d.setAuthTag(b.subarray(-16));return Buffer.concat([d.update(b.subarray(12,-16)),d.final()]).toString();}};}
 async function fixture(t){const root=await mkdtemp(path.join(os.tmpdir(),'shipsimple-capacity-r01-'));t.after(async()=>{assert.equal(path.dirname(path.resolve(root)),path.resolve(os.tmpdir()));assert.ok(path.basename(root).startsWith('shipsimple-capacity-r01-'));await rm(root,{recursive:true,force:true});});const crypt=cipher(),directory=path.join(root,'source'),store=await createStore({directory,cipher:crypt,restrictPermissions:false});await store.update(data=>data);let tick=NOW;const backups=await createBackupService({store,cipher:crypt,restrictPermissions:false,now:()=>tick});return {root,directory,crypt,store,backups,time:value=>tick=value};}
 const mini=(at,value,source='a'.repeat(64))=>({checkedAt:at,sourceGeneration:source,rows:[{metrics:[{id:'a.bytes',value,limit:1000,unit:'bytes'}]}]});
 const saved=(values,source)=>({version:1,revision:values.length,observations:values.map(([at,value],index)=>capacityObservation(mini(at,value,source),{requestId:randomUUID(),revision:index+1}))});
+
+test('retail tag history joins the complete capacity registry without increasing its persistence budgets',()=>{
+ const state=initialRetailTagBatchState(),read=entries=>buildCapacityRegistry({entries}).rows.find(row=>row.id==='retail-tags'),missing=read([]),row=read([{path:RETAIL_TAG_BATCH_PATH,data:state}]);
+ assert.equal(missing.availability,'not_created');assert.ok(missing.metrics.every(metric=>metric.value===null));assert.equal(row.availability,'measured');
+ assert.equal(row.metrics[0].limit,MAX_RETAIL_TAG_BATCH_BYTES);assert.equal(row.metrics[0].value,Buffer.byteLength(JSON.stringify(state)));assert.equal(CAPACITY_FAMILIES.find(f=>f.id==='retail-tags').protectedByteLimit,MAX_RETAIL_TAG_BATCH_PROTECTED_BYTES);
+ for(const key of ['profiles','profileReceipts','batches','retainedLines']){const metric=row.metrics.find(value=>value.id==='retail-tags.'+key);assert.equal(metric.value,0);assert.equal(metric.limit,RETAIL_TAG_LIMITS[key]);}
+ assert.equal(row.nestedLimits.tagsPerBatch,RETAIL_TAG_LIMITS.totalTags);assert.deepEqual(state,initialRetailTagBatchState());
+});
 
 test('an existing legacy register does not report unused optional financial families as measured zero',async()=>{
  const register=await createRegisterStore({memory:true});await register.createCart({requestId:randomUUID()});

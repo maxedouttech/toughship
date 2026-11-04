@@ -201,7 +201,14 @@
     "implementation/R07-Employee-Permissions.md",
     "implementation/E12-Clock-Status-Header.md",
     "implementation/E14-Scan-First-Receiving.md",
-    "implementation/E14-Receiving-Verification.json"
+    "implementation/E14-Receiving-Verification.json",
+    "implementation/E21-E04-Item-Actions-and-Save-Scope.md",
+    "implementation/P1-Private-Retail-and-Staff-Views.md",
+    "implementation/P1-Staff-Mutation-Receipts.md",
+    "implementation/P1-Private-Accounting-Export-View.md",
+    "implementation/P1-Private-Imported-Label-Views.md",
+    "implementation/E20-Batch-Retail-Tags.md",
+    "implementation/E20-Batch-Retail-Tags-Verification.json"
   ],
   "aliases": {
     "READ FIRST.txt": "docs/Windows-Quick-Start.txt"

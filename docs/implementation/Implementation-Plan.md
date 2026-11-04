@@ -8,7 +8,7 @@ For every group: reproduce in an isolated store; implement; check employee chang
 
 Implementation is separate from acceptance. A provider setup field does not establish an integration. A simulated printer does not establish a physical print. A capacity warning is not a finished archival lifecycle. Live account, hardware, store-network and novice-user checks stay explicit.
 
-Current status: 17 implemented, 5 partial, 3 in progress, 29 queued. This is progress through the roadmap, not completion of the whole project.
+Current status: 17 implemented, 5 partial, 6 in progress, 26 queued. This is progress through the roadmap, not completion of the whole project.
 
 ## 1. Fix safety and remove dead ends
 
@@ -49,7 +49,7 @@ Current status: 17 implemented, 5 partial, 3 in progress, 29 queued. This is pro
 | R07 | Granular employee permissions and approval policies | in progress | not tested |
 | R11 | Avoid treating read-only protected searches as continuity mutations | implemented | needs live acceptance |
 | R12 | Durable recoverable drafts with explicit station and employee ownership | implemented | software verified |
-| E04 | Use one accurate vocabulary for shared store versus this register | queued | not tested |
+| E04 | Use one accurate vocabulary for shared store versus this register | in progress | not tested |
 | E05 | Add a guided physical stocktake and cycle-count session | implemented | software verified |
 | E06 | Support multiple retail barcodes and supplier identifiers per product | implemented | software verified |
 | E07 | Add a migration import mapper for real retailer exports | implemented | software verified |
@@ -57,8 +57,8 @@ Current status: 17 implemented, 5 partial, 3 in progress, 29 queued. This is pro
 | E12 | Show clock and break status beside the employee name | in progress | not tested |
 | E14 | Make supplier ordering and receiving scan-first and searchable | in progress | not tested |
 | E18 | Offer a simpler daily workspace tailored to the employee’s actual jobs | queued | not tested |
-| E20 | Print a reviewed batch of price tags across multiple products | queued | not tested |
-| E21 | Use the same stop-selling action before and after product imports | queued | not tested |
+| E20 | Print a reviewed batch of price tags across multiple products | in progress | not tested |
+| E21 | Use the same stop-selling action before and after product imports | in progress | not tested |
 
 ## 4. Connect payments and trusted owner insight
 
