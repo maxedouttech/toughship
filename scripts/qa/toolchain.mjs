@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url';
 export const QA_FILES=Object.freeze(['scripts/qa/toolchain.mjs','scripts/qa/runner.mjs','scripts/qa/provision.mjs','scripts/qa/read-browser-version.ps1','tools/qa/package.json','tools/qa/package-lock.json','tools/qa/policy.json','tools/qa/package-files.json','tools/qa/browser-win32-x64-files.json','scripts/release/audit-windows-package.ps1','scripts/release/browser-isolation.mjs','scripts/release/release-content.json','scripts/release/release-paths.ps1','scripts/release/release-proof.mjs','scripts/release/run-browser-validation.mjs','scripts/release/run-node-validation.mjs','scripts/release/update-standalone.ps1','scripts/release/validate-release.mjs','scripts/release/verify-signed-release.mjs','scripts/release/write-provenance.mjs','scripts/package-windows.ps1']);
 export const QA_ROOT=fileURLToPath(new URL('../../',import.meta.url));
 const run=promisify(execFile),SHA=/^[a-f0-9]{64}$/;
-export const qaFail=message=>{throw Object.assign(Error(message+' Run node scripts/qa/provision.mjs from the clean source checkout.'),{code:'QA_TOOLCHAIN_INVALID'});};
+export const qaFail=message=>{throw Object.assign(Error(message+' Use the bundled runtime: runtime/node.exe scripts/qa/provision.mjs --npm-cli PATH_TO_REVIEWED_NPM_10_9_2.'),{code:'QA_TOOLCHAIN_INVALID'});};
 export const requireQa=(value,message)=>{if(!value)qaFail(message);};
 export const qaHash=value=>createHash('sha256').update(value).digest('hex');
 const plain=v=>v&&typeof v==='object'&&!Array.isArray(v);
@@ -25,7 +25,7 @@ const json=async filename=>JSON.parse(await readFile(filename,'utf8'));
 export async function qaSourceIdentity(sourceRoot){const result={};for(const relative of QA_FILES)result[relative]=await qaFileHash(await qaPath(sourceRoot,relative));return result;}
 export async function qaPolicy(sourceRoot){
  const p=await json(await qaPath(sourceRoot,'tools/qa/policy.json'));
- requireQa(p.format==='shipsimple-qa-policy-v1'&&p.node==='23.9.0'&&p.npm==='10.9.2'&&p.platform==='win32'&&p.arch==='x64'&&p.cache==='.cache'&&p.packageInventory==='package-files.json'&&p.browserInventory==='browser-win32-x64-files.json','Unknown QA policy.');
+ requireQa(p.format==='shipsimple-qa-policy-v1'&&p.node==='24.22.1'&&typeof p.nodeSha256==='string'&&SHA.test(p.nodeSha256)&&p.npm==='10.9.2'&&p.platform==='win32'&&p.arch==='x64'&&p.cache==='.cache'&&p.packageInventory==='package-files.json'&&p.browserInventory==='browser-win32-x64-files.json','Unknown QA policy.');
  requireQa(p.packages?.['@playwright/cli']==='0.1.23'&&p.packages?.playwright==='1.65.0-alpha-2026-10-30'&&p.packages?.['playwright-core']===p.packages.playwright&&Object.keys(p.packages).length===3,'QA dependency policy changed.');
  requireQa(p.browser?.name==='chromium'&&p.browser.revision==='1252'&&p.browser.version==='157.0.8103.15'&&p.browser.mode==='managed'&&JSON.stringify(p.browser.artifacts)===JSON.stringify(['chromium-1252','ffmpeg-1013','winldd-1007']),'QA browser policy changed.');return p;
 }
@@ -60,7 +60,7 @@ export function qaMode(environment=process.env){
  if(mode==='system-chrome')requireQa(typeof environment.SHIPSIMPLE_QA_SYSTEM_CHROME==='string'&&path.isAbsolute(environment.SHIPSIMPLE_QA_SYSTEM_CHROME)&&typeof environment.SHIPSIMPLE_QA_ACCEPTANCE_LABEL==='string'&&/^[A-Za-z0-9 _.-]{1,100}$/.test(environment.SHIPSIMPLE_QA_ACCEPTANCE_LABEL),'System Chrome needs an explicit executable and separate acceptance label.');return mode;
 }
 async function inspectQaToolchainNow({sourceRoot=QA_ROOT,environment=process.env}={}){
- sourceRoot=path.resolve(sourceRoot);const policy=await qaPolicy(sourceRoot);requireQa(process.version==='v'+policy.node&&process.platform===policy.platform&&process.arch===policy.arch,'Use the reviewed Windows x64 QA Node version.');
+ sourceRoot=path.resolve(sourceRoot);const policy=await qaPolicy(sourceRoot);requireQa(process.version==='v'+policy.node&&process.platform===policy.platform&&process.arch===policy.arch&&await qaFileHash(process.execPath)===policy.nodeSha256,'Use the exact reviewed bundled Windows x64 QA runtime.');
  const sources=await qaSourceIdentity(sourceRoot),packages=await verifyQaPackages(sourceRoot),mode=qaMode(environment);let browser,executable;
  if(mode==='managed'){
   const inventory=await json(await qaPath(sourceRoot,'tools/qa/'+policy.browserInventory));requireQa(inventory.format==='shipsimple-qa-browser-inventory-v1'&&inventory.platform===policy.platform&&inventory.arch===policy.arch&&JSON.stringify(inventory.artifacts)===JSON.stringify(policy.browser.artifacts)&&inventory.executable==='chromium-'+policy.browser.revision+'/chrome-win64/chrome.exe'&&inventory.version===policy.browser.version,'Managed QA browser inventory changed.');

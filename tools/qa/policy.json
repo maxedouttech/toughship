@@ -1,6 +1,6 @@
 {
   "format": "shipsimple-qa-policy-v1",
-  "node": "23.9.0",
+  "node": "24.22.1",
   "npm": "10.9.2",
   "platform": "win32",
   "arch": "x64",
@@ -23,6 +23,7 @@
   "cache": ".cache",
   "packageInventory": "package-files.json",
   "browserInventory": "browser-win32-x64-files.json",
-  "packagePlanSha256": "892baf3600bd703df3df662a7f9e4e539bf884dfdafb78639e3a2f5dbcebd6b5",
-  "lockPlanSha256": "7cc68433b419a711cd76e103d826732b25210e9b799f4f22c39fbfd7f351db6f"
+  "packagePlanSha256": "17a3d5ae1f5eef78f821fbe64fec5e972326d504e5ddae596e98f8bc6f9037af",
+  "lockPlanSha256": "c055bf7eb1da7288430fa5ef409c9c9a9c06f4c3b69d5dcd86388c7463e75639",
+  "nodeSha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
 }

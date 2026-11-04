@@ -11,7 +11,7 @@ The pin comes from the tools actually resolved for the accepted earlier tests:
 
 | Component | Exact version or revision |
 | --- | --- |
-| Windows QA Node, x64 | 23.9.0 |
+| Bundled Windows QA Node, x64 | 24.22.1 |
 | Provisioning npm | 10.9.2 |
 | `@playwright/cli` | 0.1.23 |
 | `playwright` and `playwright-core` | 1.65.0-alpha-2026-10-30 |
@@ -41,13 +41,13 @@ Use a checkout with `core.autocrlf=false` so source files retain their reviewed
 bytes; do not convert or resave executable sources during validation. For Git,
 set this explicitly when cloning or creating the QA worktree.
 
-1. Obtain the exact reviewed Node 23.9.0 Windows x64 development installation
-   with npm 10.9.2. Use the official Node distribution and its published checksum
+1. Obtain the already reviewed bundled Node 24.22.1 Windows x64 runtime
+   and an explicit reviewed npm 10.9.2 JavaScript CLI. Use the official Node distribution and its published checksum
    and publisher verification. This QA setup does not install, replace or trust
    a production Node runtime automatically.
-2. From the source root, run `node scripts/qa/provision.mjs`. It finds npm beside
-   that Node installation. If Node was supplied separately from npm, provide the
-   reviewed file explicitly with `--npm-cli "ABSOLUTE/npm/bin/npm-cli.js"`.
+2. From the source root, run `runtime/node.exe scripts/qa/provision.mjs --npm-cli "ABSOLUTE/npm/bin/npm-cli.js"`. Use the exact bundled runtime for both provisioning and browser validation,
+   never the development Node on PATH. The bundle need not contain npm. Provide
+   its reviewed JavaScript CLI explicitly with `--npm-cli "ABSOLUTE/npm/bin/npm-cli.js"`.
 3. Setup first verifies the exact canonical package/lock plan against its reviewed
    policy, before invoking npm. It then runs locked `npm ci` with package scripts disabled, public registry,
    and an owned npm cache, then downloads the exact managed browser into the
@@ -55,9 +55,9 @@ set this explicitly when cloning or creating the QA worktree.
    rejects linked source/cache paths and a detected active QA-run folder before
    invoking npm. It does not install a system Chrome channel or change an OS
    environment variable.
-4. `node scripts/qa/toolchain.mjs` checks and prints the static source, lock,
+4. `runtime/node.exe scripts/qa/toolchain.mjs` checks and prints the static source, lock,
    installed package, runtime and browser-file identities. It does not open a
-   browser. `node tests/toolchain-a05-smoke-run.mjs` additionally opens only
+   browser. `runtime/node.exe tests/toolchain-a05-smoke-run.mjs` additionally opens only
    `about:blank`, checks the actual launched browser version, and closes its
    dedicated profile. This is a toolchain smoke check, not an app workflow.
 5. Run the reviewed app matrix, normally through
@@ -72,7 +72,7 @@ the tool does not automatically delete another run or issue `kill-all`. The
 detected-run guard is not a claim that concurrent toolchain reinstallation is
 supported. Failed or changed runs never gain passing release evidence.
 
-The standalone rehearsal `node tests/qa-provision-a05-run.mjs` copies only the
+The standalone rehearsal `runtime/node.exe tests/qa-provision-a05-run.mjs --npm-cli "ABSOLUTE/npm/bin/npm-cli.js"` copies only the
 tracked QA/release tool sources into an empty owned temporary checkout, confirms
 there are no installed dependencies or browser cache, provisions from the pins,
 launches `about:blank`, and verifies source/environment preservation and cleanup.
@@ -140,9 +140,9 @@ hardware acceptance remain separately recorded work.
 Primary references: [npm clean install](https://docs.npmjs.com/cli/v11/commands/npm-ci/),
 [Playwright browser versions](https://playwright.dev/docs/browsers),
 [Microsoft Playwright CLI](https://github.com/microsoft/playwright-cli), and
-[Node 23.9.0 release](https://nodejs.org/en/blog/release/v23.9.0).
+[Node 24.22.1 release](https://nodejs.org/en/blog/release/v24.22.1).
 
-## Checkpoint validation
+## Initial checkpoint validation - historical development executor
 
 On the isolated checkout based on `03855b8`, 33 focused Node checks passed,
 including installer-plan refusal before any fake npm invocation, source/cache
@@ -166,3 +166,33 @@ installation, actual installed store-Chrome acceptance or hardware/account test.
 Later-added browser runners must use the central helper too; the guard test
 rejects reintroduced npx fallback. Integration into a later source version needs
 fresh source-bound validation rather than reusing these counts.
+
+## Bundled-runtime correction
+
+The initial checkpoint pinned the development executor (23.9.0) without checking
+that the actual release bundle contains 24.22.1. Those initial direct-development
+counts do not prove execution by the bundled runtime and must not be relabelled.
+The corrected policy pins the already-bundled Windows x64 24.22.1 binary by both
+version and SHA-256:
+`d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5`.
+The release wrapper still refuses any executor that differs from that bundle;
+there is no development-runtime fallback. npm remains an explicit version-checked
+10.9.2 JavaScript CLI invoked by the same bundled runtime. No installed runtime is
+replaced. The original reviewed local CLI was
+`C:/Program Files/nodejs/node_modules/npm/bin/npm-cli.js`; this is an observed
+example, not a PATH fallback or a guarantee about another PC's installation.
+
+Use the corrected runtime for all fresh Node/browser proofs. The follow-up must
+exercise `run-browser-validation.mjs` itself under 24.22.1, then refuse changed
+proofs and the old development executor. A successful direct runner alone is not
+release-wrapper acceptance.
+
+The correction was verified with 33 focused Node checks under the bundled24.22.1,
+an actual `run-browser-validation.mjs` invocation producing a new19-check v2
+proof under that same binary, and45 native first-launch checks. The executor's
+recorded hash matched the bundle's hash. Five altered proofs were refused; the
+original stayed unchanged. An actual attempted wrapper run with the old23.9.0
+development executable was refused by the original exact-bundle guard before
+any fixture/summary/proof changed. Provisioning with the explicit reviewed
+npm10.9.2 JavaScript CLI also completed under24.22.1. These are corrected fresh
+results, not upgrades of the historical development-executor counts.

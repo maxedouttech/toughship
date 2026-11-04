@@ -16,7 +16,7 @@ const invalid=e=>e.code==='QA_TOOLCHAIN_INVALID';
 
 test('tracked QA policy pins the actual observed CLI alpha chain and npm SRI lock',async()=>{
  const policy=JSON.parse(await readFile(path.join(QA_ROOT,'tools/qa/policy.json'),'utf8')),lock=JSON.parse(await readFile(path.join(QA_ROOT,'tools/qa/package-lock.json'),'utf8'));
- assert.equal(policy.packages['@playwright/cli'],'0.1.23');assert.equal(policy.packages.playwright,'1.65.0-alpha-2026-10-30');assert.equal(Object.keys(lock.packages).length,4);
+ assert.equal(policy.node,'24.22.1');assert.equal(policy.nodeSha256,'d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5');assert.equal(policy.packages['@playwright/cli'],'0.1.23');assert.equal(policy.packages.playwright,'1.65.0-alpha-2026-10-30');assert.equal(Object.keys(lock.packages).length,4);
  for(const[name,version]of Object.entries(policy.packages)){assert.equal(lock.packages['node_modules/'+name].version,version);assert.match(lock.packages['node_modules/'+name].integrity,/^sha512-/);}
  const sources=await qaSourceIdentity(QA_ROOT);assert.equal(Object.keys(sources).length,QA_FILES.length);assert.ok(Object.keys(sources).includes('tools/qa/browser-win32-x64-files.json'));
 });

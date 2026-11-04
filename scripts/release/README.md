@@ -6,7 +6,9 @@ the ignored output folder. They are developer tools, not counter staff menus.
 Historical output remains historical evidence; no 2.33 counts become 2.34 results.
 
 Before validation, provision the pinned developer QA toolchain with
-`node scripts/qa/provision.mjs`, then check `node scripts/qa/toolchain.mjs`.
+`runtime/node.exe scripts/qa/provision.mjs --npm-cli ABSOLUTE_NPM_10_9_2_CLI`,
+then check `runtime/node.exe scripts/qa/toolchain.mjs`. The QA executor is the
+reviewed bundled24.22.1, not the development Node on PATH.
 See docs/implementation/A05-Reproducible-QA-Toolchain.md for exact versions,
 clean-source setup, the separately labelled system-Chrome mode and signing
 custody boundaries. This changes no installed counter runtime or normal Chrome.
