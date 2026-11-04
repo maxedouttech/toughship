@@ -288,8 +288,13 @@ export function initRetailInventory({api,getContext,refreshContext,onUnlock,onUp
   dialog.addEventListener('cancel',event=>{event.preventDefault();leave(()=>dialog.close());});dialog.addEventListener('close',()=>{suspendRetail();suspendImport();privacyGeneration++;activeRun++;lock(false);generation++;viewIdentity=null;view='closed';clearInterval(ownerTimer);foot.querySelector('.ri-import-footer')?.remove();drafts.hide();catalog=null;recentImport=null;importChanged=false;dirty=false;body.replaceChildren();leavePanel.replaceChildren();leavePanel.hidden=true;message('');});
   document.addEventListener('shipsimple:staff',event=>{staffAccess=event.detail||null;if(dialog.open&&(!owner()||viewIdentity&&viewIdentity!==identity()))wipe();});
   for(const event of ['shipsimple:manager','shipsimple:state'])document.addEventListener(event,()=>{staffAccess=null;if(dialog.open&&(!owner()||viewIdentity&&viewIdentity!==identity()))wipe();});
-  document.addEventListener('shipsimple:inventory-updated',()=>{if(dialog.open&&owner()&&dirty&&recovery.hidden)message('Inventory changed elsewhere. Keep your draft, but reopen the latest items before saving stock changes.');});
-  watchSharedList({dialog,content:body,domains:['register','inventory-purchasing'],isSafe:()=>['list','retired'].includes(view)&&!busy&&!dirty&&owner(),refresh:()=>run(()=>view==='retired'?openRetiredItems(retiredSearch):reload()),onDeferred:()=>{if(dialog.open&&view!=='list'&&recovery.hidden)message('Store stock changed. Your draft is kept; review the latest item before saving.');}});
+  function sharedItemNotice(){
+    if(!dialog.open||!owner()||viewIdentity!==identity()||['list','locked','closed'].includes(view)||!recovery.hidden)return;
+    let notice=body.querySelector('#ri-shared-change');if(!notice){notice=make('p',undefined,'ri-note');notice.id='ri-shared-change';notice.setAttribute('role','status');body.prepend(notice);}
+    notice.textContent='Store records changed on another screen. Your entries are kept. Review the latest items before saving changes.';
+  }
+  document.addEventListener('shipsimple:inventory-updated',()=>{if(dirty)sharedItemNotice();});
+  watchSharedList({dialog,content:body,domains:['register','inventory-purchasing'],isSafe:()=>['list','retired'].includes(view)&&!busy&&!dirty&&owner(),refresh:()=>run(()=>view==='retired'?openRetiredItems(retiredSearch):reload()),onDeferred:sharedItemNotice});
   document.addEventListener('shipsimple:inventory-home',()=>open());
   return {open,close:()=>leave(()=>dialog.close())};
 }
