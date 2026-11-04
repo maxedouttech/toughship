@@ -1,0 +1,154 @@
+{
+  "format": "shipsimple-e09-grouped-package-pickup-verification-v1",
+  "baseCommit": "7271eab6b60ae7cf4b4f778c7ab6eaaeb1527391",
+  "originalApplicationBase": "1c5b5ff32434ecc55336074681f4e971b228bc7b",
+  "dependencies": {
+    "mailAdmission": "d5b9c04c4569093a016811f4a0869e64d650ae53",
+    "closureRegression": "23e81b2",
+    "trackedQaAssets": [
+      "b01355d",
+      "c356457"
+    ]
+  },
+  "sourceVersionUnchanged": "2.40.0",
+  "primaryChanged": false,
+  "installedOrReleased": false,
+  "actualCarrierOrPhysicalDeviceAcceptance": false,
+  "optionalExistingFamilyField": "mail-services/state.protected.json:pickupBundles",
+  "newFinancialEvents": false,
+  "capacityRaised": false,
+  "limits": {
+    "packages": 20,
+    "receipts": 2500,
+    "receiptBytes": 131072,
+    "settlements": 1000,
+    "signatureStrokes": 30,
+    "signaturePoints": 2000,
+    "mailBytes": 16777216,
+    "draftBytes": 65536,
+    "sharedDrafts": 200,
+    "sharedDraftBytes": 8388608
+  },
+  "runtime": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "node": {
+    "proof": "output/e09-full-node-proof2.json",
+    "log": "output/e09-full-node2.tap",
+    "command": [
+      "runtime/node.exe",
+      "scripts/release/run-node-validation.mjs",
+      ".",
+      "2.40.0",
+      "output/e09-full-node-proof2.json",
+      "output/e09-full-node2.tap"
+    ],
+    "counts": {
+      "tests": 2904,
+      "pass": 2904,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "newE09Tests": 39,
+    "sourceAndTestsReverified": true
+  },
+  "browser": {
+    "proof": "output/e09-browser-validation-proof2.json",
+    "rawSummary": "output/e09-browser-validation-proof2-raw-summary.json",
+    "command": [
+      "runtime/node.exe",
+      "scripts/release/run-browser-validation.mjs",
+      ".",
+      "2.40.0",
+      "tests/mail-pickup-bundle-browser-run.mjs",
+      "output/playwright/mail-pickup-bundle-e09-summary.json",
+      "output/e09-browser-validation-proof2.json"
+    ],
+    "main": 23,
+    "controlled": 10,
+    "total": 33,
+    "strictSummaryReverified": true,
+    "sourceStable": true,
+    "unrelatedPreserved": true,
+    "browserClosed": true,
+    "allSixPortsClosed": true,
+    "ownedRootRemoved": true,
+    "exitCode": 0,
+    "unexpected500Responses": [],
+    "actualLoopbackTlsRegisters": 3,
+    "managedBrowserIdentity": {
+      "mode": "managed",
+      "name": "chromium",
+      "version": "157.0.8103.15",
+      "revision": "1252",
+      "executableSha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21",
+      "content": {
+        "files": 308,
+        "bytes": 467066989,
+        "sha256": "3c0f87977f1f0896acdefe2eec386507d6b5cff69b77f65ebd227dac4edaf514"
+      },
+      "acceptanceLabel": null
+    }
+  },
+  "independentReview": {
+    "modelSchema": "static review, no concrete additional P0/P1 reported",
+    "selectedParentGateUnion": "static review, no concrete additional P0/P1 reported",
+    "movingUiReviewedByPeer": false,
+    "testsIndependentlyRerunByPeer": false
+  },
+  "knownLimits": [
+    "Software rehearsal only; not physical custody, cash, carrier, card, scale, email or printer certification.",
+    "The existing global financial Reader head may require re-review after unrelated financial activity. No automatic cash replay.",
+    "Private draft restore clears physical-scan acknowledgement, identity, signature and consent; earlier text is a review reference only.",
+    "Older strict mail validators reject the introduced optional family. Integrated next-release version and whole release acceptance remain parent-owned."
+  ],
+  "sourceAndTestSha256": {
+    "lib/mail-pickup-bundles.mjs": "a84f2be55bc959bcfdffffd6d56e0506c0549f2430192b74bddea34888c3816c",
+    "lib/mail-services.mjs": "d9fbe55e8439996f83af73917f65e0538c94e7235603432030b2354b90e8243d",
+    "lib/mail-services-store.mjs": "1577d716f4438720cc7279611c2aad697cac58c4616e22745872e82205355f92",
+    "lib/mail-services-api.mjs": "f653b3e07f6a557e2fd2cadfa02c5da3129bce71ddd70ed195068673c86dae89",
+    "lib/mail-source-gate.mjs": "917f105f38f2f33c5aa68af7d76002ae34fa75bd080ca4807af6b5a11a2827c9",
+    "lib/api.mjs": "9eaf6188465e2dee92c3010e5a625855922053ac85a1fd8a328569162b9aa799",
+    "lib/backups.mjs": "54b3146a913957643accbf33b86e667f66751560ab71437bb47faaa8447c8fff",
+    "lib/business-route-effects.mjs": "b45526ef3be163bcd9996c754e06b542e2f4c881d01ee6a62d0a9f540a40a37f",
+    "lib/capacity-registry.mjs": "e5b9ef01c5c5b1d16f083bbe45941d581e1c7f0b652b182b58b9ff1b4d106f20",
+    "lib/work-draft-results.mjs": "5df0d46449dc23dd61df5941c549bb0e8d46072be5471d120483390f7d14b803",
+    "lib/work-drafts-api.mjs": "52b9235e6f25382fca2b498a7bf5b2d81f14107206f38f48cda02ca2859fbafb",
+    "lib/work-drafts-format.mjs": "ad201d0b079bb0f6ef9be96da0db26a8222815cae00fc226bb29c64da650b066",
+    "lib/work-drafts.mjs": "02db91166e3e7f09ea20a81d3501ebda8612451af3ec02f5c971bd870e3309fe",
+    "dist/mail-pickup-bundle-core.mjs": "e3f6279fc18b6ecc1f7d7494740e433306bf6005f8b6715ee63ba194c3c82ce6",
+    "dist/mail-pickup-bundle-ui.mjs": "3dab218494e341645096f06abfb37505e5e842f40f744936fd02ca78b12c2632",
+    "dist/mail-pickup-bundle-ui.css": "e50aab6e2d02aaca45f57ee3fdd89207c310747a96bbd8e0130418e59e30cb13",
+    "dist/mail-services-ui.mjs": "2b6b932e277ffbee8f5b03c28b62303f902ab9cc20289e12fac087e53afb5f13",
+    "dist/register-context-core.mjs": "711942db743d530562b22e23882fb74c945411a685b9a2d24d3d7dfdd68fa962",
+    "dist/register-ui.mjs": "58432d99a5247a6104bcecadcd5ba026560183a160cf3de54d62559280f2895a",
+    "dist/work-draft-care-ui.mjs": "8881f4e332594a35c4b7c4039150d286e8bb3101a46670000efe7f4bcc765020",
+    "dist/work-drafts-client.mjs": "38f6d7c8c0a709e5fd4f2ca65eb4eebecc0fb974b61699ffaf538ab3f85ae635",
+    "tests/mail-pickup-bundle-core.test.mjs": "efb38c8f4fde63845e1ecc1382a26b16f9c349e1536ccf3b654e5af92ca53da7",
+    "tests/mail-pickup-bundles.test.mjs": "a012b224c9d3a24523827249281576b2ba155912592abfb45222e6d8479cf566",
+    "tests/mail-pickup-bundle-api.test.mjs": "46e45e39b957d77353c5622dd97184228532008717778a5e7735797970a66465",
+    "tests/mail-pickup-bundle-effects.test.mjs": "78cc031973009184ed4fec011694adffb2be71c6ab781cfd1640d243368c6427",
+    "tests/mail-pickup-bundle-portable.test.mjs": "b89167f46b2ee417b5ebb12b11127cc765ea73b67681410f32a8dca1c1b9d0d5",
+    "tests/register-pickup-group.test.mjs": "d4dd83baa9e4dfe21521c0d518c1df4d7712ed3bc9398e9c4106449a323a8735",
+    "tests/mail-pickup-bundle-fixture.mjs": "b47087486951432562ffa63a541470caa34d1d997b839881a17745c839d0cf84",
+    "tests/mail-pickup-bundle-browser-server.mjs": "35bec2c1b373a5b50d1968dc3abecf803d2dd4f9057062de32baee079975faca",
+    "tests/mail-pickup-bundle-browser-flow.mjs": "cb71a0341c8ffedba62bc93acb6cd5d236d68f10b7af92e0f1bf4e9a308252a9",
+    "tests/mail-pickup-bundle-browser-run.mjs": "bf3a0db2c98422e17b6a41e6ae717092d0b8a92b71875cd63530662a4b5fe691",
+    "docs/implementation/E09-Grouped-Package-Pickup.md": "c9ec06a246265b3615d646a3c8e997a64f73a12cd22a7bc829a90737f52e0f8e"
+  },
+  "artifactSha256": {
+    "output/e09-full-node-proof2.json": "bed9c79b742fe54d9f11ab5291626e1147d780edf5f0b376ff89bff5b84c9a0a",
+    "output/e09-full-node2.tap": "608eec90d7a728e0e56ca54a3b98cd15ce86f3cc1e5b3ded5ab90e3cbaa71cc0",
+    "output/e09-browser-validation-proof2.json": "97aa60dac5e6186d70cb88403e7a10a0766b268beeb6beb3abbeda80a75b5961",
+    "output/e09-browser-validation-proof2-run.log": "2f48a030788ab38d11fd789db0602cc124190067e9501e816907875b5090a3dc",
+    "output/e09-browser-validation-proof2-raw-summary.json": "253fca85524f967873643d6f0c1af9ad5ac86d6119753282812e612890aa47ab",
+    "output/e09-mailbox-import-after.tap": "1f462f2e32532df1b62d38e32bc4aebecfe0b77c6fd58721c5206d05b8f5f315",
+    "output/e09-native-capacity.tap": "4ac8451acd684a31bc8b8a12b6cd289d28e07f902680aef21f9491567f29f911",
+    "output/playwright/mail-pickup-bundle-e09-narrow.png": "d714b3dc6aab075b2189669dfc17c46d7a8297467745fc7ae670e65f3e331a2f",
+    "output/playwright/mail-pickup-bundle-e09-receipt.png": "ea62a29bec22b80d385f40c800c2198839f219c4486094ba2230b18166143771"
+  }
+}
