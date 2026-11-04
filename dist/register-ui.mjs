@@ -11,7 +11,7 @@ import {reviewShipment} from './shipment-guards.mjs';
 import {formatMoney,parseMoneyToCents} from './quote-core.mjs';
 import {getManualSelection,announce} from './app.mjs';
 import {displayServiceName} from './service-label.mjs';
-import {initRetailInventory} from './retail-inventory-ui.mjs';
+import {createLazyWorkspace} from './lazy-workspace.mjs';
 import {registerContext,cartMatchesContext,contextLineMatches,findContextCart,assertCartContext,currentContextPayment,populateContextSources} from './register-context-core.mjs';
 import {icon} from './counter-icons.mjs';
 import {parseDiscountPercent,previewLineDiscount,isDiscountableLine as coreDiscountableLine} from './register-discount-core.mjs';
@@ -556,7 +556,7 @@ function requestInventoryUnlock(){
   pendingInventoryUnlock=cleanup;document.addEventListener('shipsimple:manager',ready);manager?.addEventListener('close',cleanup);openManager();
 }
 export async function openInventory(options={}){
-  initRegisterUI();if(busy)return;if(dialog?.open)dialog.close();
-  retailInventory??=initRetailInventory({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),onUnlock:requestInventoryUnlock,onBarcodeLabel:detail=>document.dispatchEvent(new CustomEvent('shipsimple:retail-barcode-label',{detail}))});
-  return retailInventory.open(options);
+  initRegisterUI();if(busy)return;
+  retailInventory??=createLazyWorkspace({name:'Items & stock',module:'./retail-inventory-ui.mjs',dialogId:'retail-inventory-dialog',getContext,announce,styles:['./retail-inventory-ui.css','./catalog-identifiers-ui.css'],initialize:module=>module.initRetailInventory({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),onUnlock:requestInventoryUnlock,onBarcodeLabel:detail=>document.dispatchEvent(new CustomEvent('shipsimple:retail-barcode-label',{detail}))})});
+  return retailInventory.open(options,{beforeOpen:()=>{if(dialog?.open)dialog.close();}});
 }
