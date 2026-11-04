@@ -226,7 +226,8 @@
     "implementation/R01-Return-Fee-Native-Fence-Verification.json",
     "implementation/Shipping-Checkout-Resume-2.40.md",
     "implementation/R01-Carrier-Billing-Native-Fence.md",
-    "implementation/R01-Carrier-Billing-Native-Fence-Verification.json"
+    "implementation/R01-Carrier-Billing-Native-Fence-Verification.json",
+    "implementation/A01-Quick-Shipping-Cash-Intent.md"
   ],
   "aliases": {
     "READ FIRST.txt": "docs/Windows-Quick-Start.txt"

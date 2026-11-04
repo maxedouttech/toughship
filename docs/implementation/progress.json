@@ -29,13 +29,14 @@
         "Canonical receipt, stock and drawer totals stay unchanged in every rejected scan case."
       ],
       "evidence": [
-        "docs/implementation/Software-Verification-2.34.0.json"
+        "docs/implementation/Software-Verification-2.34.0.json",
+        "docs/implementation/A01-Quick-Shipping-Cash-Intent.md"
       ],
       "remaining": [
         "Physical scanner profile acceptance remains a store check."
       ],
-      "updated": "2026-11-03",
-      "notes": "Explicit operator activation is required by the current register UI. Numeric/alphanumeric scans in financial and identity fields cannot finish payment; keyboard button activation remains supported."
+      "updated": "2026-11-04",
+      "notes": "Register cash/check controls and quick shipping require deliberate payment-button activation. A quick-shipping numeric/text barcode or typed cash followed by Enter cannot implicitly submit payment. The focused payment button retains native keyboard activation. Original monetary, actor, source and request checks remain in place."
     },
     {
       "id": "A02",
@@ -142,22 +143,24 @@
         "tests/vendor-checkout237.test.mjs",
         "tests/browser-isolation237.test.mjs",
         "tests/source-text237.test.mjs",
-        "docs/implementation/Software-Verification-2.37.0.json"
+        "docs/implementation/Software-Verification-2.37.0.json",
+        "docs/implementation/Software-Verification-2.40.0.json"
       ],
       "remaining": [
-        "A production application signing identity/publisher trust, clean-clone signed-runtime and pinned browser/axe-tool provisioning, and commissioned coordinated cluster upgrades/rollback remain open."
+        "Production application signing identity and publisher trust/custody are not configured.",
+        "Commission coordinated store-register upgrades, managed host/broker and rollback with the actual equipment/network."
       ],
       "updated": "2026-11-04",
-      "notes": "Tracked source/test-bound runners, immutable browser execution proofs, an independent ZIP audit, curated package policy and a guarded standalone updater replace developer-output-only templates. Version 2.37 adds exact original-browser/peer release checks, a strict signed-manifest verifier, truthful disk-fixture evidence and a Windows Git checkout byte-preservation regression. No production signing identity is claimed."
+      "notes": "Tracked source/test-bound runners, immutable browser execution proofs, an independent ZIP audit, curated package policy and a guarded standalone updater replace developer-output-only templates. Version 2.37 adds exact original-browser/peer release checks, a strict signed-manifest verifier, truthful disk-fixture evidence and a Windows Git checkout byte-preservation regression. No production signing identity is claimed. Version 2.40 pins the exact QA packages and managed browser, provisions through a reviewed npm entrypoint under the exact bundled Node, and binds package/browser/helper/runtime identities in v2 execution proofs. Fresh source installation and malformed/changed proof refusal are tested. Native-dialog walkthroughs must finish before their counts are accepted."
     },
     {
       "id": "A06",
       "title": "Give the owner one privacy-safe health and support report",
       "phase": "money",
       "priority": "P2",
-      "implementation": "partial",
+      "implementation": "implemented",
       "acceptance": "software_verified",
-      "owner": "Codex next-release integration worktree",
+      "owner": "root",
       "dependencies": [
         "R15 commissioning records",
         "R01 all-domain health counters",
@@ -173,15 +176,14 @@
       ],
       "evidence": [
         "docs/implementation/A06-Owner-Health-Design.md",
-        "docs/implementation/A06-Owner-Health-Verification.json"
+        "docs/implementation/A06-Owner-Health-Verification.json",
+        "docs/implementation/Software-Verification-2.40.0.json"
       ],
       "remaining": [
-        "Complete source-consumer closure and bounded reducers before any future cold v4 activation; native v3 owner-health reader integration is now exercised.",
-        "Run whole-release gates and deliver the reviewed next-release union.",
-        "Commission actual equipment, carrier/payment accounts, network/recovery and novice use in the store."
+        "Commission actual equipment, carrier/payment accounts, network/recovery and observed novice use in the store."
       ],
       "updated": "2026-11-04",
-      "notes": "Owner settings health/support UI, bounded native v3 financial reader, current saved queue/test provenance, anonymous export, original authority/head checks and opening/closing review filters are implemented. Protected three-register TLS and independent-key recovery tests preserve original money, UUIDs, tax pennies, station drawers and printer bindings. Forty canonical browser assertions include ten controlled employee/fresh-PIN checks. No automatic retry, cold activation, new canonical writer or store-ready certification."
+      "notes": "Store health & support, opening/closing exception review, bounded native original-payment totals, anonymous export and original employee/owner/head privacy guards are implemented. The complete 2.40 software matrix includes genuine protected three-register TLS, exact original monetary records and independent-key recovery. Saved equipment tests remain distinct from measured connections; checking never retries, buys, pays or prints."
     },
     {
       "id": "A07",
@@ -247,7 +249,8 @@
         "docs/implementation/R01-Financial-Reader-Link-Validators.md",
         "docs/implementation/R01-Accounting-Reader-Closure.md",
         "docs/implementation/R01-Cart-Reader-Closure.md",
-        "docs/implementation/StageA-2.40-Verification.json"
+        "docs/implementation/StageA-2.40-Verification.json",
+        "docs/implementation/Software-Verification-2.40.0.json"
       ],
       "remaining": [
         "The64MiB derived financial projection still needs the authenticated cold reader/index, original UUID lookup, pinned live crosslinks and immutable refund/invoice overlays described in the R01 design. No financial pruning is implemented.",

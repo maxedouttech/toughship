@@ -8,7 +8,7 @@ For every group: reproduce in an isolated store; implement; check employee chang
 
 Implementation is separate from acceptance. A provider setup field does not establish an integration. A simulated printer does not establish a physical print. A capacity warning is not a finished archival lifecycle. Live account, hardware, store-network and novice-user checks stay explicit.
 
-Current status: 23 implemented, 6 partial, 0 in progress, 25 queued. This is progress through the roadmap, not completion of the whole project.
+Current status: 24 implemented, 5 partial, 0 in progress, 25 queued. This is progress through the roadmap, not completion of the whole project.
 
 ## 1. Fix safety and remove dead ends
 
@@ -64,7 +64,7 @@ Current status: 23 implemented, 6 partial, 0 in progress, 25 queued. This is pro
 
 | ID | Improvement | Implementation | Acceptance |
 | --- | --- | --- | --- |
-| A06 | Give the owner one privacy-safe health and support report | partial | software verified |
+| A06 | Give the owner one privacy-safe health and support report | implemented | software verified |
 | A07 | Record cost evidence at sale before offering historical item margin | queued | not tested |
 | R06 | Real processor/terminal integration and tender reconciliation | queued | not tested |
 | R08 | Drawer custody, blind count, variance review and deposit tracking | queued | not tested |
@@ -93,9 +93,9 @@ Current status: 23 implemented, 6 partial, 0 in progress, 25 queued. This is pro
 
 ### A01 — A barcode can submit the cash-payment form instead of adding an item
 
-Explicit operator activation is required by the current register UI. Numeric/alphanumeric scans in financial and identity fields cannot finish payment; keyboard button activation remains supported.
+Register cash/check controls and quick shipping require deliberate payment-button activation. A quick-shipping numeric/text barcode or typed cash followed by Enter cannot implicitly submit payment. The focused payment button retains native keyboard activation. Original monetary, actor, source and request checks remain in place.
 
-Evidence: `docs/implementation/Software-Verification-2.34.0.json`.
+Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `docs/implementation/A01-Quick-Shipping-Cash-Intent.md`.
 
 Remaining: Physical scanner profile acceptance remains a store check.
 
@@ -117,25 +117,25 @@ Remaining: Assistive-technology and observed novice acceptance are separate from
 
 ### A05 — Make the verified release pipeline reproducible and sign application releases
 
-Tracked source/test-bound runners, immutable browser execution proofs, an independent ZIP audit, curated package policy and a guarded standalone updater replace developer-output-only templates. Version 2.37 adds exact original-browser/peer release checks, a strict signed-manifest verifier, truthful disk-fixture evidence and a Windows Git checkout byte-preservation regression. No production signing identity is claimed.
+Tracked source/test-bound runners, immutable browser execution proofs, an independent ZIP audit, curated package policy and a guarded standalone updater replace developer-output-only templates. Version 2.37 adds exact original-browser/peer release checks, a strict signed-manifest verifier, truthful disk-fixture evidence and a Windows Git checkout byte-preservation regression. No production signing identity is claimed. Version 2.40 pins the exact QA packages and managed browser, provisions through a reviewed npm entrypoint under the exact bundled Node, and binds package/browser/helper/runtime identities in v2 execution proofs. Fresh source installation and malformed/changed proof refusal are tested. Native-dialog walkthroughs must finish before their counts are accepted.
 
-Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `scripts/release/README.md`, `tests/vendor-checkout237.test.mjs`, `tests/browser-isolation237.test.mjs`, `tests/source-text237.test.mjs`, `docs/implementation/Software-Verification-2.37.0.json`.
+Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `scripts/release/README.md`, `tests/vendor-checkout237.test.mjs`, `tests/browser-isolation237.test.mjs`, `tests/source-text237.test.mjs`, `docs/implementation/Software-Verification-2.37.0.json`, `docs/implementation/Software-Verification-2.40.0.json`.
 
-Remaining: A production application signing identity/publisher trust, clean-clone signed-runtime and pinned browser/axe-tool provisioning, and commissioned coordinated cluster upgrades/rollback remain open.
+Remaining: Production application signing identity and publisher trust/custody are not configured. Commission coordinated store-register upgrades, managed host/broker and rollback with the actual equipment/network.
 
 ### A06 — Give the owner one privacy-safe health and support report
 
-Owner settings health/support UI, bounded native v3 financial reader, current saved queue/test provenance, anonymous export, original authority/head checks and opening/closing review filters are implemented. Protected three-register TLS and independent-key recovery tests preserve original money, UUIDs, tax pennies, station drawers and printer bindings. Forty canonical browser assertions include ten controlled employee/fresh-PIN checks. No automatic retry, cold activation, new canonical writer or store-ready certification.
+Store health & support, opening/closing exception review, bounded native original-payment totals, anonymous export and original employee/owner/head privacy guards are implemented. The complete 2.40 software matrix includes genuine protected three-register TLS, exact original monetary records and independent-key recovery. Saved equipment tests remain distinct from measured connections; checking never retries, buys, pays or prints.
 
-Evidence: `docs/implementation/A06-Owner-Health-Design.md`, `docs/implementation/A06-Owner-Health-Verification.json`.
+Evidence: `docs/implementation/A06-Owner-Health-Design.md`, `docs/implementation/A06-Owner-Health-Verification.json`, `docs/implementation/Software-Verification-2.40.0.json`.
 
-Remaining: Complete source-consumer closure and bounded reducers before any future cold v4 activation; native v3 owner-health reader integration is now exercised. Run whole-release gates and deliver the reviewed next-release union. Commission actual equipment, carrier/payment accounts, network/recovery and novice use in the store.
+Remaining: Commission actual equipment, carrier/payment accounts, network/recovery and observed novice use in the store.
 
 ### R01 — Supported record lifecycle and capacity forecasting before a valid employee is locked out
 
-Protected employee and register history generations retain original IDs, event hashes, retry deduplication and correction overlays. Full-PIN maintenance leads to owner archiving; non-auth employee saves can roll over automatically. A single atomic checkpoint/state pointer commits prepared groups only after fresh owner/employee/station checks inside continuity locks. Portable and signed independent-key continuity promotion preserve original receipts, refunds, stock, saved sales and local drawer/printer boundaries; 100,000 archived events include real synthetic paid receipts and refund links. R01 foundation adds a committed all-family count/byte registry, explicit POST-only anonymous measurements with bounded CAS and honest growth estimates, owner/emergency reserved working capacity, immutable owner/passive restore/recovery/commissioning generations, original receipt lookup, independent-key portable graph validation and owner-friendly supported navigation. Logical-limit recovery preserves all original owner rows and consumed-key proof; it does not bypass physical storage or exhausted total recovery budgets.
+Protected employee and register history generations retain original IDs, event hashes, retry deduplication and correction overlays. Full-PIN maintenance leads to owner archiving; non-auth employee saves can roll over automatically. A single atomic checkpoint/state pointer commits prepared groups only after fresh owner/employee/station checks inside continuity locks. Portable and signed independent-key continuity promotion preserve original receipts, refunds, stock, saved sales and local drawer/printer boundaries; 100,000 archived events include real synthetic paid receipts and refund links. R01 foundation adds a committed all-family count/byte registry, explicit POST-only anonymous measurements with bounded CAS and honest growth estimates, owner/emergency reserved working capacity, immutable owner/passive restore/recovery/commissioning generations, original receipt lookup, independent-key portable graph validation and owner-friendly supported navigation. Logical-limit recovery preserves all original owner rows and consumed-key proof; it does not bypass physical storage or exhausted total recovery budgets. The unreleased 2.40 candidate adds bounded original receipt, drawer, retail report and cart readers. These changes retain the full v3 journal and limits; cold-source activation and smaller working state remain unfinished.
 
-Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `tests/capacity234.test.mjs`, `tests/staff-archive235.test.mjs`, `tests/register-archive235.test.mjs`, `tests/lifecycle235.test.mjs`, `tests/lifecycle235-api.test.mjs`, `tests/history-care235-run.mjs`, `docs/History-and-Catalog-Recovery.md`, `docs/implementation/Software-Verification-2.35.0.json`, `docs/implementation/R01-Record-Lifecycle-Foundation.md`, `tests/record-history-r01.test.mjs`, `tests/owner-history-r01.test.mjs`, `tests/evidence-generations-r01.test.mjs`, `tests/capacity-r01.test.mjs`, `tests/capacity-r01-browser-run.mjs`, `docs/implementation/Software-Verification-2.39.0.json`.
+Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `tests/capacity234.test.mjs`, `tests/staff-archive235.test.mjs`, `tests/register-archive235.test.mjs`, `tests/lifecycle235.test.mjs`, `tests/lifecycle235-api.test.mjs`, `tests/history-care235-run.mjs`, `docs/History-and-Catalog-Recovery.md`, `docs/implementation/Software-Verification-2.35.0.json`, `docs/implementation/R01-Record-Lifecycle-Foundation.md`, `tests/record-history-r01.test.mjs`, `tests/owner-history-r01.test.mjs`, `tests/evidence-generations-r01.test.mjs`, `tests/capacity-r01.test.mjs`, `tests/capacity-r01-browser-run.mjs`, `docs/implementation/Software-Verification-2.39.0.json`, `docs/implementation/R01-Financial-Cold-StageA.md`, `docs/implementation/R01-Financial-Reader-Link-Validators.md`, `docs/implementation/R01-Accounting-Reader-Closure.md`, `docs/implementation/R01-Cart-Reader-Closure.md`, `docs/implementation/StageA-2.40-Verification.json`, `docs/implementation/Software-Verification-2.40.0.json`.
 
 Remaining: The64MiB derived financial projection still needs the authenticated cold reader/index, original UUID lookup, pinned live crosslinks and immutable refund/invoice overlays described in the R01 design. No financial pruning is implemented. Original-record families without a supported lifecycle action still have their existing finite limits and explicit verified-backup/capacity-review guidance; there is no generic deletion. Device-local authority and real independent Windows-PC recovery/failover acceptance are separate.
 

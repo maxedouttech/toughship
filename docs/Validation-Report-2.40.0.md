@@ -1,7 +1,5 @@
 # ShipSimple 2.40.0 — verification pending
 
-The integrated candidate is undergoing current combined validation. Installed, downloadable and private-preview 2.39.0 remain the verified release until all next-release gates pass.
+An additional actual-app scanner-intent check reproduced an implicit-submit cash-payment defect after the previous passing matrix. The fixed source now requires deliberate payment-button activation; fresh integrated Node/browser and final package gates are required.
 
-Isolated Stage A and owner-health evidence is recorded in implementation/StageA-2.40-Verification.json. It is not a substitute for the final source-bound next-release matrix. The canonical owner-health fixtures use genuine synthetic paid two-box jobs, partial retail refunds, drawer-count differences and independent-key encrypted recovery across three loopback TLS registers. Provider and native operations are fake.
-
-The financial reader/index work remains incomplete. No v4 activation, pruning, financial-format migration, historical cost backfill or storage-budget increase is claimed. Physical hardware, real accounts, store failover, publisher custody and observed novice use remain explicit acceptance work.
+The superseded 2699-Node / 1957-browser checkpoint remains preserved under output/release240-candidate3. It is not release acceptance for the changed source. No 2.40 installer or download has been published. The verified delivered release remains 2.39.
