@@ -1,5 +1,5 @@
 import path from 'node:path';
-import {readFile} from 'node:fs/promises';
+import {readFile} from '../lib/storage-fs.mjs';
 import {createWindowsCipher} from '../lib/store.mjs';
 import {randomUUID} from 'node:crypto';
 import {hostHash,hostFail,syncCheck,verifyManagedHostBinding,rootIdentity,defaultHostRelease,hostProfileIdentity,checkedHostPath,HOST_RECEIPTS} from './managed-host-store.mjs';

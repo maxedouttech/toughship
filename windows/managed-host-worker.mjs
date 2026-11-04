@@ -1,7 +1,6 @@
 // Private IPC child only. A normal launcher cannot supply a managed start.
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {readFile} from 'node:fs/promises';
 import {createWindowsCipher} from '../lib/store.mjs';
 import {verifyManagedHostBinding,defaultHostRelease,hostFail,assertNoManagedRestore} from './managed-host-store.mjs';
 let server,nonce,state,runningRelease,starting=false,stopping=false;
