@@ -233,7 +233,8 @@
         "tests/owner-history-r01.test.mjs",
         "tests/evidence-generations-r01.test.mjs",
         "tests/capacity-r01.test.mjs",
-        "tests/capacity-r01-browser-run.mjs"
+        "tests/capacity-r01-browser-run.mjs",
+        "docs/implementation/Software-Verification-2.39.0.json"
       ],
       "remaining": [
         "The64MiB derived financial projection still needs the authenticated cold reader/index, original UUID lookup, pinned live crosslinks and immutable refund/invoice overlays described in the R01 design. No financial pruning is implemented.",
@@ -394,8 +395,8 @@
       "title": "Granular employee permissions and approval policies",
       "phase": "speed",
       "priority": "P1",
-      "implementation": "in_progress",
-      "acceptance": "not_tested",
+      "implementation": "implemented",
+      "acceptance": "software_verified",
       "owner": "permissions",
       "dependencies": [
         "Owner permission and approval policies",
@@ -412,10 +413,12 @@
         "A receiving-only employee can count an approved delivery but cannot refund, change tax, view owner costs or manage a drawer.",
         "Approval expires after the named action and cannot be reused for another sale or source."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/implementation/Software-Verification-2.39.0.json"
+      ],
       "remaining": [],
       "updated": "2026-11-04",
-      "notes": "Implementation is isolated from this release. Combined source, browser and release acceptance remain pending."
+      "notes": "Optional job presets, explicit task permissions and distinct-employee one-use refund/discount approvals are implemented. Exact actor, station, amount, request, source and approval proofs survive original-result recovery. Owner/private cost boundaries and changed-employee delayed requests are covered by the combined release gates."
     },
     {
       "id": "R08",
@@ -683,8 +686,8 @@
       "title": "Use one accurate vocabulary for shared store versus this register",
       "phase": "speed",
       "priority": "P2",
-      "implementation": "in_progress",
-      "acceptance": "not_tested",
+      "implementation": "implemented",
+      "acceptance": "software_verified",
       "owner": null,
       "dependencies": [
         "small centralized terminology/context helper"
@@ -694,10 +697,12 @@
         "All record-save notices describe the correct scope in standalone and shared modes.",
         "Printer, drawer, favorites and unsaved-window text still describe their actual local scope."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/implementation/Software-Verification-2.39.0.json"
+      ],
       "remaining": [],
       "updated": "2026-11-04",
-      "notes": "Integrated consistent item actions and save-scope wording. Combined source and full release acceptance are pending."
+      "notes": "Reviewed save notices use actual standalone/shared/practice/preview connection context. Register-only settings and unsaved-window instructions retain their distinct scope. This changes wording, not record storage or synchronization."
     },
     {
       "id": "E05",
@@ -833,8 +838,8 @@
       "title": "Show clock and break status beside the employee name",
       "phase": "speed",
       "priority": "P2",
-      "implementation": "in_progress",
-      "acceptance": "not_tested",
+      "implementation": "implemented",
+      "acceptance": "software_verified",
       "owner": "clock",
       "dependencies": [
         "actual staff time state",
@@ -846,10 +851,12 @@
         "A reminder cannot alter a time record without an explicit employee action.",
         "Switch employee still never clocks anyone out."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/implementation/Software-Verification-2.39.0.json"
+      ],
       "remaining": [],
       "updated": "2026-11-04",
-      "notes": "Integrated in the unreleased candidate; combined release acceptance remains pending."
+      "notes": "The top bar reflects actual saved clock state and offers direct clock-in/end-break actions. Unknown replies resolve their original clock request before any explicit same-request retry; signing in and moving registers never invent clock records."
     },
     {
       "id": "E13",
@@ -879,8 +886,8 @@
       "title": "Make supplier ordering and receiving scan-first and searchable",
       "phase": "speed",
       "priority": "P2",
-      "implementation": "in_progress",
-      "acceptance": "not_tested",
+      "implementation": "implemented",
+      "acceptance": "software_verified",
       "owner": "receiving",
       "dependencies": [
         "E06 product aliases",
@@ -895,14 +902,15 @@
       ],
       "evidence": [
         "docs/implementation/E14-Scan-First-Receiving.md",
-        "docs/implementation/E14-Receiving-Verification.json"
+        "docs/implementation/E14-Receiving-Verification.json",
+        "docs/implementation/Software-Verification-2.39.0.json"
       ],
       "remaining": [
         "Run the combined source-bound release gates and independent package acceptance.",
         "Actual novice-operator receiving and physical scanner commissioning remain R15 acceptance."
       ],
       "updated": "2026-11-04",
-      "notes": "Isolated development checks pass; combined release acceptance is pending. Search/pagination, scan/typeahead, owner CAS supplier references, all-arrived minus damaged case evidence and original receipt recovery are software verified. Ten reviewed 12-unit cases add 120 units; two damaged units in those same cases add 118. Legacy canonical usable quantities and receipt hashes are preserved. No live purchase, supplier transmission or physical-device claim."
+      "notes": "Searchable suppliers/orders, scan/typeahead, case/loose/damaged receiving and original delivery recovery are implemented. Ten reviewed 12-unit cases with two damaged items add 118 usable units. No supplier transmission or payment occurs; costs mask immediately on access changes."
     },
     {
       "id": "E15",
@@ -1035,8 +1043,8 @@
       "title": "Print a reviewed batch of price tags across multiple products",
       "phase": "speed",
       "priority": "P2",
-      "implementation": "in_progress",
-      "acceptance": "not_tested",
+      "implementation": "implemented",
+      "acceptance": "needs_live_acceptance",
       "owner": "Codex E20 isolated worktree",
       "dependencies": [
         "station-local media/printer profiles",
@@ -1051,24 +1059,24 @@
       ],
       "evidence": [
         "docs/implementation/E20-Batch-Retail-Tags.md",
-        "docs/implementation/E20-Batch-Retail-Tags-Verification.json"
+        "docs/implementation/E20-Batch-Retail-Tags-Verification.json",
+        "docs/implementation/Software-Verification-2.39.0.json"
       ],
       "remaining": [
-        "Merge the isolated delta with current primary R01 lifecycle families, E21 item actions and request-entry guards, then run full release gates.",
         "Commission actual Windows Zebra media/203 or 300 DPI, barcode scanning and interruption behavior at each physical register.",
         "Paired TLS transport acceptance is not part of the synthetic E20 browser proof.",
         "A dedicated retail printer override remains outside this existing-queue integration."
       ],
       "updated": "2026-11-04",
-      "notes": "Integrated with the primary lifecycle families, request-entry guards and item actions. Focused checks pass; combined full release gates are pending. Physical Zebra output and paired store-network acceptance remain separate."
+      "notes": "Reviewed multi-product copy counts, immutable sources, original queue/device binding, explicit pause/remainder/full-original review and safe unknown-result recovery are implemented. Populated tag batches participate in capacity and backup scans. Employee, owner-lease and policy changes invalidate old views. Evidence uses fake native printing, not physical output."
     },
     {
       "id": "E21",
       "title": "Use the same stop-selling action before and after product imports",
       "phase": "speed",
       "priority": "P2",
-      "implementation": "in_progress",
-      "acceptance": "not_tested",
+      "implementation": "implemented",
+      "acceptance": "software_verified",
       "owner": null,
       "dependencies": [
         "consistent item action presentation"
@@ -1078,10 +1086,12 @@
         "Imported and manually created products expose the same stop/restore action.",
         "Stopping removes the product from new sales and favorites while preserving receipts, barcodes and stock history."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/implementation/Software-Verification-2.39.0.json"
+      ],
       "remaining": [],
       "updated": "2026-11-04",
-      "notes": "Integrated consistent item actions and save-scope wording. Combined source and full release acceptance are pending."
+      "notes": "Manual and imported items use the same Edit, Stop selling and Restore item controls with confirmation. Dirty edits, stale source reviews and uncertain replies keep their original stock, barcode claims and saved receipts."
     },
     {
       "id": "E22",

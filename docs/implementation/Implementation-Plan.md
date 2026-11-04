@@ -8,7 +8,7 @@ For every group: reproduce in an isolated store; implement; check employee chang
 
 Implementation is separate from acceptance. A provider setup field does not establish an integration. A simulated printer does not establish a physical print. A capacity warning is not a finished archival lifecycle. Live account, hardware, store-network and novice-user checks stay explicit.
 
-Current status: 17 implemented, 5 partial, 6 in progress, 26 queued. This is progress through the roadmap, not completion of the whole project.
+Current status: 23 implemented, 5 partial, 0 in progress, 26 queued. This is progress through the roadmap, not completion of the whole project.
 
 ## 1. Fix safety and remove dead ends
 
@@ -46,19 +46,19 @@ Current status: 17 implemented, 5 partial, 6 in progress, 26 queued. This is pro
 | ID | Improvement | Implementation | Acceptance |
 | --- | --- | --- | --- |
 | A04 | Set store-PC performance budgets and load infrequent workspaces on demand | queued | not tested |
-| R07 | Granular employee permissions and approval policies | in progress | not tested |
+| R07 | Granular employee permissions and approval policies | implemented | software verified |
 | R11 | Avoid treating read-only protected searches as continuity mutations | implemented | needs live acceptance |
 | R12 | Durable recoverable drafts with explicit station and employee ownership | implemented | software verified |
-| E04 | Use one accurate vocabulary for shared store versus this register | in progress | not tested |
+| E04 | Use one accurate vocabulary for shared store versus this register | implemented | software verified |
 | E05 | Add a guided physical stocktake and cycle-count session | implemented | software verified |
 | E06 | Support multiple retail barcodes and supplier identifiers per product | implemented | software verified |
 | E07 | Add a migration import mapper for real retailer exports | implemented | software verified |
 | E09 | Collect several held packages for one customer in one reviewed pickup | queued | not tested |
-| E12 | Show clock and break status beside the employee name | in progress | not tested |
-| E14 | Make supplier ordering and receiving scan-first and searchable | in progress | not tested |
+| E12 | Show clock and break status beside the employee name | implemented | software verified |
+| E14 | Make supplier ordering and receiving scan-first and searchable | implemented | software verified |
 | E18 | Offer a simpler daily workspace tailored to the employee’s actual jobs | queued | not tested |
-| E20 | Print a reviewed batch of price tags across multiple products | in progress | not tested |
-| E21 | Use the same stop-selling action before and after product imports | in progress | not tested |
+| E20 | Print a reviewed batch of price tags across multiple products | implemented | needs live acceptance |
+| E21 | Use the same stop-selling action before and after product imports | implemented | software verified |
 
 ## 4. Connect payments and trusted owner insight
 
@@ -127,7 +127,7 @@ Remaining: A production application signing identity/publisher trust, clean-clon
 
 Protected employee and register history generations retain original IDs, event hashes, retry deduplication and correction overlays. Full-PIN maintenance leads to owner archiving; non-auth employee saves can roll over automatically. A single atomic checkpoint/state pointer commits prepared groups only after fresh owner/employee/station checks inside continuity locks. Portable and signed independent-key continuity promotion preserve original receipts, refunds, stock, saved sales and local drawer/printer boundaries; 100,000 archived events include real synthetic paid receipts and refund links. R01 foundation adds a committed all-family count/byte registry, explicit POST-only anonymous measurements with bounded CAS and honest growth estimates, owner/emergency reserved working capacity, immutable owner/passive restore/recovery/commissioning generations, original receipt lookup, independent-key portable graph validation and owner-friendly supported navigation. Logical-limit recovery preserves all original owner rows and consumed-key proof; it does not bypass physical storage or exhausted total recovery budgets.
 
-Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `tests/capacity234.test.mjs`, `tests/staff-archive235.test.mjs`, `tests/register-archive235.test.mjs`, `tests/lifecycle235.test.mjs`, `tests/lifecycle235-api.test.mjs`, `tests/history-care235-run.mjs`, `docs/History-and-Catalog-Recovery.md`, `docs/implementation/Software-Verification-2.35.0.json`, `docs/implementation/R01-Record-Lifecycle-Foundation.md`, `tests/record-history-r01.test.mjs`, `tests/owner-history-r01.test.mjs`, `tests/evidence-generations-r01.test.mjs`, `tests/capacity-r01.test.mjs`, `tests/capacity-r01-browser-run.mjs`.
+Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `tests/capacity234.test.mjs`, `tests/staff-archive235.test.mjs`, `tests/register-archive235.test.mjs`, `tests/lifecycle235.test.mjs`, `tests/lifecycle235-api.test.mjs`, `tests/history-care235-run.mjs`, `docs/History-and-Catalog-Recovery.md`, `docs/implementation/Software-Verification-2.35.0.json`, `docs/implementation/R01-Record-Lifecycle-Foundation.md`, `tests/record-history-r01.test.mjs`, `tests/owner-history-r01.test.mjs`, `tests/evidence-generations-r01.test.mjs`, `tests/capacity-r01.test.mjs`, `tests/capacity-r01-browser-run.mjs`, `docs/implementation/Software-Verification-2.39.0.json`.
 
 Remaining: The64MiB derived financial projection still needs the authenticated cold reader/index, original UUID lookup, pinned live crosslinks and immutable refund/invoice overlays described in the R01 design. No financial pruning is implemented. Original-record families without a supported lifecycle action still have their existing finite limits and explicit verified-backup/capacity-review guidance; there is no generic deletion. Device-local authority and real independent Windows-PC recovery/failover acceptance are separate.
 
@@ -162,6 +162,12 @@ Previously pinned-hub signatures and original-device encrypted grants renew expi
 Evidence: `docs/implementation/Software-Verification-2.37.0.json`.
 
 Remaining: Certificate activation and continuity-managed identity distribution remain blocked until commissioned authority maintenance and stopped-supervisor profile approval are supplied. Actual network-address and multi-host renewal acceptance remains separate.
+
+### R07 — Granular employee permissions and approval policies
+
+Optional job presets, explicit task permissions and distinct-employee one-use refund/discount approvals are implemented. Exact actor, station, amount, request, source and approval proofs survive original-result recovery. Owner/private cost boundaries and changed-employee delayed requests are covered by the combined release gates.
+
+Evidence: `docs/implementation/Software-Verification-2.39.0.json`.
 
 ### R11 — Avoid treating read-only protected searches as continuity mutations
 
@@ -209,6 +215,12 @@ A stopped zero-stock product can retire from the bounded working catalog, retain
 
 Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `tests/capacity234.test.mjs`, `tests/catalog-archive235.test.mjs`, `tests/catalog-archive235-multiregister.test.mjs`, `tests/catalog-archive235-reference-race.test.mjs`, `tests/lifecycle235.test.mjs`, `tests/catalog-archive235-run.mjs`, `docs/implementation/Software-Verification-2.35.0.json`.
 
+### E04 — Use one accurate vocabulary for shared store versus this register
+
+Reviewed save notices use actual standalone/shared/practice/preview connection context. Register-only settings and unsaved-window instructions retain their distinct scope. This changes wording, not record storage or synchronization.
+
+Evidence: `docs/implementation/Software-Verification-2.39.0.json`.
+
 ### E05 — Add a guided physical stocktake and cycle-count session
 
 Guided physical counts retain individual-unit quantities, optional blind review, employee/station leases and explicit handover. Posting checks stock fingerprints, stores one canonical adjustment receipt and recovers the original result after a lost reply. Owner-reviewed cleanup removes only eligible discarded notes; unfinished and posted records remain.
@@ -233,6 +245,20 @@ Evidence: `docs/implementation/Software-Verification-2.38.0.json`.
 
 Remaining: Real supplier export acceptance and observed novice task testing remain separate. Unknown tax and account-balance columns are ignored visibly rather than treated as approved financial input.
 
+### E12 — Show clock and break status beside the employee name
+
+The top bar reflects actual saved clock state and offers direct clock-in/end-break actions. Unknown replies resolve their original clock request before any explicit same-request retry; signing in and moving registers never invent clock records.
+
+Evidence: `docs/implementation/Software-Verification-2.39.0.json`.
+
+### E14 — Make supplier ordering and receiving scan-first and searchable
+
+Searchable suppliers/orders, scan/typeahead, case/loose/damaged receiving and original delivery recovery are implemented. Ten reviewed 12-unit cases with two damaged items add 118 usable units. No supplier transmission or payment occurs; costs mask immediately on access changes.
+
+Evidence: `docs/implementation/E14-Scan-First-Receiving.md`, `docs/implementation/E14-Receiving-Verification.json`, `docs/implementation/Software-Verification-2.39.0.json`.
+
+Remaining: Run the combined source-bound release gates and independent package acceptance. Actual novice-operator receiving and physical scanner commissioning remain R15 acceptance.
+
 ### E16 — Replace the stale feature matrix and staff guide with a current source-backed guide
 
 Current feature map, staff guide and Windows quick start replace the stale current-facing descriptions. Versioned historical reports remain historical.
@@ -246,6 +272,20 @@ An owner-approved typed-name signature is available alongside drawing. Fresh pol
 Evidence: `docs/implementation/Software-Verification-2.34.0.json`.
 
 Remaining: A real screen-reader/operator check is still required. Existing stores keep typed signatures off until owner approval.
+
+### E20 — Print a reviewed batch of price tags across multiple products
+
+Reviewed multi-product copy counts, immutable sources, original queue/device binding, explicit pause/remainder/full-original review and safe unknown-result recovery are implemented. Populated tag batches participate in capacity and backup scans. Employee, owner-lease and policy changes invalidate old views. Evidence uses fake native printing, not physical output.
+
+Evidence: `docs/implementation/E20-Batch-Retail-Tags.md`, `docs/implementation/E20-Batch-Retail-Tags-Verification.json`, `docs/implementation/Software-Verification-2.39.0.json`.
+
+Remaining: Commission actual Windows Zebra media/203 or 300 DPI, barcode scanning and interruption behavior at each physical register. Paired TLS transport acceptance is not part of the synthetic E20 browser proof. A dedicated retail printer override remains outside this existing-queue integration.
+
+### E21 — Use the same stop-selling action before and after product imports
+
+Manual and imported items use the same Edit, Stop selling and Restore item controls with confirmation. Dirty edits, stale source reviews and uncertain replies keep their original stock, barcode claims and saved receipts.
+
+Evidence: `docs/implementation/Software-Verification-2.39.0.json`.
 
 ### S01 — An old apartment survives choosing a different street
 
