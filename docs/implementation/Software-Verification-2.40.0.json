@@ -563,5 +563,7 @@
     "Production signing, publisher custody and coordinated cluster-update commissioning",
     "Observed novice tasks and screen-reader acceptance"
   ],
-  "financialColdStateComplete": false
+  "financialColdStateComplete": false,
+  "status": "superseded_pending_cash_intent_release_gate",
+  "supersededCheckpoint": "output/release240-candidate3/Software-Verification-superseded.json"
 }
