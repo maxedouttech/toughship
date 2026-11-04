@@ -2,6 +2,7 @@ import {icon} from './counter-icons.mjs';
 import {formatMoney} from './quote-core.mjs';
 import {resolveCatalogIdentifier} from './catalog-identifiers-core.mjs';
 import {refreshConnectedState} from './connected.mjs';
+import {privateViewAllowed,privateViewIdentity} from './private-view-scope.mjs';
 
 const el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(css)n.className=css;return n;};
 const button=(text,action,primary=false)=>{const b=el('button',text,'ri-button '+(primary?'ri-primary':'ri-secondary'));b.type='button';if(action)b.addEventListener('click',action);return b;};
@@ -17,11 +18,20 @@ export function initRetailTagBatches({api,getContext,onPrinterSetup}={}){
  const close=button('Back to items',()=>{if(!busy)dialog.close();});close.id='rtb-close';head.append(picture,heading,close);
  const note=el('p',undefined,'rtb-status');note.id='rtb-status';note.setAttribute('role','status');
  const body=el('div',undefined,'rtb-body');body.id='rtb-body';dialog.append(head,note,body);document.body.append(dialog);
- let state,batch,selection=[],view='selection',busy=false,epoch=0,runId=0,who='',returnOnClose=true,pendingPrepare=null,activeCommandId=null,history={q:'',offset:0,limit:20,token:null};
+ let state,batch,selection=[],view='selection',busy=false,epoch=0,runId=0,who='',returnOnClose=true,pendingPrepare=null,activeCommandId=null,pendingUnlock=null,history={q:'',offset:0,limit:20,token:null};
  const pointerKey='shipsimple-original-tag-batch-v1',staff=()=>getContext()?.state?.staff,current=()=>staff()?.current;
- const key=()=>JSON.stringify([staff()?.signInRequired,current()?.id,current()?.signedInAt,current()?.signInKey]);
- const staffReady=()=>!staff()?.identityRequired||!!current()&&!staff()?.signInRequired;
- const owner=()=>{const m=getContext()?.state?.manager;return m?.unlocked===true&&(!Number.isFinite(m.expiresAt)||m.expiresAt>Date.now());};
+ const context=()=>getContext()?.state;
+ const key=()=>privateViewIdentity(context());
+ const staffReady=()=>privateViewAllowed(context());
+ const owner=()=>privateViewAllowed(context(),{owner:true,capability:'cost_view'});
+ // Unlock alone may change the manager lease and legacy owner permissions. Every
+ // other staff, policy and station field must remain the original button scope.
+ const unlockStaffKey=value=>privateViewIdentity({...value,manager:{},staff:{...value?.staff,permissions:[],ownerUnlocked:false}});
+ function acceptUnlock(){
+  const pending=pendingUnlock;
+  if(!pending||pending.run!==runId||pending.token!==epoch||!dialog.open||!pending.expected||pending.expected!==key()||pending.staff!==unlockStaffKey(context())||!owner())return false;
+  pending.scope.person=key();who=key();return true;
+ }
  const stale=()=>Object.assign(Error('The employee changed. Open the original saved tag batch.'),{code:'TAG_VIEW_CHANGED'});
  function message(text,error=false){note.textContent=text||'';note.classList.toggle('rtb-error',error);note.setAttribute('role',error?'alert':'status');}
  function setBusy(value){
@@ -32,7 +42,7 @@ export function initRetailTagBatches({api,getContext,onPrinterSetup}={}){
    else if(n.hasAttribute('data-rtb-disabled')){n.disabled=n.dataset.rtbDisabled==='true';delete n.dataset.rtbDisabled;}
   }
  }
- const live=(token,person)=>token===epoch&&person===key()&&dialog.open;
+ const live=(token,person)=>token===epoch&&person===key()&&dialog.open&&staffReady()&&(view==='locked'||owner());
  async function call(path,payload){
   const token=epoch,person=key();let value;
   try{value=await api('/api/retail-tag-batches'+path,payload,payload===undefined?'GET':'POST');}
@@ -40,10 +50,10 @@ export function initRetailTagBatches({api,getContext,onPrinterSetup}={}){
   if(!live(token,person))throw stale();return value;
  }
  async function run(action){
-  if(busy)return;const own=++runId,token=epoch,person=key();setBusy(true);
-  try{await action(()=>{if(own!==runId||!live(token,person))throw stale();return true;});}
-  catch(error){if(own===runId&&live(token,person)&&error.code!=='TAG_VIEW_CHANGED'){message(error.message||'The reply is uncertain. Check the saved original batch before another copy.',true);if(state&&['TAG_PROFILE_REQUIRED','TAG_PROFILE_CHANGED','TAG_ORIGINAL_SOURCE_UNAVAILABLE'].includes(error.code)){state.profileNeedsReview=true;if(typeof onPrinterSetup==='function'){const setup=button('Check this register’s printer setup',()=>onPrinterSetup());setup.id='rtb-printer-setup';body.prepend(setup);}}if(batch||pointer()&&(!error.status||error.status>=500))showOriginalAction();}}
-  finally{if(own===runId&&live(token,person))setBusy(false);}
+  if(busy)return;const own=++runId,token=epoch,scope={run:own,token,person:key()};setBusy(true);
+  try{await action(()=>{if(own!==runId||!live(token,scope.person))throw stale();return true;},scope);}
+  catch(error){if(own===runId&&live(token,scope.person)&&error.code!=='TAG_VIEW_CHANGED'){message(error.message||'The reply is uncertain. Check the saved original batch before another copy.',true);if(state&&['TAG_PROFILE_REQUIRED','TAG_PROFILE_CHANGED','TAG_ORIGINAL_SOURCE_UNAVAILABLE'].includes(error.code)){state.profileNeedsReview=true;if(typeof onPrinterSetup==='function'){const setup=button('Check this register’s printer setup',()=>onPrinterSetup());setup.id='rtb-printer-setup';body.prepend(setup);}}if(batch||pointer()&&(!error.status||error.status>=500))showOriginalAction();}}
+  finally{if(own===runId&&live(token,scope.person))setBusy(false);}
  }
  function identityText(){identity.textContent=[current()?.name,state?.station?.name||getContext()?.state?.station?.stationName||'This register'].filter(Boolean).join(' · ');}
  function remember(id,requestId=null){try{sessionStorage.setItem(pointerKey,JSON.stringify({version:1,batchId:id,requestId,stationId:state?.station?.id||null}));}catch{}}
@@ -62,18 +72,27 @@ export function initRetailTagBatches({api,getContext,onPrinterSetup}={}){
   append(el('h3',staffReady()?'Unlock price-tag tools':'Sign in at the register first'),
    el('p',staffReady()?'Use the owner PIN to work with saved products and tag batches. Your unfinished sale and original tag attempts stay saved.':'After signing in, open Price tags from Items & stock.','rtb-help'));
   if(!staffReady())return;
+  if(staff()?.permissionPolicy&&!staff()?.permissions?.includes('cost_view')){body.replaceChildren(el('h3','Price tags need product-price access'),el('p','Your job does not include price-tag tools. Ask the owner to review your employee permissions.','rtb-help'));return;}
   const form=el('form',undefined,'rtb-unlock'),label=el('label','Owner PIN or passphrase','rtb-field'),pin=el('input');
   pin.type='password';pin.id='rtb-owner-pin';pin.autocomplete='current-password';pin.maxLength=128;label.append(pin);
   const unlock=button('Unlock price tags',()=>{
    if(busy||!pin.value)return;
-   run(async guard=>{try{await api('/api/unlock',{pin:pin.value});}finally{pin.value='';}guard();
-    await refreshConnectedState({invalidateQuotes:false});guard();await loadState();guard();const original=pointer();if(original)await openSaved(original.batchId);else renderSelection();
+   run(async (guard,scope)=>{
+    const pending={run:scope.run,token:scope.token,scope,staff:unlockStaffKey(context()),expected:null};pendingUnlock=pending;
+    try{
+     let unlocked;try{unlocked=await api('/api/unlock',{pin:pin.value});}finally{pin.value='';}
+     if(pendingUnlock!==pending||scope.run!==runId||scope.token!==epoch||pending.staff!==unlockStaffKey(context())||pending.staff!==unlockStaffKey(unlocked)||!privateViewAllowed(unlocked,{owner:true,capability:'cost_view'}))throw stale();
+     pending.expected=privateViewIdentity(unlocked);
+     await refreshConnectedState({invalidateQuotes:false});
+     if(!acceptUnlock())throw stale();pendingUnlock=null;guard();
+     await loadState();guard();const original=pointer();if(original)await openSaved(original.batchId);else renderSelection();
+    }finally{if(pendingUnlock===pending)pendingUnlock=null;}
    });
   },true);
   unlock.id='rtb-owner-unlock';form.append(label,unlock);form.addEventListener('submit',e=>e.preventDefault());append(form);
  }
  function mask(){
-  epoch++;runId++;setBusy(false);body.querySelectorAll('input[type=password]').forEach(n=>n.value='');body.replaceChildren();message('');
+  epoch++;runId++;pendingUnlock=null;setBusy(false);body.querySelectorAll('input[type=password]').forEach(n=>n.value='');body.replaceChildren();message('');
   state=null;batch=null;activeCommandId=null;who=key();
   if(dialog.open){if(!staffReady()){returnOnClose=false;dialog.close();}else gate();}
  }
@@ -239,8 +258,10 @@ export function initRetailTagBatches({api,getContext,onPrinterSetup}={}){
  }
  dialog.addEventListener('keydown',event=>{if(event.key==='Enter'&&event.target.tagName!=='BUTTON'){event.preventDefault();event.stopPropagation();}});
  dialog.addEventListener('cancel',event=>{event.preventDefault();if(!busy)dialog.close();});
- dialog.addEventListener('close',()=>{epoch++;runId++;setBusy(false);body.querySelectorAll('input[type=password]').forEach(n=>n.value='');body.replaceChildren();message('');if(returnOnClose&&staffReady())queueMicrotask(()=>document.dispatchEvent(new CustomEvent('shipsimple:inventory-home')));});
- for(const event of ['shipsimple:staff','shipsimple:manager','shipsimple:state'])document.addEventListener(event,()=>{identityText();if(dialog.open&&(who!==key()||!owner()||!staffReady()))mask();});
+ dialog.addEventListener('close',()=>{epoch++;runId++;pendingUnlock=null;setBusy(false);body.querySelectorAll('input[type=password]').forEach(n=>n.value='');body.replaceChildren();message('');if(returnOnClose&&staffReady())queueMicrotask(()=>document.dispatchEvent(new CustomEvent('shipsimple:inventory-home')));});
+ function reflectAccess(){identityText();if(!dialog.open||acceptUnlock())return;if(who!==key()||!staffReady()||view!=='locked'&&!owner())mask();}
+ for(const event of ['shipsimple:staff','shipsimple:manager','shipsimple:state'])document.addEventListener(event,reflectAccess);
+ setInterval(()=>{if(dialog.open)reflectAccess();},500);
  document.addEventListener('shipsimple:staff-entry',event=>{if(dialog.open&&event.detail?.required)mask();});
  document.addEventListener('shipsimple:retail-tag-batches-open',()=>open());
  return {open};
