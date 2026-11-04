@@ -1,0 +1,103 @@
+{
+  "format": "shipsimple-a04-lazy-correctness-verification-v1",
+  "status": "ISOLATED CORRECTNESS PROTOTYPE; PERFORMANCE ACCEPTANCE PENDING",
+  "baseline": "8ee4096d25426e8e59ba135996cc3f4be243c7b9",
+  "productionCommit": "28f14c6277e4e0438bfe7506d4a76ddf328ec066",
+  "originalDesignBase": "6de789bb970d27b2d79f1231fc2e05d4015ecb4b",
+  "appVersionUnchanged": "2.40.0",
+  "loaderSourceBytes": 5613,
+  "loaderSourceBudgetBytes": 15360,
+  "node": {
+    "tests": 86,
+    "pass": 86,
+    "fail": 0,
+    "newLoaderContracts": 14,
+    "log": "output/a04-lazy-correctness-final/node.tap",
+    "logSha256": "968addc92f9a3c76e1dc03b63e783bfe768a998be466fff71ded84a6c4592c5f"
+  },
+  "browser": {
+    "assertions": 33,
+    "controlled": 17,
+    "memoryOnlyBusinessData": true,
+    "actualFullApp": true,
+    "actualTls": true,
+    "catalogProducts": 500,
+    "proofPath": "output/a04-lazy-correctness-extended/browser-proof.json",
+    "proofSha256": "4af84a9fe95db20e29178cb3f7bd822a446dd8f441080d17f1a4b22db003a460",
+    "rawSummary": "output/a04-lazy-correctness-extended/browser-proof-raw-summary.json",
+    "rawSummarySha256": "d124a04c2ad63aaad2063ad759f70824e8b56335e167c5413f29322e3eafa7d8",
+    "sourceStable": true,
+    "businessPreserved": true,
+    "catalogPreserved": true,
+    "noPaidSales": true,
+    "hardwareSpools": [],
+    "toolchain": {
+      "mode": "managed",
+      "name": "chromium",
+      "version": "157.0.8103.15",
+      "revision": "1252",
+      "executableSha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21",
+      "content": {
+        "files": 308,
+        "bytes": 467066989,
+        "sha256": "3c0f87977f1f0896acdefe2eec386507d6b5cff69b77f65ebd227dac4edaf514"
+      },
+      "acceptanceLabel": null
+    },
+    "ownerDeadlineControl": "Client browser clock only; original server clock and lease not advanced"
+  },
+  "cleanup": {
+    "exitCode": 0,
+    "ports": [
+      {
+        "port": 59503,
+        "closed": true
+      },
+      {
+        "port": 59504,
+        "closed": true
+      },
+      {
+        "port": 59505,
+        "closed": true
+      },
+      {
+        "port": 59502,
+        "closed": true
+      },
+      {
+        "port": 59601,
+        "closed": true
+      },
+      {
+        "port": 59527,
+        "closed": true
+      }
+    ],
+    "portsClosed": true,
+    "ownedResourcesOnly": true
+  },
+  "sha256": {
+    "dist/lazy-workspace.mjs": "383a33f6ce4bb4659051148e0d3bbca9f8ebb90298ca6aedde8b801ab9fc1ae7",
+    "dist/counter.mjs": "95378dbce5bb3a9c10ddd1dc680614a755873a3c22329ba334fcca1f9ca524ae",
+    "dist/register-ui.mjs": "620251f5d50d1f223582e8922f83aa63333c0b7103a1eed6e250316a03340587",
+    "dist/inventory-purchasing-ui.mjs": "82b56df284d3c92a6863330132819c9aa5306fb423411ce60bf662de6b28b76e",
+    "tests/lazy-workspace-a04.test.mjs": "085ef5f19ccf744116a9138ce835f0b4062b5f4b266eb6d7b7aec61a6b47c8aa",
+    "tests/lazy-workspace-a04-flow.mjs": "512d2d0a2d7149a83d8a4ffd60461e18e2292a63f567714377d024f4cfabeb40",
+    "tests/lazy-workspace-a04-run.mjs": "cc43cb52b229c86a94ae02e2aeac6aa921239f3c852442833b773b572d4546d8",
+    "tests/lazy-cache-a04-run.mjs": "b73ced3af24b5217be1eb8b4d3708fc4538c0e6fc44079b4abef1c025d126a3c"
+  },
+  "repeatedFailureRecovery": {
+    "rootModuleHttp503Failures": 4,
+    "dependencyHttp503Failures": 4,
+    "successfulDeliberateRequest": 5,
+    "maxRootModuleUrlVariants": 3,
+    "automaticRetries": false
+  },
+  "noPerformanceAcceptance": true,
+  "noBeforeAfterClaim": true,
+  "noStoreHardwareAcceptance": true,
+  "rootUnionRebaseRequired": true,
+  "matchedAtLeast20SamplesPerProfilePending": true,
+  "primaryVersionReleaseOrInstalledArtifactsChanged": false
+}
