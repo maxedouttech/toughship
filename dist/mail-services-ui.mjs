@@ -4,6 +4,7 @@ import {recordConsent,recordSaved,windowScopeCopy} from './record-scope-copy.mjs
 import {mailEmailStatus} from './mail-email-status.mjs';
 import {watchSharedList} from './shared-refresh.mjs';
 import {createMailboxWall} from './mailbox-wall-ui.mjs';
+import {privateViewIdentity,privateViewCurrent} from './private-view-scope.mjs';
 // Incoming custody and mailbox rentals. The local service owns prices and paid status.
 import {parseMailboxNumbers,rentalPeriodLabel,mailboxSetupState} from './mailbox-setup-core.mjs';
 const node=(tag,value,css)=>{const el=document.createElement(tag);if(value!==undefined)el.textContent=String(value);if(css)el.className=css;return el;};
@@ -107,9 +108,9 @@ export function initMailServices({api,getContext,openRegister,openExtras,openShe
     if(dialog.open)content.replaceChildren(node('p','Manager access ended. Document references and setup fields are hidden. Choose Incoming packages or Mailboxes to continue, or reopen Store setup to unlock manager access.','ms-notice'));
   }
   function scheduleOwner(){clearTimeout(managerTimer);const until=getContext()?.state?.manager?.expiresAt;if(dialog.open&&state?.manager&&managerSession()&&Number.isFinite(until))managerTimer=setTimeout(()=>{if(!dialog.open)return;if(managerSession())scheduleOwner();else hideManagerData();},Math.max(1,Math.min(until-Date.now()+5,2147483647)));}
-  async function load(){
-    const sequence=++loadSequence;if(!local())return null;const response=await call('',undefined,'GET');
-    if(sequence!==loadSequence||!dialog.open)return null;
+  async function load({isCurrent}={}){
+    const sequence=++loadSequence;if(!local()||isCurrent&&!isCurrent())return null;const response=await call('',undefined,'GET');
+    if(sequence!==loadSequence||!dialog.open||isCurrent&&!isCurrent())return null;
     if(response.manager&&!managerSession()){hideManagerData();return null;}
     state=response;sharedNotice.hidden=true;setupTab.hidden=!manager();renderSummary();scheduleOwner();
     return response;
@@ -281,7 +282,8 @@ export function initMailServices({api,getContext,openRegister,openExtras,openShe
   async function refresh(){
     if(!dialog.open||busy||dirty)return;if(!local()){localOnly();return;}const view=currentView,id=currentId;await run(async()=>{await load();if(view==='package'&&id)await showPackage(id);else if(view==='lease-detail'&&id)await showLease(id);else if(view==='mailbox-setup')showMailboxSetup();else if(view==='mailboxes'||!manager()&&['mailbox-editor','mailbox-batch','plan-editor','settings'].includes(view))await showMailboxes();else if(view==='packages')await showPackages();});
   }
-  async function open({leaseId,packageId,mailboxId,tab,resume}={}){if(!resume)suspendedTask=null;if(dialog.open){promotingDialog=true;dialog.close();}dialog.showModal();const person=getContext()?.state?.staff?.current?.name;signedIn.textContent=person?'Signed in: '+person:'';signedIn.hidden=!person;identity.hidden=staffInput.readOnly&&!!staffInput.value;nav.hidden=false;clearError();title.focus();if(!local()){localOnly();return;}await run(async()=>{if(!await load())return;if(resume)await resumeTask(resume);else if(leaseId)await showLease(leaseId);else if(packageId)await showPackage(packageId);else if(mailboxId){const record=(state.mailboxes||[]).find(row=>row.id===mailboxId);if(!record)throw Error('This mailbox is no longer available. Find it again from Mailboxes.');beginView('mailboxes','mailboxes');addBack('Back to mailboxes',()=>showMailboxes());content.append(mailboxCard(record));}else if(tab==='setup')showMailboxSetup();else if(tab==='mailboxes')await showMailboxes();else await showPackages();});}
+  async function open({leaseId,packageId,mailboxId,tab,resume,entry,isCurrent}={}){if(isCurrent&&!isCurrent())return;if(!resume)suspendedTask=null;if(dialog.open){promotingDialog=true;dialog.close();}dialog.showModal();const person=getContext()?.state?.staff?.current?.name;signedIn.textContent=person?'Signed in: '+person:'';signedIn.hidden=!person;identity.hidden=staffInput.readOnly&&!!staffInput.value;nav.hidden=false;clearError();title.focus();if(!local()){localOnly();return;}await run(async()=>{if(!await load({isCurrent}))return;if(resume)await resumeTask(resume);else if(leaseId)await showLease(leaseId);else if(packageId)await showPackage(packageId);else if(mailboxId){const record=(state.mailboxes||[]).find(row=>row.id===mailboxId);if(!record)throw Error('This mailbox is no longer available. Find it again from Mailboxes.');beginView('mailboxes','mailboxes');addBack('Back to mailboxes',()=>showMailboxes());content.append(mailboxCard(record));}else if(tab==='setup')showMailboxSetup();else if(entry==='receive')receiveForm();else if(entry==='renew'){mailboxView='list';await showMailboxes();if(isCurrent&&!isCurrent())return;const hint=node('p','Find the customer’s mailbox, open it, then choose Renew rental. No rental or charge is created by opening this list.','ms-notice');content.prepend(hint);}else if(tab==='mailboxes')await showMailboxes();else await showPackages();});}
+  function navigate({entry}={}){if(!['receive','collect','renew'].includes(entry)||busy)return false;const identity=privateViewIdentity(getContext()?.state),isCurrent=()=>privateViewCurrent(getContext()?.state,identity)&&document.body.dataset.staffEntryRequired!=='true'&&document.body.dataset.hubOffline!=='true';if(!isCurrent())return false;const action=()=>{if(isCurrent())return open({entry,isCurrent});};if(dialog.open)leave(action);else Promise.resolve(action()).catch(showError);return true;}
   close.addEventListener('click',()=>leave(()=>dialog.close()));dialog.addEventListener('cancel',event=>{event.preventDefault();if(busy)showError(new Error('Wait for the current action to finish before closing this window.'));else leave(()=>dialog.close());});
   dialog.addEventListener('input',event=>{event.target.removeAttribute?.('aria-invalid');if(!busy&&content.contains(event.target)&&event.target.closest('form')&&!['packages','mailboxes'].includes(currentView)){dirty=true;lastEdited=event.target;}});dialog.addEventListener('change',event=>{if(!busy&&content.contains(event.target)&&event.target.closest('form')&&!['packages','mailboxes'].includes(currentView)){dirty=true;lastEdited=event.target;}});
   dialog.addEventListener('close',()=>{sharedNotice.hidden=true;if(promotingDialog){promotingDialog=false;return;}generation++;loadSequence++;clearTimeout(managerTimer);clearMailboxWall();clearDraft();state=null;content.replaceChildren();summary.replaceChildren();notifications.textContent='';printSheet.replaceChildren();printSheet.hidden=true;clearError();});
@@ -291,5 +293,5 @@ export function initMailServices({api,getContext,openRegister,openExtras,openShe
   document.addEventListener('shipsimple:resume-task',event=>{if(event.detail?.dialogId!==dialog.id||!suspendedTask||!getContext()?.state?.staff?.current||getContext()?.state?.staff?.signInRequired)return;const saved=suspendedTask;suspendedTask=null;open({resume:saved}).catch(showError);});
   window.addEventListener('afterprint',()=>{document.body.classList.remove('ms-printing');printSheet.hidden=true;});
   watchSharedList({dialog,content,domains:['mail-services','register'],isSafe:()=>!busy&&!dirty&&['packages','mailboxes'].includes(currentView),refresh,onDeferred:sharedChanged});
-  return {open,refresh};
+  return {open,refresh,navigate};
 }

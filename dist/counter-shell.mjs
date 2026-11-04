@@ -1,4 +1,5 @@
 import {icon} from './counter-icons.mjs';
+import {workspacePreset,validPublicWorkspaceLayout} from './workspace-layout-core.mjs';
 
 const ACTIVE_CART_KEY='shipsimple-active-register-cart-v1';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -8,29 +9,23 @@ const quantity=value=>new Intl.NumberFormat('en-US',{maximumFractionDigits:3}).f
 const move=(node,parent)=>{if(node&&parent&&node.parentElement!==parent)parent.append(node);};
 
 /** Keep the live tool buttons as direct children: the counter shares their access checks. */
-function refineTools(nav,staffProxy,primary){
- const more=nav?.querySelector('#fast-more-tools'),summary=more?.querySelector('summary'),content=more?.querySelector('.fast-more-content');if(!content||!summary)return ()=>{};
+function refineTools(nav,staffProxy){
+ const more=nav?.querySelector('#fast-more-tools'),summary=more?.querySelector('summary'),content=more?.querySelector('.fast-more-content');if(!content||!summary)return {organize(){},disconnect(){}};
  content.id='cs-tools-content';content.classList.add('cs-tools-content');summary.setAttribute('aria-controls',content.id);
- const chevron=el('span',undefined,'cs-tools-chevron');chevron.setAttribute('aria-hidden','true');summary.replaceChildren(icon('tools',20),el('span','More tools'),chevron);
+ const chevron=el('span',undefined,'cs-tools-chevron');chevron.setAttribute('aria-hidden','true');summary.replaceChildren(icon('tools',20),el('span','All tools'),chevron);
  const services=el('h2','Customers & shipping','cs-tools-group-title'),daily=el('h2','Around the store','cs-tools-group-title'),support=el('h2','Settings & help','cs-tools-group-title');services.id='cs-tools-services';daily.id='cs-tools-daily';support.id='cs-tools-support';
- const serviceIds=['station-customers','station-history','station-dropoffs','station-postage-prices'],dailyIds=['station-mailboxes','station-mail-services','station-inventory','station-utilities'],supportIds=['station-reports','station-devices','station-setup-guide'];
- const controls=ids=>ids.map(id=>nav.querySelector('#'+id)||document.getElementById(id)).filter(Boolean),serviceButtons=controls(serviceIds),dailyButtons=controls(dailyIds),supportButtons=controls(supportIds),bottom=content.querySelector('.station-nav-bottom');
- const known=new Set([...serviceButtons,...dailyButtons,...supportButtons,staffProxy,bottom]),other=[...content.children].filter(node=>!known.has(node));
- for(const button of [...serviceButtons,...dailyButtons,...supportButtons,...(bottom?.querySelectorAll('button')||[])]){button.classList.add('cs-tool-button');button.setAttribute('aria-describedby',serviceButtons.includes(button)?services.id:dailyButtons.includes(button)?daily.id:support.id);}
+ const serviceIds=['station-new-shipment','station-returns','station-packages','station-pickups','station-customers','station-history','station-dropoffs','station-postage-prices'],dailyIds=['station-register','station-inventory','station-mail-receive','station-mail-collect','station-mail-renew','station-mailboxes','station-mail-services','station-utilities'],supportIds=['station-reports','station-devices','station-setup-guide'];
+ const controls=ids=>ids.map(id=>document.getElementById(id)).filter(Boolean),bottom=content.querySelector('.station-nav-bottom');
+ const organize=(selected=[])=>{const omit=new Set(selected),groups=[[services,controls(serviceIds)],[daily,controls(dailyIds)],[support,controls(supportIds)]],known=new Set([services,daily,support,staffProxy,bottom,...groups.flatMap(([,buttons])=>buttons)]),other=[...content.children].filter(node=>!known.has(node));for(const [heading,buttons]of groups){content.append(heading);for(const button of buttons){if(omit.has(button.id)){button.classList.remove('cs-tool-button');button.removeAttribute('aria-describedby');continue;}button.classList.add('cs-tool-button');button.classList.remove('cs-package-task','cs-package-task-first');button.setAttribute('aria-describedby',heading.id);content.append(button);}if(heading===daily)content.append(staffProxy);}content.append(...other);if(bottom)content.append(bottom);};
  staffProxy.classList.add('cs-tool-button');staffProxy.setAttribute('aria-describedby',daily.id);
  const reports=nav.querySelector('#station-reports');if(reports)reports.dataset.counterIcon='chart';
  const dropoffs=document.getElementById('station-dropoffs');if(dropoffs)dropoffs.dataset.counterIcon='parcel';const incoming=document.getElementById('station-mail-services');if(incoming)incoming.title='Packages held here for customers to pick up.';
- content.append(services,...serviceButtons,daily,...dailyButtons,staffProxy,support,...supportButtons,...other);if(bottom)content.append(bottom);
- // Postage is registered after the shell. Keep the original button and its access checks.
- let reorganizing=false;
- const organize=()=>{if(reorganizing)return;reorganizing=true;const postage=document.getElementById('station-postage-prices');if(postage&&postage.parentElement!==content){postage.classList.add('cs-tool-button');postage.setAttribute('aria-describedby',services.id);content.insertBefore(postage,daily);}for(const id of ['station-packages','station-pickups'])document.getElementById(id)?.classList.add('cs-package-task');document.getElementById('station-packages')?.classList.add('cs-package-task-first');reorganizing=false;};
- const observer=new MutationObserver(organize);if(primary)observer.observe(primary,{childList:true});queueMicrotask(organize);
  let returnToTools=false;
  const closeOutside=event=>{if(more.open&&!more.contains(event.target))more.open=false;if(!more.contains(event.target)&&!document.querySelector('dialog[open]'))returnToTools=false;};
  const rememberLaunch=event=>{const button=event.target instanceof Element&&event.target.closest('button');if(button&&content.contains(button)&&!button.disabled)returnToTools=true;};
  const restoreFocus=()=>queueMicrotask(()=>{if(returnToTools&&!document.querySelector('dialog[open]')){returnToTools=false;summary.focus({preventScroll:true});}});
  document.addEventListener('pointerdown',closeOutside);content.addEventListener('click',rememberLaunch,true);document.addEventListener('close',restoreFocus,true);
- return ()=>{observer.disconnect();document.removeEventListener('pointerdown',closeOutside);content.removeEventListener('click',rememberLaunch,true);document.removeEventListener('close',restoreFocus,true);};
+ return {organize,disconnect(){document.removeEventListener('pointerdown',closeOutside);content.removeEventListener('click',rememberLaunch,true);document.removeEventListener('close',restoreFocus,true);}};
 }
 
 /** The shell reads an explicitly selected cart. It never creates, edits or claims a sale. */
@@ -50,11 +45,23 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
  }
  const cartShortcut=el('button',undefined,'cs-cart-shortcut');cartShortcut.type='button';cartShortcut.id='cs-cart-shortcut';const shortcutLabel=el('span','Current sale'),shortcutTotal=el('strong',money(0)),shortcutCount=el('span','0','cs-cart-badge');shortcutCount.id='cs-cart-count';shortcutTotal.id='cs-cart-total';cartShortcut.append(icon('cart',24),shortcutLabel,shortcutCount,shortcutTotal);toolbar.append(primary,cartShortcut);header.append(masthead,toolbar);
  const staffProxy=el('button',undefined,'station-nav-button cs-mobile-staff');staffProxy.id='cs-mobile-staff';staffProxy.type='button';staffProxy.append(icon('clock',23),el('span','Time clock'));staffProxy.title='Clock in or out, or start and end a break.';staffProxy.addEventListener('click',()=>document.getElementById('station-staff')?.click());originalNav?.querySelector('.fast-more-content')?.prepend(staffProxy);
- const cleanupTools=refineTools(originalNav,staffProxy,primary);
+ const tools=refineTools(originalNav,staffProxy);
+ const workspaceLabel=el('span','Standard workspace','cs-workspace-label');workspaceLabel.id='cs-workspace-label';identity.append(workspaceLabel);
+ const actions={ship:'station-new-shipment',returns:'station-returns',register:'station-register',packages:'station-packages',items:'station-inventory','mail-receive':'station-mail-receive','mail-collect':'station-mail-collect','mail-renew':'station-mail-renew'};
+ let navigationReady=false,layoutKey='';
+ function applyNavigation(){
+  if(!navigationReady)return;const s=getContext?.()?.state,value=s?.dailyWorkspace,preset=workspacePreset(validPublicWorkspaceLayout(value)?value.preset:'standard'),key=preset.id;
+  if(key===layoutKey)return;
+  // A changed preference never closes, replaces or moves focus in an active task.
+  const focused=document.activeElement,typing=focused?.closest?.('main')&&focused.matches('input,select,textarea,[contenteditable=true]');
+  if(document.querySelector('dialog[open],main [aria-busy=true],main[aria-busy=true]')||typing||primary.contains(focused)||document.getElementById('fast-more-tools')?.open)return;
+  const ids=preset.actions.map(action=>actions[action]),buttons=ids.map(id=>document.getElementById(id));if(buttons.some(button=>!button))return;
+  tools.organize(ids);for(const button of buttons){button.classList.remove('cs-package-task','cs-package-task-first');move(button,primary);}layoutKey=key;renderKey='';primary.dataset.workspace=key;primary.style.setProperty('--workspace-actions',String(buttons.length));workspaceLabel.textContent=preset.name+' workspace';primary.setAttribute('aria-label',preset.name+' shortcuts');
+ }
  const main=document.querySelector('main');if(main)main.before(header);else document.body.prepend(header);
  const showTask=button=>{for(const task of primary.querySelectorAll('.station-nav-button')){const current=task===button;task.classList.toggle('is-current',current);if(current)task.setAttribute('aria-current','location');else task.removeAttribute('aria-current');}};
  const taskClicked=event=>{const button=event.target.closest('.station-nav-button');if(button?.parentElement===primary&&!button.disabled)showTask(button);};
- const taskClosed=()=>queueMicrotask(()=>{if(!document.querySelector('dialog[open]'))showTask(document.getElementById('station-new-shipment'));});
+ const taskClosed=()=>queueMicrotask(()=>{if(!document.querySelector('dialog[open]')){applyNavigation();showTask(primary.querySelector('.station-nav-button'));}});
  primary.addEventListener('click',taskClicked);document.addEventListener('close',taskClosed,true);showTask(document.getElementById('station-new-shipment'));
  const cartPanel=el('section',undefined,'cs-cart-panel');cartPanel.id='counter-cart-panel';cartPanel.setAttribute('aria-labelledby','cs-cart-title');
  const cartHead=el('div',undefined,'cs-cart-heading'),cartTitle=el('h2','Current sale');cartTitle.id='cs-cart-title';const cartState=el('p','Choose or start a sale.','cs-cart-state');cartState.id='cs-cart-state';const titleBlock=el('div');titleBlock.append(cartTitle,cartState);cartHead.append(icon('cart',28),titleBlock);
@@ -93,11 +100,11 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
   message.textContent=status==='error'?'The current sale could not be checked. Open the register to review it before taking payment.':needsReview&&lines.length?'Prices, tax or an item need review before payment. Open the register to check the current sale.':'';message.hidden=!message.textContent;
   open.textContent=status==='moved'?'Open unfinished sales':needsReview&&lines.length?'Review in register':cart?.status==='open'&&lines.length?'Review & take payment':'Add items to a sale';open.disabled=!can||loading&&!cart;saved.disabled=!can;cartShortcut.disabled=!can||loading&&!cart;cartShortcut.setAttribute('aria-label',status==='moved'?'Open unfinished sales':`Open current sale: ${quantity(count)} ${count===1?'item':'items'}, ${shortcutTotal.textContent}`);cartShortcut.title=status==='moved'?'Find the sale and move it to this register.':'Open this sale in Register to add items or take payment.';
   const stationName=s?.station?.name||'This register';station.textContent=stationName;connection.textContent=!s?(location.hostname==='127.0.0.1'?'Connection unavailable':'Web preview'):document.body.dataset.hubOffline==='true'?'Store connection unavailable':s.practice?'Practice workspace':s.station?.shared?'Connected to shared store':'Saved on this PC';connection.dataset.state=!s?'preview':document.body.dataset.hubOffline==='true'?'offline':s.practice?'practice':'ready';
-  for(const button of navButtons)button.disabled=!can;
+  for(const button of primary.querySelectorAll('.station-nav-button'))button.disabled=!can;
   staffProxy.disabled=!staffButton||staffButton.disabled||staffButton.hidden;
  }
  async function refresh({force=false}={}){
-  if(stopped)return;const nextViewer=viewerKey();if(nextViewer!==viewer){viewer=nextViewer;sequence++;cart=null;status='empty';}
+  if(stopped)return;applyNavigation();const nextViewer=viewerKey();if(nextViewer!==viewer){viewer=nextViewer;sequence++;cart=null;status='empty';}
   clearTimeout(expiryTimer);const deadline=state()?.staff?.current?.expiresAt;if(Number.isFinite(deadline)&&deadline>Date.now())expiryTimer=setTimeout(()=>{sequence++;cart=null;status='empty';render();},Math.min(deadline-Date.now()+5,2147483647));
   if(!allowed()){sequence++;cart=null;status='empty';loading=false;render();return;}
   const id=chosen();if(!id){cart=null;status='empty';loading=false;render();return;}
@@ -116,8 +123,8 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
  document.addEventListener('shipsimple:register-view',event=>{if(event.detail?.paid){sequence++;selectedId=null;cart=null;status='paid';loading=false;render();return;}if(UUID.test(event.detail?.cartId||'')){sequence++;selectedId=event.detail.cartId.toLowerCase();loading=false;}refresh({force:true});});
  document.addEventListener('shipsimple:cart-selected',event=>selectCart(event.detail?.cartId));
  document.addEventListener('shipsimple:register-paid',event=>{const paidId=event.detail?.receipt?.cartId;if(!paidId||paidId!==chosen()){refresh({force:true});return;}sequence++;selectedId=null;cart=null;status='paid';loading=false;render();});
- document.addEventListener('shipsimple:shared-update',event=>{if((event.detail?.domains||[]).some(d=>['all','register','inventory-purchasing'].includes(d)))refresh({force:true});});
+ document.addEventListener('shipsimple:shared-update',event=>{if((event.detail?.domains||[]).some(d=>['all','register','inventory-purchasing','workspace-layouts'].includes(d)))refresh({force:true});});
  const timer=setInterval(()=>{if(document.visibilityState==='visible')refresh();},2500);
  const fitHeader=()=>{document.documentElement.style.setProperty('--cs-header-height',Math.ceil(header.getBoundingClientRect().height)+'px');document.documentElement.style.setProperty('--cs-viewport-width',document.documentElement.clientWidth+'px');};new ResizeObserver(fitHeader).observe(header);fitHeader();refresh({force:true});
- const controller={refresh,selectCart,get requestedCartId(){return allowed()?chosen():null;},get selectedCartId(){return cart?.status==='open'?cart.id:null;},disconnect(){stopped=true;sequence++;clearInterval(timer);clearTimeout(expiryTimer);primary.removeEventListener('click',taskClicked);document.removeEventListener('close',taskClosed,true);cleanupTools();}};header.counterShell=controller;return controller;
+ const controller={refresh,selectCart,registerNavigation(){navigationReady=true;applyNavigation();renderKey='';render();},get requestedCartId(){return allowed()?chosen():null;},get selectedCartId(){return cart?.status==='open'?cart.id:null;},disconnect(){stopped=true;sequence++;clearInterval(timer);clearTimeout(expiryTimer);primary.removeEventListener('click',taskClicked);document.removeEventListener('close',taskClosed,true);tools.disconnect();}};header.counterShell=controller;return controller;
 }
