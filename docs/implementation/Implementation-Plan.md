@@ -8,7 +8,7 @@ For every group: reproduce in an isolated store; implement; check employee chang
 
 Implementation is separate from acceptance. A provider setup field does not establish an integration. A simulated printer does not establish a physical print. A capacity warning is not a finished archival lifecycle. Live account, hardware, store-network and novice-user checks stay explicit.
 
-Current status: 14 implemented, 5 partial, 3 in progress, 32 queued. This is progress through the roadmap, not completion of the whole project.
+Current status: 17 implemented, 5 partial, 2 in progress, 30 queued. This is progress through the roadmap, not completion of the whole project.
 
 ## 1. Fix safety and remove dead ends
 
@@ -46,16 +46,16 @@ Current status: 14 implemented, 5 partial, 3 in progress, 32 queued. This is pro
 | ID | Improvement | Implementation | Acceptance |
 | --- | --- | --- | --- |
 | A04 | Set store-PC performance budgets and load infrequent workspaces on demand | queued | not tested |
-| R07 | Granular employee permissions and approval policies | queued | not tested |
+| R07 | Granular employee permissions and approval policies | in progress | not tested |
 | R11 | Avoid treating read-only protected searches as continuity mutations | implemented | needs live acceptance |
 | R12 | Durable recoverable drafts with explicit station and employee ownership | implemented | software verified |
 | E04 | Use one accurate vocabulary for shared store versus this register | queued | not tested |
-| E05 | Add a guided physical stocktake and cycle-count session | in progress | not tested |
-| E06 | Support multiple retail barcodes and supplier identifiers per product | in progress | not tested |
-| E07 | Add a migration import mapper for real retailer exports | in progress | not tested |
+| E05 | Add a guided physical stocktake and cycle-count session | implemented | software verified |
+| E06 | Support multiple retail barcodes and supplier identifiers per product | implemented | software verified |
+| E07 | Add a migration import mapper for real retailer exports | implemented | software verified |
 | E09 | Collect several held packages for one customer in one reviewed pickup | queued | not tested |
 | E12 | Show clock and break status beside the employee name | queued | not tested |
-| E14 | Make supplier ordering and receiving scan-first and searchable | queued | not tested |
+| E14 | Make supplier ordering and receiving scan-first and searchable | in progress | not tested |
 | E18 | Offer a simpler daily workspace tailored to the employee’s actual jobs | queued | not tested |
 | E20 | Print a reviewed batch of price tags across multiple products | queued | not tested |
 | E21 | Use the same stop-selling action before and after product imports | queued | not tested |
@@ -208,6 +208,30 @@ Remaining: Actual scale reference loads, labels, receipts, sales, network partit
 A stopped zero-stock product can retire from the bounded working catalog, retaining immutable identity/barcode history and a separate refund-stock balance. Owner search/restore, stale import checks and shared reference-save serialization preserve receipts, invoice/delivery links and local drawer/printer boundaries across three TLS registers.
 
 Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `tests/capacity234.test.mjs`, `tests/catalog-archive235.test.mjs`, `tests/catalog-archive235-multiregister.test.mjs`, `tests/catalog-archive235-reference-race.test.mjs`, `tests/lifecycle235.test.mjs`, `tests/catalog-archive235-run.mjs`, `docs/implementation/Software-Verification-2.35.0.json`.
+
+### E05 — Add a guided physical stocktake and cycle-count session
+
+Guided physical counts retain individual-unit quantities, optional blind review, employee/station leases and explicit handover. Posting checks stock fingerprints, stores one canonical adjustment receipt and recovers the original result after a lost reply. Owner-reviewed cleanup removes only eligible discarded notes; unfinished and posted records remain.
+
+Evidence: `docs/implementation/Software-Verification-2.38.0.json`.
+
+Remaining: Actual scanner and observed store count acceptance remain separate. Financial cold-state pruning is not supplied by stock-count note cleanup.
+
+### E06 — Support multiple retail barcodes and supplier identifiers per product
+
+An owner can add reviewed unit/case codes and supplier references without changing product prices or tax treatment. Original code claims remain reserved across stopping and retirement. Separate CSV review uses private recoverable drafts and exact original import-result recovery. Case scans add reviewed individual units to sales; a stock count still asks for the physical individual-unit quantity.
+
+Evidence: `docs/implementation/Software-Verification-2.38.0.json`.
+
+Remaining: Physical scanner acceptance is separate. Supplier references are identifiers, not a supplier-connection or purchasing automation.
+
+### E07 — Add a migration import mapper for real retailer exports
+
+Retailer CSV column matching retains leading zeros, explicit dollars/cents and reviewed stock/tax choices. Reusable shared mappings contain headers/options rather than uploaded rows. Private drafts retain the chosen mapping identity and exact original import receipts; changed mappings require review. Partial price files preserve existing blank cost, stock, category, reorder and stopped values.
+
+Evidence: `docs/implementation/Software-Verification-2.38.0.json`.
+
+Remaining: Real supplier export acceptance and observed novice task testing remain separate. Unknown tax and account-balance columns are ignored visibly rather than treated as approved financial input.
 
 ### E16 — Replace the stale feature matrix and staff guide with a current source-backed guide
 

@@ -1,6 +1,6 @@
 # E05: guided physical stock counts
 
-This work is isolated from the released store. It does not change the source version, install an update, touch live accounts or operate printers, drawers or scales.
+Integrated in version 2.38.0. Automated acceptance used isolated synthetic stores; no live accounts, printers, drawers or scales were operated.
 
 ## Staff workflow
 

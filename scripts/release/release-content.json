@@ -193,7 +193,10 @@
     "Sealed-Rescue.md",
     "implementation/R14-Owner-Recovery-Design.md",
     "implementation/R05-Connection-Renewal.md",
-    "implementation/R15-Commissioning-Evidence.md"
+    "implementation/R15-Commissioning-Evidence.md",
+    "implementation/E05-Stocktake-Design.md",
+    "implementation/E06-Retail-Identifier-Design.md",
+    "implementation/E07-Inventory-CSV-Mapping.md"
   ],
   "aliases": {
     "READ FIRST.txt": "docs/Windows-Quick-Start.txt"

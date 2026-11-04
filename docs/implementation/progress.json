@@ -389,9 +389,9 @@
       "title": "Granular employee permissions and approval policies",
       "phase": "speed",
       "priority": "P1",
-      "implementation": "queued",
+      "implementation": "in_progress",
       "acceptance": "not_tested",
-      "owner": null,
+      "owner": "permissions",
       "dependencies": [
         "Owner permission and approval policies",
         "Role migration and audit history",
@@ -409,7 +409,8 @@
       ],
       "evidence": [],
       "remaining": [],
-      "updated": "2026-11-03"
+      "updated": "2026-11-04",
+      "notes": "Implementation is isolated from this release. Combined source, browser and release acceptance remain pending."
     },
     {
       "id": "R08",
@@ -697,8 +698,8 @@
       "title": "Add a guided physical stocktake and cycle-count session",
       "phase": "speed",
       "priority": "P1",
-      "implementation": "in_progress",
-      "acceptance": "not_tested",
+      "implementation": "implemented",
+      "acceptance": "software_verified",
       "owner": "stocktake",
       "dependencies": [
         "durable count-session records",
@@ -711,18 +712,22 @@
         "A sale on another register during a count forces an explicit recount/conflict decision, never a silent stock overwrite.",
         "Pause, lock and resume retain counts; accepted posting cannot add or subtract twice."
       ],
-      "evidence": [],
-      "remaining": [],
+      "evidence": [
+        "docs/implementation/Software-Verification-2.38.0.json"
+      ],
+      "remaining": [
+        "Actual scanner and observed store count acceptance remain separate. Financial cold-state pruning is not supplied by stock-count note cleanup."
+      ],
       "updated": "2026-11-04",
-      "notes": "Development is isolated from the 2.37 release; integration and full release acceptance remain pending."
+      "notes": "Guided physical counts retain individual-unit quantities, optional blind review, employee/station leases and explicit handover. Posting checks stock fingerprints, stores one canonical adjustment receipt and recovers the original result after a lost reply. Owner-reviewed cleanup removes only eligible discarded notes; unfinished and posted records remain."
     },
     {
       "id": "E06",
       "title": "Support multiple retail barcodes and supplier identifiers per product",
       "phase": "speed",
       "priority": "P2",
-      "implementation": "in_progress",
-      "acceptance": "not_tested",
+      "implementation": "implemented",
+      "acceptance": "software_verified",
       "owner": "identifiers",
       "dependencies": [
         "catalog schema/versioning",
@@ -735,18 +740,22 @@
         "An alias collision is rejected across active and historical products.",
         "Case scans never infer an unreviewed quantity or tax change."
       ],
-      "evidence": [],
-      "remaining": [],
+      "evidence": [
+        "docs/implementation/Software-Verification-2.38.0.json"
+      ],
+      "remaining": [
+        "Physical scanner acceptance is separate. Supplier references are identifiers, not a supplier-connection or purchasing automation."
+      ],
       "updated": "2026-11-04",
-      "notes": "Development is isolated from the 2.37 release; integration and full release acceptance remain pending."
+      "notes": "An owner can add reviewed unit/case codes and supplier references without changing product prices or tax treatment. Original code claims remain reserved across stopping and retirement. Separate CSV review uses private recoverable drafts and exact original import-result recovery. Case scans add reviewed individual units to sales; a stock count still asks for the physical individual-unit quantity."
     },
     {
       "id": "E07",
       "title": "Add a migration import mapper for real retailer exports",
       "phase": "speed",
       "priority": "P1",
-      "implementation": "in_progress",
-      "acceptance": "not_tested",
+      "implementation": "implemented",
+      "acceptance": "software_verified",
       "owner": "migration",
       "dependencies": [
         "same canonical preview/import contracts",
@@ -758,10 +767,14 @@
         "Barcodes with leading zeros remain exact, and price/cost/stock columns require clear reviewed mappings.",
         "Unknown fields never become financial balances, tax rates or customer permission."
       ],
-      "evidence": [],
-      "remaining": [],
+      "evidence": [
+        "docs/implementation/Software-Verification-2.38.0.json"
+      ],
+      "remaining": [
+        "Real supplier export acceptance and observed novice task testing remain separate. Unknown tax and account-balance columns are ignored visibly rather than treated as approved financial input."
+      ],
       "updated": "2026-11-04",
-      "notes": "Development is isolated from the 2.37 release; integration and full release acceptance remain pending."
+      "notes": "Retailer CSV column matching retains leading zeros, explicit dollars/cents and reviewed stock/tax choices. Reusable shared mappings contain headers/options rather than uploaded rows. Private drafts retain the chosen mapping identity and exact original import receipts; changed mappings require review. Partial price files preserve existing blank cost, stock, category, reorder and stopped values."
     },
     {
       "id": "E09",
@@ -859,9 +872,9 @@
       "title": "Make supplier ordering and receiving scan-first and searchable",
       "phase": "speed",
       "priority": "P2",
-      "implementation": "queued",
+      "implementation": "in_progress",
       "acceptance": "not_tested",
-      "owner": null,
+      "owner": "receiving",
       "dependencies": [
         "E06 product aliases",
         "A01/A02 scanner routing",
@@ -875,7 +888,8 @@
       ],
       "evidence": [],
       "remaining": [],
-      "updated": "2026-11-03"
+      "updated": "2026-11-04",
+      "notes": "Implementation is isolated from this release. Combined source, browser and release acceptance remain pending."
     },
     {
       "id": "E15",

@@ -1,10 +1,10 @@
 # E07: match inventory export columns
 
-Implemented in an isolated checkout based on3ec6668. No source version, live store, account or hardware changes.
+Integrated in version 2.38.0. Automated acceptance used isolated synthetic stores; no live store, account or hardware was used.
 
 ## Counter flow
 
-Items & stock â†’ Import & organize â†’ Import inventory accepts the original ShipSimple template directly. A CSV from another retailer opens Match your columns. The operator chooses the item-name, barcode and selling-price columns, sees sample rows, and explicitly selects dollar amounts, formatted USD amounts or whole cents. Optional private costs and individual-unit stock counts use their own reviewed choices. Barcode strings keep their starting zeros; the mapper never converts them through a number.
+Items & stock → Import & organize → Import inventory accepts the original ShipSimple template directly. A CSV from another retailer opens Match your columns. The operator chooses the item-name, barcode and selling-price columns, sees sample rows, and explicitly selects dollar amounts, formatted USD amounts or whole cents. Optional private costs and individual-unit stock counts use their own reviewed choices. Barcode strings keep their starting zeros; the mapper never converts them through a number.
 
 The item-type choice uses existing store tax rules. Unknown columns, including tax rates, account balances, permissions and discounts, are visibly left out. The mapper cannot import those financial policies. Formula/scientific money, stock and barcode values stop with an actionable message. It cannot reconstruct digits already lost in the source spreadsheet.
 
@@ -26,7 +26,7 @@ After matching, the same stable draft is replaced with ordinary canonical source
 
 CSV UTF-8 only:384 KiB,500 item rows,50 columns,1,000 characters per cell,100 per heading and10,000 physical lines. Invalid UTF-8, duplicate/empty headings, malformed quoting and wrong cell counts stop before review. The resulting canonical CSV must still fit the existing384 KiB/500-row and working-catalog capacity limits. Split larger files; no truncation occurs.
 
-Excel `.xlsx` is deliberately unsupported. The screen gives Save as â†’ CSV UTF-8 instructions. There is no spreadsheet engine, formula evaluation or XLSX parser. Extra barcode/case/supplier identifiers remain the separate E06 import; stocktake posting remains E05. A migration count is an explicit current individual-unit value and still uses canonical stock history.
+Excel `.xlsx` is deliberately unsupported. The screen gives Save as → CSV UTF-8 instructions. There is no spreadsheet engine, formula evaluation or XLSX parser. Extra barcode/case/supplier identifiers remain the separate E06 import; stocktake posting remains E05. A migration count is an explicit current individual-unit value and still uses canonical stock history.
 
 ## Verification
 
