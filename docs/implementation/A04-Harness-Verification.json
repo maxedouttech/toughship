@@ -1,0 +1,67 @@
+{
+  "format": "shipsimple-a04-harness-verification-v1",
+  "base": "1c5b5ff32434ecc55336074681f4e971b228bc7b",
+  "status": "HARNESS FUNCTIONAL ONLY; A04 PERFORMANCE INCOMPLETE",
+  "nodeTests": 5,
+  "browserChecks": 4,
+  "functionalCases": 2,
+  "actualPauseResumeBoundary": true,
+  "freshControlInspections": 5,
+  "sourceStable": true,
+  "businessPreserved": true,
+  "catalogPreserved": true,
+  "noSales": true,
+  "hardwareSpools": 0,
+  "cleanup": {
+    "pid": 82252,
+    "exitCode": 0,
+    "ports": [
+      {
+        "port": 63992,
+        "closed": true
+      },
+      {
+        "port": 63993,
+        "closed": true
+      },
+      {
+        "port": 63994,
+        "closed": true
+      },
+      {
+        "port": 63991,
+        "closed": true
+      },
+      {
+        "port": 64008,
+        "closed": true
+      },
+      {
+        "port": 64007,
+        "closed": true
+      }
+    ],
+    "portsClosed": true,
+    "ownedResourcesOnly": true
+  },
+  "ownedQaRootsRemoved": [
+    "tools/qa/.cache/runs/0123d8b5-56fd-4b99-887a-991496082aa0"
+  ],
+  "artifacts": {
+    "finalPilot": "output/a04-runs/bf69759c-a70d-47ba-8545-415661c5b6f0/summary.json",
+    "incompleteCohort": "output/a04-baseline-incomplete/summary.json",
+    "incompleteCleanup": "output/a04-baseline-incomplete/cleanup-and-source-identity.json"
+  },
+  "sourceHashes": {
+    "tests/performance-a04-run.mjs": "b6b6d34dec4a43e0a01471080ea59a4a8158275e4809fa33aad96c22b1dc0578",
+    "tests/performance-a04-flow.mjs": "88f231b90a3401f7da917c74fe4464e618a756b5777d1fe0187a5019ae8afbbe",
+    "tests/performance-a04-server.mjs": "cbf0fe28b20bb9a4139a4d858992263fc553dd3e9f06107f2b8041abff0b7c96",
+    "tests/performance-a04-support.mjs": "2d861e415acd6ac21b7701baa12360744b1a1c77cdce9e67e075b32f6868aae0",
+    "tests/performance-a04.test.mjs": "984c2662f43e35e089c92dd3ce1732314c6326c57bb46ed6306247b41728db2c"
+  },
+  "noProductionEdits": true,
+  "noStoreHardwareAcceptance": true,
+  "noTimingAcceptance": true,
+  "noBeforeAfterClaim": true,
+  "appImplementationAwaitingReview": true
+}
