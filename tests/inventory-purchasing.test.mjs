@@ -7,7 +7,8 @@ import os from 'node:os';
 import {createRegisterStore} from '../lib/register-store.mjs';
 import {createInventoryPurchasingStore} from '../lib/inventory-purchasing-store.mjs';
 import {createInventoryPurchasingApi} from '../lib/inventory-purchasing-api.mjs';
-import {validateInventoryPurchasingSnapshot,validateInventoryPurchasingLinks,purchasingDigest,purchasingWithoutCosts} from '../lib/inventory-purchasing.mjs';
+import {validateInventoryPurchasingSnapshot,validateInventoryPurchasingLinks,validateInventoryPurchasingLinksReader,purchasingDigest,purchasingWithoutCosts} from '../lib/inventory-purchasing.mjs';
+import {createLegacyFinancialReader} from '../lib/financial-reader.mjs';
 const request=value=>({requestId:randomUUID(),...value});
 const actor={kind:'owner',authenticated:true,name:'ISOLATED OWNER',role:'owner'},supervisor={kind:'staff',authenticated:true,name:'ISOLATED SUPERVISOR',staffId:randomUUID(),role:'supervisor'};
 const access=(role='owner')=>({managerUnlocked:role==='owner',counterActor:role==='owner'?actor:supervisor,async counterPermissionCheck(){if(this.expired)throw Object.assign(Error('ISOLATED expired sign-in'),{code:'STAFF_SIGN_IN_REQUIRED'});return this.counterActor;},counterPermissionCheckNow(){if(this.expired)throw Object.assign(Error('ISOLATED expired sign-in'),{code:'STAFF_SIGN_IN_REQUIRED'});return this.counterActor;}});
@@ -76,6 +77,11 @@ test('cross-file validation rejects missing, altered, orphaned and forged invent
 });
 test('owner CSV exports contain exact integer costs, explicit local states, and neutralized spreadsheet formula names',async()=>{
   const f=await orderFixture();await f.call('/orders/'+f.order.id+'/receive',receive(f,1));const saved=await f.call('/suppliers',request({id:f.supplier.id,expectedRevision:0,name:'=ISOLATED formula',active:false}));assert.equal(saved.status,200);const csv=await f.call('/export/receipts'),suppliers=await f.call('/export/suppliers');assert.ok(csv.csvText.includes('123'));assert.ok(csv.csvText.includes('posted'));assert.ok(suppliers.csvText.includes("'=ISOLATED formula"));assert.equal((await f.call('/export/orders')).filename,'ShipSimple-orders.csv');
+});
+test('bounded original-reader link validation preserves purchasing proofs and refuses missing canonical delivery or product',async()=>{
+ const f=await orderFixture();await f.call('/orders/'+f.order.id+'/receive',receive(f,1));const purchasing=f.storage.snapshot(),original=f.register.read();assert.equal(validateInventoryPurchasingLinks({purchasing,registerState:original}),true);assert.equal(await validateInventoryPurchasingLinksReader({purchasing,registerReader:await f.register.financialSnapshot()}),true);
+ for(const change of [state=>{delete state.inventoryReceipts[Object.keys(state.inventoryReceipts)[0]];},state=>{state.inventoryReceipts[Object.keys(state.inventoryReceipts)[0]].totalAcceptedCostCents++;},state=>{state.catalog.items=[];}]){const state=structuredClone(original);change(state);assert.throws(()=>validateInventoryPurchasingLinks({purchasing,registerState:state}));await assert.rejects(validateInventoryPurchasingLinksReader({purchasing,registerReader:createLegacyFinancialReader({state})}));}
+ const missing=structuredClone(purchasing);missing.receipts=[];assert.throws(()=>validateInventoryPurchasingLinks({purchasing:missing,registerState:original}));await assert.rejects(validateInventoryPurchasingLinksReader({purchasing:missing,registerReader:await f.register.financialSnapshot()}));
 });
 
 function cipherForTest(){const key=randomBytes(32);return {id:'isolated-purchasing-aes',async encrypt(value){const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',key,iv);return Buffer.concat([iv,c.update(value),c.final(),c.getAuthTag()]).toString('base64');},async decrypt(value){const bytes=Buffer.from(value,'base64'),d=createDecipheriv('aes-256-gcm',key,bytes.subarray(0,12));d.setAuthTag(bytes.subarray(-16));return Buffer.concat([d.update(bytes.subarray(12,-16)),d.final()]).toString();}};}

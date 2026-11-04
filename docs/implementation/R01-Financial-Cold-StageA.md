@@ -1,0 +1,93 @@
+# R01 financial history: Stage A reader conversion
+
+Status: in progress. This checkpoint introduces no cold activation, v4 record,
+deletion, new event type, higher limit, automatic purchase or production update.
+The existing v1-v3 journals, projection hashes and financial writes remain the
+authoritative format. The 64 MiB derived-state limit is still enforced.
+
+## Reader boundary
+
+`openFinancialReader(register, {session, permission, authorizeNow})` opens one
+immutable source head. Native stores retain their private immutable-by-replacement
+state reference; opening a reader does not clone a second complete projection.
+
+* `get(map,id)` returns one undecorated original JSON record or null.
+* `scan(map,{pageSize,pageBytes,predicate})` returns async pages, at most 500 rows
+  and 2 MiB. A larger individual original is refused explicitly, never truncated.
+* `working()` returns only current register settings and catalog.
+* `has(map)` distinguishes a legacy absent optional family from an introduced
+  empty family. Missing is not a measured zero for lifecycle reporting.
+* `checkAccess()` checks original staff generation, station and owner lease.
+  Checks run before and after asynchronous source work and iterator cleanup.
+* `checkCurrent()` also requires the original financial head, for reviews such as
+  a stock count that must not save against concurrent movements.
+* Original request lookup, cumulative refund cents/quantities, and sorted stock
+  movement UUID pages are explicit reader operations. Returned originals do not
+  gain provenance fields that would change financial or source fingerprints.
+
+Legacy adapters are explicit and limited to the existing complete v1-v3 state.
+An engine advertising `financialColdStateAvailable:true` cannot fall back to
+`.read()` or legacy point getters. There is no Proxy or full cold materializer.
+The future cold source must supply a sorted movement-ID index and validated
+original point/scan adapters; collecting all financial records is not allowed.
+
+## Converted consumers in this checkpoint
+
+| Consumer | Original-resolution behavior |
+| --- | --- |
+| Purchasing recovery | Await exact immutable inventory receipt before deciding whether the original stock request must run; preserve original employee across all awaits and private settlement. |
+| Stock count | Await exact sorted movement UUID proof; produce the exact old SHA-256 JSON digest, including sale/refund ABA movements. Keep private-store mutators synchronous and verify the captured financial head before saving a count. |
+| Stock posting recovery | Await the original immutable posting receipt, retain the original request UUID, and never automatically reissue a missing posting. |
+| Inventory / extra-barcode imports | Await exact original request receipt, preserve current review fingerprints and original source draft, retain fresh owner/employee identity. No automatic commit after recovery. |
+| Completed private imports | Load immutable original receipt before the synchronous private completion check, and match the actual corrected cells/editor and original pending request. |
+| Carrier invoice review | Fetch only matching original sales via point reads; preserve exact paid shipping subtotals and package links. |
+| Source payment proof helpers | Keep exact frozen source-tax/subtotal/gross and original refund allocations. Storage/access failures never mean unpaid. Duplicate saved payments force review. |
+
+Distinct async `validate*LinksReader({...existingInputs,registerReader})` adapters
+now cover purchasing, stocktake, private completed drafts, return charges, carrier
+invoices and original approval-employee links. Existing pure v3 validators remain
+unchanged. The reader adapters assume their source already validated each original
+canonical financial record; they do not substitute for journal replay/validation.
+They check only bounded private family data plus streamed or point financial
+originals and recheck access before returning.
+
+## Stage A still to close before activation design
+
+| Remaining consumer | Required conversion / invariant |
+| --- | --- |
+| Receipt, search, refund screens | Bounded originals plus cumulative per-line refunded quantities and cents; original refund request lookup must not depend on a first page. Keep legacy printed refund total correct. |
+| Register totals / tills / settlements | Stream source totals, preserve exact station drawer closure and opening cash. Closed till data must not become a live drawer. |
+| Retail / accounting / shipping reports | Bounded aggregation and point source closures; current head/fingerprint checks; no full-cold source materialization or invented historical retail cost. |
+| Purchases, manual continuation, forwarding, closeout | Async preparation with synchronous trusted final guards under the same original store/authority. Missing or unreadable originals cannot authorize payment/label replay. |
+| Account / mail / notification validators | Reserved for the collaborating backend agent after private UI race fixes. Preserve original invoice/tax/payment/forwarding/notification source identities. |
+| Canonical financial graph validator | Async point/stream sale/cart/refund/stock/fulfillment/till/approval closure with original body/hash verification. Keep pure v3 validator and original UUID reservations. |
+| Portable / backup / continuity union | Select and validate the same committed source prefix, original financial and private-family links, independent-key recovery and signed continuity. Keep prepared/orphan files excluded. |
+| Optional E20 tag-batch family | On integration, retain stable current/retired item anchors and device-local queue binding IDs; do not guess schema availability or current measurements in an older source union. |
+
+## Later stages remain separately gated
+
+Stage B must authenticate a canonical lifecycle descriptor/event and deterministic
+derived locator/index root, then actually remove eligible closed projection bodies
+without removing original journal history. It must reserve a monotonic sale
+ordinal: the existing receipt-number suffix currently uses the full sales count.
+No suffix may be reused after a body is cold. Original sale tax, quantity, actor,
+cost-unknown semantics, refunds and original UUID results remain unchanged.
+
+Stage C needs owner-approved maintenance under the original queue, exact roots,
+staff/owner/station proof and a commissioned durable authority/no-promotion barrier
+on managed continuity. An absent provider must fail closed, not bypass R04.
+
+The acceptance workload must include genuine mixed financial activity that fits
+the unchanged event, hot-state, compressed/opened history and portable budgets;
+100,000 maximum-size paid shipments are not promised to fit those byte limits.
+Worst-size refusal tests are separate from capacity success tests. No customer
+history, used approval, permanent code ownership, invoice reservation, original
+stock movement or source-payment fence may be silently removed.
+
+## Verification notes
+
+Synthetic tests use in-memory business state or guarded disposable protected OS
+temporary directories from the existing domain suites. They do not touch actual
+AppData, installed runtime stores, local counter ports, live accounts, printers,
+scales or cash drawers. Physical disk custody, logged-out store boot, witness
+partition behavior and real-store printing are separate acceptance work.
