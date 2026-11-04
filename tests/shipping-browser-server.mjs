@@ -1,3 +1,4 @@
+import {initialOwnerSecurity} from '../lib/owner-security-format.mjs';
 import {fixturePaymentLedger} from './register-test-ledger.mjs';
 /**
  * ISOLATED BROWSER QA ONLY.
@@ -67,7 +68,7 @@ export async function createShippingBrowserFixture({
     usps:{environment:'production',clientId:'ISOLATED_QA_USPS',clientSecret:'NOT_A_REAL_SECRET',accountNumber:'1234567890',pricingType:'COMMERCIAL',accountType:'EPS',crid:'12345678',mid:'123456789',manifestMid:'123456789'},
   };
   const shipping={printerName:QA_PRINTER_NAME,dpi:203,widthInches:4,heightInches:6,enabledCarriers:IDS,verifiedAt:new Date(now).toISOString(),dhl4x6Validated:false,test:{id:'QA-INITIAL-TEST',windowsJobId:9000,at:new Date(now).toISOString()}};
-  const store=createMemoryStore({settings,carriers,shipping,managerPinHash:await hashPin(QA_PIN)});
+  const store=createMemoryStore({settings,carriers,shipping,managerPinHash:await hashPin(QA_PIN),ownerSecurity:initialOwnerSecurity(now)});
   const shipmentStore=createMemoryShipmentStore();
   const security=createSecurity({store});
   const adapters=Object.fromEntries(IDS.map(carrier=>[carrier,async shipment=>{

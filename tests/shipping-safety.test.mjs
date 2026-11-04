@@ -71,6 +71,7 @@ test('carrier PDF documents remain separate and require explicit staff document 
 });
 
 test('manager recovery of a residual hold preserves an already purchased job and its original label',async t=>{
+  let verificationClock=Date.now();t.mock.method(Date,'now',()=>verificationClock+=10);
   const f=await fixture(t),job=await f.prepare();await f.purchase(job);
   const before=await f.shipmentStore.get(job.id);
   await f.store.update(data=>{data.shippingHold={id:job.id,carrier:'ups',at:new Date().toISOString()};});
@@ -80,7 +81,7 @@ test('manager recovery of a residual hold preserves an already purchased job and
   const invalid=await f.request(`/api/shipments/${job.id}/resolve`,{confirmed:true,outcome:'not_created',note:'Incorrect outcome test only'});
   assert.equal(invalid.body.code,'PURCHASE_EXISTS');assert.equal(f.store.read().shippingHold.id,job.id);
   const resolved=await f.request(`/api/shipments/${job.id}/resolve`,{originalSourceBinding:shippingSourceReview(await f.shipmentStore.get(job.id)).sourceBinding,originalAccountChecked:true,allBoxesAndTrackingChecked:true,newKeyLookupIsNotProof:true,confirmed:true,outcome:'handled_on_carrier',note:'Checked isolated account and saved carrier label'});
-  assert.equal(resolved.body.status,'purchased');assert.equal(f.store.read().shippingHold,undefined);
+  assert.equal(resolved.body.status,'purchased',JSON.stringify(resolved.body));assert.equal(f.store.read().shippingHold,undefined);
   const after=await f.shipmentStore.get(job.id);assert.deepEqual(after.labels,before.labels);
   await f.purchase(job);assert.equal(f.counters.purchases,1);assert.equal(f.counters.prints,1);
 });

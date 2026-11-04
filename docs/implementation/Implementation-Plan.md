@@ -8,7 +8,7 @@ For every group: reproduce in an isolated store; implement; check employee chang
 
 Implementation is separate from acceptance. A provider setup field does not establish an integration. A simulated printer does not establish a physical print. A capacity warning is not a finished archival lifecycle. Live account, hardware, store-network and novice-user checks stay explicit.
 
-Current status: 9 implemented, 2 partial, 1 in progress, 42 queued. This is progress through the roadmap, not completion of the whole project.
+Current status: 14 implemented, 5 partial, 3 in progress, 32 queued. This is progress through the roadmap, not completion of the whole project.
 
 ## 1. Fix safety and remove dead ends
 
@@ -28,12 +28,12 @@ Current status: 9 implemented, 2 partial, 1 in progress, 42 queued. This is prog
 
 | ID | Improvement | Implementation | Acceptance |
 | --- | --- | --- | --- |
-| R02 | Independent offsite backup and cold replacement-PC recovery | queued | not tested |
-| R03 | Unattended restart and startup recovery beyond Windows user sign-in | queued | not tested |
-| R04 | Coordinated cluster updates, compatibility checks and rollback | queued | not tested |
-| R05 | Guided renewal of register credentials, certificates and changed network addresses | queued | not tested |
-| R14 | Owner credential rotation and documented emergency access recovery | queued | not tested |
-| R15 | Persist commissioning evidence per station, version and hardware | queued | not tested |
+| R02 | Independent offsite backup and cold replacement-PC recovery | partial | needs live acceptance |
+| R03 | Unattended restart and startup recovery beyond Windows user sign-in | implemented | needs live acceptance |
+| R04 | Coordinated cluster updates, compatibility checks and rollback | partial | software verified |
+| R05 | Guided renewal of register credentials, certificates and changed network addresses | partial | software verified |
+| R14 | Owner credential rotation and documented emergency access recovery | implemented | software verified |
+| R15 | Persist commissioning evidence per station, version and hardware | implemented | needs live acceptance |
 | E15 | Turn Practice into short guided operator rehearsals | queued | not tested |
 | E16 | Replace the stale feature matrix and staff guide with a current source-backed guide | implemented | software verified |
 | E19 | Validate novice task success and time with real users, not just synthetic checks | queued | not tested |
@@ -48,11 +48,11 @@ Current status: 9 implemented, 2 partial, 1 in progress, 42 queued. This is prog
 | A04 | Set store-PC performance budgets and load infrequent workspaces on demand | queued | not tested |
 | R07 | Granular employee permissions and approval policies | queued | not tested |
 | R11 | Avoid treating read-only protected searches as continuity mutations | implemented | needs live acceptance |
-| R12 | Durable recoverable drafts with explicit station and employee ownership | in progress | not tested |
+| R12 | Durable recoverable drafts with explicit station and employee ownership | implemented | software verified |
 | E04 | Use one accurate vocabulary for shared store versus this register | queued | not tested |
-| E05 | Add a guided physical stocktake and cycle-count session | queued | not tested |
-| E06 | Support multiple retail barcodes and supplier identifiers per product | queued | not tested |
-| E07 | Add a migration import mapper for real retailer exports | queued | not tested |
+| E05 | Add a guided physical stocktake and cycle-count session | in progress | not tested |
+| E06 | Support multiple retail barcodes and supplier identifiers per product | in progress | not tested |
+| E07 | Add a migration import mapper for real retailer exports | in progress | not tested |
 | E09 | Collect several held packages for one customer in one reviewed pickup | queued | not tested |
 | E12 | Show clock and break status beside the employee name | queued | not tested |
 | E14 | Make supplier ordering and receiving scan-first and searchable | queued | not tested |
@@ -70,7 +70,7 @@ Current status: 9 implemented, 2 partial, 1 in progress, 42 queued. This is prog
 | R08 | Drawer custody, blind count, variance review and deposit tracking | queued | not tested |
 | R09 | Integrate reconciled carrier bills into bookkeeper exports and margin analysis | queued | not tested |
 | R10 | House-account credit limits and overdue collection workflow | queued | not tested |
-| R13 | Sealed rescue capture when an unresolved purchase hold blocks normal backups | queued | not tested |
+| R13 | Sealed rescue capture when an unresolved purchase hold blocks normal backups | implemented | needs live acceptance |
 | E13 | Add comparative reports and saved report views before more report menus | queued | not tested |
 | S14 | Make carrier-bill import easier and connect adjustments to follow-up | queued | not tested |
 
@@ -117,11 +117,11 @@ Remaining: Assistive-technology and observed novice acceptance are separate from
 
 ### A05 — Make the verified release pipeline reproducible and sign application releases
 
-Tracked source/test-bound runners, immutable browser execution proofs, an independent ZIP audit, curated package policy and a guarded standalone updater replace developer-output-only templates.
+Tracked source/test-bound runners, immutable browser execution proofs, an independent ZIP audit, curated package policy and a guarded standalone updater replace developer-output-only templates. Version 2.37 adds exact original-browser/peer release checks, a strict signed-manifest verifier, truthful disk-fixture evidence and a Windows Git checkout byte-preservation regression. No production signing identity is claimed.
 
-Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `scripts/release/README.md`.
+Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `scripts/release/README.md`, `tests/vendor-checkout237.test.mjs`, `tests/browser-isolation237.test.mjs`, `tests/source-text237.test.mjs`, `docs/implementation/Software-Verification-2.37.0.json`.
 
-Remaining: Application signing, clean-clone runtime/tool provisioning, pinned browser tooling, coordinated cluster upgrades, stale-client protection and automatic post-stop rollback remain open.
+Remaining: A production application signing identity/publisher trust, clean-clone signed-runtime and pinned browser/axe-tool provisioning, and commissioned coordinated cluster upgrades/rollback remain open.
 
 ### R01 — Supported record lifecycle and capacity forecasting before a valid employee is locked out
 
@@ -129,7 +129,39 @@ Protected employee and register history generations retain original IDs, event h
 
 Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `tests/capacity234.test.mjs`, `tests/staff-archive235.test.mjs`, `tests/register-archive235.test.mjs`, `tests/lifecycle235.test.mjs`, `tests/lifecycle235-api.test.mjs`, `tests/history-care235-run.mjs`, `docs/History-and-Catalog-Recovery.md`, `docs/implementation/Software-Verification-2.35.0.json`.
 
-Remaining: The 64 MiB derived financial state remains a separate supported bound: financial cold-record pruning is not implemented. Archive generations are bounded at 128 groups, 32 MiB compressed and 128 MiB opened per family; portable total budgets remain unchanged. Growth-rate forecasting and lifecycle policies/rollover for the other protected domains remain open. Real independent Windows-PC recovery and store failover acceptance remain separate.
+Remaining: The 64 MiB derived financial state remains a separate supported bound: financial cold-record pruning is not implemented. Archive generations are bounded at 128 groups, 32 MiB compressed and 128 MiB opened per family; portable total budgets remain unchanged. Growth-rate forecasting and lifecycle policies/rollover for the other protected domains remain open. Real independent Windows-PC recovery and store failover acceptance remain separate. New recovery, owner-security and commissioning families retain explicit finite bounds; their general archival/rollover policies remain part of this unfinished all-domain lifecycle work.
+
+### R02 — Independent offsite backup and cold replacement-PC recovery
+
+A recovery kit preserves the exact verified encrypted backup and offline instructions; protected owner drill records bind backup identity, recovery point and full outage-to-resume time. Independent copies and rehearsals have honest labels.
+
+Evidence: `tests/recovery-kit-r02.test.mjs`, `docs/Recovery-Kit-and-Test.md`, `docs/implementation/Software-Verification-2.37.0.json`.
+
+Remaining: A commissioned independent/offsite destination with verified upload/download identity is still needed. The kit intentionally excludes the installer and passphrase; keep them separately. Actual empty different-PC/user recovery while original hosts are unavailable has not been performed.
+
+### R03 — Unattended restart and startup recovery beyond Windows user sign-in
+
+Optional same-SID Password-logon BootTrigger supervisor verifies original roots, DPAPI, launch release and owned child health. Missing/replaced profiles cannot create a blank independent store; durable stopped/maintenance states and bounded watchdog recovery are retained.
+
+Evidence: `tests/managed-host-r03.test.mjs`, `docs/Unattended-Windows-Host.md`, `docs/implementation/Software-Verification-2.37.0.json`.
+
+Remaining: No real scheduled task was registered. Commission logged-out boots, password policy and Windows encrypted-profile access on each actual host. Use the documented manual sign-in requirement if unsupported. Production remote update/maintenance broker commissioning remains R04 work.
+
+### R04 — Coordinated cluster updates, compatibility checks and rollback
+
+Exact loaded-browser and installed-peer release fencing rejects incompatible changes without erasing current entries. Strict signed-manifest verification, durable staged update intents and code-only interruption recovery are implemented with explicit production commissioning stops.
+
+Evidence: `tests/cluster-updates-r04.test.mjs`, `tests/release-compatibility-r04.test.mjs`, `tests/update-maintenance-r04.test.mjs`, `tests/update-node-r04.test.mjs`, `docs/App-Updates.md`, `docs/implementation/Software-Verification-2.37.0.json`.
+
+Remaining: Production publisher custody/trust and the fresh-owner Windows broker, every-browser drain, durable authority no-promotion barrier and verified all-node resume wiring are not commissioned. Apply remains unavailable until those providers are supplied and verified. Actual cluster update/rollback and physical-device acceptance remain separate.
+
+### R05 — Guided renewal of register credentials, certificates and changed network addresses
+
+Previously pinned-hub signatures and original-device encrypted grants renew expired connections without changing register identity, drawer or Zebra settings. Original issue/accepted renewal receipts recover lost replies; late UI callbacks are fenced. Wrong-account shipment lookups cannot clear old purchase holds.
+
+Evidence: `docs/implementation/Software-Verification-2.37.0.json`.
+
+Remaining: Certificate activation and continuity-managed identity distribution remain blocked until commissioned authority maintenance and stopped-supervisor profile approval are supplied. Actual network-address and multi-host renewal acceptance remains separate.
 
 ### R11 — Avoid treating read-only protected searches as continuity mutations
 
@@ -138,6 +170,38 @@ One exact route-effects policy covers shared refresh and continuity. Successful 
 Evidence: `docs/implementation/Software-Verification-2.34.0.json`.
 
 Remaining: Large-history (20,000/100,000) and real Wi-Fi/background-backup latency measurements remain to be performed.
+
+### R12 — Durable recoverable drafts with explicit station and employee ownership
+
+Private protected shipment and import drafts preserve acknowledged typing with staff generation, station ownership, leases and exact original-result recovery. Owner metadata-only handover and explicit finished-note cleanup retain unfinished work and business receipts.
+
+Evidence: `docs/implementation/R12-Draft-Recovery-Design.md`, `tests/work-drafts236.test.mjs`, `tests/work-drafts236-audit.test.mjs`, `tests/work-draft-integration236.test.mjs`, `docs/implementation/Software-Verification-2.37.0.json`.
+
+Remaining: Fresh Windows-PC/user recovery and real store handover remain acceptance work. Keystrokes after the last acknowledged save can still be lost; volatile scan queues are not a durable shipping/import draft.
+
+### R13 — Sealed rescue capture when an unresolved purchase hold blocks normal backups
+
+Read-only owner-encrypted captures preserve unresolved purchase and print evidence. Stage/restart uses the existing recovery controller, retains current target owner access and pauses new work until original-result reconciliation and a separate owner review. Saved-file discovery retains earlier captures.
+
+Evidence: `tests/sealed-rescue-r13.test.mjs`, `tests/sealed-rescue-activation.test.mjs`, `tests/sealed-rescue-review-safety.test.mjs`, `docs/Sealed-Rescue.md`, `docs/implementation/Software-Verification-2.37.0.json`.
+
+Remaining: Actual original carrier-account and physical print-queue review is required. A sealed rescue does not establish an independent/offsite copy or clear an unknown external outcome automatically.
+
+### R14 — Owner credential rotation and documented emergency access recovery
+
+Current-credential rotation revokes owner approvals, and a previously confirmed one-use offline key supports audited emergency access. Request identity is checked across awaited work; target owner credentials survive restore and source history stays passive.
+
+Evidence: `tests/owner-security-r14.test.mjs`, `tests/owner-security-r14-backup.test.mjs`, `docs/Owner-Access-and-Recovery.md`, `docs/implementation/Software-Verification-2.37.0.json`.
+
+Remaining: Real owner recovery-key custody, store-wide acceptance and independently protected witness/device credentials remain separate. Bounded owner audit/request lifecycle is part of the remaining R01 domain work.
+
+### R15 — Persist commissioning evidence per station, version and hardware
+
+The existing short Store trial records protected named observations tied to station, device profile, app release and configuration. Rehearsals remain rehearsals; changed or restored identities request review while retaining earlier evidence.
+
+Evidence: `docs/implementation/Software-Verification-2.37.0.json`.
+
+Remaining: Actual scale reference loads, labels, receipts, sales, network partition, witness and Windows restart checks have not been performed. Missing trusted remote-process/device readbacks stay Needs review. Bounded commissioning-history lifecycle remains R01 work.
 
 ### E03 — Catalog capacity advice reaches a dead end at 500 saved items
 

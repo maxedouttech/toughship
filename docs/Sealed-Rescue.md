@@ -31,3 +31,7 @@ At most 128 original unresolved jobs can be activated in one reviewed rescue, wi
 Keep the original rescue file even after making a review copy. Failed or interrupted preparations are preserved. Known unfinished rescue `.tmp` files are ignored rather than mistaken for checked rescue files. There is no automatic deletion or retention cleanup.
 
 Supported bounds match the normal portable record allowlist: at most 100,000 records, 64 MiB of record data, a 68 MiB opened rescue payload including proof metadata, and a 96 MiB encrypted rescue file. A large manifest or record family may reach its own lower limit first. Capacity errors keep original files and do not silently omit records. No physical device, real carrier account or distinct Windows-user recovery is proven by the synthetic tests.
+
+Find an earlier copy
+--------------------
+In Emergency rescue file, choose **Find a saved rescue file**. The owner-only list survives app restarts and shows up to 20 files at a time; **Show older files** continues the list. Downloading an existing file preserves its original bytes and does not capture the store again. The list describes saved files, not a successful recovery check. Open the chosen file with its separate password and review it before recovery.

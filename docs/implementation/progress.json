@@ -138,13 +138,17 @@
       ],
       "evidence": [
         "docs/implementation/Software-Verification-2.34.0.json",
-        "scripts/release/README.md"
+        "scripts/release/README.md",
+        "tests/vendor-checkout237.test.mjs",
+        "tests/browser-isolation237.test.mjs",
+        "tests/source-text237.test.mjs",
+        "docs/implementation/Software-Verification-2.37.0.json"
       ],
       "remaining": [
-        "Application signing, clean-clone runtime/tool provisioning, pinned browser tooling, coordinated cluster upgrades, stale-client protection and automatic post-stop rollback remain open."
+        "A production application signing identity/publisher trust, clean-clone signed-runtime and pinned browser/axe-tool provisioning, and commissioned coordinated cluster upgrades/rollback remain open."
       ],
-      "updated": "2026-11-03",
-      "notes": "Tracked source/test-bound runners, immutable browser execution proofs, an independent ZIP audit, curated package policy and a guarded standalone updater replace developer-output-only templates."
+      "updated": "2026-11-04",
+      "notes": "Tracked source/test-bound runners, immutable browser execution proofs, an independent ZIP audit, curated package policy and a guarded standalone updater replace developer-output-only templates. Version 2.37 adds exact original-browser/peer release checks, a strict signed-manifest verifier, truthful disk-fixture evidence and a Windows Git checkout byte-preservation regression. No production signing identity is claimed."
     },
     {
       "id": "A06",
@@ -227,7 +231,8 @@
       ],
       "remaining": [
         "The 64 MiB derived financial state remains a separate supported bound: financial cold-record pruning is not implemented. Archive generations are bounded at 128 groups, 32 MiB compressed and 128 MiB opened per family; portable total budgets remain unchanged.",
-        "Growth-rate forecasting and lifecycle policies/rollover for the other protected domains remain open. Real independent Windows-PC recovery and store failover acceptance remain separate."
+        "Growth-rate forecasting and lifecycle policies/rollover for the other protected domains remain open. Real independent Windows-PC recovery and store failover acceptance remain separate.",
+        "New recovery, owner-security and commissioning families retain explicit finite bounds; their general archival/rollover policies remain part of this unfinished all-domain lifecycle work."
       ],
       "updated": "2026-11-03",
       "notes": "Protected employee and register history generations retain original IDs, event hashes, retry deduplication and correction overlays. Full-PIN maintenance leads to owner archiving; non-auth employee saves can roll over automatically. A single atomic checkpoint/state pointer commits prepared groups only after fresh owner/employee/station checks inside continuity locks. Portable and signed independent-key continuity promotion preserve original receipts, refunds, stock, saved sales and local drawer/printer boundaries; 100,000 archived events include real synthetic paid receipts and refund links."
@@ -237,9 +242,9 @@
       "title": "Independent offsite backup and cold replacement-PC recovery",
       "phase": "commission",
       "priority": "P1",
-      "implementation": "queued",
-      "acceptance": "not_tested",
-      "owner": null,
+      "implementation": "partial",
+      "acceptance": "needs_live_acceptance",
+      "owner": "recovery",
       "dependencies": [
         "Owner choice of backup destination and passphrase custody",
         "Capacity and retention design R01",
@@ -252,18 +257,25 @@
         "A disconnected destination preserves the verified local copy and clearly reports the missing independent copy.",
         "A planned loss-of-all-primary-devices drill meets agreed recovery time and recovery point targets."
       ],
-      "evidence": [],
-      "remaining": [],
-      "updated": "2026-11-03"
+      "evidence": [
+        "tests/recovery-kit-r02.test.mjs",
+        "docs/Recovery-Kit-and-Test.md",
+        "docs/implementation/Software-Verification-2.37.0.json"
+      ],
+      "remaining": [
+        "A commissioned independent/offsite destination with verified upload/download identity is still needed. The kit intentionally excludes the installer and passphrase; keep them separately. Actual empty different-PC/user recovery while original hosts are unavailable has not been performed."
+      ],
+      "updated": "2026-11-04",
+      "notes": "A recovery kit preserves the exact verified encrypted backup and offline instructions; protected owner drill records bind backup identity, recovery point and full outage-to-resume time. Independent copies and rehearsals have honest labels."
     },
     {
       "id": "R03",
       "title": "Unattended restart and startup recovery beyond Windows user sign-in",
       "phase": "commission",
       "priority": "P1",
-      "implementation": "queued",
-      "acceptance": "not_tested",
-      "owner": null,
+      "implementation": "implemented",
+      "acceptance": "needs_live_acceptance",
+      "owner": "recovery",
       "dependencies": [
         "Windows deployment and secure storage identity",
         "Owner IT policy and service account setup",
@@ -275,18 +287,25 @@
         "Encrypted records remain restricted to the intended Windows identity and portable backups support cold recovery.",
         "A crash or restart never opens an independent stale store or repeats a payment or label purchase."
       ],
-      "evidence": [],
-      "remaining": [],
-      "updated": "2026-11-03"
+      "evidence": [
+        "tests/managed-host-r03.test.mjs",
+        "docs/Unattended-Windows-Host.md",
+        "docs/implementation/Software-Verification-2.37.0.json"
+      ],
+      "remaining": [
+        "No real scheduled task was registered. Commission logged-out boots, password policy and Windows encrypted-profile access on each actual host. Use the documented manual sign-in requirement if unsupported. Production remote update/maintenance broker commissioning remains R04 work."
+      ],
+      "updated": "2026-11-04",
+      "notes": "Optional same-SID Password-logon BootTrigger supervisor verifies original roots, DPAPI, launch release and owned child health. Missing/replaced profiles cannot create a blank independent store; durable stopped/maintenance states and bounded watchdog recovery are retained."
     },
     {
       "id": "R04",
       "title": "Coordinated cluster updates, compatibility checks and rollback",
       "phase": "commission",
       "priority": "P1",
-      "implementation": "queued",
-      "acceptance": "not_tested",
-      "owner": null,
+      "implementation": "partial",
+      "acceptance": "software_verified",
+      "owner": "recovery",
       "dependencies": [
         "Release signing and trust model",
         "Migration and rollback strategy",
@@ -300,17 +319,27 @@
         "Each station independently verifies the downloaded package and running release.",
         "Different server and browser build versions are detected; safe upgrade prompts preserve unfinished work and incompatible writes fail with a recovery path."
       ],
-      "evidence": [],
-      "remaining": [],
-      "updated": "2026-11-03"
+      "evidence": [
+        "tests/cluster-updates-r04.test.mjs",
+        "tests/release-compatibility-r04.test.mjs",
+        "tests/update-maintenance-r04.test.mjs",
+        "tests/update-node-r04.test.mjs",
+        "docs/App-Updates.md",
+        "docs/implementation/Software-Verification-2.37.0.json"
+      ],
+      "remaining": [
+        "Production publisher custody/trust and the fresh-owner Windows broker, every-browser drain, durable authority no-promotion barrier and verified all-node resume wiring are not commissioned. Apply remains unavailable until those providers are supplied and verified. Actual cluster update/rollback and physical-device acceptance remain separate."
+      ],
+      "updated": "2026-11-04",
+      "notes": "Exact loaded-browser and installed-peer release fencing rejects incompatible changes without erasing current entries. Strict signed-manifest verification, durable staged update intents and code-only interruption recovery are implemented with explicit production commissioning stops."
     },
     {
       "id": "R05",
       "title": "Guided renewal of register credentials, certificates and changed network addresses",
       "phase": "commission",
       "priority": "P1",
-      "implementation": "queued",
-      "acceptance": "not_tested",
+      "implementation": "partial",
+      "acceptance": "software_verified",
       "owner": null,
       "dependencies": [
         "Coordinated cluster maintenance R04",
@@ -323,9 +352,14 @@
         "An incomplete renewal or offline station cannot create a second write authority.",
         "An expired connection gives a specific recovery action instead of a generic failed quote."
       ],
-      "evidence": [],
-      "remaining": [],
-      "updated": "2026-11-03"
+      "evidence": [
+        "docs/implementation/Software-Verification-2.37.0.json"
+      ],
+      "remaining": [
+        "Certificate activation and continuity-managed identity distribution remain blocked until commissioned authority maintenance and stopped-supervisor profile approval are supplied. Actual network-address and multi-host renewal acceptance remains separate."
+      ],
+      "updated": "2026-11-04",
+      "notes": "Previously pinned-hub signatures and original-device encrypted grants renew expired connections without changing register identity, drawer or Zebra settings. Original issue/accepted renewal receipts recover lost replies; late UI callbacks are fenced. Wrong-account shipment lookups cannot clear old purchase holds."
     },
     {
       "id": "R06",
@@ -478,9 +512,9 @@
       "title": "Durable recoverable drafts with explicit station and employee ownership",
       "phase": "speed",
       "priority": "P1",
-      "implementation": "in_progress",
-      "acceptance": "not_tested",
-      "owner": "drafts",
+      "implementation": "implemented",
+      "acceptance": "software_verified",
+      "owner": "recovery",
       "dependencies": [
         "Encrypted draft schema and retention R01",
         "Privacy and consent policy",
@@ -499,20 +533,26 @@
         "Restore requires fresh review; uncertain accepted saves recover the original request before any rebuild."
       ],
       "evidence": [
-        "docs/implementation/R12-Draft-Recovery-Design.md"
+        "docs/implementation/R12-Draft-Recovery-Design.md",
+        "tests/work-drafts236.test.mjs",
+        "tests/work-drafts236-audit.test.mjs",
+        "tests/work-draft-integration236.test.mjs",
+        "docs/implementation/Software-Verification-2.37.0.json"
       ],
-      "remaining": [],
-      "updated": "2026-11-03",
-      "notes": "Implementing protected per-employee shipment/import drafts, explicit station leases, revision conflicts and exact original import receipt lookup before recovery. No completed recovery or new release is claimed yet."
+      "remaining": [
+        "Fresh Windows-PC/user recovery and real store handover remain acceptance work. Keystrokes after the last acknowledged save can still be lost; volatile scan queues are not a durable shipping/import draft."
+      ],
+      "updated": "2026-11-04",
+      "notes": "Private protected shipment and import drafts preserve acknowledged typing with staff generation, station ownership, leases and exact original-result recovery. Owner metadata-only handover and explicit finished-note cleanup retain unfinished work and business receipts."
     },
     {
       "id": "R13",
       "title": "Sealed rescue capture when an unresolved purchase hold blocks normal backups",
       "phase": "money",
       "priority": "P2",
-      "implementation": "queued",
-      "acceptance": "not_tested",
-      "owner": null,
+      "implementation": "implemented",
+      "acceptance": "needs_live_acceptance",
+      "owner": "recovery",
       "dependencies": [
         "Backup validation and catalog of uncertain states",
         "Private rescue bundle",
@@ -524,18 +564,27 @@
         "A restored rescue capture keeps purchases disabled until the owner reconciles original carrier results.",
         "The rescue bundle uses owner-controlled encryption and excludes plaintext PINs and secrets."
       ],
-      "evidence": [],
-      "remaining": [],
-      "updated": "2026-11-03"
+      "evidence": [
+        "tests/sealed-rescue-r13.test.mjs",
+        "tests/sealed-rescue-activation.test.mjs",
+        "tests/sealed-rescue-review-safety.test.mjs",
+        "docs/Sealed-Rescue.md",
+        "docs/implementation/Software-Verification-2.37.0.json"
+      ],
+      "remaining": [
+        "Actual original carrier-account and physical print-queue review is required. A sealed rescue does not establish an independent/offsite copy or clear an unknown external outcome automatically."
+      ],
+      "updated": "2026-11-04",
+      "notes": "Read-only owner-encrypted captures preserve unresolved purchase and print evidence. Stage/restart uses the existing recovery controller, retains current target owner access and pauses new work until original-result reconciliation and a separate owner review. Saved-file discovery retains earlier captures."
     },
     {
       "id": "R14",
       "title": "Owner credential rotation and documented emergency access recovery",
       "phase": "commission",
       "priority": "P2",
-      "implementation": "queued",
-      "acceptance": "not_tested",
-      "owner": null,
+      "implementation": "implemented",
+      "acceptance": "software_verified",
+      "owner": "recovery",
       "dependencies": [
         "Owner recovery threat model and custody",
         "Backup restoration compatibility",
@@ -547,17 +596,25 @@
         "Lost-credential recovery requires previously established owner proof and writes a recovery audit.",
         "Portable backup restoration and continuity takeover respect the current credential generation."
       ],
-      "evidence": [],
-      "remaining": [],
-      "updated": "2026-11-03"
+      "evidence": [
+        "tests/owner-security-r14.test.mjs",
+        "tests/owner-security-r14-backup.test.mjs",
+        "docs/Owner-Access-and-Recovery.md",
+        "docs/implementation/Software-Verification-2.37.0.json"
+      ],
+      "remaining": [
+        "Real owner recovery-key custody, store-wide acceptance and independently protected witness/device credentials remain separate. Bounded owner audit/request lifecycle is part of the remaining R01 domain work."
+      ],
+      "updated": "2026-11-04",
+      "notes": "Current-credential rotation revokes owner approvals, and a previously confirmed one-use offline key supports audited emergency access. Request identity is checked across awaited work; target owner credentials survive restore and source history stays passive."
     },
     {
       "id": "R15",
       "title": "Persist commissioning evidence per station, version and hardware",
       "phase": "commission",
       "priority": "P1",
-      "implementation": "queued",
-      "acceptance": "not_tested",
+      "implementation": "implemented",
+      "acceptance": "needs_live_acceptance",
       "owner": null,
       "dependencies": [
         "Actual store devices and approved carrier/payment accounts",
@@ -574,9 +631,14 @@
         "The actual BCA-222 is checked for zero, two reference loads, settling, unplug/replug, browser restart and employee lock; raw weights need not enter support logs.",
         "Both registers retain distinct devices and pass one actual sale/label/receipt plus a planned main-PC restart and recovery drill."
       ],
-      "evidence": [],
-      "remaining": [],
-      "updated": "2026-11-03"
+      "evidence": [
+        "docs/implementation/Software-Verification-2.37.0.json"
+      ],
+      "remaining": [
+        "Actual scale reference loads, labels, receipts, sales, network partition, witness and Windows restart checks have not been performed. Missing trusted remote-process/device readbacks stay Needs review. Bounded commissioning-history lifecycle remains R01 work."
+      ],
+      "updated": "2026-11-04",
+      "notes": "The existing short Store trial records protected named observations tied to station, device profile, app release and configuration. Rehearsals remain rehearsals; changed or restored identities request review while retaining earlier evidence."
     },
     {
       "id": "E03",
@@ -635,9 +697,9 @@
       "title": "Add a guided physical stocktake and cycle-count session",
       "phase": "speed",
       "priority": "P1",
-      "implementation": "queued",
+      "implementation": "in_progress",
       "acceptance": "not_tested",
-      "owner": null,
+      "owner": "stocktake",
       "dependencies": [
         "durable count-session records",
         "A01/A02 scanner routing and acknowledgments",
@@ -651,16 +713,17 @@
       ],
       "evidence": [],
       "remaining": [],
-      "updated": "2026-11-03"
+      "updated": "2026-11-04",
+      "notes": "Development is isolated from the 2.37 release; integration and full release acceptance remain pending."
     },
     {
       "id": "E06",
       "title": "Support multiple retail barcodes and supplier identifiers per product",
       "phase": "speed",
       "priority": "P2",
-      "implementation": "queued",
+      "implementation": "in_progress",
       "acceptance": "not_tested",
-      "owner": null,
+      "owner": "identifiers",
       "dependencies": [
         "catalog schema/versioning",
         "barcode uniqueness and packing-code namespaces",
@@ -674,16 +737,17 @@
       ],
       "evidence": [],
       "remaining": [],
-      "updated": "2026-11-03"
+      "updated": "2026-11-04",
+      "notes": "Development is isolated from the 2.37 release; integration and full release acceptance remain pending."
     },
     {
       "id": "E07",
       "title": "Add a migration import mapper for real retailer exports",
       "phase": "speed",
       "priority": "P1",
-      "implementation": "queued",
+      "implementation": "in_progress",
       "acceptance": "not_tested",
-      "owner": null,
+      "owner": "migration",
       "dependencies": [
         "same canonical preview/import contracts",
         "strict limits and formula-safe input handling"
@@ -696,7 +760,8 @@
       ],
       "evidence": [],
       "remaining": [],
-      "updated": "2026-11-03"
+      "updated": "2026-11-04",
+      "notes": "Development is isolated from the 2.37 release; integration and full release acceptance remain pending."
     },
     {
       "id": "E09",

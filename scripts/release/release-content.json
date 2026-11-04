@@ -187,7 +187,13 @@
     "implementation/Software-Verification-{version}.json",
     "implementation/R12-Draft-Recovery-Design.md",
     "App-Updates.md",
-    "implementation/R04-Coordinated-Updates-Design.md"
+    "implementation/R04-Coordinated-Updates-Design.md",
+    "Owner-Access-and-Recovery.md",
+    "Recovery-Kit-and-Test.md",
+    "Sealed-Rescue.md",
+    "implementation/R14-Owner-Recovery-Design.md",
+    "implementation/R05-Connection-Renewal.md",
+    "implementation/R15-Commissioning-Evidence.md"
   ],
   "aliases": {
     "READ FIRST.txt": "docs/Windows-Quick-Start.txt"

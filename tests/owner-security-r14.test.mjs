@@ -5,7 +5,7 @@ import {mkdtemp,rm,readFile} from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import {createMemoryStore,createStore} from '../lib/store.mjs';
-import {createSecurity,verifyPin} from '../lib/security.mjs';
+import {createSecurity,verifyPin,hashPin} from '../lib/security.mjs';
 import {ownerSecurityRequestSession} from '../lib/owner-security-api.mjs';
 import {createOwnerSecurity} from '../lib/owner-security.mjs';
 import {ownerCredentialEpoch,validateOwnerSecurity,restoredOwnerCredentials,ownerSecurityRestoreHistory,validateOwnerSecurityRestoreHistory} from '../lib/owner-security-format.mjs';
@@ -62,3 +62,5 @@ test('passive restored owner history preserves source audit without reviving req
 test('request-entry owner binding survives lazy work without adopting a new employee or a replacement owner lease',async t=>{
  const f=await fixture(t),gate=deferred();let current={id:randomUUID(),name:'SYNTHETIC operator A',role:'supervisor',signedInAt:1000,signInKey:'first-generation'};const engine={publicState:()=>({current})},scoped=ownerSecurityRequestSession({session:f.first,staffEngine:engine}),service=createOwnerSecurity({store:f.store,security:f.security,getStaff:()=>gate.promise,now:()=>f.clock.now}),before=f.store.read(),pending=service.change(scoped,change(f));current={...current,id:randomUUID(),name:'SYNTHETIC operator B',signInKey:'second-generation'};gate.resolve(engine);await assert.rejects(pending,{code:'owner_operator_changed'});assert.deepEqual(f.store.read(),before);const fresh=ownerSecurityRequestSession({session:f.first,staffEngine:engine});await f.security.unlock(f.first,OLD);assert.throws(()=>fresh.ownerCredentialRequestCheckNow({owner:true}),{code:'owner_approval_changed'});assert.equal(fresh.ownerCredentialRequestCheckNow({owner:false}),true);
 });
+
+test('legacy owner sign-in adds only credential metadata and then keeps one stable epoch without changing business records',async()=>{const store=createMemoryStore({managerPinHash:await hashPin(OLD)}),security=createSecurity({store}),before=store.read(),owner=session(security);assert.equal(before.ownerSecurity,undefined);await security.unlock(owner,OLD);const after=store.read();assert.deepEqual([...new Set([...Object.keys(before),...Object.keys(after)])].filter(key=>JSON.stringify(before[key])!==JSON.stringify(after[key])),['ownerSecurity']);const metadata=after.ownerSecurity;validateOwnerSecurity(metadata);await security.unlock(owner,OLD);assert.deepEqual(store.read().ownerSecurity,metadata);const unchanged=store.read();delete unchanged.ownerSecurity;assert.deepEqual(unchanged,before);});

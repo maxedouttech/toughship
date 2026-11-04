@@ -1,8 +1,8 @@
-SHIPSIMPLE 2.36.0 - WINDOWS 11 QUICK START
-Software guide - November 3, 2026
+SHIPSIMPLE 2.37.0 - WINDOWS 11 QUICK START
+Software guide - November 4, 2026
 
 INSTALL AND OPEN
-1. Extract the complete ShipSimple-Windows-2.36.0.zip to a permanent folder.
+1. Extract the complete ShipSimple-Windows-2.37.0.zip to a permanent folder.
 2. Open Start ShipSimple.cmd.
 3. Use the same Windows account each day for this PC's protected records.
    Staff do not need to open a terminal or install development tools.
@@ -166,9 +166,26 @@ to the real devices. Cards and automatic card billing need the actual payment
 provider and terminal before integration can be completed. Unknown equipment
 is not automatically compatible merely because a setup option exists.
 
+CONTINUE UNFINISHED TYPING
+Draft saved means ShipSimple confirmed that your typing reached its protected
+store. Keep the app open if a save is still waiting. After signing in again,
+choose Continue shipment or Continue import. Check the current prices and
+approvals again. Continuing never takes payment, buys postage or prints.
+Your own draft can move to another connected register after review. An owner
+can help hand over work from an unavailable employee. Printers and drawers
+stay with their own registers.
+
+OWNER ACCESS AND RECOVERY
+Open Staff & equipment > Owner PIN & recovery to change the owner PIN or set
+up a one-use emergency recovery key. Keep the key securely away from the store
+PCs. It is separate from employee PINs and the encrypted backup password.
+A PIN change locks other owner windows and keeps saved counter work.
+
 BACK UP, UPDATE AND RECOVER
 Use Reports & backups to create encrypted copies on another connected drive.
-Keep the backup password separately. Daily backups need ShipSimple running.
+Keep the backup password separately. Download recovery kit includes the exact
+encrypted backup and offline instructions; keep the installer separately. Daily
+backups need ShipSimple running. A download is not proof of an offsite copy.
 Test recovery safely before relying on the backup. Never delete protected
 records to clear a warning or capacity limit; exporting does not free space.
 
@@ -184,5 +201,5 @@ label instead of buying again. Keep uncertain work for recovery review.
 The hosted web preview shows the interface. Protected records, keys, backups
 and local printing use the Windows app. Software tests use synthetic data;
 real account, physical hardware, store failover and novice workflow checks
-remain separate acceptance work. Read Validation-Report-2.36.0.md and
+remain separate acceptance work. Read Validation-Report-2.37.0.md and
 Counter-Staff-Guide.txt for the current evidence and daily routine.

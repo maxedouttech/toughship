@@ -1,0 +1,3 @@
+# Preserve the exact bytes recorded by upstream provenance manifests on Windows.
+lib/*-vendor/** -text
+lib/address-data/** -text

@@ -2,6 +2,7 @@ import {readFile,readdir,lstat,realpath,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {verifyDisposableBrowserSummary} from './browser-isolation.mjs';
 export const digest=value=>createHash('sha256').update(value).digest('hex');
 export const ensure=(value,message)=>{if(!value)throw Error(message);};
 export const json=async filename=>JSON.parse((await readFile(filename,'utf8')).replace(/^\uFEFF/,''));
@@ -26,7 +27,7 @@ export async function testHashes(sourceRoot){const result=[];for(const name of a
 export function nodeCounts(log){const result={};for(const key of ['tests','pass','fail','cancelled','skipped']){const rows=[...log.matchAll(new RegExp('^(?:ℹ|#) '+key+' (\\d+)\\r?$','gm'))];ensure(rows.length===1,'Node log has missing or repeated '+key+' totals');result[key]=Number(rows[0][1]);}ensure(result.tests>0&&result.pass===result.tests&&result.fail===0&&result.cancelled===0&&result.skipped===0,'Node evidence must be a complete passing run without skipped tests');return result;}
 export async function verifySourceMap(sourceRoot,map,label){ensure(map&&typeof map==='object'&&!Array.isArray(map)&&Object.keys(map).length>0,label+' source hashes are missing');for(const[relative,hash]of Object.entries(map)){ensure(/^[a-f0-9]{64}$/.test(hash),label+' source digest is invalid');ensure(digest(await readFile(await checkedFile(sourceRoot,relative)))===hash,label+' source changed: '+relative);}}
 export async function verifyBrowserSummary(sourceRoot,summary,{requiredTestFiles=[],verifyTests=true}={}){
- const b=summary.browser,stats=summary.stats||summary.status;ensure(summary.realStoreTouched===false&&summary.memoryOnly===true,'Browser evidence must explicitly exclude the real store');ensure(!summary.runnerError&&!summary.statsError&&b&&!b.failed&&!b.error&&!b.errors?.length&&!b.blocked?.length&&!b.findings?.length,'Browser run contains a failure or unresolved finding');
+ const b=summary.browser,stats=summary.stats||summary.status;ensure(summary.realStoreTouched===false,'Browser evidence must explicitly exclude the real store');if(summary.memoryOnly!==true)await verifyDisposableBrowserSummary(summary);ensure(!summary.runnerError&&!summary.statsError&&b&&!b.failed&&!b.error&&!b.errors?.length&&!b.blocked?.length&&!b.findings?.length,'Browser run contains a failure or unresolved finding');
  ensure(summary.browserClosed===true&&summary.cleanup?.ownedResourcesOnly===true&&summary.cleanup.exitCode===0&&(summary.cleanup.portClosed===true||summary.cleanup.allPortsClosed===true||summary.cleanup.portsClosed===true),'Browser cleanup is incomplete');
  ensure(summary.sourceStable===true||summary.allSourcesStable===true,'Browser source stability proof is missing');ensure(summary.unrelatedPreserved===true||summary.financialAndBusinessPreserved===true||summary.businessPreserved===true,'Browser data preservation proof is missing');
  ensure(stats?.startupSources&&stats?.currentSources&&JSON.stringify(stats.startupSources)===JSON.stringify(stats.currentSources),'Browser source hashes changed during the run');await verifySourceMap(sourceRoot,stats.currentSources,'Browser');
