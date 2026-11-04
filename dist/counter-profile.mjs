@@ -1,3 +1,6 @@
+let capabilityShortcuts=null;
+export function setCarrierCapabilityShortcuts(value){capabilityShortcuts=value&&typeof value==='object'?value:null;if(typeof document!=='undefined')document.dispatchEvent(new CustomEvent('shipsimple:carrier-programs'));}
+export function carrierQrShortcut(carrier){return capabilityShortcuts?.[carrier]||null;}
 // The launch counter reflects the store's current workflow. Carrier identifiers
 // remain available internally for historical records and future connections.
 let optionalCarriers={usps:false,dhl:false};
@@ -15,4 +18,4 @@ export const COUNTER_PROFILE=Object.freeze({
 });
 
 export const isCounterCarrierActive=carrier=>COUNTER_PROFILE.activeCarriers.includes(carrier);
-export const carrierPortal=carrier=>COUNTER_PROFILE.portals[carrier]||null;
+export const carrierPortal=carrier=>capabilityShortcuts?.[carrier]?.shipping||COUNTER_PROFILE.portals[carrier]||null;

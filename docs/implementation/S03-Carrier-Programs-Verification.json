@@ -1,0 +1,152 @@
+{
+  "format": "shipsimple-s03-verification-v1",
+  "date": "2026-11-04T15:52:58.366Z",
+  "baseline": "1b8abe03ee036f01423fac5a9448b1c32dbb8ed8",
+  "scope": "Owner-recorded carrier programs and pre-purchase shortcuts; no financial activation",
+  "limits": {
+    "bytes": 1048576,
+    "records": 500
+  },
+  "node": {
+    "passed": 121,
+    "failed": 0,
+    "command": "runtime/node.exe --test tests/carrier-capabilities-s03.test.mjs tests/carrier-capabilities-api-s03.test.mjs tests/carrier-capabilities-passive-s03.test.mjs tests/backups.test.mjs tests/continuity-manifest222.test.mjs tests/continuity-context222.test.mjs tests/capacity-r01.test.mjs tests/capacity-retail-tags-a06.test.mjs tests/retail-tag-batches-backup-e20.test.mjs tests/owner-health-canonical240.test.mjs tests/source-text237.test.mjs tests/register218-returns.test.mjs tests/returnscan234.test.mjs tests/returns-label-proof-stations.test.mjs tests/shipping-manual.test.mjs tests/staff-permissions-r07.test.mjs tests/website-workflow.test.mjs"
+  },
+  "browser": {
+    "runner": "tests/carrier-programs-s03-run.mjs",
+    "passed": 36,
+    "main": 30,
+    "controlled": 6,
+    "sourceStable": true,
+    "unrelatedPreserved": true,
+    "browserClosed": true,
+    "portClosed": true,
+    "rootRemoved": true,
+    "protectedFixtureOnly": true,
+    "memoryOnly": false,
+    "actualTls": true,
+    "realStoreTouched": false,
+    "toolchain": {
+      "format": "shipsimple-qa-identity-v1",
+      "node": {
+        "version": "v24.22.1",
+        "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+        "platform": "win32",
+        "arch": "x64"
+      },
+      "sources": {
+        "scripts/qa/toolchain.mjs": "b5934328a9827496997b9cbb3fbe9e109b00173bd8ca23fe213e1ddde5dfed1e",
+        "scripts/qa/runner.mjs": "055eff36be0eeb5056243b997bc7a453e5076e89acfec054fb153fe08a14d657",
+        "scripts/qa/provision.mjs": "0c16e363c3e498a7ac2ecdc862abb203df0cfb243f68ee552e00e814335c5a90",
+        "scripts/qa/read-browser-version.ps1": "9122d32266b3bcb6b57aa053a34ec87e805f43bc3a2e25b02e9c78e799743e06",
+        "tools/qa/package.json": "6c3b0834ddddfa6e431f68859da57757d97a7dd8fd75d9aef629cfd56526ab27",
+        "tools/qa/package-lock.json": "180da69bec1f9d56e84e83e95af3a5fd93d6175629fae83ce50bb3d1bde131d0",
+        "tools/qa/policy.json": "ff4f6c12d3923f586ba17522d7966152f708a079c9ffd76e5ace4dd0ac651274",
+        "tools/qa/package-files.json": "2af8f6800155ae99983ccb40afeb752a723c60b09fbdf18bdbaf8b84382d1a7a",
+        "tools/qa/browser-win32-x64-files.json": "1d74d4f344697b77021645d30699f17b0f3c3006a034d0520deb3746d8c5c3d3",
+        "scripts/release/audit-windows-package.ps1": "951975d9301b8b78e9d7eeab39bdac98133505e44876e624c6c28d107bf076d7",
+        "scripts/release/browser-isolation.mjs": "c1411d7a420332d3b50ccb25451fa7943a858da5b1c0131983ec099f33b893cf",
+        "scripts/release/release-content.json": "a3ea95318bdc2124ec43d23084acf53531bde6c6a298a115de49ad497e8f7c0c",
+        "scripts/release/release-paths.ps1": "4317841b27b1c88dec9d6c999ea3fb428ede6ea8885ab353c3279c3319cdc55f",
+        "scripts/release/release-proof.mjs": "2e9aef9ec2463df4b9917179a2cdcaca90d00a9cde8ea19cb10c6998d8227f93",
+        "scripts/release/run-browser-validation.mjs": "5ac7e6ee7198d05fee6964548261fe9927ac54fe0bf8c262f69d0f9bed4fb115",
+        "scripts/release/run-node-validation.mjs": "ac9e630e834c0ca73da37429a83253309858a00195065197effaec7c0b8affa2",
+        "scripts/release/update-standalone.ps1": "210427b7b3ed26f7d7a3a7e0abd1430e22eecc89d9612cd618be397c62215bb5",
+        "scripts/release/validate-release.mjs": "d57aa9dc3986b413d62e78161c4f2b67dd7b0eb9909937ec65893840ce3c897a",
+        "scripts/release/verify-signed-release.mjs": "8d0c29952c6ad88662bd883a92c3459de68ff40c8dd30a75bff297c0cec0b915",
+        "scripts/release/write-provenance.mjs": "dbe720e63aac89f8c805c1d107936faea1358e5cbe173ba4e4070dca50121a31",
+        "scripts/package-windows.ps1": "1286190409ff8e3c820b80f64db3ade24a1f4e99985da87b9d7a55de9d92a04b"
+      },
+      "packages": {
+        "packages": [
+          {
+            "name": "@playwright/cli",
+            "version": "0.1.23",
+            "files": 16,
+            "bytes": 114656,
+            "sha256": "19a1ab80539a4d161ae52586397855c941b239193cc8bc69db0673c3be619410"
+          },
+          {
+            "name": "playwright",
+            "version": "1.65.0-alpha-2026-10-30",
+            "files": 60,
+            "bytes": 5066537,
+            "sha256": "10c2b2b268002930edb7801dca783b309fea254af5c32189defef3721854f5a1"
+          },
+          {
+            "name": "playwright-core",
+            "version": "1.65.0-alpha-2026-10-30",
+            "files": 116,
+            "bytes": 13747382,
+            "sha256": "5ca76309bc5fa4e5ac3b55c317d10ba64d3081d7e2734ff06afb4aed50bc6fe8"
+          }
+        ],
+        "inventorySha256": "2af8f6800155ae99983ccb40afeb752a723c60b09fbdf18bdbaf8b84382d1a7a"
+      },
+      "browser": {
+        "mode": "managed",
+        "name": "chromium",
+        "version": "157.0.8103.15",
+        "revision": "1252",
+        "executableSha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21",
+        "content": {
+          "files": 308,
+          "bytes": 467066989,
+          "sha256": "3c0f87977f1f0896acdefe2eec386507d6b5cff69b77f65ebd227dac4edaf514"
+        },
+        "acceptanceLabel": null
+      },
+      "command": {
+        "executable": "node",
+        "cli": "tools/qa/node_modules/@playwright/cli/playwright-cli.js",
+        "cliSha256": "1eec823b7446f0814e490f97bdb7b9d7b4cdd53212829673f91808f0058bf152",
+        "dynamicNpx": false
+      }
+    },
+    "businessEffects": "The shared fixture creates three fake setup labels before acceptance; S03 performs zero additional spools, carrier purchases, postage prints, drawer actions, customer messages or outside carrier calls."
+  },
+  "sourceFiles": {
+    "dist/counter-profile.mjs": "c1a10d26357914ffa09771e6ea4616eb3c725d3b55f82fa4786eb8ce8ecf9088",
+    "dist/counter.mjs": "0a6da488c81429357eeff8ccb5f5b6efb5d2245ee358cfb4ebdceac6750831b9",
+    "dist/returns-ui.mjs": "86095093fd5921c0b73174595e8fbd469a215c295a851aecfaecfb5035eb7e8e",
+    "dist/settings-navigation.mjs": "bdb5d3408eaa8e67807c6360864f0809f618faff2d18ad13aaa00eef1704e2fb",
+    "dist/simple-counter.mjs": "b348f9c83443f88bdd4bb16a65cbd6277264fe7a512c7e22137788b0a78cf184",
+    "lib/api.mjs": "3861907a7fd0b54163734ac69ae72255073076bd696922c88f2d55c2236c5eea",
+    "lib/backups.mjs": "e1fac72be29940d84920825fb72512845461e90d945a298a48cf255d181bd082",
+    "lib/business-route-effects.mjs": "5075ffe61804dfe79f747b75a017d3d77ab874c5fd8911f374f9248d01dada72",
+    "lib/capacity-registry.mjs": "ca9221ea92f84d8f732834cec1b6aeede2cf68018fdc07b99e16ad024f829fdf",
+    "lib/staff-permissions.mjs": "c03229c6efdc2846962d37c4929eccf4d3c6c7268757dcd5a02f260faeea8d92",
+    "scripts/release/browser-isolation.mjs": "c1411d7a420332d3b50ccb25451fa7943a858da5b1c0131983ec099f33b893cf",
+    "tests/owner-health-canonical240-fixture.mjs": "c40dd3c18fe733594f3a58a5abbc16f2cf9667a1ea7866f8d7eac6d6d600f688",
+    "dist/carrier-capabilities-ui.css": "576cd0e4c6921d0d37aad4e66205d966c12411a0a3d35b73c90bc20bb7aaf51a",
+    "dist/carrier-capabilities-ui.mjs": "c904c586b0f85416b80bf31209c3277537a17c374031ce48c12e89e02eed255b",
+    "dist/carrier-capability-core.mjs": "19b3c928282a13950db2ea454173510b644df9e0ea5e3f67d8912bf8846bf866",
+    "docs/implementation/S03-Carrier-Programs.md": "42396a980a2432c76201f4bc7531b6c3e16b5d8f95df2543a9bd0eba11ce89c2",
+    "lib/carrier-capabilities-access.mjs": "595a2ec34ff5c81a59f7977151fad1598c948a75f7e5445fa3e0ccd5f2ffa87a",
+    "lib/carrier-capabilities-api.mjs": "54744e0e3da86de9aea7977ec0ff73e5a09d039c37db014a012ce0be12c32f47",
+    "lib/carrier-capabilities-store.mjs": "f148641a0c6bd532b5626ef2487142973fd2b57bf3dbb9b73c8d9b4578cbdc3e",
+    "lib/carrier-capabilities.mjs": "7c7c73d603bae4e9da3c85baf37db3eed7875d9e1e9c95fc0cb5eb6eb4a4b88d",
+    "tests/carrier-capabilities-api-s03.test.mjs": "04ed23d8c32e70bc4dd89137077787d51795947e62362ad6795b9673fca85e37",
+    "tests/carrier-capabilities-passive-s03.test.mjs": "66f2a78d7a2638b8f5d2d03953747b7150e295256df0473f769a56b30f874de1",
+    "tests/carrier-capabilities-s03.test.mjs": "0af8fb8fa1073a0710bb3c62c2ea0e6c9997b77ae7a0f1eff854c7c8536debf0",
+    "tests/carrier-programs-s03-browser-flow.mjs": "677398f09c0da280375284768e5ef518a3ab4ac93933b40e91b5c9c6bcbb33b7",
+    "tests/carrier-programs-s03-browser-server.mjs": "009d7a08cbb70eda83da1de2fc8b956ed1fe4833c13730a2b7edea202cc077c3",
+    "tests/carrier-programs-s03-run.mjs": "39098e8df81643de4c545fbccb1e7b629d78a0660070783d6b7b467a89b435d7"
+  },
+  "evidence": {
+    "output/carrier-programs-s03-frozen/carrier-programs-s03-combined-node.log": "63d1f426b42914399eabc1150a8cd648e245629ff4223e2974099d7ab0ede412",
+    "output/carrier-programs-s03-frozen/carrier-programs-s03-passive-before.log": "ebaf71c48eaae245b9021ad7cef6a97803cbc57a0e4121905ed453f670639efa",
+    "output/carrier-programs-s03-frozen/carrier-programs-s03-passive-after.log": "fffea7ba628b5356a05fddb2b98d9ebdd31467e0040ee4c623a3fe5656d230ad",
+    "output/carrier-programs-s03-frozen/carrier-programs-s03-provision.log": "fa00b4317aa0c7bc3ea24b17757a134d6b56bb42ad372a124286310326468aa5",
+    "output/carrier-programs-s03-frozen/carrier-programs-s03-summary.json": "ce45cdad919f0d419e85993dacd0e1b6de0542291ccdf6f203845974842072a7",
+    "output/carrier-programs-s03-frozen/carrier-programs-s03-desktop.png": "62170db1a18ba588d3b2e7d66f04384aa57e2447ea06069e921de7f29c85fd87",
+    "output/carrier-programs-s03-frozen/carrier-programs-s03-narrow.png": "12b9d5f67998023e7f5596a8b101cfe45e3df54cf0ea05718b0994a1edc593e1"
+  },
+  "remaining": [
+    "RetailShip exact launch origin is unverified; use its actual approval email link. No guessed or wildcard origin is enabled.",
+    "Saved website-guide portal snapshots and validators are deferred; older purchase/recovery/reprint destinations stay unchanged.",
+    "Owner records do not establish carrier approval, grant automation permissions or commission a real account/device.",
+    "No live carrier, terminal, scale, printer or real-store acceptance was performed.",
+    "This is scoped checkpoint proof; primary release/full-matrix acceptance remains separate."
+  ]
+}

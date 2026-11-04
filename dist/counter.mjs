@@ -1,3 +1,4 @@
+import {initCarrierCapabilities} from './carrier-capabilities-ui.mjs';
 import {initSupportHealth} from './support-health-ui.mjs';
 import {privateViewIdentity,privateViewAllowed} from './private-view-scope.mjs';
 import {recordSaved} from './record-scope-copy.mjs';
@@ -336,6 +337,7 @@ const historyCareButton=node('button','Saved history & space','secondary-button'
 const ownerHealth=initSupportHealth({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),actions:{settings:openManager,network:()=>networkTools.open(),savedHistory:openHistoryCare,backups:openBackups,devices:()=>deviceTools.open(),history:openHistory,register:()=>openRegister({till:true}),carrierBilling:openCarrierBilling,operations:()=>document.dispatchEvent(new CustomEvent('shipsimple:operations-open',{detail:{view:'find'}}))}});
 const healthButton=node('button','Store health & support','secondary-button');healthButton.id='manager-owner-health';healthButton.type='button';healthButton.dataset.counterIcon='store';healthButton.addEventListener('click',()=>leaveSettingsFor(()=>ownerHealth.open()));$('manager-lock')?.before(healthButton);
 document.addEventListener('shipsimple:owner-health-open',event=>ownerHealth.open({mode:event.detail?.mode}));
+const carrierPrograms=initCarrierCapabilities({api,getContext,openSettings:openManager,leaveSettings:leaveSettingsFor});
 const settingsHub=initSettingsNavigation({getContext,requestSignIn:({label,proceed})=>{const s=context().state;if(!s?.staff?.enabled||!s.staff.people?.length){setupGuide?.open();return;}staffEntry?.openForSettings({label,onSignedIn:proceed});}});
 reflectStaffAccess();
 initCounterHints();

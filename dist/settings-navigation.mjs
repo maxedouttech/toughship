@@ -23,6 +23,7 @@ const DEFINITIONS=[
  ['#manager-message-templates','message-templates','Ready-made emails & receipt messages','store','Preview ready-to-use wording, customize it or return to the defaults.','email receipt template templates message wording greeting closing footer default'],
  ['.pricing-shortcut','shipping-prices','Shipping price rules','shipping','Set prices by carrier or service.','markup margin profit minimum discount'],
  ['#shipping-setup','shipping-printer','Zebra label printer','shipping','Choose this PC’s printer and check a test label.','print zd421 usb bluetooth dpi 4x6'],
+ ['#manager-carrier-programs','carrier-programs','Carrier programs & approvals','shipping','Record this location’s approved shipping software, drop-offs, QR returns and hold-for-pickup programs.','fedex fasc retailship approval permission portal ups usps dhl'],
  ['#easypost-setup','automatic-shipping','Automatic shipping rates & labels','shipping','Connect approved carrier accounts for automatic shipping.','easypost fedex ups dhl usps account api'],
  ['.connection-settings','advanced-carriers','Advanced carrier connections','shipping','Direct carrier credentials for an existing integration.','api key password fedex ups usps dhl',true],
  ['#address-suggestions-settings','address-suggestions','Address suggestions','shipping','Choose how address suggestions work.','autocomplete autofill typing city zip privacy'],
