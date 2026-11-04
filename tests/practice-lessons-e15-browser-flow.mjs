@@ -7,7 +7,8 @@ async page=>{
   await page.setViewportSize({width:1366,height:900});await page.goto(f.origin+'/');await page.locator('#staff-entry-person').selectOption(f.people[0].id);await page.locator('#staff-entry-pin').fill(f.people[0].pin);await page.locator('#staff-entry-submit').click();await page.locator('#staff-entry-dialog').waitFor({state:'hidden'});await page.locator('#practice-lesson-items:enabled').waitFor();ok(true,'Practice opens through the real personal PIN screen with all five optional lesson cards');ok(await page.locator('.pl-cards button').count()===5,'Five large named mission buttons are available');ok((await page.locator('#practice-banner').innerText()).includes('No real postage'),'The separate workspace is visibly marked Practice with no real postage');
   const shell=await page.evaluate(()=>{
    const nav=document.querySelector('.station-navigation.cs-tools'),active=document.querySelector('.cs-primary-nav .station-nav-button.is-current'),style=getComputedStyle(active);
-   const color=value=>{const n=value.match(/[\d.]+/g).map(Number);return [...n.slice(0,3),n[3]??1];};
+   const sample=document.createElement('canvas');sample.width=sample.height=1;const paint=sample.getContext('2d',{willReadFrequently:true});
+   const color=value=>{paint.clearRect(0,0,1,1);paint.fillStyle=value;paint.fillRect(0,0,1,1);const rgba=Array.from(paint.getImageData(0,0,1,1).data);return [...rgba.slice(0,3),rgba[3]/255];};
    const over=(front,back)=>front.slice(0,3).map((v,i)=>v*front[3]+back[i]*(1-front[3])).concat(1);
    const layers=[];for(let node=active;node;node=node.parentElement)layers.push(color(getComputedStyle(node).backgroundColor));
    let background=[255,255,255,1];for(const layer of layers.reverse())background=over(layer,background);
