@@ -321,7 +321,7 @@ if($('manual-complete-button'))$('manual-complete-button').addEventListener('cli
 
 reflectStaffAccess();
 initCounterPreferences({announce});
-initPractice({api,getContext,invalidatePackage,announce});
+initPractice({api,getContext,invalidatePackage,openRegister,openMail:options=>mailServices.open(options),refreshContext:refreshConnectedState,announce});
 initCounterIcons();
 initFastAddressEntry({api,getContext,announce});
 initReceiptBranding({api,getContext});

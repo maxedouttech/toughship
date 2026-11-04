@@ -1,6 +1,7 @@
+import {initPracticeLessons} from './practice-lessons-ui.mjs';
 import {replacePackageMeasurements} from './packages-ui.mjs';
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;};
-export function initPractice({api,getContext,invalidatePackage,announce=()=>{}}={}){
+export function initPractice({api,getContext,invalidatePackage,openRegister,openMail,refreshContext,announce=()=>{}}={}){
   const css=el('link');css.rel='stylesheet';css.href=new URL('./practice-ui.css',import.meta.url).href;document.head.append(css);
   const mode=getContext()?.state?.practice;
   if(!mode){const section=el('section',undefined,'practice-launch');section.id='counter-practice';section.append(el('h3','Try a practice shipment'),el('p','Learn with sample prices, cash and labels. Practice stays separate from real customers, payments and printers.'));const start=el('button','Open practice workspace','secondary-button');start.id='open-practice';start.type='button';const message=el('p');message.setAttribute('role','status');const fallback=el('a','Open the practice workspace');fallback.hidden=true;fallback.target='_blank';fallback.rel='noopener';section.append(start,message,fallback);document.querySelector('#help-dialog .dialog-heading')?.after(section);start.disabled=!getContext()?.state;
@@ -21,5 +22,6 @@ export function initPractice({api,getContext,invalidatePackage,announce=()=>{}}=
     const result=document.getElementById('shipment-result'),sampleReady=!!result&&!result.hidden&&document.getElementById('checkout-summary')?.textContent.includes('PRACTICE-');preview.hidden=!sampleReady;
     if(result){for(const heading of result.querySelectorAll('h3'))if(/Check.*printed labels?/.test(heading.textContent))heading.textContent='Check the sample label preview';for(const text of result.querySelectorAll('p'))if(/labels? sent to the Windows queue|Check that the physical label|Before attaching a label:/i.test(text.textContent))text.textContent='Practice labels were prepared on screen. No printer was contacted.';for(const item of result.querySelectorAll('.tracking-list li'))if(item.textContent.includes('Sent to printer'))item.textContent=item.textContent.replace(/Sent to printer.+/,'Practice preview only');for(const text of result.querySelectorAll('label.checkbox-label span'))if(/printed label|physical.*label/.test(text.textContent))text.textContent='I checked every sample label in the preview. These are not valid postage.';if(sampleReady&&!result.querySelector('#practice-inline-label-preview')){const inline=preview.cloneNode(true);inline.id='practice-inline-label-preview';inline.hidden=false;result.querySelector('h3')?.after(inline);}}
   }
-  mark();const observer=new MutationObserver(mark);observer.observe(document.body,{childList:true,subtree:true});document.addEventListener('shipsimple:state',mark);return {stop:()=>observer.disconnect()};
+  const lessons=initPracticeLessons({api,getContext,banner,openRegister,openMail,refreshContext,announce});
+  mark();const observer=new MutationObserver(mark);observer.observe(document.body,{childList:true,subtree:true});document.addEventListener('shipsimple:state',mark);return {stop:()=>{observer.disconnect();lessons.stop();}};
 }
