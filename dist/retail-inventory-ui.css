@@ -138,3 +138,19 @@ html[data-counter-theme=dark] #retail-inventory-dialog .ri-count-warning{backgro
 }
 
 @media screen{html[data-counter-large=true] body.cs-shell #retail-inventory-dialog .ri-field{font-size:19px}html[data-counter-large=true] body.cs-shell #retail-inventory-dialog :is(.ri-small,.ri-item-barcode,.ri-counts span,.ri-manage-copy,.ri-head p){font-size:18px}html[data-counter-large=true] body.cs-shell #retail-inventory-dialog :is(.ri-button,.ri-item-actions>.ri-button,.ri-stock-jobs>.ri-button,.ri-manage-actions>.ri-button,.ri-import-row-actions>.ri-button,.ri-item-values .ri-stock-edit,.ri-field input,.ri-field select,.ri-field textarea,.ri-manage>summary){font-size:20px;min-height:56px}}
+
+/* Column matching shares inventory controls and keeps samples readable on small registers. */
+#retail-inventory-dialog .ri-migration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;align-items:start}
+#retail-inventory-dialog .ri-migration-samples{overflow:auto;border:1px solid var(--ui-border,#d3dfdd);border-radius:14px;margin:12px 0 24px;padding:16px;background:var(--ui-surface,#fff)}
+#retail-inventory-dialog .ri-migration-samples table{width:100%;table-layout:fixed}
+#retail-inventory-dialog .ri-migration-samples :is(th,td){overflow-wrap:anywhere;text-align:left;vertical-align:top}
+#retail-inventory-dialog .ri-migration-saved{padding:16px 20px;margin:14px 0 22px;background:var(--ui-soft,#edf4f2);border-radius:14px}
+#retail-inventory-dialog .ri-migration-saved .ri-field{margin-bottom:12px}
+@media(max-width:760px){#retail-inventory-dialog .ri-migration-grid{grid-template-columns:minmax(0,1fr);gap:0}#retail-inventory-dialog .ri-migration-samples{padding:10px}}
+
+/* Match columns in one independently scrolling workspace; Close never scrolls away. */
+body.counter-station.cs-shell #retail-inventory-dialog[open][data-inventory-view="migration"]{display:flex;flex-direction:column;height:calc(100dvh - 32px);overflow:hidden}
+body.counter-station.cs-shell #retail-inventory-dialog[data-inventory-view="migration"]>.ri-head{flex:0 0 auto;position:relative;top:auto;z-index:5}
+body.counter-station.cs-shell #retail-inventory-dialog[data-inventory-view="migration"]>.import-draft-panel{flex:0 0 auto;max-height:24dvh;overflow:auto;margin:12px 20px;padding:12px 18px}
+body.counter-station.cs-shell #retail-inventory-dialog[data-inventory-view="migration"]>.ri-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+body.counter-station.cs-shell #retail-inventory-dialog[data-inventory-view="migration"]>.ri-foot{flex:0 0 auto;position:relative;bottom:auto;z-index:5}

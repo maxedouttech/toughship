@@ -8,7 +8,7 @@ export function removeVolatileImport(map,staffId,id){const entries=volatileImpor
 export function inventoryImportSourceContent(sourceRows){return (sourceRows||[]).filter(row=>!row.removed).map(row=>({editable:row.editable!==false,fields:Object.fromEntries(IMPORT_FIELDS.map(key=>[key,String(row.fields?.[key]??'')]))}));}
 export function inventoryImportDraft(preview,{editor,pendingCommit}={}){
   const sourceRows=(preview?.sourceRows||[]).map(row=>({line:row.line,editable:row.editable!==false,fields:Object.fromEntries(IMPORT_FIELDS.filter(key=>Object.hasOwn(row.fields||{},key)).map(key=>[key,String(row.fields[key]??'')])),...(row.removed?{removed:true}:{})}));
-  return {version:1,sourceRows,...(editor?{editor:{line:editor.line,fields:Object.fromEntries(IMPORT_FIELDS.filter(key=>key!=='item_id'&&Object.hasOwn(editor.fields||{},key)).map(key=>[key,String(editor.fields[key]??'')]))}}:{}),...(pendingCommit?{pendingCommit:copy(pendingCommit)}:{})};
+  return {version:1,sourceRows,...(preview?.migration?{migration:copy(preview.migration)}:{}),...(editor?{editor:{line:editor.line,fields:Object.fromEntries(IMPORT_FIELDS.filter(key=>key!=='item_id'&&Object.hasOwn(editor.fields||{},key)).map(key=>[key,String(editor.fields[key]??'')]))}}:{}),...(pendingCommit?{pendingCommit:copy(pendingCommit)}:{})};
 }
 export function rebuildInventoryCsv(sourceRows,{edits=[],removedLines=sourceRows.filter(row=>row.removed).map(row=>row.line)}={}){
   const patches=new Map(edits.map(edit=>[edit.line,edit.fields])),removed=new Set(removedLines),rows=sourceRows.map(row=>({...copy(row),fields:{...row.fields,...patches.get(row.line)},removed:removed.has(row.line)})),active=rows.filter(row=>!row.removed);
