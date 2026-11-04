@@ -36,14 +36,15 @@ test('original carrier scope rejects a permission-policy revision with unchanged
 
 for(const phase of ['encryption','native publication'])test('carrier policy change during '+phase+' preserves exact protected originals',async t=>{
   const root=await mkdtemp(path.join(os.tmpdir(),'shipsimple-carrier-entry241-'));
-  let hold=false;
-  const held=gate(),native=syntheticCipher('SYNTHETIC-carrier-entry241'),cipher={...native,async encrypt(value){if(hold&&phase==='encryption'){held.enter();await held.wait;}return native.encrypt(value);}};
+  let hold=false,unregister=()=>{};
+  const held=gate();
+  t.after(async()=>{held.release();unregister();assert.equal(path.dirname(path.resolve(root)),path.resolve(os.tmpdir()));assert.ok(path.basename(root).startsWith('shipsimple-carrier-entry241-'));await rm(root,{recursive:true,force:true});});
+  const native=syntheticCipher('SYNTHETIC-carrier-entry241'),cipher={...native,async encrypt(value){if(hold&&phase==='encryption'){held.enter();await held.wait;}return native.encrypt(value);}};
   const storage=await createCarrierCapabilitiesStore({directory:root,cipher,restrictPermissions:false}),f=scope();
   await storage.append(record(f.person,1),{expectedRevision:0,authorizeNow:f.access.check});
   const filename=path.join(root,'state.protected.json'),original=await readFile(filename);
   const controller={assertWritable(){return true;},async lockRecordWrite(){if(hold&&phase==='native publication'){held.enter();await held.wait;}return ()=>{};}};
-  const unregister=registerContinuityWriteRoot(root,controller);
-  t.after(async()=>{held.release();unregister();assert.equal(path.dirname(path.resolve(root)),path.resolve(os.tmpdir()));assert.ok(path.basename(root).startsWith('shipsimple-carrier-entry241-'));await rm(root,{recursive:true,force:true});});
+  unregister=registerContinuityWriteRoot(root,controller);
   hold=true;
   const saving=runContinuityOperation(controller,{id:randomUUID()},()=>storage.append(record(f.person,2),{expectedRevision:1,authorizeNow:f.access.check}));
   await held.entered;f.change();held.release();
