@@ -1,12 +1,14 @@
+import {createQaRunner} from '../scripts/qa/runner.mjs';
+const qaToolchain=await createQaRunner(import.meta.url);
 import {spawn,execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
-const run=promisify(execFile),root=path.dirname(path.dirname(fileURLToPath(import.meta.url))),out=path.join(root,'output/playwright'),npx='C:/Program Files/nodejs/node_modules/npm/bin/npx-cli.js',label=process.env.UI219_RUN_LABEL||'ui-ease219-counter',session=label+'-'+Date.now(),fixture=spawn(process.execPath,['tests/register217-browser-server.mjs'],{cwd:root,windowsHide:true,stdio:['ignore','pipe','pipe']}),summary={startedAt:new Date().toISOString(),memoryOnly:true,realStoreTouched:false,session,cleanup:{}};
+const run=promisify(execFile),root=path.dirname(path.dirname(fileURLToPath(import.meta.url))),out=path.join(root,'output/playwright'),label=process.env.UI219_RUN_LABEL||'ui-ease219-counter',session=label+'-'+Date.now(),fixture=spawn(process.execPath,['tests/register217-browser-server.mjs'],{cwd:root,windowsHide:true,stdio:['ignore','pipe','pipe']}),summary={toolchain:qaToolchain.evidence,startedAt:new Date().toISOString(),memoryOnly:true,realStoreTouched:false,session,cleanup:{}};
 let metadata,stdout='',stderr='',opened=false;fixture.stdout.on('data',data=>stdout+=data);fixture.stderr.on('data',data=>stderr+=data);await mkdir(out,{recursive:true});
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms)),extract=raw=>{const match=raw.match(/### Result\s*\r?\n([^\r\n]+)/);return match?JSON.parse(match[1]):null;};
-const cli=async(args,name)=>{let r;try{r=await run(process.execPath,[npx,'--yes','--package','@playwright/cli','playwright-cli','--session',session,...args],{cwd:root,windowsHide:true,maxBuffer:30*1024*1024,timeout:180000});}catch(error){if(!error.stdout)throw error;r={stdout:error.stdout,stderr:error.stderr||''};}if(name)await writeFile(path.join(out,label+'-'+name+'.log'),r.stdout+r.stderr);return r.stdout;};
+const cli=async(args,name)=>{let r;try{r=await qaToolchain.exec(session,args,{cwd:root,windowsHide:true,maxBuffer:30*1024*1024,timeout:180000});}catch(error){if(!error.stdout)throw error;r={stdout:error.stdout,stderr:error.stderr||''};}if(name)await writeFile(path.join(out,label+'-'+name+'.log'),r.stdout+r.stderr);return r.stdout;};
 try{
  for(let i=0;i<200&&!stdout.includes('\n');i++){if(fixture.exitCode!==null)throw Error('Fixture failed: '+stderr);await pause(100);}metadata=JSON.parse(stdout.split('\n')[0]);if(!metadata.memoryOnly||metadata.nodes.some(n=>['4173','4174'].includes(new URL(n.origin).port)))throw Error('Unsafe fixture');summary.fixture=metadata;
  await cli(['open',metadata.nodes[0].origin+'/','--browser','chrome','--headed'],'open');opened=true;await cli(['snapshot'],'initial-snapshot');

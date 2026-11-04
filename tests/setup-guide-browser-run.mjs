@@ -1,3 +1,5 @@
+import {createQaRunner} from '../scripts/qa/runner.mjs';
+const qaToolchain=await createQaRunner(import.meta.url);
 // One command, actual local app, disposable in-memory profiles, and explicit cleanup.
 import {spawn,execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -5,10 +7,10 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 
-const run=promisify(execFile),root=path.dirname(path.dirname(fileURLToPath(import.meta.url))),out=path.join(root,'output/playwright'),npx=process.env.SETUP_GUIDE_NPX_CLI||'C:/Program Files/nodejs/node_modules/npm/bin/npx-cli.js',session='setupguideqa-'+Date.now(),summary={startedAt:new Date().toISOString(),memoryOnly:true,realStoreTouched:false,session,cohorts:{},cleanup:{}},fixture=spawn(process.execPath,['tests/setup-guide-browser-server.mjs'],{cwd:root,windowsHide:true,stdio:['ignore','pipe','pipe']});
+const run=promisify(execFile),root=path.dirname(path.dirname(fileURLToPath(import.meta.url))),out=path.join(root,'output/playwright'),session='setupguideqa-'+Date.now(),summary={toolchain:qaToolchain.evidence,startedAt:new Date().toISOString(),memoryOnly:true,realStoreTouched:false,session,cohorts:{},cleanup:{}},fixture=spawn(process.execPath,['tests/setup-guide-browser-server.mjs'],{cwd:root,windowsHide:true,stdio:['ignore','pipe','pipe']});
 await mkdir(out,{recursive:true});let metadata,fixtureOutput='',fixtureErrors='',opened=false;
 fixture.stdout.on('data',value=>fixtureOutput+=value);fixture.stderr.on('data',value=>fixtureErrors+=value);
-const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms)),cli=async(args,log)=>{let result;try{result=await run(process.execPath,[npx,'--yes','--package','@playwright/cli','playwright-cli','--session',session,...args],{cwd:root,windowsHide:true,maxBuffer:12*1024*1024,timeout:120000});}catch(error){if(!error.stdout)throw error;result={stdout:error.stdout,stderr:error.stderr||''};}if(log)await writeFile(path.join(out,log),result.stdout+result.stderr);return result.stdout;},extract=raw=>{const match=raw.match(/### Result\s*\r?\n([^\r\n]+)/);return match?JSON.parse(match[1]):null;};
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms)),cli=async(args,log)=>{let result;try{result=await qaToolchain.exec(session,args,{cwd:root,windowsHide:true,maxBuffer:12*1024*1024,timeout:120000});}catch(error){if(!error.stdout)throw error;result={stdout:error.stdout,stderr:error.stderr||''};}if(log)await writeFile(path.join(out,log),result.stdout+result.stderr);return result.stdout;},extract=raw=>{const match=raw.match(/### Result\s*\r?\n([^\r\n]+)/);return match?JSON.parse(match[1]):null;};
 try{
  for(let i=0;i<100&&!fixtureOutput.includes('\n');i++){if(fixture.exitCode!==null)throw Error('Fixture startup failed: '+fixtureErrors);await pause(100);}metadata=JSON.parse(fixtureOutput.split('\n')[0]);if(!metadata.memoryOnly||metadata.nodes.some(n=>[4173,4174].includes(n.port)))throw Error('Unsafe fixture allocation');summary.fixture=metadata;
  await cli(['open','about:blank','--browser','chrome','--headed'],'setup-guide-browser-open.log');opened=true;await cli(['goto',metadata.nodes[0].origin+'/'],'setup-guide-browser-initial-snapshot.log');

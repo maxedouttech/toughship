@@ -5,6 +5,14 @@ These tracked scripts replace release-specific scripts previously kept only in
 the ignored output folder. They are developer tools, not counter staff menus.
 Historical output remains historical evidence; no 2.33 counts become 2.34 results.
 
+Before validation, provision the pinned developer QA toolchain with
+`node scripts/qa/provision.mjs`, then check `node scripts/qa/toolchain.mjs`.
+See docs/implementation/A05-Reproducible-QA-Toolchain.md for exact versions,
+clean-source setup, the separately labelled system-Chrome mode and signing
+custody boundaries. This changes no installed counter runtime or normal Chrome.
+Current-policy proofs also bind QA helpers/lock/package/browser content before
+and after execution; all existing application/test/data/cleanup guards remain.
+
 1. Freeze runtime source and tests. Run the complete Node suite with
    `runtime/node.exe scripts/release/run-node-validation.mjs SOURCE_ROOT VERSION
    output/UNIQUE-node-proof.json output/UNIQUE-node.log`.
@@ -57,9 +65,10 @@ Still requires acceptance
 -------------------------
 
 The generic updater has guarded dry-run and failure tests. Those tests do not
-prove an actual store update or a clean Windows installation. Current legacy
-browser runners use a dynamically resolved @playwright/cli; the toolchain is not
-fully pinned. Clean-clone provisioning of the signed Node runtime, a verified
+prove an actual store update or a clean Windows installation. The browser QA
+chain is pinned and has an isolated clean-source provisioning rehearsal; that
+does not commission an installed store. Acquisition of the reviewed signed Node
+development/runtime distribution, a verified
 application signing service/certificate, a real guarded standalone upgrade and
 coordinated shared-store upgrades remain open. No script here obtains credentials,
 signs an app, changes a live register, or claims physical acceptance by itself.

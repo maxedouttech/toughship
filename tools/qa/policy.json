@@ -1,0 +1,28 @@
+{
+  "format": "shipsimple-qa-policy-v1",
+  "node": "23.9.0",
+  "npm": "10.9.2",
+  "platform": "win32",
+  "arch": "x64",
+  "packages": {
+    "@playwright/cli": "0.1.23",
+    "playwright": "1.65.0-alpha-2026-10-30",
+    "playwright-core": "1.65.0-alpha-2026-10-30"
+  },
+  "browser": {
+    "name": "chromium",
+    "revision": "1252",
+    "version": "157.0.8103.15",
+    "mode": "managed",
+    "artifacts": [
+      "chromium-1252",
+      "ffmpeg-1013",
+      "winldd-1007"
+    ]
+  },
+  "cache": ".cache",
+  "packageInventory": "package-files.json",
+  "browserInventory": "browser-win32-x64-files.json",
+  "packagePlanSha256": "892baf3600bd703df3df662a7f9e4e539bf884dfdafb78639e3a2f5dbcebd6b5",
+  "lockPlanSha256": "7cc68433b419a711cd76e103d826732b25210e9b799f4f22c39fbfd7f351db6f"
+}

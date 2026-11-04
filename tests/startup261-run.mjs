@@ -1,12 +1,14 @@
+import {createQaRunner} from '../scripts/qa/runner.mjs';
+const qaToolchain=await createQaRunner(import.meta.url);
 import {spawn,execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {mkdir,writeFile,rm,realpath} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-const run=promisify(execFile),npx='C:/Program Files/nodejs/node_modules/npm/bin/npx-cli.js',label='startup261',session=label+'-'+Date.now(),out='output/playwright',runtime=process.env.STARTUP261_APP_ROOT?path.join(process.env.STARTUP261_APP_ROOT,'runtime/node.exe'):process.execPath;
-const fixture=spawn(runtime,['tests/startup261-server.mjs'],{windowsHide:true,stdio:['ignore','pipe','pipe']}),summary={actualFullApp:true,diskProtected:true,realStoreTouched:false,startedAt:new Date().toISOString()};let stdout='',stderr='',metadata,opened=false;fixture.stdout.on('data',b=>stdout+=b);fixture.stderr.on('data',b=>stderr+=b);await mkdir(out,{recursive:true});
+const run=promisify(execFile),label='startup261',session=label+'-'+Date.now(),out='output/playwright',runtime=process.env.STARTUP261_APP_ROOT?path.join(process.env.STARTUP261_APP_ROOT,'runtime/node.exe'):process.execPath;
+const fixture=spawn(runtime,['tests/startup261-server.mjs'],{windowsHide:true,stdio:['ignore','pipe','pipe']}),summary={toolchain:qaToolchain.evidence,actualFullApp:true,diskProtected:true,realStoreTouched:false,startedAt:new Date().toISOString()};let stdout='',stderr='',metadata,opened=false;fixture.stdout.on('data',b=>stdout+=b);fixture.stderr.on('data',b=>stderr+=b);await mkdir(out,{recursive:true});
 const pause=ms=>new Promise(r=>setTimeout(r,ms)),extract=raw=>{const m=raw.match(/### Result\s*\r?\n([^\r\n]+)/);return m?JSON.parse(m[1]):null;};
-async function cli(args,name){let result;try{result=await run(process.execPath,[npx,'--yes','--package','@playwright/cli','playwright-cli','--session',session,...args],{windowsHide:true,timeout:240000,maxBuffer:30*1024*1024});}catch(error){if(!error.stdout)throw error;result={stdout:error.stdout,stderr:error.stderr||''};}if(name)await writeFile(out+'/'+label+'-'+name+'.log',result.stdout+result.stderr);return result.stdout;}
+async function cli(args,name){let result;try{result=await qaToolchain.exec(session,args,{windowsHide:true,timeout:240000,maxBuffer:30*1024*1024});}catch(error){if(!error.stdout)throw error;result={stdout:error.stdout,stderr:error.stderr||''};}if(name)await writeFile(out+'/'+label+'-'+name+'.log',result.stdout+result.stderr);return result.stdout;}
 try{
  for(let i=0;i<450&&!stdout.includes('\n');i++){if(fixture.exitCode!==null)throw Error(stderr);await pause(100);}metadata=JSON.parse(stdout.split('\n')[0]);
  if(!metadata.diskProtected||!metadata.defaultStaffPolicy||metadata.nodes.some(n=>[4173,4174,4175].includes(n.port)||!n.freshProof.directoryAbsentBeforeBoot||n.freshProof.staffSeeded||n.freshProof.ownerSeeded||n.freshProof.identityPolicyOverridden||n.freshProof.customApi))throw Error('A genuinely empty production disk bootstrap is required.');

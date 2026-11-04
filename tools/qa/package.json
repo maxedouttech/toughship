@@ -1,0 +1,13 @@
+{
+  "name": "shipsimple-qa-toolchain",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pinned developer-only ShipSimple browser validation tools; never packaged as runtime dependencies.",
+  "packageManager": "npm@10.9.2",
+  "engines": {
+    "node": "23.9.0"
+  },
+  "devDependencies": {
+    "@playwright/cli": "0.1.23"
+  }
+}

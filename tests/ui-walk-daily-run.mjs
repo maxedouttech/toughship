@@ -1,3 +1,5 @@
+import {createQaRunner} from '../scripts/qa/runner.mjs';
+const qaToolchain=await createQaRunner(import.meta.url);
 // Current counter regression against a disposable local app; no live store or devices.
 import {spawn,execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -6,12 +8,12 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 
-const root=path.dirname(path.dirname(fileURLToPath(import.meta.url))),out=path.join(root,'output/playwright'),run=promisify(execFile),npx='C:/Program Files/nodejs/node_modules/npm/bin/npx-cli.js',session='daily-current-'+Date.now(),pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const root=path.dirname(path.dirname(fileURLToPath(import.meta.url))),out=path.join(root,'output/playwright'),run=promisify(execFile),session='daily-current-'+Date.now(),pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const sourceFiles=['server.mjs','package.json',...(await readdir(path.join(root,'dist'),{recursive:true})).filter(file=>/\.(?:mjs|css|html)$/.test(file)).map(file=>'dist/'+file.replaceAll('\\','/')),...(await readdir(path.join(root,'lib'),{recursive:true})).filter(file=>file.endsWith('.mjs')).map(file=>'lib/'+file.replaceAll('\\','/'))].sort();
 const hashes=async()=>Object.fromEntries(await Promise.all(sourceFiles.map(async file=>{try{return [file,createHash('sha256').update(await readFile(path.join(root,file))).digest('hex')];}catch{return [file,null];}})));
-const summary={startedAt:new Date().toISOString(),memoryOnly:true,realStoreTouched:false,realAccounts:false,physicalPrinter:false,session,sourceHashes:await hashes(),cohorts:{},cleanup:{}};
+const summary={toolchain:qaToolchain.evidence,startedAt:new Date().toISOString(),memoryOnly:true,realStoreTouched:false,realAccounts:false,physicalPrinter:false,session,sourceHashes:await hashes(),cohorts:{},cleanup:{}};
 await mkdir(out,{recursive:true});const fixture=spawn(process.execPath,['tests/ui-walk-daily-server.mjs'],{cwd:root,windowsHide:true,stdio:['ignore','pipe','pipe']});let errors='',metadata,opened=false;fixture.stderr.on('data',chunk=>errors+=chunk);
-const cli=async(args,log)=>{let result;try{result=await run(process.execPath,[npx,'--yes','--package','@playwright/cli','playwright-cli','--session',session,...args],{cwd:root,windowsHide:true,maxBuffer:12*1024*1024,timeout:180000});}catch(error){if(!error.stdout)throw error;result={stdout:error.stdout,stderr:error.stderr||''};}if(log)await writeFile(path.join(out,log),result.stdout+result.stderr);return result.stdout;},extract=raw=>{const match=raw.match(/### Result\s*\r?\n([^\r\n]+)/);return match?JSON.parse(match[1]):null;};
+const cli=async(args,log)=>{let result;try{result=await qaToolchain.exec(session,args,{cwd:root,windowsHide:true,maxBuffer:12*1024*1024,timeout:180000});}catch(error){if(!error.stdout)throw error;result={stdout:error.stdout,stderr:error.stderr||''};}if(log)await writeFile(path.join(out,log),result.stdout+result.stderr);return result.stdout;},extract=raw=>{const match=raw.match(/### Result\s*\r?\n([^\r\n]+)/);return match?JSON.parse(match[1]):null;};
 try{
  for(let i=0;i<150;i++){if(fixture.exitCode!==null)throw Error('Daily fixture startup failed: '+errors);try{const value=JSON.parse(await readFile(path.join(root,'output/ui-walk-daily-fixture.json'),'utf8'));if(value.pid===fixture.pid){metadata=value;break;}}catch{}await pause(100);}if(!metadata?.isolated||metadata.requireStaffIdentity!==true||[4173,4174].includes(metadata.port))throw Error('Fresh disposable daily fixture required');const origin='http://127.0.0.1:'+metadata.port;summary.fixture={...metadata,origin};
  await cli(['open','about:blank','--browser','chrome','--headed'],'daily-current-open.log');opened=true;

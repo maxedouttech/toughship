@@ -1,13 +1,15 @@
+import {createQaRunner} from '../scripts/qa/runner.mjs';
+const qaToolchain=await createQaRunner(import.meta.url);
 import {spawn,execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {connect} from 'node:net';
-const run=promisify(execFile),npx='C:/Program Files/nodejs/node_modules/npm/bin/npx-cli.js',label='find233',session=label+'-'+Date.now(),out='output/playwright';
-const fixture=spawn(process.execPath,['tests/find233-server.mjs'],{windowsHide:true,stdio:['ignore','pipe','pipe']}),summary={memoryOnly:true,actualFullApp:true,actualTls:true,realStoreTouched:false,startedAt:new Date().toISOString()};
+const run=promisify(execFile),label='find233',session=label+'-'+Date.now(),out='output/playwright';
+const fixture=spawn(process.execPath,['tests/find233-server.mjs'],{windowsHide:true,stdio:['ignore','pipe','pipe']}),summary={toolchain:qaToolchain.evidence,memoryOnly:true,actualFullApp:true,actualTls:true,realStoreTouched:false,startedAt:new Date().toISOString()};
 let stdout='',stderr='',metadata,opened=false;fixture.stdout.on('data',b=>stdout+=b);fixture.stderr.on('data',b=>stderr+=b);await mkdir(out,{recursive:true});
 const pause=ms=>new Promise(r=>setTimeout(r,ms)),extract=raw=>{const match=raw.match(/### Result\s*\r?\n([^\r\n]+)/);return match?JSON.parse(match[1]):null;};
 const portOpen=origin=>new Promise(resolve=>{const socket=connect({host:'127.0.0.1',port:Number(new URL(origin).port)});let done=false;const finish=value=>{if(done)return;done=true;socket.destroy();resolve(value);};socket.once('connect',()=>finish(true));socket.once('error',()=>finish(false));socket.setTimeout(1000,()=>finish(true));});
-async function cli(args,name){let result;try{result=await run(process.execPath,[npx,'--yes','--package','@playwright/cli','playwright-cli','--session',session,...args],{windowsHide:true,timeout:180000,maxBuffer:30*1024*1024});}catch(error){if(!error.stdout)throw error;result={stdout:error.stdout,stderr:error.stderr||''};}if(name)await writeFile(out+'/'+label+'-'+name+'.log',result.stdout+result.stderr);return result.stdout;}
+async function cli(args,name){let result;try{result=await qaToolchain.exec(session,args,{windowsHide:true,timeout:180000,maxBuffer:30*1024*1024});}catch(error){if(!error.stdout)throw error;result={stdout:error.stdout,stderr:error.stderr||''};}if(name)await writeFile(out+'/'+label+'-'+name+'.log',result.stdout+result.stderr);return result.stdout;}
 try{
  for(let i=0;i<300&&!stdout.includes('\n');i++){if(fixture.exitCode!==null)throw Error(stderr);await pause(100);}metadata=JSON.parse(stdout.split('\n')[0]);
  if(!metadata.memoryOnly||!metadata.actualFullApp||!metadata.actualTls||metadata.fixedTrustedFixtureIdentities||metadata.nodes.length!==3||metadata.nodes.some(n=>[4173,4174,4175].includes(Number(new URL(n.origin).port))))throw Error('Disposable three-node paired TLS app required');summary.fixture=metadata;

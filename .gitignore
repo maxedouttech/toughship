@@ -1,5 +1,6 @@
 output/
 node_modules/
+tools/qa/.cache/
 .sites-local/
 .playwright-cli/
 *.tar.gz

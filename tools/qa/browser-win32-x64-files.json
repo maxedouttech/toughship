@@ -1,0 +1,1554 @@
+{
+  "format": "shipsimple-qa-browser-inventory-v1",
+  "platform": "win32",
+  "arch": "x64",
+  "artifacts": [
+    "chromium-1252",
+    "ffmpeg-1013",
+    "winldd-1007"
+  ],
+  "executable": "chromium-1252/chrome-win64/chrome.exe",
+  "version": "157.0.8103.15",
+  "files": [
+    {
+      "path": "chromium-1252/chrome-win64/157.0.8103.15.manifest",
+      "sha256": "a433ad8a780dcb6cbc2970cf2f51684a9aad6f280eaab89cb0ef5a28478ab274",
+      "bytes": 226
+    },
+    {
+      "path": "chromium-1252/chrome-win64/ABOUT",
+      "sha256": "122b32f3ee3f1e8d65c774f5257fc6cc2127b666148ced0ce2efa3ea57e1d93c",
+      "bytes": 257
+    },
+    {
+      "path": "chromium-1252/chrome-win64/chrome.dll",
+      "sha256": "97c0016b9e9002f0fc494ddc76f0624bf40f9ce5ab5c0714e810134a2d242192",
+      "bytes": 308544512
+    },
+    {
+      "path": "chromium-1252/chrome-win64/chrome.exe",
+      "sha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21",
+      "bytes": 4105728
+    },
+    {
+      "path": "chromium-1252/chrome-win64/chrome_100_percent.pak",
+      "sha256": "e75c1cb09ff1b9f6e090a5fa4b5857b852dbcfc0d9372106057930d78e2b962d",
+      "bytes": 580473
+    },
+    {
+      "path": "chromium-1252/chrome-win64/chrome_200_percent.pak",
+      "sha256": "ca7aa8fffba011ed2eee75cbc4808e8c57ef34c42bc852d691e9e84f76caf54d",
+      "bytes": 934209
+    },
+    {
+      "path": "chromium-1252/chrome-win64/chrome_elf.dll",
+      "sha256": "0894468568d71a1ce8282fa4782b532581ea127dfec5fe7333256b9f5dc1ace8",
+      "bytes": 2820608
+    },
+    {
+      "path": "chromium-1252/chrome-win64/chrome_proxy.exe",
+      "sha256": "906305f8c8370cffbc3d86d0b7b4c0e9c6897d81865bc5ea7872b49c0eff9e23",
+      "bytes": 2583552
+    },
+    {
+      "path": "chromium-1252/chrome-win64/chrome_pwa_launcher.exe",
+      "sha256": "cfd444f389e148423d6b52214e601b6ae1ef1853a51fddd2af9e1c745d22c382",
+      "bytes": 2868224
+    },
+    {
+      "path": "chromium-1252/chrome-win64/chrome_wer.dll",
+      "sha256": "4724b440ba09b7e1884f33ebea196ae498140320ba13fb397f3b76922d233cc5",
+      "bytes": 115200
+    },
+    {
+      "path": "chromium-1252/chrome-win64/D3DCompiler_47.dll",
+      "sha256": "f5c95e919b4ffa1ac71049cd45b9f986d2965e6888395ca2806337985334fa56",
+      "bytes": 4753864
+    },
+    {
+      "path": "chromium-1252/chrome-win64/dxcompiler.dll",
+      "sha256": "37fa55592771718e2aad7cf5ea99bee119209cce631e8cb74b94c37a8ac6f958",
+      "bytes": 25999872
+    },
+    {
+      "path": "chromium-1252/chrome-win64/elevated_tracing_service.exe",
+      "sha256": "9750a072a76eef85835b95b07b8e56befe3560d653e142985f58f2cc2c6dfb9f",
+      "bytes": 4537344
+    },
+    {
+      "path": "chromium-1252/chrome-win64/elevation_service.exe",
+      "sha256": "bdd84063a15e0ac0e9b63cd9f04dcf17c943f18bd4b881615d880f194a51eb99",
+      "bytes": 3911168
+    },
+    {
+      "path": "chromium-1252/chrome-win64/First Run",
+      "sha256": "839adbaaca1c43dd4575c502ada96ebb4651f1a69b6fc5e42679beb47584181e",
+      "bytes": 8
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-af.hyb",
+      "sha256": "5487ee44a4cd706d0086522e90c59c76cdf2ac68ce506fd3eae6054b9220c0cf",
+      "bytes": 72640
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-as.hyb",
+      "sha256": "c2784e33158a807135850f7125a7eaabe472b3cfc7afb82c74f02da69ea250fe",
+      "bytes": 703
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-be.hyb",
+      "sha256": "25b7cfa039f82ac92990e1789de40988d490db9b613852fb24036b38ff87893c",
+      "bytes": 6098
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-bg.hyb",
+      "sha256": "7593f0395081e3eeb2d8516d10746608afd826cffd4e7e37d53936993d200a13",
+      "bytes": 3467
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-bn.hyb",
+      "sha256": "c2784e33158a807135850f7125a7eaabe472b3cfc7afb82c74f02da69ea250fe",
+      "bytes": 703
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-cs.hyb",
+      "sha256": "97a4755fe9e653a08969f1933e3db19c712078b227bd5aa6799093abc5a0edc3",
+      "bytes": 64245
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-cu.hyb",
+      "sha256": "2baee19d5024ff87dcf3a1b9d0da1b3ac5a1e506adeead3b96a4de5395d0290e",
+      "bytes": 52842
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-cy.hyb",
+      "sha256": "4d0569fe2f4b41b3164cf610310e1d996fd2c553cc39de6062e50f4e033cc207",
+      "bytes": 35913
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-da.hyb",
+      "sha256": "86fdfc8db62cdaa11f615dad3712da1f4708294e029a4aad0fc285d4ea16c4bd",
+      "bytes": 6967
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-de-1901.hyb",
+      "sha256": "8c5fa4b29519d17593e923bc6a9a284df7a6d07fac42f897110b8fb2e0baeef5",
+      "bytes": 121393
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-de-1996.hyb",
+      "sha256": "d673805547a0228d2f57a5ad551b8760cfcc521f38c49284ed3976e3515bca49",
+      "bytes": 120412
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-de-ch-1901.hyb",
+      "sha256": "8223a912160354e05735522fdb339dc59b353ad5d1e4f4cfa94898dc348e748f",
+      "bytes": 120218
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-el.hyb",
+      "sha256": "76ae3454fb0045adb83094832578aa4749ce4dc694c4edcf85b419c1e2d9bcd3",
+      "bytes": 4219
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-en-gb.hyb",
+      "sha256": "ae4b78009d18e849d87458677151ee3aad1608ad72ec050dfd2421d22e7d031f",
+      "bytes": 46607
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-en-us.hyb",
+      "sha256": "03727cd6f4aa71b203c4c74ca6987ac7d87f13037337ac6f4b6996c2a0dc5f8c",
+      "bytes": 59802
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-es.hyb",
+      "sha256": "137461792537a2e56a6475e81e2b9ad7a2bdabf1f4738fae186dca3022357349",
+      "bytes": 14995
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-et.hyb",
+      "sha256": "10079c66014dd2e6abfef5a018e6553fd5a036afb96bd2a235440a188f88b15e",
+      "bytes": 21421
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-eu.hyb",
+      "sha256": "e2778a4fc7b8f064a32b6a44bc29f10e264d9d6214b8edb8ebd1f5f6d68e2eb2",
+      "bytes": 665
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-fr.hyb",
+      "sha256": "00bd8b2d398d77575da2bfbbc5ec641aad7f2a87d4a31186ec169e85a27de5b7",
+      "bytes": 8165
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-ga.hyb",
+      "sha256": "1e3043f395bfb2a4c43d0480ba2f168ed622881cc3482359ca6e99821e983be8",
+      "bytes": 35824
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-gl.hyb",
+      "sha256": "89d98eff14e2cf1c2314efdf392339e62d7e786f100202a7377bf7b22095a0c5",
+      "bytes": 9289
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-gu.hyb",
+      "sha256": "af0edb67c2219b803c3eb6c1dee6f2d41a3fe00468a9da8be8ef5056d701abf3",
+      "bytes": 655
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-hi.hyb",
+      "sha256": "f4df224d459fd111698dd5a13613c5bbf0ed11f04278d60230d028010eac0c42",
+      "bytes": 687
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-hr.hyb",
+      "sha256": "d5f066a5657f1d7c39d053956df204b7926f40d2fe4f69573af09d909066e26c",
+      "bytes": 3031
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-hu.hyb",
+      "sha256": "8b3a16268cc932b226c17ff405b3cfb6eb38a9511a2043d653dc03729efceac1",
+      "bytes": 317251
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-hy.hyb",
+      "sha256": "9b34dfca85cb27546829f104f137757efb274934c1e9d4991f55ad564962a76a",
+      "bytes": 605
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-it.hyb",
+      "sha256": "f9c027d7fd44b01cd5e1cdf802e20c63560673098af18bea0930ba9af334e0f7",
+      "bytes": 2512
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-ka.hyb",
+      "sha256": "2472271c7955c67e9fdb86d0cd3c5d88f5e598da4f44b6741284b2bbcb2e4d52",
+      "bytes": 9996
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-kn.hyb",
+      "sha256": "2b999d0a152f804601aa8f38ff0d3a6e5949977bf1daa76fa888acae21526287",
+      "bytes": 711
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-la.hyb",
+      "sha256": "fd4b6f36135cd3b932e350ec2017dfd89d2e36ac226f54e4c8f2e4bc6db0593d",
+      "bytes": 1839
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-lt.hyb",
+      "sha256": "6fe2da26a96834fb9aecbe586d40f728df0ef676a4f235450054e66841b9e2ca",
+      "bytes": 7774
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-lv.hyb",
+      "sha256": "65962ccb5055e4c693e5ac493d6affdc810ec168eb2942f5705b7f4e464f9993",
+      "bytes": 38602
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-ml.hyb",
+      "sha256": "90572db8f49b01ec6a102732cdf14fc3f07d363cbe0d261103e583043164e888",
+      "bytes": 776
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-mn-cyrl.hyb",
+      "sha256": "0d2731f16aa2c90faec8e63260358cbccede403faf95e3af8c66bc2db0729ca0",
+      "bytes": 5142
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-mr.hyb",
+      "sha256": "f4df224d459fd111698dd5a13613c5bbf0ed11f04278d60230d028010eac0c42",
+      "bytes": 687
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-mul-ethi.hyb",
+      "sha256": "f2fac1bd069ffe5cd1112d94cc31137ed38a1b161093ecd74c9c1688428b688b",
+      "bytes": 3740
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-nb.hyb",
+      "sha256": "c2771fbb1bfff7db5e267dc7a4505a9675c6b98cfe7a8f7ae5686d7a5a2b3dd0",
+      "bytes": 145263
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-nl.hyb",
+      "sha256": "5ebde398944b461cf940f0520c5a49c0882b6f36f9ac5cda0538c8c8b44fb7ca",
+      "bytes": 77080
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-nn.hyb",
+      "sha256": "5bcbb58eaf65f13f6d039244d942f37c127344e3a0a2e6c32d08236945132809",
+      "bytes": 145263
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-or.hyb",
+      "sha256": "4e9cd302baffc4ea3e9652327ea24072ebf37b5c4fc0719292bdac10aaad665b",
+      "bytes": 647
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-pa.hyb",
+      "sha256": "470329d28faa484f945d78ffefb176dcb6f2032c753e25bc014106ad24b2c68a",
+      "bytes": 607
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-pt.hyb",
+      "sha256": "f6fbf1bcb260cc86256fc494f388f7b27d10865fbf8f61517dee25af4d58d6e8",
+      "bytes": 1414
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-ru.hyb",
+      "sha256": "336ce2048ffd31b7bcaf435e53badfaf0579e405042d49adbc0823f6be5f9614",
+      "bytes": 19886
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-sk.hyb",
+      "sha256": "138c5990961da21993653f54a413ddacb8921d6d70b892b7ca154d6e8ad2028c",
+      "bytes": 64103
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-sl.hyb",
+      "sha256": "ad746c68562603ac3b15e89da03c76e081c08e7d9c8d4c9f64763e53d696c77c",
+      "bytes": 6631
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-sq.hyb",
+      "sha256": "bc29c9401ce952414cbaebc5c8ee1d27c1706c6f77807b5ff713e2124438b3ca",
+      "bytes": 2013
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-sv.hyb",
+      "sha256": "56642aa5a37625ff9d034761d16b034d4ba5be74090cbd825956bbce2775ecd1",
+      "bytes": 72119
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-ta.hyb",
+      "sha256": "40fda94856a86f065de8baa6184ea63dcdb011ee4ca498a7c1fee44c99314c67",
+      "bytes": 554
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-te.hyb",
+      "sha256": "516fa9654fa3aeaab480d40eaf6ad78fc039086bd8edc144be3d59525edcac29",
+      "bytes": 703
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-tk.hyb",
+      "sha256": "77fdaed29bd842aaa976ab7ef81b617a15c0a2d1ebd1161c1bf26b79a108b5cd",
+      "bytes": 2712
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-uk.hyb",
+      "sha256": "1c626abe40d43f6d56a01b5b40305d7c7d6481f616eac00a3f3aaaaca8388786",
+      "bytes": 19417
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/hyph-und-ethi.hyb",
+      "sha256": "1de83cb787dfaf53fb7e6e8db3aae5008ad24ebdd28be02031306ea9e9f3e285",
+      "bytes": 3484
+    },
+    {
+      "path": "chromium-1252/chrome-win64/hyphen-data/manifest.json",
+      "sha256": "aeb0e502811ddb8d2561e81e2e82a013152d8b49de59e4b0c04669982138d641",
+      "bytes": 77
+    },
+    {
+      "path": "chromium-1252/chrome-win64/icudtl.dat",
+      "sha256": "02a01b3188b6a41a756f7322fdb5e6b5ca6573b327b01dfc8ed662d571a6f769",
+      "bytes": 10824432
+    },
+    {
+      "path": "chromium-1252/chrome-win64/IwaKeyDistribution/iwa-key-distribution.pb",
+      "sha256": "274f2cc20e5627c35d54cef0b5798f0a43bbc560fd52aa61a044a518c881a7d6",
+      "bytes": 3917
+    },
+    {
+      "path": "chromium-1252/chrome-win64/IwaKeyDistribution/manifest.json",
+      "sha256": "313d7ea9fb517aea7819f0f70ad56a26a7410cae164433ce80f9e88c5be4379c",
+      "bytes": 115
+    },
+    {
+      "path": "chromium-1252/chrome-win64/libEGL.dll",
+      "sha256": "466a30a9017fb1f6a78e63738f6ef4f3caec762f2eb6c3356461659bcad21721",
+      "bytes": 453120
+    },
+    {
+      "path": "chromium-1252/chrome-win64/libGLESv2.dll",
+      "sha256": "5cdc8f4ce239a7eaf5f68db8d0ead93c37baabd66063d39153a6ba080adf7968",
+      "bytes": 453120
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/af.pak",
+      "sha256": "92a86fbd713988a7ae8d2d0a55d8a2dc9530bec58bb9dddb4b8a4c45710bfb57",
+      "bytes": 572637
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/af_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/af_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/af_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/am.pak",
+      "sha256": "6a1dd6ba1c43abe4e5e5d465ca0277b942304fe3197461bbf2cc1382623c11f1",
+      "bytes": 925251
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/am_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/am_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/am_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ar.pak",
+      "sha256": "d270724ba7ee8a0e45332e8c13a17c974abafdd6591efcbd46327e8e658e23ef",
+      "bytes": 1027892
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ar_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ar_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ar_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/bg.pak",
+      "sha256": "f092e4e95a6e08148e5d82b3ba32305232b472bb071d71f327837fb36cd8757d",
+      "bytes": 1063420
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/bg_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/bg_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/bg_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/bn.pak",
+      "sha256": "6f6b8a33c62c07ead66f38699a11082096f6b3ebd6d15e64e2bb2308fbbb1693",
+      "bytes": 1353839
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/bn_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/bn_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/bn_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ca.pak",
+      "sha256": "8bfe2375ac2cf74557e6abdf32f36728dd7bf4151609a7969ea0414d56e65f11",
+      "bytes": 653978
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ca_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ca_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ca_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/cs.pak",
+      "sha256": "e9b9faa908b8c77eaa63f5e04e679466764d5439b27757e777726f32ca548e83",
+      "bytes": 671089
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/cs_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/cs_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/cs_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/da.pak",
+      "sha256": "a91845214c8e40f737e6076f9e9acc6db0c79c0cd3e85e410a8727db5810064b",
+      "bytes": 605929
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/da_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/da_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/da_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/de.pak",
+      "sha256": "f00ee4aa39a291948a1bf8afb0f074b1ff3013e317bf86893771e42e9bd137b9",
+      "bytes": 658567
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/de_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/de_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/de_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/el.pak",
+      "sha256": "d781f14548d6ad3862bf522d26a37df9525cfa4b5e8fbb737e54db2014e0326a",
+      "bytes": 1169252
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/el_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/el_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/el_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/en-GB.pak",
+      "sha256": "9f8f462fbbb75fa0c92ed05829fc280b496b045d93aff1592e492f71324357f8",
+      "bytes": 521753
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/en-GB_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/en-GB_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/en-GB_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/en-US.pak",
+      "sha256": "3127219b0b9793bde81531e1267873ea2f5cc8ec8714317a47b473ab8c2eb50c",
+      "bytes": 527774
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/en-US_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/en-US_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/en-US_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/es-419.pak",
+      "sha256": "5a386df08fac499c84d5d6fefccf3a7999c7ad0355689cbf17ceb9844ae96fd3",
+      "bytes": 639392
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/es-419_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/es-419_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/es-419_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/es.pak",
+      "sha256": "65e7154d2dcd13b0901ae0a24395ec6964896e5600ee0c64a93a624af50b3548",
+      "bytes": 635832
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/es_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/es_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/es_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/et.pak",
+      "sha256": "8d1b52e070de584e66566a4b94593e7e6b0ffa54f02e333f868f36d868183767",
+      "bytes": 582753
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/et_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/et_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/et_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/fa.pak",
+      "sha256": "dede96833c938d5cd1ffce7bb1bb4f9033906ad637b841e86215d156fe882d27",
+      "bytes": 960423
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/fa_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/fa_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/fa_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/fi.pak",
+      "sha256": "a8b3f685006c93b3ffedb43ef3e7b6fcdeb2c97f45da8fe7b3bc443e0bdf14ca",
+      "bytes": 591938
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/fi_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/fi_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/fi_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/fil.pak",
+      "sha256": "cfe56ff05d6ef8b70ab97473adbd48f49ec44870e2562f8c705ee8c8c9245b20",
+      "bytes": 668432
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/fil_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/fil_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/fil_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/fr.pak",
+      "sha256": "cb9f6e74a33658aaf9ec67a42daa112c69e1427d358c9a9588426f819efeae20",
+      "bytes": 695868
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/fr_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/fr_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/fr_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/gu.pak",
+      "sha256": "c509dc8f29efd34d28048e9651492ab83ec25068f5e63c494459a6933ed8991b",
+      "bytes": 1344949
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/gu_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/gu_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/gu_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/he.pak",
+      "sha256": "054cc5eaad28f229c41c8c432a065c31b76cc0fa6ccd4d790844e431d6f5b57f",
+      "bytes": 842281
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/he_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/he_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/he_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/hi.pak",
+      "sha256": "59ca4446c7504d801a8648e546f4cb3011e53220335f5df7c518dfa56f54112a",
+      "bytes": 1434867
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/hi_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/hi_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/hi_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/hr.pak",
+      "sha256": "b00e14e222e20a33b4be4651da0bab43b481b483b91c9b50080cd3e502da727d",
+      "bytes": 646565
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/hr_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/hr_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/hr_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/hu.pak",
+      "sha256": "28d3be86c1e6804e808e119cc5667e07da69ca61772a71bd21e98013dd9d3d17",
+      "bytes": 693221
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/hu_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/hu_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/hu_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/id.pak",
+      "sha256": "9bdacbe2859d2177006d86c776adadb26fd3e7257b318f0d31dd3c515bc90d14",
+      "bytes": 573464
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/id_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/id_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/id_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/it.pak",
+      "sha256": "b4dc62c19d0b856aa79995fee0a2cf65f8f3c97992dfe9d6b0732e76da44fe81",
+      "bytes": 633613
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/it_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/it_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/it_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ja.pak",
+      "sha256": "62bc8a49350fed95189ded2a01cf62714fc8553e598ae74f8fb7455c36aaf70c",
+      "bytes": 766555
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ja_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ja_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ja_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/kn.pak",
+      "sha256": "057985ed21a3bd39e898a0dc0a89bcfaf46a7c5d58b9358f3853bbff0b779d46",
+      "bytes": 1541913
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/kn_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/kn_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/kn_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ko.pak",
+      "sha256": "f217e7ee8c9127fa16a56c5d6bb9dbdb55c31899259bd9d13e8e7151e9420c26",
+      "bytes": 654102
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ko_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ko_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ko_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/lt.pak",
+      "sha256": "aa23e117814f507507456a1dd49dc1699379036401eea2eebfd6ae372f2b8578",
+      "bytes": 700985
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/lt_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/lt_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/lt_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/lv.pak",
+      "sha256": "ff3c6c4e4a52b87278fed64e21c82ded49158a69093d41e7305c92f4a61e0432",
+      "bytes": 698034
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/lv_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/lv_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/lv_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ml.pak",
+      "sha256": "a52b5d1429c6906f2da2ed244ec454c8d83f230936a088a4788b32ce9660bff8",
+      "bytes": 1587319
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ml_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ml_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ml_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/mr.pak",
+      "sha256": "a197c0592b92f9bb104216ef5e5d07f23dd7208aac709eb419b71442acf1ecd0",
+      "bytes": 1316332
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/mr_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/mr_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/mr_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ms.pak",
+      "sha256": "76b1b9626ef679cacad8f4cbc3fa17fb91db4a5dbff7f9768aee17c8f22168d8",
+      "bytes": 603203
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ms_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ms_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ms_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/nb.pak",
+      "sha256": "f5ac30384891f0e0bae6823334e8e0f05f8e6eeff15667ece00e1572343a1c5a",
+      "bytes": 575567
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/nb_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/nb_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/nb_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/nl.pak",
+      "sha256": "7502ee290b0d1400f7fff6216946ca2b70a080c25a19305a1dcfcdafaf525770",
+      "bytes": 601469
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/nl_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/nl_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/nl_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/pl.pak",
+      "sha256": "9885722236eb11dfaa836fd628d3e13f19e1bae686af250ea81ad7a5123b3860",
+      "bytes": 673257
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/pl_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/pl_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/pl_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/pt-BR.pak",
+      "sha256": "117116bb79a326ae0ddf66ee2b7395846c41074df4db881bc1177f6c2729b2ff",
+      "bytes": 629735
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/pt-BR_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/pt-BR_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/pt-BR_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/pt-PT.pak",
+      "sha256": "b2f542d66d7b77398f028e08749497edbe8bdc66944a4dc27e3ed5d588a344c3",
+      "bytes": 633131
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/pt-PT_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/pt-PT_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/pt-PT_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ro.pak",
+      "sha256": "5882d5f72f7754fa9c5bdd79e5414c7883dd15e8e8875cde763196b26fd218aa",
+      "bytes": 654821
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ro_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ro_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ro_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ru.pak",
+      "sha256": "eb2c3ef04f4891ae83e6e49072cb38e0d69491e2881b0166241d55bf4e5f0aa4",
+      "bytes": 1080745
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ru_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ru_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ru_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sk.pak",
+      "sha256": "201a9a645528fd4d6678782205d66e56b67f054adf4f9bb9cad50364f498c779",
+      "bytes": 682364
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sk_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sk_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sk_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sl.pak",
+      "sha256": "c50a34e075d3b3b71da0516089385c0751357c3678a2e93f440dfa56b296c599",
+      "bytes": 650722
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sl_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sl_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sl_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sr.pak",
+      "sha256": "24eb5e1cf63411b45eae19c71bc3ad8e29a9ae47402493112eef7b7921603a40",
+      "bytes": 1000443
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sr_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sr_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sr_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sv.pak",
+      "sha256": "cd250b2fbddbbfbd3744c1db07f637e91892002909bc2833fa48fc7017cc32f4",
+      "bytes": 584224
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sv_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sv_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sv_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sw.pak",
+      "sha256": "69d4260ec1ceb0442dace36eb5e7c274c1458f51660374b63811cf2c1721a074",
+      "bytes": 617841
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sw_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sw_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/sw_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ta.pak",
+      "sha256": "defe6fd1653cac80df10420a389e4227723cc70345886959933765896a7d8964",
+      "bytes": 1582115
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ta_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ta_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ta_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/te.pak",
+      "sha256": "52620927391668f90cfe250916dcdeef6db97b3a3eec27f05ba561add33c447b",
+      "bytes": 1466682
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/te_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/te_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/te_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/th.pak",
+      "sha256": "c3d01a65cc1a189acc8ed8835e35b0a56673aa91aa4c8f5740090bf715163122",
+      "bytes": 1227733
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/th_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/th_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/th_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/tr.pak",
+      "sha256": "687cfd8304a928d6b072e1c700af6349fdde71a06c37d464502cf4a316ba485b",
+      "bytes": 630266
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/tr_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/tr_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/tr_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/uk.pak",
+      "sha256": "91486457391724853e13b6b7f13f7238d3c42a010d638b96be79c11d232e9595",
+      "bytes": 1088644
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/uk_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/uk_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/uk_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ur.pak",
+      "sha256": "905ec97bf3ed742fe5160da03d23f95640d61e39d873c007f6e125de7d029cd7",
+      "bytes": 940881
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ur_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ur_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/ur_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/vi.pak",
+      "sha256": "2d33d514aa099e2ea6b2eab9d4ca43643aafeb27b81191d303105c7da8d5b9d5",
+      "bytes": 749932
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/vi_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/vi_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/vi_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/zh-CN.pak",
+      "sha256": "599942b835eda7e7dbae9c531ff5169140a6be2591307b3769d17816752cc878",
+      "bytes": 536627
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/zh-CN_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/zh-CN_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/zh-CN_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/zh-TW.pak",
+      "sha256": "5f980b429cd854e19ba4856304f256c3adea75da4cb0950d3881194857494007",
+      "bytes": 530570
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/zh-TW_FEMININE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/zh-TW_MASCULINE.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/locales/zh-TW_NEUTER.pak",
+      "sha256": "ca73097bd968b363b7145e86b64f3c595e533808b0763dc8863a27fc363cfa51",
+      "bytes": 18
+    },
+    {
+      "path": "chromium-1252/chrome-win64/MEIPreload/manifest.json",
+      "sha256": "44844cf3dde6e80087ae0e6bf0d9326d7ef7d23326d24ac83af0850be26923d2",
+      "bytes": 238
+    },
+    {
+      "path": "chromium-1252/chrome-win64/MEIPreload/preloaded_data.pb",
+      "sha256": "c6070a157b4e28d16fbccbd233e93846ddb070c85e1a1bc64469b7a5f1424fad",
+      "bytes": 8254
+    },
+    {
+      "path": "chromium-1252/chrome-win64/notification_helper.exe",
+      "sha256": "f39c20cf82390675f0e9b8cd10224947ae4e0b704b2ac2d850c203aeb901c64a",
+      "bytes": 2823168
+    },
+    {
+      "path": "chromium-1252/chrome-win64/resources/accessibility/reading_mode_gdocs_helper/content.js",
+      "sha256": "6c0aeaaf9a71ad68aa45764c111e70bb23aa0fbf406644a375b6b709cbbe4b6e",
+      "bytes": 439
+    },
+    {
+      "path": "chromium-1252/chrome-win64/resources/accessibility/reading_mode_gdocs_helper/gdocs_script.js",
+      "sha256": "d291adabcfcb1a4a4a2ffacdd9d04fdb473ab0d6903556bef7446be9c3646d86",
+      "bytes": 1425
+    },
+    {
+      "path": "chromium-1252/chrome-win64/resources/accessibility/reading_mode_gdocs_helper_manifest.json",
+      "sha256": "e08ec66003d34b68170294de994d1a1c7e80c3ffdd2669cebb77e3e3948010c0",
+      "bytes": 2400
+    },
+    {
+      "path": "chromium-1252/chrome-win64/resources.pak",
+      "sha256": "122659813b0fe2ff213303a5ed6fbe487a2d1f16f883c5a3bcea394830fe41cc",
+      "bytes": 24803010
+    },
+    {
+      "path": "chromium-1252/chrome-win64/setup.exe",
+      "sha256": "d74b4a4dea5350474f054b0fde4dcd4f123d667517b63453097a4f0c196b2967",
+      "bytes": 7044096
+    },
+    {
+      "path": "chromium-1252/chrome-win64/v8_context_snapshot.bin",
+      "sha256": "b439917731d9088c83079c6a6c490391ef21053624f883ee70d366603909d21d",
+      "bytes": 753096
+    },
+    {
+      "path": "chromium-1252/chrome-win64/vk_swiftshader.dll",
+      "sha256": "56d0dc731e99b1af35ee58e39a835ea5fece422cd4f7de420fd32373b56bee37",
+      "bytes": 5404160
+    },
+    {
+      "path": "chromium-1252/chrome-win64/vk_swiftshader_icd.json",
+      "sha256": "32d83ff113fef532a9f97e0d2831f8656628ab1c99e9060f0332b1532839afd9",
+      "bytes": 106
+    },
+    {
+      "path": "chromium-1252/chrome-win64/vulkan-1.dll",
+      "sha256": "f459dbcb3ac4b934637e0be02fd63fc3b1738ed553ac810c8641fe9819763918",
+      "bytes": 986112
+    },
+    {
+      "path": "ffmpeg-1013/COPYING.LGPLv2.1",
+      "sha256": "b634ab5640e258563c536e658cad87080553df6f34f62269a21d554844e58bfe",
+      "bytes": 26526
+    },
+    {
+      "path": "ffmpeg-1013/ffmpeg-win64.exe",
+      "sha256": "7ccd7bbff94976033f130c802c5aa40801f640d0e7dfb7de12984e88133f329b",
+      "bytes": 3998720
+    },
+    {
+      "path": "winldd-1007/PrintDeps.exe",
+      "sha256": "020bac54c953c65a0940b314c8afadd2854de2d83125e7b1393054fafd21f330",
+      "bytes": 258560
+    }
+  ]
+}

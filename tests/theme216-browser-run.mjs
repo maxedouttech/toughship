@@ -1,12 +1,14 @@
+import {createQaRunner} from '../scripts/qa/runner.mjs';
+const qaToolchain=await createQaRunner(import.meta.url);
 import {spawn,execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
-const run=promisify(execFile),root=path.dirname(path.dirname(fileURLToPath(import.meta.url))),out=path.join(root,'output/playwright'),npx='C:/Program Files/nodejs/node_modules/npm/bin/npx-cli.js',prefix=process.env.THEME216_RUN_LABEL||(process.env.THEME216_SETUP_ONLY==='1'?'theme216-setup':'theme216'),session=prefix+'-'+Date.now(),fixture=spawn(process.execPath,['tests/theme216-browser-server.mjs'],{cwd:root,windowsHide:true,stdio:['ignore','pipe','pipe']}),summary={startedAt:new Date().toISOString(),memoryOnly:true,realStoreTouched:false,session,cohorts:{},cleanup:{}};
+const run=promisify(execFile),root=path.dirname(path.dirname(fileURLToPath(import.meta.url))),out=path.join(root,'output/playwright'),prefix=process.env.THEME216_RUN_LABEL||(process.env.THEME216_SETUP_ONLY==='1'?'theme216-setup':'theme216'),session=prefix+'-'+Date.now(),fixture=spawn(process.execPath,['tests/theme216-browser-server.mjs'],{cwd:root,windowsHide:true,stdio:['ignore','pipe','pipe']}),summary={toolchain:qaToolchain.evidence,startedAt:new Date().toISOString(),memoryOnly:true,realStoreTouched:false,session,cohorts:{},cleanup:{}};
 let metadata,stdout='',stderr='',opened=false;fixture.stdout.on('data',data=>stdout+=data);fixture.stderr.on('data',data=>stderr+=data);await mkdir(out,{recursive:true});
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms)),extract=raw=>{const match=raw.match(/### Result\s*\r?\n([^\r\n]+)/);return match?JSON.parse(match[1]):null;};
-const cli=async(args,name)=>{let r;try{r=await run(process.execPath,[npx,'--yes','--package','@playwright/cli','playwright-cli','--session',session,...args],{cwd:root,windowsHide:true,maxBuffer:30*1024*1024,timeout:180000});}catch(error){if(!error.stdout)throw error;r={stdout:error.stdout,stderr:error.stderr||''};}if(name)await writeFile(path.join(out,prefix+'-'+name+'.log'),r.stdout+r.stderr);return r.stdout;};
+const cli=async(args,name)=>{let r;try{r=await qaToolchain.exec(session,args,{cwd:root,windowsHide:true,maxBuffer:30*1024*1024,timeout:180000});}catch(error){if(!error.stdout)throw error;r={stdout:error.stdout,stderr:error.stderr||''};}if(name)await writeFile(path.join(out,prefix+'-'+name+'.log'),r.stdout+r.stderr);return r.stdout;};
 try{
  for(let i=0;i<200&&!stdout.includes('\n');i++){if(fixture.exitCode!==null)throw Error('Fixture failed: '+stderr);await pause(100);}metadata=JSON.parse(stdout.split('\n')[0]);if(!metadata.memoryOnly||[4173,4174].includes(metadata.port))throw Error('Unsafe fixture');summary.fixture=metadata;
  await cli(['open',metadata.origin+'/','--browser','chrome','--headed'],'open');opened=true;await cli(['snapshot'],'initial-snapshot');await cli(['run-code','--filename','tests/theme216-browser-bootstrap.mjs'],'bootstrap');
