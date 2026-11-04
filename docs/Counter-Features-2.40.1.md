@@ -1,10 +1,10 @@
 # ShipSimple 2.40.1
 
-**Candidate: verification pending.** This maintenance update focuses on keeping an original service payment in agreement with later fee waivers and price corrections, including simultaneous work at different registers. The confirmed failure and final acceptance will be recorded in the version-specific validation report.
+This maintenance update keeps an original service payment in agreement with later fee waivers and price corrections, including simultaneous work at different registers. **Find original payment** opens the existing receipt without another payment cart. Recording that exact original payment remains a separate action. A conflicting or unclear fee stays on hold for owner review. Closing a private export clears its temporary download immediately. See the version-specific validation report for completed software checks and remaining store acceptance.
 
 Read the version-specific validation report before installation. Software checks, packaged-file identity and real-store account or equipment acceptance are recorded separately.
 
-This maintenance candidate also protects shipping-overview and tracking replies when the employee changes. Normal background refreshes keep a PIN being typed in the same owner-approval window. Closing that window clears the PIN, and an old approval cannot replace the current employee or interfere with a newer approval.
+This maintenance update also protects shipping-overview and tracking replies when the employee changes. Normal background refreshes keep a PIN being typed in the same owner-approval window. Closing that window clears the PIN, and an old approval cannot replace the current employee or interfere with a newer approval.
 
 **Store health & support** is an owner tool under Store settings. Its overview, opening and closing checks point to the existing tools for paid shipping without a saved result, drawer differences, carrier credits and overdue follow-up. Checking does not buy postage, take payment, print, repeat a job or clear a hold. A configured device and a saved test are described separately from a measured connection. Another register's hardware stays visibly unmeasured unless current evidence is available.
 
