@@ -13,3 +13,5 @@ Not yet implemented: authenticated encrypted shard storage, complete original so
 Each latest-body locator also records its exact original JSON byte length. That is only an input for a future complete logical-state measure; full root/map/working-state framing and old-schema normalization parity remain required. The exact map-name legend is bound so a later schema cannot silently reinterpret numeric locator kinds.
 
 Initial verification: ten new tests plus seventeen reader/original-proof regressions pass. Tests include genuine saved sale/refund originals, 205 later cart edits, two distinct historical uses of a legacy request UUID, point-read tamper/access fences, exact metadata byte accounting and 4,100 genuine settings events crossing a shard boundary. The settings workload is not a claim of large financial acceptance.
+
+The opened preview snapshots its bounded record/request tuples and family availability rather than retaining caller-mutable metadata. A caller's later mutation cannot redirect an original lookup. Membership handles are also captured before awaiting their original event. Two additional regressions cover both cases.
