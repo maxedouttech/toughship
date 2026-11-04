@@ -7,6 +7,7 @@ import {randomUUID} from 'node:crypto';
 import * as storage from '../lib/storage-fs.mjs';
 import * as storageSync from '../lib/storage-fs-sync.mjs';
 import {requireTestStorageScope,TEST_STORAGE_ENV} from '../lib/test-storage-scope.mjs';
+import {setContinuityStartup} from '../windows/continuity-startup.mjs';
 
 test('storage operations refuse outside targets before reading or writing',async()=>{
  const {root}=requireTestStorageScope(),outside=root+'-unowned',inside=path.join(root,'not-created');
@@ -62,7 +63,12 @@ test('an opened directory rechecks the scope before returning its next entry',as
  const {root}=requireTestStorageScope(),folder=path.join(root,'held-directory-'+randomUUID());
  await storage.mkdir(folder);await storage.writeFile(path.join(folder,'one.txt'),'retained',{flag:'wx'});
  const directory=await storage.opendir(folder),descriptor=process.env[TEST_STORAGE_ENV.descriptor];
- try{process.env[TEST_STORAGE_ENV.descriptor]=descriptor+' ';await assert.rejects(async()=>directory.read(),{code:'TEST_STORAGE_SCOPE_CHANGED'});await directory.close();}
+ try{process.env[TEST_STORAGE_ENV.descriptor]=descriptor+' ';const refused=directory.read();assert.equal(typeof refused.catch,'function');await assert.rejects(refused,{code:'TEST_STORAGE_SCOPE_CHANGED'});await directory.close();}
  finally{process.env[TEST_STORAGE_ENV.descriptor]=descriptor;await directory.close().catch(()=>{});}
  assert.deepEqual(await storage.readdir(folder),['one.txt']);
+});
+
+test('a null filesystem option cannot disguise a native Startup operation as injected',async()=>{
+ const {root}=requireTestStorageScope();
+ await assert.rejects(setContinuityStartup({platform:'win32',enabled:true,confirmed:true,fs:null,env:{APPDATA:path.dirname(root)},root,executable:process.execPath}),{code:'TEST_STORAGE_OUTSIDE_ROOT'});
 });
