@@ -1,4 +1,4 @@
-# ShipSimple 2.40.0 — Windows pack-and-ship counter
+# ShipSimple 2.40.1 — Windows pack-and-ship counter
 
 ShipSimple runs locally on Windows 11. Shared registers use one store record while each keeps its own printer and cash drawer. Check the version-specific validation report for tested behavior and remaining real-store acceptance.
 
@@ -8,7 +8,7 @@ FedEx and UPS are the daily defaults; the owner can explicitly enable supported 
 
 The default 20% markup is applied once to carrier cost; selected packing charges are added once. The register applies the manager's approved tax settings. Multi-box shipments retain every box's own weight, dimensions, tracking number and label. Test prices cannot be sold. New postage purchases require an exact saved, paid and unrefunded register source line.
 
-Version 2.40.0 adds Store health & support, bounded original receipt and report reads, and a direct path back to a saved shipping sale after a PIN lock. It retains measured history capacity, optional employee permissions and exact refund/discount approvals, direct clock actions, scan-first stock receiving, consistent Stop selling / Restore item controls, and reviewed batches of retail price tags. Quick-shipping payment requires deliberate button activation; scanning or pressing Enter in the cash field cannot complete payment. Private owner, report, customer and label results remain bound to the original employee and approval. Mail pickup and rental saves recheck the original payment through the final protected save; an old settings submission cannot adopt a newer employee's approval. Reopening a tool checks current access; accepted work stays saved. Restoring unfinished work never takes payment, buys postage or prints. See the [current candidate guide](docs/Counter-Features-2.40.0.md), [validation report](docs/Validation-Report-2.40.0.md) and [54-item implementation plan](docs/implementation/Implementation-Plan.md).
+This 2.40.1 maintenance update addresses original service-payment admission during fee waivers, price corrections and rental closure. Fresh software verification is recorded in the version-specific validation report. It retains Store health & support, bounded original receipt and report reads, and the direct path back to a saved shipping sale after a PIN lock. It retains measured history capacity, optional employee permissions and exact refund/discount approvals, direct clock actions, scan-first stock receiving, consistent Stop selling / Restore item controls, and reviewed batches of retail price tags. Quick-shipping payment requires deliberate button activation; scanning or pressing Enter in the cash field cannot complete payment. Private owner, report, customer and label results remain bound to the original employee and approval. Mail pickup and rental saves recheck the original payment through the final protected save; an old settings submission cannot adopt a newer employee's approval. Reopening a tool checks current access; accepted work stays saved. Restoring unfinished work never takes payment, buys postage or prints. See the [current feature guide](docs/Counter-Features-2.40.1.md), [validation report](docs/Validation-Report-2.40.1.md) and [54-item implementation plan](docs/implementation/Implementation-Plan.md).
 
 Version 2.35.0 adds protected history archiving and a safe retired-item list. Owner settings include Saved history & space; stopped zero-stock items can free working catalog slots without losing their original receipts, barcodes or stock history.
 
@@ -111,7 +111,7 @@ Original financial events are retained. Authenticated sharded checkpoints speed 
 
 Source use requires Node 22 or newer: `npm test` runs checks and `npm start` starts the app. Windows needs no separate package installation; PDF.js and its licenses are bundled locally. Isolated fixtures do not establish live account, payment, message or physical printer acceptance. Never put production keys or customer data in source, test fixtures, screenshots or chat.
 
-Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.40.0.md).
+Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.40.1.md).
 
 ## Connected Windows registers
 

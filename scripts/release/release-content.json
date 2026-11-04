@@ -240,7 +240,18 @@
     "implementation/Mail-Payment-Custody-Fences-240-Verification.json",
     "implementation/Owner-Configuration-Original-Scope-240.md",
     "implementation/Owner-Configuration-Original-Scope-240-Verification.json",
-    "implementation/Private-Output-Expiry-Compatibility-240.md"
+    "implementation/Private-Output-Expiry-Compatibility-240.md",
+    "implementation/Mail-Charge-Admission-2401.md",
+    "implementation/Mail-Charge-Admission-2401-Verification.json",
+    "implementation/Tracking-Private-Output-240.md",
+    "implementation/Tracking-Private-Output-240-Verification.json",
+    "implementation/Tracking-Method-240-Verification.json",
+    "implementation/Shipping-Overview-Private-View-2401.md",
+    "implementation/Shipping-Overview-Private-View-2401-Verification.json",
+    "implementation/S03-Public-Owner-Visibility-Epoch.md",
+    "implementation/S03-Locked-PIN-Refresh.md",
+    "implementation/Owner-PIN-Maintenance-2401.md",
+    "implementation/Owner-PIN-Maintenance-2401-Verification.json"
   ],
   "aliases": {
     "READ FIRST.txt": "docs/Windows-Quick-Start.txt"
