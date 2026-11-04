@@ -18,7 +18,7 @@ try{
 finally{
  if(metadata)try{summary.stats=await Promise.all(metadata.nodes.map(n=>fetch(n.origin+'/api/setup262/status').then(r=>r.json())));summary.sourceStable=summary.stats.every(row=>JSON.stringify(row.startupSources)===JSON.stringify(row.currentSources));summary.noOutsideEffects=summary.stats.every(row=>Object.entries(row.counts).every(([key,n])=>metadata.mode==='printer'&&key==='printers'?Number.isSafeInteger(n)&&n>0:n===0));}catch(error){summary.statsError=error.message;}
  if(opened)try{await cli(['close'],'close');summary.browserClosed=true;}catch{}
- if(metadata)try{await fetch(metadata.nodes[0].origin+'/api/setup262/shutdown',{method:'POST'});}catch{}
+ if(metadata)try{await fetch(metadata.nodes[0].origin+'/api/setup262/shutdown',{method:'POST',headers:{'X-ShipSimple-Browser-Release':metadata.nodes[0].browserReleaseToken||''}});}catch{}
  for(let i=0;i<70&&fixture.exitCode===null;i++)await pause(100);if(fixture.exitCode===null)fixture.kill();await pause(250);
  const portsClosed=metadata?(await Promise.all(metadata.nodes.map(async n=>{try{await fetch(n.origin+'/api/health',{signal:AbortSignal.timeout(800)});return false;}catch{return true;}}))).every(Boolean):false;
  let ownedDataRemoved=false;if(metadata&&portsClosed){const actual=await realpath(metadata.root),parent=await realpath(tmpdir());if(path.dirname(actual).toLowerCase()!==parent.toLowerCase()||!path.basename(actual).startsWith('ShipSimple-setup262-'))throw Error('Refusing to remove an unverified directory.');await rm(actual,{recursive:true,force:true});ownedDataRemoved=true;}

@@ -36,6 +36,7 @@ async function boot(node){
   if(route==='/api/setup262/status'){
    const value={diskProtected:true,realStoreTouched:false,defaultStaffPolicy:true,kind:node.kind,root,directory:node.directory,freshProof:node.freshProof,...await settings(node),files:await list(node.directory),counts,requests,startupSources,currentSources:await hashes()};res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(value));return;
   }
+  if(req.method==='POST'&&['/api/setup262/shutdown','/api/setup262/restart'].includes(route)&&node.browserReleaseToken&&req.headers['x-shipsimple-browser-release']!==node.browserReleaseToken){res.writeHead(409,{'Content-Type':'application/json'});res.end(JSON.stringify({code:'QA_RELEASE_MISMATCH'}));return;}
   if(route==='/api/setup262/shutdown'&&req.method==='POST'){res.writeHead(200,{'Content-Type':'application/json'});res.end('{"stopping":true}');setTimeout(()=>stop().then(()=>process.exit(0)),50);return;}
   if(route==='/api/setup262/restart'&&req.method==='POST'){res.writeHead(200,{'Content-Type':'application/json'});res.end('{"reopeningProtectedStore":true}');setTimeout(async()=>{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await server.closeResources();await boot(node);},75);return;}
   if(route.startsWith('/api/'))requests.push({kind:node.kind,method:req.method,path:route});return original(req,res);
@@ -43,6 +44,7 @@ async function boot(node){
  server.listen(node.port||0,'127.0.0.1');await once(server,'listening');await server.startupPromise;
  const port=server.address().port;if([4173,4174,4175].includes(port))throw Error('Production ports are forbidden in QA.');
  Object.assign(node,{server,port,origin:'http://127.0.0.1:'+port});
+ const html=await fetch(node.origin+'/').then(response=>response.text()),token=html.match(/<meta name="shipsimple-release" content="([^"]+)"/);if(server.releaseIdentity&&!token)throw Error('The strict production bootstrap did not stamp its original HTML release.');node.browserReleaseToken=token?.[1]||null;
 }
 for(const kind of ['fresh','recovery','failure','join']){
  const directory=kind==='fresh'?path.join(process.env.LOCALAPPDATA,'ShipSimple'):path.join(root,kind+'PC','ShipSimple');
