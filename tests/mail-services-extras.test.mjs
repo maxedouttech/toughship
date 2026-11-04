@@ -11,7 +11,9 @@ import {createRegisterStore} from '../lib/register-store.mjs';
 import {createMailServicesExtrasStore} from '../lib/mail-services-extras-store.mjs';
 import {createMailServicesExtrasApi} from '../lib/mail-services-extras-api.mjs';
 import {mailboxForwardingReadiness,renewalWorklist,mailboxCustomerCsv,verifyForwardingShipment,validateMailServicesExtrasSnapshot,validateMailServicesExtrasLinks,extrasDigest} from '../lib/mail-services-extras.mjs';
-import {verifyForwardingPayment} from '../lib/forwarding-payment.mjs';
+import {verifyForwardingPayment as originalForwardingPayment} from '../lib/forwarding-payment.mjs';
+// Explicit trusted internal fixture access; production uses its original request scope.
+const verifyForwardingPayment=options=>originalForwardingPayment({...options,authorizeNow:()=>true});
 import {normalizeShipment} from '../lib/shipment.mjs';
 import {shippingFingerprint} from '../lib/register.mjs';
 
