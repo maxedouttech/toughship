@@ -1,3 +1,4 @@
+import {shippingSourceReview} from '../lib/shipping-source-binding.mjs';
 import {fixturePaymentLedger} from './register-test-ledger.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -42,7 +43,7 @@ test('manager account checks recover durable holds in every interrupted state wi
     const app = await fixture(), prepared = await app.prepare();
     await app.shipmentStore.update(prepared.id, value => {value.status = state; if (state === 'purchased') {value.trackingNumber = 'SAVED-TRACKING'; value.labels = [{format: 'ZPL', dataBase64: label, dpi: 203}];}});
     await app.store.update(value => {value.shippingHold = {id: prepared.id, carrier: 'ups'};});
-    const payload = {confirmed: true, outcome: state === 'purchased' ? 'handled_on_carrier' : 'not_created', note: 'Manager checked this exact reference in the carrier account.'};
+    const payload = {originalSourceBinding:shippingSourceReview(await app.shipmentStore.get(prepared.id)).sourceBinding,originalAccountChecked:true,allBoxesAndTrackingChecked:true,newKeyLookupIsNotProof:true,confirmed: true, outcome: state === 'purchased' ? 'handled_on_carrier' : 'not_created', note: 'Manager checked this exact reference in the carrier account.'};
     assert.equal((await app.request(`/api/shipments/${prepared.id}/resolve`, payload)).status, 401);
     assert.equal(app.store.read().shippingHold.id, prepared.id);
     if (state === 'purchased') assert.equal((await app.request(`/api/shipments/${prepared.id}/resolve`, {...payload, outcome: 'not_created'}, manager)).body.code, 'PURCHASE_EXISTS');

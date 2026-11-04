@@ -1,3 +1,4 @@
+import {shippingSourceReview} from '../lib/shipping-source-binding.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID,randomBytes,createCipheriv,createDecipheriv,createHash} from 'node:crypto';
@@ -128,7 +129,7 @@ test('cash settlement queued after a payment includes that durably committed sal
 test('interruption after paid-line reservation can be reconciled by a manager without stranding the customer refund',async t=>{
   const f=await easyPostApiFixture(t,{useRealRegister:true});await f.configure();await registerSetup(f);const job=await f.prepare(),sale=await paidShipping(f,job),original=f.store.update;let failOnce=true;
   f.store.update=mutator=>original(async state=>{const result=await mutator(state);if(failOnce&&state.shippingHold){failOnce=false;throw Error('ISOLATED hold save failure before carrier attempt');}return result;});
-  assert.equal((await f.request(`/api/shipments/${job.id}/purchase`,{saleId:sale.id})).status,500);assert.equal((await f.request(`/api/register/shipping/${job.id}/payment`)).body.fulfillmentStatus,'reserved');assert.equal(f.buyCount(),0);const resolved=await f.request(`/api/shipments/${job.id}/resolve`,{confirmed:true,outcome:'not_created',note:'ISOLATED manager checked no purchase was sent'});assert.equal(resolved.body.status,'purchase_not_created');const refund=await f.request(`/api/register/sales/${sale.id}/refunds`,request({lines:[{lineId:sale.lines[0].id,quantity:1}],reason:'ISOLATED unfulfilled shipment refund'}));assert.equal(refund.status,200,JSON.stringify(refund.body));assert.equal(f.buyCount(),0);
+  assert.equal((await f.request(`/api/shipments/${job.id}/purchase`,{saleId:sale.id})).status,500);assert.equal((await f.request(`/api/register/shipping/${job.id}/payment`)).body.fulfillmentStatus,'reserved');assert.equal(f.buyCount(),0);const resolved=await f.request(`/api/shipments/${job.id}/resolve`,{originalSourceBinding:shippingSourceReview(await f.shipmentStore.get(job.id)).sourceBinding,originalAccountChecked:true,allBoxesAndTrackingChecked:true,newKeyLookupIsNotProof:true,confirmed:true,outcome:'not_created',note:'ISOLATED manager checked no purchase was sent'});assert.equal(resolved.body.status,'purchase_not_created');const refund=await f.request(`/api/register/sales/${sale.id}/refunds`,request({lines:[{lineId:sale.lines[0].id,quantity:1}],reason:'ISOLATED unfulfilled shipment refund'}));assert.equal(refund.status,200,JSON.stringify(refund.body));assert.equal(f.buyCount(),0);
 });
 
 test('catalog import or manager editing cannot overwrite stock changed by a concurrent cash sale',async()=>{

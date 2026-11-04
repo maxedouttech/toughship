@@ -1,3 +1,4 @@
+import {shippingSourceReview} from '../lib/shipping-source-binding.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
@@ -78,7 +79,7 @@ test('manager recovery of a residual hold preserves an already purchased job and
   assert.equal((await f.request('/api/unlock',{pin:QA_PIN})).status,200);
   const invalid=await f.request(`/api/shipments/${job.id}/resolve`,{confirmed:true,outcome:'not_created',note:'Incorrect outcome test only'});
   assert.equal(invalid.body.code,'PURCHASE_EXISTS');assert.equal(f.store.read().shippingHold.id,job.id);
-  const resolved=await f.request(`/api/shipments/${job.id}/resolve`,{confirmed:true,outcome:'handled_on_carrier',note:'Checked isolated account and saved carrier label'});
+  const resolved=await f.request(`/api/shipments/${job.id}/resolve`,{originalSourceBinding:shippingSourceReview(await f.shipmentStore.get(job.id)).sourceBinding,originalAccountChecked:true,allBoxesAndTrackingChecked:true,newKeyLookupIsNotProof:true,confirmed:true,outcome:'handled_on_carrier',note:'Checked isolated account and saved carrier label'});
   assert.equal(resolved.body.status,'purchased');assert.equal(f.store.read().shippingHold,undefined);
   const after=await f.shipmentStore.get(job.id);assert.deepEqual(after.labels,before.labels);
   await f.purchase(job);assert.equal(f.counters.purchases,1);assert.equal(f.counters.prints,1);

@@ -97,7 +97,7 @@ test('live multi-box order buys once and maps every original label to its correc
 });
 
 test('ambiguous purchase response holds durable job, blocks repeat purchase and changing provider credentials',async t=>{
-  const f=await easyPostApiFixture(t,{buyFailure:true});await f.configure();const job=await f.prepare();const response=await f.request(`/api/shipments/${job.id}/purchase`,paid(job));assert.equal(response.body.status,'purchase_unknown');assert.equal(f.store.read().shippingHold.id,job.id);assert.equal(f.prints(),0);assert.equal((await f.request(`/api/shipments/${job.id}/purchase`,paid(job))).body.code,'PURCHASE_CHECK_REQUIRED');assert.equal((await f.configure()).body.code,'PURCHASE_ON_HOLD');assert.equal((await f.request('/api/providers/easypost',{}, {method:'DELETE'})).body.code,'PURCHASE_ON_HOLD');assert.equal(f.buyCount(),1);
+  const f=await easyPostApiFixture(t,{buyFailure:true});await f.configure();const job=await f.prepare();const response=await f.request(`/api/shipments/${job.id}/purchase`,paid(job));assert.equal(response.body.status,'purchase_unknown');assert.equal(f.store.read().shippingHold.id,job.id);assert.equal(f.prints(),0);assert.equal((await f.request(`/api/shipments/${job.id}/purchase`,paid(job))).body.code,'PURCHASE_CHECK_REQUIRED');assert.equal((await f.configure()).status,200,'Re-entering the exact original connection remains available for recovery');assert.equal((await f.request('/api/providers/easypost',{}, {method:'DELETE'})).body.code,'CARRIER_SOURCE_IN_USE');assert.equal(f.buyCount(),1);
 });
 
 test('lost label download and unsafe label hosts keep purchase uncertain without leaking authentication',async t=>{
