@@ -240,7 +240,9 @@
     "implementation/Mail-Payment-Custody-Fences-240-Verification.json",
     "implementation/Owner-Configuration-Original-Scope-240.md",
     "implementation/Owner-Configuration-Original-Scope-240-Verification.json",
-    "implementation/Private-Output-Expiry-Compatibility-240.md"
+    "implementation/Private-Output-Expiry-Compatibility-240.md",
+    "implementation/Mail-Charge-Admission-2401.md",
+    "implementation/Mail-Charge-Admission-2401-Verification.json"
   ],
   "aliases": {
     "READ FIRST.txt": "docs/Windows-Quick-Start.txt"
