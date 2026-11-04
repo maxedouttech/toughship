@@ -1,0 +1,123 @@
+{
+  "format": "shipsimple-accounting-native-source-verification-v1",
+  "base": "0344e3de8adc2e83e326ca902868e57f689a6e17",
+  "versionUnchanged": "2.40.0",
+  "scope": "Isolated follow-up only; future accounting union remains separate from the primary release.",
+  "node": {
+    "tests": 2772,
+    "pass": 2772,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "newNativeTests": 31,
+    "proof": {
+      "path": "output/accounting-native-file-final/node-proof.json",
+      "sha256": "2301f3924d661ed274a168e489847044de49f2d043816f073750ad6c873620c3"
+    },
+    "log": {
+      "path": "output/accounting-native-file-final/node.log",
+      "sha256": "cc2285e604ad64df95aa64c31f8b9b35c6e60d9307605f43583a9aba019499ae"
+    }
+  },
+  "browser": {
+    "main": 25,
+    "controlled": 10,
+    "total": 35,
+    "proof": {
+      "path": "output/accounting-native-file-final/protected-browser-proof.json",
+      "sha256": "62a838fd805cf5bafb52b7bba52c37260d771b55a729e706835b8e30a57d63b6"
+    },
+    "rawSummary": {
+      "path": "output/playwright/accounting-reader-r01-summary.json",
+      "sha256": "539572a8eb4cfb5ca7b1ca45f65f091ab1cf3e711f4c6a06b26f836f1ec9a846"
+    },
+    "memoryOnly": false,
+    "encryptedSyntheticTemp": true,
+    "sourceStable": true,
+    "businessPreserved": true,
+    "protectedReopen": true,
+    "browserClosed": true,
+    "ownedRoot": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-accounting-reader-r01-7nbC9q",
+    "rootRemoved": true,
+    "portClosed": true,
+    "exitCode": 0,
+    "outsideCalls": 0,
+    "deviceCalls": 0
+  },
+  "privateOutput": {
+    "lateNameTimeZone": true,
+    "lateShipmentCreationCostEvents": true,
+    "nativePendingEncryptionAndFinalRename": true,
+    "semanticABA": true,
+    "selectedInPlaceOriginalFileChange": true,
+    "freshOriginalInsteadOfCachedBody": true,
+    "summaryAndZipAfterFinalOwnerAwait": true,
+    "exactIndependentLegacyZipParity": true,
+    "boundedFinalSweepsNotPerRow": true,
+    "acceptedNativeSaveOutcomePreserved": true
+  },
+  "sourceHashes": [
+    {
+      "path": "lib/accounting-source-guard.mjs",
+      "sha256": "c24994738a1543babee7ab084e0296b37e872ef520cf9867d9be75d366346dcf"
+    },
+    {
+      "path": "lib/store.mjs",
+      "sha256": "d383c3834f8b549e0b186b74e41a8d3ff9919caf3b1371485528878d54d547b3"
+    },
+    {
+      "path": "lib/shipment-store.mjs",
+      "sha256": "b226436f65a52ba49c8001ef2daa99ba60d59f10876f9d10ae290eecd03437b9"
+    },
+    {
+      "path": "lib/accounting-reader-context.mjs",
+      "sha256": "19ad69a03ad31fd930886c3d4a3dcba76a220a704fa35a90ad791692b38baba3"
+    },
+    {
+      "path": "lib/accounting-export-reader-api.mjs",
+      "sha256": "501132f5b92bc260e30d61ead7e442fd93c92d36e75acbffcb09d715562a7f3e"
+    },
+    {
+      "path": "lib/accounting-export-reader.mjs",
+      "sha256": "41cc153fb56a33c85868154f11575ed71820cedb1241a0350b90933cc9f5d2a9"
+    },
+    {
+      "path": "lib/api.mjs",
+      "sha256": "71847c017f90b26e9629b01a7636a789dc756380dc0359cbbce58b2db6c45f16"
+    },
+    {
+      "path": "tests/accounting-native-source-r01.test.mjs",
+      "sha256": "d6d556c29fb65b92920eab62199830a7cdbe1e221c6d3dfb36a9f0007c9e63d2"
+    },
+    {
+      "path": "tests/accounting-reader-context-r01a.test.mjs",
+      "sha256": "afe480f36e4acca0b0f7e18342b5fa357a8af930f2740d0e92f1bdf8596e84a4"
+    },
+    {
+      "path": "tests/accounting-export-reader-api-r01a.test.mjs",
+      "sha256": "aaf7a8c5c113322b96ec41cb028b7c37865a0e6df5335837aefb41afa4761da6"
+    }
+  ],
+  "independentReview": {
+    "status": "No further concrete P0/P1 found after selected-file closure",
+    "reviewer": "/root/draft_backend236",
+    "independentlyRerunNativeTests": 31,
+    "log": {
+      "path": "output/accounting-native-independent-peer.tap",
+      "sha256": "e9360a14dd61b948ec3e8c7d2f7dfdf7f8cebe5c7fde1ce1d9421d7bac7d368e"
+    },
+    "productionEditsByReviewer": false
+  },
+  "limits": {
+    "financialColdActivation": false,
+    "storageFormatChanged": false,
+    "budgetsLifted": false,
+    "primaryCheckoutChanged": false,
+    "installedApplicationChanged": false,
+    "realStoreTouched": false,
+    "liveCarrierOrPaymentAccounts": false,
+    "physicalHardwareOrLoggedOutBootAcceptance": false,
+    "arbitraryConcurrentFilesystemWriterAcceptance": false,
+    "ordinaryBrowserLimitations": "The 35 existing actual-main browser checks complement the new 31 native Node cases; they are not 31 additional browser cases."
+  }
+}
