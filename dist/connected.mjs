@@ -240,8 +240,8 @@ function renderManager(){
 }
 function updateExample(){const percent=Number($('store-percent').value),flat=Number($('store-flat').value);$('store-example').textContent=Number.isFinite(percent)&&Number.isFinite(flat)?`A $10.00 carrier quote → ${formatMoney(1000+Math.round(1000*percent/100)+Math.round(flat*100))} customer price.`:'Enter valid markup and handling amounts.';}
 $('store-percent').addEventListener('input',updateExample);$('store-flat').addEventListener('input',updateExample);
-async function openManager(){
-  if(!state)return;try{state=await api('/api/session',undefined,'GET');$('manager-error').textContent='';renderManager();if(!managerDialog.open)managerDialog.showModal();if(state.manager.configured&&!state.manager.unlocked)$('unlock-pin').focus();}catch(error){alertError(error);}
+async function openManager({isCurrent=()=>true}={}){
+  if(!state||isCurrent()!==true)return;try{const fresh=await api('/api/session',undefined,'GET');if(isCurrent()!==true)return;state=fresh;$('manager-error').textContent='';renderManager();if(isCurrent()!==true)return;if(!managerDialog.open)managerDialog.showModal();if(state.manager.configured&&!state.manager.unlocked)$('unlock-pin').focus();}catch(error){if(isCurrent()===true)alertError(error);}
 }
 async function closeManager({discard=false}={}){
   if(managerBusy){announce('Finishing the settings change. Please wait a moment.');return;}
