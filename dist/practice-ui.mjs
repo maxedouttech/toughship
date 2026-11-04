@@ -1,3 +1,4 @@
+import {initPracticeLaunch} from './practice-launch-ui.mjs';
 import {initPracticeLessons} from './practice-lessons-ui.mjs';
 import {replacePackageMeasurements} from './packages-ui.mjs';
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;};
@@ -5,7 +6,7 @@ export function initPractice({api,getContext,invalidatePackage,openRegister,open
   const css=el('link');css.rel='stylesheet';css.href=new URL('./practice-ui.css',import.meta.url).href;document.head.append(css);
   const mode=getContext()?.state?.practice;
   if(!mode){const section=el('section',undefined,'practice-launch');section.id='counter-practice';section.append(el('h3','Try a practice shipment'),el('p','Learn with sample prices, cash and labels. Practice stays separate from real customers, payments and printers.'));const start=el('button','Open practice workspace','secondary-button');start.id='open-practice';start.type='button';const message=el('p');message.setAttribute('role','status');const fallback=el('a','Open the practice workspace');fallback.hidden=true;fallback.target='_blank';fallback.rel='noopener';section.append(start,message,fallback);document.querySelector('#help-dialog .dialog-heading')?.after(section);start.disabled=!getContext()?.state;
-    start.addEventListener('click',async()=>{if(start.disabled)return;start.disabled=true;message.textContent='Opening a separate practice workspace…';try{const result=await api('/api/practice/start',{}),url=new URL(result.url);if(url.protocol!=='http:'||url.hostname!=='127.0.0.1'||url.origin===location.origin||url.pathname!=='/'||url.search||url.hash||!result.memoryOnly||result.realConnections!==false)throw Error('Practice did not confirm a separate safe workspace.');fallback.href=url.href;fallback.hidden=false;window.open(url.href,'_blank','noopener');message.textContent='Practice opened in another tab. This counter and its records are unchanged.';}catch(error){message.textContent=error.message;}finally{start.disabled=false;}});return;
+    return initPracticeLaunch({api,getContext,start,message,fallback,refreshContext});
   }
   if(!/^http:\/\/127\.0\.0\.1:\d+\/$/.test(mode.returnUrl||''))throw Error('Practice return address is invalid.');
   document.body.classList.add('practice-mode');document.title='PRACTICE · ShipSimple';window.print=()=>announce('Practice printing is on screen only. No printer was contacted.');
