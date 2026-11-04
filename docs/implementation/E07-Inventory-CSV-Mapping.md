@@ -4,7 +4,7 @@ Implemented in an isolated checkout based on3ec6668. No source version, live sto
 
 ## Counter flow
 
-Items & stock → Import & organize → Import inventory accepts the original ShipSimple template directly. A CSV from another retailer opens Match your columns. The operator chooses the item-name, barcode and selling-price columns, sees sample rows, and explicitly selects dollar amounts, formatted USD amounts or whole cents. Optional private costs and individual-unit stock counts use their own reviewed choices. Barcode strings keep their starting zeros; the mapper never converts them through a number.
+Items & stock â†’ Import & organize â†’ Import inventory accepts the original ShipSimple template directly. A CSV from another retailer opens Match your columns. The operator chooses the item-name, barcode and selling-price columns, sees sample rows, and explicitly selects dollar amounts, formatted USD amounts or whole cents. Optional private costs and individual-unit stock counts use their own reviewed choices. Barcode strings keep their starting zeros; the mapper never converts them through a number.
 
 The item-type choice uses existing store tax rules. Unknown columns, including tax rates, account balances, permissions and discounts, are visibly left out. The mapper cannot import those financial policies. Formula/scientific money, stock and barcode values stop with an actionable message. It cannot reconstruct digits already lost in the source spreadsheet.
 
@@ -14,7 +14,7 @@ The matching screen uses existing theme tokens and inventory controls. Only its 
 
 ## Saved choices and private unfinished work
 
-A reusable mapping contains only heading names, column indexes, formats and fixed item choices. It contains no uploaded item rows. Owner-only API routes bind the original employee, station and owner lease before a request body or later storage operation can await another sign-in. The protected settings update rechecks that binding after encryption and before replacement. Global revision CAS prevents another register’s choices from being silently overwritten. Stable request receipts recover accepted/lost replies without creating a second mapping. All saved choices, including choices for other heading sets, have a remove action; removing one keeps the current file and inventory.
+A reusable mapping contains only heading names, column indexes, formats and fixed item choices. It contains no uploaded item rows. Owner-only API routes bind the original employee, station and owner lease before a request body or later storage operation can await another sign-in. The protected settings update rechecks that binding after encryption and before replacement. Global revision CAS prevents another registerâ€™s choices from being silently overwritten. Stable request receipts recover accepted/lost replies without creating a second mapping. All saved choices, including choices for other heading sets, have a remove action; removing one keeps the current file and inventory.
 
 Saved reusable choices allow up to20 mappings within64 KiB. Only100 recent nonfinancial mapping-change receipts are retained. An original request outside that window has an older exact revision and cannot reapply its operation. This bounded receipt window does not remove inventory, stock history, business receipts or unfinished files.
 
@@ -26,7 +26,7 @@ After matching, the same stable draft is replaced with ordinary canonical source
 
 CSV UTF-8 only:384 KiB,500 item rows,50 columns,1,000 characters per cell,100 per heading and10,000 physical lines. Invalid UTF-8, duplicate/empty headings, malformed quoting and wrong cell counts stop before review. The resulting canonical CSV must still fit the existing384 KiB/500-row and working-catalog capacity limits. Split larger files; no truncation occurs.
 
-Excel `.xlsx` is deliberately unsupported. The screen gives Save as → CSV UTF-8 instructions. There is no spreadsheet engine, formula evaluation or XLSX parser. Extra barcode/case/supplier identifiers remain the separate E06 import; stocktake posting remains E05. A migration count is an explicit current individual-unit value and still uses canonical stock history.
+Excel `.xlsx` is deliberately unsupported. The screen gives Save as â†’ CSV UTF-8 instructions. There is no spreadsheet engine, formula evaluation or XLSX parser. Extra barcode/case/supplier identifiers remain the separate E06 import; stocktake posting remains E05. A migration count is an explicit current individual-unit value and still uses canonical stock history.
 
 ## Verification
 
@@ -42,3 +42,11 @@ No real carrier, card, scale, printer or drawer acceptance was performed.
 ## Integration
 
 Preserve E06 `identifier_import` kind/result branches when merging `work-drafts-format.mjs`; E07 changes only ordinary inventory-import data. Preserve R12 volatile-draft fixes and E06 inventory entry points in `retail-inventory-ui.mjs`. Preserve E05 stocktake and other backup validators when adding the strict `inventoryMigrationMappings` settings validator. API owner request scopes and errors are unions with existing draft/backup/rescue/renewal/commissioning paths. Mapping GETs are exact passive reads and mapping saves notify `inventory-mappings`, not a false stock change. No register event schema or ordinary canonical CSV header changes are made by this delta.
+
+## Follow-up: resume the same saved mapping
+
+Private migration drafts may retain a validated `profileId` plus positive `profileRevision`. These identify saved column choices only; they grant no approval. Resume fetches fresh owner metadata and retains the selection only when that exact mapping revision and heading set still exist. Re-saving an unchanged resumed selection updates its original mapping rather than creating another entry.
+
+If another register changed or removed that mapping, only the stale binding is cleared. The original file, typed name and column/format choices remain private and available. The screen explicitly offers Save as new column choices. It never recreates a deleted mapping or overwrites a newer revision during resume; financial/tax reviews remain unchecked. The existing global revision CAS still guards changes after metadata was read.
+
+Follow-up proof:17 new mapper Node checks passed. The actual strict-release three-register TLS browser workflow passed29 checks, including resume→save with one original mapping, a remotely changed mapping that stays unchanged, and a deleted mapping that is not recreated. Source hashes and unrelated cart stayed unchanged; no print spools, outside requests or uncaught page errors; all fixture ports closed.
