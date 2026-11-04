@@ -1,0 +1,89 @@
+{
+  "kind": "bounded_private_output_source_verification",
+  "recordedAt": "2026-11-04T16:48:57.691435+00:00",
+  "base": "877baeb66cefbaa64c8ebadb592fe5925f74eeab",
+  "branch": "work/private-output-review240",
+  "runtime": {
+    "version": "24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "sourceHashes": {
+    "lib/api.mjs": "61fb48f51c489b07dbd3a76b63d9a88f4fb397245470262733498d4e5e287430",
+    "lib/carrier-billing-api.mjs": "26fa7dda99801b5157af914a9529a9ddeaa7b8249c0e6f38da2ed3b64b9cecca",
+    "lib/customer-accounts-api.mjs": "25ab25415bcfcfd00204b70982085aa3e254fb8779548ece20fd77abfe31c8b3",
+    "lib/customer-import-api.mjs": "abd7bdfdca9bdf692cab2ea5d4f4aedd4decbaf332c8bfdbe722e34cbbc11ff1",
+    "lib/label-designer-api.mjs": "f4e9461e7e3749c0dcc863411bf4a161738fb3171662bd8fee05abcb5cc4bbbb",
+    "lib/mailbox-forms-api.mjs": "a73d2c74b9f243eafbf6498794addb25782e4311e979c94b8c82c8b96cc19580",
+    "lib/notifications-api.mjs": "1a833a7bf1a36bb512b25db074dcc0bc118a438e475d41269f917ab0029270e0",
+    "lib/shipping.mjs": "bb65913bc2e7c3ee05c64ef98c9dbeaf928717c8fa2844be9cfdc6eb2a1a0642",
+    "lib/staff-owner-read-scope.mjs": "2048b085e3dc029b221e3b9372985c519a27332ec1136854608cd6ebf50feeaf"
+  },
+  "testHashes": {
+    "tests/private-output-main240.test.mjs": "b901560ced79046a31e5f60bd25a275ff38d91057f6c18e69b0099ef3428bf85",
+    "tests/private-output-services240.test.mjs": "a0f59db1c8d0a19a0955143c4ab74d327decc61da060c95ecaf158e8b2d6d3ec",
+    "tests/customer-import.test.mjs": "245fb452bf0b9e560bebe576711522c1cbe3781add85975fcb8aca4f09d13ead",
+    "tests/customer-import-attribution233.test.mjs": "cdfbbc11b01bc2e4748aba63b44a031c49428768d7f4d1d5818a15860dcb9326",
+    "tests/customer-accounts.test.mjs": "a210e7351ab9e1d0cdd50cf6dffe17c07115e11be7b50e6ab492948f5c4690ee",
+    "tests/carrier-billing222.test.mjs": "27a93bc5ce3c78ee230d273f3d801b527e2fa6b5bf1bacc523895ef072089ccd",
+    "tests/carrier-billing-native-review240.test.mjs": "38eb25284bfe8cca4b238ce7eb086ab94036a2dc2b5a0b2d3b9ad0f4fa808691",
+    "tests/mailbox-forms.test.mjs": "4690531946a774751521d42f946fd0e2990ce01cb8bb3b9a81cca20639e55966",
+    "tests/label-designer.test.mjs": "695f96acee5c042c24ad280240ca83304034f1227100332f90695fd7e1462592",
+    "tests/notifications-api.test.mjs": "c80949c1750af04d33129f2ebeb0fbca99861de1a274ce974f29f95573c687eb",
+    "tests/notifications.test.mjs": "62a1b0c91621a343f2c7e446e75054e5c2ffcc4e71e9a3889d7a5659724dd45e",
+    "tests/accounting-export-api.test.mjs": "3dcad1db1304d7211f7e70f779d80c940a88f1fce6cec8a1897d0d65f53dd631",
+    "tests/owner-health-canonical240.test.mjs": "8746df4dcb4dc1cbe2dd950ab4a8b6d4b798b81e4a88fe581dc4fb2d2f843b81",
+    "tests/retail-tags-origin-e20.test.mjs": "81ab74955727391023af3a2e99a207681e8312c88a510f05c82db0676857f5bf",
+    "tests/source-text237.test.mjs": "cc8d891cb569f73520f36f48ea5a4ee08de67245086456c21220e97a574c703c"
+  },
+  "logHashes": {
+    "output/private-output-main240-before.log": "8ed424e53056e43e70c41187718200aeec200ec16d808be0471b7e0efc89414d",
+    "output/private-output-main240-after.log": "c3e53f5a4111a3bcc3c594ea7b7b43e9251cbfab164b366fe19c5088ac4896e5",
+    "output/private-output-services240-after.log": "cd8cfd8cf177817c87d48cbfd391e219b7aa9a2dc529cd602c31689438797395",
+    "output/private-output-policy-before.log": "1b14fec8517e9f32332e7dd5269d8838851b30ed7fea95aa4f2b3c2000be0352",
+    "output/private-output-policy-after.log": "3a1a72a66cdd7b30d9f8a0be3187d431995bc7014f12d8746b50d03b38570c75",
+    "output/private-output-combined240.log": "70234be68ddcc937e613f07dd25b556d502f76d1ce55c617de47c06e13f96cc7"
+  },
+  "combined": {
+    "command": "runtime/node.exe --test tests/private-output-main240.test.mjs tests/private-output-services240.test.mjs tests/customer-import.test.mjs tests/customer-import-attribution233.test.mjs tests/customer-accounts.test.mjs tests/carrier-billing222.test.mjs tests/carrier-billing-native-review240.test.mjs tests/mailbox-forms.test.mjs tests/label-designer.test.mjs tests/notifications-api.test.mjs tests/notifications.test.mjs tests/accounting-export-api.test.mjs tests/owner-health-canonical240.test.mjs tests/retail-tags-origin-e20.test.mjs tests/source-text237.test.mjs",
+    "tests": 183,
+    "passed": 183,
+    "failed": 0,
+    "sourceStable": true
+  },
+  "focused": {
+    "mainHttp": 12,
+    "serviceAndHelper": 8,
+    "baselineFirstTen": {
+      "passed": 4,
+      "failed": 6
+    },
+    "additionalPolicyBefore": {
+      "failed": 2
+    },
+    "after": {
+      "passed": 20
+    }
+  },
+  "claims": {
+    "actualMainHttp": true,
+    "syntheticNativeAndProviderOnly": true,
+    "newBrowserAcceptance": false,
+    "physicalDevicesTested": false,
+    "realAccountsUsed": false,
+    "productionPortUsed": false,
+    "installedStoreChanged": false,
+    "permissionsOrDtoChanged": false,
+    "postEffectKnownOutcomesRetained": true
+  },
+  "limits": [
+    "No broad all-endpoints closure claim.",
+    "No new browser or physical commissioning claim.",
+    "Policy ABA fixtures deliberately retain PIN generation; the ordinary policy API already increments authVersion.",
+    "Logs are local ignored artifacts."
+  ],
+  "sourceStabilityProof": {
+    "beforeManifest": "output/private-output-current-source-before.json",
+    "beforeManifestSha256": "c88564e059f924c7f432bb7690ff1143204e7c525980b8b298591a5ad64b814b",
+    "exactSourceAndTestsUnchangedAfterCombinedRun": true
+  }
+}
