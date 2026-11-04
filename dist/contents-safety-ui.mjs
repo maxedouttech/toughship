@@ -3,6 +3,8 @@ import {icon} from './counter-icons.mjs';
 const el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(css)n.className=css;return n;};
 let current;
 export const getContentsScreeningInput=()=>current?.read();
+export const getContentsDraftInput=()=>current?.readDraft();
+export const applyContentsDraftInput=value=>current?.applyDraft(value);
 export const validateContentsScreening=options=>current?.validate(options)??true;
 const pictures={battery:'<rect x="3" y="6" width="16" height="13" rx="2"/><path d="M19 10h3v5h-3M6 12h5m-2.5-2.5v5M14 12h2"/>',spray:'<path d="M8 8h9v13H8ZM9 8V4h7v4M10 4V2h8M18 3l3-1m-3 3 3 1M10 12h5m-5 4h5"/>',flame:'<path d="M12 2c2 6 7 7 7 13a7 7 0 0 1-14 0c0-3 2-5 4-7 0 3 1 4 2 4 2-2 2-5 1-10Z"/>',cold:'<path d="M12 1v22M2.5 6.5l19 11m-19 0 19-11M8 3l4 4 4-4M8 21l4-4 4 4M3 11l5-1-1-5m14 6-5-1 1-5M3 13l5 1-1 5m14-6-5 1 1 5"/>',leaf:'<path d="M21 3C5 1 1 8 5 15s16 3 16-12ZM4 21l12-12M9 16l-1-5m5 1 5 1"/>',medical:'<rect x="3" y="6" width="18" height="15" rx="2"/><path d="M8 6V2h8v4m-4 4v7m-3.5-3.5h7"/>',restricted:'<path d="m12 2 9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6Z"/><path d="M12 6v8m0 3h.1"/>'};
 function picture(kind){const n=document.createElementNS('http://www.w3.org/2000/svg','svg');n.setAttribute('viewBox','0 0 24 24');n.setAttribute('aria-hidden','true');n.classList.add('csf-picture');n.innerHTML=pictures[kind]||pictures.restricted;return n;}
@@ -28,5 +30,7 @@ export function initContentsSafety({getContext=()=>({})}={}){
  choices.addEventListener('change',()=>{answer='review';changed();});
  function validate({automatic=getContext()?.automatic===true}={}){error.textContent='';if(!automatic||!answer)return true;try{assertOrdinaryContents(read());return true;}catch(e){error.textContent=e.message;error.focus();return false;}}
  document.addEventListener('shipsimple:state',render);document.getElementById('mode-select')?.addEventListener('change',render);document.getElementById('confirm-reset')?.addEventListener('click',()=>{answer=undefined;for(const input of checks.values())input.checked=false;error.textContent='';render();});
- current={read,validate,refresh:render};render();return current;
+ function readDraft(){return {version:1,answer:['review','unsure'].includes(answer)?answer:'',categories:[...checks].filter(([,input])=>input.checked).map(([id])=>id)};}
+ function applyDraft(value){answer=value?.categories?.length?'review':['review','unsure'].includes(value?.answer)?value.answer:undefined;for(const[id,input]of checks)input.checked=value?.categories?.includes(id)===true;error.textContent='';render();document.dispatchEvent(new CustomEvent('shipsimple:contents-screening',{detail:{ordinaryConfirmed:false,reviewRequired:!!answer}}));}
+ current={read,readDraft,applyDraft,validate,refresh:render};render();return current;
 }

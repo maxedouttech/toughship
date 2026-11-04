@@ -8,6 +8,8 @@ export {getContentsScreeningInput,validateContentsScreening} from './contents-sa
 const $=id=>document.getElementById(id),el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(css)n.className=css;return n;};
 let current=null;
 export function getCustomsInput(){return current?.read();}
+export function getCustomsDraftInput(){return current?.readDraft();}
+export function applyCustomsDraftInput(value){return current?.applyDraft(value);}
 export function validateCustomsEntry(){return current?.validate()??true;}
 function helpLinks(parent){for(const item of CUSTOMS_HELP){const a=el('a',item.label+' ↗');a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';parent.append(a);}}
 export function initCustomsEntry({getContext=()=>({})}={}){
@@ -69,5 +71,11 @@ export function initCustomsEntry({getContext=()=>({})}={}){
  for(const name of ['shipsimple:boxes-changed','shipsimple:state'])document.addEventListener(name,refresh);$('country').addEventListener('change',refresh);$('mode-select').addEventListener('change',refresh);
  for(const id of ['destinationState','destinationCity'])for(const type of ['input','change'])$(id)?.addEventListener(type,refresh);
  $('confirm-reset').addEventListener('click',()=>{for(const group of groups.values())group.node.remove();groups.clear();fields.reason.value='';fields.signer.value=fields.exportStatement.value=fields.invoiceNumber.value='';invalidateChecks();paperwork.open=false;error.textContent='';refresh();});
- current={read,validate,refresh};refresh();return current;
+ function readDraft(){return {version:1,reason:fields.reason.value,signer:fields.signer.value,exportStatement:fields.exportStatement.value,invoiceNumber:fields.invoiceNumber.value,boxes:[...document.querySelectorAll('#package-boxes > .package-box')].map(box=>({items:(groups.get(box.id)?.items||[]).map(values)}))};}
+ function applyDraft(value){
+  for(const key of ['reason','signer','exportStatement','invoiceNumber'])fields[key].value=value?.[key]||'';
+  synchronize();[...document.querySelectorAll('#package-boxes > .package-box')].forEach((box,index)=>{const group=groups.get(box.id);if(!group)return;for(const item of group.items)item.row.remove();group.items=[];for(const item of value?.boxes?.[index]?.items||[])addItem(group,item);if(!group.items.length&&fields.reason.value!=='DOCUMENTS')addItem(group);});
+  invalidateChecks();paperwork.open=false;error.textContent='';refresh();
+ }
+ current={read,readDraft,applyDraft,validate,refresh};refresh();return current;
 }

@@ -1,4 +1,4 @@
-# ShipSimple 2.35.0 — Windows pack-and-ship counter
+# ShipSimple 2.36.0 — Windows pack-and-ship counter
 
 ShipSimple is a local Windows 11 shipping counter and cash/check register for a small pack-and-ship store. Its daily counter shows **sender, recipient, boxes and shipping options together**, with large controls and separate customer return and delivery addresses. **ShipSimple's saved paid receipt replaces Silver as the payment record for new shipments.** Old Silver ticket references remain historical.
 
@@ -6,7 +6,9 @@ FedEx and UPS are the daily defaults; the owner can explicitly enable supported 
 
 The default 20% markup is applied once to carrier cost; selected packing charges are added once. The register applies the manager's approved tax settings. Multi-box shipments retain every box's own weight, dimensions, tracking number and label. Test prices cannot be sold. New postage purchases require an exact saved, paid and unrefunded register source line.
 
-Version 2.35.0 adds protected history archiving and a safe retired-item list. Owner settings include Saved history & space; stopped zero-stock items can free working catalog slots without losing their original receipts, barcodes or stock history. The full 54-item plan remains tracked separately in [the implementation plan](docs/implementation/Implementation-Plan.md). See the [current feature guide](docs/Counter-Features-2.35.0.md) and [validation report](docs/Validation-Report-2.35.0.md).
+Version 2.36.0 adds private shipment and import drafts, explicit cross-register editing access, original import-result recovery and an owner handover screen for unavailable employees. Unsaved typing stays private to its employee. Restoring a draft requires fresh review and never takes payment, buys postage or prints. See the [current feature guide](docs/Counter-Features-2.36.0.md), [validation report](docs/Validation-Report-2.36.0.md) and [54-item implementation plan](docs/implementation/Implementation-Plan.md).
+
+Version 2.35.0 adds protected history archiving and a safe retired-item list. Owner settings include Saved history & space; stopped zero-stock items can free working catalog slots without losing their original receipts, barcodes or stock history.
 
 Version 2.26.2 makes **employee setup continue directly to sign-in and Prices & tax**, restores a clear way back after Finish later, and fixes the hidden store-check window. USB HIDPOS scale readings and automatic Windows printer discovery are included. Physical scale and printer acceptance still require the store equipment. See the [current feature guide](docs/Counter-Features-2.26.2.md).
 

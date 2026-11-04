@@ -46,6 +46,14 @@ same.addEventListener('click',()=>{if(!same.disabled&&canCopySize())addBox({copy
 group.addEventListener('input',refreshSame);
 for(const name of ['shipsimple:state','shipsimple:box-size-copied','shipsimple:fast-counter-ready'])document.addEventListener(name,()=>queueMicrotask(refreshSame));
 export function resetPackages(){for(const box of extra)box.row.remove();extra.length=0;showPackageErrors();changed();}
+/** Recover editable typing, including incomplete measurements, without rating it. */
+export function replacePackageDraftInputs(packages){
+  if(!Array.isArray(packages)||packages.length<1||packages.length>20||packages.some(box=>!box||typeof box!=='object'||Array.isArray(box)||Object.keys(box).some(key=>!FIELDS.includes(key))||FIELDS.some(key=>typeof(box[key]??'')!=='string'||String(box[key]??'').length>32)))throw Error('This shipment draft has unsupported box details.');
+  for(const box of extra)box.row.remove();extra.length=0;
+  for(let index=1;index<packages.length;index++)addBox();
+  packages.forEach((box,index)=>{const inputs=index===0?Object.fromEntries(FIELDS.map(key=>[key,$(key)])):extra[index-1].inputs;for(const key of FIELDS)inputs[key].value=box[key]||'';});
+  showPackageErrors();changed();
+}
 /** Replace only measurements after an explicit carrier review, retaining each existing Box N value. */
 export function replacePackageMeasurements(packages){
   if(!Array.isArray(packages)||packages.length<1||packages.length>20)throw Error('Use between one and twenty reviewed boxes.');

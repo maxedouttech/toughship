@@ -478,9 +478,9 @@
       "title": "Durable recoverable drafts with explicit station and employee ownership",
       "phase": "speed",
       "priority": "P1",
-      "implementation": "queued",
+      "implementation": "in_progress",
       "acceptance": "not_tested",
-      "owner": null,
+      "owner": "drafts",
       "dependencies": [
         "Encrypted draft schema and retention R01",
         "Privacy and consent policy",
@@ -503,7 +503,7 @@
       ],
       "remaining": [],
       "updated": "2026-11-03",
-      "notes": "Design mapped to current shipment, cart and import state, private staff/station ownership, revision and exact-request recovery, bounded protected attachments, restore freshness and cross-register handover. No durable typed-field implementation is claimed."
+      "notes": "Implementing protected per-employee shipment/import drafts, explicit station leases, revision conflicts and exact original import receipt lookup before recovery. No completed recovery or new release is claimed yet."
     },
     {
       "id": "R13",

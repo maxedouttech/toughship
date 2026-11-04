@@ -1,6 +1,26 @@
-# R12: recoverable typing, proposed integration
+# R12: private recoverable typing
 
-Design only. R12 remains queued. Prove the archival release and portable/continuity recovery before adding this record family. The existing saved cart is already durable; this proposal covers typing that has not become a saved business record.
+Implementation is under verification for the next release. The installed release remains 2.35.0. A saved unpaid cart remains its own business record; this feature protects shipment and import typing before it becomes one. The earlier design below records the integration decisions, followed by current implementation contracts.
+
+## Current implementation contracts
+
+Changed shipment details save after a short pause. **Draft saved** appears only after protected storage acknowledges the save. A failed save says **Your latest typing is not saved yet**. A crash can lose typing entered after the last acknowledged save. Recovery never takes payment, purchases postage, prints a label or submits a carrier form.
+
+The separate encrypted `work-drafts/state.protected.json` family supports 200 unfinished drafts, 2 MiB per draft and 8 MiB total. It retains at most 5,000 finished metadata notes and 10,000 recent transport receipts. Each unfinished draft keeps its latest 20 transport receipts, each finished note its final receipt, and the store its latest 100 cleanup receipts. These bounded windows do not replace business receipts or their deduplication history.
+
+After 30 days without a save, unfinished typing moves out of routine resume into **Older drafts** and requires explicit review. Content is never silently deleted. Owner cleanup can remove only finished metadata notes older than seven days; it keeps every unfinished draft and all sales, inventory imports, shipments and labels. Cleanup changes the draft request epoch and clears editing leases, fencing old requests from recreating removed notes. Other editing windows must reconnect before saving. No-op cleanup preserves the epoch and leases.
+
+Normal lists and reads are private to the signed-in employee. Import content also requires current owner approval. **Store settings → Saved history & space → Review unfinished typing** shows only employee, register, kind and timestamps. An owner can approve a revision-bound handover from an unavailable or inactive employee to an active employee, with a reviewed reason. The receiving employee must explicitly claim and review it. Owners do not receive private customer content through that metadata screen.
+
+Each save binds the actual employee sign-in generation, current register and, where required, owner approval lease. Authorization is checked again immediately before the final atomic protected-file rename, including after waiting for continuity. No PIN, tender, payment approval, quote ID or action callback is persisted. Local drawer, printer and scanner bindings never move with private typing.
+
+Employee changes give saving at most 2.5 seconds to finish. The PIN screen covers the counter immediately; failures never prevent locking. Actual identity change clears visible private fields. A volatile fallback for unconfirmed typing is available only to its original employee while that app remains open.
+
+Inventory imports retain corrections, removals and the partially edited row. Current previews rebuild against current records with approvals unchecked. Uncertain accepted imports first recover the original immutable result receipt, written atomically with inventory changes even for a no-change import. Closing a draft requires its matching saved business result. Source proof is checked again synchronously before draft commit. A prepared shipment remains prepared; closing its typing draft never implies postage was purchased.
+
+Portable backups and continuity copies include the draft family and validate employee and completed-result references. Independent-key materialization preserves input, request IDs and revisions. Fresh authorization, explicit editing claims and fresh business review remain necessary after recovery. The existing whole-backup budgets are unchanged.
+
+Isolated Node and actual-app browser checks cover partial multi-box fields, restart/reopen, corrected imports, employee privacy, explicit cross-register claims, stale-save conflicts, interrupted accepted responses, final-lock revocation, capacity, expiry, owner handover and independent-key recovery. Release-wide source parity is required before publication. Actual spare-PC restart, devices, connected accounts and novice-operator acceptance remain separate store checks.
 
 ## Existing integration points
 

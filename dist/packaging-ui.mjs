@@ -4,6 +4,8 @@ import {STANDARD_PACKAGING_CATALOG,PACKAGING_CATALOG_SOURCES,standardPackagingBy
 const el=(tag,text,css)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(css)node.className=css;return node;};
 let current;
 export function getPackagingInput(){return current?.read();}
+export function getPackagingDraftInput(){return current?.readDraft();}
+export function applyPackagingDraftInput(value){return current?.applyDraft(value);}
 export function validatePackagingEntry(){return current?.validate()??true;}
 export function initPackaging({getContext,invalidatePackage,announce=()=>{}}={}){
   if(current)return current;
@@ -75,5 +77,7 @@ export function initPackaging({getContext,invalidatePackage,announce=()=>{}}={})
   for(const name of ['shipsimple:boxes-changed','shipsimple:state','shipsimple:manager'])document.addEventListener(name,()=>queueMicrotask(refresh));document.getElementById('mode-select')?.addEventListener('change',()=>queueMicrotask(refresh));
   document.addEventListener('shipsimple:box-preset-applied',event=>{const group=groups.get(event.detail?.rowId);if(group)clearCatalog(group);});
   document.getElementById('confirm-reset')?.addEventListener('click',()=>{for(const group of groups.values()){clearCatalog(group);group.kind.value='box';group.certified.checked=false;group.returnReceipt.checked=false;group.mailingConfirm.checked=false;group.machinable.checked=false;group.confirm.checked=false;group.error.textContent='';group.panel.open=false;render(group);}queueMicrotask(refresh);});
-  current={read,refresh,validate};refresh();return current;
+  function readDraft(){return {version:1,packages:rows().map(row=>{const group=groups.get(row.id);return {kind:group?.kind.value||'box',predefinedPackage:group?.carrierType.value||'',certifiedMail:group?.certified.checked===true,electronicReturnReceipt:group?.returnReceipt.checked===true};})};}
+  function applyDraft(value){refresh();rows().forEach((row,index)=>{const group=groups.get(row.id),item=value?.packages?.[index];if(!group)return;clearCatalog(group);const kind=item?.kind||'box';if(![...group.kind.options].some(option=>option.value===kind))group.kind.append(new Option('Earlier packing choice — review required',kind));group.kind.value=kind;render(group);group.carrierType.value=item?.predefinedPackage||'';group.confirm.checked=group.certified.checked=group.returnReceipt.checked=group.mailingConfirm.checked=group.machinable.checked=false;group.error.textContent='';render(group);});}
+  current={read,readDraft,applyDraft,refresh,validate};refresh();return current;
 }

@@ -8,7 +8,7 @@ For every group: reproduce in an isolated store; implement; check employee chang
 
 Implementation is separate from acceptance. A provider setup field does not establish an integration. A simulated printer does not establish a physical print. A capacity warning is not a finished archival lifecycle. Live account, hardware, store-network and novice-user checks stay explicit.
 
-Current status: 9 implemented, 2 partial, 0 in progress, 43 queued. This is progress through the roadmap, not completion of the whole project.
+Current status: 9 implemented, 2 partial, 1 in progress, 42 queued. This is progress through the roadmap, not completion of the whole project.
 
 ## 1. Fix safety and remove dead ends
 
@@ -48,7 +48,7 @@ Current status: 9 implemented, 2 partial, 0 in progress, 43 queued. This is prog
 | A04 | Set store-PC performance budgets and load infrequent workspaces on demand | queued | not tested |
 | R07 | Granular employee permissions and approval policies | queued | not tested |
 | R11 | Avoid treating read-only protected searches as continuity mutations | implemented | needs live acceptance |
-| R12 | Durable recoverable drafts with explicit station and employee ownership | queued | not tested |
+| R12 | Durable recoverable drafts with explicit station and employee ownership | in progress | not tested |
 | E04 | Use one accurate vocabulary for shared store versus this register | queued | not tested |
 | E05 | Add a guided physical stocktake and cycle-count session | queued | not tested |
 | E06 | Support multiple retail barcodes and supplier identifiers per product | queued | not tested |

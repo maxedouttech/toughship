@@ -2,7 +2,7 @@ import {icon} from './counter-icons.mjs';
 const el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(css)n.className=css;return n;};
 
 /** A view of server staff access. No PIN, identity or paid state is kept in browser storage. */
-export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSetup,onStoreSetup,announce=()=>{}}={}){
+export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSetup,onStoreSetup,beforeEmployeeChange=async()=>{},announce=()=>{}}={}){
  const css=el('link');css.rel='stylesheet';css.href=new URL('./staff-entry.css',import.meta.url).href;document.head.append(css);
  const identity=el('section',undefined,'sg-identity');identity.setAttribute('aria-label','Signed-in employee');
  const who=el('div',undefined,'sg-who'),name=el('strong','Not signed in');name.id='staff-current-name';who.append(icon('customers',22),name);
@@ -31,12 +31,12 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSet
   if(!top||!resumableTasks.has(top.id))return;
   suspendedTask=top.id;document.dispatchEvent(new CustomEvent('shipsimple:suspend-task',{detail:{dialogId:suspendedTask}}));
  }
- function privateDialogClose(){suspendTask();for(const d of document.querySelectorAll('dialog[open]'))if(!['staff-entry-dialog','manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)&&!(d.id==='readiness-dialog'&&ownerSetup())&&!(d.id==='staff-dialog'&&setupInProgress)&&!guidedStaffSetup(d)){if(resumableTasks.has(d.id)&&d.id!==suspendedTask)document.dispatchEvent(new CustomEvent('shipsimple:suspend-task',{detail:{dialogId:d.id}}));if(d.open&&d.getAttribute('aria-busy')!=='true')d.close();}}
+ function privateDialogClose(){suspendTask();for(const d of document.querySelectorAll('dialog[open]'))if(!(locking&&['customer-import-dialog','retail-inventory-dialog'].includes(d.id))&&!['staff-entry-dialog','manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)&&!(d.id==='readiness-dialog'&&ownerSetup())&&!(d.id==='staff-dialog'&&setupInProgress)&&!guidedStaffSetup(d)){if(resumableTasks.has(d.id)&&d.id!==suspendedTask)document.dispatchEvent(new CustomEvent('shipsimple:suspend-task',{detail:{dialogId:d.id}}));if(d.open&&d.getAttribute('aria-busy')!=='true')d.close();}}
  function resumeTask(){
   if(!suspendedTask||busy||required()||!current()||setupInProgress||document.body.dataset.hubOffline==='true')return;const dialogId=suspendedTask;suspendedTask=null;
   requestAnimationFrame(()=>{if(!busy&&!required()&&current()&&document.body.dataset.hubOffline!=='true'&&!document.querySelector('dialog[open]'))document.dispatchEvent(new CustomEvent('shipsimple:resume-task',{detail:{dialogId}}));});
  }
- function notify(){document.dispatchEvent(new CustomEvent('shipsimple:staff-entry',{detail:{required:required(),busy}}));}
+ function notify(){document.dispatchEvent(new CustomEvent('shipsimple:staff-entry',{detail:{required:required(),busy,locking}}));}
  function schedule(){clearTimeout(deadline);const until=current()?.expiresAt;if(Number.isFinite(until))deadline=setTimeout(()=>{render();refreshContext({invalidateQuotes:false}).then(render).catch(()=>{lockFailed=true;render();});},Math.min(2147483647,Math.max(1,until-Date.now()+20)));}
  function disabled(value){busy=value;dialog.setAttribute('aria-busy',String(value));for(const n of dialog.querySelectorAll('input,select,button'))n.disabled=value;switcher.disabled=lock.disabled=value||!current();}
  function formView(){
@@ -68,7 +68,7 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSet
   person.addEventListener('change',()=>{pin.value='';pin.removeAttribute('aria-invalid');setError('');pin.focus();});
   pin.addEventListener('input',()=>{pin.removeAttribute('aria-invalid');setError('');});
   form.addEventListener('submit',async event=>{event.preventDefault();if(busy||!form.reportValidity())return;const own=++sequence,staffId=person.value,onSignedIn=settingsEntry?.onSignedIn;setError('');disabled(true);try{
-   await api('/api/staff/sign-in',{staffId,pin:pin.value});pin.value='';await refreshContext({invalidateQuotes:false});if(own!==sequence)return;
+   if(current())try{await beforeEmployeeChange();}catch{announce('Some latest typing was not confirmed saved.');}await api('/api/staff/sign-in',{staffId,pin:pin.value});pin.value='';await refreshContext({invalidateQuotes:false});if(own!==sequence)return;
    if(current()?.id!==staffId)throw Error('We could not confirm your sign-in. Enter your PIN again.');lockFailed=false;locking=false;setupInProgress=false;setupSignIn=false;
    settingsEntry=null;if(dialog.open)dialog.close();announce('Signed in as '+current().name+'. You can continue your unfinished work.');if(onSignedIn)queueMicrotask(()=>Promise.resolve(onSignedIn()).catch(e=>announce(e?.message||'Open the setting again to continue.')));
   }catch(e){pin.value='';setError(e.message||'Check your name and PIN, then try again.');pin.setAttribute('aria-invalid','true');}finally{if(own===sequence){disabled(false);render();if(dialog.open)pin.focus();}}});
@@ -88,8 +88,8 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSet
  async function endSession(){
   if(busy||!current())return;
   if(document.querySelector('dialog[open][aria-busy=true]')){announce('Wait for the current action to finish, then lock or switch employees. Your sale stays saved.');return;}
-  sequence++;locking=true;lockFailed=false;viewKey='';render();disabled(true);setError('');
-  try{await api('/api/staff/sign-out',{});await refreshContext({invalidateQuotes:false});locking=false;lockFailed=false;if(current())throw Error('The register has not confirmed the lock. Try again.');}
+  let draftFlush;try{draftFlush=Promise.resolve(beforeEmployeeChange());}catch(error){draftFlush=Promise.reject(error);}sequence++;locking=true;lockFailed=false;viewKey='';render();disabled(true);setError('');
+  try{try{await draftFlush;}catch{announce('Some latest typing was not confirmed saved. The register will still lock.');}await api('/api/staff/sign-out',{});await refreshContext({invalidateQuotes:false});locking=false;lockFailed=false;if(current())throw Error('The register has not confirmed the lock. Try again.');}
   catch(e){locking=false;lockFailed=true;setError((e.message||'The lock could not be confirmed.')+' Reconnect and try Lock again.');}
   finally{disabled(false);render();}
  }

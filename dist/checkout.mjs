@@ -235,9 +235,10 @@ async function loadHistory({offset=0}={}){
   }catch(error){if(own===historySequence&&historyDialog.open)$('history-message').textContent=errorMessage(error);}
   finally{if(own===historySequence){$('refresh-history').disabled=false;$('history-find').disabled=false;}}
 }
-async function loadJob(id){
-  if(busy)return;const sequence=++jobLoadSequence;
-  try{const loaded=await api(`/api/shipments/${id}`,undefined,'GET');if(['prepared','purchase_rejected','purchase_not_created'].includes(loaded.status))try{loaded.registerPayment=await api(`/api/register/shipping/${encodeURIComponent(id)}/payment`,undefined,'GET');}catch{loaded.registerPayment={paid:false,lookupFailed:true};}if(sequence!==jobLoadSequence||busy)return;job=loaded;historyDialog.close();quote=null;paidSaleId=null;setError('');renderJob(job);if(!dialog.open)dialog.showModal();}catch(error){if(sequence===jobLoadSequence&&!busy)announce(errorMessage(error));}
+async function loadJob(id,{requireOpen=false}={}){
+  const interrupted=()=>Object.assign(new Error('Finish the shipment on screen, then open the saved shipment again.'),{status:409,code:'SHIPMENT_VIEW_BUSY'});
+  if(busy){if(requireOpen)throw interrupted();return;}const sequence=++jobLoadSequence;
+  try{const loaded=await api(`/api/shipments/${id}`,undefined,'GET');if(['prepared','purchase_rejected','purchase_not_created'].includes(loaded.status))try{loaded.registerPayment=await api(`/api/register/shipping/${encodeURIComponent(id)}/payment`,undefined,'GET');}catch{loaded.registerPayment={paid:false,lookupFailed:true};}if(sequence!==jobLoadSequence||busy){if(requireOpen)throw interrupted();return;}job=loaded;historyDialog.close();quote=null;paidSaleId=null;setError('');renderJob(job);if(!dialog.open)dialog.showModal();}catch(error){if(sequence===jobLoadSequence&&!busy)announce(errorMessage(error));if(requireOpen)throw error;}
 }
 
 function renderJob(value){

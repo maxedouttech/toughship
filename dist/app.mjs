@@ -1,12 +1,14 @@
-import {getPackageInputs,packageCount,packageLabel,packageDetailsLines,packageField,showPackageErrors,replacePackageMeasurements} from './packages-ui.mjs';
+import {getPackageInputs,packageCount,packageLabel,packageDetailsLines,packageField,showPackageErrors,replacePackageMeasurements,replacePackageDraftInputs} from './packages-ui.mjs';
 import {parseMoneyToCents, formatMoney, calculateQuote, validatePackage, sanitizeSettings} from './quote-core.mjs';
-import {getPackingSelection,packingTotal,resetPacking} from './packing-state.mjs';
+import {getPackingSelection,packingTotal,resetPacking,setPackingQuantity} from './packing-state.mjs';
 import {getSenderInput,validateSenderFields,senderLines} from './sender-ui.mjs';
 import {initServicePickers} from './carrier-service-picker.mjs';
 import {carrierPortal} from './counter-profile.mjs';
 import {calculateShippingPrice} from './shipping-pricing-core.mjs';
-import {getCustomsInput,getContentsScreeningInput} from './customs-entry.mjs';
-import {getPackagingInput} from './packaging-ui.mjs';
+import {getCustomsInput,getContentsScreeningInput,getCustomsDraftInput,applyCustomsDraftInput} from './customs-entry.mjs';
+import {getContentsDraftInput,applyContentsDraftInput} from './contents-safety-ui.mjs';
+import {getPackagingInput,getPackagingDraftInput,applyPackagingDraftInput} from './packaging-ui.mjs';
+import {validateShipmentDraftData,SHIPMENT_DRAFT_FIELDS} from './shipment-draft-core.mjs';
 import {normalizePackagingDetails,packagingCarrierCompatible} from './packaging-core.mjs';
 import {addressUnitReviewErrors} from './address-fields.mjs';
 
@@ -28,7 +30,7 @@ const SETTINGS_KEY='shipsimple.settings.v1';
 let storageAvailable=true;
 let settings,shippingPricing;
 try {settings=sanitizeSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY)||'null'));} catch {settings=sanitizeSettings(null); storageAvailable=false;}
-let ready=false, attempted=false, selected=null, packageSnapshot='', toastTimeout;
+let ready=false, attempted=false, selected=null, packageSnapshot='', toastTimeout,shipmentDraftReviewRequired=false;
 let helperBoxImportAllowed=()=>false;
 const quotes = Object.fromEntries(CARRIERS.map(c=>[c.id,{price:'',service:'',basis:'account',updatedAt:0}]));
 const automaticCarrier=q=>CARRIERS.find(carrier=>q.source===`${carrier.id}_auto`);
@@ -46,7 +48,7 @@ const international=()=>$('country').value!=='US';
 const quoteCents=q=>{const c=parseMoneyToCents(q.price);return c!==null&&c>0?c:null;};
 const fresh=q=>q.updatedAt>0 && Date.now()-q.updatedAt<EXPIRY_MS && (!q.expiresAt||Date.now()<q.expiresAt);
 const validQuote=q=>quoteCents(q)!==null&&q.service.trim().length>0&&q.service.length<=100&&fresh(q)&&!q.needsReview&&q.packageFingerprint===snapshot()&&q.checkedPackageCount===packageCount()&&(packageCount()===1||q.allBoxesConfirmed===true);
-const currentPackageReady=()=>ready&&snapshot()===packageSnapshot&&validate(false).valid;
+const currentPackageReady=()=>!shipmentDraftReviewRequired&&ready&&snapshot()===packageSnapshot&&validate(false).valid;
 function armManualEntry(){if(ready&&snapshot()!==packageSnapshot)invalidateManualQuoteDrafts();ready=validate(false).valid;packageSnapshot=ready?snapshot():'';$('step-two').classList.toggle('active',ready);}
 export function prepareAutomaticQuoteShipment(){armManualEntry();return getPackageSnapshot();}
 export function validateCounterFields(){return validate(true);}
@@ -100,7 +102,7 @@ function packageText(){const d=packageData();return ['SHIPPING DETAILS — refer
 
 async function copyText(value,message){try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(value);announce(message);}catch{let dialog=$('copy-dialog');if(!dialog){dialog=document.createElement('dialog');dialog.id='copy-dialog';dialog.setAttribute('aria-labelledby','copy-title');const title=document.createElement('h2');title.id='copy-title';title.textContent='Copy your text';const hint=document.createElement('p');hint.className='dialog-intro';hint.textContent='Automatic copying is unavailable in this browser. Select and copy the text below.';const area=document.createElement('textarea');area.id='copy-fallback';area.className='copy-fallback';area.readOnly=true;area.setAttribute('aria-label','Text to copy');const close=document.createElement('button');close.className='primary-button full-width';close.textContent='Done';close.onclick=()=>dialog.close();dialog.append(title,hint,area,close);document.body.append(dialog);}$('copy-fallback').value=value;dialog.showModal();$('copy-fallback').focus();$('copy-fallback').select();}}
 
-$('package-form').addEventListener('submit',event=>{event.preventDefault();attempted=true;const result=validate(true);if(!result.valid){announce('Please finish the highlighted package details, then continue.');const first=Object.keys(result.errors)[0];if(first==='customs'){$('customs-check').focus();announce(result.errors.customs);}else packageField(first)?.focus();return;}ready=true;packageSnapshot=snapshot();$('step-two').classList.add('active');updateQuotes();$('carrier-cards').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});$('carriers-title').focus({preventScroll:true});announce(`${packageLabel()} ready. Open a carrier website to get its final total for the whole shipment.`);});
+$('package-form').addEventListener('submit',event=>{event.preventDefault();setShipmentDraftReview(false);attempted=true;const result=validate(true);if(!result.valid){announce('Please finish the highlighted package details, then continue.');const first=Object.keys(result.errors)[0];if(first==='customs'){$('customs-check').focus();announce(result.errors.customs);}else packageField(first)?.focus();return;}ready=true;packageSnapshot=snapshot();$('step-two').classList.add('active');updateQuotes();$('carrier-cards').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});$('carriers-title').focus({preventScroll:true});announce(`${packageLabel()} ready. Open a carrier website to get its final total for the whole shipment.`);});
 
 for(const key of PACKAGE_FIELDS){$(key).addEventListener('input',()=>{invalidate();if(attempted)validate(true);if(key==='country')updateDestination();if(key==='addressType')$('po-box-note').hidden=$('addressType').value!=='poBox';});}
 document.addEventListener('shipsimple:boxes-changed',()=>{invalidate();if(attempted)validate(true);});
@@ -134,7 +136,37 @@ export function applyStoreSettings(state){
   invalidateManualQuoteDrafts();
 }
 export function getManualSelection(){const data=getSelection();if(!data)return null;data.q.requestId??=crypto.randomUUID();const packing=getPackingSelection();return {carrier:data.carrier.id,serviceName:data.q.service.trim(),carrierCostCents:data.result.baseCents,customerTotalCents:data.result.totalCents,shippingCustomerTotalCents:data.result.shippingCustomerTotalCents,packingLines:packing.packingLines,packingCatalogRevision:packing.catalogRevision,packingTotalCents:packing.packingTotalCents,pricingBasis:data.q.basis,fingerprint:JSON.stringify([snapshot(),packing.fingerprint,packing.catalogRevision,data.carrier.id,data.q.service.trim(),data.result.baseCents,data.result.totalCents,data.q.basis]),requestId:data.q.requestId};}
-export function getPackageSnapshot(){return {shipment:extendedPackage(),fingerprint:snapshot(),ready:ready&&snapshot()===packageSnapshot};}
+export function getPackageSnapshot(){return {shipment:extendedPackage(),fingerprint:snapshot(),ready:!shipmentDraftReviewRequired&&ready&&snapshot()===packageSnapshot};}
+export function setShipmentDraftReview(required){shipmentDraftReviewRequired=required===true;document.body.dataset.shipmentDraftReview=String(shipmentDraftReviewRequired);if(shipmentDraftReviewRequired){selected=null;ready=false;packageSnapshot='';}document.dispatchEvent(new CustomEvent('shipsimple:shipment-draft-review',{detail:{required:shipmentDraftReviewRequired}}));}
+export function getShipmentDraftInput(){
+ const fieldIds={ticketNumber:'silver-ticket',rateMode:'mode-select'},fields=Object.fromEntries(Object.keys(SHIPMENT_DRAFT_FIELDS).map(key=>[key,$(fieldIds[key]||key)?.value||'']));
+ const senderField=key=>$('counter-sender-'+key)?.value||'';
+ return validateShipmentDraftData({version:1,fields,packages:getPackageInputs(),unitNotes:{sender:$('counter-sender-street2')?.dataset.addressDraftUnit||'',recipient:$('destinationStreet2')?.dataset.addressDraftUnit||''},sender:{name:senderField('name'),phone:senderField('phone'),address:{streetLines:[senderField('street'),senderField('street2')],city:senderField('city'),state:senderField('state'),postalCode:senderField('zip'),countryCode:'US'}},recipientContact:Object.fromEntries(['name','phone','company','email'].map(key=>[key,$('counter-recipient-'+key)?.value||''])),...(getCustomsDraftInput()?{customs:getCustomsDraftInput()}:{}),...(getContentsDraftInput()?{contentsScreening:getContentsDraftInput()}:{}),...(getPackagingDraftInput()?{packagingDetails:getPackagingDraftInput()}:{}),packing:getPackingSelection().packingLines,manualPrices:CARRIERS.map(({id})=>({carrier:id,price:quotes[id].price,service:quotes[id].service,basis:quotes[id].basis||'account'}))});
+}
+export function emptyShipmentDraftInput(){return validateShipmentDraftData({version:1,fields:{country:'US',shipDate:localDate(),addressType:$('addressType')?.options[0]?.value||'',packaging:'own',signature:'none',contentsKind:'goods',rateMode:$('mode-select')?.value||'manual'},packages:[{}]});}
+export function applyShipmentDraftInput(value,{recovered=true}={}){
+ const data=validateShipmentDraftData(value),warnings=[];setShipmentDraftReview(true);document.dispatchEvent(new CustomEvent('shipsimple:shipment-draft-replacing'));clearQuotes();
+ const fieldIds={ticketNumber:'silver-ticket',rateMode:'mode-select'};
+ for(const[key,text]of Object.entries(data.fields)){const input=$(fieldIds[key]||key);if(input)input.value=text;}
+ if(!data.fields.country)$('country').value='US';if(!data.fields.shipDate)$('shipDate').value=localDate();
+ $('mode-select')?.dispatchEvent(new Event('change',{bubbles:true}));
+ const sender=data.sender||{name:'',phone:'',address:{streetLines:[],city:'',state:'',postalCode:''}},senderValues={name:sender.name,phone:sender.phone,street:sender.address.streetLines[0],street2:sender.address.streetLines[1],city:sender.address.city,state:sender.address.state,zip:sender.address.postalCode};
+ for(const[key,text]of Object.entries(senderValues)){const input=$('counter-sender-'+key);if(input)input.value=text||'';}
+ for(const key of ['name','phone','company','email'])if($('counter-recipient-'+key))$('counter-recipient-'+key).value=data.recipientContact[key]||'';
+ replacePackageDraftInputs(data.packages);updateDestination();
+ const hasCustoms=!!data.customs&&(data.customs.reason||data.customs.signer||data.customs.exportStatement||data.customs.invoiceNumber||data.customs.boxes.some(box=>box.items.some(item=>Object.entries(item).some(([key,text])=>key!=='quantity'&&text.trim()))));
+ applyCustomsDraftInput(data.customs);applyPackagingDraftInput(data.packagingDetails);applyContentsDraftInput(data.contentsScreening);
+ // When only the legacy/manual customs form was used, retain that exact typing.
+ if(!hasCustoms)for(const key of ['contents','contentsKind','customsValue','manufactureCountry'])if($(key))$(key).value=data.fields[key]||'';
+ resetPacking();for(const line of data.packing)try{setPackingQuantity(line.itemId,line.quantity);}catch{warnings.push('One earlier packing charge is no longer available. Choose it again from the current list.');}
+ for(const item of data.manualPrices){const q=quotes[item.carrier];q.price=item.price;q.service=item.service;q.basis=item.basis;q.source='restored_reference';q.updatedAt=0;q.needsReview=true;q.allBoxesConfirmed=false;$('amount-'+item.carrier).value=item.price;$('service-'+item.carrier).value=item.service;if(![...$('basis-'+item.carrier).options].some(option=>option.value===item.basis))$('basis-'+item.carrier).append(new Option('Earlier website reference — check again',item.basis));$('basis-'+item.carrier).value=item.basis;}
+ for(const input of document.querySelectorAll('#package-form input[type=checkbox],#customs-check,#customs-export-confirmed'))if(!input.closest('.csf-category'))input.checked=false;
+ for(const id of ['counter-customer-search','saved-box-size'])if($(id))$(id).value='';
+ for(const list of document.querySelectorAll('.counter-suggestions')){list.hidden=true;list.replaceChildren();}
+ for(const field of document.querySelectorAll('#package-form [aria-invalid],#customer-sender [aria-invalid]'))field.removeAttribute('aria-invalid');
+ attempted=false;selected=null;ready=false;packageSnapshot='';setShipmentDraftReview(recovered);updateQuotes();renderReceipt();document.dispatchEvent(new CustomEvent('shipsimple:shipment-draft-restored',{detail:{recovered,unitNotes:data.unitNotes,warnings:[...new Set(warnings)]}}));return [...new Set(warnings)];
+}
+export function clearShipmentDraftInput(){return applyShipmentDraftInput(emptyShipmentDraftInput(),{recovered:false});}
 /** Read the same checked quote totals used for selection, without changing the shipment. */
 export function getCarrierComparisonQuotes(){
   const usable=currentPackageReady()&&settings.configured,packing=packingTotal();
@@ -142,6 +174,7 @@ export function getCarrierComparisonQuotes(){
 }
 /** Keep the carrier cost unmarked-up; the normal quote model adds store charges once. */
 export function importAutomaticCarrierQuote({carrier='dhl',candidate,pricingBasis='website',packageFingerprint,coveredCount,expiresAt}){
+  if(shipmentDraftReviewRequired)throw Error('Check the restored shipment details and get current prices first.');
   if(!manualPackagingReviewed(carrier))throw Error('Check the actual packaging and use its matching carrier before importing a website price.');
   const metadata=CARRIERS.find(item=>item.id===carrier);if(!metadata)throw Error('Choose a supported shipping carrier.');
   if(!helperBoxImportAllowed()||packageFingerprint!==snapshot()||!validate(false).valid)throw Error(`Complete and check the current shipment before using this ${metadata.short} estimate.`);
@@ -164,6 +197,7 @@ export function clearAutomaticCarrierQuote(carrier){
 export const importAutomaticDhlQuote=options=>importAutomaticCarrierQuote({...options,carrier:'dhl'});
 export const clearAutomaticDhlQuote=()=>clearAutomaticCarrierQuote('dhl');
 export function importHelperBoxDetails({packages,automatic=false}){
+  if(shipmentDraftReviewRequired)throw Error('Check the restored shipment details before using carrier website details.');
   if(!helperBoxImportAllowed())throw Error('Finish or resolve the paid shipment before replacing box details.');
   replacePackageMeasurements(packages);invalidateManualQuoteDrafts();
   $('weightLb').dispatchEvent(new Event('input',{bubbles:true}));
@@ -171,6 +205,7 @@ export function importHelperBoxDetails({packages,automatic=false}){
 }
 export function setHelperBoxImportGuard(check){if(typeof check!=='function')throw Error('A current-shipment check is required.');helperBoxImportAllowed=check;}
 export function importHelperQuote({carrier,serviceName,baseAmount,pricingBasis,packageFingerprint,packageCount:coveredCount=1,allBoxesConfirmed=false,helperReference,expiresAt}){
+  if(shipmentDraftReviewRequired)throw Error('Check the restored shipment details and get current prices first.');
   if(!manualPackagingReviewed(carrier))throw Error('Check the actual packaging and use its matching carrier before importing a website price.');
   if(!CARRIERS.some(c=>c.id===carrier)||!ready||packageSnapshot!==snapshot()||packageFingerprint!==snapshot())throw Error('The package changed. Prepare the package and get fresh carrier prices.');
   if(typeof serviceName!=='string'||!serviceName.trim()||serviceName.length>100||/[\u0000-\u001f<>]/.test(serviceName))throw Error('Select a clearly named carrier service.');

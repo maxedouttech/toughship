@@ -1,4 +1,4 @@
-import {applyStoreSettings,packageData,copyText,announce,clearQuotes,invalidateManualQuoteDrafts} from './app.mjs';
+import {applyStoreSettings,packageData,copyText,announce,clearQuotes,invalidateManualQuoteDrafts,setShipmentDraftReview} from './app.mjs';
 import {requestLocalJson} from './local-api-response.mjs';
 import {isCounterSession,requireCounterSession} from './counter-session-core.mjs';
 import {initOwnerActivity} from './owner-activity.mjs';
@@ -21,7 +21,7 @@ const NAMES={dhl:'DHL Express',fedex:'FedEx',ups:'UPS',usps:'USPS'};
 const LINKS={dhl:'https://mydhl.express.dhl/us/en/home.html',fedex:'https://www.fedex.com/en-us/online/rating.html',ups:'https://www.ups.com/us/en/shipping/quote',usps:'https://cns.usps.com/'};
 const DOCS={dhl:'https://developer.dhl.com/api-reference/mydhl-api-dhl-express',fedex:'https://developer.fedex.com/api/en-us/get-started.html',ups:'https://developer.ups.com/get-started?loc=en_US',usps:'https://developers.usps.com/getting-started'};
 let state=null,automatic=true,modeChosen=false,selected=null,search=null,generation=0,controller=null,activeRateSearch=null,activeRateFingerprint='',managerBusy=false,selectionSequence=0,appliedStoreFingerprint='';
-let autoQuotes;
+let autoQuotes,shipmentDraftReviewRequired=false;
 const managerDrafts=new Set();let managerExpiryTimer,managerLastEdited,ownerRefreshPending=false;
 function revokeOwnerAccess(){if(!state?.manager?.unlocked)return;state.manager={...state.manager,unlocked:false,expiresAt:0};if(state.staff)state.staff={...state.staff,ownerUnlocked:false,permissions:[]};managerDrafts.clear();renderManager();document.dispatchEvent(new CustomEvent('shipsimple:state'));if(!ownerRefreshPending){ownerRefreshPending=true;queueMicrotask(()=>refreshConnectedState({invalidateQuotes:false}).catch(()=>{}).finally(()=>{ownerRefreshPending=false;}));}}
 const newFields=['destinationCity','destinationState','destinationStreet','destinationStreet2','contentsKind','customsValue','manufactureCountry'];
@@ -174,10 +174,10 @@ function renderSelected(){
   document.dispatchEvent(new CustomEvent('shipsimple:selection'));
 }
 
-function automaticReady(){if(!state||!automatic||document.querySelector('dialog[open]'))return false;let today;try{const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:state.settings.origin?.timeZone||'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(part=>[part.type,part.value]));today=`${parts.year}-${parts.month}-${parts.day}`;}catch{return false;}return automaticShipmentReady(shipmentPayload(),state,{addressReviewRequired:deliveryAddressNeedsReview()||Object.keys(addressUnitReviewErrors()).length>0,today});}
+function automaticReady(){if(shipmentDraftReviewRequired||!state||!automatic||document.querySelector('dialog[open]'))return false;let today;try{const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:state.settings.origin?.timeZone||'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(part=>[part.type,part.value]));today=`${parts.year}-${parts.month}-${parts.day}`;}catch{return false;}return automaticShipmentReady(shipmentPayload(),state,{addressReviewRequired:deliveryAddressNeedsReview()||Object.keys(addressUnitReviewErrors()).length>0,today});}
 function pollPause(signal){return new Promise((resolve,reject)=>{const stop=()=>{clearTimeout(timer);reject(signal.reason||new DOMException('Aborted','AbortError'));},timer=setTimeout(()=>{signal.removeEventListener('abort',stop);resolve();},350);if(signal.aborted)stop();else signal.addEventListener('abort',stop,{once:true});});}
 async function findRates({quiet=false}={}){
-  if(!state||!automatic||quiet&&!automaticReady())return;
+  if(!state||!automatic||shipmentDraftReviewRequired||quiet&&!automaticReady())return;
   const units=addressUnitReviewErrors();if(Object.keys(units).length){if(!quiet){announce('Check the apartment / suite for the changed address first.');$(Object.keys(units)[0]+'-review-keep')?.focus();}return;}
   if(!quiet&&!validateSenderFields({show:true,focus:true}).valid){announce('Finish the highlighted customer and return-address fields first.');return;}
   const payload=shipmentPayload(),key=JSON.stringify(payload);if(controller&&!controller.signal.aborted&&activeRateFingerprint===key||search&&Date.now()<search.expiresAt&&search.fingerprint===key)return;
@@ -200,7 +200,7 @@ async function findRates({quiet=false}={}){
   finally{if(generation===requestGeneration){controller=null;setSearching(false);}}
 }
 autoQuotes=createAutoQuoteScheduler({ready:automaticReady,getKey:fingerprint,run:()=>findRates({quiet:true}),delay:600});
-$('package-form').addEventListener('submit',event=>{if(!state||!automatic)return;event.preventDefault();event.stopImmediatePropagation();findRates();},true);
+$('package-form').addEventListener('submit',event=>{if(!state||!automatic)return;shipmentDraftReviewRequired=false;setShipmentDraftReview(false);event.preventDefault();event.stopImmediatePropagation();findRates();},true);
 function sourceChanged(){if(state&&automatic){const key=fingerprint();if(controller&&!controller.signal.aborted&&activeRateFingerprint===key||search?.fingerprint===key&&Date.now()<search.expiresAt)return;invalidate();autoQuotes.schedule();}}
 document.addEventListener('shipsimple:boxes-changed',sourceChanged);
 document.addEventListener('shipsimple:packaging-changed',sourceChanged);
@@ -281,3 +281,9 @@ export function invalidatePackage(){invalidate();invalidateManualQuoteDrafts();}
 export {api,openManager,closeManager};
 document.addEventListener('shipsimple:packing-changed',()=>{if(state&&search)renderRates(search);if(state&&selected)renderSelected();});
 initOwnerActivity({read:()=>state,renew:payload=>api('/api/owner/activity',payload,'POST',{timeoutMs:15000}),apply:reply=>{state.manager={...state.manager,...reply.manager};if(state.staff?.current&&reply.staff?.current)state.staff.current.expiresAt=reply.staff.current.expiresAt;clearTimeout(managerExpiryTimer);managerExpiryTimer=setTimeout(()=>{if(state?.manager?.unlocked&&state.manager.expiresAt<=Date.now())revokeOwnerAccess();},Math.min(2147483647,Math.max(1,state.manager.expiresAt-Date.now()+5)));document.dispatchEvent(new CustomEvent('shipsimple:owner-activity'));if(state.staff?.current)document.dispatchEvent(new CustomEvent('shipsimple:staff-activity',{detail:{staffId:state.staff.current.id,expiresAt:state.staff.current.expiresAt}}));}});
+
+/** A recovered form may show typing, but it cannot resume a carrier request. */
+export function suspendShipmentDraftPrices(){shipmentDraftReviewRequired=true;setShipmentDraftReview(true);invalidate();}
+export function finishShipmentDraftRestore({recovered=true}={}){shipmentDraftReviewRequired=recovered;setShipmentDraftReview(recovered);invalidate();}
+export function reviewRecoveredShipment(){shipmentDraftReviewRequired=false;setShipmentDraftReview(false);$('package-form').requestSubmit();}
+document.addEventListener('shipsimple:shipment-draft-review',event=>{shipmentDraftReviewRequired=event.detail?.required===true;});
