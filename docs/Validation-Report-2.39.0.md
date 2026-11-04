@@ -2,6 +2,8 @@
 
 Verified 2026-11-04T13:23:28.329Z. The unchanged 54-item baseline remains separate from implementation and live acceptance.
 
+The UI release checks passed: **2552/2552 Node tests** and **1812/1812 browser assertions**. The main and controlled cohorts are itemized below.
+
 2,552 Node tests passed with no failures, skips or cancellations. The complete browser matrix passed 1812 assertions across 43 newly executed suites: 1606 main assertions and 206 explicitly controlled boundary assertions. Each immutable proof binds the actual runtime, source, complete test tree, fresh raw summary, owned-resource cleanup and synthetic business-preservation checks.
 
 | Workflow | Main | Controlled |
