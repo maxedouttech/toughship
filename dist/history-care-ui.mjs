@@ -1,22 +1,23 @@
+import {initCapacityReview} from './capacity-review-ui.mjs';
 import {icon} from './counter-icons.mjs';
 
 const el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(css)n.className=css;return n;};
 const count=n=>Number.isSafeInteger(n)?n.toLocaleString('en-US'):'Not measured';
 const mb=n=>Number.isSafeInteger(n)?(n/1048576).toFixed(1)+' MB':'Not measured';
 
-export function initHistoryCare({api,getContext,refreshContext,openItems}={}){
+export function initHistoryCare({api,getContext,refreshContext,openItems,navigate={}}={}){
  const sheet=el('link');sheet.rel='stylesheet';sheet.href=new URL('./history-care-ui.css',import.meta.url).href;document.head.append(sheet);
  const dialog=el('dialog',undefined,'hc-dialog');dialog.id='history-care-dialog';dialog.setAttribute('aria-labelledby','hc-title');
  const head=el('header',undefined,'hc-head'),heading=el('div'),title=el('h2','Saved history & space');title.id='hc-title';title.tabIndex=-1;heading.append(title,el('p','Keep earlier records safely and make room for new work.'));
  const close=button('Close',()=>dialog.close());close.id='hc-close';head.append(heading,close);
  const message=el('p',undefined,'hc-message');message.id='hc-message';message.hidden=true;message.setAttribute('role','status');
  const body=el('div',undefined,'hc-body');dialog.append(head,message,body);document.body.append(dialog);
- let busy=false,generation=0,review=null,pending=null,identity=null,timer,draftCare;
+ let capacityReview;let busy=false,generation=0,review=null,pending=null,identity=null,timer,draftCare;
  const staffKey=s=>JSON.stringify(s?.current?[s.current.id,s.current.signInKey]:null);
  const allowed=()=>{const s=getContext()?.state;return s?.manager?.unlocked===true&&s.staff?.ownerUnlocked!==false&&(!s.manager.expiresAt||s.manager.expiresAt>Date.now())&&(!s.staff?.current?.expiresAt||s.staff.current.expiresAt>Date.now());};
  function button(text,action,primary=false){const n=el('button',text,primary?'primary-button':'secondary-button');n.type='button';n.addEventListener('click',action);return n;}
  function say(text,error=false){message.textContent=text;message.hidden=!text;message.setAttribute('role',error?'alert':'status');}
- function locked(){generation++;review=null;pending=null;identity=null;body.replaceChildren(el('p','Owner settings locked. Close this window, unlock Store settings and open Saved history & space again.'));say('Your saved records and unfinished sales are kept.');}
+ function locked(){capacityReview?.reset();generation++;review=null;pending=null;identity=null;body.replaceChildren(el('p','Owner settings locked. Close this window, unlock Store settings and open Saved history & space again.'));say('Your saved records and unfinished sales are kept.');}
  function checkAccess(){if(dialog.open&&(!allowed()||identity!==null&&staffKey(getContext()?.state?.staff)!==identity))locked();}
  function card(name,glyph,description,details,action){const box=el('section',undefined,'hc-card'),h=el('h3');h.append(icon(glyph,28),document.createTextNode(name));box.append(h,el('p',description),el('p',details,'hc-detail'));if(action)box.append(action);return box;}
  function render(){
@@ -31,6 +32,7 @@ export function initHistoryCare({api,getContext,refreshContext,openItems}={}){
   cards.append(card('Items for sale','barcode','Retire a stopped item with zero stock to free a working slot. Its barcode, receipts and stock history are kept.',`${count(c.capacity?.count)} of ${count(c.capacity?.limit)} working items · ${count(c.capacity?.retiredCount??0)} retired items.`,items));
   const drafts=button('Review unfinished typing',async()=>{if(busy)return;dialog.close();try{draftCare??=(await import('./work-draft-care-ui.mjs')).initWorkDraftCare({api,getContext});await draftCare.open();}catch(error){say(error.message,true);}});drafts.disabled=busy;
   cards.append(card('Unfinished typing','save','Shipment and import drafts stay private to their employee. An owner can approve a handover if that employee is unavailable.','Saved business records are kept when old finished draft notes are removed.',drafts));
+  const capacityHost=el('section',undefined,'hc-capacity');capacityHost.id='hc-capacity';capacityReview?.reset();capacityReview=initCapacityReview({api,host:capacityHost,allowed:()=>dialog.open&&allowed()&&staffKey(getContext()?.state?.staff)===identity,navigate:Object.fromEntries(Object.entries(navigate).map(([key,work])=>[key,()=>{dialog.close();work();}]))});body.append(capacityHost);
   body.append(cards,el('p','Keep a verified backup on another drive. Archiving makes working space; it does not remove records or increase the supported recovery budget.','hc-detail'));
   const technical=el('details',undefined,'hc-limits');technical.append(el('summary','Supported space & recovery limits'),el('p',`Working register records: ${mb(r.derivedStateBytes)} of ${mb(r.derivedStateLimit)}. Earlier register history: ${count(r.archiveBlocks)} of ${count(r.archiveBlockLimit)} groups, ${mb(r.clearBytes)} of ${mb(r.clearByteLimit)} when opened. Earlier employee history: ${count(h?.archives??0)} of ${count(h?.archiveLimit)} groups, ${mb(h?.logicalBytes??0)} of ${mb(h?.logicalByteLimit)} when opened. If a limit is reached, saved records are kept and new work stops for owner review.`));body.append(technical);
   if(pending){const retry=button('Check and finish the same save',()=>save(pending.kind),true);retry.id='hc-retry';retry.disabled=busy;body.prepend(retry);}
@@ -48,7 +50,7 @@ export function initHistoryCare({api,getContext,refreshContext,openItems}={}){
   catch(error){if(own===generation&&dialog.open){if(error.status===401||error.status===403||['STAFF_SIGN_IN_CHANGED','STAFF_OWNER_REQUIRED','STAFF_HISTORY_OWNER_REQUIRED','STAFF_HISTORY_ACTOR_CHANGED','REGISTER_ARCHIVE_OWNER_REQUIRED','STATION_REVOKED'].includes(error.code)||!allowed())locked();else if(['REGISTER_ARCHIVE_CHANGED','STAFF_HISTORY_CHANGED','REGISTER_ARCHIVE_REQUEST_CONFLICT','STAFF_REQUEST_CONFLICT','STAFF_HISTORY_INVALID','STAFF_HISTORY_CAPACITY','STAFF_HISTORY_UNAVAILABLE','REGISTER_ARCHIVE_INVALID','REGISTER_ARCHIVE_CAPACITY','REGISTER_HISTORY_INVALID','STAFF_HISTORY_BUSY','REGISTER_ARCHIVE_BUSY'].includes(error.code)){pending=null;review=null;body.replaceChildren(button('Show latest history',tryLoad));say(error.message+' Choose Show latest history to review the current status. Saved records are kept.',true);}else{render();say(error.message+' Use Check and finish the same save to check this original request.',true);}}}
   finally{busy=false;dialog.removeAttribute('aria-busy');close.disabled=false;if(dialog.open&&review)render();}
  }
- dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault();});dialog.addEventListener('close',()=>{generation++;review=null;pending=null;identity=null;clearInterval(timer);body.replaceChildren();say('');});
+ dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault();});dialog.addEventListener('close',()=>{capacityReview?.reset();generation++;review=null;pending=null;identity=null;clearInterval(timer);body.replaceChildren();say('');});
  for(const event of ['shipsimple:manager','shipsimple:state','shipsimple:staff'])document.addEventListener(event,checkAccess);
  return {dialog,async open(){if(dialog.open)return;if(!allowed())return;dialog.showModal();title.focus();timer=setInterval(checkAccess,1000);await tryLoad();}};
 }

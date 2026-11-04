@@ -4,7 +4,7 @@ import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 
 const FORMAT='shipsimple-disposable-browser-store-v1';
-const PREFIXES=['shipsimple-shipment-draft236-','shipsimple-recovery-r02-browser-','shipsimple-rescue-browser-r13-','shipsimple-rescue-activation-','shipsimple-commissioning-browser-r15-','shipsimple-identifiers-e06-'];
+const PREFIXES=['shipsimple-capacity-r01-browser-','shipsimple-shipment-draft236-','shipsimple-recovery-r02-browser-','shipsimple-rescue-browser-r13-','shipsimple-rescue-activation-','shipsimple-commissioning-browser-r15-','shipsimple-identifiers-e06-'];
 function requireValue(value,message){if(!value)throw Error(message);}
 function boundary(root){
  requireValue(typeof root==='string'&&path.isAbsolute(root),'A concrete disposable browser root is required');

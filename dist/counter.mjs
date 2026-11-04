@@ -319,7 +319,7 @@ initAddressDatabaseSetup({api,getContext});
 initAppUpdates({api,getContext});
 initOwnerSecurity({api,getContext,refreshContext:refreshConnectedState,announce});
 let historyCare;
-async function openHistoryCare(){try{historyCare??=(await import('./history-care-ui.mjs')).initHistoryCare({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),openItems:()=>openInventory()});await historyCare.open();}catch(error){announce(error.message);}}
+async function openHistoryCare(){try{historyCare??=(await import('./history-care-ui.mjs')).initHistoryCare({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),openItems:()=>openInventory(),navigate:{items:()=>openInventory(),backups:openBackups,settings:openManager,'owner-access':()=>document.getElementById('manager-owner-security')?.click(),'store-trial':()=>storeTrial.open(),devices:()=>deviceTools.open()}});await historyCare.open();}catch(error){announce(error.message);}}
 const historyCareButton=node('button','Saved history & space','secondary-button');historyCareButton.id='manager-saved-history';historyCareButton.type='button';historyCareButton.addEventListener('click',openHistoryCare);$('manager-lock')?.before(historyCareButton);
 const settingsHub=initSettingsNavigation({getContext,requestSignIn:({label,proceed})=>{const s=context().state;if(!s?.staff?.enabled||!s.staff.people?.length){setupGuide?.open();return;}staffEntry?.openForSettings({label,onSignedIn:proceed});}});
 reflectStaffAccess();

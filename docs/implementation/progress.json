@@ -227,15 +227,20 @@
         "tests/lifecycle235-api.test.mjs",
         "tests/history-care235-run.mjs",
         "docs/History-and-Catalog-Recovery.md",
-        "docs/implementation/Software-Verification-2.35.0.json"
+        "docs/implementation/Software-Verification-2.35.0.json",
+        "docs/implementation/R01-Record-Lifecycle-Foundation.md",
+        "tests/record-history-r01.test.mjs",
+        "tests/owner-history-r01.test.mjs",
+        "tests/evidence-generations-r01.test.mjs",
+        "tests/capacity-r01.test.mjs",
+        "tests/capacity-r01-browser-run.mjs"
       ],
       "remaining": [
-        "The 64 MiB derived financial state remains a separate supported bound: financial cold-record pruning is not implemented. Archive generations are bounded at 128 groups, 32 MiB compressed and 128 MiB opened per family; portable total budgets remain unchanged.",
-        "Growth-rate forecasting and lifecycle policies/rollover for the other protected domains remain open. Real independent Windows-PC recovery and store failover acceptance remain separate.",
-        "New recovery, owner-security and commissioning families retain explicit finite bounds; their general archival/rollover policies remain part of this unfinished all-domain lifecycle work."
+        "The64MiB derived financial projection still needs the authenticated cold reader/index, original UUID lookup, pinned live crosslinks and immutable refund/invoice overlays described in the R01 design. No financial pruning is implemented.",
+        "Original-record families without a supported lifecycle action still have their existing finite limits and explicit verified-backup/capacity-review guidance; there is no generic deletion. Device-local authority and real independent Windows-PC recovery/failover acceptance are separate."
       ],
-      "updated": "2026-11-03",
-      "notes": "Protected employee and register history generations retain original IDs, event hashes, retry deduplication and correction overlays. Full-PIN maintenance leads to owner archiving; non-auth employee saves can roll over automatically. A single atomic checkpoint/state pointer commits prepared groups only after fresh owner/employee/station checks inside continuity locks. Portable and signed independent-key continuity promotion preserve original receipts, refunds, stock, saved sales and local drawer/printer boundaries; 100,000 archived events include real synthetic paid receipts and refund links."
+      "updated": "2026-11-04",
+      "notes": "Protected employee and register history generations retain original IDs, event hashes, retry deduplication and correction overlays. Full-PIN maintenance leads to owner archiving; non-auth employee saves can roll over automatically. A single atomic checkpoint/state pointer commits prepared groups only after fresh owner/employee/station checks inside continuity locks. Portable and signed independent-key continuity promotion preserve original receipts, refunds, stock, saved sales and local drawer/printer boundaries; 100,000 archived events include real synthetic paid receipts and refund links. R01 foundation adds a committed all-family count/byte registry, explicit POST-only anonymous measurements with bounded CAS and honest growth estimates, owner/emergency reserved working capacity, immutable owner/passive restore/recovery/commissioning generations, original receipt lookup, independent-key portable graph validation and owner-friendly supported navigation. Logical-limit recovery preserves all original owner rows and consumed-key proof; it does not bypass physical storage or exhausted total recovery budgets."
     },
     {
       "id": "R02",
