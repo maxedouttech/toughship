@@ -29,7 +29,7 @@ export function initRetailInventory({api,getContext,refreshContext,onUnlock,onUp
   const foot=make('footer',undefined,'ri-foot');foot.append(status,recovery,leavePanel);dialog.append(head,body,foot);document.body.append(dialog);
   new ResizeObserver(()=>dialog.style.setProperty('--ri-footer-height',foot.offsetHeight+'px')).observe(foot);
   let focusAfterSave=false,retiredSearch={query:'',offset:0};
-  let catalog=null,busy=false,generation=0,dirty=false,uncertainSave=false,view='list',ownerTimer,afterLeave=null,filterState={query:'',category:'all',status:'active'},recentImport=null,importChanged=false,staffAccess=null,draftEmployee=null,activeImport=null,importSubmitting=false,resumeNeedsRefresh=false,operationIdentity=null,importIdentity=null,activeEditLine=null,inventoryPending=null,privacyGeneration=0,activeRun=0,viewIdentity=null,viewEmployee=null;
+  let catalog=null,busy=false,generation=0,dirty=false,uncertainSave=false,view='closed',ownerTimer,afterLeave=null,filterState={query:'',category:'all',status:'active'},recentImport=null,importChanged=false,staffAccess=null,draftEmployee=null,activeImport=null,importSubmitting=false,resumeNeedsRefresh=false,operationIdentity=null,importIdentity=null,activeEditLine=null,inventoryPending=null,privacyGeneration=0,activeRun=0,viewIdentity=null,viewEmployee=null;
   // Unacknowledged typing stays private in memory; acknowledged import drafts use protected storage, never browser storage.
   const suspendedImports=new Map(),staff=()=>staffAccess||getContext()?.state?.staff,employee=()=>staff()?.current?.id;
   const privateState=()=>({...getContext()?.state,staff:staff()});
