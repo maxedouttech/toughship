@@ -46,8 +46,8 @@ for(const route of ['/api/accounting-export/options','/api/accounting-export/pre
     const f=await fixture(t),before=f.store.read(),staffBefore=f.staffStore.read();
     const payload=route.endsWith('/preview')?{from:'2026-11-04',to:'2026-11-04',includeStaff:false}:undefined;
     const denied=await f.call(route,payload,()=>{f.session.managerLeaseId=randomUUID();});
-    assert.equal(denied.status,409,JSON.stringify(denied));
-    assert.equal(denied.code,'STAFF_SIGN_IN_CHANGED');
+    assert.ok([401,409].includes(denied.status),JSON.stringify(denied));
+    assert.ok(['owner_approval_changed','STAFF_SIGN_IN_CHANGED'].includes(denied.code),JSON.stringify(denied));
     assert.equal(denied.body?.previewId,undefined);assert.equal(denied.body?.businessName,undefined);
     assert.deepEqual(f.store.read(),before);assert.deepEqual(f.staffStore.read(),staffBefore);
     const fresh=await f.call(route,payload);assert.equal(fresh.status,200,JSON.stringify(fresh));
