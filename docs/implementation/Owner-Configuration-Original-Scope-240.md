@@ -1,0 +1,13 @@
+# Original owner approval for local configuration
+
+The unchanged `d91dfc4` source accepted three reproduced stale settings saves: a delayed request body followed by another employee's new owner approval, the same employee's fresh PIN and new approval, and an employee switch while protected settings encryption waited. Each returned 200. These tests used only an isolated synthetic main API; no installed store was edited.
+
+The API now captures the original employee/PIN, trusted permission-policy revision, owner lease/credential epoch and physical/logical register before its first lazy await or body read. It rechecks after parsing. The existing request-local owner-authorization mechanism also retains that exact check through the original protected queue, encryption and final native rename, including a continuity record-lock wait.
+
+This is an explicit group of local configuration writes: store details, packing prices, shipping pricing, shipping-assistance preferences, store appearance and receipt branding. It adds no permission, payload field, schema or persistence budget. Public first setup, sign-in, unlock, emergency recovery and provider/device operations retain their existing routes. This guard is deliberately not applied to accepted carrier, email or printer outcome persistence.
+
+A current owner can reopen and save the same intended settings normally. Old input cannot adopt a later employee's approval. A native save that already completed remains saved if owner access ends immediately after rename; a late response cannot roll it back.
+
+Seven new actual-main HTTP tests cover delayed settings/appearance/logo input, employee and fresh-PIN replacement, protected encryption, the actual native record-lock wait, exact prior file/settings preservation, fresh authorized recovery and accepted native truth. Protected fixtures use AES-GCM in original-identity-checked owned temporary directories; all servers and temporary roots are closed/removed. The synthetic native controller is not a real store failover test.
+
+The final focused cohort also runs the existing API, appearance, shipping-pricing, receipt-logo and setup-guide regressions. Its exact count, source/test/runtime/log hashes and command are in the adjacent verification JSON. A discarded earlier test incorrectly expected an already-configured `/api/setup` call to succeed; that route already refuses repeat setup and was removed from this change. The existing genuine first-setup tests remain in the passing cohort. These checks do not establish physical equipment, carrier/payment accounts or another Windows identity.
