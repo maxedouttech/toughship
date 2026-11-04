@@ -99,6 +99,20 @@ stock movement or source-payment fence may be silently removed.
 
 ## Verification notes
 
+The report source adapter now declares timestamp orders (`createdAt` or `at`,
+ascending/descending, optionally followed by ascending original UUID), a current
+and retired catalog-reference index, and a latest-original-sale-line item index.
+The reader checks order, identity, source and page bounds. Existing equal-time
+drawer ordering remains stable when no UUID tie order is requested. A future
+cold adapter must provide the indexes; there is no reader fallback that collects
+and sorts its full records. The v3 adapter sorts only IDs over its existing private
+projection. The catalog view derives the same retired balance fields as before;
+point reads of immutable financial records remain undecorated originals.
+
+The ordered/index checkpoint passes 42 focused reader, proof, query and actual
+catalog-retirement tests. This checkpoint changes neither canonical writes nor
+the active report API, financial budgets or storage format.
+
 Synthetic tests use in-memory business state or guarded disposable protected OS
 temporary directories from the existing domain suites. They do not touch actual
 AppData, installed runtime stores, local counter ports, live accounts, printers,
