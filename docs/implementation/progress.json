@@ -255,11 +255,12 @@
         "docs/implementation/StageA-2.40-Verification.json",
         "docs/implementation/Software-Verification-2.40.0.json",
         "docs/implementation/R01-Shipment-Payment-GET-Focused-Results.md",
-        "docs/implementation/R01-Shipment-Payment-GET-Verification.json"
+        "docs/implementation/R01-Shipment-Payment-GET-Verification.json",
+        "docs/implementation/R01-Shipment-Payment-GET-Combined-Verification.json"
       ],
       "remaining": [
         "The64MiB derived financial projection still needs the authenticated cold reader/index, original UUID lookup, pinned live crosslinks and immutable refund/invoice overlays described in the R01 design. No financial pruning is implemented.",
-        "The upcoming shipment-payment GET uses bounded original financial evidence and a fresh complete shipment guard. Its41 memory/loopback-HTTP cases passed on the documented source; native archive/portable compatibility and full integrated release gates remain pending. No measured speed improvement is claimed.",
+        "The upcoming shipment-payment GET uses bounded original financial evidence and a fresh complete shipment guard. Its59 focused checks cover memory/HTTP, synthetic encrypted native files, existing archives and independent-key portable restore on the documented source. Full integrated release gates and store acceptance remain pending. No measured speed improvement is claimed.",
         "Original-record families without a supported lifecycle action still have their existing finite limits and explicit verified-backup/capacity-review guidance; there is no generic deletion. Device-local authority and real independent Windows-PC recovery/failover acceptance are separate."
       ],
       "updated": "2026-11-04",
@@ -1280,7 +1281,8 @@
         "docs/implementation/S05-V1-Validator-Extraction-Verification.json",
         "docs/implementation/S05-Pure-Operational-Policy-Verification.json",
         "docs/implementation/S05-Tracked-Print-Guard-Verification.json",
-        "docs/implementation/S05-Tracked-Print-Compatibility-Verification.json"
+        "docs/implementation/S05-Tracked-Print-Compatibility-Verification.json",
+        "docs/implementation/S05-Tracked-Print-Source-Error-Verification.json"
       ],
       "remaining": [
         "Implement and prove terminal owner follow-up through all native/index/readback, backup/employee links, source holds and every label/custody eligibility consumer before enabling an API or UI. The integrated pure model is not activation.",
