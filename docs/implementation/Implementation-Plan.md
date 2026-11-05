@@ -303,7 +303,7 @@ Remaining: A real screen-reader/operator check is still required. Existing store
 
 ### E18 — Offer a simpler daily workspace tailored to the employee’s actual jobs
 
-Unreleased source now integrates Standard, Shipping, Retail and Mailboxes workspaces with permanent All tools and owner-assigned employee choices. The frozen component passed 109 Node checks and 58 browser assertions, including delayed employee/PIN responses, original-save fingerprints and shared-register updates. The combined tracking/maintenance/workspace union still needs fresh verification before acceptance or delivery.
+Unreleased source integrates Standard, Shipping, Retail and Mailboxes layouts with permanent All tools and owner-assigned employee choices. Current-union 109 backend checks passed on f8c68b9. After the common session-reply fix, actual three-register workspace browser flow passed 58 assertions on fd83e3c with protected unrelated business and local devices intact. Later pure cancellation foundation source changes retain those as historical component results. Fresh complete final-union release verification remains pending; workspace choices do not grant permissions.
 
 Evidence: `docs/implementation/E18-Daily-Workspace-Preferences.md`, `docs/implementation/E18-Daily-Workspaces-UI-Source.md`, `docs/implementation/E18-Daily-Workspaces-Verification.json`, `docs/implementation/E18-Integration-Source-Review.md`.
 
@@ -349,15 +349,15 @@ Remaining: Complete final combined release/package gates. Confirm this store's c
 
 ### S05 — Resolve pending postage voids through read-only carrier status checks
 
-Unreleased 2.41 source saves exact original EasyPost cancellation-status observations using only explicit GET checks for the original order and every child. It preserves accepted receipts after lost replies, original native authorization and actual whole-record capacity before any GET. All-box provider evidence, partial results, outages and contradictions remain distinct from customer refunds or settled invoice credit. The latest combined protected three-register cohort passed 26 assertions.
+Unreleased 2.41 source saves exact original EasyPost cancellation observations using explicit GET checks for the original order and every child. Accepted results, native authorization and whole-record capacity remain protected. The terminal owner-follow-up model is now integrated as an UNACTIVATED pure foundation: modern/legacy original recipes, strict receipts, separate follow-up/provider-credit state and permanent label exclusion. Its independent V1 extraction passed 87 pure checks on 5b81a27; the central production validator still accepts only V1. No route, native V2 writer, source-hold release, eligibility consumer or UI is activated by that model. Customer refunds and settled carrier invoice credit remain separate.
 
-Evidence: `docs/implementation/S05-Cancellation-Native-Guard.md`, `docs/implementation/S05-Cancellation-Recheck-Design.md`, `docs/implementation/S05-Cancellation-Rechecks-Verification.json`, `docs/implementation/S05-Whole-Record-Capacity-Followup.md`, `docs/implementation/S05-Whole-Record-Capacity-Verification.json`.
+Evidence: `docs/implementation/S05-Cancellation-Native-Guard.md`, `docs/implementation/S05-Cancellation-Recheck-Design.md`, `docs/implementation/S05-Cancellation-Rechecks-Verification.json`, `docs/implementation/S05-Whole-Record-Capacity-Followup.md`, `docs/implementation/S05-Whole-Record-Capacity-Verification.json`, `docs/implementation/S05-Cancellation-Owner-Pure-Model.md`, `docs/implementation/S05-Cancellation-Owner-Legacy-Pure-Model.md`, `docs/implementation/S05-V1-Validator-Extraction-Verification.json`.
 
-Remaining: Implement and prove deliberate terminal manual closure for rejected/not-applicable or unsupported original-account requests. Complete final combined release/package gates and real provider/account credit acceptance. No cancellation POST retry or automatic credit is added.
+Remaining: Implement and prove terminal owner follow-up through all native/index/readback, backup/employee links, source holds and every label/custody eligibility consumer before enabling an API or UI. The integrated pure model is not activation. Complete final combined release/package gates and real provider/account credit acceptance. No cancellation POST retry or automatic customer credit is added.
 
 ### S06 — Persist tracking and surface a small actionable exception inbox
 
-Unreleased source now integrates bounded saved tracking observations and a local exception inbox. The frozen component passed 100 Node checks and 35 browser assertions. Provider checks are explicit and read-only; acknowledged issues do not imply carrier custody, delivery, payment or a refund. Exact original all-box observations, employee attribution, record/index capacity and backup links are preserved. Fresh complete combined-source acceptance remains pending.
+Unreleased source integrates bounded saved tracking observations and a local exception inbox. Current-union 100 backend checks passed on f8c68b9; after the common session-reply fix, actual protected three-register browser flow passed 35 assertions on fd83e3c. Provider checks are explicit and read-only. Original all-box facts, employee attribution, record/index bounds, unrelated business and local device profiles remain protected. An acknowledgment does not establish carrier custody, delivery, payment or refund. Later source changes and the complete final-union release gate remain unverified.
 
 Evidence: `docs/implementation/S06-Saved-Tracking-Verification.md`, `docs/implementation/S06-Saved-Tracking-Verification.json`.
 
