@@ -45,11 +45,11 @@ async page=>{
    ok(await count().inputValue()==='23.45'&&await note().inputValue()==='SYNTHETIC scope note'&&await quantity('bill-10').inputValue()===''&&await page.locator('#register-cash-use-total').isDisabled(),'A controlled '+field+' view change clears quantities and refuses the old copy',true);
    await page.evaluate(()=>{const s=window.__cashCalculatorScopeState;if(s.had)s.target[s.key]=s.value;else delete s.target[s.key];document.dispatchEvent(new CustomEvent('shipsimple:state'));delete window.__cashCalculatorScopeState;});await refresh();
   }
-  for(const person of [f.people[2],f.people[2]]){
+  for(const[switchLabel,person]of [['a different employee',f.people[2]],['a fresh PIN for the same employee',f.people[2]]]){
    await showDrawer();await expandCalculator();await quantity('bill-5').fill('9');const originalKey=await page.evaluate(async()=>(await import('/connected.mjs')).getContext().state.staff.current.signInKey);
    await page.evaluate(()=>{window.__cashOldUse=document.getElementById('register-cash-use-total');window.__cashOldQuantity=document.getElementById('register-cash-quantity-bill-5');});await page.locator('#register-switch-employee').click();await sign(person);await showDrawer();await expandCount();await count().fill('31.00');await note().fill('SYNTHETIC newer count note');
    await page.evaluate(()=>window.__cashOldUse.dispatchEvent(new MouseEvent('click',{bubbles:true})));const key=await page.evaluate(async()=>(await import('/connected.mjs')).getContext().state.staff.current.signInKey);
-   ok(key!==originalKey&&await count().inputValue()==='31.00'&&await note().inputValue()==='SYNTHETIC newer count note'&&await page.evaluate(()=>window.__cashOldQuantity.value===''),'Employee switching or a fresh same-person PIN cannot apply the old calculator to a newer form',true);
+   ok(key!==originalKey&&await count().inputValue()==='31.00'&&await note().inputValue()==='SYNTHETIC newer count note'&&await page.evaluate(()=>window.__cashOldQuantity.value===''),'Switching to '+switchLabel+' cannot apply the old calculator to a newer form',true);
   }
   await showDrawer();await expandCalculator();await quantity('bill-5').fill('2');await call('/api/unlock',{pin:f.ownerPin});await refresh();ok(await quantity('bill-5').inputValue()===''&&await page.locator('#register-cash-use-total').isDisabled(),'A new explicit owner approval retires the old calculator scope',true);
   await showDrawer();await expandCalculator();await count().fill('17.00');await quantity('bill-5').fill('2');await page.evaluate(async()=>{const s=(await import('/connected.mjs')).getContext().state;window.__cashOwnerDeadline=s.manager.expiresAt;s.manager.expiresAt=Date.now()-1;document.dispatchEvent(new CustomEvent('shipsimple:manager'));});
