@@ -12,8 +12,8 @@
     },
     {
       "path": "tests/retail-comparison-e13-browser-flow.mjs",
-      "bytes": 20658,
-      "sha256": "64f812b309e793a2b6ad5d7d7b60c6e1b78a605e8d0d479360dd8cab844dfaa1"
+      "bytes": 21271,
+      "sha256": "348a752081f3332acbacef511018832202a6bea152895679225850469c8af9c5"
     },
     {
       "path": "tests/retail-comparison-e13-browser-run.mjs",
@@ -100,7 +100,7 @@
     "javascriptParser": false,
     "nodeTestsOnMergedSource": false,
     "qaProvision": false,
-    "browser": false,
+    "browser": "First50 attempt on59ff989 STOPPED public11pass/1fail at CSV assertion, later profilesunrun; this new byte-observer source is UNRUN. See E13-Comparison-Browser-First-Attempt.json.",
     "newFixture": false,
     "nativeBusiness": false,
     "provider": false
@@ -113,6 +113,7 @@
     "status": "Copy reviewed E10 pattern: reauthenticate fixed original synthetic Main supervisor and owner before base protected release-evidence GET after policy revisions invalidate Main authVersion. Never adopt browser actor; third-client scope untouched.",
     "literalChecksUnchanged": 50,
     "lockedNegativeHelper": "Only restricted-counter negative explicitly calls reports({expectedLocked:true}); it waits genuine public dialog/idle/strict Reports are locked heading. Ordinary calls still require overview button. No fallback or changed API403 oracle.",
-    "knownFailureLimit": "hold.ready does not reject an unexpected route.fetch/non2xx failure, so it can wait until existing180s CLI limit; cannot falsepass, no new timeout/framework introduced."
+    "knownFailureLimit": "hold.ready does not reject an unexpected route.fetch/non2xx failure, so it can wait until existing180s CLI limit; cannot falsepass, no new timeout/framework introduced.",
+    "blobBytes": "Actual blob.arrayBuffer Uint8Array with actual Blob.size/buffer.byteLength; exact full comparison against TextEncoder(expectedAPIcsv), BOM preserved. Ordinary schema oracle explicitly requires EFBBBF bytes and original decoded column prefix. No trim/normalization/CSV change;50 labels unchanged."
   }
 }

@@ -1,0 +1,116 @@
+{
+  "kind": "failed_browser_component_source_only_observer_followup",
+  "source": "59ff9894dab69f03db4625e4168d04305310b2d7",
+  "profile": "public",
+  "actualChecksPassed": 11,
+  "actualChecksFailed": 1,
+  "privacyAndUrlProfiles": "UNRUN, stop first failure",
+  "expectedFull": 50,
+  "native": {
+    "pid": 43784,
+    "createdAtUTC": "2026-11-05T17:43:05.1382034Z",
+    "exit": 1,
+    "exitDurableBeforeTotals": true
+  },
+  "root": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-n6UWEY",
+  "rootRetained": true,
+  "sourceTestHarnessRuntimeStable": true,
+  "manifestSha256": "55bf6ab6eccd29c8a2ded7b15217256d483430cf0c892e4deedf3a755e3e3dd0",
+  "qa": {
+    "managed": true,
+    "browser": "157.0.8103.15",
+    "exactIdentityBeforeAfter": true,
+    "originalBrowserClosed": true,
+    "provisionRoot": "shipsimple-test-run-t6FGPH",
+    "verifyRoot": "shipsimple-test-run-MCRGSF",
+    "rootsRetained": true
+  },
+  "closure": {
+    "originalFivePorts": [
+      53470,
+      53471,
+      53472,
+      53483,
+      53469
+    ],
+    "firstAndAggregateProbes": "All ECONNREFUSED",
+    "ownRuntimeCurrentCimAfter": 0,
+    "effects": {
+      "outside": 0,
+      "email": 0,
+      "spools": 0
+    },
+    "businessDeviceSourceTestPreserved": true
+  },
+  "failure": "The deliberate comparison CSV preserves exact original bytes and control TOTAL",
+  "diagnosis": "Observer decoded Blob.text (BOM omitted) compared with original API CSV retaining BOM; actual bytes not captured in old attempt, so sole cause remains unproven.",
+  "approvedSourceOnlyFix": "Actual Uint8Array(blob.arrayBuffer), actual Blob.size/bufferlength, full TextEncoder(expectedAPIcsv) equality including BOM; ordinary actual EFBBBF prefix. No production/oracle relaxation/trim/normalization.",
+  "next": "Root source review before fresh50; verify current exact managed toolchain only, no reprovision required. No rerun performed yet.",
+  "evidence": [
+    {
+      "path": "output/e13-browser50-r1-before.json",
+      "bytes": 566605,
+      "sha256": "55bf6ab6eccd29c8a2ded7b15217256d483430cf0c892e4deedf3a755e3e3dd0"
+    },
+    {
+      "path": "output/e13-browser50-r1-after.json",
+      "bytes": 566605,
+      "sha256": "55bf6ab6eccd29c8a2ded7b15217256d483430cf0c892e4deedf3a755e3e3dd0"
+    },
+    {
+      "path": "output/e13-browser50-r1.stdout",
+      "bytes": 3363,
+      "sha256": "38450b49dee013bf78bc56e514ef699b5c23b87d9276384ffe5834a2db93f1b0"
+    },
+    {
+      "path": "output/e13-browser50-r1.stderr",
+      "bytes": 206,
+      "sha256": "d6da388e94780eaee6beee1de8ee49d5cd1ea792ea9c93282691c79c167cc8f1"
+    },
+    {
+      "path": "output/e13-browser50-r1-pid.json",
+      "bytes": 669,
+      "sha256": "63a77d6ba3e44a29a399f966fe773f3c5834069d5b63e071206ab1353483be7a"
+    },
+    {
+      "path": "output/e13-browser50-r1-exit.json",
+      "bytes": 210,
+      "sha256": "eeedceed89ff32843fbffc41c26212ece61e188eb39b33c5a5074e9e0c3cfb08"
+    },
+    {
+      "path": "output/e13-browser50-r1-cim-before.json",
+      "bytes": 292,
+      "sha256": "dab1126607303c9d2fe83aa58623cca639c347bbf6246c69e6e1bcb0e59f3c36"
+    },
+    {
+      "path": "output/e13-browser50-r1-cim-after.json",
+      "bytes": 291,
+      "sha256": "98eb638f104957c0b115e2f281c254760d3363018be1f9e967446eae4777f9ca"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r1-summary.json",
+      "bytes": 463701,
+      "sha256": "8e58d4bd9ae02509272e08b8f03483c5297be308f4e4b0afe08ba71642586354"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r1-01-public-summary.json",
+      "bytes": 462180,
+      "sha256": "54e53921a5a56fcc7b326d1fdc85437ef709c4c955a917a84964055337c1cfd9"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r1-01-public-failure.png",
+      "bytes": 328685,
+      "sha256": "64a23ed68b599ba2bb66b71505b3f0b782e9a6fd5682a3ac3995e9f2b5ffdc40"
+    },
+    {
+      "path": "output/e13-qa-provision-r1.stdout",
+      "bytes": 4473,
+      "sha256": "299f550980d9ac551d0cb4288fed62761b3cbaeaa96379d0ebab467253307419"
+    },
+    {
+      "path": "output/e13-qa-verify-r1.stdout",
+      "bytes": 4301,
+      "sha256": "634187f570373e4339cbfb24db4c1cff479c4cdb4079924a5fd909aed5d2e9a1"
+    }
+  ]
+}
