@@ -1,6 +1,6 @@
 {
   "kind": "source-only-browser-definitions",
-  "definitionSourceCommit": "2abfb045742f7f67c5a02062e5b357d458a2e624",
+  "definitionSourceCommit": "7cce61f0319879e00d9ecdd6e36a57fc9ea95d56",
   "e10DefinitionsCommit": "ff889531dcfa7d483ed66d7d5bb5076270465135",
   "approvedUnion": "fea3a591fa8ebb186947d776692fd583514cec45",
   "sourceOnly": true,
@@ -41,8 +41,8 @@
     },
     {
       "path": "tests/account-history-e10-browser-flow.mjs",
-      "bytes": 23855,
-      "sha256": "be62a91a963f1fe77a9ff066dd93a14e4e85aaf41e154674f43ae65036528ce3"
+      "bytes": 24022,
+      "sha256": "a3f5d9692dcea9a9b5502fadab581bdeae809e05e37566bdfbf6eb58d4a36c66"
     },
     {
       "path": "tests/account-history-e10-browser-fixture.mjs",
@@ -193,7 +193,8 @@
     "postBaselineTaxReconfigureRemoved": true,
     "registerNavigation": "Observe actual parent; open All tools only when Register belongs there, otherwise ordinary visible primary control. Close open summary deliberately first.",
     "oraclesAndCountsUnchanged": true,
-    "executed": false
+    "executed": true,
+    "executionSource": "45f227af4184f672b33ee187c10d6fd4ad784c0c"
   },
   "priorValidation": {
     "sourceCommit": "fe77129508ba10ff6d0a96f2504d0b3ae3c0d535",
@@ -204,6 +205,26 @@
     "browserFailures": 1,
     "remainingProfilesExecuted": false,
     "passingBrowserProof": false,
-    "record": "docs/implementation/E10-Account-History-Current-Validation.json"
+    "record": "docs/implementation/E10-Account-History-Current-Validation.json",
+    "secondAttempt": {
+      "sourceCommit": "45f227af4184f672b33ee187c10d6fd4ad784c0c",
+      "qaVerifyPassed": true,
+      "nodePassed": 30,
+      "browserPassedBeforeFailure": 2,
+      "browserFailures": 1,
+      "allPreservationControlsTrue": true,
+      "remainingProfilesExecuted": false,
+      "passingBrowserProof": false
+    }
+  },
+  "publicEditorCorrection": {
+    "sourceCommit": "7cce61f0319879e00d9ecdd6e36a57fc9ea95d56",
+    "parent": "45f227af4184f672b33ee187c10d6fd4ad784c0c",
+    "testOnlyFile": "tests/account-history-e10-browser-flow.mjs",
+    "newTaskPrecondition": "Only if collapsed, ordinary visible service summary click after Addcharge/idle/cart snapshot, before new unsaved typing.",
+    "returnOracle": "Exact original newer fields must still be visible on return; no return autoexpand.",
+    "fullPublicSourceReview": true,
+    "labelsAndCountsUnchanged": true,
+    "executed": false
   }
 }

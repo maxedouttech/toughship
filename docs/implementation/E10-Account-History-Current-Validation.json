@@ -359,7 +359,337 @@
   ],
   "kind": "E10-focused-current-node-and-failed-browser-record",
   "fixtureCorrectionSource": "2abfb045742f7f67c5a02062e5b357d458a2e624",
-  "fixtureCorrectionExecuted": false,
+  "fixtureCorrectionExecuted": true,
   "wholeReleaseAcceptance": false,
-  "installedProtectedFilesInspected": false
+  "installedProtectedFilesInspected": false,
+  "additionalAttempt": {
+    "sourceCommit": "45f227af4184f672b33ee187c10d6fd4ad784c0c",
+    "qaVerifyPassed": true,
+    "node": {
+      "kind": "E10-current-source-node",
+      "phase": "node",
+      "sourceCommit": "45f227af4184f672b33ee187c10d6fd4ad784c0c",
+      "version": "2.41.0",
+      "command": [
+        "scripts/test-safety/launch.mjs",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tests/account-history-e10.test.mjs"
+      ],
+      "exit": {
+        "exitCode": 0,
+        "signal": null,
+        "endedAt": "2026-11-05T16:42:38.120Z"
+      },
+      "counts": {
+        "tests": 30,
+        "suites": 0,
+        "pass": 30,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceStable": true,
+      "testsStable": true,
+      "harnessStable": true,
+      "runtimeStable": true,
+      "trackedSourceStable": true,
+      "runtimeIdentity": {
+        "path": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\runtime\\node.exe",
+        "version": "v24.22.1",
+        "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+      },
+      "testStorageScope": {
+        "format": "shipsimple-isolated-test-scope-v1",
+        "nonce": "cbf936ed-39b8-445f-a181-bd5db6aeb9d1",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-ymeq2A",
+        "identity": {
+          "device": "1991382611",
+          "inode": "2814749769924300",
+          "birthtimeNs": "1793896954085541500"
+        },
+        "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-ymeq2A\\.shipsimple-test-scope.json",
+        "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\scripts\\test-safety\\preload.mjs"
+      },
+      "rootRetained": true,
+      "nativeSubroots": [
+        "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-ymeq2A\\Temp\\shipsimple-health-canonical240-BaJFvk",
+        "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-ymeq2A\\Temp\\shipsimple-health-canonical240-U7p0zF",
+        "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-ymeq2A\\Temp\\shipsimple-health-canonical240-UllvFW"
+      ],
+      "encryptedFilesRetained": [
+        {
+          "path": "Temp\\shipsimple-health-canonical240-UllvFW\\accounts\\state.protected.json",
+          "bytes": 10486,
+          "sha256": "0cad3bdcad4d34aef4a0c744a08ad343f6005bb4b03156dee8c07e4a7c311215"
+        },
+        {
+          "path": "Temp\\shipsimple-health-canonical240-U7p0zF\\accounts\\state.protected.json",
+          "bytes": 10446,
+          "sha256": "caed0e7c25e03c582e8dd9530682c13468c1622ea351ea132c794a3fee0040dd"
+        },
+        {
+          "path": "Temp\\shipsimple-health-canonical240-BaJFvk\\accounts\\state.protected.json",
+          "bytes": 10447,
+          "sha256": "be5eb5f0ac0b7e6a9aa74cbe5cdc23af46db36e6b0ea913bc58865215bc25970"
+        }
+      ],
+      "ownedNodeChildrenRemaining": [],
+      "identityObservationError": null,
+      "stdoutSha256": "4712e633fc48c568a068fc4f0cc5ad08090b4390e0944ea1bd3d7de52ddb149b",
+      "stderrSha256": "86e4cd433900b5734799dc0dafcb90894c8bd151c039333a3065c94ecae9a566",
+      "browserCounts": null,
+      "noWholeReleaseAcceptance": true,
+      "noLiveOrPhysicalAcceptance": true,
+      "passed": true
+    },
+    "browser": {
+      "passingProofCreated": false,
+      "completedProfiles": 1,
+      "assertionsPassed": 2,
+      "failed": 1,
+      "error": "locator.fill: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#register-service-name')\u001b[22m\n\u001b[2m    - locator resolved to <input type=\"text\" maxlength=\"150\" inputmode=\"text\" autocomplete=\"off\" id=\"register-service-name\" placeholder=\"For example, printing or notary service\"/>\u001b[22m\n\u001b[2m    - fill(\"SYNTHETIC unsaved newer typing\")\u001b[22m\n\u001b[2m  - attempting fill action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying fill action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying fill action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    29 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying fill action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at evalmachine.<anonymous>:30:710\n    at async evalmachine.<anonymous>:3:20\n    at async C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:70028:13",
+      "scope": {
+        "format": "shipsimple-isolated-test-scope-v1",
+        "nonce": "ca1e181a-3ee7-4fd8-8312-6dc3b6c93622",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-rWUkwL",
+        "identity": {
+          "device": "1991382611",
+          "inode": "2533274793213845",
+          "birthtimeNs": "1793896976237064900"
+        },
+        "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-rWUkwL\\.shipsimple-test-scope.json",
+        "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\scripts\\test-safety\\preload.mjs"
+      },
+      "preservation": {
+        "businessPreserved": true,
+        "originalAccountRecordsPreserved": true,
+        "originalFinancialFactsPreserved": true,
+        "stockPreserved": true,
+        "stationBindingsPreserved": true,
+        "effectCalls": {
+          "outside": 0,
+          "email": 0,
+          "spools": 0
+        }
+      },
+      "sourceStable": true,
+      "testsStable": true,
+      "browserClosed": true,
+      "cleanup": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:53192",
+            "host": "127.0.0.1",
+            "port": 53192,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 88656,
+            "expectedOwnerPid": 88656,
+            "observedAt": "2026-11-05T16:43:33.252Z",
+            "profile": "public",
+            "finalProbe": {
+              "origin": "http://127.0.0.1:53192",
+              "host": "127.0.0.1",
+              "port": 53192,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 88656,
+              "expectedOwnerPid": 88656,
+              "observedAt": "2026-11-05T16:43:33.941Z"
+            },
+            "finalClosed": true
+          },
+          {
+            "origin": "http://127.0.0.1:53193",
+            "host": "127.0.0.1",
+            "port": 53193,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 88656,
+            "expectedOwnerPid": 88656,
+            "observedAt": "2026-11-05T16:43:33.252Z",
+            "profile": "public",
+            "finalProbe": {
+              "origin": "http://127.0.0.1:53193",
+              "host": "127.0.0.1",
+              "port": 53193,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 88656,
+              "expectedOwnerPid": 88656,
+              "observedAt": "2026-11-05T16:43:33.941Z"
+            },
+            "finalClosed": true
+          },
+          {
+            "origin": "http://127.0.0.1:53194",
+            "host": "127.0.0.1",
+            "port": 53194,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 88656,
+            "expectedOwnerPid": 88656,
+            "observedAt": "2026-11-05T16:43:33.253Z",
+            "profile": "public",
+            "finalProbe": {
+              "origin": "http://127.0.0.1:53194",
+              "host": "127.0.0.1",
+              "port": 53194,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 88656,
+              "expectedOwnerPid": 88656,
+              "observedAt": "2026-11-05T16:43:33.942Z"
+            },
+            "finalClosed": true
+          },
+          {
+            "origin": "http://127.0.0.1:53205",
+            "host": "127.0.0.1",
+            "port": 53205,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 88656,
+            "expectedOwnerPid": 88656,
+            "observedAt": "2026-11-05T16:43:33.253Z",
+            "profile": "public",
+            "finalProbe": {
+              "origin": "http://127.0.0.1:53205",
+              "host": "127.0.0.1",
+              "port": 53205,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 88656,
+              "expectedOwnerPid": 88656,
+              "observedAt": "2026-11-05T16:43:33.942Z"
+            },
+            "finalClosed": true
+          },
+          {
+            "origin": "https://127.0.0.1:53191",
+            "host": "127.0.0.1",
+            "port": 53191,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 88656,
+            "expectedOwnerPid": 88656,
+            "observedAt": "2026-11-05T16:43:33.253Z",
+            "profile": "public",
+            "finalProbe": {
+              "origin": "https://127.0.0.1:53191",
+              "host": "127.0.0.1",
+              "port": 53191,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 88656,
+              "expectedOwnerPid": 88656,
+              "observedAt": "2026-11-05T16:43:33.942Z"
+            },
+            "finalClosed": true
+          }
+        ]
+      },
+      "nativeExit": {
+        "exitCode": 1,
+        "signal": null,
+        "endedAt": "2026-11-05T16:43:33.972Z"
+      },
+      "ownedNodeChildrenRemaining": [],
+      "unexecutedProfiles": [
+        "privacy",
+        "paging"
+      ]
+    },
+    "sourceCorrection": "7cce61f0319879e00d9ecdd6e36a57fc9ea95d56",
+    "correctionExecuted": false,
+    "files": [
+      {
+        "path": "output/e10-current45f-r2/run.mjs",
+        "bytes": 8428,
+        "sha256": "7e4e199cac5678042f439fecd9eeb78833574b3fa083094054bd6ab883d3be2a"
+      },
+      {
+        "path": "output/e10-current45f-r2/preflight.json",
+        "bytes": 3565,
+        "sha256": "1eb69dfab3d1d9f6602b5024f176d4d23a8a7a18b5882162dee583e2b2b437b5"
+      },
+      {
+        "path": "output/e10-current45f-r2/verify-result.json",
+        "bytes": 1747,
+        "sha256": "acace61edafd1b2c882e194adcb63288ad8a6d7ae99b506920c97d1de1ac8abe"
+      },
+      {
+        "path": "output/e10-current45f-r2/node-result.json",
+        "bytes": 2936,
+        "sha256": "4924bc6ab5435ef0740158c7fb7bacd0cd69e2257c1cfe1f501044cabab53706"
+      },
+      {
+        "path": "output/e10-current45f-r2/node-native-exit.json",
+        "bytes": 924,
+        "sha256": "cfe116f4979ed6db81f40750f3ff383444b0e98aac6c9fa0ce2b0ec22ab2b1d7"
+      },
+      {
+        "path": "output/e10-current45f-r2/node-stdout.log",
+        "bytes": 7680,
+        "sha256": "4712e633fc48c568a068fc4f0cc5ad08090b4390e0944ea1bd3d7de52ddb149b"
+      },
+      {
+        "path": "output/e10-current45f-r2/browser-result.json",
+        "bytes": 1405,
+        "sha256": "06094d7d7e4ed57772b0b8a67fe97fb22c4a650e55e738ead99d4718bb3b2da2"
+      },
+      {
+        "path": "output/e10-current45f-r2/browser-native-exit.json",
+        "bytes": 1928,
+        "sha256": "609d8ea7794faf5e08f6b1ea29dad486f735f318925d313c4642f04f9ab9bd6e"
+      },
+      {
+        "path": "output/e10-current45f-r2/browser-proof-run.log",
+        "bytes": 3264,
+        "sha256": "242048d9596d3833081f5fda9bac2c78fd615b33c14011990209d5da933809e5"
+      },
+      {
+        "path": "output/playwright/e10-45f-current60-r2-summary.json",
+        "bytes": 461735,
+        "sha256": "055b28e413a65dd2631661b86259a72d26b28e8dfe688793d6d0f8f0db673df5"
+      },
+      {
+        "path": "output/playwright/e10-45f-current60-r2-01-public-summary.json",
+        "bytes": 484205,
+        "sha256": "db1d9b75832fb7167828e65c478fe84e3159baeeb6d5ca7f40ef914575922a2e"
+      },
+      {
+        "path": "output/playwright/e10-45f-current60-r2-01-public.png",
+        "bytes": 311986,
+        "sha256": "4dfed58f95a8959299f2be1b0ac37c88b87c484183f4935cd05b36837a7e867d"
+      }
+    ]
+  },
+  "fixtureCorrectionExecutionSource": "45f227af4184f672b33ee187c10d6fd4ad784c0c"
 }
