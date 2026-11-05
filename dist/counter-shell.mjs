@@ -36,7 +36,7 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
  const header=el('header',undefined,'cs-topbar');header.id='counter-shell-topbar';
  const masthead=el('div',undefined,'cs-masthead'),brandArea=el('div',undefined,'cs-brand-area'),identity=el('div',undefined,'cs-identity');
  const station=el('strong','This register');station.id='cs-station-name';const connection=el('span','Checking the store…','cs-connection');connection.id='cs-connection';identity.append(station,connection);
- const originalNav=document.querySelector('.station-navigation'),brand=originalNav?.querySelector('.brand')||document.querySelector('.brand');move(brand,brandArea);brandArea.append(identity);
+ const originalNav=document.querySelector('.station-navigation'),brand=originalNav?.querySelector('.brand')||document.querySelector('.brand');originalNav?.releaseFastNavigationLayout?.();move(brand,brandArea);brandArea.append(identity);
  const utilities=el('div',undefined,'cs-utilities');if(originalNav){originalNav.classList.add('cs-tools');move(originalNav,utilities);originalNav.setAttribute('aria-label','Store tools and staff');move(originalNav.querySelector('#station-history'),originalNav.querySelector('.fast-more-content'));}
  masthead.append(brandArea,utilities);
  const toolbar=el('div',undefined,'cs-toolbar'),primary=el('nav',undefined,'cs-primary-nav');primary.setAttribute('aria-label','Main tasks');
