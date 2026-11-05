@@ -275,11 +275,11 @@ Remaining: Complete final combined release/package gates. Observe a real clerk, 
 
 ### E10 — Add a read-only customer timeline without automatically merging people
 
-Unreleased 2.41 source adds Customers & invoices > History with explicit account-customer, invoice, service-charge, original receipt-line and refund links. Shared names, phone numbers and addresses do not merge people or identify other items on a mixed receipt. The separate focused source passed 30 Node and 60 browser checks, including three TLS registers, employee/PIN changes, paging, original records and unfinished cart/typing preservation. Full current integration and release acceptance remain pending.
+Customers & invoices > History retains explicit account-customer, invoice, charge, original receipt-line and refund links. Shared contacts do not merge people or assign other mixed-receipt lines to this customer. The integrated software checks now pass; broader source links and store acceptance remain partial.
 
-Evidence: `docs/implementation/E10-Account-History-Validation.md`, `docs/implementation/E10-Account-History-Current-Validation.json`.
+Evidence: `docs/implementation/E10-Account-History-Validation.md`, `docs/implementation/E10-Account-History-Current-Validation.json`, `docs/implementation/Software-Verification-2.41.0.json`.
 
-Remaining: Complete the fresh combined-source software, package and extracted-app checks. Other retail, shipping and mailbox links still need explicit reviewed source-linking; they remain in their existing tools. Observe real staff using the history and verify store-specific permissions and consent.
+Remaining: Other retail, shipping and mailbox links still need explicit reviewed source-linking; they remain in their existing tools. Observe real staff using the history and verify store-specific permissions and consent.
 
 ### E12 — Show clock and break status beside the employee name
 
@@ -289,11 +289,11 @@ Evidence: `docs/implementation/Software-Verification-2.39.0.json`.
 
 ### E13 — Add comparative reports and saved report views before more report menus
 
-Unreleased 2.41 source adds Compare completed days inside Reports: the last 1, 7 or 30 completed store-calendar days against the preceding period, all registers or one original register. Both periods use one bounded financial snapshot and reconcile exact cents, tax, refunds and collected money with the CSV. Partial Today remains separate and nonpositive previous amounts are not presented as a percentage. Separate focused proofs passed a qualified 31 Node controls and 50 browser assertions (23 controlled), including actual employee/PIN/policy changes, delayed replies, private URL ownership, narrow layouts and unchanged cart/typing/device records. Full current-union and release acceptance remain pending.
+Reports compares the last 1, 7 or 30 completed store-calendar days with the preceding period, using one bounded financial snapshot and matching cents, tax, refunds and CSV. Partial Today is separate; nonpositive previous amounts have no misleading percentage. The integrated software checks now pass; saved views, intraday/custom ranges, historical profit and store acceptance remain partial.
 
-Evidence: `docs/implementation/E13-Completed-Comparison-Node-Verification.md`, `docs/implementation/E13-Completed-Comparison-Verification.md`, `docs/implementation/E13-Completed-Comparison-Verification.json`.
+Evidence: `docs/implementation/E13-Completed-Comparison-Node-Verification.md`, `docs/implementation/E13-Completed-Comparison-Verification.md`, `docs/implementation/E13-Completed-Comparison-Verification.json`, `docs/implementation/Software-Verification-2.41.0.json`.
 
-Remaining: Complete the fresh combined-source software, package and extracted-app checks. Saved views, aligned intraday Today comparisons and custom date ranges remain unimplemented. Profit requires historical cost-at-sale evidence; current stock cost is not substituted. Verify store calendar settings and observe real staff using the comparison.
+Remaining: Saved views, aligned intraday Today comparisons and custom date ranges remain unimplemented. Profit requires historical cost-at-sale evidence; current stock cost is not substituted. Verify store calendar settings and observe real staff using the comparison.
 
 ### E14 — Make supplier ordering and receiving scan-first and searchable
 
@@ -389,11 +389,11 @@ Remaining: Complete the fresh current-union tracking and full software/package/e
 
 ### S07 — Scan boxes out and reconcile staff handover with carrier acceptance
 
-Unreleased 2.41 source adds Scan each box inside Carrier pickups, fresh customer/box headings, whole-group checks, deliberate collection confirmation and an original pickup receipt. Duplicate, foreign and unsupported scans cannot advance custody. R12 checklists can resume with explicit ownership and fresh physical checks; lost replies recover the original receipt without another handover. Separate focused proofs passed 43 Node checks and 27 browser checks on their documented source identities. Existing saved carrier reports remain distinct from staff handover.
+Carrier pickups includes Scan each box, fresh customer/box headings, whole-group checks, deliberate collection confirmation and original-receipt recovery. Scans alone do not change custody. Saved tracking remains distinct from staff handover and does not certify carrier acceptance. The integrated software checks now pass; scanner/procedure and acceptance-reconciliation work remain partial.
 
-Evidence: `docs/implementation/S07-Scan-Out-Verification.md`, `docs/implementation/S07-Scan-Out-Verification.json`.
+Evidence: `docs/implementation/S07-Scan-Out-Verification.md`, `docs/implementation/S07-Scan-Out-Verification.json`, `docs/implementation/Software-Verification-2.41.0.json`.
 
-Remaining: Complete the fresh combined-source software, package and extracted-app checks. A dedicated carrier-acceptance reconciliation task remains unimplemented; saved tracking does not certify acceptance. Check actual scanner profiles and carrier collection procedures in the store.
+Remaining: A dedicated carrier-acceptance reconciliation task remains unimplemented; saved tracking does not certify acceptance. Check actual scanner profiles and carrier collection procedures in the store.
 
 ### S09 — Turn hazardous or uncertain contents into a clear referral task
 

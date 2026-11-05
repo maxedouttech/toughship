@@ -2,7 +2,7 @@
 
 ShipSimple runs locally on Windows 11. Shared registers use one store record while each keeps its own printer and cash drawer. Check the version-specific validation report for tested behavior and remaining real-store acceptance.
 
-Version 2.41.0 adds optional daily workspaces, guided practice lessons, saved carrier updates, a small tracking review list and a Bills & coins calculator. Carrier setup records the store's actual operating path, while uncertain contents can be saved for experienced review. Interrupted imports and original payment/label checks retain their original employee, file and receipt. See the [current feature guide](docs/Counter-Features-2.41.0.md) and [version-specific validation](docs/Validation-Report-2.41.0.md). This candidate still requires its complete combined release checks before installation or publication.
+Version 2.41.0 adds optional daily workspaces, guided practice lessons, saved carrier updates, a small tracking review list and a Bills & coins calculator. Carrier setup records the store's actual operating path, while uncertain contents can be saved for experienced review. Interrupted imports and original payment/label checks retain their original employee, file and receipt. See the [current feature guide](docs/Counter-Features-2.41.0.md) and [version-specific validation](docs/Validation-Report-2.41.0.md). Current software checks passed: 3,940 Node tests and 2,931 browser assertions across 71 suites. Independent archive audit and extracted first-launch acceptance are recorded separately in release provenance before distribution.
 
 Customer cards now open their original account history. Carrier pickups offer a saved checklist for scanning every box before a deliberate handover. Reports compare completed days across the store or one register, with matching spreadsheet downloads. These tools preserve unfinished sales and keep each register's drawer and printer separate.
 
@@ -68,7 +68,7 @@ Version 2.5 removes the wizard navigation, starts valid automatic pricing after 
 
 ## Start on Windows
 
-1. Extract the complete **ShipSimple-Windows-2.35.0.zip** into a permanent folder.
+1. Extract the complete **ShipSimple-Windows-2.41.0.zip** into a permanent folder.
 2. Double-click **Start ShipSimple.cmd** using the store's usual Windows account. The supplied runtime starts the local app; staff do not need to install Node or use a terminal.
 3. On a new PC, follow the illustrated setup guide. Choose **Set up our first register**, or **This PC joins an existing store** when the store already has a main PC. Finish the store contact/origin, access, pricing, approved tax treatment and backups before the first sale. Reopen **Setup guide** from More tools to continue later.
 4. For automatic labels, complete [EasyPost setup](docs/EasyPost-Setup.md) and physically accept the store's Zebra ZD421 before serving customers.

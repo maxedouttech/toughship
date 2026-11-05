@@ -1,4 +1,4 @@
-SHIPSIMPLE 2.41.0 — STAFF GUIDE (FEATURE CANDIDATE)
+SHIPSIMPLE 2.41.0 — STAFF GUIDE
 
 START YOUR SHIFT
 Choose your name and enter your personal PIN. Check the name at the top.
