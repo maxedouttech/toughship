@@ -55,8 +55,8 @@
     },
     {
       "path": "tests/account-history-e10.test.mjs",
-      "bytes": 18842,
-      "sha256": "abd4ffd75dc915a4dcf8959a73e93445c6da0742f3c7fb8aab2ce068b245fdb0"
+      "bytes": 19836,
+      "sha256": "edfb6d7e922a246b0bebc5c253c20cd237cfd03cc914d8265f3425fc3708bbd7"
     }
   ],
   "testEntryList": [
@@ -107,5 +107,13 @@
     ],
     "peerArtifactSha256": "dc904d9cf414c91d5afdf8a0c700918d7dc713b35ee89ed9c40154c8baf5e39f",
     "execution": false
+  },
+  "secondSourcePeerCorrection": {
+    "historicalUnrunCommit": "78d6184401fdb8209c902c6009238f467bf97407",
+    "peerArtifactSha256": "dc87984ec6cb9372720732a8c535c5518065de76e36ebc8db61f65990abab314",
+    "problem": "Former two fingerprint controls changed a financial line without its matching reservation; unchanged Register validator357 would reject the setup.",
+    "correction": "Keep complete genuine financial line/reservation graph unchanged; alter only separately cloned account invoice fingerprint/proof or legacy metadata shape. Keep both individual validators and all cross-family/history refusal assertions.",
+    "definitions": 30,
+    "executed": false
   }
 }

@@ -8,7 +8,7 @@ import {accountHistoryFixture,accountHistoryMainFixture,at,req,hash,gate} from '
 import {accountHistoryRange,readAccountCustomerHistory} from '../lib/account-customer-history-reader.mjs';
 import {captureAccountHistorySource} from '../lib/account-history-capture.mjs';
 import {createCustomerAccountsStore} from '../lib/customer-accounts-store.mjs';
-import {validateCustomerAccountsSnapshot,validateCustomerAccountsRegisterLinks,validateCustomerAccountsRegisterLinksReader} from '../lib/customer-accounts.mjs';
+import {validateCustomerAccountsSnapshot,validateCustomerAccountsRegisterLinks,validateCustomerAccountsRegisterLinksReader,customerInvoiceFingerprint} from '../lib/customer-accounts.mjs';
 import {createLegacyFinancialReader} from '../lib/financial-reader.mjs';
 import {validateRegisterState} from '../lib/register.mjs';
 
@@ -29,14 +29,14 @@ const selectedJoinCases=[
  {name:'missing invoice ID',invoiceStock:false,change:({line})=>{delete line.sourceInvoiceId;}},
  {name:'different invoice ID',invoiceStock:false,change:({line,f})=>{line.sourceInvoiceId=f.invoices[1].id;}},
  {name:'missing required invoice fingerprint',invoiceStock:true,change:({line})=>{delete line.sourceInvoiceFingerprint;}},
- {name:'different invoice fingerprint',invoiceStock:true,change:({line})=>{const old=line.sourceInvoiceFingerprint;line.sourceInvoiceFingerprint=(old[0]==='0'?'1':'0')+old.slice(1);}},
- {name:'unexpected invoice fingerprint',invoiceStock:false,change:({line})=>{line.sourceInvoiceFingerprint='f'.repeat(64);}}
+ {name:'different invoice fingerprint',invoiceStock:true,change:({billing,charge,line})=>{const invoice=billing.invoices.find(row=>row.id===charge.invoiceId);invoice.note='SYNTHETIC separate account snapshot';invoice.invoiceFingerprint=customerInvoiceFingerprint(invoice);invoice.inventoryProof.invoiceFingerprint=invoice.invoiceFingerprint;assert.notEqual(invoice.invoiceFingerprint,line.sourceInvoiceFingerprint);}},
+ {name:'unexpected invoice fingerprint',invoiceStock:true,change:({billing,charge})=>{const invoice=billing.invoices.find(row=>row.id===charge.invoiceId);for(const field of ['invoiceFingerprint','catalogRevision','preparedDate','reserveRequestId','reserveStaff','inventoryProof','issuedAt'])delete invoice[field];assert.equal(invoice.status,'issued');}}
 ];
 for(const scenario of selectedJoinCases)test('individually valid sources refuse '+scenario.name+' before selected history adoption',async()=>{
  const f=await accountHistoryFixture({invoiceStock:scenario.invoiceStock}),billing=f.storage.read(),graph=f.register.read(),charge=billing.charges.find(row=>row.id===f.charges[0].id),line=graph.sales[f.sale.id].lines.find(row=>row.sourceId===charge.id);
  assert.equal(charge.status,'pending');assert.equal(charge.saleId,null);assert.equal(line.sourceRevision,charge.revision);assert.equal(line.sourceInvoiceId,f.invoices[0].id);
  if(scenario.invoiceStock){assert.match(f.invoices[0].invoiceFingerprint,/^[a-f0-9]{64}$/);assert.equal(line.sourceInvoiceFingerprint,f.invoices[0].invoiceFingerprint);}else assert.equal(line.sourceInvoiceFingerprint,undefined);
- const reader=()=>createLegacyFinancialReader({state:graph,authorizeNow:()=>true,assertCurrent:()=>true});await validateCustomerAccountsRegisterLinksReader({snapshot:billing,registerReader:reader()});scenario.change({line,charge,f});
+ const reader=()=>createLegacyFinancialReader({state:graph,authorizeNow:()=>true,assertCurrent:()=>true});await validateCustomerAccountsRegisterLinksReader({snapshot:billing,registerReader:reader()});const originalFinancialFingerprint=hash(graph);scenario.change({line,charge,f,billing});if(['different invoice fingerprint','unexpected invoice fingerprint'].includes(scenario.name)){assert.equal(hash(graph),originalFinancialFingerprint,'The genuine financial line and reservation remain unchanged together.');assert.equal(graph.invoiceStockReservations[line.sourceInvoiceId].invoiceFingerprint,line.sourceInvoiceFingerprint);assert.equal(graph.invoiceStockReservations[line.sourceInvoiceId].taxSnapshotId,line.sourceTax.taxSnapshotId);}
  // These are complete individually valid families, not malformed partial state.
  assert.doesNotThrow(()=>validateRegisterState(graph));assert.doesNotThrow(()=>validateCustomerAccountsSnapshot(billing));assert.throws(()=>validateCustomerAccountsRegisterLinks(billing,graph),code('ACCOUNT_REGISTER_LINK_INVALID'));await assert.rejects(validateCustomerAccountsRegisterLinksReader({snapshot:billing,registerReader:reader()}),code('ACCOUNT_REGISTER_LINK_INVALID'));
  const store=await createCustomerAccountsStore({memory:true});await store.update(state=>Object.assign(state,billing));const before=hash({billing,graph});await assert.rejects(readAccountCustomerHistory({accountSource:store.captureHistoryReadGuard({authorizeNow:()=>true}),registerReader:reader(),customerId:f.customers[0].id,range:accountHistoryRange({},'America/Los_Angeles',at),authorizeNow:()=>true}),code('ACCOUNT_HISTORY_LINK_REVIEW'));assert.equal(hash({billing,graph}),before);f.validate();
