@@ -39,3 +39,7 @@ Root confirmed showLocked() intentionally renders no overview button, while the 
 ## Raw Blob byte observer correction — unrun
 
 The first authorized50 attempt on59ff989 stopped public11pass/1fail at the comparison CSV equality check; privacy/URL profiles were unrun. Its observer used Blob.text(), which decodes UTF8 and omits the BOM while expected API CSV retains literal U+FEFF. Original bytes were not recorded then, so the sole cause is not asserted as proven and old failed evidence is retained. The observer now captures actual Uint8Array(await blob.arrayBuffer()), actual Blob.size and buffer.byteLength, and compares the FULL actual bytes to TextEncoder(expectedAPIcsv), including BOM, with no trim/normalization. Ordinary schema checks actual EFBBBF bytes and the same decoded column prefix. All50 labels/authority/constructors/effects and production CSV remain unchanged. No execution on this corrected source.
+
+## Reviewed thirty-day row semantics
+
+The completed30day before-tax net is404cents and its prior baseline is0, so BOTH current and change correctly display $4.04. The erroneous unique-text count is replaced by the named Sales after refunds row in the FIRST summary table with exact current/prior/change columns $4.04/$0.00/$4.04. Same50 label/count, stronger column semantics, no fixture/source/totals change. Root approved this source correction together with full raw Blob/BOM bytes before a fresh complete50; no new run has occurred at this freeze.
