@@ -282,7 +282,7 @@ if(openingRecords){openingRecords.setAttribute('role','status');document.querySe
 try{if(location.hostname==='127.0.0.1'){
   const response=await fetch('/api/session',{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(45000)});
   if(response.ok){const data=await response.json();if(isCounterSession(data)){state=data;refreshState();
-    const connectionButton=$('connections-button');connectionButton.textContent='Carrier connection settings';connectionButton.addEventListener('click',event=>{event.stopImmediatePropagation();openManager();},true);const connectionStatus=text('p','Use the store’s existing carrier website logins.');connectionStatus.id='local-connection-status';
+    const connectionButton=$('connections-button');connectionButton.textContent='Carrier connection settings';connectionButton.addEventListener('click',event=>{event.stopImmediatePropagation();if(managerDialog.open){const help=$('connections-dialog');if(!help.open)help.showModal();return;}openManager();},true);const connectionStatus=text('p','Use the store’s existing carrier website logins.');connectionStatus.id='local-connection-status';
     document.querySelector('.connection-note').replaceChildren(connectionStatus,connectionButton,text('p','API credentials are protected for this Windows user. Staff can search rates while manager settings are locked.'));refreshState();
     document.querySelector('footer').lastElementChild.textContent='Shipment details stay in memory. Carrier API requests go directly to official carrier endpoints.';
   }}}

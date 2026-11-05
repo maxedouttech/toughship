@@ -120,8 +120,18 @@ async page=>{
  }
  async function resolvedClose(id,known){return known&&await page.locator('#'+id).locator(known).count()?known:await closeFor(id);}
  async function inspectBackupDetails(){
-  const details=page.locator('#recovery-drill-details');
-  if(await details.count()&&!await details.evaluate(n=>n.open))await details.locator(':scope > summary').click();
+  const actions=page.locator('#backup-actions'),details=page.locator('#recovery-drill-details');
+  if(await actions.count()&&await actions.evaluate(n=>n.hidden)&&await visible('#backup-unavailable')){
+   if(!result.exclusions.some(row=>row.id==='installed-backup-recovery-test'))result.exclusions.push({id:'installed-backup-recovery-test',reason:'The memory-only fixture has no installed local backup service: backup-actions is hidden and the real backup-unavailable explanation is visible. The visible unavailable screen is inspected; recovery-kit and recovery-test controls require their separate protected/disposable backup cohorts.'});
+   return;
+  }
+  if(!await details.count())throw Error('The available backup view has no recovery-test disclosure');
+  // XPath ancestor results are in document order: operate the outer summary
+  // before an inner disclosure, using their real click handlers.
+  const ancestors=details.locator('xpath=ancestor::details');
+  for(let i=0;i<await ancestors.count();i++)if(!await ancestors.nth(i).evaluate(n=>n.open))await ancestors.nth(i).locator(':scope > summary').click();
+  if(!await details.isVisible())throw Error('Recovery-test details remain unavailable without an explained service gate');
+  if(!await details.evaluate(n=>n.open))await details.locator(':scope > summary').click();
  }
  async function settingsTask(id,title){
   await managerHome();await page.locator('#settings-search').fill(title);await page.locator('#settings-task-'+id).click();await idle();
@@ -218,9 +228,11 @@ async page=>{
     const entry=page.locator('#settings-task-'+task.id);await entry.waitFor();
     if(await entry.isDisabled()){result.exclusions.push({id:task.id,title:task.title,reason:'The actual entry is disabled by this synthetic store configuration; its category card was inspected.'});continue;}
     await entry.click();await idle();const id=await page.locator('dialog[open]').last().getAttribute('id'),close=await closeFor(id);
+    if(task.id==='connection-help')ok(id==='connections-dialog'&&await page.locator('#manager-dialog').evaluate(n=>n.open),'Carrier connection help opens its real dialog while Store settings remains open underneath.');
     if(id==='manager-dialog'&&!await visible('#settings-panel-'+task.id))throw Error('The action did not reveal its own page or dialog');
     for(const value of [variants[0],variants[3]]){await variant(value);await inspect('owner-'+task.id,'#'+id,close,value,{capture:true});}
     if(id!=='manager-dialog')await closeDialog(id,close);
+    if(task.id==='connection-help')ok(await page.locator('#manager-dialog').evaluate(n=>n.open)&&await page.locator('#settings-search').inputValue()===task.title,'Closing carrier connection help returns to the same owner settings search.');
     if(await visible('#manager-dialog'))await closeDialog('manager-dialog','#manager-close');
     inspectedTasks.add(task.id);
    }catch(error){await recover('owner-'+task.id,error);}
