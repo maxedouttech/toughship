@@ -1,0 +1,62 @@
+{
+  "format": "shipsimple-cancellation-owner-pure-model-verification-v1",
+  "baselineCommit": "f8c68b9d95b63a45d938fca9280db3cf691ef95b",
+  "sourceCommit": "54c77b1e01171ea0d7f324efead99db5d912d36d",
+  "scope": "Unactivated pure model and strict opt-in v1/v2 union only. Existing production validator remains v1-only.",
+  "node": {
+    "tests": 34,
+    "passed": 34,
+    "failed": 0,
+    "skipped": 0,
+    "sourceFileCount": 831,
+    "testLauncherFileCount": 4,
+    "sourceTestRuntimeStable": true,
+    "centralRunRoot": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-CDhphu",
+    "rootRetained": true,
+    "command": "C:/Users/maxwa/Documents/ShipSimple/shipsimple-counter/runtime/node.exe scripts/test-safety/launch.mjs --test tests/cancellation-owner-model-s05.test.mjs"
+  },
+  "runtime": {
+    "path": "C:/Users/maxwa/Documents/ShipSimple/shipsimple-counter/runtime/node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "businessStorageFactories": 0,
+  "providerCalls": 0,
+  "businessApiServers": 0,
+  "deviceCalls": 0,
+  "manualCleanup": false,
+  "activated": false,
+  "peerReviewClaim": false,
+  "artifacts": {
+    "lib/cancellation-owner-review.mjs": {
+      "sha256": "4f679f5cce16e4dd8a1e581b63523e43ec9d75aee2733b05e1a7602d2c5acbef",
+      "bytes": 17823
+    },
+    "tests/cancellation-owner-model-s05.test.mjs": {
+      "sha256": "d9d61012b29356b8a4cd0fce0c4cece85f3249b2caf1efe877b450bb874fb8e3",
+      "bytes": 23412
+    },
+    "docs/implementation/S05-Cancellation-Owner-Pure-Model.md": {
+      "sha256": "32fcd45ac8f8070a9f989c635b01f3996ab5f3ec0aa24517dab4a18501e28051",
+      "bytes": 8845
+    },
+    "output/cancellation-owner-model-s05-before.json": {
+      "sha256": "95df6938a5488cc8f9a4f8430b19a06cc1a3a552c09110a973250c466f4fc429",
+      "bytes": 127975
+    },
+    "output/cancellation-owner-model-s05-after.json": {
+      "sha256": "95df6938a5488cc8f9a4f8430b19a06cc1a3a552c09110a973250c466f4fc429",
+      "bytes": 127975
+    },
+    "output/cancellation-owner-model-s05-node.log": {
+      "sha256": "43ade513d850551e260f12c14817961a4a573eefcd286d12a2c3c29d67b85f43",
+      "bytes": 3821
+    }
+  },
+  "notProved": [
+    "Request-entry/owner/actor/station native publication guards.",
+    "Persistence, source-hold/readiness/index/backup/continuity integrations or foreign-key graph validation.",
+    "Print/buy/confirm/closeout/custody consumer activation.",
+    "Actual API, browser, carrier, physical device or financial acceptance.",
+    "Performance or full-release acceptance."
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "format": "shipsimple-cancellation-owner-basis-state-verification-v1",
+  "modelParentCommit": "7637b1f41512629118f00fbc8c87e6f7479ad717",
+  "baselineTestCommit": "134025be0005284ffde80fa11911f880bf9150d9",
+  "fixedSourceCommit": "a77f5fa8f009534cd612b1034a7601b90c48c65d",
+  "scope": "Unactivated pure derived-state correction for closed_in_original_account only.",
+  "baseline": {
+    "tests": 39,
+    "passed": 37,
+    "failed": 2,
+    "skipped": 0,
+    "retainedRoot": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-0QsFSn",
+    "expectedFailures": [
+      "same known rejected/submitted basis was treated as new conflict",
+      "last known basis across intervening outage was treated as new conflict"
+    ]
+  },
+  "fixed": {
+    "tests": 39,
+    "passed": 39,
+    "failed": 0,
+    "skipped": 0,
+    "retainedRoot": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-j0I8FH"
+  },
+  "manifests": {
+    "sourceFileCount": 831,
+    "testLauncherFileCount": 4,
+    "baselineStable": true,
+    "fixedStable": true,
+    "testAndLauncherUnchangedBetweenRuns": true,
+    "runtimeUnchangedBetweenRuns": true,
+    "onlyProductionSourceChanged": [
+      "lib/cancellation-owner-review.mjs"
+    ]
+  },
+  "command": "C:/Users/maxwa/Documents/ShipSimple/shipsimple-counter/runtime/node.exe scripts/test-safety/launch.mjs --test tests/cancellation-owner-model-s05.test.mjs",
+  "runtime": {
+    "path": "C:/Users/maxwa/Documents/ShipSimple/shipsimple-counter/runtime/node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "businessStorageFactories": 0,
+  "businessApiServers": 0,
+  "providerCalls": 0,
+  "deviceCalls": 0,
+  "manualCleanup": false,
+  "activated": false,
+  "artifacts": {
+    "lib/cancellation-owner-review.mjs": {
+      "sha256": "6ee2704a3ebe1a4a15d08db1cbfca6b8b168c2175fe156ed247b04a62cf13df6",
+      "bytes": 18065
+    },
+    "tests/cancellation-owner-model-s05.test.mjs": {
+      "sha256": "d20d61d98e7b078fbea64ec817b329719f378f584418cd4aa07e89eafbde2063",
+      "bytes": 26480
+    },
+    "docs/implementation/S05-Cancellation-Owner-Basis-State.md": {
+      "sha256": "afb1b853f02eb1516d33e7e955c604e7c7f8472948a6969dbe51c9762346455e",
+      "bytes": 3223
+    },
+    "output/cancellation-owner-basis-baseline-before.json": {
+      "sha256": "6a4e4775d40ed94e715e99ea2da2b76bf82275ba2de388d5ce0744a6f802589d",
+      "bytes": 127949
+    },
+    "output/cancellation-owner-basis-baseline-after.json": {
+      "sha256": "6a4e4775d40ed94e715e99ea2da2b76bf82275ba2de388d5ce0744a6f802589d",
+      "bytes": 127949
+    },
+    "output/cancellation-owner-basis-baseline.log": {
+      "sha256": "f77f5594e6f0bb763a1633576533b7b754b9bcbc6dc09ea4fa5b779ca525be02",
+      "bytes": 6409
+    },
+    "output/cancellation-owner-basis-fixed-before.json": {
+      "sha256": "1122ec4d403f80ecb5610beb5d2e97e7a7099532e2f6ec8883f30befd053b865",
+      "bytes": 127949
+    },
+    "output/cancellation-owner-basis-fixed-after.json": {
+      "sha256": "1122ec4d403f80ecb5610beb5d2e97e7a7099532e2f6ec8883f30befd053b865",
+      "bytes": 127949
+    },
+    "output/cancellation-owner-basis-fixed.log": {
+      "sha256": "0bade4d419a22f70e92411b4d7ac6ccb999b2faa27dfb396daf7c41960b8ec49",
+      "bytes": 4364
+    }
+  },
+  "limits": [
+    "No stored schema/source/status/permission/capacity change.",
+    "No native/API/index/UI/source-hold or eligibility consumer activation.",
+    "A pure v1 base must be split before central validation calls the union, to avoid recursion.",
+    "No browser/physical/carrier/financial/full-release or performance acceptance."
+  ]
+}
