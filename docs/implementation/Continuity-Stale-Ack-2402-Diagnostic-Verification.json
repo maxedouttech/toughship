@@ -1,0 +1,295 @@
+{
+  "format": "shipsimple-continuity-stale-ack2402-diagnostic-verification-v1",
+  "result": "REPRODUCED_FAILURE_NOT_RELEASE_ACCEPTANCE",
+  "sourceCommit": "376494ee587e3b84adb3ccc7c015221ed4fc9262",
+  "sourceBaseline": "0e2720aa161e7971a351d4c817de408db9341393",
+  "worktree": "C:/Users/maxwa/Documents/ShipSimple/worktrees/continuity-stale-diagnostics2402",
+  "entryFiles": [
+    "tests/continuity-stale-ack222.test.mjs",
+    "tests/continuity-replica222.test.mjs"
+  ],
+  "commandArguments": [
+    "scripts/test-safety/launch.mjs",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=2",
+    "tests/continuity-stale-ack222.test.mjs",
+    "tests/continuity-replica222.test.mjs"
+  ],
+  "nativeProcess": {
+    "pid": 60900,
+    "kind": "Exact native Node central launcher; propagates its --test child exit",
+    "createdAtUTC": "2026-11-05T05:47:31.5280734Z",
+    "exitCode": 1,
+    "exitRecordedAtUTC": "2026-11-05T05:49:02.3897407Z",
+    "exitReceiptSavedBeforeTotalsParser": true
+  },
+  "runtime": {
+    "expectedVersion": "v24.22.1",
+    "path": "runtime/node.exe",
+    "bytes": 93915464,
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "counts": {
+    "tests": 5,
+    "suites": 0,
+    "pass": 4,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "beforeAfter": {
+    "allTrackedStable": true,
+    "allTrackedFiles": 2132,
+    "completeProductionFiles": 781,
+    "selectedTestHarnessPolicyDrivers": 8,
+    "rawManifestSha256": "e97fb1683365bc103bb28caa80273decbaa3ab0802208d4691b0fb6ca867bbaa"
+  },
+  "originalRunRoot": {
+    "fromLauncherOutput": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-Xy38eX",
+    "retainedMessagePresent": true,
+    "fullExecutionDescriptorReceiptCaptured": false,
+    "historicalDescriptorRetrofitted": false
+  },
+  "diagnostics": [
+    {
+      "format": "shipsimple-stale-ack222-diagnostic-v1",
+      "phase": "first-queued-oracle",
+      "elapsedMs": 7428,
+      "fixtureWaitMs": 3000,
+      "fixturePollMs": 2,
+      "result": {
+        "type": "boolean",
+        "value": true
+      },
+      "error": null,
+      "response": {
+        "statusCode": 409,
+        "headersSent": true,
+        "writableEnded": true,
+        "bodyBytes": 155,
+        "bodyParsed": true,
+        "body": {
+          "code": "STATION_PRINT_TIMEOUT",
+          "error": "The register’s print response was interrupted. Check its Windows queue and physical label before another copy.",
+          "jobId": null,
+          "hasJob": false
+        }
+      },
+      "trace": [
+        {
+          "action": "inventory",
+          "startedMs": 3776,
+          "finishedMs": 4766,
+          "status": 200,
+          "response": {
+            "statusCode": 200,
+            "headersSent": true,
+            "writableEnded": true,
+            "bodyBytes": 11,
+            "bodyParsed": true,
+            "body": {
+              "ok": true,
+              "jobId": null,
+              "hasJob": false
+            }
+          }
+        },
+        {
+          "action": "pull",
+          "startedMs": 4766,
+          "finishedMs": 5866,
+          "status": 200,
+          "response": {
+            "statusCode": 200,
+            "headersSent": true,
+            "writableEnded": true,
+            "bodyBytes": 981,
+            "bodyParsed": true,
+            "body": {
+              "jobId": "36dfff35-ef25-4730-9471-7b77d8bdadf8",
+              "hasJob": true
+            }
+          }
+        },
+        {
+          "action": "start",
+          "jobId": "36dfff35-ef25-4730-9471-7b77d8bdadf8",
+          "startedMs": 5867,
+          "finishedMs": 6856,
+          "status": 200,
+          "thrown": {
+            "code": "CONTINUITY_RELATED_ENDED",
+            "status": 503,
+            "message": "The original print wait has ended."
+          }
+        },
+        {
+          "action": "ack",
+          "jobId": "36dfff35-ef25-4730-9471-7b77d8bdadf8",
+          "startedMs": 6857,
+          "finishedMs": 6857,
+          "status": 200,
+          "thrown": {
+            "code": "CONTINUITY_PRINT_POLL_WAIT",
+            "status": 503,
+            "message": "The register is finishing a saved transaction. The printer connection will check again automatically."
+          }
+        }
+      ],
+      "milestones": [
+        {
+          "phase": "agent-created-without-tick",
+          "elapsedMs": 3764
+        },
+        {
+          "phase": "label-1-start",
+          "elapsedMs": 3764
+        },
+        {
+          "phase": "first-pending-before-cold-agent-tick",
+          "elapsedMs": 3776
+        },
+        {
+          "phase": "first-agent-tick-returned",
+          "elapsedMs": 6857
+        }
+      ],
+      "spools": [],
+      "queue": {
+        "revision": 9,
+        "jobCount": 1,
+        "jobs": [
+          {
+            "id": "36dfff35-ef25-4730-9471-7b77d8bdadf8",
+            "status": "unknown",
+            "createdAt": 1793857656763,
+            "deadline": 1793857659763,
+            "startedAt": 1793857658860,
+            "finishedAt": 1793857659764,
+            "errorCode": "STATION_PRINT_TIMEOUT",
+            "message": "The register’s print response was interrupted. Check its Windows queue and physical label before another copy.",
+            "operationRequestId": "87f08337-e07e-4a90-a3ba-9dd86c69512c"
+          }
+        ]
+      },
+      "journal": {
+        "revision": 3,
+        "jobCount": 1,
+        "jobs": [
+          {
+            "id": "36dfff35-ef25-4730-9471-7b77d8bdadf8",
+            "status": "unknown",
+            "acked": false,
+            "createdAt": 1793857658856,
+            "startRequestedAt": 1793857658856,
+            "finishedAt": 1793857659845,
+            "windowsJobId": null,
+            "errorCode": "CONTINUITY_RELATED_ENDED",
+            "message": "Check this register’s physical label and Windows queue. Nothing will print again automatically.",
+            "operationRequestId": "87f08337-e07e-4a90-a3ba-9dd86c69512c"
+          }
+        ]
+      },
+      "agent": {
+        "running": true,
+        "lastContactAt": 1793857658855,
+        "message": "The register is finishing a saved transaction. The printer connection will check again automatically.",
+        "needsQueueCheck": 1,
+        "pendingAcknowledgements": 1
+      },
+      "controller": {
+        "active": true,
+        "uncertain": true,
+        "inProgress": false,
+        "queuedRequests": 0,
+        "leaseRemainingMs": 0,
+        "head": {
+          "sequence": 4,
+          "hash": "c9fc775fb821d90cf61fc5c755f49a60c22321560de1ddc9f102f1eca099fecb"
+        }
+      }
+    }
+  ],
+  "interpretation": {
+    "firstResponseStatus": 409,
+    "firstResponseCode": "STATION_PRINT_TIMEOUT",
+    "coldInventoryMs": 990,
+    "pullMs": 1100,
+    "startMs": 989,
+    "requestTimelineMs": 3079,
+    "spools": [],
+    "testWaitMsUnchanged": 3000,
+    "pollMsUnchanged": 2,
+    "witnessLeaseMsUnchanged": 15000,
+    "noWarmupTickAdded": true,
+    "observation": "Cold initial inventory plus pull and start exceeded the original3s label wait. The parent wait ended during checked start publication. This reproduces the same undefined-status oracle and supplies its original error; it does not prove all full-cohort causes or authorize a product deadline change.",
+    "acceptedNativePrinterEffects": 0,
+    "reportedOriginalHubResult": "unknown/STATION_PRINT_TIMEOUT",
+    "reportedOriginalAgentResult": "unknown/CONTINUITY_RELATED_ENDED, ackedfalse",
+    "reportedCoordinatorUncertain": true
+  },
+  "scope": {
+    "oneApprovedCohortOnly": true,
+    "noRunSourceOrTestChanges": true,
+    "noProviderOrRealHardwareOrLiveStoreActions": true,
+    "syntheticAesAndLoopbackTlsOnly": true,
+    "testNativeFilesUnderInheritedScope": true,
+    "noManualCleanup": true,
+    "noRejectedActionRetried": true,
+    "noFixOrWarmupOrRerunAfterFailure": true,
+    "independentPortClosureProof": false,
+    "independentInnerRootRemovalProof": false,
+    "wholeReleasePassClaim": false,
+    "performanceAcceptance": false
+  },
+  "artifacts": {
+    "stale-ack-diagnostic5-before.json": {
+      "path": "output/stale-ack-diagnostic5-before.json",
+      "bytes": 515395,
+      "sha256": "e97fb1683365bc103bb28caa80273decbaa3ab0802208d4691b0fb6ca867bbaa"
+    },
+    "stale-ack-diagnostic5-after.json": {
+      "path": "output/stale-ack-diagnostic5-after.json",
+      "bytes": 515395,
+      "sha256": "e97fb1683365bc103bb28caa80273decbaa3ab0802208d4691b0fb6ca867bbaa"
+    },
+    "stale-ack-diagnostic5-pid.json": {
+      "path": "output/stale-ack-diagnostic5-pid.json",
+      "bytes": 848,
+      "sha256": "8b7b5f26ad31d374cc3f2332ce737108012694fb36f24c1064dcb54730e01a9a"
+    },
+    "stale-ack-diagnostic5-exit.json": {
+      "path": "output/stale-ack-diagnostic5-exit.json",
+      "bytes": 242,
+      "sha256": "00ee95d167f540e8f8254c2e030f26b33c28b3071544fc8cf5f2142c54e30806"
+    },
+    "stale-ack-diagnostic5.tap": {
+      "path": "output/stale-ack-diagnostic5.tap",
+      "bytes": 5196,
+      "sha256": "f8fd21b03b07ece8d2efe9a379557ff9359a5b1273f793135bd9b432b5afb77a"
+    },
+    "stale-ack-diagnostic5-launcher.log": {
+      "path": "output/stale-ack-diagnostic5-launcher.log",
+      "bytes": 206,
+      "sha256": "3983c61faa71a2344d4a3dc90a4591b3ea6e8f0bfe2e63c517d02c427eaa4f18"
+    },
+    "stale-ack-diagnostic5-manifest.py": {
+      "path": "output/stale-ack-diagnostic5-manifest.py",
+      "bytes": 1572,
+      "sha256": "71af1632a23cd189b90a0e486ae54fd0c8466db84fa57030321b800cca103fdf"
+    },
+    "stale-ack-diagnostic5-run.ps1": {
+      "path": "output/stale-ack-diagnostic5-run.ps1",
+      "bytes": 3154,
+      "sha256": "e6272462a886de1201dd434627bedd5822160cedab31cc7bb0a31e7d45d0f18e"
+    },
+    "continuity-stale-diagnostic-source-closure.json": {
+      "path": "output/continuity-stale-diagnostic-source-closure.json",
+      "bytes": 18294,
+      "sha256": "d511cdb0af16f165c843e8af5f91af42a969539eb2fd12110527c763d44aedd2"
+    }
+  },
+  "recordedAtUTC": "2026-11-05T05:50:49.384950+00:00"
+}
