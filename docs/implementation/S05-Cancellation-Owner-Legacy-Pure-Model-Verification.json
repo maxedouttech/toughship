@@ -1,0 +1,67 @@
+{
+  "format": "shipsimple-cancellation-owner-legacy-pure-model-verification-v1",
+  "parentCommit": "12ad5dfa6218aa5a353f805a813a2796a7d53d75",
+  "sourceCommit": "cf80092b3c9d039875fa2aa01f177008badf9016",
+  "scope": "Unactivated explicit source.version2 manual-only legacy recipe; existing modern source.version1 serialization preserved.",
+  "node": {
+    "tests": 59,
+    "passed": 59,
+    "failed": 0,
+    "skipped": 0,
+    "modernExistingTests": 39,
+    "newLegacyTests": 20,
+    "retainedRoot": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-qZPXn7",
+    "sourceFileCount": 831,
+    "testLauncherFileCount": 5,
+    "sourceTestRuntimeStable": true,
+    "command": "C:/Users/maxwa/Documents/ShipSimple/shipsimple-counter/runtime/node.exe scripts/test-safety/launch.mjs --test tests/cancellation-owner-model-s05.test.mjs tests/cancellation-owner-legacy-model-s05.test.mjs"
+  },
+  "runtime": {
+    "path": "C:/Users/maxwa/Documents/ShipSimple/shipsimple-counter/runtime/node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "activated": false,
+  "businessStorageFactories": 0,
+  "businessApiServers": 0,
+  "providerCalls": 0,
+  "deviceCalls": 0,
+  "manualCleanup": false,
+  "newFixtureCharacterization": "New pure synthetic partial-prefix/absent-map legacy shapes, not a captured live store or previously proved native workflow.",
+  "artifacts": {
+    "lib/cancellation-owner-review.mjs": {
+      "sha256": "532b8487b6b02da27a3f3277946e665c54d55d089bea52407b9dcdf51b4780ee",
+      "bytes": 24253
+    },
+    "tests/cancellation-owner-model-s05.test.mjs": {
+      "sha256": "d20d61d98e7b078fbea64ec817b329719f378f584418cd4aa07e89eafbde2063",
+      "bytes": 26480
+    },
+    "tests/cancellation-owner-legacy-model-s05.test.mjs": {
+      "sha256": "dda9d2a8ee88e8857518d175c7ef74242c33e12b7c6c507b4015fbad2ecd5c91",
+      "bytes": 16694
+    },
+    "docs/implementation/S05-Cancellation-Owner-Legacy-Pure-Model.md": {
+      "sha256": "70819eea9041c3bd61d7aae24dbde94cdf45e3c577c60952b6318c764e0f2878",
+      "bytes": 5699
+    },
+    "output/cancellation-owner-legacy-before.json": {
+      "sha256": "c37c569cbe4284c5d29c3057fc16f9038c45d170f88daf74efaa99583e3621c3",
+      "bytes": 128117
+    },
+    "output/cancellation-owner-legacy-after.json": {
+      "sha256": "c37c569cbe4284c5d29c3057fc16f9038c45d170f88daf74efaa99583e3621c3",
+      "bytes": 128117
+    },
+    "output/cancellation-owner-legacy-node.log": {
+      "sha256": "5c5f9eb7c7450c7ebb70f26b9307934c3253de97e9205558d21cf6857de0468a",
+      "bytes": 6470
+    }
+  },
+  "limits": [
+    "No persistence, central-validator, service, API, index, UI, source-hold, backup graph or operational eligibility activation.",
+    "No schema envelope/native ceiling/cap raise, source repair or group API-proof inference.",
+    "Pure v1 base split remains prerequisite to central union activation.",
+    "Fully mapped records missing historical declarations remain outside this partial-map legacy scope.",
+    "No native/browser/live carrier/physical/financial/performance/full-release acceptance."
+  ]
+}
