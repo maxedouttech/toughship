@@ -1,0 +1,146 @@
+{
+  "format": "shipsimple-continuity-stale-ack2402-deterministic-verification-v1",
+  "result": "FOCUSED_DETERMINISTIC_FUNCTIONAL_PROTOCOL_AND_EXPIRY_PASS_ONLY",
+  "sourceCommit": "89d9a1a2496c99f458425b1a7d0c2c07d8b4e3a6",
+  "parentDiagnosticFreeze": "d7df9441b5d9e0c9c0b3b1a64c46c25636ded976",
+  "originalDiagnosticSource": "376494ee587e3b84adb3ccc7c015221ed4fc9262",
+  "originalMaintenanceSource": "0e2720aa161e7971a351d4c817de408db9341393",
+  "worktree": "C:/Users/maxwa/Documents/ShipSimple/worktrees/continuity-stale-clock2402",
+  "entryFiles": [
+    "tests/continuity-stale-ack222.test.mjs",
+    "tests/continuity-replica222.test.mjs"
+  ],
+  "commandArguments": [
+    "scripts/test-safety/launch.mjs",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=2",
+    "tests/continuity-stale-ack222.test.mjs",
+    "tests/continuity-replica222.test.mjs"
+  ],
+  "nativeProcess": {
+    "pid": 87832,
+    "kind": "Exact native Node central launcher; propagates its --test child exit",
+    "createdAtUTC": "2026-11-05T06:01:25.4537745Z",
+    "exitCode": 0,
+    "exitRecordedAtUTC": "2026-11-05T06:02:56.8829244Z",
+    "exitDurableBeforeTotalsParser": true
+  },
+  "runtime": {
+    "expectedVersion": "v24.22.1",
+    "path": "runtime/node.exe",
+    "bytes": 93915464,
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "counts": {
+    "tests": 6,
+    "suites": 0,
+    "pass": 6,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "beforeAfter": {
+    "allTrackedStable": true,
+    "allTrackedFiles": 2135,
+    "completeProductionFiles": 781,
+    "selectedTestHarnessPolicyDrivers": 8,
+    "rawManifestSha256": "db44a129194819146812ad61f44e8757ac2986bdf738f30bef97eceb5877e474"
+  },
+  "originalRunRoot": {
+    "fromLauncherOutput": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-kxixT2",
+    "retainedMessagePresent": true,
+    "fullExecutionDescriptorReceiptCaptured": false,
+    "historicalDescriptorRetrofitted": false
+  },
+  "assertedFunctionalResults": {
+    "originalFirstLostAcknowledgement": true,
+    "originalSecondPendingLabelBeforeSecondTick": true,
+    "staleAcknowledgementBeforePullAndStart": true,
+    "firstAndSecondOriginalQueuedOracles": true,
+    "originalFakeWindowsIdsExactly101And102": true,
+    "originalJournalAcknowledgedOnce": true,
+    "coordinatorCertainAndReplicaWitnessHeadEqualAfterOriginalProtocol": true,
+    "expirySubtestAfterEveryOriginalAssertion": true,
+    "deadlineMinusCreatedAtExactly3000ForEachOriginal": true,
+    "printClockAdvancesOnlyForThirdOriginalToDeadlinePlusOne": true,
+    "expiredThirdHttpStatus": 409,
+    "expiredThirdCode": "STATION_PRINT_TIMEOUT",
+    "expiredThirdOriginalUuidOperationFingerprintAndTimesRetained": true,
+    "expiredThirdQueueStatus": "cancelled",
+    "expiredThirdNoStartOrWindowsJobOrZpl": true,
+    "noThirdAgentTick": true,
+    "noNewFakeSpoolOrPriorWindowsIdDuplication": true,
+    "priorAcceptedQueueAndAgentJournalUnchanged": true
+  },
+  "unchangedRealClocks": [
+    "TLS transport timestamps/certificate/replay windows",
+    "Continuity runtime/coordinator/source/witness",
+    "15000ms witness lease and monotonic lease guard/heartbeat",
+    "Agent monotonic start-grant deadline",
+    "RPC/native Windows helper timers and storage/final-publication guards"
+  ],
+  "scope": {
+    "oneApprovedCohort": true,
+    "printBusinessClockOnlyDeterministic": true,
+    "numericWaitMs": 3000,
+    "realPollMs": 2,
+    "noWarmTickOrEarlyAcknowledgementFlush": true,
+    "noProductionOrOracleChange": true,
+    "noRunSourceTestHarnessOrRuntimeChange": true,
+    "noRealDevicesOrProviderOrLiveStore": true,
+    "syntheticAesNativeFilesAndPinnedLoopbackTlsOnly": true,
+    "existingReviewedFixtureCleanupOnly": true,
+    "noManualCleanupOrRejectedRetry": true,
+    "independentPortClosureProof": false,
+    "independentInnerRootRemovalProof": false,
+    "priorRealClockDiagnosticReclassifiedAsPassing": false,
+    "realTime3000MsOrProductionPerformanceAcceptance": false,
+    "wholeReleasePassClaim": false,
+    "freshFullReleaseGatesStillRequired": true
+  },
+  "artifacts": {
+    "stale-ack-deterministic6-before.json": {
+      "path": "output/stale-ack-deterministic6-before.json",
+      "bytes": 516038,
+      "sha256": "db44a129194819146812ad61f44e8757ac2986bdf738f30bef97eceb5877e474"
+    },
+    "stale-ack-deterministic6-after.json": {
+      "path": "output/stale-ack-deterministic6-after.json",
+      "bytes": 516038,
+      "sha256": "db44a129194819146812ad61f44e8757ac2986bdf738f30bef97eceb5877e474"
+    },
+    "stale-ack-deterministic6-pid.json": {
+      "path": "output/stale-ack-deterministic6-pid.json",
+      "bytes": 836,
+      "sha256": "6b5afc32572adbf82248e55e129abd6a4f24ed2bfb32c0b9353dde5f74ee1812"
+    },
+    "stale-ack-deterministic6-exit.json": {
+      "path": "output/stale-ack-deterministic6-exit.json",
+      "bytes": 242,
+      "sha256": "2d68dc7901e3f57e79f5486ddc0ee45b9e8bbac195d736a2d60106c0fb06c2e3"
+    },
+    "stale-ack-deterministic6.tap": {
+      "path": "output/stale-ack-deterministic6.tap",
+      "bytes": 1747,
+      "sha256": "f28f912298d359007beb2e52f5463e0c060edcae24c9df9c67a602eade2d95ab"
+    },
+    "stale-ack-deterministic6-launcher.log": {
+      "path": "output/stale-ack-deterministic6-launcher.log",
+      "bytes": 206,
+      "sha256": "dfd3dba4d43c5ef732fdd1d2b71758c6051d060fb145b1152ffae9737d998584"
+    },
+    "stale-ack-deterministic6-manifest.py": {
+      "path": "output/stale-ack-deterministic6-manifest.py",
+      "bytes": 1581,
+      "sha256": "c99f4b7047b96b29e1b3a382cfd782509544b9779dfbdb9bca1391545bb0ba06"
+    },
+    "stale-ack-deterministic6-run.ps1": {
+      "path": "output/stale-ack-deterministic6-run.ps1",
+      "bytes": 3172,
+      "sha256": "f2180b534dd8527f2152929f04f458806b363884aa0edc5d3e5567b2909e3f34"
+    }
+  },
+  "recordedAtUTC": "2026-11-05T06:04:27.653419+00:00"
+}
