@@ -1,0 +1,100 @@
+{
+  "kind": "failed_component_run_and_test_only_syntax_correction",
+  "executedSourceCommit": "8672e1f301fe6b61c2983cc6599307adfffaaddc",
+  "literalEntries": [
+    "tests/retail-comparison-e13.test.mjs",
+    "tests/retail-comparison-e13-api.test.mjs"
+  ],
+  "planned": 31,
+  "actualTap": {
+    "tests": 17,
+    "pass": 16,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "nativeExit": 1,
+  "nativeExitDurableBeforeParsing": true,
+  "passedModelDefinitions": 16,
+  "apiDefinitionsNotLoaded": 15,
+  "actualMainHttpCasesNotRun": 10,
+  "failure": "SyntaxError: Unexpected reserved word at API definition line25: missing outer arrow closure before const api; no production or oracle change.",
+  "correction": "Add only }; before const api to close captureShippingOverviewReadGuard arrow.",
+  "registeredRoot": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-wMsuxa",
+  "rootRetained": true,
+  "fullScopeDescriptorCaptured": false,
+  "descriptorLimitation": "Central launcher records original registered root, not a complete execution-scope receipt; no descriptor reconstructed or historical proof retrofitted.",
+  "observedOriginalNodePids": [
+    68404,
+    93608
+  ],
+  "remainingObservedOriginalPids": [],
+  "observedListeners": [],
+  "listenerCoverage": "No API entry loaded; no HTTP listener observed. Ten actual-main HTTP controls remain unrun.",
+  "beforeAfterIdentical": true,
+  "allTrackedFiles": 2411,
+  "productionFiles": 843,
+  "selectedHarnessFiles": 9,
+  "runtime": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "effects": {
+    "nativeBusiness": false,
+    "provider": false,
+    "hardware": false,
+    "qa": false,
+    "browser": false,
+    "apiMain": false,
+    "modelMemory": true
+  },
+  "evidence": [
+    {
+      "path": "output/e13-node31-before.json",
+      "bytes": 561326,
+      "sha256": "b7206ed1fda565ab57f84211f4651ebccf387d5f19d780db15ac3703e3b1c7f9"
+    },
+    {
+      "path": "output/e13-node31-after.json",
+      "bytes": 561326,
+      "sha256": "b7206ed1fda565ab57f84211f4651ebccf387d5f19d780db15ac3703e3b1c7f9"
+    },
+    {
+      "path": "output/e13-node31.tap",
+      "bytes": 6677,
+      "sha256": "7db954a5ed1da4a1554b148286a93c27d9233ecc3e0106c6637987f2c8480267"
+    },
+    {
+      "path": "output/e13-node31-launcher.log",
+      "bytes": 206,
+      "sha256": "538b6c0d38290f404ccdbe57a197735e8b920ac59a4eef3a793245e037931a2f"
+    },
+    {
+      "path": "output/e13-node31-pid.json",
+      "bytes": 735,
+      "sha256": "c825c61997ed2c6254efce7901501af1524aca1a6c214886530ad7d2cc911694"
+    },
+    {
+      "path": "output/e13-node31-exit.json",
+      "bytes": 293,
+      "sha256": "66e0309948bf4e6509e1fab711673ddcff716ad4d5fd7dfcbcbe5648cd605ffc"
+    },
+    {
+      "path": "output/e13-node31-observations.json",
+      "bytes": 1110,
+      "sha256": "e19db5805d023ce93e3c47ff2c3e7d39cb70717b8906d1f1aa01f3d84bb16cf7"
+    },
+    {
+      "path": "output/e13-node31-manifest.py",
+      "bytes": 1583,
+      "sha256": "5f74ddf0b2edc8168a1dca852f40c4e9f869e7f6fb12ac33c6fbd1c2117f5e90"
+    },
+    {
+      "path": "output/e13-node31-run.ps1",
+      "bytes": 6675,
+      "sha256": "48d31c8800222282ba57ad75e2cda862d1a0788fdad06ef630e5d79d848ac9de"
+    }
+  ],
+  "next": "Fresh exact31 only after separate source freeze; preserve original failed outputs/root. No E13 UI/release acceptance."
+}
