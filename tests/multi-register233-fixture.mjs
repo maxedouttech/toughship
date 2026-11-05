@@ -7,10 +7,11 @@ import {randomUUID,createHash} from 'node:crypto';
 import {readFile,readdir} from 'node:fs/promises';
 import {createBrowserNetwork29Fixture} from './browser-network29-server.mjs';
 
-export async function createMultiRegister233Fixture({enforceRelease=false,preservationExcludedStoreFields=[],shippingRecords=[],requireStaffIdentity=true,businessNow=Date.now}={}){
+export async function createMultiRegister233Fixture({enforceRelease=false,preservationExcludedStoreFields=[],shippingRecords=[],requireStaffIdentity=true,businessNow=Date.now,createMainAccountHistoryStores}={}){
  if(typeof requireStaffIdentity!=='boolean'||typeof businessNow!=='function')throw Error('Use an explicit fixture identity mode and trusted business clock.');
+ if(createMainAccountHistoryStores!==undefined&&typeof createMainAccountHistoryStores!=='function')throw Error('Use the explicit main-memory account history factory.');
  if(!Array.isArray(preservationExcludedStoreFields)||preservationExcludedStoreFields.some(name=>name!=='inventoryMigrationMappings'))throw Error('Unsupported synthetic preservation exclusion');
- const fixture=await createBrowserNetwork29Fixture({additionalClients:1,requireStaffIdentity,enforceRelease,shippingRecords,businessNow}),nodes=[fixture.main,fixture.client,...fixture.extraClients],sessions=new Map(),events=[];
+ const fixture=await createBrowserNetwork29Fixture({additionalClients:1,requireStaffIdentity,enforceRelease,shippingRecords,businessNow,...(createMainAccountHistoryStores?{createMainAccountHistoryStores}: {})}),nodes=[fixture.main,fixture.client,...fixture.extraClients],sessions=new Map(),events=[];
  const origins=nodes.map(n=>'http://127.0.0.1:'+n.port),hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
  async function request(index,path,payload,method=payload===undefined?'GET':'POST'){
   let state=sessions.get(index);if(!state){const route=path.startsWith('/api/store-network/join')?'/api/store-network/local-state':'/api/session',res=await fetch(origins[index]+route),value=await res.json();state={cookie:res.headers.get('set-cookie')?.split(';')[0],csrfToken:value.csrfToken};sessions.set(index,state);}
