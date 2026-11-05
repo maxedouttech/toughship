@@ -1,7 +1,7 @@
 import './release-client.mjs';
 import {applyStoreSettings,packageData,copyText,announce,clearQuotes,invalidateManualQuoteDrafts,setShipmentDraftReview} from './app.mjs';
 import {requestLocalJson} from './local-api-response.mjs';
-import {isCounterSession,requireCounterSession,managerUnlockViewIdentity,captureManagerUnlockReply,isCurrentManagerUnlockReply} from './counter-session-core.mjs';
+import {isCounterSession,requireCounterSession,managerUnlockViewIdentity,captureManagerUnlockReply,isCurrentManagerUnlockReply,captureCounterReplyScope,counterReplyScopeCurrent,counterReplyScopeError,preserveCounterSessionActivity} from './counter-session-core.mjs';
 import {initOwnerActivity} from './owner-activity.mjs';
 import {packageCount,packageLabel,packageDetailsLines,packageField,showPackageErrors} from './packages-ui.mjs';
 import {formatMoney,parseMoneyToCents} from './quote-core.mjs';
@@ -33,12 +33,15 @@ function text(tag,content,className){const node=document.createElement(tag);node
 function alertError(error){announce(error?.message||'That action could not be completed. Please try again.');}
 
 async function api(path,payload,method='POST',options={}){
+  const replyScope=captureCounterReplyScope(state),mutating=!['GET','HEAD'].includes(method);
   const {response,body}=await requestLocalJson(()=>fetch(path,{method,credentials:'same-origin',cache:'no-store',headers:payload!==undefined?{'Content-Type':'application/json','X-CSRF-Token':state?.csrfToken||''}:{},body:payload!==undefined?JSON.stringify(payload):undefined,signal:options.signal?AbortSignal.any([options.signal,AbortSignal.timeout(Math.min(options.timeoutMs||45000,path.startsWith('/api/backups/')?600000:120000))]):AbortSignal.timeout(Math.min(options.timeoutMs||45000,path.startsWith('/api/backups/')?600000:120000))}),{mutating:!['GET','HEAD'].includes(method),signal:options.signal});
-  if(!response.ok){if([401,403].includes(response.status)&&(body.code==='manager_locked'||/_OWNER_REQUIRED$/.test(body.code||'')))revokeOwnerAccess();const error=new Error(body.error||'ShipSimple could not complete this action.');error.fields=body.fields;error.code=body.code;error.status=response.status;if(body.code==='REGISTER_CART_OTHER_STATION')for(const key of ['cartId','stationId','stationName','expectedRevision'])error[key]=body[key];if(['STAFF_SIGN_IN_REQUIRED','STAFF_SETUP_REQUIRED'].includes(error.code))queueMicrotask(()=>document.dispatchEvent(new CustomEvent('shipsimple:staff-needed')));throw error;}
-  if(body.app==='shipsimple'||/^\/api\/(session|setup|settings|unlock|lock|providers\/easypost|carriers\/(fedex|ups|dhl|usps))$/.test(path))requireCounterSession(body,{mutating:!['GET','HEAD'].includes(method)});
+  const fullSessionReply=body.app==='shipsimple'||/^\/api\/(session|setup|settings|unlock|lock|providers\/easypost|carriers\/(fedex|ups|dhl|usps))$/.test(path);
+  if(fullSessionReply&&!counterReplyScopeCurrent(replyScope,state))throw counterReplyScopeError({mutating});
+  if(!response.ok){if(counterReplyScopeCurrent(replyScope,state,'owner')&&[401,403].includes(response.status)&&(body.code==='manager_locked'||/_OWNER_REQUIRED$/.test(body.code||'')))revokeOwnerAccess();const error=new Error(body.error||'ShipSimple could not complete this action.');error.fields=body.fields;error.code=body.code;error.status=response.status;if(body.code==='REGISTER_CART_OTHER_STATION')for(const key of ['cartId','stationId','stationName','expectedRevision'])error[key]=body[key];if(['STAFF_SIGN_IN_REQUIRED','STAFF_SETUP_REQUIRED'].includes(error.code))queueMicrotask(()=>{if(counterReplyScopeCurrent(replyScope,state,'staff'))document.dispatchEvent(new CustomEvent('shipsimple:staff-needed'));});throw error;}
+  if(fullSessionReply)requireCounterSession(body,{mutating});
   const staffId=response.headers.get('X-ShipSimple-Staff'),expiresAt=Number(response.headers.get('X-ShipSimple-Staff-Until'));
-  if(staffId&&state?.staff?.current?.id===staffId&&Number.isSafeInteger(expiresAt)&&expiresAt>state.staff.current.expiresAt){state.staff.current.expiresAt=expiresAt;document.dispatchEvent(new CustomEvent('shipsimple:staff-activity',{detail:{staffId,expiresAt}}));}
-  return body;
+  if(counterReplyScopeCurrent(replyScope,state,'staff')&&staffId&&state?.staff?.current?.id===staffId&&Number.isSafeInteger(expiresAt)&&expiresAt>state.staff.current.expiresAt){state.staff.current.expiresAt=expiresAt;document.dispatchEvent(new CustomEvent('shipsimple:staff-activity',{detail:{staffId,expiresAt}}));}
+  return fullSessionReply?preserveCounterSessionActivity(body,state):body;
 }
 
 // All interpolated content in these templates is fixed application copy. Carrier/user values use textContent.
