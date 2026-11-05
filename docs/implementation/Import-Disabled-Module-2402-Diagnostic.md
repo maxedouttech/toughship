@@ -1,0 +1,5 @@
+# Disabled employee module-entry precondition
+
+The reviewed module-entry definition on frozen `f04db3e1b7bfa394d30669929b85f1038c2d3ede` stopped with0assertions and one timeout before any business import. The exported inventory controller rendered its initial list, but the actual configured parent app’s employee-entry observer subsequently closed that dialog. The search field existed but was hidden, and the employee setup modal remained open. This is further evidence that public configured-store policy owns this page; it is not import compatibility acceptance or a new production defect.
+
+No gate, inert attribute, global state, employee identity or production source was changed. No inventory POST occurred. Source/test/runtime/managed-QA identities and unrelated/device facts matched, browser and all five listeners closed, and root `shipsimple-test-run-0rYA9a` remains retained. The earlier `CVxz6z` public-navigation result and logs remain immutable. A narrowly labelled component-document option has been proposed; no further execution occurred.
