@@ -1,0 +1,365 @@
+{
+  "sourceCommit": "fe77129508ba10ff6d0a96f2504d0b3ae3c0d535",
+  "node": {
+    "passed": true,
+    "counts": {
+      "tests": 30,
+      "suites": 0,
+      "pass": 30,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "scope": {
+      "format": "shipsimple-isolated-test-scope-v1",
+      "nonce": "50c7a137-b6c5-4a64-9b47-fbc3fa5642db",
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-bDKGGm",
+      "identity": {
+        "device": "1991382611",
+        "inode": "562949956238699",
+        "birthtimeNs": "1793896336593211400"
+      },
+      "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-bDKGGm\\.shipsimple-test-scope.json",
+      "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\scripts\\test-safety\\preload.mjs"
+    },
+    "nativeSubroots": [
+      "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-bDKGGm\\Temp\\shipsimple-health-canonical240-GBOmiT",
+      "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-bDKGGm\\Temp\\shipsimple-health-canonical240-KCYwqi",
+      "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-bDKGGm\\Temp\\shipsimple-health-canonical240-xHa3sc"
+    ],
+    "ownedNodeChildrenRemaining": []
+  },
+  "browser": {
+    "passingProofCreated": false,
+    "completedProfiles": 1,
+    "profileResult": {
+      "name": "public",
+      "kind": "public-app",
+      "expectedAssertions": 20,
+      "browserClosed": true,
+      "sourceStable": true,
+      "testsStable": true,
+      "cleanup": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:57426",
+            "host": "127.0.0.1",
+            "port": 57426,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 21344,
+            "expectedOwnerPid": 21344,
+            "observedAt": "2026-11-05T16:33:21.099Z"
+          },
+          {
+            "origin": "http://127.0.0.1:57427",
+            "host": "127.0.0.1",
+            "port": 57427,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 21344,
+            "expectedOwnerPid": 21344,
+            "observedAt": "2026-11-05T16:33:21.100Z"
+          },
+          {
+            "origin": "http://127.0.0.1:57428",
+            "host": "127.0.0.1",
+            "port": 57428,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 21344,
+            "expectedOwnerPid": 21344,
+            "observedAt": "2026-11-05T16:33:21.100Z"
+          },
+          {
+            "origin": "http://127.0.0.1:57440",
+            "host": "127.0.0.1",
+            "port": 57440,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 21344,
+            "expectedOwnerPid": 21344,
+            "observedAt": "2026-11-05T16:33:21.100Z"
+          },
+          {
+            "origin": "https://127.0.0.1:57425",
+            "host": "127.0.0.1",
+            "port": 57425,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 21344,
+            "expectedOwnerPid": 21344,
+            "observedAt": "2026-11-05T16:33:21.101Z"
+          }
+        ]
+      }
+    },
+    "actualAssertions": 2,
+    "failed": 1,
+    "error": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#station-register')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" id=\"station-register\" data-staff-hidden=\"false\" data-counter-icon=\"register\" class=\"station-nav-button ss-icon-label\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <button type=\"button\" id=\"station-packages\" data-counter-icon=\"parcels\" aria-describedby=\"cs-tools-services\" class=\"station-nav-button cs-tool-button ss-icon-label\">…</button> from <div class=\"cs-masthead\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <button type=\"button\" id=\"station-packages\" data-counter-icon=\"parcels\" aria-describedby=\"cs-tools-services\" class=\"station-nav-button cs-tool-button ss-icon-label\">…</button> from <div class=\"cs-masthead\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    29 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <button type=\"button\" id=\"station-packages\" data-counter-icon=\"parcels\" aria-describedby=\"cs-tools-services\" class=\"station-nav-button cs-tool-button ss-icon-label\">…</button> from <div class=\"cs-masthead\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at evalmachine.<anonymous>:29:58\n    at async evalmachine.<anonymous>:3:20\n    at async C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:70028:13",
+    "scope": {
+      "format": "shipsimple-isolated-test-scope-v1",
+      "nonce": "19997d66-11cc-45e7-8c41-e27d2c5a33bc",
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-GKYyjX",
+      "identity": {
+        "device": "1991382611",
+        "inode": "1407374886370691",
+        "birthtimeNs": "1793896368836839200"
+      },
+      "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-GKYyjX\\.shipsimple-test-scope.json",
+      "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\scripts\\test-safety\\preload.mjs"
+    },
+    "businessPreserved": false,
+    "separatePreservation": {
+      "originalAccountRecordsPreserved": true,
+      "originalFinancialFactsPreserved": true,
+      "stockPreserved": true,
+      "stationBindingsPreserved": true,
+      "effectCalls": {
+        "outside": 0,
+        "email": 0,
+        "spools": 0
+      }
+    },
+    "wrapperExit": {
+      "exitCode": 1,
+      "signal": null,
+      "endedAt": "2026-11-05T16:33:21.930Z"
+    },
+    "ownedNodeChildrenRemaining": [],
+    "aggregateCleanup": {
+      "ownedResourcesOnly": true,
+      "exitCode": 0,
+      "allPortsClosed": true,
+      "ports": [
+        {
+          "origin": "http://127.0.0.1:57426",
+          "host": "127.0.0.1",
+          "port": 57426,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 21344,
+          "expectedOwnerPid": 21344,
+          "observedAt": "2026-11-05T16:33:21.099Z",
+          "profile": "public",
+          "finalProbe": {
+            "origin": "http://127.0.0.1:57426",
+            "host": "127.0.0.1",
+            "port": 57426,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 21344,
+            "expectedOwnerPid": 21344,
+            "observedAt": "2026-11-05T16:33:21.899Z"
+          },
+          "finalClosed": true
+        },
+        {
+          "origin": "http://127.0.0.1:57427",
+          "host": "127.0.0.1",
+          "port": 57427,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 21344,
+          "expectedOwnerPid": 21344,
+          "observedAt": "2026-11-05T16:33:21.100Z",
+          "profile": "public",
+          "finalProbe": {
+            "origin": "http://127.0.0.1:57427",
+            "host": "127.0.0.1",
+            "port": 57427,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 21344,
+            "expectedOwnerPid": 21344,
+            "observedAt": "2026-11-05T16:33:21.899Z"
+          },
+          "finalClosed": true
+        },
+        {
+          "origin": "http://127.0.0.1:57428",
+          "host": "127.0.0.1",
+          "port": 57428,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 21344,
+          "expectedOwnerPid": 21344,
+          "observedAt": "2026-11-05T16:33:21.100Z",
+          "profile": "public",
+          "finalProbe": {
+            "origin": "http://127.0.0.1:57428",
+            "host": "127.0.0.1",
+            "port": 57428,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 21344,
+            "expectedOwnerPid": 21344,
+            "observedAt": "2026-11-05T16:33:21.899Z"
+          },
+          "finalClosed": true
+        },
+        {
+          "origin": "http://127.0.0.1:57440",
+          "host": "127.0.0.1",
+          "port": 57440,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 21344,
+          "expectedOwnerPid": 21344,
+          "observedAt": "2026-11-05T16:33:21.100Z",
+          "profile": "public",
+          "finalProbe": {
+            "origin": "http://127.0.0.1:57440",
+            "host": "127.0.0.1",
+            "port": 57440,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 21344,
+            "expectedOwnerPid": 21344,
+            "observedAt": "2026-11-05T16:33:21.899Z"
+          },
+          "finalClosed": true
+        },
+        {
+          "origin": "https://127.0.0.1:57425",
+          "host": "127.0.0.1",
+          "port": 57425,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 21344,
+          "expectedOwnerPid": 21344,
+          "observedAt": "2026-11-05T16:33:21.101Z",
+          "profile": "public",
+          "finalProbe": {
+            "origin": "https://127.0.0.1:57425",
+            "host": "127.0.0.1",
+            "port": 57425,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 21344,
+            "expectedOwnerPid": 21344,
+            "observedAt": "2026-11-05T16:33:21.900Z"
+          },
+          "finalClosed": true
+        }
+      ]
+    },
+    "sourceStable": true,
+    "testsStable": true,
+    "unexecutedProfiles": [
+      "privacy",
+      "paging"
+    ]
+  },
+  "sourceAnalysisOnly": {
+    "navigation": "Flow opens All tools, then tries primary Register behind overlay. Current Standard explicitly moves Register into primary nav.",
+    "basePreservationMismatch": "Base freezes an abandoned 725-cent service cart under exempt services; E10 later configures8.375% before browser. Priced cart recalculates current tax, changing protected API projection while immutable financial facts remain."
+  },
+  "noRerun": true,
+  "files": [
+    {
+      "path": "output/e10-current-fe771-r1/preflight.json",
+      "bytes": 3918,
+      "sha256": "e23ab8fc73387cbcfe11fca4d5c1c217aea2de90d07d83aa3272be520b4237f8"
+    },
+    {
+      "path": "output/e10-current-fe771-r1/run.mjs",
+      "bytes": 8436,
+      "sha256": "baf1fd73c0439793592ee5d3578a7dc3bd15eacdcd04cc86a21a79aa9dee4e7f"
+    },
+    {
+      "path": "output/e10-current-fe771-r1/provision-result.json",
+      "bytes": 1933,
+      "sha256": "712d589ea9c6757778b38dba71b2736a5783fefbdd94035edd65ef6e348f6410"
+    },
+    {
+      "path": "output/e10-current-fe771-r1/verify-result.json",
+      "bytes": 1746,
+      "sha256": "8be66f514f8ba93f8b4a8517d34085495ba1bc5477c98d316812c205bc93bf65"
+    },
+    {
+      "path": "output/e10-current-fe771-r1/node-result.json",
+      "bytes": 2935,
+      "sha256": "8cd0f2ec2ad997e80d810465cd325f8f0f534923e526d48975d523e27eaeab50"
+    },
+    {
+      "path": "output/e10-current-fe771-r1/node-native-exit.json",
+      "bytes": 924,
+      "sha256": "7f7537010f6626d02cac90ac4e0fba5e45e8010d08599b0ef447485903dbb0e5"
+    },
+    {
+      "path": "output/e10-current-fe771-r1/node-stdout.log",
+      "bytes": 7680,
+      "sha256": "8f4e8b779f1ccaec2b9476d09c9e608308e9d9834692d5bf5e06b49627596163"
+    },
+    {
+      "path": "output/e10-current-fe771-r1/browser-result.json",
+      "bytes": 1413,
+      "sha256": "5ed683cf890b57f921ac301b96b76c8c1f89dab19d62bb3091fde331909413e3"
+    },
+    {
+      "path": "output/e10-current-fe771-r1/browser-native-exit.json",
+      "bytes": 1422,
+      "sha256": "e57ddeaefb0a13e14618c0d079fc2f1cfe35f7b652872337f35e81f3634b8b8b"
+    },
+    {
+      "path": "output/e10-current-fe771-r1/browser-proof-run.log",
+      "bytes": 4421,
+      "sha256": "8b712ac122119d0013a874bed22d99ee84d1fc648c4e18a7fe34ba0da7b7b893"
+    },
+    {
+      "path": "output/playwright/e10-fe771-current60-r1-summary.json",
+      "bytes": 462898,
+      "sha256": "d0fbb1ad91a6436558b8ece04780bf35929d5e5349f14c88b3755831505446a8"
+    },
+    {
+      "path": "output/playwright/e10-fe771-current60-r1-01-public-summary.json",
+      "bytes": 480396,
+      "sha256": "59cb8cbf96ca5eee9f430a3bed6ef68db7844081a6d52982e4b17d4b0f67aefb"
+    },
+    {
+      "path": "output/playwright/e10-fe771-current60-r1-01-public.png",
+      "bytes": 319272,
+      "sha256": "d50505263b416e563d4f4d88f85b1fd1cee24e6e4937a21e100fe4dd8f80d7fd"
+    }
+  ],
+  "kind": "E10-focused-current-node-and-failed-browser-record",
+  "fixtureCorrectionSource": "2abfb045742f7f67c5a02062e5b357d458a2e624",
+  "fixtureCorrectionExecuted": false,
+  "wholeReleaseAcceptance": false,
+  "installedProtectedFilesInspected": false
+}

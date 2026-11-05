@@ -1,6 +1,6 @@
 {
   "kind": "source-only-browser-definitions",
-  "definitionSourceCommit": "b2ac098cd7748296cfa6b5928a4d427b01155bcd",
+  "definitionSourceCommit": "2abfb045742f7f67c5a02062e5b357d458a2e624",
   "e10DefinitionsCommit": "ff889531dcfa7d483ed66d7d5bb5076270465135",
   "approvedUnion": "fea3a591fa8ebb186947d776692fd583514cec45",
   "sourceOnly": true,
@@ -41,18 +41,18 @@
     },
     {
       "path": "tests/account-history-e10-browser-flow.mjs",
-      "bytes": 23645,
-      "sha256": "30c5cc85c5fd5e0243ed1fd09ff84779540c162519ba165e680d5a377aef60f8"
+      "bytes": 23855,
+      "sha256": "be62a91a963f1fe77a9ff066dd93a14e4e85aaf41e154674f43ae65036528ce3"
     },
     {
       "path": "tests/account-history-e10-browser-fixture.mjs",
-      "bytes": 8651,
-      "sha256": "de3833d4cc14d76e3b53056264ddeb1fc35c4c05744d26fd35bde34aa5b257e9"
+      "bytes": 8461,
+      "sha256": "43ef772f9b20f67fe73644f43ecb2d80fd1fdebc583a8f7e81e83056e6dfe370"
     },
     {
       "path": "tests/multi-register233-fixture.mjs",
-      "bytes": 9640,
-      "sha256": "177e7050ef278b659fd15189842fb8754244a38342d57d5968376c1d3fdba8ef"
+      "bytes": 10156,
+      "sha256": "1b9a87161fc68e2099efac325737ba9db02b55011f3545e5ddc70a832101ca35"
     },
     {
       "path": "tests/browser-network29-server.mjs",
@@ -175,5 +175,35 @@
     "initialFailureRetried": false,
     "aggregateCheck": "Only an initially closed port receives the already-planned final probe; any failed initial or final observation refuses closure.",
     "execution": false
+  },
+  "fixtureCorrection": {
+    "sourceCommit": "2abfb045742f7f67c5a02062e5b357d458a2e624",
+    "parent": "fe77129508ba10ff6d0a96f2504d0b3ae3c0d535",
+    "testOnlyFiles": [
+      "tests/multi-register233-fixture.mjs",
+      "tests/account-history-e10-browser-fixture.mjs",
+      "tests/account-history-e10-browser-flow.mjs"
+    ],
+    "initialServiceTaxRule": {
+      "percent": "8.375"
+    },
+    "admission": "Exact object key/value plus explicit account-history memory callback; before constructors.",
+    "timing": "Existing initial configure before complete unrelated-cart preservation baseline.",
+    "otherCallers": "Existing exempt defaults unchanged.",
+    "postBaselineTaxReconfigureRemoved": true,
+    "registerNavigation": "Observe actual parent; open All tools only when Register belongs there, otherwise ordinary visible primary control. Close open summary deliberately first.",
+    "oraclesAndCountsUnchanged": true,
+    "executed": false
+  },
+  "priorValidation": {
+    "sourceCommit": "fe77129508ba10ff6d0a96f2504d0b3ae3c0d535",
+    "qaProvisionAndVerifyPassed": true,
+    "nodePassed": 30,
+    "browserProfile": "public",
+    "browserPassedBeforeFailure": 2,
+    "browserFailures": 1,
+    "remainingProfilesExecuted": false,
+    "passingBrowserProof": false,
+    "record": "docs/implementation/E10-Account-History-Current-Validation.json"
   }
 }
