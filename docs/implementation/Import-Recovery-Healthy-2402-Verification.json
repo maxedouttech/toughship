@@ -1,0 +1,188 @@
+{
+  "format": "shipsimple-import-recovery-healthy-verification-v1",
+  "sourceRevision": "72cd13a89c0b4a6f5390094ac6b657727560b71d",
+  "baseRevision": "2f057597fedea5f89eb507052930c4ce005782f6",
+  "runnerPath": "tests/import-recovery-healthy2402-run.mjs",
+  "environmentOverrides": {
+    "SHIPSIMPLE_QA_IMPORT_HEALTHY_LABEL": "gate-import-healthy2402-r1"
+  },
+  "proof": {
+    "path": "output/import-recovery2402/healthy152-r1-proof.json",
+    "sha256": "afe1cd4acbe2e20d8d3adb96afd9f659f7871c86a78c37e977805f7ac4d01d11"
+  },
+  "rawSummary": {
+    "path": "output/import-recovery2402/healthy152-r1-proof-raw-summary.json",
+    "sha256": "35fe6abd5ddacede8b8f739ca90be10e149749e5b4cc1faf174522716842300e"
+  },
+  "log": {
+    "path": "output/import-recovery2402/healthy152-r1-proof-run.log",
+    "sha256": "aab61abb599ea0ca4392b80a52d2c21bea6b36710a2161935348c1214ef4aaf3"
+  },
+  "counts": {
+    "main": 6,
+    "controlled": 146,
+    "total": 152
+  },
+  "profiles": [
+    {
+      "name": "original-notice",
+      "kind": "public-app",
+      "expectedAssertions": 16
+    },
+    {
+      "name": "tuple-different",
+      "kind": "public-app",
+      "expectedAssertions": 14
+    },
+    {
+      "name": "tuple-fresh",
+      "kind": "public-app",
+      "expectedAssertions": 14
+    },
+    {
+      "name": "tuple-loading",
+      "kind": "public-app",
+      "expectedAssertions": 16
+    },
+    {
+      "name": "tuple-newfile",
+      "kind": "public-app",
+      "expectedAssertions": 8
+    },
+    {
+      "name": "inventory-normal",
+      "kind": "public-app",
+      "expectedAssertions": 7
+    },
+    {
+      "name": "identifier-normal",
+      "kind": "public-app",
+      "expectedAssertions": 7
+    },
+    {
+      "name": "identifier-recovery",
+      "kind": "public-app",
+      "expectedAssertions": 10
+    },
+    {
+      "name": "identifier-modal",
+      "kind": "public-app",
+      "expectedAssertions": 7
+    },
+    {
+      "name": "helper-refresh",
+      "kind": "helper-api-component",
+      "expectedAssertions": 5
+    },
+    {
+      "name": "helper-resume",
+      "kind": "helper-api-component",
+      "expectedAssertions": 5
+    },
+    {
+      "name": "normal-notice",
+      "kind": "public-app",
+      "expectedAssertions": 6
+    },
+    {
+      "name": "completion-protocol",
+      "kind": "helper-api-component",
+      "expectedAssertions": 17
+    },
+    {
+      "name": "lost-completion",
+      "kind": "public-app",
+      "expectedAssertions": 6
+    },
+    {
+      "name": "stored-file",
+      "kind": "public-app",
+      "expectedAssertions": 14
+    }
+  ],
+  "profileKinds": {
+    "publicApp": 12,
+    "helperApiComponent": 3
+  },
+  "scope": {
+    "format": "shipsimple-isolated-test-scope-v1",
+    "nonce": "af21c8be-9e8b-4ee7-a7f7-1a5cdb0d334d",
+    "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-sXZPq0",
+    "identity": {
+      "device": "1991382611",
+      "inode": "3659174700017370",
+      "birthtimeNs": "1793854449292744200"
+    },
+    "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-sXZPq0\\.shipsimple-test-scope.json",
+    "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\scripts\\test-safety\\preload.mjs"
+  },
+  "runtimeIdentity": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "qaStable": true,
+  "sourceStable": true,
+  "testsStable": true,
+  "businessPreserved": true,
+  "devicePreserved": true,
+  "browserClosed": true,
+  "portChecks": 75,
+  "allPortsClosed": true,
+  "standardVerification": {
+    "main": 6,
+    "controlled": 146
+  },
+  "excludedProfiles": [
+    {
+      "name": "disabled-staff-module",
+      "reason": "Final compatibility attempt incomplete; no public setup/import acceptance claimed."
+    }
+  ],
+  "scopeOfAcceptance": "Focused15-profile closure on its original source, not the combined maintenance release or physical acceptance. Newly identified post-saveTask continuation control remains separate and untested.",
+  "cherryChainBeforeThisDocumentation": [
+    "fe9fb2ef1249d4caef2339a88963ca1eb0577ed7",
+    "3796dd3fc1537543a2c3ba7d45433049a78af02a",
+    "e766333e27ae37fb74366cfcfc9bb087e8687674",
+    "9734ddab618891cc32c26b2142bd56b4689acf18",
+    "7cbea363cfbf20c2d8ecbd07cae0e8e7eb953dfd",
+    "aab7bc98945fdac2f4ab2b975b3fe64e72ceb7ac",
+    "9050cd0a8ac1194e579ed582af382228e426c58b",
+    "1e0dee4c141b5ddbd21bc0bb761b861cae76879c",
+    "7cb2754f0cf19a23586d9e09f945995dd0539129",
+    "baf52c98be89a8f037831133d5787490402c32f8",
+    "74ad360672222b075870c46834e4128b8b3fc353",
+    "a394e41a641d1f77771130d949a7ed068d8b00ac",
+    "a94d8fe993f806a57f7a3d03cd72f25b70033053",
+    "f0d137c9fc49e2498f0c7e7532de79e29f26a1e3",
+    "1f4aeb5bdbf1b1b967ff9e03472306105297a369",
+    "d745e0a1acb0122b53e99727b8f16fb95a166459",
+    "f913c7fadecdc57cb8a5467a669b5c5cbc247d0a",
+    "c752ca2efdab047caa6fd59cc3e2440e13243a56",
+    "ca15bfb7901ba742ef6a0458da8680b241fc2c0d",
+    "b874d6b49916e61696df360fc2830782510830d6",
+    "ac24676a034a65269019735f44222d33978d0d22",
+    "44725b8e21ef7738443c0e15de8b3bf338bf31be",
+    "0a98fe6b27378fb1ff49e95187af0fe01ae337e0",
+    "60c28d570e3cda84b80cd96baa0a8d10f22ccb3a",
+    "c92b860fbbf6dd1a6492511eb54e1b2835976206",
+    "a796621217c633092b45dac2539db04c902b23e0",
+    "ed8296a68aa1b0aacde7bb158ef543f8763c5582",
+    "f73778830512ccba6b20724f08809d32a001e6d3",
+    "851ad627896348b804c31bf5f9b4b89099a25eeb",
+    "dd15254e3b51773066aabb8f8cb46856b63fb223",
+    "f33436b4f9d5a31415a1ea0b2a9581d65b1e8922",
+    "d0bba1f7e874552c1778cf1c25f4e9d48b5ceb44",
+    "6b7e067346934932b3dcc28bff8d010c448ebe58",
+    "d8bd408bc6e071c32762f015a4a248831da6d430",
+    "61afa1ab4f0e63d80a4bc70760a0768b244837b7",
+    "886e8239811012c54e4572544a96d3506080f53e",
+    "f04db3e1b7bfa394d30669929b85f1038c2d3ede",
+    "ce7ddbcc86ec52287ab3b7f1372d74fb223990e1",
+    "9c572c6f0fc9816ccd0130d26a8a7cc5cda934f3",
+    "d5d58ed6de8d590d4e861d1601382de9e4776a78",
+    "8ce8fd775492bf301cdb3de4a525d28a82c3d758",
+    "72cd13a89c0b4a6f5390094ac6b657727560b71d"
+  ]
+}
