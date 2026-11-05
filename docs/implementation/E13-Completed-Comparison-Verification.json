@@ -1,0 +1,342 @@
+{
+  "format": "shipsimple-e13-completed-comparison-component-v1",
+  "status": "passed_focused_software_component",
+  "partialE13": true,
+  "executedSource": "bc0ab21fa77a0c45c3c916a3225652e7772ce3d2",
+  "originalE13Base": "2291e799ecde7a93d05f9b271da9815d909f75cc",
+  "reviewedNextMerge": "d66b4d01f6f76cd3b14df2e13e138e9082d02a71",
+  "ownMergeCommit": "33a154817975ba40113a4ad1afb9080f6ec318d5",
+  "worktree": "C:/Users/maxwa/Documents/ShipSimple/worktrees/e13-report-comparison",
+  "branch": "work/e13-report-comparison",
+  "browser": {
+    "entry": "tests/retail-comparison-e13-browser-run.mjs",
+    "label": "e13-reviewed-r7",
+    "passed": 50,
+    "failed": 0,
+    "main": 27,
+    "controlled": 23,
+    "profiles": [
+      {
+        "name": "public",
+        "passed": 21,
+        "failed": 0,
+        "rawSummaryPath": "output/playwright/e13-reviewed-r7-01-public-summary.json"
+      },
+      {
+        "name": "privacy",
+        "passed": 16,
+        "failed": 0,
+        "rawSummaryPath": "output/playwright/e13-reviewed-r7-02-privacy-summary.json"
+      },
+      {
+        "name": "urls",
+        "passed": 13,
+        "failed": 0,
+        "rawSummaryPath": "output/playwright/e13-reviewed-r7-03-urls-summary.json"
+      }
+    ],
+    "standardReleaseVerifierPassed": true,
+    "actualFullApp": true,
+    "actualThreeTlsRegisters": true,
+    "memoryBusiness": true,
+    "realStoreTouched": false,
+    "native": {
+      "pid": 96620,
+      "createdAtUTC": "2026-11-05T18:20:15.5777528Z",
+      "actualRuntimePath": "C:/Users/maxwa/Documents/ShipSimple/worktrees/e13-report-comparison/runtime/node.exe",
+      "exit": 0,
+      "exitSavedBeforeCounts": true
+    },
+    "root": "shipsimple-test-run-FpJQsY",
+    "rootRetained": true,
+    "originalScopeBoundInQaEvidence": true,
+    "scopeEvidenceLocation": "output/playwright/e13-reviewed-r7-summary.json toolchain.testStorageScope; original descriptor, never inferred or rewritten",
+    "beforeAfterRawIdentical": true,
+    "manifestSha256": "fb0bcd6a2f9f05cc0bf6cea8aae79995c0d9b4404d24270c8826af266880c7f2",
+    "allTrackedFiles": 2450,
+    "productionFiles": 844,
+    "sourceStable": true,
+    "testsStable": true,
+    "qaBeforeAfterEqual": true,
+    "managedSessions": 3,
+    "allManagedSessionsClosed": true,
+    "allFirst15PortProbes": "ECONNREFUSED",
+    "allPlannedAggregate15PortProbes": "ECONNREFUSED",
+    "originalOwnedRuntimeCurrentCimBeforeAfter": 0
+  },
+  "runtime": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "qa": {
+    "mode": "managed",
+    "npmVersion": "10.9.2",
+    "npmCliSha256": "3ce7cba6f5128dd5f54c98b6a5036b0f850496878cc2e21044b675fe3c594e3e",
+    "browserVersion": "157.0.8103.15",
+    "browserExeSha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21",
+    "cliSha256": "1eec823b7446f0814e490f97bdb7b9d7b4cdd53212829673f91808f0058bf152",
+    "freshVerificationNativePid": 63028,
+    "freshVerificationExit": 0,
+    "freshVerificationRoot": "shipsimple-test-run-ZHwuvQ",
+    "freshVerificationRootRetained": true,
+    "provision": "Only earlier authorized R1; every subsequent component used existing pinned cache verifyonly. No global browser/profile/package mutation."
+  },
+  "preservation": {
+    "financialOriginalsAndDrawers": true,
+    "stock": true,
+    "selectedSavedCartAndUnsavedTyping": true,
+    "unrelatedBaseCartAndBusinessSettings": true,
+    "emptyAccountFamily": true,
+    "stationDeviceTokenBindings": true,
+    "fakeSpoolCountUnchanged": true,
+    "outsideCalls": 0,
+    "smtpCalls": 0,
+    "fakePrintCalls": 0,
+    "scope": "Financial hash excludes editable carts; public UI intentionally adds one unpaid canonical cart line and separately verifies its exact saved cart/typing across Reports. All noncart financial originals/drawers and base unrelated cart remain exact. Staff sign-ins/owner approvals/policy revisions intentionally exercise isolated privacy controls."
+  },
+  "visual": {
+    "reviewedFiles": [
+      "output/playwright/e13-reviewed-r7-01-public-narrow.png",
+      "output/playwright/e13-reviewed-r7-02-privacy-final.png"
+    ],
+    "narrowViewport": [
+      550,
+      760
+    ],
+    "allGeometryFlags": {
+      "firstClear": true,
+      "firstOnscreen": true,
+      "actionClear": true,
+      "noOverflow": true
+    },
+    "note": "Actual first choice+primary action tested and both action buttons visually present; desktop theme/table inspected. No physical/novice acceptance."
+  },
+  "provenBehavior": [
+    "Completed1/7/30 store-calendar periods exclude today; one immutable Reader/head for both folds",
+    "Original sale/refund/register ownership, signed exactcents/tax/positive-baseline percentages and paired controls",
+    "Full actual Blob bytes equal exact API CSV including BOM; ordinary CSV BOM/schema preserved",
+    "Genuine public navigation/currentcart/typing/narrowgeometry/keyboard",
+    "Original person/freshPIN/policy/owner/stationhint accepted-response and finalBlob privacy; restrictedactualAPI403",
+    "Both ordinary/comparison URLreplacement/eagerClose/switch/Escape and capturedoldtimer ownership"
+  ],
+  "node31SeparateHistorical": {
+    "executedSource": "40613ad92db16a7ed444b30fb6f9a7f342f9bb8d",
+    "productionTestSource": "a9b76607571b54a5e6bfd87e5e050358a6034b20",
+    "passed": 31,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "kind": "5pure+26memory including10actualMainHTTP",
+    "sameBrowserCohort": false,
+    "repeatedOnCurrentUnion": false,
+    "qualification": "Original collector stopped after durable native0 on Int32/Int64 port parser; original unchanged aftermanifest matched BEFORE edits, then separately authorized read-only supplement10firstECONNREFUSED/currentownruntime0. Original BFS worker creation remainsunobserved, not reconstructed; no complete scope receipt.",
+    "record": "docs/implementation/E13-Completed-Comparison-Node-Verification.json"
+  },
+  "limits": [
+    "Only completed-calendar Sales summary comparison/CSV first useful E13 slice",
+    "Saved views/preferences writer is NOT implemented",
+    "Today intraday/custom periods/profit/currentcost/cold/schema/cap writers are excluded",
+    "Provider/device/nativeprint/physicalprinter/novice/live-account acceptance unperformed",
+    "No mainNext/installed/version/release changes; fresh combined currentunion Node/browser release gates still required"
+  ],
+  "priorAttempts": "All failed artifacts/roots and distinct qualified source identities retained; R7 does not reclassify them or prove a sole prior harness cause. See existing attempt records; no ad hoc cleanup/kill/scope clearing/rejected retry.",
+  "integrationNotes": [
+    "Merge production hunks with E10 financialReader hook and preserve S07 exact read-only tracking first-if in main API. No ours/theirs blanket.",
+    "Existing reviewed Main-memory seam/initial8.375 admission precedes base preservation; Register-only seedclock never backdates security/staff/TLS.",
+    "Central source validators/formats/financial writers untouched."
+  ],
+  "sourceFileHashes": [
+    {
+      "path": "lib/retail-report-comparison.mjs",
+      "bytes": 11438,
+      "sha256": "28a6351719f34d01a8244bcc8028b39a1cd1ea40169e7945846c976804323758"
+    },
+    {
+      "path": "lib/retail-comparison-api.mjs",
+      "bytes": 4718,
+      "sha256": "8466950e4c89af432b1c8b500aa7dfa0d2b15224e75707e27dc9d53d1d0c304c"
+    },
+    {
+      "path": "lib/api.mjs",
+      "bytes": 111973,
+      "sha256": "9ca4f5bd0fe8f44f460c48665b400c0b7d29ffdd85b188f5bb3ac267598ef8a2"
+    },
+    {
+      "path": "lib/register-api.mjs",
+      "bytes": 18140,
+      "sha256": "bb30631cfd860984d9a6d88e0e5ad572a67ba35084f37c36c07eb5c7500c9c1d"
+    },
+    {
+      "path": "lib/staff-permissions.mjs",
+      "bytes": 5083,
+      "sha256": "25b6889cd8a05561d7728a4aa9274e8c40577557206024fe0ec6ba1365e8dda3"
+    },
+    {
+      "path": "lib/business-route-effects.mjs",
+      "bytes": 3942,
+      "sha256": "96777cd106097dc193ff3a9b1e8003470f5317a071d040c9432b28977125e5c2"
+    },
+    {
+      "path": "dist/reports-hub-ui.mjs",
+      "bytes": 37557,
+      "sha256": "f3752c9f83bdd21349e44c1e93b87ac6904080d2d3d2157f7a40490811bf99b1"
+    },
+    {
+      "path": "dist/reports-hub-ui.css",
+      "bytes": 14670,
+      "sha256": "4559d5b20f004afc36dc33136eadda09f38e18c165eec82dc2bf12f0c0591b95"
+    },
+    {
+      "path": "tests/retail-comparison-e13.test.mjs",
+      "bytes": 9690,
+      "sha256": "dd97c7c1e12670502279bb341675e937db5fbd2eced0d2a3b564c9c866ab46f4"
+    },
+    {
+      "path": "tests/retail-comparison-e13-api.test.mjs",
+      "bytes": 11149,
+      "sha256": "37aa34fc4c35ef21256e84cdc807c7dbe71e91ac10f5423e0d8166ab3d9cca78"
+    },
+    {
+      "path": "tests/retail-comparison-e13-fixture.mjs",
+      "bytes": 5913,
+      "sha256": "707434f3c21dadd5018f84cf2c548c0cf85b41a1bc81f9a63fce10a4cfbe5192"
+    },
+    {
+      "path": "tests/retail-comparison-e13-browser-fixture.mjs",
+      "bytes": 5524,
+      "sha256": "f01f6d0cb2bac1db927f065859385b2425ecbddd445190ba9b9efdfce556560b"
+    },
+    {
+      "path": "tests/retail-comparison-e13-browser-flow.mjs",
+      "bytes": 23470,
+      "sha256": "aa47cf5035b6e8c3b389032927017f6f4ff6bd86291ecf739811defdab4b58fa"
+    },
+    {
+      "path": "tests/retail-comparison-e13-browser-run.mjs",
+      "bytes": 10522,
+      "sha256": "e195b27125fa2b579db8446e2f5b59f243d9a3c3e53c1e66f7a3e68dedc7cb46"
+    },
+    {
+      "path": "tests/multi-register233-fixture.mjs",
+      "bytes": 10156,
+      "sha256": "1b9a87161fc68e2099efac325737ba9db02b55011f3545e5ddc70a832101ca35"
+    },
+    {
+      "path": "tests/browser-network29-server.mjs",
+      "bytes": 7446,
+      "sha256": "45f756131b825610b2810aae976a42f2002e1f9ca64cc247dee28c572885a092"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "output/playwright/e13-reviewed-r7-summary.json",
+      "bytes": 491078,
+      "sha256": "6ae23b37b2636cf0dd216b5c7141d4d05c7f1bcb4358988dd827be7cff9e1917"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r7-01-public-summary.json",
+      "bytes": 461638,
+      "sha256": "89aa91abb0a1634558f217ee08124ec15b38be038f700f3ae2a7bf57aa069e84"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r7-02-privacy-summary.json",
+      "bytes": 468488,
+      "sha256": "cc6c85aec78dc9a31c958908b5e83c00f834eaf5225b0fed58211c01091f09bb"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r7-03-urls-summary.json",
+      "bytes": 462122,
+      "sha256": "fa653b64dd1f20173e4c53570108a85c5e198c082de6eec7e940afa5bfdb84c5"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r7-01-public-narrow.png",
+      "bytes": 45177,
+      "sha256": "5b4fa5a5f72ec936d9ebf2998ed9391c61f2903400c6c116b7100169baf365e8"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r7-02-privacy-final.png",
+      "bytes": 110128,
+      "sha256": "e948a51355faf5e88edfb9867eb051624c419a23d6cda7d3bb041ba2e572a2f1"
+    },
+    {
+      "path": "output/e13-browser50-r7-before.json",
+      "bytes": 567790,
+      "sha256": "fb0bcd6a2f9f05cc0bf6cea8aae79995c0d9b4404d24270c8826af266880c7f2"
+    },
+    {
+      "path": "output/e13-browser50-r7-after.json",
+      "bytes": 567790,
+      "sha256": "fb0bcd6a2f9f05cc0bf6cea8aae79995c0d9b4404d24270c8826af266880c7f2"
+    },
+    {
+      "path": "output/e13-browser50-r7-pid.json",
+      "bytes": 669,
+      "sha256": "20f65645d10dbf8d770c6a74b916bf311cd113dd747753e4fddc726c7fe5941f"
+    },
+    {
+      "path": "output/e13-browser50-r7-exit.json",
+      "bytes": 210,
+      "sha256": "db3b14c0664cc48441e39ed4987cc9dabc4a36145d2bd439f0c14cf19d5ae8e9"
+    },
+    {
+      "path": "output/e13-browser50-r7.stdout",
+      "bytes": 4694,
+      "sha256": "feecf7198c8f06cbc475d6d5b7b8232699ac4de6d41d73a602a2a45f97069d00"
+    },
+    {
+      "path": "output/e13-browser50-r7.stderr",
+      "bytes": 206,
+      "sha256": "bdae8700402c42f09bdcd37e63913d0fb3d43b7dcb5d9fd079b8ab33750cd6df"
+    },
+    {
+      "path": "output/e13-browser50-r7-cim-before.json",
+      "bytes": 292,
+      "sha256": "0e2db58ef9f195a8ec7cbe6b97447eaaeaf9607f34d80cbbbce7ea58f790362c"
+    },
+    {
+      "path": "output/e13-browser50-r7-cim-after.json",
+      "bytes": 291,
+      "sha256": "c57d73362635c4a6ecea24eb1c280585163a79ae5d1397b744605b86be5b19a7"
+    },
+    {
+      "path": "output/e13-qa-verify-r7-before.json",
+      "bytes": 567790,
+      "sha256": "fb0bcd6a2f9f05cc0bf6cea8aae79995c0d9b4404d24270c8826af266880c7f2"
+    },
+    {
+      "path": "output/e13-qa-verify-r7-after.json",
+      "bytes": 567790,
+      "sha256": "fb0bcd6a2f9f05cc0bf6cea8aae79995c0d9b4404d24270c8826af266880c7f2"
+    },
+    {
+      "path": "output/e13-qa-verify-r7.stdout",
+      "bytes": 4301,
+      "sha256": "634187f570373e4339cbfb24db4c1cff479c4cdb4079924a5fd909aed5d2e9a1"
+    },
+    {
+      "path": "output/e13-qa-verify-r7.stderr",
+      "bytes": 206,
+      "sha256": "814751b7935b9a7eb16370bb71a869454c94dc454d29dadac24760b2402abe3b"
+    },
+    {
+      "path": "output/e13-qa-verify-r7-pid.json",
+      "bytes": 650,
+      "sha256": "3e9bdec967c3aa94939901ae6cf0e71907ba0584a4003cfd7f7b14e80c014b96"
+    },
+    {
+      "path": "output/e13-qa-verify-r7-exit.json",
+      "bytes": 210,
+      "sha256": "fd76153f6a8abb106c324a6d0821bb70b0b9c53c06b62a5bba3c8d517b0f702b"
+    },
+    {
+      "path": "output/e13-approved-r7-phase.ps1",
+      "bytes": 5000,
+      "sha256": "8f5870776301be320d13f351e6042a6184b477828e922e99bdb0ea3df0abe75a"
+    },
+    {
+      "path": "output/e13-approved-r7-phase-manifest.py",
+      "bytes": 1261,
+      "sha256": "2d7cf0bb110f2f1537b50c3ca6a263c65fa808a7feeb699b6589dc4cfa717d08"
+    }
+  ]
+}
