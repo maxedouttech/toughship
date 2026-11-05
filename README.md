@@ -113,7 +113,7 @@ Original financial events are retained. Authenticated sharded checkpoints speed 
 
 Source use requires Node 22 or newer: `npm test` runs checks and `npm start` starts the app. Windows needs no separate package installation; PDF.js and its licenses are bundled locally. Isolated fixtures do not establish live account, payment, message or physical printer acceptance. Never put production keys or customer data in source, test fixtures, screenshots or chat.
 
-Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.40.1.md).
+Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.41.0.md).
 
 ## Connected Windows registers
 

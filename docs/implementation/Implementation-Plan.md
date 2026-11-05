@@ -8,7 +8,7 @@ For every group: reproduce in an isolated store; implement; check employee chang
 
 Implementation is separate from acceptance. A provider setup field does not establish an integration. A simulated printer does not establish a physical print. A capacity warning is not a finished archival lifecycle. Live account, hardware, store-network and novice-user checks stay explicit.
 
-Current status: 28 implemented, 7 partial, 3 in progress, 16 queued. This is progress through the roadmap, not completion of the whole project.
+Current status: 28 implemented, 9 partial, 3 in progress, 14 queued. This is progress through the roadmap, not completion of the whole project.
 
 ## 1. Fix safety and remove dead ends
 
@@ -78,11 +78,11 @@ Current status: 28 implemented, 7 partial, 3 in progress, 16 queued. This is pro
 
 | ID | Improvement | Implementation | Acceptance |
 | --- | --- | --- | --- |
-| E10 | Add a read-only customer timeline without automatically merging people | queued | not tested |
+| E10 | Add a read-only customer timeline without automatically merging people | partial | needs live acceptance |
 | E22 | Add automatic mailbox billing only after a real tokenized payment connection | queued | not tested |
 | S05 | Resolve pending postage voids through read-only carrier status checks | partial | software verified |
 | S06 | Persist tracking and surface a small actionable exception inbox | in progress | not tested |
-| S07 | Scan boxes out and reconcile staff handover with carrier acceptance | queued | not tested |
+| S07 | Scan boxes out and reconcile staff handover with carrier acceptance | partial | needs live acceptance |
 | S08 | Add a saved customs commodity library and supported-route checklist | queued | not tested |
 | S10 | Offer explicit declared-value/insurance and a claims evidence case | queued | not tested |
 | S11 | Add a requested-delivery-date helper tied to local pickup cutoffs | queued | not tested |
@@ -139,9 +139,9 @@ Remaining: Commission actual equipment, carrier/payment accounts, network/recove
 
 Protected employee and register history generations retain original IDs, event hashes, retry deduplication and correction overlays. Full-PIN maintenance leads to owner archiving; non-auth employee saves can roll over automatically. A single atomic checkpoint/state pointer commits prepared groups only after fresh owner/employee/station checks inside continuity locks. Portable and signed independent-key continuity promotion preserve original receipts, refunds, stock, saved sales and local drawer/printer boundaries; 100,000 archived events include real synthetic paid receipts and refund links. R01 foundation adds a committed all-family count/byte registry, explicit POST-only anonymous measurements with bounded CAS and honest growth estimates, owner/emergency reserved working capacity, immutable owner/passive restore/recovery/commissioning generations, original receipt lookup, independent-key portable graph validation and owner-friendly supported navigation. Logical-limit recovery preserves all original owner rows and consumed-key proof; it does not bypass physical storage or exhausted total recovery budgets. Delivered 2.40 adds bounded original receipt, drawer, retail report and cart readers. These changes retain the full v3 journal and limits; cold-source activation and smaller working state remain unfinished.
 
-Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `tests/capacity234.test.mjs`, `tests/staff-archive235.test.mjs`, `tests/register-archive235.test.mjs`, `tests/lifecycle235.test.mjs`, `tests/lifecycle235-api.test.mjs`, `tests/history-care235-run.mjs`, `docs/History-and-Catalog-Recovery.md`, `docs/implementation/Software-Verification-2.35.0.json`, `docs/implementation/R01-Record-Lifecycle-Foundation.md`, `tests/record-history-r01.test.mjs`, `tests/owner-history-r01.test.mjs`, `tests/evidence-generations-r01.test.mjs`, `tests/capacity-r01.test.mjs`, `tests/capacity-r01-browser-run.mjs`, `docs/implementation/Software-Verification-2.39.0.json`, `docs/implementation/R01-Financial-Cold-StageA.md`, `docs/implementation/R01-Financial-Reader-Link-Validators.md`, `docs/implementation/R01-Accounting-Reader-Closure.md`, `docs/implementation/R01-Cart-Reader-Closure.md`, `docs/implementation/StageA-2.40-Verification.json`, `docs/implementation/Software-Verification-2.40.0.json`.
+Evidence: `docs/implementation/Software-Verification-2.34.0.json`, `tests/capacity234.test.mjs`, `tests/staff-archive235.test.mjs`, `tests/register-archive235.test.mjs`, `tests/lifecycle235.test.mjs`, `tests/lifecycle235-api.test.mjs`, `tests/history-care235-run.mjs`, `docs/History-and-Catalog-Recovery.md`, `docs/implementation/Software-Verification-2.35.0.json`, `docs/implementation/R01-Record-Lifecycle-Foundation.md`, `tests/record-history-r01.test.mjs`, `tests/owner-history-r01.test.mjs`, `tests/evidence-generations-r01.test.mjs`, `tests/capacity-r01.test.mjs`, `tests/capacity-r01-browser-run.mjs`, `docs/implementation/Software-Verification-2.39.0.json`, `docs/implementation/R01-Financial-Cold-StageA.md`, `docs/implementation/R01-Financial-Reader-Link-Validators.md`, `docs/implementation/R01-Accounting-Reader-Closure.md`, `docs/implementation/R01-Cart-Reader-Closure.md`, `docs/implementation/StageA-2.40-Verification.json`, `docs/implementation/Software-Verification-2.40.0.json`, `docs/implementation/R01-Shipment-Payment-GET-Focused-Results.md`, `docs/implementation/R01-Shipment-Payment-GET-Verification.json`, `docs/implementation/R01-Shipment-Payment-GET-Combined-Verification.json`.
 
-Remaining: The64MiB derived financial projection still needs the authenticated cold reader/index, original UUID lookup, pinned live crosslinks and immutable refund/invoice overlays described in the R01 design. No financial pruning is implemented. Original-record families without a supported lifecycle action still have their existing finite limits and explicit verified-backup/capacity-review guidance; there is no generic deletion. Device-local authority and real independent Windows-PC recovery/failover acceptance are separate.
+Remaining: The64MiB derived financial projection still needs the authenticated cold reader/index, original UUID lookup, pinned live crosslinks and immutable refund/invoice overlays described in the R01 design. No financial pruning is implemented. The upcoming shipment-payment GET uses bounded original financial evidence and a fresh complete shipment guard. Its59 focused checks cover memory/HTTP, synthetic encrypted native files, existing archives and independent-key portable restore on the documented source. Full integrated release gates and store acceptance remain pending. No measured speed improvement is claimed. Original-record families without a supported lifecycle action still have their existing finite limits and explicit verified-backup/capacity-review guidance; there is no generic deletion. Device-local authority and real independent Windows-PC recovery/failover acceptance are separate.
 
 ### R02 — Independent offsite backup and cold replacement-PC recovery
 
@@ -273,6 +273,14 @@ Evidence: `docs/implementation/E09-Grouped-Package-Pickup.md`, `docs/implementat
 
 Remaining: Complete final combined release/package gates. Observe a real clerk, signature device and physical package handover at the store.
 
+### E10 — Add a read-only customer timeline without automatically merging people
+
+Unreleased 2.41 source adds Customers & invoices > History with explicit account-customer, invoice, service-charge, original receipt-line and refund links. Shared names, phone numbers and addresses do not merge people or identify other items on a mixed receipt. The separate focused source passed 30 Node and 60 browser checks, including three TLS registers, employee/PIN changes, paging, original records and unfinished cart/typing preservation. Full current integration and release acceptance remain pending.
+
+Evidence: `docs/implementation/E10-Account-History-Validation.md`, `docs/implementation/E10-Account-History-Current-Validation.json`.
+
+Remaining: Complete the fresh combined-source software, package and extracted-app checks. Other retail, shipping and mailbox links still need explicit reviewed source-linking; they remain in their existing tools. Observe real staff using the history and verify store-specific permissions and consent.
+
 ### E12 — Show clock and break status beside the employee name
 
 The top bar reflects actual saved clock state and offers direct clock-in/end-break actions. Unknown replies resolve their original clock request before any explicit same-request retry; signing in and moving registers never invent clock records.
@@ -357,9 +365,9 @@ Remaining: Complete final combined release/package gates. Confirm this store's c
 
 ### S05 — Resolve pending postage voids through read-only carrier status checks
 
-Unreleased 2.41 source saves exact original EasyPost cancellation observations using explicit GET checks for the original order and every child. Accepted results, native authorization and whole-record capacity remain protected. The terminal owner-follow-up model is now integrated as an UNACTIVATED pure foundation: modern/legacy original recipes, strict receipts, separate follow-up/provider-credit state and permanent label exclusion. Its independent V1 extraction passed 87 pure checks on 5b81a27; the central production validator still accepts only V1. No route, native V2 writer, source-hold release, eligibility consumer or UI is activated by that model. Customer refunds and settled carrier invoice credit remain separate. A later unused operational policy and same-job typed request reservation passed 125 pure checks on 8cf1380, including the earlier 87 regression controls. Its current-use callers, native V2 persistence and hold behavior remain unwired; the results are separate component evidence.
+Unreleased 2.41 source saves exact original EasyPost cancellation observations using explicit GET checks for the original order and every child. Accepted results, native authorization and whole-record capacity remain protected. The terminal owner-follow-up model is an UNACTIVATED pure foundation: modern/legacy original recipes, strict receipts, separate follow-up/provider-credit state and permanent label exclusion. Its independent V1 extraction passed 87 pure checks on 5b81a27; the central production validator still accepts only V1. No owner-review route, native V2 writer, source-hold release or owner-review UI is activated. Customer refunds and settled carrier invoice credit remain separate. The higher operational policy and same-job typed request reservation passed 125 pure checks on 8cf1380, including the earlier 87 controls. New tracked printing now consumes the label-use policy and a fresh complete-original guard, refreshed after its own durable print-intent writes and retained through the native callback. Exact original print intent returns saved state without spooling again; accepted queue outcomes are retained after later failure. That slice passed 147 component checks on edd1a54 and a separate24 existing compatibility checks on e927f53, with their original identities and teardown limits recorded. Other current-use callers, native V2 persistence, print reconciliation and hold release remain unfinished; no physical printer acceptance is claimed.
 
-Evidence: `docs/implementation/S05-Cancellation-Native-Guard.md`, `docs/implementation/S05-Cancellation-Recheck-Design.md`, `docs/implementation/S05-Cancellation-Rechecks-Verification.json`, `docs/implementation/S05-Whole-Record-Capacity-Followup.md`, `docs/implementation/S05-Whole-Record-Capacity-Verification.json`, `docs/implementation/S05-Cancellation-Owner-Pure-Model.md`, `docs/implementation/S05-Cancellation-Owner-Legacy-Pure-Model.md`, `docs/implementation/S05-V1-Validator-Extraction-Verification.json`, `docs/implementation/S05-Pure-Operational-Policy-Verification.json`.
+Evidence: `docs/implementation/S05-Cancellation-Native-Guard.md`, `docs/implementation/S05-Cancellation-Recheck-Design.md`, `docs/implementation/S05-Cancellation-Rechecks-Verification.json`, `docs/implementation/S05-Whole-Record-Capacity-Followup.md`, `docs/implementation/S05-Whole-Record-Capacity-Verification.json`, `docs/implementation/S05-Cancellation-Owner-Pure-Model.md`, `docs/implementation/S05-Cancellation-Owner-Legacy-Pure-Model.md`, `docs/implementation/S05-V1-Validator-Extraction-Verification.json`, `docs/implementation/S05-Pure-Operational-Policy-Verification.json`, `docs/implementation/S05-Tracked-Print-Guard-Verification.json`, `docs/implementation/S05-Tracked-Print-Compatibility-Verification.json`, `docs/implementation/S05-Tracked-Print-Source-Error-Verification.json`.
 
 Remaining: Implement and prove terminal owner follow-up through all native/index/readback, backup/employee links, source holds and every label/custody eligibility consumer before enabling an API or UI. The integrated pure model is not activation. Complete final combined release/package gates and real provider/account credit acceptance. No cancellation POST retry or automatic customer credit is added.
 
@@ -369,7 +377,15 @@ Unreleased source integrates bounded saved tracking observations and a local exc
 
 Evidence: `docs/implementation/S06-Saved-Tracking-Verification.md`, `docs/implementation/S06-Saved-Tracking-Verification.json`.
 
-Remaining: Repeat the focused tracking flow and full combined release/package gates on the final union. Verify actual approved carrier accounts and real package tracking in the store.
+Remaining: Complete the fresh current-union tracking and full software/package/extracted-app gates. A bounded scheduled hub polling worker remains unimplemented; current checks are explicit read-only requests. Verify actual approved carrier accounts and real package tracking in the store.
+
+### S07 — Scan boxes out and reconcile staff handover with carrier acceptance
+
+Unreleased 2.41 source adds Scan each box inside Carrier pickups, fresh customer/box headings, whole-group checks, deliberate collection confirmation and an original pickup receipt. Duplicate, foreign and unsupported scans cannot advance custody. R12 checklists can resume with explicit ownership and fresh physical checks; lost replies recover the original receipt without another handover. Separate focused proofs passed 43 Node checks and 27 browser checks on their documented source identities. Existing saved carrier reports remain distinct from staff handover.
+
+Evidence: `docs/implementation/S07-Scan-Out-Verification.md`, `docs/implementation/S07-Scan-Out-Verification.json`.
+
+Remaining: Complete the fresh combined-source software, package and extracted-app checks. A dedicated carrier-acceptance reconciliation task remains unimplemented; saved tracking does not certify acceptance. Check actual scanner profiles and carrier collection procedures in the store.
 
 ### S09 — Turn hazardous or uncertain contents into a clear referral task
 

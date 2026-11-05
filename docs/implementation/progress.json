@@ -860,9 +860,9 @@
       "title": "Add a read-only customer timeline without automatically merging people",
       "phase": "follow",
       "priority": "P2",
-      "implementation": "queued",
-      "acceptance": "not_tested",
-      "owner": null,
+      "implementation": "partial",
+      "acceptance": "needs_live_acceptance",
+      "owner": "customer-history",
       "dependencies": [
         "stable reviewed customer-to-source linking",
         "per-source consent and permissions",
@@ -874,9 +874,17 @@
         "Two household members sharing a phone remain distinct unless an authorized person links them.",
         "Archived/withdrawn contact consent does not silently authorize new messages or shipments."
       ],
-      "evidence": [],
-      "remaining": [],
-      "updated": "2026-11-03"
+      "evidence": [
+        "docs/implementation/E10-Account-History-Validation.md",
+        "docs/implementation/E10-Account-History-Current-Validation.json"
+      ],
+      "remaining": [
+        "Complete the fresh combined-source software, package and extracted-app checks.",
+        "Other retail, shipping and mailbox links still need explicit reviewed source-linking; they remain in their existing tools.",
+        "Observe real staff using the history and verify store-specific permissions and consent."
+      ],
+      "updated": "2026-11-05",
+      "notes": "Unreleased 2.41 source adds Customers & invoices > History with explicit account-customer, invoice, service-charge, original receipt-line and refund links. Shared names, phone numbers and addresses do not merge people or identify other items on a mixed receipt. The separate focused source passed 30 Node and 60 browser checks, including three TLS registers, employee/PIN changes, paging, original records and unfinished cart/typing preservation. Full current integration and release acceptance remain pending."
     },
     {
       "id": "E12",
@@ -1314,7 +1322,8 @@
         "docs/implementation/S06-Saved-Tracking-Verification.json"
       ],
       "remaining": [
-        "Repeat the focused tracking flow and full combined release/package gates on the final union.",
+        "Complete the fresh current-union tracking and full software/package/extracted-app gates.",
+        "A bounded scheduled hub polling worker remains unimplemented; current checks are explicit read-only requests.",
         "Verify actual approved carrier accounts and real package tracking in the store."
       ],
       "updated": "2026-11-04",
@@ -1325,9 +1334,9 @@
       "title": "Scan boxes out and reconcile staff handover with carrier acceptance",
       "phase": "follow",
       "priority": "P2",
-      "implementation": "queued",
-      "acceptance": "not_tested",
-      "owner": null,
+      "implementation": "partial",
+      "acceptance": "needs_live_acceptance",
+      "owner": "pickup-scanning",
       "dependencies": [
         "S02",
         "S06"
@@ -1338,9 +1347,17 @@
         "Duplicate or foreign-carrier scans cannot alter custody.",
         "Carrier acceptance event proof is kept separate from employee handover and cannot mark unsent labels physically collected."
       ],
-      "evidence": [],
-      "remaining": [],
-      "updated": "2026-11-03"
+      "evidence": [
+        "docs/implementation/S07-Scan-Out-Verification.md",
+        "docs/implementation/S07-Scan-Out-Verification.json"
+      ],
+      "remaining": [
+        "Complete the fresh combined-source software, package and extracted-app checks.",
+        "A dedicated carrier-acceptance reconciliation task remains unimplemented; saved tracking does not certify acceptance.",
+        "Check actual scanner profiles and carrier collection procedures in the store."
+      ],
+      "updated": "2026-11-05",
+      "notes": "Unreleased 2.41 source adds Scan each box inside Carrier pickups, fresh customer/box headings, whole-group checks, deliberate collection confirmation and an original pickup receipt. Duplicate, foreign and unsupported scans cannot advance custody. R12 checklists can resume with explicit ownership and fresh physical checks; lost replies recover the original receipt without another handover. Separate focused proofs passed 43 Node checks and 27 browser checks on their documented source identities. Existing saved carrier reports remain distinct from staff handover."
     },
     {
       "id": "S08",
@@ -1520,5 +1537,5 @@
       "updated": "2026-11-03"
     }
   ],
-  "release": "2.35.0"
+  "release": "2.41.0"
 }
