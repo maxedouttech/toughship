@@ -1,0 +1,9 @@
+# Identifier modal fails to follow the current employee
+
+The refined test-only observation on `d745e0a1acb0122b53e99727b8f16fb95a166459` confirms an earlier product boundary before the planned identifier completion test. The original code import was genuinely accepted and its unchanged response held. After A locked, B signed in and that old response settled, B's Items navigation was blocked by a remaining Extra barcodes modal.
+
+Raw read-only `/api/session` and the non-mutating connected-context observation agreed on B's exact ID/sign-in key, owner lease and credential epoch. Only `catalog-identifiers-dialog` was open; its busy attribute had cleared, but it still mounted A's original code-review data and the screenshot retained A's checked approval. Staff entry was closed and the browser correctly kept background navigation inert under that modal. This is not a mismatch between the test's raw session and global context. No manual close or inert bypass was used.
+
+The test stopped after two accepted-source checks and the navigation timeout. The planned original draft-completion hold was never reached and is not claimed. The fixture used inspected explicit memory business stores, actual loopback TLS and forbidden outside effects. Source/tests/runtime/QA and unrelated business/device facts matched; browser and all five listeners closed. Registered root `C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-ck0WPq` remains retained. All prior failed/diagnostic outputs remain unchanged. No production edit, manual cleanup or policy-rejected retry was performed.
+
+The source-derived narrow remedy is module-owned private identity masking on actual staff/state/manager transitions and original run-owned busy/finally cleanup, preserving source data before hide. The unchanged generic busy-dialog policy is outside this fix. The exact diagnostic JSON binds full manifests, raw log/summary, current session projection and bounded open-dialog metadata.
