@@ -14,7 +14,7 @@ Three HTTP point-source controls failed inside their own synthetic setup, before
 
 The portable case reached independent-key replacement and receipt/draft/owner-hash readback, then compared `restoreReviewRequired` with booleantrue. The actual existing schema at backups.mjs494 is `{at,sourceBackupAt,message}`. The corrected definition checks exact keys, safe stage time, original `made.createdAt` binding, exact retained review message, unchanged target owner hash and no completed-review marker. It does not replace that assertion with a truthy check or clear the review stop.
 
-The failed39/4 remains historical component evidence on040. None of the corrections has been executed, and no whole portable or whole focused acceptance is claimed.
+The failed39/4 remains historical component evidence on040. At the time of this first-run record none of the corrections had been executed. The later approved584 execution and its distinct42/1 observer stop are recorded in `S07-Scan-Out-Observer-Contract.md`; neither history is a passing whole portable/focused proof.
 
 ## Closure evidence and limitation
 
