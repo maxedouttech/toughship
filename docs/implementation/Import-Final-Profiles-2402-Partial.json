@@ -1,0 +1,221 @@
+{
+  "format": "shipsimple-final-import-profiles-partial-v1",
+  "profiles": [
+    {
+      "mode": "lost-completion",
+      "sourceRevision": "61afa1ab4f0e63d80a4bc70760a0768b244837b7",
+      "passed": 6,
+      "failed": 0,
+      "error": null,
+      "lastDOM": null,
+      "counts": {
+        "businessPosts": 1,
+        "completePosts": 1,
+        "receiptReads": 1,
+        "draftPosts": 3,
+        "completeReceiptGets": 2
+      },
+      "scope": {
+        "format": "shipsimple-isolated-test-scope-v1",
+        "nonce": "5fc98779-4975-4bd9-84e2-6a3fa624a9ac",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-nZmWXO",
+        "identity": {
+          "device": "1991382611",
+          "inode": "14073748837358131",
+          "birthtimeNs": "1793853570807103600"
+        },
+        "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-nZmWXO\\.shipsimple-test-scope.json",
+        "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\scripts\\test-safety\\preload.mjs"
+      },
+      "summary": {
+        "path": "output/playwright/import-final2402-lost-completion-fixed1-summary.json",
+        "sha256": "799273d71c77d7a5eb8a88df6c658cee1bce106d0d0e1dfe2cb599937f34ee3c"
+      },
+      "sourceStable": true,
+      "testsStable": true,
+      "qaStable": true,
+      "businessPreserved": true,
+      "devicePreserved": true,
+      "browserClosed": true,
+      "cleanup": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:65159",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:65160",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:65161",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:65172",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "https://127.0.0.1:65158",
+            "closed": true,
+            "tcpProbe": true
+          }
+        ]
+      },
+      "actualInventoryPostCountAfterSeed": 1
+    },
+    {
+      "mode": "stored-file",
+      "sourceRevision": "61afa1ab4f0e63d80a4bc70760a0768b244837b7",
+      "passed": 14,
+      "failed": 0,
+      "error": null,
+      "lastDOM": null,
+      "counts": {
+        "businessPosts": 1,
+        "completePosts": 0,
+        "receiptReads": 0,
+        "draftPosts": 12,
+        "completeReceiptGets": 0
+      },
+      "scope": {
+        "format": "shipsimple-isolated-test-scope-v1",
+        "nonce": "88877465-f587-4f0e-a2d6-c58b6a1ce9b2",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-ZKIjFf",
+        "identity": {
+          "device": "1991382611",
+          "inode": "2814749769882775",
+          "birthtimeNs": "1793853598859454400"
+        },
+        "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-ZKIjFf\\.shipsimple-test-scope.json",
+        "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\scripts\\test-safety\\preload.mjs"
+      },
+      "summary": {
+        "path": "output/playwright/import-final2402-stored-file-fixed1-summary.json",
+        "sha256": "9965ce53a7cd9cb07f347b02b8946dc846ca09396761be96b2614f1fb285f502"
+      },
+      "sourceStable": true,
+      "testsStable": true,
+      "qaStable": true,
+      "businessPreserved": true,
+      "devicePreserved": true,
+      "browserClosed": true,
+      "cleanup": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:65214",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:65215",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:65216",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:65227",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "https://127.0.0.1:65213",
+            "closed": true,
+            "tcpProbe": true
+          }
+        ]
+      },
+      "actualInventoryPostCountAfterSeed": 1
+    },
+    {
+      "mode": "disabled-setup",
+      "sourceRevision": "61afa1ab4f0e63d80a4bc70760a0768b244837b7",
+      "passed": 0,
+      "failed": 1,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#fast-more-summary')\u001b[22m\n\u001b[2m    - locator resolved to <summary id=\"fast-more-summary\" aria-controls=\"cs-tools-content\">\u2026</summary>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 \u00d7 waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is inert\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 \u00d7 waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is inert\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    23 \u00d7 waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is inert\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at inventory (evalmachine.<anonymous>:6:277)\n    at async evalmachine.<anonymous>:10:54\n    at async evalmachine.<anonymous>:3:20\n    at async C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:70028:13",
+      "lastDOM": {
+        "open": [
+          {
+            "id": "staff-entry-dialog",
+            "busy": null,
+            "headline": "Your employee PINs are saved"
+          }
+        ]
+      },
+      "counts": null,
+      "scope": {
+        "format": "shipsimple-isolated-test-scope-v1",
+        "nonce": "9ec33fac-3be1-43cf-8269-595cec0044be",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-CVxz6z",
+        "identity": {
+          "device": "1991382611",
+          "inode": "5910974513699869",
+          "birthtimeNs": "1793853633563352700"
+        },
+        "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-CVxz6z\\.shipsimple-test-scope.json",
+        "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\scripts\\test-safety\\preload.mjs"
+      },
+      "summary": {
+        "path": "output/playwright/import-final2402-disabled-setup-fixed1-summary.json",
+        "sha256": "95aa93efda070794b3dea87807a680de54be0f2ba756ab02d6087cf0cf909559"
+      },
+      "sourceStable": true,
+      "testsStable": true,
+      "qaStable": true,
+      "businessPreserved": true,
+      "devicePreserved": true,
+      "browserClosed": true,
+      "cleanup": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:52874",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:52875",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:52876",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:52887",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "https://127.0.0.1:52873",
+            "closed": true,
+            "tcpProbe": true
+          }
+        ]
+      },
+      "actualInventoryPostCountAfterSeed": 0
+    }
+  ],
+  "healthyProfiles": 2,
+  "blockedProfiles": 1,
+  "acceptancePass": false,
+  "limits": "The blocked configured/disabled staff navigation is not a tested import outcome and is excluded from release acceptance pending a reviewed definition."
+}

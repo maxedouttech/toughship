@@ -1,0 +1,7 @@
+# Remaining import profile checkpoint
+
+Frozen source `61afa1ab4f0e63d80a4bc70760a0768b244837b7` passed the actual-main lost-completion profile6/6 and stored contaminated source/editor profile14/14. Exactly one business import occurred per profile. The lost reply recovered the exact original terminal UUID with no second completion POST. Both validated stored-bad variants kept their old source/pending tuple unchanged, refused old-receipt adoption/closure and created separate no-pending private drafts only after explicit review.
+
+The disabled-staff profile stopped before import with0assertions and one navigation timeout. The existing configured-store employee gate was open (“Your employee PINs are saved”), making the tools summary inert. No import POST occurred. This is a fixture/public-navigation precondition finding, not successful setup-import evidence or a new product defect. It is preserved at root `shipsimple-test-run-CVxz6z`; the two successful roots are `shipsimple-test-run-nZmWXO` and `shipsimple-test-run-ZKIjFf`. A labelled module-entry compatibility control has been proposed for review; no inert bypass, manual modal closure, production gate change or additional run has occurred.
+
+All three source/test/runtime/managed-QA identities matched. Business/device controls were preserved, browsers and five listeners per fixture closed. All roots/logs remain retained; no live effect, manual cleanup or denied-action retry occurred. These focused results are not whole-release acceptance.
