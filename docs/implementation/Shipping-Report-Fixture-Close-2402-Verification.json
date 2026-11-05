@@ -1,0 +1,91 @@
+{
+  "format": "shipsimple-shipping-report-fixture-close2402-focused-verification-v1",
+  "testedSourceCommit": "bed5c885148d1cb7bd79fe931fa1f32600969e1b",
+  "parentCommit": "a705c383bb36c6bcf9fb7f913843f4fc7e27c760",
+  "productionChanged": false,
+  "testFlowFilesChanged": 1,
+  "originalChecksRetained": true,
+  "runner": "tests/shipping-report-private240-run.mjs",
+  "counts": {
+    "main": 17,
+    "controlled": 13,
+    "total": 30
+  },
+  "proofPath": "output/shipping-report-session19133-proof1/reports.proof.json",
+  "proofSha256": "3209fb73621f7aa1c6792cf3f469736237e699f4cadf98eb187f101c5c6974ec",
+  "nativeExitPath": "output/shipping-report-session19133-proof1/reports.native-exit.json",
+  "nativeExitSha256": "350cbac5082484d1e43b7a59788f16cc885dfd91b8b2ff80fc7ade704ec70fe9",
+  "wrapperPid": 27196,
+  "wrapperNativeExit": 0,
+  "fixturePid": 91188,
+  "fixtureExit": 0,
+  "independentShutdown": {
+    "wrapperPid": 27196,
+    "fixturePid": 91188,
+    "ports": [
+      52671,
+      52672,
+      52673,
+      52674,
+      52686
+    ],
+    "listening": 0,
+    "ownedRemaining": [],
+    "capturedAtUTC": "2026-11-05T06:59:31.4151956Z"
+  },
+  "independentShutdownSha256": "771ceea0e60930626cec145b73283007948371b71edc6136b72112c1c7597cbf",
+  "testStorageScope": {
+    "format": "shipsimple-isolated-test-scope-v1",
+    "nonce": "054bb18a-41cc-4647-b6d7-58d7531a619a",
+    "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-jgnTLN",
+    "identity": {
+      "device": "1991382611",
+      "inode": "11821949024650236",
+      "birthtimeNs": "1793861947881807300"
+    },
+    "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-jgnTLN\\.shipsimple-test-scope.json",
+    "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\session-fixture-order2402\\scripts\\test-safety\\preload.mjs"
+  },
+  "registeredRootExists": true,
+  "markerExists": true,
+  "runtime": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "sessionSetup": [
+    {
+      "phase": "before-first-close",
+      "expectedEmployee": true,
+      "signInRequired": false,
+      "ownerUnlocked": true
+    },
+    {
+      "phase": "after-first-close",
+      "expectedEmployee": true,
+      "sameEmployee": true,
+      "samePin": true,
+      "signInRequired": false,
+      "ownerLocked": true,
+      "dialogClosed": true
+    }
+  ],
+  "sourceStable": true,
+  "businessPreserved": true,
+  "unrelatedCartPreserved": true,
+  "hardwareSpools": [],
+  "beforeManifestSha256": "ed0fdb5be6bd619dbf7207d7c86f98e88dbc0151ec756e83dd4087751b054b66",
+  "afterManifestSha256": "ed0fdb5be6bd619dbf7207d7c86f98e88dbc0151ec756e83dd4087751b054b66",
+  "protocolSha256": "49e2baf12efd2d88160bd268a57de4d69c177ae79792fb92f0e4156dabd6fce1",
+  "old101SourceCommit": "9a2bc5066eddea4da35f839600cabddc01dc1db2",
+  "old101ReboundToCurrent": false,
+  "old101ResultUnchangedSha256": "0909f6f745900e8b2ba0bc11a8a00855c2e8c66877c3f3e0d24fc2be6dec284f",
+  "old101ManifestUnchangedSha256": "d250460cefd88e871300ff5fc57dc25c05a7a27967440598a87d9142a46457e9",
+  "finalOwnedProcesses": 0,
+  "finalProcessCheckUTC": "2026-11-05T07:01:49.7374494Z",
+  "manualCleanup": false,
+  "retries": 0,
+  "liveOrPhysicalAcceptance": false,
+  "fullReleaseAcceptance": false
+}
