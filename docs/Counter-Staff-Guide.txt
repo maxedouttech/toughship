@@ -67,6 +67,8 @@ Choose the carrier and whole package groups, then Review pickup.
 Scan each box instead opens a checklist with customer names and box numbers.
 Check every box. Only after the driver takes them, confirm collection and
 choose Record carrier pickup. For an unclear result, use Check saved pickup.
+Do not start another pickup while its result is unclear.
+To switch employees, choose Back to counter, then Switch employee.
 Your saved checklist can continue on another register under your own PIN;
 check the physical boxes again there. Each register keeps its own equipment.
 If saving fails, keep the original window open: its latest unsaved note is
