@@ -1034,7 +1034,7 @@
       "title": "Offer a simpler daily workspace tailored to the employee’s actual jobs",
       "phase": "speed",
       "priority": "P2",
-      "implementation": "queued",
+      "implementation": "in_progress",
       "acceptance": "not_tested",
       "owner": null,
       "dependencies": [
@@ -1049,9 +1049,17 @@
         "Every nested screen has a predictable close/back destination and stable employee/register identity.",
         "An optional non-sensitive parked-sale nickname or resume code identifies the right saved sale without exposing another employee’s drafts or moving it implicitly."
       ],
-      "evidence": [],
-      "remaining": [],
-      "updated": "2026-11-03"
+      "evidence": [
+        "docs/implementation/E18-Daily-Workspace-Preferences.md",
+        "docs/implementation/E18-Daily-Workspaces-UI-Source.md",
+        "docs/implementation/E18-Daily-Workspaces-Verification.json",
+        "docs/implementation/E18-Integration-Source-Review.md"
+      ],
+      "remaining": [
+        "Complete current combined-source backend/browser and affected legacy flows, then the full release/package gates.",
+        "Observe actual inexperienced staff using the layouts; layouts do not grant permissions."
+      ],
+      "updated": "2026-11-04"
     },
     {
       "id": "E19",
@@ -1280,10 +1288,16 @@
         "Polling is bounded, respects account throttles and pauses safely during authority loss or restore.",
         "One card highlights only actionable exceptions with a clear owner, next action and stale-data indicator."
       ],
-      "evidence": [],
-      "remaining": [],
+      "evidence": [
+        "docs/implementation/S06-Saved-Tracking-Verification.md",
+        "docs/implementation/S06-Saved-Tracking-Verification.json"
+      ],
+      "remaining": [
+        "Repeat the focused tracking flow and full combined release/package gates on the final union.",
+        "Verify actual approved carrier accounts and real package tracking in the store."
+      ],
       "updated": "2026-11-04",
-      "notes": "A bounded explicit-only saved tracking/inbox contract is approved for isolated implementation. No new tracking feature is released or accepted yet."
+      "notes": "Unreleased source now integrates bounded saved tracking observations and a local exception inbox. The frozen component passed 100 Node checks and 35 browser assertions. Provider checks are explicit and read-only; acknowledged issues do not imply carrier custody, delivery, payment or a refund. Exact original all-box observations, employee attribution, record/index capacity and backup links are preserved. Fresh complete combined-source acceptance remains pending."
     },
     {
       "id": "S07",

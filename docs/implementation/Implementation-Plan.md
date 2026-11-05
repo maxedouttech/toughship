@@ -8,7 +8,7 @@ For every group: reproduce in an isolated store; implement; check employee chang
 
 Implementation is separate from acceptance. A provider setup field does not establish an integration. A simulated printer does not establish a physical print. A capacity warning is not a finished archival lifecycle. Live account, hardware, store-network and novice-user checks stay explicit.
 
-Current status: 28 implemented, 6 partial, 2 in progress, 18 queued. This is progress through the roadmap, not completion of the whole project.
+Current status: 28 implemented, 6 partial, 3 in progress, 17 queued. This is progress through the roadmap, not completion of the whole project.
 
 ## 1. Fix safety and remove dead ends
 
@@ -56,7 +56,7 @@ Current status: 28 implemented, 6 partial, 2 in progress, 18 queued. This is pro
 | E09 | Collect several held packages for one customer in one reviewed pickup | implemented | needs live acceptance |
 | E12 | Show clock and break status beside the employee name | implemented | software verified |
 | E14 | Make supplier ordering and receiving scan-first and searchable | implemented | software verified |
-| E18 | Offer a simpler daily workspace tailored to the employee’s actual jobs | queued | not tested |
+| E18 | Offer a simpler daily workspace tailored to the employee’s actual jobs | in progress | not tested |
 | E20 | Print a reviewed batch of price tags across multiple products | implemented | needs live acceptance |
 | E21 | Use the same stop-selling action before and after product imports | implemented | software verified |
 
@@ -89,7 +89,7 @@ Current status: 28 implemented, 6 partial, 2 in progress, 18 queued. This is pro
 | S12 | Link imported return-label pages to boxes and printing fees | queued | not tested |
 | S15 | Keep the current USPS guide connected to reviewed stamp catalog changes | queued | not tested |
 
-## Implemented work and remaining limits
+## Implementation details and remaining work
 
 ### A01 — A barcode can submit the cash-payment form instead of adding an item
 
@@ -114,6 +114,10 @@ The six original contrast targets use shared theme tokens. The automated walkthr
 Evidence: `docs/implementation/Software-Verification-2.34.0.json`.
 
 Remaining: Assistive-technology and observed novice acceptance are separate from automated axe and keyboard-shaped input.
+
+### A04 — Set store-PC performance budgets and load infrequent workspaces on demand
+
+An isolated on-demand workspace prototype has passed its functional protected-browser pilot. Final exact-union source binding, before/after performance measurements and store-PC budgets remain pending; no speed improvement is accepted yet.
 
 ### A05 — Make the verified release pipeline reproducible and sign application releases
 
@@ -297,6 +301,12 @@ Evidence: `docs/implementation/Software-Verification-2.34.0.json`.
 
 Remaining: A real screen-reader/operator check is still required. Existing stores keep typed signatures off until owner approval.
 
+### E18 — Offer a simpler daily workspace tailored to the employee’s actual jobs
+
+Evidence: `docs/implementation/E18-Daily-Workspace-Preferences.md`, `docs/implementation/E18-Daily-Workspaces-UI-Source.md`, `docs/implementation/E18-Daily-Workspaces-Verification.json`, `docs/implementation/E18-Integration-Source-Review.md`.
+
+Remaining: Complete current combined-source backend/browser and affected legacy flows, then the full release/package gates. Observe actual inexperienced staff using the layouts; layouts do not grant permissions.
+
 ### E20 — Print a reviewed batch of price tags across multiple products
 
 Reviewed multi-product copy counts, immutable sources, original queue/device binding, explicit pause/remainder/full-original review and safe unknown-result recovery are implemented. Populated tag batches participate in capacity and backup scans. Employee, owner-lease and policy changes invalidate old views. Evidence uses fake native printing, not physical output.
@@ -342,6 +352,14 @@ Unreleased 2.41 source saves exact original EasyPost cancellation-status observa
 Evidence: `docs/implementation/S05-Cancellation-Native-Guard.md`, `docs/implementation/S05-Cancellation-Recheck-Design.md`, `docs/implementation/S05-Cancellation-Rechecks-Verification.json`, `docs/implementation/S05-Whole-Record-Capacity-Followup.md`, `docs/implementation/S05-Whole-Record-Capacity-Verification.json`.
 
 Remaining: Implement and prove deliberate terminal manual closure for rejected/not-applicable or unsupported original-account requests. Complete final combined release/package gates and real provider/account credit acceptance. No cancellation POST retry or automatic credit is added.
+
+### S06 — Persist tracking and surface a small actionable exception inbox
+
+Unreleased source now integrates bounded saved tracking observations and a local exception inbox. The frozen component passed 100 Node checks and 35 browser assertions. Provider checks are explicit and read-only; acknowledged issues do not imply carrier custody, delivery, payment or a refund. Exact original all-box observations, employee attribution, record/index capacity and backup links are preserved. Fresh complete combined-source acceptance remains pending.
+
+Evidence: `docs/implementation/S06-Saved-Tracking-Verification.md`, `docs/implementation/S06-Saved-Tracking-Verification.json`.
+
+Remaining: Repeat the focused tracking flow and full combined release/package gates on the final union. Verify actual approved carrier accounts and real package tracking in the store.
 
 ### S09 — Turn hazardous or uncertain contents into a clear referral task
 

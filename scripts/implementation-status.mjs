@@ -24,8 +24,8 @@ for(const phase of audit.phases){
  for(const row of rows)md+=`| ${row.id} | ${escape(row.title)} | ${label(row.implementation)} | ${label(row.acceptance)} |\n`;
  md+='\n';
 }
-md+='## Implemented work and remaining limits\n\n';
-for(const row of progress.items.filter(row=>['implemented','partial'].includes(row.implementation))){
+md+='## Implementation details and remaining work\n\n';
+for(const row of progress.items.filter(row=>['implemented','partial','in_progress'].includes(row.implementation))){
  md+='### '+row.id+' — '+row.title+'\n\n';
  if(row.notes)md+=row.notes+'\n\n';
  if(row.evidence.length)md+='Evidence: '+row.evidence.map(path=>'`'+path+'`').join(', ')+'.\n\n';
