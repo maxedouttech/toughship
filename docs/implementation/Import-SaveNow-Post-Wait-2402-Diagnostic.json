@@ -1,0 +1,209 @@
+{
+  "format": "shipsimple-save-now-post-wait-diagnostic-v1",
+  "sourceRevision": "b19e001d7d856cf6615ac49508f9a969ddd29f61",
+  "passed": 6,
+  "failed": 1,
+  "componentCase": true,
+  "suppliedViewMicrotaskControl": true,
+  "publicOperatorReproduction": false,
+  "outcome": {
+    "leaked": true,
+    "leakedDraftId": "1350c2d3-8884-4e88-b8e7-ea3f5313a83b",
+    "ownerStaffId": "0fddc66a-551a-4c24-ba5e-ce3e530427ac",
+    "claims": 2,
+    "saves": 3,
+    "businessPosts": 0
+  },
+  "actualBStaffId": "0fddc66a-551a-4c24-ba5e-ce3e530427ac",
+  "boundary": {
+    "text": "Draft saved. You can continue it after signing in again.",
+    "firstDone": false,
+    "secondDone": false,
+    "current": {
+      "epoch": "62170514-40f9-432e-ab62-60e444e9a270",
+      "draft": {
+        "id": "4d728048-3488-4943-922d-3c3a8ffe6580",
+        "kind": "inventory_import",
+        "revision": 3,
+        "status": "active",
+        "createdAt": 1793855111496,
+        "updatedAt": 1793855111557,
+        "expiresAt": 1796447111557,
+        "expired": false,
+        "ownerStaffId": "14a6a14d-b400-40d5-9eda-bef09c6e8b24",
+        "originStationId": "879b3c7d-4d5a-4ddd-a1b6-f9e1ee7833a6",
+        "originStationName": "Register 3",
+        "stationId": "879b3c7d-4d5a-4ddd-a1b6-f9e1ee7833a6",
+        "stationName": "Register 3",
+        "leaseId": "308fb989-365f-4354-8f9d-1adee404a59c",
+        "leaseExpiresAt": 1793855231557,
+        "needsReview": true,
+        "contentFingerprint": "f0ff395d6dd70bc958b0f467db64cc758c2caead292bd7a26b31fc96c67a56af",
+        "result": null,
+        "data": {
+          "version": 1,
+          "sourceRows": [
+            {
+              "line": 2,
+              "fields": {
+                "item_id": "",
+                "item_name": "Synthetic original accepted first flush",
+                "category": "products",
+                "selling_price": "1.50",
+                "barcode": "",
+                "track_stock": "yes",
+                "stock_quantity": "5",
+                "low_stock_at": "1",
+                "unit_cost": "",
+                "active": "yes",
+                "retail_category": ""
+              },
+              "editable": true,
+              "removed": false
+            }
+          ]
+        },
+        "draftId": "4d728048-3488-4943-922d-3c3a8ffe6580"
+      },
+      "pending": null,
+      "blocked": false,
+      "busy": false
+    }
+  },
+  "ended": {
+    "current": {
+      "epoch": null,
+      "draft": null,
+      "pending": null,
+      "blocked": false,
+      "busy": false
+    },
+    "data": {
+      "version": 1,
+      "sourceRows": [
+        {
+          "line": 2,
+          "fields": {
+            "item_id": "",
+            "item_name": "Synthetic replacement current typing",
+            "category": "products",
+            "selling_price": "1.50",
+            "barcode": "",
+            "track_stock": "yes",
+            "stock_quantity": "5",
+            "low_stock_at": "1",
+            "unit_cost": "",
+            "active": "yes",
+            "retail_category": ""
+          },
+          "editable": true,
+          "removed": false
+        }
+      ]
+    }
+  },
+  "replacementDrafts": [
+    {
+      "id": "1350c2d3-8884-4e88-b8e7-ea3f5313a83b",
+      "kind": "inventory_import",
+      "revision": 2,
+      "status": "active",
+      "createdAt": 1793855111694,
+      "updatedAt": 1793855111707,
+      "expiresAt": 1796447111707,
+      "expired": false,
+      "ownerStaffId": "0fddc66a-551a-4c24-ba5e-ce3e530427ac",
+      "originStationId": "879b3c7d-4d5a-4ddd-a1b6-f9e1ee7833a6",
+      "originStationName": "Register 3",
+      "stationId": "879b3c7d-4d5a-4ddd-a1b6-f9e1ee7833a6",
+      "stationName": "Register 3",
+      "leaseId": "730eaed9-5c2d-4529-b29f-57ee53804e90",
+      "leaseExpiresAt": 1793855231707,
+      "needsReview": true,
+      "contentFingerprint": "ed65ecb9d381a25eab30cfd700d40886aa8259089d975b498b6d3c329831dbe7",
+      "result": null,
+      "data": {
+        "version": 1,
+        "sourceRows": [
+          {
+            "line": 2,
+            "fields": {
+              "item_id": "",
+              "item_name": "Synthetic original waiting explicit source",
+              "category": "products",
+              "selling_price": "1.50",
+              "barcode": "",
+              "track_stock": "yes",
+              "stock_quantity": "5",
+              "low_stock_at": "1",
+              "unit_cost": "",
+              "active": "yes",
+              "retail_category": ""
+            },
+            "editable": true,
+            "removed": false
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "path": "output/playwright/import-save-now-postwait2402-baseline1-summary.json",
+    "sha256": "e1d81f13ba07bb01389feccb74b6d87dd26ad3ac561a8aa0aef62f810a172f4d"
+  },
+  "log": {
+    "path": "output/import-recovery2402/save-now-postwait-baseline1.log",
+    "sha256": "d7725c1dee4ea75e2211a1ca4cd38347bc1a6d70849bb808b25f2c1f16679267"
+  },
+  "scope": {
+    "format": "shipsimple-isolated-test-scope-v1",
+    "nonce": "b43cfc39-3bd2-4e18-9e4c-50408223df3e",
+    "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-PWgbu1",
+    "identity": {
+      "device": "1991382611",
+      "inode": "844424932916220",
+      "birthtimeNs": "1793855099897471200"
+    },
+    "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-PWgbu1\\.shipsimple-test-scope.json",
+    "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\scripts\\test-safety\\preload.mjs"
+  },
+  "sourceStable": true,
+  "testsStable": true,
+  "qaStable": true,
+  "businessPreserved": true,
+  "devicePreserved": true,
+  "browserClosed": true,
+  "cleanup": {
+    "ownedResourcesOnly": true,
+    "exitCode": 0,
+    "allPortsClosed": true,
+    "ports": [
+      {
+        "origin": "http://127.0.0.1:56473",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:56474",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:56475",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:56486",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "https://127.0.0.1:56472",
+        "closed": true,
+        "tcpProbe": true
+      }
+    ]
+  },
+  "acceptancePass": false
+}
