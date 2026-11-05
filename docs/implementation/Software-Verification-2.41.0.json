@@ -1,0 +1,11 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "2.41.0",
+  "status": "pending",
+  "date": "2026-11-05",
+  "scope": "Current integrated source; complete software and archive acceptance remains pending.",
+  "node": null,
+  "browser": null,
+  "releaseAccepted": false,
+  "noLiveOrPhysicalAcceptance": true
+}
