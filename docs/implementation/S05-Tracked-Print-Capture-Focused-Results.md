@@ -1,0 +1,13 @@
+# S05 tracked-print capture: focused results
+
+Exact frozen checkpoint `f46f08e421f4e85a7af737c0664fa37221e208d2` passed the approved **51/51** cohort on its first run:27 tracked-original cases including the four new controls, plus24 existing tracked-guard/label-care/payment-effect cases. There were no failures, cancellations or skipped cases. This is focused fake/memory and actual-main loopback compatibility acceptance, not a full release or physical-print proof.
+
+The exact bundled Node24.22.1 central inherited launcher recorded actual childPID98644/exit0 before parsing TAP. All827 executable-source entries,1101 test entries, four explicit harness files and the runtime remained byte-identical before/after, binding `92e2ae886caf80fc713f87b74005bc65966596dbb9e6f910f68c661f30f60a6e`. Raw TAP/stderr, native PID/exit and full bindings are retained in `output/tracked-print-capture-s05-04b2992-proof1`.
+
+The four new controls verified exact capture-time source refusal before any print intent/effect, fresh original-authority precedence, untouched near-match errors, and first-box accepted Windows/queue/destination IDs retained when the next capture refuses. The last case remains `print_unknown`, preserves the original money/recipe/request and confirms that exact-request replay never spools again. Existing selected-box, accepted-outcome, cancellation, actor/refund/station, original payment and label-care behavior also passed in the same source-bound cohort.
+
+Production remains the narrow source change at `04b299205c22a1bb3726a72a607bb56017e3a1df`: only the awaited tracked-original capture rejection is caught; original authority is rechecked before exact native-triple mapping. Shared native/accounting proof code, global API taxonomy, untracked behavior, Windows effect/result persistence, formats, capacities and writers remain unchanged.
+
+Observed launcherPID28364/protocolPID33552/testPID98644 exited normally; a separate post-run CIM query found no owned Node process or descendant. Reviewed fixture after-hooks completed. Individual ephemeral ports were not separately probed, and no normal-closed marker is claimed. The original private registered root `shipsimple-test-run-0ASC7G` is retained untouched; no cleanup, process termination, filter, retry, browser, QA, native business-store or real hardware/account action was performed. Its descriptor metadata exists on disk; business cases use fake records/supported memory models.
+
+[S05-Tracked-Print-Capture-Verification.json](S05-Tracked-Print-Capture-Verification.json) records exact hashes, original root bigint identity, command and limits. No performance, V2/cold activation, physical device or whole-release claim follows from these51 cases.

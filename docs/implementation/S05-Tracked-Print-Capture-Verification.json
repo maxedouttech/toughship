@@ -1,0 +1,70 @@
+{
+  "format": "shipsimple-tracked-print-capture-focused-verification-v1",
+  "applicationBase": "e13e8fb289be95c65a64d494a4afce0a29bb5ecd",
+  "sourceCheckpoint": "04b299205c22a1bb3726a72a607bb56017e3a1df",
+  "executedCheckpoint": "f46f08e421f4e85a7af737c0664fa37221e208d2",
+  "runtime": {
+    "version": "v24.22.1",
+    "path": "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241/runtime/node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "command": ["scripts/test-safety/launch.mjs", "tests/tracked-print-capture-s05-proof.mjs", "tracked-print-capture-s05-04b2992-proof1"],
+  "executedTests": [
+    "tests/tracked-print-original-s05.test.mjs",
+    "tests/tracked-print-guard.test.mjs",
+    "tests/label-care-shipping223.test.mjs",
+    "tests/payment-effect-guards-stagea240.test.mjs"
+  ],
+  "testNodeArguments": ["--test", "--test-reporter=tap", "--test-timeout=60000"],
+  "counts": {"tests": 51, "pass": 51, "fail": 0, "cancelled": 0, "skipped": 0},
+  "components": {"trackedOriginalIncludingFourNewControls": 27, "existingGuardLabelCareAndPaymentEffectCases": 24},
+  "nativeExit": {"pid": 98644, "exitCode": 0, "signal": null, "closedAt": "2026-11-05T05:24:10.991Z"},
+  "nativeExitRecordedBeforeParsing": true,
+  "finishedAt": "2026-11-05T05:24:12.791Z",
+  "binding": {
+    "sourceFiles": 827,
+    "testFiles": 1101,
+    "explicitHarnessFiles": 4,
+    "sourceTestsRuntimeHarnessStable": true,
+    "beforeAndAfterBinding": "92e2ae886caf80fc713f87b74005bc65966596dbb9e6f910f68c661f30f60a6e",
+    "beforeAndAfterFileSha256": "43bf485819c74e6dcb2094fbce58fe622b6561ad94bed13e679ec2ceaa92dd83"
+  },
+  "rawEvidence": {
+    "directory": "output/tracked-print-capture-s05-04b2992-proof1",
+    "proofSha256": "d7363c3cfc2a6d36b18c54d59c09e3215f02f0608c5a5d8f2ddf26d8acd02a6f",
+    "nativeExitSha256": "1cd0246a44cdd19f0e0fc00cd849a0e0d283fadba3d2ca1dacc113c95273c23c",
+    "stdoutSha256": "bf7c80f49f12893c8f7ea368cd3df502cc8092dc8735be2c8a59c12561769ed4",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "testStorageScope": {
+    "format": "shipsimple-isolated-test-scope-v1",
+    "nonce": "418d14a3-ff7d-4af0-a351-9156e390a430",
+    "root": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-0ASC7G",
+    "identity": {"device": "1991382611", "inode": "5348024560287656", "birthtimeNs": "1793856222524258500"},
+    "rootRetained": true,
+    "normalClosedMarkerClaimed": false
+  },
+  "shutdown": {
+    "observedLauncherPid": 28364,
+    "observedProtocolPid": 33552,
+    "observedNativeTestPid": 98644,
+    "testChildAndCentralLauncherExitCode": 0,
+    "independentOwnedNodeAndDescendantProcessCountAfter": 0,
+    "reviewedAfterHooksCompleted": true,
+    "individualEphemeralPortProbePerformed": false,
+    "manualCleanupOrProcessTermination": false
+  },
+  "acceptanceScope": {
+    "fakeRecordsAndSupportedMemoryModels": true,
+    "actualMainLoopbackHttpCompatibilityCases": true,
+    "printerAndProviderOutcomes": "injected synthetic results only",
+    "businessNativeStoreAcceptance": false,
+    "physicalPrintingOrHardwareAcceptance": false,
+    "liveAccountsOrInstalledAppUsed": false,
+    "browserOrQaExecution": false,
+    "newV2OrColdFormatActivation": false,
+    "performanceAcceptance": false,
+    "wholeReleaseAcceptance": false,
+    "retriesOrFiltersUsed": false
+  }
+}
