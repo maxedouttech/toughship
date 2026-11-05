@@ -19,10 +19,10 @@ export function qaOpenArguments(args,configPath){
 // Initialized before the caller creates its fixture. It never installs packages,
 // changes a global browser/profile or resolves npx at test-execution time.
 export async function createQaRunner(importUrl,{environment=process.env}={}){
- requireTestStorageScope();environment=testChildEnvironment(environment);
+ const testStorageScope=requireTestStorageScope();environment=testChildEnvironment(environment);
  const runner=fileURLToPath(importUrl),sourceRoot=path.dirname(path.dirname(runner));requireQa(path.basename(path.dirname(runner))==='tests','QA runner must belong to this source checkout.');
  const snapshot=await inspectQaToolchain({sourceRoot,environment}),runId=randomUUID(),runRelative='tools/qa/.cache/runs/'+runId,runRoot=await qaPath(sourceRoot,runRelative,{missing:true});
- const evidence={format:'shipsimple-qa-run-v1',before:snapshot.identity,after:null,sessions:[]},sessions=new Map();
+ const evidence={format:'shipsimple-qa-run-v1',testStorageScope,before:snapshot.identity,after:null,sessions:[]},sessions=new Map();
  const env={...environment,PLAYWRIGHT_BROWSERS_PATH:path.join(sourceRoot,'tools/qa/.cache/browsers'),PLAYWRIGHT_SKIP_BROWSER_GC:'1',NO_UPDATE_NOTIFIER:'1',CI:'1',PWTEST_DAEMON_SESSION_DIR:path.join(runRoot,'daemon'),PWTEST_CLI_CHANNEL_SCAN_DISABLED_FOR_TEST:'1'};
  const current=async()=>{const actual=await inspectQaToolchain({sourceRoot,environment});requireQa(JSON.stringify(actual.identity)===JSON.stringify(snapshot.identity),'QA source, dependency or browser changed during this run.');return actual.identity;};
  const ownedSession=session=>'shipsimple-qa-'+runId+'-'+qaHash(session).slice(0,12);
