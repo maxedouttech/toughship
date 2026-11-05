@@ -1,0 +1,89 @@
+{
+  "format": "shipsimple-shipping-payment-get-combined-verification-v1",
+  "applicationBase": "f528974e25f64d30fb297818544a9c85cafedfa9",
+  "initialProductionCheckpoint": "3ac65a52dd7638df87a371808fa2bd4c78ea982a",
+  "nativeDefinitionsCheckpoint": "22322b8223194f87de8a82a2b87443626f07a7c8",
+  "typedBoundaryCheckpoint": "e66f0830ec1bc31735de5d9a4d41a1336db63925",
+  "executedCheckpoint": "3ccc9e5d81cad8c7f2b1d4c2ba62683553e4f294",
+  "runtime": {
+    "version": "v24.22.1",
+    "path": "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241/runtime/node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "command": ["scripts/test-safety/launch.mjs", "tests/shipping-payment-combined-r01-proof.mjs", "shipping-payment-combined-r01-e66f083-proof1"],
+  "executedTests": [
+    "tests/shipping-payment-reader-r01.test.mjs",
+    "tests/shipping-payment-get-r01.test.mjs",
+    "tests/shipping-payment-main-r01.test.mjs",
+    "tests/shipping-payment-error-boundary-r01.test.mjs",
+    "tests/shipping-payment-native-portable-r01.test.mjs"
+  ],
+  "testNodeArguments": ["--test", "--test-reporter=tap", "--test-timeout=60000"],
+  "counts": {"tests": 59, "pass": 59, "fail": 0, "cancelled": 0, "skipped": 0},
+  "components": {"originalMemoryAndHttp": 41, "pureTypedBoundary": 8, "syntheticEncryptedNativeAndPortable": 10},
+  "nativeExit": {"pid": 38656, "exitCode": 0, "signal": null, "closedAt": "2026-11-05T05:10:32.768Z"},
+  "nativeExitRecordedBeforeParsing": true,
+  "finishedAt": "2026-11-05T05:10:34.508Z",
+  "binding": {
+    "sourceFiles": 827,
+    "testFiles": 1099,
+    "explicitHarnessFiles": 4,
+    "sourceTestsRuntimeHarnessStable": true,
+    "beforeAndAfterBinding": "6006289effaac6fb072f93335ea568839cc06bde264fea6a5153978d6b77ac3a",
+    "beforeAndAfterFileSha256": "851d36b765e31043d11dcdc0d20bd301739573d3b29517edf84eea73e25d2782"
+  },
+  "rawEvidence": {
+    "directory": "output/shipping-payment-combined-r01-e66f083-proof1",
+    "proofSha256": "220dd66e6571f73fa73ff79b49a85d16b3193f303610271579893d3d83833426",
+    "nativeExitSha256": "ff65cf379dd352fe0c4eda1c676acf2c329edde2979bbb8dfcf563ffd872fe22",
+    "stdoutSha256": "af321e0c7f392bee2413e8ec779291e755cad4cad23b49071cf2fc3d9539f2ed",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "testStorageScope": {
+    "format": "shipsimple-isolated-test-scope-v1",
+    "nonce": "cc7265ad-3143-4d90-b682-1432962538a4",
+    "root": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-eCjjxz",
+    "identity": {"device": "1991382611", "inode": "1688849863048234", "birthtimeNs": "1793855388071651800"},
+    "rootRetained": true,
+    "normalClosedMarkerClaimed": false
+  },
+  "shutdown": {
+    "observedLauncherPid": 93644,
+    "observedProtocolPid": 84464,
+    "observedNativeTestPid": 38656,
+    "nativeChildAndCentralLauncherExitCode": 0,
+    "ownedRunnerChildDescendantProcessCountAfter": 0,
+    "nativeFixturePorts": [53260, 53265, 53270, 53274, 53280, 53284, 53287, 53298, 53307],
+    "actualListenRemotePortZeroEntriesAfter": 0,
+    "transientPidZeroNonListenerConnectionRecordsObserved": true,
+    "allFixtureAfterHooksAwaitedServerAndApiClose": true,
+    "manualCleanupOrProcessTermination": false
+  },
+  "priorNativeRunPreserved": {
+    "checkpoint": "1e57d99a4b66e950b5a679998701198b7ffce5de",
+    "directory": "output/shipping-payment-native-r01-22322b8-proof1",
+    "proofSha256": "2e9f3f9798b31ce2075da7529c59146b5f5dcb996c4c7d79ee71a1b0db17527d",
+    "counts": {"tests": 10, "pass": 9, "fail": 1, "cancelled": 0, "skipped": 0},
+    "nativeExitCode": 1,
+    "sourceTestsRuntimeHarnessStable": true,
+    "binding": "24e82bfc080310b32ae1e4510271873ef69990fb8361bc38f826cfac73c76221",
+    "root": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-Q6Ck5W",
+    "rootRetained": true,
+    "reason": "Native source refusal was correctly non-successful but the existing API taxonomy emitted INTERNAL_ERROR500. Exact contextual target-GET mapping fixed the error type; the original409 test assertion was unchanged."
+  },
+  "acceptanceScope": {
+    "syntheticPrivateEncryptedNativeFixtureIo": true,
+    "independentSyntheticAesKeyPortableRestore": true,
+    "existingArchiveAndRestoreOnlyInOwnedFixtures": true,
+    "targetOwnerCredentialAndRestoreReviewRetained": true,
+    "outsideCarrierAndPhysicalPrinterEffects": 0,
+    "liveBusinessDataOrInstalledAppUsed": false,
+    "browserOrQaExecution": false,
+    "physicalPcOrDifferentWindowsIdentityAcceptance": false,
+    "managedNetworkPromotionFailoverAcceptance": false,
+    "performanceAcceptance": false,
+    "wholeReleaseAcceptance": false,
+    "newColdFormatIndexPruningOrCapacityActivation": false,
+    "financial64MiBLifecycleComplete": false
+  }
+}
