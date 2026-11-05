@@ -1,0 +1,90 @@
+{
+  "kind": "source-only-checkpoint",
+  "base": "3a042fce3e3ca704086c2f501fbb7c038a22b5fe",
+  "implementation": "E10 account-customer SliceA only",
+  "sourceFiles": [
+    {
+      "path": "lib/account-history-capture.mjs",
+      "bytes": 3845,
+      "sha256": "8db6a51803fe89b1fb71708724ac7dcc0568b3ab4c7ae86ee4f1073d752bd18c"
+    },
+    {
+      "path": "lib/account-customer-history-reader.mjs",
+      "bytes": 12630,
+      "sha256": "474cafdfbb2872f14e9b9e8763ca30bbe764e5826b5e19f86aa66d50207b4f81"
+    },
+    {
+      "path": "lib/account-customer-history-api.mjs",
+      "bytes": 4404,
+      "sha256": "264afadf4dc3aefcfbeaea19c545acbff5514bceab9d86f95b8c8ea3a2f2ea30"
+    },
+    {
+      "path": "lib/customer-accounts-store.mjs",
+      "bytes": 4611,
+      "sha256": "35eb067aba266b0c6ab82873a7e17f219a6688ec7232959f43594a00ed0d284c"
+    },
+    {
+      "path": "lib/customer-accounts-api.mjs",
+      "bytes": 7064,
+      "sha256": "2100a9da559f88ba4e0eef202ee21d9851ff288b413175809e580aa2631698bc"
+    },
+    {
+      "path": "lib/api.mjs",
+      "bytes": 111837,
+      "sha256": "25385ea71fc2b14275cb20abf86a1bb43a17e49d4ae94f6b04c5d4641ad41adb"
+    },
+    {
+      "path": "dist/account-customer-history-ui.mjs",
+      "bytes": 9755,
+      "sha256": "583adaffb2e92e1f371f9f2fca226681a91acfc7e1d501d354e0f50178fe240e"
+    },
+    {
+      "path": "dist/account-customer-history-ui.css",
+      "bytes": 992,
+      "sha256": "40c0f7f286abc9fc0cc275cbce0ed2ba6c5197293e7218f9cb8018f7c768b0df"
+    },
+    {
+      "path": "dist/customer-accounts-ui.mjs",
+      "bytes": 43623,
+      "sha256": "5b0bf8b564dd4eba9727c28018055d4953c7e33b80ad9bad283a39e6cbe01627"
+    },
+    {
+      "path": "tests/account-history-e10-fixture.mjs",
+      "bytes": 8801,
+      "sha256": "e592c8ba32497879be948848770ffb7cedeaa3fc5e071b537003971f83f3b7c7"
+    },
+    {
+      "path": "tests/account-history-e10.test.mjs",
+      "bytes": 15474,
+      "sha256": "a4983bb16a81643f2e56b6d3b354da57be5db1ec8f10c38682939e0fe8fe53f2"
+    }
+  ],
+  "testEntryList": [
+    "tests/account-history-e10.test.mjs"
+  ],
+  "proposedDefinitions": {
+    "total": 25,
+    "memoryModelReader": 18,
+    "actualMainMemoryHttp": 4,
+    "nativeAccountSource": 3
+  },
+  "runtimeRequired": {
+    "version": "v24.22.1",
+    "executable": "runtime/node.exe",
+    "provisionedOrExecuted": false
+  },
+  "checks": {
+    "gitDiffCheck": true,
+    "utf8AndRelativeImportTextInspection": true,
+    "moduleImports": false,
+    "constructorsExecuted": false,
+    "testsRun": false,
+    "browserRun": false,
+    "liveRead": false,
+    "outsideEffects": false
+  },
+  "nodeResult": null,
+  "browserResult": null,
+  "acceptance": false,
+  "executionRequiresRootReview": true
+}
