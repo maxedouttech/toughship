@@ -31,9 +31,7 @@
       "evidence": [
         "docs/implementation/Software-Verification-2.34.0.json",
         "docs/implementation/A01-Quick-Shipping-Cash-Intent.md",
-        "docs/implementation/Software-Verification-2.40.0.json",
-        "docs/implementation/R01-Shipment-Payment-GET-Focused-Results.md",
-        "docs/implementation/R01-Shipment-Payment-GET-Verification.json"
+        "docs/implementation/Software-Verification-2.40.0.json"
       ],
       "remaining": [
         "Physical scanner profile acceptance remains a store check."
@@ -255,7 +253,9 @@
         "docs/implementation/R01-Accounting-Reader-Closure.md",
         "docs/implementation/R01-Cart-Reader-Closure.md",
         "docs/implementation/StageA-2.40-Verification.json",
-        "docs/implementation/Software-Verification-2.40.0.json"
+        "docs/implementation/Software-Verification-2.40.0.json",
+        "docs/implementation/R01-Shipment-Payment-GET-Focused-Results.md",
+        "docs/implementation/R01-Shipment-Payment-GET-Verification.json"
       ],
       "remaining": [
         "The64MiB derived financial projection still needs the authenticated cold reader/index, original UUID lookup, pinned live crosslinks and immutable refund/invoice overlays described in the R01 design. No financial pruning is implemented.",
