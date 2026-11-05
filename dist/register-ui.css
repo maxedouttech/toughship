@@ -7,6 +7,25 @@
 @media print{.register-dialog[data-paper="4x6"]{page:registerLabel;width:3.7in!important}.register-dialog[data-paper="4x6"] .register-receipt-header strong{font-size:17pt}.register-dialog[data-paper="4x6"] .register-receipt-lines td,.register-dialog[data-paper="4x6"] .register-receipt-lines th{font-size:9pt;padding:6px 3px}.register-dialog[data-paper="4x6"] .register-totals>div{font-size:11pt}.register-dialog[data-paper="4x6"] .register-grand dd{font-size:21pt}}
 .register-discount-note{display:block;margin-top:7px;color:#38645c;font-size:14px;line-height:1.5}.register-discount-controls{max-width:390px;background:#f2f7f5;border-radius:8px;padding:0 12px}.register-discount-controls form{padding:8px 0 16px}.register-split-payment{border-top:1px solid #d6e3e7;padding-top:4px}.register-till-form{max-width:540px;padding:18px 0}.register-till-form button{width:100%}.register-dialog .register-till-form+.register-till-form{border-top:1px solid #d6e3e7}.register-dialog .register-discount-controls summary{font-size:14px}.register-dialog .checkbox-label input[type=checkbox]{display:inline-block;width:20px;min-height:20px;margin:0 10px 0 0;vertical-align:middle}
 
+@media screen{
+ #register-dialog .register-cash-calculator{margin:0 0 20px;padding:0 18px 18px;border:1px solid var(--ui-border,#c7d6d2);border-radius:14px;background:var(--ui-soft,#edf3f1);color:var(--ui-text,#223746)}
+ #register-dialog .register-cash-calculator>summary{min-height:52px;padding:14px 0;font-size:17px}
+ #register-dialog .register-cash-calculator>.field-hint{margin:0 0 18px;color:var(--ui-muted,#536974);line-height:1.5}
+ #register-dialog .register-cash-denominations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+ #register-dialog .register-cash-denominations fieldset{min-width:0;margin:0;padding:0;border:0}
+ #register-dialog .register-cash-denominations legend{width:100%;margin-bottom:8px;padding:0 0 9px;border-bottom:1px solid var(--ui-border,#c7d6d2);font-size:17px;font-weight:750}
+ #register-dialog .register-cash-denomination{display:grid;grid-template-columns:minmax(0,1fr) 108px;align-items:center;gap:10px;min-height:58px;margin:0;font-size:16px;line-height:1.4}
+ #register-dialog .register-cash-denomination>span{font-variant-numeric:tabular-nums}
+ #register-dialog .register-cash-denomination>input{width:100%;min-height:48px;margin:0;padding:9px 10px;text-align:right;font-size:18px;font-variant-numeric:tabular-nums;color:var(--ui-text,#223746);background:var(--ui-surface,#fff);border-color:var(--ui-border,#c7d6d2)}
+ #register-dialog .register-cash-denomination>input[aria-invalid=true]{outline:2px solid var(--ui-primary,#176d72);outline-offset:1px}
+ #register-dialog .register-cash-calculator-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-top:18px;padding-top:18px;border-top:1px solid var(--ui-border,#c7d6d2)}
+ #register-dialog .register-cash-calculator-footer>div{display:grid;gap:4px;font-size:15px;color:var(--ui-muted,#536974)}
+ #register-dialog .register-cash-calculator output{display:block;font-size:28px;line-height:1.3;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--ui-text,#223746)}
+ #register-dialog .register-cash-calculator-footer>button{width:auto;min-height:52px;padding:12px 16px}
+ #register-dialog .register-cash-calculator-message{margin:14px 0 0;line-height:1.5;font-size:15px;color:var(--ui-text,#223746)}
+ @media(max-width:620px){#register-dialog .register-cash-denominations{grid-template-columns:1fr;gap:18px}#register-dialog .register-cash-denomination{grid-template-columns:minmax(0,1fr) 100px}#register-dialog .register-cash-calculator-footer>button{width:100%}}
+}
+
 .register-dialog>.dialog-heading{position:sticky;top:0;z-index:3;background:#f4f7f8;padding-bottom:14px;border-bottom:1px solid #d2dfe3}
 
 .register-category-filter{display:grid;gap:7px;margin:0 0 16px;font-weight:750}.register-category-filter select{min-height:54px;padding:10px 14px;font:600 18px/1.3 Segoe UI,sans-serif;border:1px solid #b5c9cc;border-radius:8px;background:#fff;color:#163b43}
