@@ -1,0 +1,11 @@
+# Preserve an existing original-account review history
+
+This maintenance correction is based on exact `2f05759`. It adds one validator condition: when the previous shipment recorded `originalAccountReviews`, a replacement record cannot omit that property or set it to `undefined`. Both use the existing `SHIPPING_SOURCE_IMMUTABLE` code and message. Existing validation still checks the exact original row prefix, order and 32-row capacity.
+
+The omission could previously bypass the optional-property branch entirely. A pure diagnostic built genuine valid v1 reviews with the existing `manualShippingSourceReview` builder. On unchanged maintenance source, 7 of 9 checks passed; whole-property deletion and explicit undefined failed to throw. Empty replacement, reorder and changed-row attempts were already refused. Valid legacy records, unchanged history and ordinary append were already accepted.
+
+After the one-condition fix, the exact same nine tests passed with zero skipped tests. The central guarded launcher allocated a fresh retained run root. Raw before/after manifests prove all 777 tracked production-source files, four exact test/launcher files and the bundled runtime remained unchanged during the passing run. The baseline failure root and its log remain retained as well. An earlier passing run is also retained; final evidence was rerun after normalizing the sole modified production file to canonical LF text, avoiding unrelated line-ending churn in the patch. See the adjacent verification JSON for full paths, SHA-256 hashes and exact counts.
+
+This test imports only the pure source-binding module, Node's test/assert built-ins and in-memory values. It creates no store, cipher, business directory, API server or provider/device call. The existing broader shipping-source test was deliberately not added because its API/native-capable fixture is outside this pure-only diagnostic scope.
+
+No v1 record shape, original IDs, permission, native byte ceiling, historical accepted row, payment, carrier action or result-persistence semantics change. S05 terminal owner review remains a separate design proposal; no v2 production support is included. This focused proof does not claim native recovery, whole-release, physical hardware or live-carrier acceptance.

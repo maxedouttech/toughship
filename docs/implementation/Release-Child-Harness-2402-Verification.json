@@ -1,0 +1,56 @@
+{
+  "format": "shipsimple-release-child-harness-proof-v1",
+  "capturedAt": "2026-11-05T01:42:06.122162+00:00",
+  "sourceParent": "2f057597fedea5f89eb507052930c4ce005782f6",
+  "command": "C:/Users/maxwa/Documents/ShipSimple/worktrees/native-storage-safety2402/runtime/node.exe scripts/test-safety/launch.mjs --test --test-reporter=tap tests/release-child-env2402.test.mjs tests/release-foundation234.test.mjs",
+  "entryFiles": [
+    "tests/release-child-env2402.test.mjs",
+    "tests/release-foundation234.test.mjs"
+  ],
+  "namePatternFiltering": false,
+  "importsTestRegisteringSuites": false,
+  "tests": 18,
+  "passed": 18,
+  "failed": 0,
+  "skipped": 0,
+  "exitCode": 0,
+  "newFocusedChecks": 5,
+  "unchangedReleaseFoundationChecks": 13,
+  "sourceAndTestsBeforeAfterEqual": true,
+  "registeredRoot": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-J5c4hQ",
+  "rootRetained": true,
+  "manualCleanup": false,
+  "ownedFixtureLifecycle": "The unchanged release-foundation fixtures retain their existing checked synthetic temp cleanup. The new nested child source/report and registered root are retained. No manual deletion.",
+  "nestedChildReport": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-J5c4hQ/Temp/shipsimple-release-child-env2402-da1f0bf3-1a61-467b-8654-6c072570cb3a/child-scope.json",
+  "nestedChildReportSha256": "1fe412e6a67f29fd941ecd8ec3157797cc76fb26271946fbe75a4bdb890f7262",
+  "tap": "output/release-child-env2402/focused1.tap",
+  "tapSha256": "eba42ea7c73f7756863a189ba8c5cbf8df15686fbe604f52d87ceb9aef065517",
+  "sourceFileHashes": {
+    "scripts/test-safety/execution.mjs": "ae6f0b2c34c563fc40d94993bd058d85c47bc2577d7453426b5eba4e7fad8815",
+    "scripts/release/run-node-validation.mjs": "cfa47b8d219df8b433dc94c4c110cc5c02e95f9e16d821ed2b8f4761ca972138",
+    "scripts/release/run-browser-validation.mjs": "7b9bf74d71911f506982e27a3e62e03bf64c03ef58bfe3a3e725cf21f66fb739",
+    "tests/release-child-env2402.test.mjs": "a3d074024999a61bdc198a783c723c4d82e5f6fb395d709273ba97703bad0e34"
+  },
+  "preservedBoundary": [
+    "Original test descriptor, nonce, mode and root identity",
+    "NODE_OPTIONS and explicit import preload",
+    "LOCALAPPDATA/APPDATA/TEMP/TMP remain under the original registered root",
+    "Ordinary env/QA label values",
+    "process.env and default generic child behavior",
+    "Release source/test/runtime/cleanup/no-skip/no-repeat proof requirements"
+  ],
+  "removedFieldOnly": "NODE_TEST_CONTEXT, only when the controlled caller explicitly chooses omitNodeTestContext:true, after final validated child environment construction.",
+  "noBusinessRuntimeChange": true,
+  "noNativeBusinessStoreOrRealEffect": true,
+  "noQaCacheCopyOrSharedEdits": true,
+  "releaseAcceptance": false,
+  "runtime": {
+    "path": "C:/Users/maxwa/Documents/ShipSimple/worktrees/native-storage-safety2402/runtime/node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "sourceAndTestFileCount": 1751,
+  "fullProof": {
+    "path": "output/release-child-env2402/final-proof.json",
+    "sha256": "2eefcbc21f9111ad1c381233873b592f4492c8ef20d3fbde9ec95e37078e5dc1"
+  }
+}
