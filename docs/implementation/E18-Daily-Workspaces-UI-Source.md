@@ -8,6 +8,8 @@ The owner opens Store setup → Your store → Counter workspace. Four fixed cho
 
 The shell is the sole owner of shortcut placement. It moves the existing buttons, keeping their handlers and access checks. All tools remains visible for every preset. A preference update waits while a dialog, focused shortcut or open All tools menu is active. It does not close, reopen or save a task. The public workspace label contains only a preset name.
 
+The legacy shipping navigation releases its placement observer to the shell synchronously, including already queued callbacks. Existing role-specific shortcuts keep their original policy visibility. Shared preference notifications cause an original-scope read of the existing session route; only the strict four-field public choice is cached in the shell. Employee/PIN/policy/station changes invalidate that read and its owned completion. The reply never replaces the global session, settings, forms or permissions. Older revisions are ignored; a later notification during a read queues another read of that same original scope.
+
 Mailbox shortcuts open Receive package, the package collection list, or the existing mailbox rental list. They do not select a customer, renew a rental, prepare a charge, collect payment, confirm identity or release a package. Existing mail busy and dirty-change controls own navigation within that module.
 
 ## Private choices and save recovery

@@ -1,5 +1,6 @@
 import {icon} from './counter-icons.mjs';
 import {workspacePreset,validPublicWorkspaceLayout} from './workspace-layout-core.mjs';
+import {privateViewIdentity} from './private-view-scope.mjs';
 
 const ACTIVE_CART_KEY='shipsimple-active-register-cart-v1';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -48,9 +49,10 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
  const tools=refineTools(originalNav,staffProxy);
  const workspaceLabel=el('span','Standard workspace','cs-workspace-label');workspaceLabel.id='cs-workspace-label';identity.append(workspaceLabel);
  const actions={ship:'station-new-shipment',returns:'station-returns',register:'station-register',packages:'station-packages',items:'station-inventory','mail-receive':'station-mail-receive','mail-collect':'station-mail-collect','mail-renew':'station-mail-renew'};
- let navigationReady=false,layoutKey='';
+ let navigationReady=false,layoutKey='',layoutViewer=null,layoutGeneration=0,layoutHint=null,layoutRead=null,layoutAgain=false;
+ function syncLayoutIdentity(){const key=privateViewIdentity(getContext?.()?.state);if(key!==layoutViewer){layoutViewer=key;layoutGeneration++;layoutHint=null;layoutRead=null;layoutAgain=false;}return key;}
  function applyNavigation({initial=false}={}){
-  if(!navigationReady)return;const s=getContext?.()?.state,value=s?.dailyWorkspace,preset=workspacePreset(!initial&&validPublicWorkspaceLayout(value)?value.preset:'standard'),key=preset.id;
+  if(!navigationReady)return;syncLayoutIdentity();const s=getContext?.()?.state,live=s?.dailyWorkspace,value=layoutHint?.identity===layoutViewer&&validPublicWorkspaceLayout(live)&&layoutHint.value.revision>=live.revision?layoutHint.value:live,preset=workspacePreset(!initial&&validPublicWorkspaceLayout(value)?value.preset:'standard'),key=preset.id;
   if(key===layoutKey)return;
   // A changed preference never closes, replaces or moves focus in an active task.
   const focused=document.activeElement,typing=focused?.closest?.('main')&&focused.matches('input,select,textarea,[contenteditable=true]')&&(focused.isContentEditable||focused.value!==focused.defaultValue);
@@ -77,6 +79,13 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
  const state=()=>getContext?.()?.state;
  function ownerNow(s){return s?.manager?.unlocked===true&&(!Number.isFinite(s.manager.expiresAt)||s.manager.expiresAt>Date.now())&&s.staff?.ownerUnlocked!==false;}
  function allowed(){const s=state();if(!s||document.body.dataset.hubOffline==='true'||document.body.dataset.staffEntryRequired==='true'||s.staff?.signInRequired)return false;const current=s.staff?.current;if(current&&Number.isFinite(current.expiresAt)&&current.expiresAt<=Date.now())return false;if(s.staff?.enabled&&!current&&!ownerNow(s))return false;return true;}
+ // Only the public four-field display choice is retained. A shared read never
+ // installs its session, settings, permissions, customer fields or cart state.
+ async function refreshLayout(){
+  syncLayoutIdentity();if(stopped||!navigationReady||!allowed())return;if(layoutRead){layoutAgain=true;return;}const own={identity:layoutViewer,generation:layoutGeneration};layoutRead=own;
+  const current=()=>layoutRead===own&&layoutGeneration===own.generation&&privateViewIdentity(state())===own.identity&&allowed();
+  try{const reply=await api('/api/session',undefined,'GET');if(!current()||layoutAgain||privateViewIdentity(reply)!==own.identity||!validPublicWorkspaceLayout(reply.dailyWorkspace))return;const value=reply.dailyWorkspace,live=state()?.dailyWorkspace;if(validPublicWorkspaceLayout(live)&&(value.revision<live.revision||value.revision===live.revision&&value.preset!==live.preset)||layoutHint&&value.revision<layoutHint.value.revision)return;layoutHint={identity:own.identity,value:Object.freeze({version:1,revision:value.revision,preset:value.preset,configured:value.configured})};applyNavigation();renderKey='';render();}catch{/* Keep the current shortcuts; the connection controls own reconnecting. */}finally{if(layoutRead===own){layoutRead=null;if(layoutAgain){layoutAgain=false;queueMicrotask(()=>refreshLayout());}}}
+ }
  function remembered(){try{const value=sessionStorage.getItem(ACTIVE_CART_KEY);return UUID.test(value||'')?value:null;}catch{return null;}}
  function chosen(){const value=selectedId||getActiveCartId?.()||remembered();return UUID.test(value||'')?value.toLowerCase():null;}
  function viewerKey(){const s=state();return [s?.station?.id,s?.staff?.current?.id,s?.staff?.current?.expiresAt,s?.staff?.signInRequired,s?.staff?.enabled?ownerNow(s):'counter',document.body.dataset.hubOffline].join('|');}
@@ -119,13 +128,13 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
   finally{if(token===sequence){loading=false;render();}}
  }
  async function selectCart(id){if(!UUID.test(id||'')||!allowed())return false;const before=selectedId,target=id.toLowerCase(),key=viewerKey();selectedId=target;sequence++;loading=false;await refresh({force:true});if(selectedId!==target||viewerKey()!==key)return false;if(cart?.id===target&&cart.status==='open'){try{sessionStorage.setItem(ACTIVE_CART_KEY,target);}catch{}setExpanded(true);return true;}selectedId=before;sequence++;loading=false;cart=null;status='empty';await refresh({force:true});return false;}
- const stateChanged=()=>{const key=viewerKey();if(key!==viewer){sequence++;cart=null;loading=false;}refresh({force:true});};
+ const stateChanged=()=>{syncLayoutIdentity();const key=viewerKey();if(key!==viewer){sequence++;cart=null;loading=false;}refresh({force:true});};
  for(const name of ['shipsimple:state','shipsimple:staff','shipsimple:manager','shipsimple:staff-entry'])document.addEventListener(name,stateChanged);
  document.addEventListener('shipsimple:register-view',event=>{if(event.detail?.paid){sequence++;selectedId=null;cart=null;status='paid';loading=false;render();return;}if(UUID.test(event.detail?.cartId||'')){sequence++;selectedId=event.detail.cartId.toLowerCase();loading=false;}refresh({force:true});});
  document.addEventListener('shipsimple:cart-selected',event=>selectCart(event.detail?.cartId));
  document.addEventListener('shipsimple:register-paid',event=>{const paidId=event.detail?.receipt?.cartId;if(!paidId||paidId!==chosen()){refresh({force:true});return;}sequence++;selectedId=null;cart=null;status='paid';loading=false;render();});
- document.addEventListener('shipsimple:shared-update',event=>{if((event.detail?.domains||[]).some(d=>['all','register','inventory-purchasing','workspace-layouts'].includes(d)))refresh({force:true});});
+ document.addEventListener('shipsimple:shared-update',event=>{const domains=event.detail?.domains||[];if(domains.some(d=>['all','register','inventory-purchasing','workspace-layouts'].includes(d)))refresh({force:true});if(domains.some(d=>['all','workspace-layouts'].includes(d)))void refreshLayout();});
  const timer=setInterval(()=>{if(document.visibilityState==='visible')refresh();},2500);
  const fitHeader=()=>{document.documentElement.style.setProperty('--cs-header-height',Math.ceil(header.getBoundingClientRect().height)+'px');document.documentElement.style.setProperty('--cs-viewport-width',document.documentElement.clientWidth+'px');};new ResizeObserver(fitHeader).observe(header);fitHeader();refresh({force:true});
- const controller={refresh,selectCart,registerNavigation(){if(navigationReady)return;navigationReady=true;applyNavigation({initial:true});renderKey='';render();},get requestedCartId(){return allowed()?chosen():null;},get selectedCartId(){return cart?.status==='open'?cart.id:null;},disconnect(){stopped=true;sequence++;clearInterval(timer);clearTimeout(expiryTimer);primary.removeEventListener('click',taskClicked);document.removeEventListener('close',taskClosed,true);tools.disconnect();}};header.counterShell=controller;return controller;
+ const controller={refresh,selectCart,registerNavigation(){if(navigationReady)return;navigationReady=true;applyNavigation({initial:true});renderKey='';render();},get requestedCartId(){return allowed()?chosen():null;},get selectedCartId(){return cart?.status==='open'?cart.id:null;},disconnect(){stopped=true;sequence++;layoutGeneration++;layoutRead=null;layoutHint=null;clearInterval(timer);clearTimeout(expiryTimer);primary.removeEventListener('click',taskClicked);document.removeEventListener('close',taskClosed,true);tools.disconnect();}};header.counterShell=controller;return controller;
 }
