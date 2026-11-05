@@ -1,3 +1,4 @@
+import {validateHistoricalTestStorageScope} from '../../lib/test-storage-evidence.mjs';
 import {readFile,readdir,lstat,realpath} from 'node:fs/promises';
 import {createReadStream} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -6,7 +7,7 @@ import {promisify} from 'node:util';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-export const QA_FILES=Object.freeze(['lib/test-storage-scope.mjs','lib/storage-target.mjs','lib/storage-fs.mjs','lib/storage-fs-sync.mjs','lib/directory-acl-proof.mjs','scripts/test-safety/execution.mjs','scripts/test-safety/preload.mjs','scripts/test-safety/launch.mjs','scripts/qa/toolchain.mjs','scripts/qa/runner.mjs','scripts/qa/provision.mjs','scripts/qa/read-browser-version.ps1','tools/qa/package.json','tools/qa/package-lock.json','tools/qa/policy.json','tools/qa/package-files.json','tools/qa/browser-win32-x64-files.json','scripts/release/audit-windows-package.ps1','scripts/release/browser-isolation.mjs','scripts/release/release-content.json','scripts/release/release-paths.ps1','scripts/release/release-proof.mjs','scripts/release/run-browser-validation.mjs','scripts/release/run-node-validation.mjs','scripts/release/update-standalone.ps1','scripts/release/validate-release.mjs','scripts/release/verify-signed-release.mjs','scripts/release/write-provenance.mjs','scripts/package-windows.ps1']);
+export const QA_FILES=Object.freeze(['lib/test-storage-evidence.mjs','lib/test-storage-scope.mjs','lib/storage-target.mjs','lib/storage-fs.mjs','lib/storage-fs-sync.mjs','lib/directory-acl-proof.mjs','scripts/test-safety/execution.mjs','scripts/test-safety/preload.mjs','scripts/test-safety/launch.mjs','scripts/qa/toolchain.mjs','scripts/qa/runner.mjs','scripts/qa/provision.mjs','scripts/qa/read-browser-version.ps1','tools/qa/package.json','tools/qa/package-lock.json','tools/qa/policy.json','tools/qa/package-files.json','tools/qa/browser-win32-x64-files.json','scripts/release/audit-windows-package.ps1','scripts/release/browser-isolation.mjs','scripts/release/release-content.json','scripts/release/release-paths.ps1','scripts/release/release-proof.mjs','scripts/release/run-browser-validation.mjs','scripts/release/run-node-validation.mjs','scripts/release/update-standalone.ps1','scripts/release/validate-release.mjs','scripts/release/verify-signed-release.mjs','scripts/release/write-provenance.mjs','scripts/package-windows.ps1']);
 export const QA_ROOT=fileURLToPath(new URL('../../',import.meta.url));
 const run=promisify(execFile),SHA=/^[a-f0-9]{64}$/;
 export const qaFail=message=>{throw Object.assign(Error(message+' Use the bundled runtime: runtime/node.exe scripts/qa/provision.mjs --npm-cli PATH_TO_REVIEWED_NPM_10_9_2.'),{code:'QA_TOOLCHAIN_INVALID'});};
@@ -80,6 +81,7 @@ export async function verifyQaIdentity(sourceRoot,identity){requireQa(identity?.
 export function qaProvenanceIdentity(identity){const value=structuredClone(identity);delete value.browser.executablePath;return {...value,format:'shipsimple-qa-provenance-identity-v1',privateExecutionProofRequired:true};}
 export async function hasQaPolicy(sourceRoot){try{await lstat(path.join(sourceRoot,'tools/qa/policy.json'));return true;}catch(e){if(e.code==='ENOENT')return false;throw e;}}
 export async function verifyQaRunEvidence(sourceRoot,evidence){
+ if(evidence&&Object.hasOwn(evidence,'testStorageScope'))validateHistoricalTestStorageScope(evidence.testStorageScope);
  requireQa(evidence?.format==='shipsimple-qa-run-v1'&&evidence.before?.format==='shipsimple-qa-identity-v1'&&JSON.stringify(evidence.before)===JSON.stringify(evidence.after),'QA before/after identity is missing or changed.');
  const b=evidence.before.browser;requireQa(b&&['managed','system-chrome'].includes(b.mode),'QA browser mode is missing.');
  const environment=b.mode==='system-chrome'?{SHIPSIMPLE_QA_BROWSER_MODE:'system-chrome',SHIPSIMPLE_QA_SYSTEM_CHROME:b.executablePath,SHIPSIMPLE_QA_ACCEPTANCE_LABEL:b.acceptanceLabel}:{SHIPSIMPLE_QA_BROWSER_MODE:'managed'};
