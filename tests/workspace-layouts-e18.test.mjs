@@ -6,7 +6,8 @@ import {SETTINGS_WORKING_BYTES,OWNER_RECOVERY_RESERVE_BYTES,MAX_SETTINGS_BYTES,s
 import {buildCapacityRegistry} from '../lib/capacity-registry.mjs';
 import {staffPermission} from '../lib/staff-permissions.mjs';
 import {isReadOnlyBusinessRequest,continuityRequestEffects,storeNetworkChangeDomains} from '../lib/business-route-effects.mjs';
-import {createCounterWorkspaceLayouts,validateCounterWorkspaceLayouts,validateCounterWorkspaceLayoutLinks,publicCounterWorkspaceLayout,counterWorkspaceLayoutMetrics,WORKSPACE_LAYOUT_LIMITS} from '../lib/counter-workspace-layouts.mjs';
+import {createCounterWorkspaceLayouts,validateCounterWorkspaceLayouts,validateCounterWorkspaceLayoutLinks,publicCounterWorkspaceLayout,counterWorkspaceLayoutMetrics,WORKSPACE_LAYOUT_LIMITS,workspaceLayoutHash} from '../lib/counter-workspace-layouts.mjs';
+import {workspaceSubmissionFingerprint} from '../dist/workspace-layout-core.mjs';
 const copy=structuredClone;
 function fixture(){const people=[{id:randomUUID(),name:'Synthetic A',role:'supervisor',active:true,pinHash:'SYNTHETIC PRIVATE HASH'},{id:randomUUID().toUpperCase(),name:'Synthetic B',role:'counter',active:false,pinHash:'SYNTHETIC OTHER PRIVATE HASH'}],store=createMemoryStore(),service=createCounterWorkspaceLayouts({store});let live=true,who={kind:'staff',staffId:people[0].id,name:people[0].name,role:people[0].role},station={stationId:randomUUID(),stationName:'Synthetic Register'};const access={check:()=>live,staffNow:()=>({people}),actorNow:()=>who,stationNow:()=>station};const payload=(expectedRevision=0,extra={})=>({requestId:randomUUID(),expectedRevision,defaultPreset:'shipping',assignments:[{staffId:people[1].id,preset:'mailbox'}],confirmed:true,...extra});return{people,store,service,access,payload,lock:()=>live=false,actor:value=>who=value,station:value=>station=value};}
 test('absent preferences preserve Standard and expose no other employee assignment or recent owner history',()=>{
@@ -20,6 +21,16 @@ test('same original request recovers its receipt while later changes remain curr
 });
 test('windowed recent results are honest: old receipt404 and old expected revision409 after more than100 saves',async()=>{
  const f=fixture(),first=f.payload();await f.service.save(first,f.access);for(let revision=1;revision<=105;revision++)await f.service.save(f.payload(revision,{defaultPreset:revision%2?'standard':'shipping',assignments:[]}),f.access);const current=f.service.status(f.access).state;assert.equal(current.revision,106);assert.equal(current.requests.length,WORKSPACE_LAYOUT_LIMITS.requests);assert.throws(()=>f.service.receipt(first.requestId,f.access),{code:'WORKSPACE_LAYOUT_RECEIPT_MISSING'});await assert.rejects(f.service.save(first,f.access),{code:'WORKSPACE_LAYOUT_CHANGED'});assert.equal(f.store.read().counterWorkspaceLayouts.revision,106);
+});
+test('browser recovery fingerprint matches the exact canonical saved payload and distinguishes a reused recent UUID after pruning',async()=>{
+ const f=fixture(),first=f.payload(0,{assignments:[{preset:'retail',staffId:f.people[0].id},{preset:'mailbox',staffId:f.people[1].id}]});
+ const fingerprint=await workspaceSubmissionFingerprint(first),saved=await f.service.save(first,f.access),normalized={...first,assignments:[...first.assignments].sort((a,b)=>a.staffId<b.staffId?-1:a.staffId>b.staffId?1:0)};
+ assert.equal(fingerprint,workspaceLayoutHash(normalized));assert.equal(fingerprint,saved.receipt.fingerprint);assert.equal(await workspaceSubmissionFingerprint({...first,assignments:[...first.assignments].reverse()}),fingerprint);
+ for(const changed of [{...first,expectedRevision:1},{...first,defaultPreset:'retail'},{...first,assignments:[]}])assert.notEqual(await workspaceSubmissionFingerprint(changed),fingerprint);
+ for(let revision=1;revision<=100;revision++)await f.service.save(f.payload(revision,{assignments:[]}),f.access);
+ assert.throws(()=>f.service.receipt(first.requestId,f.access),{code:'WORKSPACE_LAYOUT_RECEIPT_MISSING'});
+ const reused={...first,expectedRevision:101,defaultPreset:'standard'},replacement=await f.service.save(reused,f.access);assert.equal(replacement.receipt.id,first.requestId);assert.notEqual(replacement.receipt.fingerprint,fingerprint);assert.equal(replacement.receipt.fingerprint,await workspaceSubmissionFingerprint(reused));
+ await assert.rejects(f.service.save(first,f.access),{code:'WORKSPACE_LAYOUT_REQUEST_CONFLICT'});assert.equal(f.store.read().counterWorkspaceLayouts.revision,102);
 });
 test('concurrent registers cannot both replace the same original choices revision',async()=>{
  const f=fixture(),results=await Promise.allSettled([f.service.save(f.payload(),f.access),f.service.save(f.payload(0,{defaultPreset:'retail'}),f.access)]);assert.equal(results.filter(row=>row.status==='fulfilled').length,1);assert.equal(results.find(row=>row.status==='rejected').reason.code,'WORKSPACE_LAYOUT_CHANGED');assert.equal(f.store.read().counterWorkspaceLayouts.requests.length,1);
