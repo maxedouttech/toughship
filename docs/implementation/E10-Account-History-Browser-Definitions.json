@@ -257,6 +257,24 @@
     "originalSessionAndPolicyUnchanged": true,
     "all105GenuineApiInvoices": true,
     "noRetryOrFakeClockOrDeadlineChange": true,
-    "executed": false
-  }
+    "executed": true,
+    "executionSource": "bf62066e86578626e1c328c38f496d476b4b5ccf"
+  },
+  "finalFocusedValidation": {
+    "sourceCommit": "bf62066e86578626e1c328c38f496d476b4b5ccf",
+    "nodePassed": 30,
+    "browserPassed": 60,
+    "counts": {
+      "main": 30,
+      "controlled": 30,
+      "total": 60
+    },
+    "standardVerifier": true,
+    "allPreservationTrue": true,
+    "all15PortsClosed": true,
+    "record": "docs/implementation/E10-Account-History-Verification.json",
+    "rawOfficialProof": "output/e10-currentbf6-r4/browser-proof.json",
+    "wholeReleaseAcceptance": false
+  },
+  "sourceOnlyFieldScope": "Original source-definition phase; later execution is explicitly recorded in finalFocusedValidation."
 }
