@@ -1,0 +1,64 @@
+{
+  "format": "shipsimple-cancellation-policy-pure-verification-v1",
+  "sourceCommit": "8cf1380e7289f5f36f960f239d7e8d7b3e7cef59",
+  "parentCommit": "59ba04e710f9610e75c7badc4b373845aefa8122",
+  "scope": "Unused pure record policy and prospective same-job typed request reservation only",
+  "activated": false,
+  "node": {
+    "reporter": "tap",
+    "tests": 125,
+    "passed": 125,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "nativeLauncherExitCode": 0,
+    "testChildExitCodePropagatedByLauncher": 0,
+    "exitCapturedDurablyBeforeTotalsParser": true,
+    "entryDefinitionBreakdown": {
+      "policyAndReservation": 38,
+      "v1ExtractionParity": 19,
+      "reviewRetention": 9,
+      "modernModel": 39,
+      "legacyModel": 20
+    },
+    "entries": [
+      "tests/cancellation-operational-policy-s05.test.mjs",
+      "tests/shipping-source-v1-extraction-s05.test.mjs",
+      "tests/original-account-review-retention2402.test.mjs",
+      "tests/cancellation-owner-model-s05.test.mjs",
+      "tests/cancellation-owner-legacy-model-s05.test.mjs"
+    ],
+    "nameFilters": false,
+    "importedRegisteringSuites": false,
+    "productionRawByteHashCount": 825,
+    "testLauncherPolicyRawByteHashCount": 9,
+    "sourceTestLauncherRuntimeStable": true,
+    "manifestSha256": "d4341976ebe25826aa06c2babf678db39dd38225fb0e0b9db5ff345c46f0d256",
+    "cmdNormalization": false,
+    "documentationInManifest": false,
+    "originalRegisteredRoot": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-x8zzON",
+    "rootRetained": true,
+    "scopeDescriptorCaptured": false,
+    "fullExecutionClosureReceiptClaimed": false,
+    "historicalQaProofClaimed": false
+  },
+  "runtime": {
+    "path": "runtime/node.exe",
+    "version": "24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "businessStorageFactories": 0,
+  "businessApiServers": 0,
+  "providerCalls": 0,
+  "deviceCalls": 0,
+  "browserActions": 0,
+  "manualCleanup": false,
+  "retry": false,
+  "artifacts": {
+    "output/s05-policy-pure-tap.log": "700ab1d66d13212a40ec547766fdb24ef067783fbd4c886e80e77ad6d4e4bd4e",
+    "output/s05-policy-pure-exit.json": "0a575203de87a7b0eda3eee2f5111cb2f1bdef5a080392b7c3b843148a65d9bd",
+    "output/s05-policy-pure-before.json": "d4341976ebe25826aa06c2babf678db39dd38225fb0e0b9db5ff345c46f0d256",
+    "output/s05-policy-pure-after.json": "d4341976ebe25826aa06c2babf678db39dd38225fb0e0b9db5ff345c46f0d256"
+  }
+}
