@@ -1,0 +1,85 @@
+{
+  "format": "shipsimple-e09-reference-integration-diagnostic-v1",
+  "capturedAt": "2026-11-05T01:28:44.392758+00:00",
+  "sourceParent": "fc34cd2e6792cdc36a6452db1998f1a40bb9e9ea",
+  "command": "C:/Users/maxwa/Documents/ShipSimple/worktrees/native-storage-safety2402/runtime/node.exe scripts/test-safety/launch.mjs --test --test-reporter=tap tests/e09-reference-integration241.test.mjs",
+  "entryFiles": [
+    "tests/e09-reference-integration241.test.mjs"
+  ],
+  "importsTestRegisteringSuites": false,
+  "expectedInvariantFailures": true,
+  "releaseAcceptance": false,
+  "tests": 7,
+  "passed": 5,
+  "failed": 2,
+  "skipped": 0,
+  "exitCode": 1,
+  "sourceAndTestsBeforeAfterEqual": true,
+  "registeredRoot": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-hY8JfU",
+  "rootRetained": true,
+  "manualCleanup": false,
+  "tap": "output/e09-reference-integration241/diagnostic2.tap",
+  "tapSha256": "53e3437649d45d805240b160e89323408e58fd375727869c050fe1aa90d63c50",
+  "effects": {
+    "outsideFetch": 0,
+    "email": 0,
+    "print": 0,
+    "drawer": 0,
+    "nativeBusinessStorage": 0
+  },
+  "constructors": "createMemoryStore/createMemoryShipmentStore; createRegisterStore/createMailServicesStore/createStaffStore/createWorkDraftsStore all explicit memory:true. No native helper, backup, or unsupported memory option.",
+  "validation": [
+    "validateRegisterState",
+    "validateMailServicesSnapshot",
+    "validateStaffSnapshot",
+    "validateWorkDraftsSnapshot",
+    "validateWorkDraftsLinks",
+    "validatePickupBundleLinks"
+  ],
+  "findings": [
+    {
+      "route": "POST /api/mail-services/pickups/review",
+      "expected": 409,
+      "actual": 200,
+      "effect": "Adopts lowercase case-peer names/source fingerprint in a new review; no custody/charge/financial mutation.",
+      "cause": "E09 readSelection uses raw get callback."
+    },
+    {
+      "route": "POST /api/mail-services/pickups/finish (identical original accepted request)",
+      "expected": 200,
+      "actual": 409,
+      "code": "MAIL_SERVICE_REFERENCE_AMBIGUOUS",
+      "effect": "Exact original GET receipt still recovers; identical idempotent finish is blocked after a new case peer. Original custody/payment unchanged.",
+      "cause": "Main mail API enters selected-parent admission even after finding the prior bundle receipt."
+    }
+  ],
+  "positiveControls": [
+    "Ambiguous prepare refused before any charge/source/custody mutation; lowercase409 and uppercase strict-grammar400 remain honest.",
+    "Ambiguous lease detail refuses, unrelated original rental works.",
+    "Unique same-customer two-box pickup succeeds with one genuine canonical $4.00 cash storage sale, typed signature, private draft, original receipt and exact repeat.",
+    "New case peer after genuine payment refuses new finish and preserves original sale/custody.",
+    "Actual main CSRF and ended employee block new preparation."
+  ],
+  "sourceFileHashes": {
+    "tests/e09-reference-integration241.test.mjs": "fed4f3d3976ba380a79d87d248dcc2a34baacd8f5f4b9a2489b965883b4790fe"
+  },
+  "productionChanges": false,
+  "earlierRun": {
+    "tap": "diagnostic1.tap",
+    "tests": 7,
+    "passed": 0,
+    "failed": 7,
+    "root": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-N1O5oc",
+    "reason": "Synthetic lease setup omitted its required authorizationConfirmed attestation; failure occurred before any server setup. Corrected test input only; no scope/policy rejection.",
+    "retained": true
+  },
+  "runtime": {
+    "path": "C:/Users/maxwa/Documents/ShipSimple/worktrees/native-storage-safety2402/runtime/node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "sourceFileCount": 1884,
+  "fullProof": {
+    "path": "output/e09-reference-integration241/diagnostic-proof.json",
+    "sha256": "57d1a4374c1452929efa457f180954c8c4a48248c6053a43191219a74b7f759c"
+  }
+}

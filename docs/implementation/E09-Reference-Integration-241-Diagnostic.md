@@ -1,0 +1,16 @@
+# Grouped pickup and selected-original reference integration diagnostic
+
+Source: exact combined Next `fc34cd2e6792cdc36a6452db1998f1a40bb9e9ea`. Production files are unchanged. One explicit memory-only actual-main entry exercises genuine canonical Register/mail/staff/private-draft records, full original compatibility/link validators, real staff/owner/CSRF/release HTTP admission and forbidden outside/equipment adapters. No native helper, backup, external account or physical handover is used.
+
+The bounded diagnostic finishes with **5/7 passing controls and two failed intended invariants**. This is a finding packet, not passing feature/release acceptance.
+
+1. New group review returns HTTP 200 with the lowercase package peer's names and review fingerprint despite a fully validated case-distinct package pair. Preparation and final new custody are protected by the maintenance selected-parent gate, so this review does not change charges, payment or custody. The E09 reducer still receives the raw `get` callback.
+2. An exact accepted two-box pickup can be read by its original request GET after an unused case peer appears. Identical POST finish instead returns HTTP 409 `MAIL_SERVICE_REFERENCE_AMBIGUOUS`, because its API path re-enters new selected-parent admission despite having found the original receipt. The accepted receipt, original payment and custody remain unchanged.
+
+Passing controls prove ambiguous preparation refuses before any fee/source/custody write, an ambiguous rental selection refuses while an unrelated rental works, normal unique two-box pickup uses one genuine $4.00 cash storage sale and one signature/draft/receipt, a case peer after paid review blocks a new finish without losing payment or releasing anything, and CSRF/ended-employee checks still deny new preparation. Uppercase bundle input retains its existing strict HTTP 400 grammar refusal; no global ID normalization is changed or claimed.
+
+The same full canonical and original-link validators run before and after every fixture. Refused operations preserve exact source hashes. The positive pickup retains exact original sale links and idempotency. Actual email, outside fetch, printing, drawer effects and native business storage are zero. All 1,884 selected source/test hashes and the exact Node 24.22.1 hash match before/after.
+
+The central launcher retains `C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-hY8JfU`; every created server/API closes in its registered fixture lifecycle. The earlier `N1O5oc` log/root is also retained: its synthetic lease omitted the normal authorization attestation and failed before server setup. No policy rejection, cleanup or rejected-action retry occurred. All old protected residues are untouched.
+
+Proposed bounded follow-up, not implemented here: use the existing selected-record callback for E09's fresh package lookup; let a known exact finish use the existing actor/fingerprint-checked original receipt branch before new parent-source admission. Preserve raw IDs/history, all new-operation payment/lease/station/native guards, and the unchanged post-commit truth boundary. Root must review the finding and authorize any production delta.
