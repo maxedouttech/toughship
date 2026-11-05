@@ -1,0 +1,97 @@
+{
+  "format": "shipsimple-original-import-feedback-diagnostic-v1",
+  "sourceParent": "3796dd3fc1537543a2c3ba7d45433049a78af02a",
+  "capturedAt": "2026-11-05T02:00:04.561026+00:00",
+  "registeredRoot": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-ApUASu",
+  "rootRetained": true,
+  "productionChanges": false,
+  "sourceTestsRuntimeStable": true,
+  "qaBeforeAfterStable": true,
+  "command": "runtime/node.exe scripts/test-safety/launch.mjs tests/import-recovery2402-run.mjs",
+  "passedSemanticChecks": 10,
+  "controlledChecks": 9,
+  "findingCount": 1,
+  "exitCode": 1,
+  "releaseAcceptance": false,
+  "finding": "Original accepted import recovery is correct, but a real queued shared list reload erases its confirmation.",
+  "outcome": {
+    "importPosts": 1,
+    "receiptReads": 1,
+    "completePosts": 1,
+    "status": "",
+    "statusHidden": true,
+    "view": "list",
+    "itemCount": 1,
+    "stock": 5,
+    "originalItemIdRetained": true,
+    "originalDraftActive": false,
+    "saveButtons": 0,
+    "expectedConfirmationVisible": false,
+    "expectedConfirmationObserved": true
+  },
+  "heldChange": {
+    "domains": [
+      "work-drafts",
+      "register"
+    ],
+    "revision": 20
+  },
+  "summary": {
+    "path": "output/playwright/import-recovery2402-summary.json",
+    "sha256": "b04167928e3a4caeb3a8a87afdc839cbb5dae8de40f4ac682b260717fcac0de2"
+  },
+  "log": {
+    "path": "output/import-recovery2402/diagnostic1.log",
+    "sha256": "3e9ba5e8c1420c9a02492804eabd61aa8337fa83fb4651798f659e4d44c3028c"
+  },
+  "closure": {
+    "ownedResourcesOnly": true,
+    "exitCode": 0,
+    "allPortsClosed": true,
+    "ports": [
+      {
+        "origin": "http://127.0.0.1:51101",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:51102",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:51103",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:51114",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "https://127.0.0.1:51100",
+        "closed": true,
+        "tcpProbe": true
+      }
+    ]
+  },
+  "preservation": {
+    "sourceStable": true,
+    "testsStable": true,
+    "unrelatedPreserved": true,
+    "devicePreserved": true,
+    "browserClosed": true
+  },
+  "businessStorage": "Explicit memory records; actual ephemeral in-memory Windows TLS crypto/three loopback runtimes, no protected business files/certificate trust/equipment/outside requests.",
+  "manualCleanup": false,
+  "sourceFileCount": 1752,
+  "runtime": {
+    "path": "C:/Users/maxwa/Documents/ShipSimple/worktrees/import-recovery2402/runtime/node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "fullProof": {
+    "path": "output/import-recovery2402/diagnostic-proof.json",
+    "sha256": "07625578d0226595b88c3a168341902d9660b71a1199bd2e8fe61576fc98e299"
+  }
+}

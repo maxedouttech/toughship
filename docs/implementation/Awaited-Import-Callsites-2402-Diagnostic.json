@@ -1,0 +1,256 @@
+{
+  "format": "shipsimple-awaited-import-callsite-diagnostic-v1",
+  "sourceRevision": "f0d137c9fc49e2498f0c7e7532de79e29f26a1e3",
+  "sourceTestsRuntimeStable": true,
+  "acceptancePass": false,
+  "productionChanged": false,
+  "identifierNormalNotRunYet": true,
+  "capturedAt": "2026-11-05T02:39:10.172758+00:00",
+  "boundFiles": 1756,
+  "proof": {
+    "path": "output/import-recovery2402/callsite-partial-baseline-proof.json",
+    "sha256": "9d06aefc5227e729e0c0653057bb33a5a3171314cf6a12618076463be367c26b"
+  },
+  "runs": [
+    {
+      "mode": "inventory-normal",
+      "summary": {
+        "path": "output/playwright/import-callsite2402-inventory-normal-baseline1-summary.json",
+        "sha256": "c40248d89b935265e0dd736cd879b04c8588dbfd1558673a37b849aaf54ecd60"
+      },
+      "log": {
+        "path": "output/import-recovery2402/callsite-inventory-normal-baseline1.log",
+        "sha256": "8daad7ae799fd86b9730199f0a532648a9a8738cfccefef772a61f2dbbaccbb8"
+      },
+      "qaStable": true,
+      "sourceStable": true,
+      "testsStable": true,
+      "businessPreserved": true,
+      "devicePreserved": true,
+      "browserClosed": true,
+      "closure": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:52901",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:52902",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:52903",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:52914",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "https://127.0.0.1:52900",
+            "closed": true,
+            "tcpProbe": true
+          }
+        ]
+      },
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-BdQqUZ",
+      "passed": 4,
+      "failed": 1,
+      "error": "Error: Old accepted completion preserves the newer current editor and exact typing\n    at ok (evalmachine.<anonymous>:3:31)\n    at evalmachine.<anonymous>:18:1678\n    at async evalmachine.<anonymous>:3:20\n    at async C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:70028:13\n    at async waitForCompletion (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:66237:15)\n    at async _Tab._raceAgainstModalStates (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:67387:18)\n    at async _Tab.waitForCompletion (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:67394:9)\n    at async Object.handle (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:70024:11)\n    at async BrowserBackend.callTool (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:68359:11)\n    at async connection.onmessage (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:77090:29)",
+      "originalCompletion": {
+        "payload": {
+          "epoch": "400e921e-bc10-4aa9-ba60-99947c4de9a8",
+          "requestId": "60ddb2c6-2fe5-41d8-bebf-4151aa90d075",
+          "confirmed": true,
+          "result": {
+            "kind": "inventory_import",
+            "id": "bbac2aab-9033-494c-a67c-18535359031c"
+          },
+          "draftId": "1c8b1cbf-1c43-4195-825c-d0afb104c704",
+          "expectedRevision": 2,
+          "leaseId": "ae0bb811-9338-454e-9340-431a87934df7"
+        },
+        "status": 200
+      },
+      "canonicalBefore": {
+        "item": {
+          "id": "00e0f861-6b58-491a-8d9d-83d4f6992776",
+          "name": "Synthetic normal accepted inventory callsite",
+          "category": "products",
+          "unitPriceCents": 150,
+          "barcode": "",
+          "trackStock": true,
+          "stockQuantity": 5,
+          "reorderPoint": 1,
+          "active": true
+        },
+        "aliases": []
+      },
+      "newCurrent": {
+        "draftId": "b0085dc3-e80f-4a55-810b-e288cc7704f0",
+        "data": {
+          "version": 1,
+          "sourceRows": [
+            {
+              "line": 2,
+              "editable": true,
+              "fields": {
+                "item_id": "",
+                "item_name": "Synthetic newer inventory source inventory-normal",
+                "category": "products",
+                "selling_price": "1.50",
+                "barcode": "",
+                "track_stock": "yes",
+                "stock_quantity": "5",
+                "low_stock_at": "1",
+                "unit_cost": "",
+                "active": "yes",
+                "retail_category": ""
+              }
+            }
+          ],
+          "editor": {
+            "line": 2,
+            "fields": {
+              "item_name": "SYNTHETIC-NEW-CURRENT-inventory-normal",
+              "category": "products",
+              "selling_price": "1.50",
+              "barcode": "",
+              "track_stock": "yes",
+              "stock_quantity": "5",
+              "low_stock_at": "1",
+              "unit_cost": "",
+              "active": "yes",
+              "retail_category": ""
+            }
+          }
+        },
+        "before": {
+          "inventoryView": "import-editor",
+          "inventoryName": "SYNTHETIC-NEW-CURRENT-inventory-normal",
+          "extraCode": null,
+          "codeStatus": "",
+          "itemStatus": ""
+        },
+        "reads": 3,
+        "staffId": "8319fd6c-5fd8-450c-a0aa-bb90f11a008a",
+        "signInKey": "04e60c276c087e4b4a46e6ee7849b4ef1dae8a6f007dcd35c0875dfa456b912c"
+      },
+      "after": {
+        "dom": {
+          "inventoryView": "list",
+          "inventoryName": null,
+          "extraCode": null,
+          "codeStatus": "",
+          "itemStatus": "Inventory saved to the shared store. 1 added, 0 updated. You can edit an item or choose Stop selling below."
+        },
+        "reads": 3,
+        "businessPosts": 1,
+        "completePosts": 1,
+        "privateData": {
+          "version": 1,
+          "sourceRows": [
+            {
+              "line": 2,
+              "editable": true,
+              "fields": {
+                "item_id": "",
+                "item_name": "Synthetic newer inventory source inventory-normal",
+                "category": "products",
+                "selling_price": "1.50",
+                "barcode": "",
+                "track_stock": "yes",
+                "stock_quantity": "5",
+                "low_stock_at": "1",
+                "unit_cost": "",
+                "active": "yes",
+                "retail_category": ""
+              }
+            }
+          ],
+          "editor": {
+            "line": 2,
+            "fields": {
+              "item_name": "SYNTHETIC-NEW-CURRENT-inventory-normal",
+              "category": "products",
+              "selling_price": "1.50",
+              "barcode": "",
+              "track_stock": "yes",
+              "stock_quantity": "5",
+              "low_stock_at": "1",
+              "unit_cost": "",
+              "active": "yes",
+              "retail_category": ""
+            }
+          }
+        },
+        "staffId": "8319fd6c-5fd8-450c-a0aa-bb90f11a008a",
+        "signInKey": "04e60c276c087e4b4a46e6ee7849b4ef1dae8a6f007dcd35c0875dfa456b912c"
+      }
+    },
+    {
+      "mode": "identifier-recovery",
+      "summary": {
+        "path": "output/playwright/import-callsite2402-identifier-recovery-baseline1-summary.json",
+        "sha256": "f0908c26acc8fe459daed0f8a6d868d6dfcf042ca8e87ad502bfa51db42ec43e"
+      },
+      "log": {
+        "path": "output/import-recovery2402/callsite-identifier-recovery-baseline1.log",
+        "sha256": "4e1c4fff25d4871f3dcdb57d0d60305c9cfbf53e0c5afc285962b8a82b808b4b"
+      },
+      "qaStable": true,
+      "sourceStable": true,
+      "testsStable": true,
+      "businessPreserved": true,
+      "devicePreserved": true,
+      "browserClosed": true,
+      "closure": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:52985",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:52986",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:52987",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:52998",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "https://127.0.0.1:52984",
+            "closed": true,
+            "tcpProbe": true
+          }
+        ]
+      },
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-X5ifo0",
+      "passed": 2,
+      "failed": 1,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#fast-more-summary')\u001b[22m\n\u001b[2m    - locator resolved to <summary id=\"fast-more-summary\" aria-controls=\"cs-tools-content\">\u2026</summary>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 \u00d7 waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is inert\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 \u00d7 waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is inert\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    23 \u00d7 waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is inert\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at inventory (evalmachine.<anonymous>:5:278)\n    at async evalmachine.<anonymous>:14:551\n    at async evalmachine.<anonymous>:3:20\n    at async C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:70028:13",
+      "originalCompletion": null,
+      "canonicalBefore": null,
+      "newCurrent": null,
+      "after": null
+    }
+  ]
+}

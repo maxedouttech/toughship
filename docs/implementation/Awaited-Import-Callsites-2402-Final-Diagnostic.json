@@ -1,0 +1,388 @@
+{
+  "format": "shipsimple-import-await-consumer-final-diagnostic-v1",
+  "sourceRevision": "ca15bfb7901ba742ef6a0458da8680b241fc2c0d",
+  "sourceTestsRuntimeStable": true,
+  "ownedNodeProcessesAfterRuns": 0,
+  "earlierInventoryDiagnostic": {
+    "path": "output/import-recovery2402/callsite-partial-baseline-proof.json",
+    "sha256": "9d06aefc5227e729e0c0653057bb33a5a3171314cf6a12618076463be367c26b"
+  },
+  "allThreeRemainingAwaitedSitesReproduced": true,
+  "acceptancePass": false,
+  "capturedAt": "2026-11-05T02:54:39.868338+00:00",
+  "boundFiles": 1756,
+  "proof": {
+    "path": "output/import-recovery2402/awaited-consumer-diagnostic-proof.json",
+    "sha256": "355f24647d852f47af4907a5f8845f06454553994b8406a46e3cb03a56f2eae0"
+  },
+  "runs": [
+    {
+      "mode": "identifier-modal",
+      "outcome": "privacy prerequisite healthy",
+      "summary": {
+        "path": "output/playwright/import-callsite2402-identifier-modal-fixed2-summary.json",
+        "sha256": "f89cf7b5a77a1841c278cf0870cfb0db9cb8a53761b5981ca49fc87ad7463a93"
+      },
+      "log": {
+        "path": "output/import-recovery2402/callsite-identifier-modal-fixed2.log",
+        "sha256": "b7e9a12ab690ef4613cebf1d4593e392efb6bd6df18caa4b8da418013561ad33"
+      },
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-REoVZw",
+      "qaStable": true,
+      "sourceStable": true,
+      "testsStable": true,
+      "businessPreserved": true,
+      "devicePreserved": true,
+      "browserClosed": true,
+      "closure": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:54437",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:54438",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:54439",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:54450",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "https://127.0.0.1:54436",
+            "closed": true,
+            "tcpProbe": true
+          }
+        ]
+      },
+      "passed": 7,
+      "failed": 0,
+      "originalCompletion": {
+        "payload": {
+          "epoch": "a640d576-af87-4c96-91b6-c5311f73b366",
+          "requestId": "08f6bacd-9c3f-40df-a062-eabf8aad071e",
+          "confirmed": true,
+          "result": {
+            "kind": "identifier_import",
+            "id": "b0540985-e666-4d75-9af5-3436047d4731"
+          },
+          "draftId": "9e1484b9-86c8-4b9b-a4af-d1e1a6093941",
+          "expectedRevision": 5,
+          "leaseId": "6c072299-7c86-46d3-942f-091e00293f64"
+        },
+        "status": 200
+      },
+      "newerDraft": {
+        "id": "48b713a1-ba0e-4a7d-9e71-f2f9f0e9e81c",
+        "data": {
+          "version": 1,
+          "csv": "\ufeffitem_id,current_barcode,extra_barcode,type,units_per_scan,supplier_name,supplier_sku\r\n\"\",\"\",\"\",\"unit\",\"1\",\"\",\"\"\r\n",
+          "fileName": "Extra product codes.csv",
+          "edits": [
+            {
+              "line": 2,
+              "fields": {
+                "item_id": "88022685-756b-47dc-8831-1723a618f6c9",
+                "current_barcode": "",
+                "extra_barcode": "SYNTHETIC-B-MODAL-NEW",
+                "type": "unit",
+                "units_per_scan": "1",
+                "supplier_name": "",
+                "supplier_sku": ""
+              }
+            }
+          ],
+          "removedLines": []
+        }
+      },
+      "newCurrent": null,
+      "after": null,
+      "error": null
+    },
+    {
+      "mode": "identifier-recovery",
+      "outcome": "confirmed stale completion consumer",
+      "summary": {
+        "path": "output/playwright/import-callsite2402-identifier-recovery-target1-summary.json",
+        "sha256": "69a77727c4d263621d95c4d7621f2da7b93825267c244f415d1e7a8c39a34cfe"
+      },
+      "log": {
+        "path": "output/import-recovery2402/callsite-identifier-recovery-target1.log",
+        "sha256": "0a8e44ce246397fe9a98dc8ac4ccae6119672b414f298550eefe9077f27b60fd"
+      },
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-VpnAFM",
+      "qaStable": true,
+      "sourceStable": true,
+      "testsStable": true,
+      "businessPreserved": true,
+      "devicePreserved": true,
+      "browserClosed": true,
+      "closure": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:54252",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:54253",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:54254",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:54265",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "https://127.0.0.1:54251",
+            "closed": true,
+            "tcpProbe": true
+          }
+        ]
+      },
+      "passed": 7,
+      "failed": 1,
+      "originalCompletion": {
+        "payload": {
+          "epoch": "434ed94a-faf3-4ade-9e36-290bb9f27b20",
+          "requestId": "70168585-a3ae-4e65-a5e1-a7adc98f670b",
+          "confirmed": true,
+          "result": {
+            "kind": "identifier_import",
+            "id": "487bbfa3-cd29-48f3-a6d6-2a00359db327"
+          },
+          "draftId": "c3bb61e4-c967-47bd-aa31-738c2818a142",
+          "expectedRevision": 5,
+          "leaseId": "031e2246-6add-4c87-ba38-f946f690597b"
+        },
+        "status": 200
+      },
+      "newerDraft": null,
+      "newCurrent": {
+        "draftId": "679b7735-5173-4b7d-918d-ce7fec5c46cc",
+        "data": {
+          "version": 1,
+          "csv": "\ufeffitem_id,current_barcode,extra_barcode,type,units_per_scan,supplier_name,supplier_sku\r\n\"\",\"\",\"\",\"unit\",\"1\",\"\",\"\"\r\n",
+          "fileName": "Extra product codes.csv",
+          "edits": [
+            {
+              "line": 2,
+              "fields": {
+                "item_id": "9133f9c1-b78c-43af-b64a-b072e6542bf1",
+                "current_barcode": "",
+                "extra_barcode": "SYNTHETIC-NEW-CURRENT-identifier-recovery",
+                "type": "unit",
+                "units_per_scan": "1",
+                "supplier_name": "",
+                "supplier_sku": ""
+              }
+            }
+          ],
+          "removedLines": []
+        },
+        "before": {
+          "inventoryView": "list",
+          "inventoryName": null,
+          "extraCode": "SYNTHETIC-NEW-CURRENT-identifier-recovery",
+          "codeStatus": "",
+          "itemStatus": ""
+        },
+        "reads": 8,
+        "staffId": "102b5d26-71f9-48b5-89f8-874ac8fe7e45",
+        "signInKey": "157b69b8808c28c4c8f96023e739d5702be23549183af9e2a7b6bc02db81658e"
+      },
+      "after": {
+        "dom": {
+          "inventoryView": "list",
+          "inventoryName": null,
+          "extraCode": null,
+          "codeStatus": "The original extra-code import was already saved. Nothing was added twice.",
+          "itemStatus": ""
+        },
+        "reads": 10,
+        "businessPosts": 1,
+        "completePosts": 1,
+        "privateData": {
+          "version": 1,
+          "csv": "\ufeffitem_id,current_barcode,extra_barcode,type,units_per_scan,supplier_name,supplier_sku\r\n\"\",\"\",\"\",\"unit\",\"1\",\"\",\"\"\r\n",
+          "fileName": "Extra product codes.csv",
+          "edits": [
+            {
+              "line": 2,
+              "fields": {
+                "item_id": "9133f9c1-b78c-43af-b64a-b072e6542bf1",
+                "current_barcode": "",
+                "extra_barcode": "SYNTHETIC-NEW-CURRENT-identifier-recovery",
+                "type": "unit",
+                "units_per_scan": "1",
+                "supplier_name": "",
+                "supplier_sku": ""
+              }
+            }
+          ],
+          "removedLines": []
+        },
+        "staffId": "102b5d26-71f9-48b5-89f8-874ac8fe7e45",
+        "signInKey": "157b69b8808c28c4c8f96023e739d5702be23549183af9e2a7b6bc02db81658e"
+      },
+      "error": "Error: Old accepted completion preserves the newer current editor and exact typing\n    at ok (evalmachine.<anonymous>:3:31)\n    at evalmachine.<anonymous>:18:1678\n    at async evalmachine.<anonymous>:3:20\n    at async C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:70028:13\n    at async waitForCompletion (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:66237:15)\n    at async _Tab._raceAgainstModalStates (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:67387:18)\n    at async _Tab.waitForCompletion (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:67394:9)\n    at async Object.handle (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:70024:11)\n    at async BrowserBackend.callTool (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:68359:11)\n    at async connection.onmessage (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:77090:29)"
+    },
+    {
+      "mode": "identifier-normal",
+      "outcome": "confirmed stale completion consumer",
+      "summary": {
+        "path": "output/playwright/import-callsite2402-identifier-normal-target1-summary.json",
+        "sha256": "e3061989c794c89e60ea393eefee90eeb883a607986c1e20d3e29f555baee61f"
+      },
+      "log": {
+        "path": "output/import-recovery2402/callsite-identifier-normal-target1.log",
+        "sha256": "a0325259639389cf7af6f559b80476311454f3a288ea08bedda3557e9c40be6b"
+      },
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-cs7Lib",
+      "qaStable": true,
+      "sourceStable": true,
+      "testsStable": true,
+      "businessPreserved": true,
+      "devicePreserved": true,
+      "browserClosed": true,
+      "closure": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:57816",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:57817",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:57818",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:57829",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "https://127.0.0.1:57815",
+            "closed": true,
+            "tcpProbe": true
+          }
+        ]
+      },
+      "passed": 4,
+      "failed": 1,
+      "originalCompletion": {
+        "payload": {
+          "epoch": "6f76c1bd-e3c0-40f4-a779-2e6c3c4e625f",
+          "requestId": "230cfd8b-b90a-4354-b2d7-06c29c18d5ec",
+          "confirmed": true,
+          "result": {
+            "kind": "identifier_import",
+            "id": "d6360724-534f-407a-b73b-c840e5557e98"
+          },
+          "draftId": "9131f99d-0fce-4268-a76f-a03f30e33196",
+          "expectedRevision": 4,
+          "leaseId": "77cd39b7-8db1-4162-945c-1022f1fbda5a"
+        },
+        "status": 200
+      },
+      "newerDraft": null,
+      "newCurrent": {
+        "draftId": "fbc38020-9385-4fe3-8c86-61c0423f908d",
+        "data": {
+          "version": 1,
+          "csv": "\ufeffitem_id,current_barcode,extra_barcode,type,units_per_scan,supplier_name,supplier_sku\r\n\"\",\"\",\"\",\"unit\",\"1\",\"\",\"\"\r\n",
+          "fileName": "Extra product codes.csv",
+          "edits": [
+            {
+              "line": 2,
+              "fields": {
+                "item_id": "a924a751-e42d-4d33-b779-61f0e29f756c",
+                "current_barcode": "",
+                "extra_barcode": "SYNTHETIC-NEW-CURRENT-identifier-normal",
+                "type": "unit",
+                "units_per_scan": "1",
+                "supplier_name": "",
+                "supplier_sku": ""
+              }
+            }
+          ],
+          "removedLines": []
+        },
+        "before": {
+          "inventoryView": "list",
+          "inventoryName": null,
+          "extraCode": "SYNTHETIC-NEW-CURRENT-identifier-normal",
+          "codeStatus": "",
+          "itemStatus": ""
+        },
+        "reads": 5,
+        "staffId": "e417f9d0-a1c5-4c97-85c4-5bd473b30f52",
+        "signInKey": "a70ee223637e94e72bb389571c60949984b2823ad28622b99cada6e235309eaa"
+      },
+      "after": {
+        "dom": {
+          "inventoryView": "list",
+          "inventoryName": null,
+          "extraCode": null,
+          "codeStatus": "Extra codes saved. Every register will use the same approved products and quantities.",
+          "itemStatus": ""
+        },
+        "reads": 7,
+        "businessPosts": 1,
+        "completePosts": 1,
+        "privateData": {
+          "version": 1,
+          "csv": "\ufeffitem_id,current_barcode,extra_barcode,type,units_per_scan,supplier_name,supplier_sku\r\n\"\",\"\",\"\",\"unit\",\"1\",\"\",\"\"\r\n",
+          "fileName": "Extra product codes.csv",
+          "edits": [
+            {
+              "line": 2,
+              "fields": {
+                "item_id": "a924a751-e42d-4d33-b779-61f0e29f756c",
+                "current_barcode": "",
+                "extra_barcode": "SYNTHETIC-NEW-CURRENT-identifier-normal",
+                "type": "unit",
+                "units_per_scan": "1",
+                "supplier_name": "",
+                "supplier_sku": ""
+              }
+            }
+          ],
+          "removedLines": []
+        },
+        "staffId": "e417f9d0-a1c5-4c97-85c4-5bd473b30f52",
+        "signInKey": "a70ee223637e94e72bb389571c60949984b2823ad28622b99cada6e235309eaa"
+      },
+      "error": "Error: Old accepted completion preserves the newer current editor and exact typing\n    at ok (evalmachine.<anonymous>:3:31)\n    at evalmachine.<anonymous>:18:1678\n    at async evalmachine.<anonymous>:3:20\n    at async C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:70028:13\n    at async waitForCompletion (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:66237:15)\n    at async _Tab._raceAgainstModalStates (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:67387:18)\n    at async _Tab.waitForCompletion (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:67394:9)\n    at async Object.handle (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:70024:11)\n    at async BrowserBackend.callTool (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:68359:11)\n    at async connection.onmessage (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:77090:29)"
+    }
+  ]
+}

@@ -1,0 +1,425 @@
+{
+  "format": "shipsimple-retained-completion-epoch-diagnostic-v1",
+  "sourceRevision": "f73778830512ccba6b20724f08809d32a001e6d3",
+  "sourceTestsRuntimeStable": true,
+  "summary": {
+    "path": "output/playwright/import-completion-protocol2402-epoch-baseline1-summary.json",
+    "sha256": "2adcfdac231b879452c30459c03524c817660ac62a4ed8de00f66a21ab97109d"
+  },
+  "log": {
+    "path": "output/import-recovery2402/epoch-baseline1.log",
+    "sha256": "b28d49a76a807cdb8b606828ed6f6a63299d82bae35cdc74695a2f4924c754e1"
+  },
+  "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-IZfBBi",
+  "trustedClock": {
+    "initial": 1793851525891,
+    "current": 1794542725891,
+    "oldDiscardedDraftId": "eed4ffc3-3436-4c80-af23-6ab095c4a14e",
+    "globalDateChanged": false,
+    "transportClockChanged": false
+  },
+  "qaStable": true,
+  "sourceStable": true,
+  "testsStable": true,
+  "businessPreserved": true,
+  "devicePreserved": true,
+  "browserClosed": true,
+  "closure": {
+    "ownedResourcesOnly": true,
+    "exitCode": 0,
+    "allPortsClosed": true,
+    "ports": [
+      {
+        "origin": "http://127.0.0.1:53495",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:53496",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:53497",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:53508",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "https://127.0.0.1:53492",
+        "closed": true,
+        "tcpProbe": true
+      }
+    ]
+  },
+  "acceptancePass": false,
+  "capturedAt": "2026-11-05T04:08:55.720497+00:00",
+  "boundFiles": 1760,
+  "passed": 3,
+  "failed": 1,
+  "original": {
+    "first": {
+      "completed": false,
+      "retained": true,
+      "code": "WORK_DRAFT_COMPLETE_UNCONFIRMED"
+    },
+    "completion": {
+      "payload": {
+        "epoch": "a9720f19-b267-44f4-bf92-9366d9d6f6c5",
+        "requestId": "538a0cf1-bd6d-446c-9699-95c39459c610",
+        "confirmed": true,
+        "result": {
+          "kind": "inventory_import",
+          "id": "b70bc8ca-723b-4f7b-a6e2-ca32a3dbd133"
+        },
+        "draftId": "6367504d-5be3-44c2-9a69-31cecb70bc44",
+        "expectedRevision": 2,
+        "leaseId": "f911c659-8dd3-4a6e-875f-aa7f0ed065b3"
+      },
+      "response": {
+        "epoch": "a9720f19-b267-44f4-bf92-9366d9d6f6c5",
+        "receipt": {
+          "draftId": "6367504d-5be3-44c2-9a69-31cecb70bc44",
+          "kind": "inventory_import",
+          "revision": 3,
+          "status": "completed",
+          "updatedAt": 1794542725891,
+          "expiresAt": 1797134725891,
+          "leaseId": null,
+          "leaseExpiresAt": 0,
+          "needsReview": true,
+          "contentFingerprint": "60613f1d6d0167f317706a47fc6d51a71f1a7b8f76b79fe10b232e1e6bd3c10d",
+          "ownerStaffId": "4e8df739-d3f2-4005-a225-e8004425bdb8",
+          "stationId": "46c89f5b-fd94-455f-bb7b-3b1ba5c29abf",
+          "stationName": "Register 3",
+          "result": {
+            "kind": "inventory_import",
+            "id": "b70bc8ca-723b-4f7b-a6e2-ca32a3dbd133"
+          }
+        }
+      }
+    },
+    "pending": {
+      "epoch": "a9720f19-b267-44f4-bf92-9366d9d6f6c5",
+      "requestId": "538a0cf1-bd6d-446c-9699-95c39459c610",
+      "confirmed": true,
+      "result": {
+        "kind": "inventory_import",
+        "id": "b70bc8ca-723b-4f7b-a6e2-ca32a3dbd133"
+      },
+      "draftId": "6367504d-5be3-44c2-9a69-31cecb70bc44",
+      "expectedRevision": 2,
+      "leaseId": "f911c659-8dd3-4a6e-875f-aa7f0ed065b3"
+    },
+    "draft": {
+      "id": "6367504d-5be3-44c2-9a69-31cecb70bc44",
+      "kind": "inventory_import",
+      "revision": 2,
+      "status": "active",
+      "createdAt": 1794542725891,
+      "updatedAt": 1794542725891,
+      "expiresAt": 1797134725891,
+      "expired": false,
+      "ownerStaffId": "4e8df739-d3f2-4005-a225-e8004425bdb8",
+      "originStationId": "46c89f5b-fd94-455f-bb7b-3b1ba5c29abf",
+      "originStationName": "Register 3",
+      "stationId": "46c89f5b-fd94-455f-bb7b-3b1ba5c29abf",
+      "stationName": "Register 3",
+      "leaseId": "f911c659-8dd3-4a6e-875f-aa7f0ed065b3",
+      "leaseExpiresAt": 1794542845891,
+      "needsReview": true,
+      "contentFingerprint": "60613f1d6d0167f317706a47fc6d51a71f1a7b8f76b79fe10b232e1e6bd3c10d",
+      "result": null,
+      "data": {
+        "version": 1,
+        "sourceRows": [
+          {
+            "line": 2,
+            "fields": {
+              "item_id": "",
+              "item_name": "Synthetic terminal protocol item",
+              "category": "products",
+              "selling_price": "1.50",
+              "barcode": "",
+              "track_stock": "yes",
+              "stock_quantity": "5",
+              "low_stock_at": "1",
+              "unit_cost": "",
+              "active": "yes",
+              "retail_category": ""
+            },
+            "editable": true,
+            "removed": false
+          }
+        ],
+        "pendingCommit": {
+          "requestId": "b70bc8ca-723b-4f7b-a6e2-ca32a3dbd133",
+          "contentFingerprint": "8492136d337ef2c4204accb9066336762611e21f6a00701f90b565fcbd150b93"
+        }
+      },
+      "draftId": "6367504d-5be3-44c2-9a69-31cecb70bc44"
+    },
+    "business": {
+      "imported": true,
+      "receipt": {
+        "id": "b70bc8ca-723b-4f7b-a6e2-ca32a3dbd133",
+        "requestId": "b70bc8ca-723b-4f7b-a6e2-ca32a3dbd133",
+        "requestFingerprint": "c0401ac0f6677d48bcb272ea75c708ead12a52b70824ef364803850d1e2ff865",
+        "contentFingerprint": "8492136d337ef2c4204accb9066336762611e21f6a00701f90b565fcbd150b93",
+        "submissionFingerprint": "2f634195f921bf2f86ec3159bda2e5c55dbe49a9a1d4b998367e0f7885fbfad8",
+        "summary": {
+          "added": 1,
+          "updated": 0,
+          "unchanged": 0,
+          "total": 1,
+          "preserved": 3,
+          "removed": 0
+        },
+        "catalogRevision": 2,
+        "catalogFingerprint": "f15cddd959a0041ad90b776550417f51e1af08e1c2742dc3e4037e088fa767aa",
+        "createdAt": 1794542725891,
+        "actor": {
+          "kind": "staff",
+          "staffId": "4e8df739-d3f2-4005-a225-e8004425bdb8",
+          "name": "Synthetic Rebecca",
+          "role": "supervisor"
+        },
+        "stationId": "46c89f5b-fd94-455f-bb7b-3b1ba5c29abf",
+        "stationName": "Register 3"
+      },
+      "summary": {
+        "added": 1,
+        "updated": 0,
+        "unchanged": 0,
+        "total": 1,
+        "preserved": 3,
+        "removed": 0
+      },
+      "catalog": {
+        "revision": 2,
+        "items": [
+          {
+            "id": "350f2f77-60d2-4115-a9d2-febe11e8655f",
+            "name": "Synthetic shared box",
+            "category": "products",
+            "unitPriceCents": 600,
+            "barcode": "000233001",
+            "trackStock": true,
+            "stockQuantity": 40,
+            "reorderPoint": 2,
+            "active": true,
+            "unitCostCents": 100,
+            "retailCategoryId": "69d924ef-084d-4e7a-830c-fee651f3bb55"
+          },
+          {
+            "id": "3918c0eb-2705-4629-b5eb-db024ee04c03",
+            "name": "Synthetic gift wrap",
+            "category": "products",
+            "unitPriceCents": 249,
+            "barcode": "000233002",
+            "trackStock": true,
+            "stockQuantity": 40,
+            "reorderPoint": 2,
+            "active": true,
+            "unitCostCents": 100,
+            "retailCategoryId": "69d924ef-084d-4e7a-830c-fee651f3bb55"
+          },
+          {
+            "id": "06cdca10-0d2a-4065-a475-cb80fb8b20a1",
+            "name": "Synthetic stamp book",
+            "category": "products",
+            "unitPriceCents": 1000,
+            "barcode": "000233003",
+            "trackStock": true,
+            "stockQuantity": 40,
+            "reorderPoint": 2,
+            "active": true,
+            "unitCostCents": 100,
+            "retailCategoryId": "87a8b81f-98b2-4191-8b2a-00b72e1b48de"
+          },
+          {
+            "id": "8da85ef2-cd8f-43cc-a38e-cc972ae2ee43",
+            "name": "Synthetic terminal protocol item",
+            "category": "products",
+            "unitPriceCents": 150,
+            "barcode": "",
+            "trackStock": true,
+            "stockQuantity": 5,
+            "reorderPoint": 1,
+            "active": true
+          }
+        ],
+        "retailCategories": [
+          {
+            "id": "69d924ef-084d-4e7a-830c-fee651f3bb55",
+            "name": "Boxes & packing"
+          },
+          {
+            "id": "87a8b81f-98b2-4191-8b2a-00b72e1b48de",
+            "name": "Stamps"
+          }
+        ],
+        "requestId": "b70bc8ca-723b-4f7b-a6e2-ca32a3dbd133",
+        "requestFingerprint": "c0401ac0f6677d48bcb272ea75c708ead12a52b70824ef364803850d1e2ff865",
+        "updatedAt": 1794542725891,
+        "identifierFingerprint": "fce21c01e85147200ea18727e53d08fb4a57b307e24a41cabee3557a7db42ece",
+        "fingerprint": "f15cddd959a0041ad90b776550417f51e1af08e1c2742dc3e4037e088fa767aa",
+        "capacity": {
+          "version": 1,
+          "count": 4,
+          "activeCount": 4,
+          "inactiveCount": 0,
+          "limit": 500,
+          "status": "ready",
+          "newItemAvailable": true,
+          "archiveAvailable": true,
+          "originalHistoryDeletion": false,
+          "retiredCount": 0,
+          "retiredWithStock": 0,
+          "retiredUnits": 0,
+          "archivedIdentityCount": 0,
+          "retirementCount": 0,
+          "retiredStateBytes": 2
+        }
+      }
+    }
+  },
+  "prune": {
+    "capacity": {
+      "epoch": "a9720f19-b267-44f4-bf92-9366d9d6f6c5",
+      "version": 1,
+      "active": 0,
+      "expired": 0,
+      "closed": 2,
+      "requests": 2,
+      "bytes": 2675,
+      "limits": {
+        "active": 200,
+        "closed": 5000,
+        "requests": 10000,
+        "receiptsPerDraft": 20,
+        "pruneReceipts": 100,
+        "bytes": 8388608,
+        "dataBytes": 2097152,
+        "leaseMs": 120000,
+        "retentionMs": 2592000000,
+        "closedRetentionMs": 604800000
+      },
+      "eligibleClosedBefore": 1793937925891,
+      "prunableClosed": 1,
+      "prunableClosedCount": 1
+    },
+    "pruned": {
+      "epoch": "0da7f3ac-8759-45d7-801b-ac4b570cb197",
+      "receipt": {
+        "epoch": "0da7f3ac-8759-45d7-801b-ac4b570cb197",
+        "removedClosed": 1,
+        "removedRequests": 1,
+        "before": 1793937925891
+      }
+    },
+    "originalReply": {
+      "epoch": "0da7f3ac-8759-45d7-801b-ac4b570cb197",
+      "receipt": {
+        "draftId": "6367504d-5be3-44c2-9a69-31cecb70bc44",
+        "kind": "inventory_import",
+        "revision": 3,
+        "status": "completed",
+        "updatedAt": 1794542725891,
+        "expiresAt": 1797134725891,
+        "leaseId": null,
+        "leaseExpiresAt": 0,
+        "needsReview": true,
+        "contentFingerprint": "60613f1d6d0167f317706a47fc6d51a71f1a7b8f76b79fe10b232e1e6bd3c10d",
+        "ownerStaffId": "4e8df739-d3f2-4005-a225-e8004425bdb8",
+        "stationId": "46c89f5b-fd94-455f-bb7b-3b1ba5c29abf",
+        "stationName": "Register 3",
+        "result": {
+          "kind": "inventory_import",
+          "id": "b70bc8ca-723b-4f7b-a6e2-ca32a3dbd133"
+        }
+      }
+    }
+  },
+  "checked": {
+    "current": {
+      "epoch": "a9720f19-b267-44f4-bf92-9366d9d6f6c5",
+      "draft": {
+        "id": "6367504d-5be3-44c2-9a69-31cecb70bc44",
+        "kind": "inventory_import",
+        "revision": 2,
+        "status": "active",
+        "createdAt": 1794542725891,
+        "updatedAt": 1794542725891,
+        "expiresAt": 1797134725891,
+        "expired": false,
+        "ownerStaffId": "4e8df739-d3f2-4005-a225-e8004425bdb8",
+        "originStationId": "46c89f5b-fd94-455f-bb7b-3b1ba5c29abf",
+        "originStationName": "Register 3",
+        "stationId": "46c89f5b-fd94-455f-bb7b-3b1ba5c29abf",
+        "stationName": "Register 3",
+        "leaseId": "f911c659-8dd3-4a6e-875f-aa7f0ed065b3",
+        "leaseExpiresAt": 1794542845891,
+        "needsReview": true,
+        "contentFingerprint": "60613f1d6d0167f317706a47fc6d51a71f1a7b8f76b79fe10b232e1e6bd3c10d",
+        "result": null,
+        "data": {
+          "version": 1,
+          "sourceRows": [
+            {
+              "line": 2,
+              "fields": {
+                "item_id": "",
+                "item_name": "Synthetic terminal protocol item",
+                "category": "products",
+                "selling_price": "1.50",
+                "barcode": "",
+                "track_stock": "yes",
+                "stock_quantity": "5",
+                "low_stock_at": "1",
+                "unit_cost": "",
+                "active": "yes",
+                "retail_category": ""
+              },
+              "editable": true,
+              "removed": false
+            }
+          ],
+          "pendingCommit": {
+            "requestId": "b70bc8ca-723b-4f7b-a6e2-ca32a3dbd133",
+            "contentFingerprint": "8492136d337ef2c4204accb9066336762611e21f6a00701f90b565fcbd150b93"
+          }
+        },
+        "draftId": "6367504d-5be3-44c2-9a69-31cecb70bc44"
+      },
+      "pending": {
+        "action": "complete",
+        "payload": {
+          "epoch": "a9720f19-b267-44f4-bf92-9366d9d6f6c5",
+          "requestId": "538a0cf1-bd6d-446c-9699-95c39459c610",
+          "confirmed": true,
+          "result": {
+            "kind": "inventory_import",
+            "id": "b70bc8ca-723b-4f7b-a6e2-ca32a3dbd133"
+          },
+          "draftId": "6367504d-5be3-44c2-9a69-31cecb70bc44",
+          "expectedRevision": 2,
+          "leaseId": "f911c659-8dd3-4a6e-875f-aa7f0ed065b3"
+        },
+        "generation": 1,
+        "person": "[true,false,\"4e8df739-d3f2-4005-a225-e8004425bdb8\",\"52a81dcd97ef0a81b651b46e75f7217043133696a06ffa85e3dff87a20e73167\",1794542725891,\"supervisor\",null,null,null,[\"approve_actions\",\"cash_management\",\"catalog\",\"cost_view\",\"counter\",\"discounts\",\"inventory_receive\",\"owner\",\"refunds\",\"reports\",\"stock_count\"],true,\"9af1b8f6f5a7e8270dc351717453c152f82b4c969425586b\",\"45df9fff-db52-4eb0-b05e-d2d9cb22f06c\",\"46c89f5b-fd94-455f-bb7b-3b1ba5c29abf\",true,null,null,null]"
+      },
+      "blocked": false,
+      "busy": false
+    },
+    "text": "Your file is kept. The saved completion differs from its original request. Ask the owner to review it.\n\nCheck saved completion\nShow saved drafts"
+  },
+  "proof": {
+    "path": "output/import-recovery2402/retained-epoch-diagnostic-proof.json",
+    "sha256": "c05dbcd52be83e902a149ff124f06f2a9270b426f922dec176eaed036f8d18c4"
+  }
+}

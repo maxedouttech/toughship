@@ -1,0 +1,91 @@
+{
+  "format": "shipsimple-import-completion-reopen-verification-v1",
+  "sourceRevision": "6b7e067346934932b3dcc28bff8d010c448ebe58",
+  "passed": 17,
+  "failed": 0,
+  "checks": [
+    "An actual accepted original completion with a lost reply retains its exact pending payload",
+    "Only the earlier genuine discarded note is eligible for reviewed cleanup",
+    "Genuine unrelated cleanup rotates current epoch while retaining the unchanged exact original completion receipt",
+    "The exact retained terminal receipt is accepted even when its GET reports a newer current epoch",
+    "A different result descriptor or newer current source cannot consume earlier accepted evidence",
+    "A public helper list refresh preserves original intent evidence for explicit exact-result recovery without rewriting its action epoch",
+    "Actual unknown completion404 keeps the original payload and acknowledged source without replay",
+    "A genuine accepted same-file CAS claim with a lost reply retains the original completion and exposes its own typed recovery",
+    "Passive helper refresh preserves original claim lookup; exact receipt and full source/lease verification adopt one accepted reopening without restoring or claiming twice",
+    "Explicit original-result review refuses to overwrite newer current typing after the claim was accepted",
+    "An interrupted or changed-source reopening has a reachable read-only kept-file review",
+    "A rejected supplied restore callback retains the adopted exact source/claim and reachable current-scope review recovery",
+    "Only a separate explicit review restores the exact acknowledged source with its accepted original claim",
+    "A genuine never-dispatched reopening checks only its original claim UUID404, retains both intents and does not invent/replay a replacement",
+    "Unknown original claim recovery preserves the full acknowledged file and offers read-only owner review",
+    "Protocol recovery uses exactly one actual business POST and one accepted original complete POST with original stock",
+    "The clock/helper protocol case has no browser errors or outside calls"
+  ],
+  "componentCase": true,
+  "actualTransport": true,
+  "suppliedRestoreCallbackControl": true,
+  "scope": {
+    "format": "shipsimple-isolated-test-scope-v1",
+    "nonce": "8eaf7662-9ff1-457a-a0c9-26106f9964f0",
+    "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-JuSktF",
+    "identity": {
+      "device": "1991382611",
+      "inode": "2251799816461406",
+      "birthtimeNs": "1793853388097047500"
+    },
+    "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-JuSktF\\.shipsimple-test-scope.json",
+    "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\scripts\\test-safety\\preload.mjs"
+  },
+  "summary": {
+    "path": "output/playwright/import-completion-protocol2402-reopen-fixed1-summary.json",
+    "sha256": "4ce06e6d7050713d4046d44142af4b679fe4e462acacb7a736ba348e3ce7ddaa"
+  },
+  "log": {
+    "path": "output/import-recovery2402/reopen-fixed1.log",
+    "sha256": "b673d642b7d3249c94095c900437a0c5a461fa6fb1f1b5576ac32bd751617651"
+  },
+  "counts": {
+    "imports": 1,
+    "completes": 1
+  },
+  "sourceStable": true,
+  "testsStable": true,
+  "qaStable": true,
+  "businessPreserved": true,
+  "devicePreserved": true,
+  "browserClosed": true,
+  "cleanup": {
+    "ownedResourcesOnly": true,
+    "exitCode": 0,
+    "allPortsClosed": true,
+    "ports": [
+      {
+        "origin": "http://127.0.0.1:50367",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:50368",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:50369",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:50380",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "https://127.0.0.1:50366",
+        "closed": true,
+        "tcpProbe": true
+      }
+    ]
+  },
+  "limits": "Genuine memory-business three-TLS APIs plus supplied helper view/restore component; no real transport or physical acceptance."
+}

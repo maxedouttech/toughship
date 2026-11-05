@@ -1,0 +1,579 @@
+{
+  "format": "shipsimple-import-private-continuation-verification-v1",
+  "sourceRevision": "a394e41a641d1f77771130d949a7ed068d8b00ac",
+  "sourceTestsRuntimeStable": true,
+  "ownedNodeProcessesAfterRuns": 0,
+  "focusedPass": true,
+  "wholeAppAcceptance": false,
+  "capturedAt": "2026-11-05T02:33:15.176356+00:00",
+  "boundFiles": 1754,
+  "totalPassed": 68,
+  "totalFailed": 0,
+  "totalControlled": 62,
+  "proof": {
+    "path": "output/import-recovery2402/private-continuation-proof.json",
+    "sha256": "0369a2242eaeb2a256900ad37eff09fec702246934a662bcce5148181a22c7f2"
+  },
+  "runs": [
+    {
+      "mode": "different",
+      "summary": {
+        "path": "output/playwright/import-pending-tuple2402-B-fixed1-summary.json",
+        "sha256": "07033c0e626b8097b14f9d1f877a196d76f8ec3ce7b0b01ce282b73deb0888d3"
+      },
+      "log": {
+        "path": "output/import-recovery2402/tuple-B-fixed1.log",
+        "sha256": "65e7ca95a8eefc08430ff1119b29b27a1d6bdfa99514de71a0eb1282c5020566"
+      },
+      "qaStable": true,
+      "sourceStable": true,
+      "testsStable": true,
+      "businessPreserved": true,
+      "devicePreserved": true,
+      "browserClosed": true,
+      "closure": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:51051",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:51052",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:51053",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:51064",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "https://127.0.0.1:51050",
+            "closed": true,
+            "tcpProbe": true
+          }
+        ]
+      },
+      "runtime": {
+        "version": "v24.22.1",
+        "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+        "platform": "win32",
+        "arch": "x64"
+      },
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-VJYAN9",
+      "passed": 14,
+      "failed": 0,
+      "controlledPassed": 13,
+      "original": {
+        "requestId": "74c9509f-9937-4b98-bffa-1b566d6f4f2d",
+        "draftId": "47857e82-1609-4ddf-8281-24efa5d47916",
+        "itemId": "237b89f7-f3fd-47b9-bd52-45430816faee"
+      },
+      "pendingBeforeOldReply": {
+        "original": {
+          "requestId": "74c9509f-9937-4b98-bffa-1b566d6f4f2d",
+          "contentFingerprint": "6ad26ab9fd102e4a9ff942bddc218dbc37f95df0345882a92f9886e847033a3f"
+        },
+        "current": null,
+        "sourceName": "Synthetic current different import before old complete",
+        "editor": {
+          "line": 2,
+          "fields": {
+            "item_name": "Synthetic different exact edited typing must stay",
+            "category": "products",
+            "selling_price": "1.50",
+            "barcode": "",
+            "track_stock": "yes",
+            "stock_quantity": "5",
+            "low_stock_at": "1",
+            "unit_cost": "",
+            "active": "yes",
+            "retail_category": ""
+          }
+        }
+      },
+      "after": {
+        "dom": {
+          "view": "import-editor",
+          "name": "Synthetic different exact edited typing must stay",
+          "status": "",
+          "panel": "Draft saved. You can continue it after signing in again.",
+          "sessionKey": "Synthetic Supervisor Casey",
+          "currentControlPresent": false,
+          "currentControlDisabled": null
+        },
+        "staffId": "a831a467-08bd-4677-a763-009d657a2ce9",
+        "signInKey": "6dd2f27760cbc652ac77b249cb86a64935b63ff22f575794028e182361be7e5b",
+        "catalogReadsAfter": 5,
+        "privateEditorName": "Synthetic different exact edited typing must stay",
+        "importPosts": 1,
+        "completePosts": 1
+      },
+      "outcome": null,
+      "newfile": null
+    },
+    {
+      "mode": "fresh",
+      "summary": {
+        "path": "output/playwright/import-pending-tuple2402-fresh-fixed1-summary.json",
+        "sha256": "1c9c35a5abf5746eac207cc338695ced51a16f4cda23499a2c981688a0c1c2d6"
+      },
+      "log": {
+        "path": "output/import-recovery2402/tuple-fresh-fixed1.log",
+        "sha256": "36294a3dd5dc2d1986a2b8e1433e2dfa8c084b2e5b0a37dd5bff1f8d437ef482"
+      },
+      "qaStable": true,
+      "sourceStable": true,
+      "testsStable": true,
+      "businessPreserved": true,
+      "devicePreserved": true,
+      "browserClosed": true,
+      "closure": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:51129",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:51130",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:51131",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:51142",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "https://127.0.0.1:51128",
+            "closed": true,
+            "tcpProbe": true
+          }
+        ]
+      },
+      "runtime": {
+        "version": "v24.22.1",
+        "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+        "platform": "win32",
+        "arch": "x64"
+      },
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-nS99CU",
+      "passed": 14,
+      "failed": 0,
+      "controlledPassed": 13,
+      "original": {
+        "requestId": "3aef6143-f01e-4ff6-ad59-46f9f170a96d",
+        "draftId": "1e7f510b-cc43-4b9a-97eb-ae1bfe0a261e",
+        "itemId": "cbe28662-375c-4179-a45d-b78ed70205d9"
+      },
+      "pendingBeforeOldReply": {
+        "original": {
+          "requestId": "3aef6143-f01e-4ff6-ad59-46f9f170a96d",
+          "contentFingerprint": "6ad26ab9fd102e4a9ff942bddc218dbc37f95df0345882a92f9886e847033a3f"
+        },
+        "current": null,
+        "sourceName": "Synthetic current fresh import before old complete",
+        "editor": {
+          "line": 2,
+          "fields": {
+            "item_name": "Synthetic fresh exact edited typing must stay",
+            "category": "products",
+            "selling_price": "1.50",
+            "barcode": "",
+            "track_stock": "yes",
+            "stock_quantity": "5",
+            "low_stock_at": "1",
+            "unit_cost": "",
+            "active": "yes",
+            "retail_category": ""
+          }
+        }
+      },
+      "after": {
+        "dom": {
+          "view": "import-editor",
+          "name": "Synthetic fresh exact edited typing must stay",
+          "status": "",
+          "panel": "Draft saved. You can continue it after signing in again.",
+          "sessionKey": "Synthetic Rebecca",
+          "currentControlPresent": false,
+          "currentControlDisabled": null
+        },
+        "staffId": "93f52364-971a-460f-8934-a6f0264dddb0",
+        "signInKey": "736026c573d0aa64c50ce276706feb8587bc647ae47f6d24330f8e1481f73896",
+        "catalogReadsAfter": 5,
+        "privateEditorName": "Synthetic fresh exact edited typing must stay",
+        "importPosts": 1,
+        "completePosts": 1
+      },
+      "outcome": null,
+      "newfile": null
+    },
+    {
+      "mode": "loading",
+      "summary": {
+        "path": "output/playwright/import-pending-tuple2402-loading-fixed1-summary.json",
+        "sha256": "222ca0d7ac8c2cc57bcd988f1f527b2cc74e887a1d28986d0865a8dac0eb29e6"
+      },
+      "log": {
+        "path": "output/import-recovery2402/tuple-loading-fixed1.log",
+        "sha256": "fb6007bfb91808b6547e5bb7437843aa697d3444f7a5a53d26c7c96857f029c9"
+      },
+      "qaStable": true,
+      "sourceStable": true,
+      "testsStable": true,
+      "businessPreserved": true,
+      "devicePreserved": true,
+      "browserClosed": true,
+      "closure": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:51193",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:51194",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:51195",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:51206",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "https://127.0.0.1:51192",
+            "closed": true,
+            "tcpProbe": true
+          }
+        ]
+      },
+      "runtime": {
+        "version": "v24.22.1",
+        "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+        "platform": "win32",
+        "arch": "x64"
+      },
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-Cdf8RN",
+      "passed": 16,
+      "failed": 0,
+      "controlledPassed": 15,
+      "original": {
+        "requestId": "bd43b3ad-860c-497c-8298-af57febbaae0",
+        "draftId": "cbde1194-720d-41b3-aa2c-78eb0df7ff9a",
+        "itemId": "cf548215-61e0-48af-be56-d7e0150d0573"
+      },
+      "pendingBeforeOldReply": {
+        "original": {
+          "requestId": "bd43b3ad-860c-497c-8298-af57febbaae0",
+          "contentFingerprint": "6ad26ab9fd102e4a9ff942bddc218dbc37f95df0345882a92f9886e847033a3f"
+        },
+        "current": null,
+        "sourceName": "Synthetic current loading import before old complete",
+        "editor": {
+          "line": 2,
+          "fields": {
+            "item_name": "Synthetic loading exact edited typing must stay",
+            "category": "products",
+            "selling_price": "1.50",
+            "barcode": "",
+            "track_stock": "yes",
+            "stock_quantity": "5",
+            "low_stock_at": "1",
+            "unit_cost": "",
+            "active": "yes",
+            "retail_category": ""
+          }
+        }
+      },
+      "after": {
+        "dom": {
+          "view": "list",
+          "name": null,
+          "status": "",
+          "panel": "Continue your unfinished import, or start a new file below.\n\n11/4/2026, 6:29:55 PM \u00b7 Register 3\nContinue this import\nDiscard draft\nShow older unfinished imports",
+          "sessionKey": "Synthetic Supervisor Casey",
+          "currentControlPresent": true,
+          "currentControlDisabled": true
+        },
+        "staffId": "dd0e72e5-5020-4aa0-8373-79fdb712b73e",
+        "signInKey": "c8498c37bc20095d33748a42c66a37c5b5d0aea522173e113c2e41ff87b8a6c7",
+        "catalogReadsAfter": 6,
+        "privateEditorName": "Synthetic loading exact edited typing must stay",
+        "importPosts": 1,
+        "completePosts": 1
+      },
+      "outcome": null,
+      "newfile": null
+    },
+    {
+      "mode": "newfile",
+      "summary": {
+        "path": "output/playwright/import-pending-tuple2402-newfile-fixed1-summary.json",
+        "sha256": "7974565f7cf65870581dcb52e1e5e810fddc5657ae14ba60da12f38e7c0a4f23"
+      },
+      "log": {
+        "path": "output/import-recovery2402/tuple-newfile-fixed1.log",
+        "sha256": "cd99b8164e57795c5dd210c6ce981670dea3c04e64a30513cad2111870cbf3b3"
+      },
+      "qaStable": true,
+      "sourceStable": true,
+      "testsStable": true,
+      "businessPreserved": true,
+      "devicePreserved": true,
+      "browserClosed": true,
+      "closure": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:52620",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:52621",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:52622",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:52634",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "https://127.0.0.1:52619",
+            "closed": true,
+            "tcpProbe": true
+          }
+        ]
+      },
+      "runtime": {
+        "version": "v24.22.1",
+        "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+        "platform": "win32",
+        "arch": "x64"
+      },
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-YKXSXl",
+      "passed": 8,
+      "failed": 0,
+      "controlledPassed": 7,
+      "original": {
+        "requestId": "19a5e015-285d-4ae8-8bfa-7b4c93aa9f9f",
+        "draftId": "51a54feb-7414-45fc-b8b6-abe8d47b0870",
+        "itemId": "8ab96bab-eff1-4e66-ad80-5309894f684a"
+      },
+      "pendingBeforeOldReply": null,
+      "after": null,
+      "outcome": null,
+      "newfile": {
+        "originalBefore": {
+          "version": 1,
+          "sourceRows": [
+            {
+              "line": 2,
+              "editable": true,
+              "fields": {
+                "item_id": "",
+                "item_name": "Synthetic accepted import before late complete",
+                "category": "products",
+                "selling_price": "1.50",
+                "barcode": "",
+                "track_stock": "yes",
+                "stock_quantity": "5",
+                "low_stock_at": "1",
+                "unit_cost": "",
+                "active": "yes",
+                "retail_category": ""
+              }
+            }
+          ],
+          "pendingCommit": {
+            "requestId": "19a5e015-285d-4ae8-8bfa-7b4c93aa9f9f",
+            "contentFingerprint": "6ad26ab9fd102e4a9ff942bddc218dbc37f95df0345882a92f9886e847033a3f"
+          }
+        },
+        "originalAfter": {
+          "version": 1,
+          "sourceRows": [
+            {
+              "line": 2,
+              "editable": true,
+              "fields": {
+                "item_id": "",
+                "item_name": "Synthetic accepted import before late complete",
+                "category": "products",
+                "selling_price": "1.50",
+                "barcode": "",
+                "track_stock": "yes",
+                "stock_quantity": "5",
+                "low_stock_at": "1",
+                "unit_cost": "",
+                "active": "yes",
+                "retail_category": ""
+              }
+            }
+          ],
+          "pendingCommit": {
+            "requestId": "19a5e015-285d-4ae8-8bfa-7b4c93aa9f9f",
+            "contentFingerprint": "6ad26ab9fd102e4a9ff942bddc218dbc37f95df0345882a92f9886e847033a3f"
+          }
+        },
+        "newerId": "4d8e21e2-199a-44fb-85f1-07f3c1b0ccef",
+        "newerData": {
+          "version": 1,
+          "sourceRows": [
+            {
+              "line": 2,
+              "editable": true,
+              "fields": {
+                "item_id": "",
+                "item_name": "Synthetic same-person explicit new file",
+                "category": "products",
+                "selling_price": "1.50",
+                "barcode": "",
+                "track_stock": "yes",
+                "stock_quantity": "5",
+                "low_stock_at": "1",
+                "unit_cost": "",
+                "active": "yes",
+                "retail_category": ""
+              }
+            }
+          ],
+          "editor": {
+            "line": 2,
+            "fields": {
+              "item_name": "Synthetic same-person newer file editor",
+              "category": "products",
+              "selling_price": "1.50",
+              "barcode": "",
+              "track_stock": "yes",
+              "stock_quantity": "5",
+              "low_stock_at": "1",
+              "unit_cost": "",
+              "active": "yes",
+              "retail_category": ""
+            }
+          }
+        }
+      }
+    },
+    {
+      "mode": "notice",
+      "summary": {
+        "path": "output/playwright/import-recovery2402-ownership-notice-fixed1-summary.json",
+        "sha256": "5add59ed466cd030ff5fc588fbff7c818deef1c666dfbaae0da052ee9314b47a"
+      },
+      "log": {
+        "path": "output/import-recovery2402/ownership-notice-fixed1.log",
+        "sha256": "835685dc5d91e88dc1ff266374f02e661663a19001e1d4c5de629d693f2a3e7e"
+      },
+      "qaStable": true,
+      "sourceStable": true,
+      "testsStable": true,
+      "businessPreserved": true,
+      "devicePreserved": true,
+      "browserClosed": true,
+      "closure": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:52714",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:52715",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:52716",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:52727",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "https://127.0.0.1:52713",
+            "closed": true,
+            "tcpProbe": true
+          }
+        ]
+      },
+      "runtime": {
+        "version": "v24.22.1",
+        "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+        "platform": "win32",
+        "arch": "x64"
+      },
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-VwMv2F",
+      "passed": 16,
+      "failed": 0,
+      "controlledPassed": 14,
+      "original": {
+        "requestId": "00596846-6796-4d0e-a9b2-3b860944a59f",
+        "draftId": "e4463d5b-bd4a-4b81-b80b-cb41c619be62",
+        "contentFingerprint": "0267212c1aa50b9dc070c3af1e34a99444f06796382f76345c59849620fceef2",
+        "itemId": "699f7691-ccee-4bde-be83-d1df1c35d163"
+      },
+      "pendingBeforeOldReply": null,
+      "after": null,
+      "outcome": {
+        "importPosts": 1,
+        "receiptReads": 1,
+        "completePosts": 1,
+        "status": "The original import was already saved. Nothing was imported twice.",
+        "statusHidden": false,
+        "view": "list",
+        "itemCount": 1,
+        "stock": 5,
+        "originalItemIdRetained": true,
+        "originalDraftActive": false,
+        "saveButtons": 0,
+        "expectedConfirmationVisible": true,
+        "expectedConfirmationObserved": true
+      },
+      "newfile": null
+    }
+  ]
+}

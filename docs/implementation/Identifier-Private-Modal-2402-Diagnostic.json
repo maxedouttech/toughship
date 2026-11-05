@@ -1,0 +1,119 @@
+{
+  "format": "shipsimple-identifier-private-modal-diagnostic-v1",
+  "sourceRevision": "d745e0a1acb0122b53e99727b8f16fb95a166459",
+  "sourceTestsRuntimeStable": true,
+  "summary": {
+    "path": "output/playwright/import-callsite2402-identifier-recovery-observation1-summary.json",
+    "sha256": "6adf57fa26a389ce98bf5aa10c3e2c1e1750587ee22529d67881c941228da79c"
+  },
+  "log": {
+    "path": "output/import-recovery2402/callsite-identifier-recovery-observation1.log",
+    "sha256": "0209ba2bc483a10064ebb3d51a47d49d1ecf34f16b5ad8250bf060a17fc426d0"
+  },
+  "qaStable": true,
+  "sourceStable": true,
+  "testsStable": true,
+  "businessPreserved": true,
+  "devicePreserved": true,
+  "browserClosed": true,
+  "closure": {
+    "ownedResourcesOnly": true,
+    "exitCode": 0,
+    "allPortsClosed": true,
+    "ports": [
+      {
+        "origin": "http://127.0.0.1:51228",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:51229",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:51230",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:51241",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "https://127.0.0.1:51227",
+        "closed": true,
+        "tcpProbe": true
+      }
+    ]
+  },
+  "acceptancePass": false,
+  "targetDraftCompletionReached": false,
+  "capturedAt": "2026-11-05T02:42:34.441055+00:00",
+  "boundFiles": 1756,
+  "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-ck0WPq",
+  "rawSessionObservation": {
+    "status": 200,
+    "staff": {
+      "id": "f732f8b0-5a4e-4c5f-b0aa-89b90c30e017",
+      "signInKey": "c7441a6b87632dc0a084f6f0a2611285f465d35cd9b7e76dd3e7092ce81b968b",
+      "signedInAt": 1793846412030,
+      "role": "supervisor",
+      "authGeneration": null,
+      "ownerUnlocked": true,
+      "signInRequired": false
+    },
+    "manager": {
+      "unlocked": true,
+      "credentialEpoch": "bee71473-b817-439c-bf6c-f08372164853",
+      "leaseId": "1d3141f40973bcddba987595b8b0b66151c98d67c99542fe",
+      "expiresAt": 1793848212325
+    }
+  },
+  "domObservation": {
+    "context": {
+      "staff": {
+        "id": "f732f8b0-5a4e-4c5f-b0aa-89b90c30e017",
+        "signInKey": "c7441a6b87632dc0a084f6f0a2611285f465d35cd9b7e76dd3e7092ce81b968b",
+        "signedInAt": 1793846412030,
+        "role": "supervisor",
+        "authGeneration": null,
+        "ownerUnlocked": true,
+        "signInRequired": false
+      },
+      "manager": {
+        "unlocked": true,
+        "credentialEpoch": "bee71473-b817-439c-bf6c-f08372164853",
+        "leaseId": "1d3141f40973bcddba987595b8b0b66151c98d67c99542fe",
+        "expiresAt": 1793848212325
+      }
+    },
+    "openDialogs": [
+      {
+        "id": "catalog-identifiers-dialog",
+        "ariaBusy": null,
+        "inert": false,
+        "headline": "Extra barcodes & supplier references",
+        "text": "Extra barcodes & supplier references\nClose\n\nDraft saved.\n\nShow older unfinished imports\nCheck these extra codes\n\nOne scan adds the individual units shown below. Item prices, tax and stock counts do not change until an actual sale.\n\nSynthetic shared box\n\nSYNTHETIC-ORIGINAL-identifier-recovery \u2192 1 individual item\n\nEdit\nRemove\nI checked the products and codes above.\nSave approved codesBack to codes"
+      }
+    ],
+    "staffEntry": {
+      "open": false,
+      "inert": false,
+      "busy": "false"
+    },
+    "body": {
+      "inert": false,
+      "attributeInert": false,
+      "modalCount": 1
+    }
+  },
+  "passed": 2,
+  "failed": 1,
+  "expectedCurrentEmployeeId": "f732f8b0-5a4e-4c5f-b0aa-89b90c30e017",
+  "proof": {
+    "path": "output/import-recovery2402/identifier-modal-diagnostic-proof.json",
+    "sha256": "33ef489f85ec1be485fdbfbd52162a027a9e9cbee5d7bc236833dfbc54cabf36"
+  }
+}

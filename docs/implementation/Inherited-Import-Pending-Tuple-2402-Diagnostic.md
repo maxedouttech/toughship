@@ -1,0 +1,9 @@
+# Inherited import pending tuple: explicit baseline
+
+On source `baf52c98be89a8f037831133d5787490402c32f8`, two finite actual-main three-register loopback-TLS cases directly confirmed the pending tuple before the old completion response resumed. A replacement employee and the original employee with a fresh PIN each opened a new file with distinct source/editor text. The newer acknowledged protected draft nevertheless contained the earlier accepted import's exact request UUID and content fingerprint. Both complete tuple values and distinct source/editor fields are retained in the diagnostic JSON and raw summary.
+
+Each case passed 13 diagnostic assertions confirming that existing defect; neither is an acceptance pass for correct pending ownership. The earlier successful original import was accepted once and its receipt/completion truth remained unchanged. New editor typing was acknowledged, and no second inventory-import POST occurred. No production source changed after the partial ownership source `1e0dee4`.
+
+The fixtures use inspected explicit memory business stores, actual ephemeral loopback TLS, forbidden outside fetch/printing and no native business factories. Both runs preserved source/tests/runtime/QA and unrelated business/device facts, closed the browser and all five owned listeners, and retained their registered roots. The full proof binds all 1,754 source/test/runtime files. No manual cleanup occurred.
+
+Proposed fix remains limited to the transient `inventoryPending` field: clear only after preserving original private/window work on wipe/close, and at an explicit new-file transition. Existing generic render/reset, uncertain original retry and resume must retain their original references. A new same-person file must not overwrite the original acknowledged pending draft merely because the transient tuple is cleared.

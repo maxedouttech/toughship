@@ -1,0 +1,119 @@
+{
+  "format": "shipsimple-late-import-complete-diagnostic-v1",
+  "sourceRevision": "aab7bc98945fdac2f4ab2b975b3fe64e72ceb7ac",
+  "sourceTestsRuntimeStable": true,
+  "qaBeforeAfterStable": true,
+  "testStorageScope": {
+    "format": "shipsimple-isolated-test-scope-v1",
+    "nonce": "bde77ee8-b5d5-417a-a6c6-96840d47c0aa",
+    "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-gAZajq",
+    "identity": {
+      "device": "1991382611",
+      "inode": "562949956169922",
+      "birthtimeNs": "1793844632156720800"
+    },
+    "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-gAZajq\\.shipsimple-test-scope.json",
+    "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\scripts\\test-safety\\preload.mjs"
+  },
+  "runtime": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "sourceStable": true,
+  "testsStable": true,
+  "businessPreserved": true,
+  "devicePreserved": true,
+  "browserClosed": true,
+  "ownedNodeProcessesAfterRun": 0,
+  "closure": {
+    "ownedResourcesOnly": true,
+    "exitCode": 0,
+    "allPortsClosed": true,
+    "ports": [
+      {
+        "origin": "http://127.0.0.1:59272",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:59273",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:59274",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:59285",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "https://127.0.0.1:59271",
+        "closed": true,
+        "tcpProbe": true
+      }
+    ]
+  },
+  "summary": {
+    "path": "output/playwright/import-complete-late2402-diagnostic1-summary.json",
+    "sha256": "cdb559d5c31d97f28c3e883cfa47645329e82fca0f49d64a33427de3b737739f"
+  },
+  "log": {
+    "path": "output/import-recovery2402/late-diagnostic1.log",
+    "sha256": "6fa7a30711f048d49a807c13ba1030b9a57bc2096137f0160c44e16edeadd711"
+  },
+  "command": "SHIPSIMPLE_QA_RECOVERY_LABEL=import-complete-late2402-diagnostic1 runtime/node.exe scripts/test-safety/launch.mjs tests/import-complete-late2402-run.mjs",
+  "exitCode": 1,
+  "findingCount": 1,
+  "acceptancePass": false,
+  "capturedAt": "2026-11-05T02:12:09.670213+00:00",
+  "boundFiles": 1754,
+  "checksPassed": 10,
+  "controlledPassed": 10,
+  "productionChangesAfterNoticeFix": false,
+  "original": {
+    "requestId": "7124f762-445b-475b-a84e-4b5ac48a6d1b",
+    "draftId": "27a8e0c1-5ced-47fb-9a2d-f197b6521139",
+    "itemId": "ed5984f7-50c8-42b3-8c93-312ea88d0a56"
+  },
+  "newCurrent": {
+    "draftId": "0ea77bc3-6261-4714-a06f-350519dc4efb",
+    "editorName": "Synthetic B exact edited typing must stay",
+    "before": {
+      "view": "import-editor",
+      "name": "Synthetic B exact edited typing must stay",
+      "status": "",
+      "panel": "Draft saved. You can continue it after signing in again.",
+      "sessionKey": "Synthetic Supervisor Casey"
+    },
+    "staffId": "23e4c167-0dfa-46ff-9654-b10e77adba02",
+    "signInKey": "10da989bfeb7fad04512f973c6b93202910e5423a62c1b1eaea7df8a32320be3",
+    "catalogReadsBefore": 5
+  },
+  "afterOldReply": {
+    "dom": {
+      "view": "list",
+      "name": null,
+      "status": "",
+      "panel": "Your import is back. Review the latest details before saving.\n\n11/4/2026, 6:10:44 PM \u00c2\u00b7 Register 3\nContinue this import\nDiscard draft\nShow older unfinished imports",
+      "sessionKey": "Synthetic Supervisor Casey"
+    },
+    "staffId": "23e4c167-0dfa-46ff-9654-b10e77adba02",
+    "signInKey": "10da989bfeb7fad04512f973c6b93202910e5423a62c1b1eaea7df8a32320be3",
+    "catalogReadsAfter": 6,
+    "privateEditorName": "Synthetic B exact edited typing must stay",
+    "importPosts": 1,
+    "completePosts": 1
+  },
+  "proof": {
+    "path": "output/import-recovery2402/late-diagnostic-proof.json",
+    "sha256": "23a1ccb50cd3c98664e1b11c5716e097ed98f3033e4f35744a695c4b901917ee"
+  },
+  "stoppedAtFirstFinding": true,
+  "samePersonFreshPinVariantRun": false
+}

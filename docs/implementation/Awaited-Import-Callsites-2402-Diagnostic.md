@@ -1,0 +1,9 @@
+# Awaited import callsites: finite baseline findings
+
+Source `f0d137c9fc49e2498f0c7e7532de79e29f26a1e3` adds test-only diagnostics on the healthy private-continuation checkpoint. No further production change is included.
+
+The normal inventory save case confirmed a stale consumer continuation: its genuine original completion was accepted and held; B entered and acknowledged a distinct no-pending editor. Releasing the old response replaced B's editor with the list and an old 'Inventory saved' notice. Four controlled checks passed before that preservation assertion failed. The newer protected source stayed exact, canonical import/completion each occurred once, and B's actual ID/sign-in key did not change.
+
+The identifier recovery case stopped earlier and does not claim target callsite coverage. Its original code commit and exact private source were accepted, then after Lock/B sign-in and settling the original response, header navigation remained inert under an older Extra barcodes modal. Two checks passed before a 12-second locator timeout. The retained screenshot shows the earlier approved code review still mounted, including its checked approval. The current result does not capture raw current session/open-dialog metadata at that boundary, so an exact privacy-cause verdict needs that test-only observation before any production change. The normal identifier-completion case has not run yet.
+
+Both constructor-inspected actual-main fixtures use explicit memory business storage, loopback TLS and forbidden outside effects. Source/tests/runtime/QA and unrelated business/device facts were preserved; browser and all five listeners closed in each. Roots `shipsimple-test-run-BdQqUZ` and `shipsimple-test-run-X5ifo0` remain retained. No manual cleanup or policy-rejected retry occurred. These are retained findings, not release acceptance.

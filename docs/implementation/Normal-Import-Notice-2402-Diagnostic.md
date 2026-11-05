@@ -1,0 +1,7 @@
+# Normal import notice: genuine passive reload baseline
+
+The corrected test-only control on `60c28d570e3cda84b80cd96baa0a8d10f22ccb3a` confirms the normal accepted-import notice is erased by a genuine passive shared catalog reload. It first observes the accepted normal import notice, focuses the visible Close button without clicking, releases the unchanged actual shared-change response and requires the subsequent real catalog response and idle state. The notice then becomes empty/hidden. Four controlled checks passed before notice preservation failed.
+
+This supersedes only the unperformed-reload claim of the prior retained attempt, not its raw log. Editing focus correctly deferred that earlier reload; the hidden Add item locator was an invalid next action in Just imported view. Both old artifacts remain unchanged. The corrected next intentional action is visible Show all items.
+
+The canonical import and private completion each occurred once; accepted item UUID/stock truth was preserved. The explicit-memory-business actual-main TLS fixture preserved source/tests/runtime/QA and unrelated business/device facts, closed its browser and all five listeners, and retained root `shipsimple-test-run-zyPPcY`. No outside calls, manual cleanup or policy-rejected retry occurred. This is a diagnostic finding, not release acceptance. The approved source remedy is only reuse of the existing private-owned accepted notice path for normal accepted Inventory saved feedback.

@@ -6,6 +6,8 @@ The counter keeps its existing steps: enter the sender, recipient and boxes; cho
 
 An employee signs in with a PIN. Locking or switching employees keeps unfinished work saved. A delayed response cannot replace the current employee or use another register's drawer or printer. Review the original saved result before repeating an unclear payment, postage purchase, print or pickup.
 
+If an inventory import is interrupted, open Items & stock to review its saved file and original result. Recovery keeps newer edits and each employee's private work separate. Checking an import result does not import the products again.
+
 Owner tools retain their existing settings, backup and original-payment workflows. Tests now require their own registered storage folder and cannot silently open the installed store through a missing directory or unsupported memory option. No store data is migrated, pruned or rewritten by this maintenance update.
 
 Automatic rates and labels require the store's approved carrier connection. Existing carrier websites remain available for manual pricing and purchases. Card processing still needs its actual processor and terminal connection. Software tests are recorded separately from real carrier, card, printer, scale, store-network and novice-user acceptance.

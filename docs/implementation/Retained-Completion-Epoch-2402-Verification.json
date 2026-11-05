@@ -1,0 +1,83 @@
+{
+  "format": "shipsimple-retained-completion-epoch-verification-v1",
+  "sourceRevision": "dd15254e3b51773066aabb8f8cb46856b63fb223",
+  "passed": 9,
+  "failed": 0,
+  "checks": [
+    "An actual accepted original completion with a lost reply retains its exact pending payload",
+    "Only the earlier genuine discarded note is eligible for reviewed cleanup",
+    "Genuine unrelated cleanup rotates current epoch while retaining the unchanged exact original completion receipt",
+    "The exact retained terminal receipt is accepted even when its GET reports a newer current epoch",
+    "A different result descriptor or newer current source cannot consume earlier accepted evidence",
+    "A public helper list refresh preserves original intent evidence for explicit exact-result recovery without rewriting its action epoch",
+    "Actual unknown-request 404 keeps the original pending payload and acknowledged source without creating a replacement UUID or replay",
+    "Protocol recovery uses exactly one actual business POST and one accepted original complete POST with original stock",
+    "The clock/helper protocol case has no browser errors or outside calls"
+  ],
+  "scope": {
+    "format": "shipsimple-isolated-test-scope-v1",
+    "nonce": "68650ee8-2cfb-457b-8623-2b45f94afb31",
+    "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-pe22La",
+    "identity": {
+      "device": "1991382611",
+      "inode": "1125899909611499",
+      "birthtimeNs": "1793851736544460500"
+    },
+    "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-pe22La\\.shipsimple-test-scope.json",
+    "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\scripts\\test-safety\\preload.mjs"
+  },
+  "summary": {
+    "path": "output/playwright/import-completion-protocol2402-epoch-fixed1-summary.json",
+    "sha256": "8fb91a65221a5f0219649a2290d9b4230eb4149436effc8213ddc4e6460fbfbd"
+  },
+  "log": {
+    "path": "output/import-recovery2402/epoch-fixed1.log",
+    "sha256": "5823fbdf1ef6e30dca63946f59654efaf3e5a9eb54f799cc92345b0a9ad9a717"
+  },
+  "trustedClock": {
+    "initial": 1793851738788,
+    "current": 1794542938788,
+    "oldDiscardedDraftId": "e96fa36b-970f-4769-9f08-da07884f5c32",
+    "globalDateChanged": false,
+    "transportClockChanged": false
+  },
+  "sourceStable": true,
+  "testsStable": true,
+  "qaStable": true,
+  "businessPreserved": true,
+  "devicePreserved": true,
+  "browserClosed": true,
+  "cleanup": {
+    "ownedResourcesOnly": true,
+    "exitCode": 0,
+    "allPortsClosed": true,
+    "ports": [
+      {
+        "origin": "http://127.0.0.1:64822",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:64823",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:64824",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:64835",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "https://127.0.0.1:64821",
+        "closed": true,
+        "tcpProbe": true
+      }
+    ]
+  },
+  "limits": "Actual memory-business three-TLS fixture; component helper protocol control; no real equipment/provider acceptance."
+}
