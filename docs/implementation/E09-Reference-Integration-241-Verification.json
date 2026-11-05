@@ -1,0 +1,88 @@
+{
+  "format": "shipsimple-e09-reference-integration-fix-v1",
+  "capturedAt": "2026-11-05T01:33:28.671102+00:00",
+  "sourceParent": "11bc1e0ce61eadf101f07570fb6baa50d13306f3",
+  "combinedFeatureBase": "fc34cd2e6792cdc36a6452db1998f1a40bb9e9ea",
+  "command": "C:/Users/maxwa/Documents/ShipSimple/worktrees/native-storage-safety2402/runtime/node.exe scripts/test-safety/launch.mjs --test --test-reporter=tap tests/e09-reference-integration241.test.mjs",
+  "entryFiles": [
+    "tests/e09-reference-integration241.test.mjs"
+  ],
+  "importsTestRegisteringSuites": false,
+  "tests": 10,
+  "passed": 10,
+  "failed": 0,
+  "skipped": 0,
+  "exitCode": 0,
+  "sourceAndTestsBeforeAfterEqual": true,
+  "registeredRoot": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-BqNlKl",
+  "rootRetained": true,
+  "manualCleanup": false,
+  "tap": "output/e09-reference-fix241/focused3.tap",
+  "tapSha256": "90c3dfaa27b19857df7bb3e6c63eb5c49663e7db89065e94deb299107c2d777e",
+  "effects": {
+    "outsideFetch": 0,
+    "email": 0,
+    "print": 0,
+    "drawerHardware": 0,
+    "nativeBusinessStorage": 0
+  },
+  "constructors": "createMemoryStore/createMemoryShipmentStore; createRegisterStore/createMailServicesStore/createStaffStore/createWorkDraftsStore all explicit memory:true. No native helper/backup/unsupported memory option.",
+  "validators": [
+    "validateRegisterState",
+    "validateMailServicesSnapshot",
+    "validateStaffSnapshot",
+    "validateWorkDraftsSnapshot",
+    "validateWorkDraftsLinks",
+    "validatePickupBundleLinks"
+  ],
+  "productionFiles": [
+    "lib/mail-services.mjs",
+    "lib/mail-services-api.mjs"
+  ],
+  "sourceFileHashes": {
+    "lib/mail-services.mjs": "4402557d262d28b3f607dd5571aa4d19f45433dde74d4ca8f832e5e95b37829e",
+    "lib/mail-services-api.mjs": "ebf40d561046de6db58cddf54c86d6f36e6d3cc92539224a160cc40bfc56f579",
+    "tests/e09-reference-integration241.test.mjs": "7cad493f1d806ca639f815e24d3a796b1844b783b52b3c059eec012aef6d909e"
+  },
+  "baseline": {
+    "commit": "11bc1e0ce61eadf101f07570fb6baa50d13306f3",
+    "proof": "C:/Users/maxwa/Documents/ShipSimple/worktrees/e09-reference-integration241/output/e09-reference-integration241/diagnostic-proof.json",
+    "sha256": "57d1a4374c1452929efa457f180954c8c4a48248c6053a43191219a74b7f759c",
+    "tests": 7,
+    "passed": 5,
+    "findings": 2,
+    "productionChanges": false,
+    "rootRetained": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-hY8JfU"
+  },
+  "earlierRuns": [
+    {
+      "tap": "focused1.tap",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "root": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-drTSj6",
+      "reason": "Before enriching synthetic inventory/unfinished-cart/open-drawer preservation setup.",
+      "retained": true
+    },
+    {
+      "tap": "focused2.tap",
+      "tests": 10,
+      "passed": 9,
+      "failed": 1,
+      "root": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-bzkvsu",
+      "reason": "Synthetic stock assertion indexed an array by UUID; changed only that assertion to exact-ID find. Production delta unchanged.",
+      "retained": true
+    }
+  ],
+  "limits": "Only E09 selected-original composition and original recorded-result read path. No UUID/schema/history rewrite, generic allocator, new provider/native behavior, cap increase or cold/Reader activation.",
+  "releaseAcceptance": false,
+  "runtime": {
+    "path": "C:/Users/maxwa/Documents/ShipSimple/worktrees/native-storage-safety2402/runtime/node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "sourceFileCount": 1884,
+  "fullProof": {
+    "path": "output/e09-reference-fix241/final-proof.json",
+    "sha256": "962de7ae9b06004e4d88255153562892f1576f536710bd79529c8884f0c7d50b"
+  }
+}

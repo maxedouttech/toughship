@@ -1,0 +1,17 @@
+# Grouped pickup reference composition, 2.41
+
+The combined E09/maintenance source at `fc34cd2` protected new custody and charge preparation, but still admitted an ambiguous package into a new group review. It also rechecked new-source ambiguity while recovering an already completed original pickup. The separate frozen diagnostic `11bc1e0` records both findings with unchanged source/payment/custody and no production edits.
+
+This child makes exactly two production changes. The grouped pickup helper receives the existing selected-record callback, so every new package review and final selection refuses case-peer references rather than adopting a normalized peer. A genuine existing request calls the current finish method's original fingerprint/operator/station-checked receipt branch before new parent-source or draft admission. That branch only reads its original recorded result; it does not prepare charges, claim a draft, collect money or repeat custody.
+
+Current CSRF/rate admission, original staff/policy/station scope and final private-response checks still apply to accepted-result reads. A changed payload under the same accepted UUID refuses. New requests retain their existing saved-draft, sorted parent, original payment and native final guards. IDs, historical validators, receipt bytes and original financial records are unchanged. Uppercase bundle input retains its existing explicit grammar refusal.
+
+## Focused evidence
+
+One explicit memory-only actual-main entry passes **10/10**, zero skips/exit zero, through the central inherited-scope launcher. All 1,884 selected source/test hashes and the exact Node 24.22.1 hash match before/after. Constructors are the explicit memory factories or genuinely supported memory:true stores; no native helper or backup is used. Complete Register/mail/staff/private-draft and original bundle/payment link validators run throughout.
+
+The controls cover both ambiguous package spellings, the new review refusal, case-peer rental detail and unrelated rental access, a genuine unique two-box pickup with one $4.00 cash storage sale/signature/private draft/receipt, a peer introduced after payment, a peer introduced before the Mail queue, original accepted GET and POST recovery, changed accepted payload, CSRF and ended-employee denial on new and accepted requests, and recovery after fresh PIN. Full canonical state hashes prove no replay or accepted-history mutation. Synthetic setup includes a counted original drawer, tracked stock and an unrelated unfinished sale so those histories are part of the retained before/after state.
+
+Actual outside fetch, email, printing, drawer hardware and native business storage remain zero. The final registered root is retained and every created server/API closes in its owned lifecycle. The verification JSON points to raw logs and the full manifest. This is focused synthetic software proof, not whole-release, physical handover, carrier, email-provider or store hardware acceptance. Shared Next, maintenance and the installed store remain untouched.
+
+Earlier results remain preserved: the original finding packet, a 10/10 pass before stronger stock/drawer setup, and a 9/10 run whose only failure was an array-index assertion in the test. Production bytes were unchanged across those latter checks. No cleanup, rejected-action retry or policy rejection occurred; all prior protected residues remain untouched.
