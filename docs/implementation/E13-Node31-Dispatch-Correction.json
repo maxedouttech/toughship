@@ -1,0 +1,98 @@
+{
+  "kind": "failed_component_run_and_reviewed_source_correction",
+  "executedSourceCommit": "53493300f3ed1a2bdc81c1048b73e16303a57d57",
+  "actualTap": {
+    "tests": 31,
+    "pass": 28,
+    "fail": 3,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "nativeExit": 1,
+  "nativeExitDurableBeforeParsing": true,
+  "registeredRoot": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-UVCZQ9",
+  "rootRetained": true,
+  "fullScopeDescriptorCaptured": false,
+  "sourceTestHarnessRuntimeUnchanged": true,
+  "manifestSha256": "e6716995a42483b1e1f29ee14b2ddcb2edcebdb34487a9684aad406a53d8504c",
+  "failure": "Three main HTTP expected typed errors became generic INTERNAL_ERROR500: method405, original settings publication409 and missing financialSnapshot503. Model/direct API and other actual HTTP controls passed.",
+  "sourceCause": "Comparison throws existing RetailReportError; ordinary report API catches it locally, while global main whitelist intentionally omits it.",
+  "sourceFix": "Exact comparison dispatch only: await handler, catch only instanceof RetailReportError, rethrow existing RegisterError preserving code/message/status; all other faults unchanged. No global taxonomy or direct API oracle change.",
+  "effects": {
+    "mainMemoryHttpCasesExecuted": 10,
+    "nativeBusiness": 0,
+    "provider": 0,
+    "print": 0,
+    "email": 0,
+    "browser": 0,
+    "qa": 0
+  },
+  "cleanup": "All original per-case awaited close/effect assertions ran. Read-only observer missed the short-lived API worker/listeners; no independent ten-port closure proof for this failed run. Observed known Node originals90124/96608/77040 closed. No deletion/retry.",
+  "evidence": [
+    {
+      "path": "output/e13-node31-r2-before.json",
+      "bytes": 561700,
+      "sha256": "e6716995a42483b1e1f29ee14b2ddcb2edcebdb34487a9684aad406a53d8504c"
+    },
+    {
+      "path": "output/e13-node31-r2-after.json",
+      "bytes": 561700,
+      "sha256": "e6716995a42483b1e1f29ee14b2ddcb2edcebdb34487a9684aad406a53d8504c"
+    },
+    {
+      "path": "output/e13-node31-r2.tap",
+      "bytes": 10016,
+      "sha256": "6431cbb94ecd847f5be7c3125085181a974844c49cb67d7e3be8e882a6f762a6"
+    },
+    {
+      "path": "output/e13-node31-r2-launcher.log",
+      "bytes": 206,
+      "sha256": "9164ba0f11512c1b6f7eff70dde9d5dcd7e7ddb21c6a0666e197d61acd1bcdb4"
+    },
+    {
+      "path": "output/e13-node31-r2-pid.json",
+      "bytes": 735,
+      "sha256": "4e5406c242d558c08feb1b9a7747df0f1cde2511c0816f07ea4eb07379231e77"
+    },
+    {
+      "path": "output/e13-node31-r2-exit.json",
+      "bytes": 293,
+      "sha256": "cc540f62f2ff23ccc2346fdbc6940a5a55d8ba21c5b328101344157208d3e652"
+    },
+    {
+      "path": "output/e13-node31-r2-observations.json",
+      "bytes": 2841,
+      "sha256": "220319a5cc202f1a9cb55539f3111ef58cb3a404429ac65b447681b97b856ef1"
+    }
+  ],
+  "reviewedNextDefinitionDelta": "Existing helper emits t.diagnostic original PID/address/actual ephemeralport/caseName at real listen and successful awaited close; no constructor/effect/oracle/teardown change.",
+  "nextSourceFiles": [
+    {
+      "path": "lib/register-api.mjs",
+      "bytes": 18140,
+      "sha256": "bb30631cfd860984d9a6d88e0e5ad572a67ba35084f37c36c07eb5c7500c9c1d"
+    },
+    {
+      "path": "tests/retail-comparison-e13-fixture.mjs",
+      "bytes": 5913,
+      "sha256": "707434f3c21dadd5018f84cf2c548c0cf85b41a1bc81f9a63fce10a4cfbe5192"
+    },
+    {
+      "path": "tests/retail-comparison-e13-api.test.mjs",
+      "bytes": 11149,
+      "sha256": "37aa34fc4c35ef21256e84cdc807c7dbe71e91ac10f5423e0d8166ab3d9cca78"
+    },
+    {
+      "path": "output/e13-node31-r3-run.ps1",
+      "bytes": 8929,
+      "sha256": "8e6e37dafe82b3b5b7aafcf7c03382f840604d4af4adb310a349c824b38a5451"
+    },
+    {
+      "path": "output/e13-node31-r3-manifest.py",
+      "bytes": 1589,
+      "sha256": "3d284ef60be9e65e1b42a43a4dbc913b4c9ca1ae3d1ed730de22ea0b32a17c90"
+    }
+  ],
+  "nextExecution": "Not started. Fresh literal31 only after root reviews this frozen source and observer plan."
+}
