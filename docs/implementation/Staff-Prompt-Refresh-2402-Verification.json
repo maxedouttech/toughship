@@ -1,0 +1,338 @@
+{
+  "format": "shipsimple-staff-prompt-refresh2402-verification-v1",
+  "testedSource": "ddf2cbb1cb66764f91c5cc630ba453aacf748d09",
+  "sourceCommits": [
+    "e31ff52bd6c9771defda96406f7fc7043c5cc9cb",
+    "ddf2cbb1cb66764f91c5cc630ba453aacf748d09"
+  ],
+  "productionScope": "Only original staff-needed listener fixed-message catch and existing named pure helpers",
+  "originalSessionRunnerFlowUnchanged": true,
+  "separateSoftwareProofs": [
+    {
+      "runner": "tests/session-reply2402-run.mjs",
+      "counts": {
+        "main": 3,
+        "controlled": 15,
+        "total": 18
+      },
+      "official": {
+        "path": "output/staff-prompt-refresh2402-proof2/session.proof.json",
+        "sha256": "aa62f6a6b2bac30d55c502b717637608449de8a4fc44f7b4dc3ec0675f1e4418"
+      },
+      "rawSummary": {
+        "path": "output/staff-prompt-refresh2402-proof2/session.proof-raw-summary.json",
+        "sha256": "f55fb2bbfffaa74ef6669b0f4b2534ddf06d2f3ac1f499d2efb3cf42bd91aae8"
+      },
+      "nativeExit": {
+        "pid": 78632,
+        "exitCode": 0,
+        "finishedAtUTC": "2026-11-05T07:33:48.7046342Z"
+      },
+      "pidRecord": {
+        "path": "output/staff-prompt-refresh2402-proof2/session.pid.json",
+        "sha256": "ea5aec59f599172c57eb8766f1b3edd09d76d6d552c38e5a479122a8a03f945b"
+      },
+      "testStorageScope": {
+        "format": "shipsimple-isolated-test-scope-v1",
+        "nonce": "3a7be182-8d53-43a7-8b6c-5505d65d94ab",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-K9n3xN",
+        "identity": {
+          "device": "1991382611",
+          "inode": "4785074606888240",
+          "birthtimeNs": "1793864005086858900"
+        },
+        "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-K9n3xN\\.shipsimple-test-scope.json",
+        "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\session-fixture-order2402\\scripts\\test-safety\\preload.mjs"
+      },
+      "testRunRootRetained": true,
+      "runtimeIdentity": {
+        "version": "v24.22.1",
+        "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+        "platform": "win32",
+        "arch": "x64"
+      },
+      "qaToolchain": {
+        "format": "shipsimple-qa-identity-v1",
+        "node": {
+          "version": "v24.22.1",
+          "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+          "platform": "win32",
+          "arch": "x64"
+        },
+        "sources": {
+          "lib/test-storage-evidence.mjs": "f8d90fe6cd1d81d1d5ce74b30b8461025fa93ef852fcdbe94c3f617199f80e71",
+          "lib/test-storage-scope.mjs": "38a780ae56d4622c791e2c5cdc13e28c5facb2e10564196ee7b17f31de521937",
+          "lib/storage-target.mjs": "54cb8f91cd57a106d179a0e726e5243964b80017c628a4ac4218135aea9edad6",
+          "lib/storage-fs.mjs": "8aa8a2e456ed5ce061ffd1074d77c70b87458db2525dba8b97d79c157aa4edf6",
+          "lib/storage-fs-sync.mjs": "977934ba38f89bf73caefa45208c4901bfe383b39641a78941f6d3bea03205cd",
+          "lib/directory-acl-proof.mjs": "44725114800c84cf923aea2d56fee97579c60a67b334c082260635e76b38661e",
+          "scripts/test-safety/execution.mjs": "ae6f0b2c34c563fc40d94993bd058d85c47bc2577d7453426b5eba4e7fad8815",
+          "scripts/test-safety/preload.mjs": "c1f41d4794c5cd24776f7b10526dc30a6f488bc180b39571f72d84aadb9bb820",
+          "scripts/test-safety/launch.mjs": "256cfcbbb05e0bbeac6c1fa65b50c0ca9bf6c043c7b532dc3ade38b3a569fb04",
+          "scripts/qa/toolchain.mjs": "d1a2b0416f58f04e1641bfd000b63fe051f7a8d246f985962eb3e3f7471aef6d",
+          "scripts/qa/runner.mjs": "80131a729a66bc3c42ddb2117f7c3c2971a992ca7c5fff2de344df01c3bf207a",
+          "scripts/qa/provision.mjs": "faff44ab61eeab5ba798e0f6d3c1e5d50e008a41984b02c575da27ed0c434ab8",
+          "scripts/qa/read-browser-version.ps1": "9122d32266b3bcb6b57aa053a34ec87e805f43bc3a2e25b02e9c78e799743e06",
+          "tools/qa/package.json": "6c3b0834ddddfa6e431f68859da57757d97a7dd8fd75d9aef629cfd56526ab27",
+          "tools/qa/package-lock.json": "180da69bec1f9d56e84e83e95af3a5fd93d6175629fae83ce50bb3d1bde131d0",
+          "tools/qa/policy.json": "ff4f6c12d3923f586ba17522d7966152f708a079c9ffd76e5ace4dd0ac651274",
+          "tools/qa/package-files.json": "2af8f6800155ae99983ccb40afeb752a723c60b09fbdf18bdbaf8b84382d1a7a",
+          "tools/qa/browser-win32-x64-files.json": "1d74d4f344697b77021645d30699f17b0f3c3006a034d0520deb3746d8c5c3d3",
+          "scripts/release/audit-windows-package.ps1": "951975d9301b8b78e9d7eeab39bdac98133505e44876e624c6c28d107bf076d7",
+          "scripts/release/browser-isolation.mjs": "332ba245e475ee2e4517e739b89534acfb0732741149608513c9f443b31b1b1f",
+          "scripts/release/release-content.json": "cf09cb31419bb9c1fc6d7ee8590e7f9f9d32af2d196075737c0e7f9d9d350c68",
+          "scripts/release/release-paths.ps1": "4317841b27b1c88dec9d6c999ea3fb428ede6ea8885ab353c3279c3319cdc55f",
+          "scripts/release/release-proof.mjs": "b42ce72f72bbff3364e0196ff6d64e0ac346c69ff78531959dddbf3c4996a5f9",
+          "scripts/release/run-browser-validation.mjs": "7b9bf74d71911f506982e27a3e62e03bf64c03ef58bfe3a3e725cf21f66fb739",
+          "scripts/release/run-node-validation.mjs": "cfa47b8d219df8b433dc94c4c110cc5c02e95f9e16d821ed2b8f4761ca972138",
+          "scripts/release/update-standalone.ps1": "210427b7b3ed26f7d7a3a7e0abd1430e22eecc89d9612cd618be397c62215bb5",
+          "scripts/release/validate-release.mjs": "d57aa9dc3986b413d62e78161c4f2b67dd7b0eb9909937ec65893840ce3c897a",
+          "scripts/release/verify-signed-release.mjs": "8d0c29952c6ad88662bd883a92c3459de68ff40c8dd30a75bff297c0cec0b915",
+          "scripts/release/write-provenance.mjs": "dbe720e63aac89f8c805c1d107936faea1358e5cbe173ba4e4070dca50121a31",
+          "scripts/package-windows.ps1": "1286190409ff8e3c820b80f64db3ade24a1f4e99985da87b9d7a55de9d92a04b"
+        },
+        "packages": {
+          "packages": [
+            {
+              "name": "@playwright/cli",
+              "version": "0.1.23",
+              "files": 16,
+              "bytes": 114656,
+              "sha256": "19a1ab80539a4d161ae52586397855c941b239193cc8bc69db0673c3be619410"
+            },
+            {
+              "name": "playwright",
+              "version": "1.65.0-alpha-2026-10-30",
+              "files": 60,
+              "bytes": 5066537,
+              "sha256": "10c2b2b268002930edb7801dca783b309fea254af5c32189defef3721854f5a1"
+            },
+            {
+              "name": "playwright-core",
+              "version": "1.65.0-alpha-2026-10-30",
+              "files": 116,
+              "bytes": 13747382,
+              "sha256": "5ca76309bc5fa4e5ac3b55c317d10ba64d3081d7e2734ff06afb4aed50bc6fe8"
+            }
+          ],
+          "inventorySha256": "2af8f6800155ae99983ccb40afeb752a723c60b09fbdf18bdbaf8b84382d1a7a"
+        },
+        "browser": {
+          "mode": "managed",
+          "name": "chromium",
+          "version": "157.0.8103.15",
+          "revision": "1252",
+          "executableSha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21",
+          "content": {
+            "files": 308,
+            "bytes": 467066989,
+            "sha256": "3c0f87977f1f0896acdefe2eec386507d6b5cff69b77f65ebd227dac4edaf514"
+          },
+          "acceptanceLabel": null
+        },
+        "command": {
+          "executable": "node",
+          "cli": "tools/qa/node_modules/@playwright/cli/playwright-cli.js",
+          "cliSha256": "1eec823b7446f0814e490f97bdb7b9d7b4cdd53212829673f91808f0058bf152",
+          "dynamicNpx": false
+        }
+      },
+      "before": {
+        "path": "output/staff-prompt-refresh2402-proof2/source-runtime-harness-before.json",
+        "sha256": "6f09c56ada848d19685ef4cd7c8443b47f088f18a362da26c7c8cd23391000a0"
+      },
+      "after": {
+        "path": "output/staff-prompt-refresh2402-proof2/source-runtime-harness-after.json",
+        "sha256": "6f09c56ada848d19685ef4cd7c8443b47f088f18a362da26c7c8cd23391000a0"
+      },
+      "outerStop": {
+        "sourceStable": true,
+        "completed": [],
+        "actualCount": 0,
+        "failure": "Owned process or listener remains after session",
+        "finishedAtUTC": "2026-11-05T07:33:50.1593776Z",
+        "testRootsRetained": true,
+        "noManualCleanup": true
+      },
+      "independentShutdown": {
+        "path": "output/staff-prompt-refresh2402-proof2/session.independent-shutdown.json",
+        "sha256": "2e5fb024e8396a6f1906f5b9c6f32fe1801194a0633f306345f066dbe289d49b"
+      }
+    },
+    {
+      "runner": "tests/staff-prompt-refresh2402-run.mjs",
+      "counts": {
+        "main": 0,
+        "controlled": 4,
+        "total": 4
+      },
+      "official": {
+        "path": "output/staff-prompt-refresh2402-controls-proof1/prompt.proof.json",
+        "sha256": "ca3c407c6b020eda4cf1c6cb9b865a0838a183ba971043a4695601013c72c308"
+      },
+      "rawSummary": {
+        "path": "output/staff-prompt-refresh2402-controls-proof1/prompt.proof-raw-summary.json",
+        "sha256": "2857f4cce8897a51ada1cdac111e8840e4033f2cec08c9fb48ac325186ebdada"
+      },
+      "nativeExit": {
+        "pid": 91104,
+        "exitCode": 0,
+        "finishedAtUTC": "2026-11-05T07:36:56.6096624Z"
+      },
+      "pidRecord": {
+        "path": "output/staff-prompt-refresh2402-controls-proof1/prompt.pid.json",
+        "sha256": "65f0b236a0a37bfcfcffc81a028c1b90ea77af0c27fc6c24984029323fd0965e"
+      },
+      "testStorageScope": {
+        "format": "shipsimple-isolated-test-scope-v1",
+        "nonce": "7e991d89-06ec-40ab-adb4-ad6605eceee6",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-iOyk8o",
+        "identity": {
+          "device": "1991382611",
+          "inode": "7318349397284181",
+          "birthtimeNs": "1793864193458268400"
+        },
+        "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-iOyk8o\\.shipsimple-test-scope.json",
+        "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\session-fixture-order2402\\scripts\\test-safety\\preload.mjs"
+      },
+      "testRunRootRetained": true,
+      "runtimeIdentity": {
+        "version": "v24.22.1",
+        "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+        "platform": "win32",
+        "arch": "x64"
+      },
+      "qaToolchain": {
+        "format": "shipsimple-qa-identity-v1",
+        "node": {
+          "version": "v24.22.1",
+          "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+          "platform": "win32",
+          "arch": "x64"
+        },
+        "sources": {
+          "lib/test-storage-evidence.mjs": "f8d90fe6cd1d81d1d5ce74b30b8461025fa93ef852fcdbe94c3f617199f80e71",
+          "lib/test-storage-scope.mjs": "38a780ae56d4622c791e2c5cdc13e28c5facb2e10564196ee7b17f31de521937",
+          "lib/storage-target.mjs": "54cb8f91cd57a106d179a0e726e5243964b80017c628a4ac4218135aea9edad6",
+          "lib/storage-fs.mjs": "8aa8a2e456ed5ce061ffd1074d77c70b87458db2525dba8b97d79c157aa4edf6",
+          "lib/storage-fs-sync.mjs": "977934ba38f89bf73caefa45208c4901bfe383b39641a78941f6d3bea03205cd",
+          "lib/directory-acl-proof.mjs": "44725114800c84cf923aea2d56fee97579c60a67b334c082260635e76b38661e",
+          "scripts/test-safety/execution.mjs": "ae6f0b2c34c563fc40d94993bd058d85c47bc2577d7453426b5eba4e7fad8815",
+          "scripts/test-safety/preload.mjs": "c1f41d4794c5cd24776f7b10526dc30a6f488bc180b39571f72d84aadb9bb820",
+          "scripts/test-safety/launch.mjs": "256cfcbbb05e0bbeac6c1fa65b50c0ca9bf6c043c7b532dc3ade38b3a569fb04",
+          "scripts/qa/toolchain.mjs": "d1a2b0416f58f04e1641bfd000b63fe051f7a8d246f985962eb3e3f7471aef6d",
+          "scripts/qa/runner.mjs": "80131a729a66bc3c42ddb2117f7c3c2971a992ca7c5fff2de344df01c3bf207a",
+          "scripts/qa/provision.mjs": "faff44ab61eeab5ba798e0f6d3c1e5d50e008a41984b02c575da27ed0c434ab8",
+          "scripts/qa/read-browser-version.ps1": "9122d32266b3bcb6b57aa053a34ec87e805f43bc3a2e25b02e9c78e799743e06",
+          "tools/qa/package.json": "6c3b0834ddddfa6e431f68859da57757d97a7dd8fd75d9aef629cfd56526ab27",
+          "tools/qa/package-lock.json": "180da69bec1f9d56e84e83e95af3a5fd93d6175629fae83ce50bb3d1bde131d0",
+          "tools/qa/policy.json": "ff4f6c12d3923f586ba17522d7966152f708a079c9ffd76e5ace4dd0ac651274",
+          "tools/qa/package-files.json": "2af8f6800155ae99983ccb40afeb752a723c60b09fbdf18bdbaf8b84382d1a7a",
+          "tools/qa/browser-win32-x64-files.json": "1d74d4f344697b77021645d30699f17b0f3c3006a034d0520deb3746d8c5c3d3",
+          "scripts/release/audit-windows-package.ps1": "951975d9301b8b78e9d7eeab39bdac98133505e44876e624c6c28d107bf076d7",
+          "scripts/release/browser-isolation.mjs": "332ba245e475ee2e4517e739b89534acfb0732741149608513c9f443b31b1b1f",
+          "scripts/release/release-content.json": "cf09cb31419bb9c1fc6d7ee8590e7f9f9d32af2d196075737c0e7f9d9d350c68",
+          "scripts/release/release-paths.ps1": "4317841b27b1c88dec9d6c999ea3fb428ede6ea8885ab353c3279c3319cdc55f",
+          "scripts/release/release-proof.mjs": "b42ce72f72bbff3364e0196ff6d64e0ac346c69ff78531959dddbf3c4996a5f9",
+          "scripts/release/run-browser-validation.mjs": "7b9bf74d71911f506982e27a3e62e03bf64c03ef58bfe3a3e725cf21f66fb739",
+          "scripts/release/run-node-validation.mjs": "cfa47b8d219df8b433dc94c4c110cc5c02e95f9e16d821ed2b8f4761ca972138",
+          "scripts/release/update-standalone.ps1": "210427b7b3ed26f7d7a3a7e0abd1430e22eecc89d9612cd618be397c62215bb5",
+          "scripts/release/validate-release.mjs": "d57aa9dc3986b413d62e78161c4f2b67dd7b0eb9909937ec65893840ce3c897a",
+          "scripts/release/verify-signed-release.mjs": "8d0c29952c6ad88662bd883a92c3459de68ff40c8dd30a75bff297c0cec0b915",
+          "scripts/release/write-provenance.mjs": "dbe720e63aac89f8c805c1d107936faea1358e5cbe173ba4e4070dca50121a31",
+          "scripts/package-windows.ps1": "1286190409ff8e3c820b80f64db3ade24a1f4e99985da87b9d7a55de9d92a04b"
+        },
+        "packages": {
+          "packages": [
+            {
+              "name": "@playwright/cli",
+              "version": "0.1.23",
+              "files": 16,
+              "bytes": 114656,
+              "sha256": "19a1ab80539a4d161ae52586397855c941b239193cc8bc69db0673c3be619410"
+            },
+            {
+              "name": "playwright",
+              "version": "1.65.0-alpha-2026-10-30",
+              "files": 60,
+              "bytes": 5066537,
+              "sha256": "10c2b2b268002930edb7801dca783b309fea254af5c32189defef3721854f5a1"
+            },
+            {
+              "name": "playwright-core",
+              "version": "1.65.0-alpha-2026-10-30",
+              "files": 116,
+              "bytes": 13747382,
+              "sha256": "5ca76309bc5fa4e5ac3b55c317d10ba64d3081d7e2734ff06afb4aed50bc6fe8"
+            }
+          ],
+          "inventorySha256": "2af8f6800155ae99983ccb40afeb752a723c60b09fbdf18bdbaf8b84382d1a7a"
+        },
+        "browser": {
+          "mode": "managed",
+          "name": "chromium",
+          "version": "157.0.8103.15",
+          "revision": "1252",
+          "executableSha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21",
+          "content": {
+            "files": 308,
+            "bytes": 467066989,
+            "sha256": "3c0f87977f1f0896acdefe2eec386507d6b5cff69b77f65ebd227dac4edaf514"
+          },
+          "acceptanceLabel": null
+        },
+        "command": {
+          "executable": "node",
+          "cli": "tools/qa/node_modules/@playwright/cli/playwright-cli.js",
+          "cliSha256": "1eec823b7446f0814e490f97bdb7b9d7b4cdd53212829673f91808f0058bf152",
+          "dynamicNpx": false
+        }
+      },
+      "before": {
+        "path": "output/staff-prompt-refresh2402-controls-proof1/source-runtime-harness-before.json",
+        "sha256": "5a8830d054c9cff1a92adb8f1c9be0f2e2919ea09d05d112da1497528c57268a"
+      },
+      "after": {
+        "path": "output/staff-prompt-refresh2402-controls-proof1/source-runtime-harness-after.json",
+        "sha256": "5a8830d054c9cff1a92adb8f1c9be0f2e2919ea09d05d112da1497528c57268a"
+      },
+      "outerStop": {
+        "sourceStable": true,
+        "completed": [],
+        "actualCount": 0,
+        "failure": "Owned process or listener remains after prompt",
+        "finishedAtUTC": "2026-11-05T07:37:03.0335841Z",
+        "testRootsRetained": true,
+        "noManualCleanup": true
+      },
+      "independentShutdown": {
+        "path": "output/staff-prompt-refresh2402-controls-proof1/prompt.independent-shutdown.json",
+        "sha256": "b38a7dcd736b2c71c7bde5219c932d62279be450b469fde2e001bf7c40675de7"
+      }
+    }
+  ],
+  "combinedOuterCohortPassed": false,
+  "fullReleasePassed": false,
+  "parserFailure": {
+    "path": "output/staff-prompt-refresh2402-proof1/outer-parser-failure.txt",
+    "sha256": "6e756ed343ee9d7c4c1b3e47fee917e8022213a5865753be8e451e039ea98f40"
+  },
+  "originalFailedProtocol": {
+    "path": "output/staff-prompt-refresh2402-proof1/run-reviewed-cohort.ps1",
+    "sha256": "7419050f7f4dd954ed6f5e5b45bd1dc224a98c837afa6826b54e89f00f60771d"
+  },
+  "original18LaterReadOnlyAttribution": {
+    "path": "output/staff-prompt-refresh2402-proof2/read-only-port-attribution.json",
+    "sha256": "577695060e5e5625ce03ef3ad1839edc214e9af99c57ebb170e749af6632e27f"
+  },
+  "new4ReadOnlyTcpDiagnostic": {
+    "path": "output/staff-prompt-refresh2402-controls-proof1/read-only-tcp-probe-diagnostic.json",
+    "sha256": "b960b3bb5b631957d5335e9023aac02c0e808807e531861e3f61f8659c626649"
+  },
+  "diagnosticMeaning": "New4 exact five .NET probes timed out unresolved after1000ms, not connection refusal; OS listeners before/after0. Original18 transient remains unattributed. Original STOP records unchanged.",
+  "noAppReruns": true,
+  "noManualCleanupOrCleanupRetry": true,
+  "noPhysicalOrNativeBusinessAcceptance": true,
+  "noPerformanceClaim": true,
+  "old10130And21ProofsPreserved": true
+}
