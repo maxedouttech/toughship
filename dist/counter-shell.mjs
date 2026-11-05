@@ -62,7 +62,7 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
  const main=document.querySelector('main');if(main)main.before(header);else document.body.prepend(header);
  const showTask=button=>{for(const task of primary.querySelectorAll('.station-nav-button')){const current=task===button;task.classList.toggle('is-current',current);if(current)task.setAttribute('aria-current','location');else task.removeAttribute('aria-current');}};
  const taskClicked=event=>{const button=event.target.closest('.station-nav-button');if(button?.parentElement===primary&&!button.disabled)showTask(button);};
- const taskClosed=()=>queueMicrotask(()=>{if(!document.querySelector('dialog[open]')){applyNavigation();showTask(primary.querySelector('.station-nav-button'));}});
+ const taskClosed=()=>queueMicrotask(()=>{if(!document.querySelector('dialog[open]')){applyNavigation();showTask(primary.querySelector('.station-nav-button:not([hidden]):not([data-staff-hidden=true])'));}});
  primary.addEventListener('click',taskClicked);document.addEventListener('close',taskClosed,true);showTask(document.getElementById('station-new-shipment'));
  const cartPanel=el('section',undefined,'cs-cart-panel');cartPanel.id='counter-cart-panel';cartPanel.setAttribute('aria-labelledby','cs-cart-title');
  const cartHead=el('div',undefined,'cs-cart-heading'),cartTitle=el('h2','Current sale');cartTitle.id='cs-cart-title';const cartState=el('p','Choose or start a sale.','cs-cart-state');cartState.id='cs-cart-state';const titleBlock=el('div');titleBlock.append(cartTitle,cartState);cartHead.append(icon('cart',28),titleBlock);
