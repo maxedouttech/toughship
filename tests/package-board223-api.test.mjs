@@ -18,7 +18,30 @@ const checkIn=async(f,j)=>{f.jobs.set(j.id,j);const list=await f.request('/api/o
 const preview=(f,ids)=>f.request('/api/operations/pickups/preview',{carrier:'ups',intakeIds:ids});
 const payload=review=>({requestId:randomUUID(),carrier:review.carrier,intakeIds:review.records.map(r=>r.id),expectedFingerprint:review.fingerprint,actualBoxCount:review.packageCount,confirmed:true,note:'Driver at counter'});
 
-test('HTTP check-in → pickup review → saved receipt uses real domain writes, trusted station/staff and original per-box tracking',async t=>{const f=await fixture(t),j=makeJob(),original=structuredClone(j),checked=await checkIn(f,j);assert.equal(checked.status,200);assert.equal(checked.body.record.receivedBy.name,'Alex');const packages=await f.request('/api/operations/packages?view=store');assert.equal(packages.body.summary.inStoreBoxes,2);assert.equal(packages.body.records.length,1);assert.equal(packages.body.records[0].pieces[1].trackingNumber,'HTTP-B');assert.equal(JSON.stringify(packages.body).includes('PRIVATE'),false);const {body:{review}}=await preview(f,[checked.body.record.id]),save=payload(review),saved=await f.request('/api/operations/pickups/commit',{...save,staff:'Spoofed',actor:{name:'Spoofed'},stationId:randomUUID()});assert.equal(saved.status,200);assert.equal(saved.body.pickup.staff,'Alex');assert.equal(saved.body.pickup.station.stationId,f.station.stationId);assert.equal(saved.body.pickup.carrierAcceptanceConfirmed,false);assert.equal((await f.request('/api/operations/packages')).body.summary.inStoreBoxes,0);f.setActor(f.employee('Jamie'));const retried=await f.request('/api/operations/pickups/commit',save);assert.equal(retried.status,200);assert.deepEqual(retried.body.pickup,saved.body.pickup);assert.deepEqual((await f.request('/api/operations/pickups/'+save.requestId)).body.pickup,saved.body.pickup);assert.deepEqual(f.jobs.get(j.id),original);assert.ok(f.stats.locks.filter(id=>id===j.id).length>=3);});
+test('HTTP check-in → pickup review → saved receipt uses real domain writes, trusted station/staff and original per-box tracking',async t=>{
+ const f=await fixture(t),j=makeJob(),original=structuredClone(j),reads=[];
+ f.setBeforeGet(id=>reads.push({id,insideLock:f.stats.insideLock,lastLock:f.stats.locks.at(-1)}));
+ const checked=await checkIn(f,j);
+ assert.equal(checked.status,200);assert.equal(checked.body.record.receivedBy.name,'Alex');
+ assert.ok(f.stats.locks.includes(j.id));
+ assert.ok(reads.some(row=>row.id===j.id&&row.insideLock>0&&row.lastLock===j.id),'Check-in reads its original shipment while that shipment is locked');
+ const packages=await f.request('/api/operations/packages?view=store');
+ assert.equal(packages.body.summary.inStoreBoxes,2);assert.equal(packages.body.records.length,1);assert.equal(packages.body.records[0].pieces[1].trackingNumber,'HTTP-B');assert.equal(JSON.stringify(packages.body).includes('PRIVATE'),false);
+ const {body:{review}}=await preview(f,[checked.body.record.id]),save=payload(review),beforeCommitReads=reads.length,beforeCommitLocks=f.stats.locks.length;
+ const saved=await f.request('/api/operations/pickups/commit',{...save,staff:'Spoofed',actor:{name:'Spoofed'},stationId:randomUUID()});
+ assert.equal(saved.status,200);assert.equal(saved.body.pickup.staff,'Alex');assert.equal(saved.body.pickup.station.stationId,f.station.stationId);assert.equal(saved.body.pickup.carrierAcceptanceConfirmed,false);
+ assert.ok(f.stats.locks.length>beforeCommitLocks&&f.stats.locks.slice(beforeCommitLocks).every(id=>id===j.id),'A new pickup acquires the selected shipment lock');
+ const commitReads=reads.slice(beforeCommitReads);
+ assert.ok(commitReads.length>0&&commitReads.every(row=>row.id===j.id&&row.insideLock>0&&row.lastLock===j.id),'The new pickup re-reads its original shipment under that lock');
+ assert.equal((await f.request('/api/operations/packages')).body.summary.inStoreBoxes,0);
+ const operationsBefore=structuredClone(f.engine.read()),jobsBefore=structuredClone([...f.jobs]),locksBefore=structuredClone(f.stats.locks),jobReadsBefore=f.stats.jobReads;
+ f.setActor(f.employee('Jamie'));
+ const retried=await f.request('/api/operations/pickups/commit',save);
+ assert.equal(retried.status,200);assert.deepEqual(retried.body.pickup,saved.body.pickup);assert.deepEqual((await f.request('/api/operations/pickups/'+save.requestId)).body.pickup,saved.body.pickup);assert.deepEqual(f.jobs.get(j.id),original);
+ // Original-result recovery is a receipt read, not another handover attempt.
+ assert.deepEqual(f.engine.read(),operationsBefore);assert.deepEqual([...f.jobs],jobsBefore);
+ assert.deepEqual(f.stats.locks,locksBefore);assert.equal(f.stats.jobReads,jobReadsBefore);assert.equal(f.stats.insideLock,0);assert.equal(f.engine.read().pickups.length,1);
+});
 
 test('HTTP stale label/void state after review is re-read under shipment lock before any custody update',async t=>{const f=await fixture(t),j=makeJob(),checked=await checkIn(f,j),review=(await preview(f,[checked.body.record.id])).body.review;j.status='void_requested';// Deliberately retain updatedAt to prove commit bypasses cached projections.
  const saved=await f.request('/api/operations/pickups/commit',payload(review));assert.equal(saved.status,409);assert.equal(saved.body.error.code,'PICKUP_RECORD_CHANGED');assert.equal(f.engine.get(checked.body.record.id).status,'labeled');assert.equal(f.engine.read().pickups,undefined);});

@@ -301,7 +301,8 @@
     "implementation/Software-Verification-2.39.0.json",
     "implementation/Software-Verification-2.40.0.json",
     "implementation/Software-Verification-2.40.1.json",
-    "implementation/Software-Verification-2.41.0.json"
+    "implementation/Software-Verification-2.41.0.json",
+    "implementation/S07-Original-Pickup-Recovery-Test.md"
   ],
   "aliases": {
     "READ FIRST.txt": "docs/Windows-Quick-Start.txt"
