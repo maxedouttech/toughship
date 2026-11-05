@@ -2,6 +2,8 @@
 
 Base for this delta: `58449c09caa8a40a802d46ca55202a25a16d54ef`. No parser, module import, test, fixture, application, native helper, browser or new OS query has executed for this correction. Git/text inspection only. Source is confined to the isolated `pickup-scan-out-s07` worktree. Current/installed release trees are unchanged.
 
+That paragraph records the authoring boundary before ad4 was reviewed/executed. Subsequent separately approved execution and qualified closure results are in `S07-Scan-Out-Verification.md`; the failed58442/1 below remains unchanged.
+
 ## Preserved r2 stop
 
 The fresh approved584 run is retained unchanged under ignored `output/pickup-scan-s07-proof2`. QA verification passed. The Node wrapper was PID12816, created `2026-11-05T17:05:03.0862691Z`; nativeexit1 was durably written at `17:05:15.2611280Z` before totals. TAP is **43 tests,42pass,1fail,0cancelled,0skipped**. The three corrected API setups and four direct native cases passed. Portable workerPID88764 failed at the newly added requirement that OS enumeration observe all5 live listeners. It did not enter the R12/custody/backup/restore scenario. Browser25 never started. No whole healthy cohort or portable proof is inferred.
