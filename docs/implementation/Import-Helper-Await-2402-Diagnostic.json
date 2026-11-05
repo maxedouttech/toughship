@@ -1,0 +1,378 @@
+{
+  "format": "shipsimple-import-helper-await-diagnostic-v1",
+  "sourceRevision": "44725b8e21ef7738443c0e15de8b3bf338bf31be",
+  "sourceTestsRuntimeStable": true,
+  "acceptancePass": false,
+  "noticeFirstAttemptNoReload": true,
+  "noticeFirstAttemptReloadLabelWithdrawn": true,
+  "capturedAt": "2026-11-05T03:25:35.456629+00:00",
+  "boundFiles": 1758,
+  "proof": {
+    "path": "output/import-recovery2402/helper-await-baseline-proof.json",
+    "sha256": "1990c35f4006742dd1262d5634481a74cecc73d69c0cb483b90a4dadb0974270"
+  },
+  "runs": [
+    {
+      "mode": "refresh",
+      "summary": {
+        "path": "output/playwright/import-helper-scope2402-refresh-baseline1-summary.json",
+        "sha256": "efe906f5e7df90e7af90ce7ae84bacdd06fe3c7265048b5c16c9ef9d7c58c4ea"
+      },
+      "log": {
+        "path": "output/import-recovery2402/helper-refresh-baseline1.log",
+        "sha256": "a2d121e366d39e7ff8d58ddbdafeb59daec17548db6b22b5e81009708ce2108b"
+      },
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-KZVPeq",
+      "qaStable": true,
+      "sourceStable": true,
+      "testsStable": true,
+      "businessPreserved": true,
+      "devicePreserved": true,
+      "browserClosed": true,
+      "closure": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:49824",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:49825",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:49826",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:49837",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "https://127.0.0.1:49823",
+            "closed": true,
+            "tcpProbe": true
+          }
+        ]
+      },
+      "passed": 3,
+      "failed": 1,
+      "original": {
+        "draftId": "7ff2fbef-e9af-495f-9b80-a4e7645cd993",
+        "requestId": "98f12fb9-27d4-404b-aa88-b6a54042befb",
+        "owner": "b8b04fe9-f59f-4505-b0ec-7ab008a234bf"
+      },
+      "before": {
+        "current": {
+          "epoch": "27fa6874-4b25-4ab6-9d64-4e2b627cd86b",
+          "draft": {
+            "id": "bfb886a3-2b29-45a9-a7cf-29fa3dfbbeef",
+            "kind": "inventory_import",
+            "revision": 2,
+            "status": "active",
+            "createdAt": 1793848742175,
+            "updatedAt": 1793848742187,
+            "expiresAt": 1796440742187,
+            "expired": false,
+            "ownerStaffId": "85db2e02-b3db-4781-8cce-88bcd33ca7a7",
+            "originStationId": "72633c14-b338-4745-a54d-27190f22924a",
+            "originStationName": "Register 3",
+            "stationId": "72633c14-b338-4745-a54d-27190f22924a",
+            "stationName": "Register 3",
+            "leaseId": "d1f5127f-9abd-412a-8a07-1e55ff0e556d",
+            "leaseExpiresAt": 1793848862187,
+            "needsReview": true,
+            "contentFingerprint": "98bc11ca73c79946c776ad1195e10b5c0b275de026b79eb6ce648382411f5470",
+            "result": null,
+            "data": {
+              "version": 1,
+              "sourceRows": [
+                {
+                  "line": 2,
+                  "editable": true,
+                  "fields": {
+                    "item_id": "",
+                    "item_name": "Synthetic B exact helper source",
+                    "category": "products",
+                    "selling_price": "1.50",
+                    "barcode": "",
+                    "track_stock": "yes",
+                    "stock_quantity": "5",
+                    "low_stock_at": "1",
+                    "unit_cost": "",
+                    "active": "yes",
+                    "retail_category": ""
+                  }
+                }
+              ]
+            },
+            "draftId": "bfb886a3-2b29-45a9-a7cf-29fa3dfbbeef"
+          },
+          "pending": null,
+          "blocked": false,
+          "busy": false
+        },
+        "unacknowledged": null,
+        "key": "[true,false,\"85db2e02-b3db-4781-8cce-88bcd33ca7a7\",\"df30bdcba822c20ad64ed2ada27360285d373471a54299887139701dbc297711\",1793848741733,\"supervisor\",null,null,null,[\"approve_actions\",\"cash_management\",\"catalog\",\"cost_view\",\"counter\",\"discounts\",\"inventory_receive\",\"owner\",\"refunds\",\"reports\",\"stock_count\"],true,\"962f8f0ef4493805eb4788d4e7181c9d3d3398537d988df8\",\"1610359b-68ac-4dd3-8f41-312c7f6e7715\",\"72633c14-b338-4745-a54d-27190f22924a\",true,null,null,null]"
+      },
+      "after": {
+        "current": {
+          "epoch": "27fa6874-4b25-4ab6-9d64-4e2b627cd86b",
+          "draft": null,
+          "pending": null,
+          "blocked": false,
+          "busy": false
+        },
+        "unacknowledged": {
+          "version": 1,
+          "sourceRows": [
+            {
+              "line": 2,
+              "editable": true,
+              "fields": {
+                "item_id": "",
+                "item_name": "Synthetic B exact helper source",
+                "category": "products",
+                "selling_price": "1.50",
+                "barcode": "",
+                "track_stock": "yes",
+                "stock_quantity": "5",
+                "low_stock_at": "1",
+                "unit_cost": "",
+                "active": "yes",
+                "retail_category": ""
+              }
+            }
+          ]
+        },
+        "key": "[true,false,\"85db2e02-b3db-4781-8cce-88bcd33ca7a7\",\"df30bdcba822c20ad64ed2ada27360285d373471a54299887139701dbc297711\",1793848741733,\"supervisor\",null,null,null,[\"approve_actions\",\"cash_management\",\"catalog\",\"cost_view\",\"counter\",\"discounts\",\"inventory_receive\",\"owner\",\"refunds\",\"reports\",\"stock_count\"],true,\"962f8f0ef4493805eb4788d4e7181c9d3d3398537d988df8\",\"1610359b-68ac-4dd3-8f41-312c7f6e7715\",\"72633c14-b338-4745-a54d-27190f22924a\",true,null,null,null]",
+        "oldSaveResult": {
+          "ok": false,
+          "code": "WORK_DRAFT_EMPLOYEE_CHANGED"
+        },
+        "oldRefreshResult": {
+          "ok": true
+        }
+      },
+      "gateSimulation": null,
+      "notice": null,
+      "error": "Error: Old refresh waiting on saveTask cannot reset B current client or saved acknowledgement\n    at ok (evalmachine.<anonymous>:2:422)\n    at evalmachine.<anonymous>:9:1469\n    at async evalmachine.<anonymous>:3:20\n    at async C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:70028:13\n    at async waitForCompletion (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:66237:15)\n    at async _Tab._raceAgainstModalStates (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:67387:18)\n    at async _Tab.waitForCompletion (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:67394:9)\n    at async Object.handle (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:70024:11)\n    at async BrowserBackend.callTool (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:68359:11)\n    at async connection.onmessage (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:77090:29)"
+    },
+    {
+      "mode": "resume-disabled",
+      "summary": {
+        "path": "output/playwright/import-helper-scope2402-resume-disabled-baseline1-summary.json",
+        "sha256": "b4c65ab627b1a7d61f4856d81e3cbcf3a4063a2175aa8dd3ebf686db8d088fde"
+      },
+      "log": {
+        "path": "output/import-recovery2402/helper-resume-disabled-baseline1.log",
+        "sha256": "c4579d602fb0a42b5107f8b6bbfbffbebf303c449ec736e0e53e32a5844d05e7"
+      },
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-wvXaFw",
+      "qaStable": true,
+      "sourceStable": true,
+      "testsStable": true,
+      "businessPreserved": true,
+      "devicePreserved": true,
+      "browserClosed": true,
+      "closure": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:49924",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:49925",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:49926",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:49937",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "https://127.0.0.1:49923",
+            "closed": true,
+            "tcpProbe": true
+          }
+        ]
+      },
+      "passed": 2,
+      "failed": 1,
+      "original": {
+        "draftId": "972c69c1-72a1-4191-9e93-1f9773965c5e",
+        "requestId": "f54f629d-787d-4186-8464-0a9cdc4d9626",
+        "owner": "60051063-37ad-4bfa-ae60-1cf7044a63ed"
+      },
+      "before": null,
+      "after": {
+        "enabled": false,
+        "restored": [
+          {
+            "data": {
+              "version": 1,
+              "sourceRows": [
+                {
+                  "line": 2,
+                  "editable": true,
+                  "fields": {
+                    "item_id": "",
+                    "item_name": "Synthetic A helper source",
+                    "category": "products",
+                    "selling_price": "1.50",
+                    "barcode": "",
+                    "track_stock": "yes",
+                    "stock_quantity": "5",
+                    "low_stock_at": "1",
+                    "unit_cost": "",
+                    "active": "yes",
+                    "retail_category": ""
+                  }
+                }
+              ]
+            },
+            "enabled": false,
+            "key": "[true,false,\"60051063-37ad-4bfa-ae60-1cf7044a63ed\",\"9d814441aaad6732943ba196f11ec6a0f5d9a01f4cf8157ef1ea53146008a622\",1793848831535,\"supervisor\",null,null,null,[\"approve_actions\",\"cash_management\",\"catalog\",\"cost_view\",\"counter\",\"discounts\",\"inventory_receive\",\"owner\",\"refunds\",\"reports\",\"stock_count\"],true,\"39abf7087c7fa838b561af3f0967cd6f335edf613a33eab2\",\"86d300f6-42e7-4d64-937a-ad52ea8bc244\",\"85ce4565-61c6-44b1-aafa-f345d645eb26\",true,null,null,null]"
+          }
+        ],
+        "current": {
+          "epoch": "d9082238-23bf-4977-af93-f4580e9dfc7c",
+          "draft": {
+            "id": "972c69c1-72a1-4191-9e93-1f9773965c5e",
+            "kind": "inventory_import",
+            "revision": 2,
+            "status": "active",
+            "createdAt": 1793848832082,
+            "updatedAt": 1793848832097,
+            "expiresAt": 1796440832097,
+            "expired": false,
+            "ownerStaffId": "60051063-37ad-4bfa-ae60-1cf7044a63ed",
+            "originStationId": "85ce4565-61c6-44b1-aafa-f345d645eb26",
+            "originStationName": "Register 3",
+            "stationId": "85ce4565-61c6-44b1-aafa-f345d645eb26",
+            "stationName": "Register 3",
+            "leaseId": "3fb5f1f0-5635-4192-9aba-a4cc447e79ae",
+            "leaseExpiresAt": 1793848952097,
+            "needsReview": true,
+            "contentFingerprint": "4d3f49b5a1cca42a9125a5a54f018ec7462514ca6f655b1ab2390a69a7d98d3d",
+            "result": null,
+            "data": {
+              "version": 1,
+              "sourceRows": [
+                {
+                  "line": 2,
+                  "editable": true,
+                  "fields": {
+                    "item_id": "",
+                    "item_name": "Synthetic A helper source",
+                    "category": "products",
+                    "selling_price": "1.50",
+                    "barcode": "",
+                    "track_stock": "yes",
+                    "stock_quantity": "5",
+                    "low_stock_at": "1",
+                    "unit_cost": "",
+                    "active": "yes",
+                    "retail_category": ""
+                  }
+                }
+              ]
+            },
+            "draftId": "972c69c1-72a1-4191-9e93-1f9773965c5e"
+          },
+          "pending": null,
+          "blocked": false,
+          "busy": false
+        },
+        "beforeKey": "[true,false,\"60051063-37ad-4bfa-ae60-1cf7044a63ed\",\"9d814441aaad6732943ba196f11ec6a0f5d9a01f4cf8157ef1ea53146008a622\",1793848831535,\"supervisor\",null,null,null,[\"approve_actions\",\"cash_management\",\"catalog\",\"cost_view\",\"counter\",\"discounts\",\"inventory_receive\",\"owner\",\"refunds\",\"reports\",\"stock_count\"],true,\"39abf7087c7fa838b561af3f0967cd6f335edf613a33eab2\",\"86d300f6-42e7-4d64-937a-ad52ea8bc244\",\"85ce4565-61c6-44b1-aafa-f345d645eb26\",true,null,null,null]",
+        "afterKey": "[true,false,\"60051063-37ad-4bfa-ae60-1cf7044a63ed\",\"9d814441aaad6732943ba196f11ec6a0f5d9a01f4cf8157ef1ea53146008a622\",1793848831535,\"supervisor\",null,null,null,[\"approve_actions\",\"cash_management\",\"catalog\",\"cost_view\",\"counter\",\"discounts\",\"inventory_receive\",\"owner\",\"refunds\",\"reports\",\"stock_count\"],true,\"39abf7087c7fa838b561af3f0967cd6f335edf613a33eab2\",\"86d300f6-42e7-4d64-937a-ad52ea8bc244\",\"85ce4565-61c6-44b1-aafa-f345d645eb26\",true,null,null,null]",
+        "resumeResult": {
+          "ok": true
+        }
+      },
+      "gateSimulation": "The supplied component enabled/view-availability gate ends under the same real authenticated identity; this is not an actual owner-expiry claim.",
+      "notice": null,
+      "error": "Error: resumeLocal never restores original typing after its supplied view gate has ended\n    at ok (evalmachine.<anonymous>:2:422)\n    at evalmachine.<anonymous>:11:880\n    at async evalmachine.<anonymous>:3:20\n    at async C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:70028:13\n    at async waitForCompletion (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:66237:15)\n    at async _Tab._raceAgainstModalStates (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:67387:18)\n    at async _Tab.waitForCompletion (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:67394:9)\n    at async Object.handle (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:70024:11)\n    at async BrowserBackend.callTool (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:68359:11)\n    at async connection.onmessage (C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:77090:29)"
+    },
+    {
+      "mode": "notice-precondition",
+      "summary": {
+        "path": "output/playwright/import-callsite2402-inventory-notice-baseline1-summary.json",
+        "sha256": "74c304c70c7ff8495a36eb9c53c6af8169fcad7cf42facdfbe318ee53737e04c"
+      },
+      "log": {
+        "path": "output/import-recovery2402/callsite-inventory-notice-baseline1.log",
+        "sha256": "36c6bcd5d15d6102fc81b219f32825dadc26e060a804854265a2eebcc909459c"
+      },
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-oXg7CP",
+      "qaStable": true,
+      "sourceStable": true,
+      "testsStable": true,
+      "businessPreserved": true,
+      "devicePreserved": true,
+      "browserClosed": true,
+      "closure": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:49515",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:49516",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:49517",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:49528",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "https://127.0.0.1:49514",
+            "closed": true,
+            "tcpProbe": true
+          }
+        ]
+      },
+      "passed": 4,
+      "failed": 1,
+      "original": null,
+      "before": null,
+      "after": null,
+      "gateSimulation": null,
+      "notice": {
+        "before": "Inventory saved to the shared store. 1 added, 0 updated. You can edit an item or choose Stop selling below.",
+        "after": "Inventory saved to the shared store. 1 added, 0 updated. You can edit an item or choose Stop selling below.",
+        "hidden": false,
+        "businessPosts": 1,
+        "completePosts": 1
+      },
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#ri-add-item')\u001b[22m\n\u001b[2m    - locator resolved to <button hidden=\"\" type=\"button\" id=\"ri-add-item\" class=\"ri-button ri-primary\">\u2026</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 \u00d7 waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 \u00d7 waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    23 \u00d7 waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at evalmachine.<anonymous>:15:1525\n    at async evalmachine.<anonymous>:3:20\n    at async C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:70028:13"
+    }
+  ]
+}
