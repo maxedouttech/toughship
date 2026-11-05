@@ -1,0 +1,205 @@
+{
+  "kind": "E10-focused-mixed-node-proof",
+  "sourceCommit": "16cbca9ddd414f352b367ae6db5404a4ef752a70",
+  "version": "2.41.0",
+  "componentPassed": true,
+  "counts": {
+    "tests": 30,
+    "suites": 0,
+    "pass": 30,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "definitionBreakdown": {
+    "memoryModelReader": 23,
+    "actualMainMemoryHttp": 4,
+    "nativeAccountSource": 3
+  },
+  "command": [
+    "scripts/test-safety/launch.mjs",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "tests/account-history-e10.test.mjs"
+  ],
+  "actualAttempt": 1,
+  "startedAt": "2026-11-05T08:05:49.012Z",
+  "finishedAt": "2026-11-05T08:06:10.032Z",
+  "runtimeIdentity": {
+    "path": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\runtime\\node.exe",
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "nativeHarness": {
+    "pid": 55680,
+    "parentPid": 89696,
+    "name": "node.exe",
+    "executable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\runtime\\node.exe",
+    "creationUtc": "2026-11-05T08:05:48.9462580Z"
+  },
+  "nativeExecution": {
+    "exitCode": 0,
+    "signal": null,
+    "endedAt": "2026-11-05T08:06:07.867Z",
+    "pid": 35404,
+    "launchIdentity": {
+      "pid": 35404,
+      "parentPid": 55680,
+      "name": "node.exe",
+      "executable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\runtime\\node.exe",
+      "creationUtc": "2026-11-05T08:06:04.8045820Z"
+    },
+    "knownOwnedNodeIdentities": [
+      {
+        "pid": 35404,
+        "parentPid": 55680,
+        "name": "node.exe",
+        "executable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\runtime\\node.exe",
+        "creationUtc": "2026-11-05T08:06:04.8045820Z"
+      },
+      {
+        "pid": 93704,
+        "parentPid": 35404,
+        "name": "node.exe",
+        "executable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\runtime\\node.exe",
+        "creationUtc": "2026-11-05T08:06:05.3552600Z"
+      }
+    ],
+    "identityObservationError": null
+  },
+  "nativeExitWrittenBeforeTapTotalsParsed": true,
+  "stability": {
+    "sourceStable": true,
+    "testsStable": true,
+    "harnessStable": true,
+    "runtimeStable": true,
+    "trackedSourceStable": true
+  },
+  "sourceFilesBound": 833,
+  "testFilesBound": 1120,
+  "testStorageScope": {
+    "format": "shipsimple-isolated-test-scope-v1",
+    "nonce": "6e450607-14d9-4f59-9b41-999b1edc7211",
+    "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-iSENtT",
+    "identity": {
+      "device": "1991382611",
+      "inode": "13792273861630519",
+      "birthtimeNs": "1793865964867464800"
+    },
+    "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-iSENtT\\.shipsimple-test-scope.json",
+    "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\scripts\\test-safety\\preload.mjs"
+  },
+  "rootRetained": true,
+  "nativeSubroots": [
+    "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-iSENtT\\Temp\\shipsimple-health-canonical240-JKe4I2",
+    "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-iSENtT\\Temp\\shipsimple-health-canonical240-l5Nx70",
+    "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-iSENtT\\Temp\\shipsimple-health-canonical240-RKMlEP"
+  ],
+  "encryptedFilesRetained": [
+    {
+      "path": "Temp/shipsimple-health-canonical240-RKMlEP/accounts/state.protected.json",
+      "bytes": 10446,
+      "sha256": "8a11bc680c67ffe241a2ec05eddc54afbddea56b5604e65a3774baee551df761"
+    },
+    {
+      "path": "Temp/shipsimple-health-canonical240-l5Nx70/accounts/state.protected.json",
+      "bytes": 10447,
+      "sha256": "03222030720037342ec25bd697cdf96467d66afe2a8df5ab7a0516a0aae44d66"
+    },
+    {
+      "path": "Temp/shipsimple-health-canonical240-JKe4I2/accounts/state.protected.json",
+      "bytes": 10486,
+      "sha256": "6c9af9f3d84ab26639806e8c81b290a9861ca3c56fc40f617ba0fa3b562115d6"
+    }
+  ],
+  "ownedRuntimeClosure": {
+    "kind": "owned-runtime-process-readback",
+    "observedAtUTC": "2026-11-05T08:07:49.8469568Z",
+    "ownedExecutable": "C:/Users/maxwa/Documents/ShipSimple/worktrees/e10-account-history/runtime/node.exe",
+    "remaining": 0,
+    "processes": [],
+    "toolSession": 47645,
+    "toolSessionExitCode": 0,
+    "noStopOrKill": true
+  },
+  "actualMainClosure": {
+    "cases": 4,
+    "mechanism": "Source-bound awaited t.after: closeAllConnections, server.close callback, api.close, full original validators and counted outside/email/print zero assertions. Node pass includes these afterhooks.",
+    "independentCapturedPortList": false,
+    "browserOrThreeTls": false
+  },
+  "effects": {
+    "nativeAccountsOnly": true,
+    "cipher": "Synthetic AES-GCM; no DPAPI or native ACL in fixture stores",
+    "outsideEmailPrintCalls": 0,
+    "noLiveOrPhysicalAcceptance": true,
+    "noManualCleanup": true,
+    "noPolicyRejectionOrRetry": true
+  },
+  "preflight": {
+    "routineExistsError": "Initial unnecessary mkdir runtime stopped before copy/scope/launch; existing verified directory contains only tracked license/provenance. No policy refusal/retry.",
+    "actualCohortAttempt": 1
+  },
+  "artifacts": [
+    {
+      "path": "output/e10-account-history-node30-r1/before.json",
+      "bytes": 383039,
+      "sha256": "60c7507e0933ca0b95e9297871b9149c8bdcb9a3f7b29fdc2f21ee17c202c8da"
+    },
+    {
+      "path": "output/e10-account-history-node30-r1/launch.json",
+      "bytes": 567,
+      "sha256": "4c628aacb8fe5ff5cfcba8723bf523b108c085c7de1c08224062d30f289208bd"
+    },
+    {
+      "path": "output/e10-account-history-node30-r1/native-exit.json",
+      "bytes": 924,
+      "sha256": "f30c0d36a039f81578ffe2c1e1b86c1f6aaae08e2341e9d129439ed5d8afe328"
+    },
+    {
+      "path": "output/e10-account-history-node30-r1/node.tap",
+      "bytes": 7669,
+      "sha256": "d3e339f593c31109a2c0d221211732cb6147e60ec283a62ec001d27d4ef9f1ce"
+    },
+    {
+      "path": "output/e10-account-history-node30-r1/node.stderr.log",
+      "bytes": 206,
+      "sha256": "1360f8c50b1176b6564e96f4a1ae4f82f2016b48cc88e10a09bd773d543398a4"
+    },
+    {
+      "path": "output/e10-account-history-node30-r1/owned-node-identities.jsonl",
+      "bytes": 482,
+      "sha256": "7fa10f5d79f85071863674f509ad37fec0ca82015e71601bb4f5fc0ff5d499ec"
+    },
+    {
+      "path": "output/e10-account-history-node30-r1/owned-runtime-closed.json",
+      "bytes": 318,
+      "sha256": "13ad7644ee5ad6223136d505c0dd2f2b7bcf44c223137475041df94a724ba981"
+    },
+    {
+      "path": "output/e10-account-history-node30-r1/after.json",
+      "bytes": 382184,
+      "sha256": "1169f94ff2258024e32bc443e12a2868d80e38b0707b32450d75452bc1bc7ba9"
+    },
+    {
+      "path": "output/e10-account-history-node30-r1/result.json",
+      "bytes": 3005,
+      "sha256": "7090e6fa7d44356fb6e19685173588ab38e53f855e8fc67ff9a7fe7b73fc4dfe"
+    },
+    {
+      "path": "output/e10-account-history-node30-r1/run.mjs",
+      "bytes": 8098,
+      "sha256": "efb74b987eff41cc86ee8615982b7f384303dca8f0cffc24acae27a1907d01a7"
+    }
+  ],
+  "wholeReleaseAcceptance": false,
+  "allE10Acceptance": false,
+  "browserAcceptance": false,
+  "remaining": [
+    "Source/UI privacy and active-sale preservation actual three-TLS browser cohort, whose definitions still require review.",
+    "Broader integration/full Node and release/audit/package/Windows acceptance.",
+    "Cross-domain reviewed customer links remain outside SliceA."
+  ]
+}

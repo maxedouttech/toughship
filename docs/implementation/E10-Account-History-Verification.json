@@ -1,0 +1,1201 @@
+{
+  "kind": "E10-account-history-focused-node-browser-verification",
+  "sourceCommit": "bf62066e86578626e1c328c38f496d476b4b5ccf",
+  "version": "2.41.0",
+  "scope": "Explicit account customer invoice/charge/original sale-line/refund history only.",
+  "node": {
+    "counts": {
+      "tests": 30,
+      "suites": 0,
+      "pass": 30,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "command": [
+      "scripts/test-safety/launch.mjs",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "tests/account-history-e10.test.mjs"
+    ],
+    "runtime": {
+      "path": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\runtime\\node.exe",
+      "version": "v24.22.1",
+      "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+    },
+    "nativeLaunch": {
+      "pid": 31452,
+      "parentPid": 91344,
+      "name": "node.exe",
+      "executable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\runtime\\node.exe",
+      "creationUtc": "2026-11-05T16:55:07.7102410Z"
+    },
+    "nativeExit": 0,
+    "nativeExitBeforeTotals": true,
+    "sourceStable": true,
+    "testsStable": true,
+    "harnessStable": true,
+    "runtimeStable": true,
+    "trackedSourceStable": true,
+    "scope": {
+      "format": "shipsimple-isolated-test-scope-v1",
+      "nonce": "65fc4903-38c0-4526-80ae-35f221e354ba",
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-AxbLJ0",
+      "identity": {
+        "device": "1991382611",
+        "inode": "1407374886374891",
+        "birthtimeNs": "1793897707775785300"
+      },
+      "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-AxbLJ0\\.shipsimple-test-scope.json",
+      "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\scripts\\test-safety\\preload.mjs"
+    },
+    "scopeRetained": true,
+    "syntheticNativeAccountSubroots": [
+      "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-AxbLJ0\\Temp\\shipsimple-health-canonical240-NsOWR1",
+      "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-AxbLJ0\\Temp\\shipsimple-health-canonical240-qPQTUG",
+      "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-AxbLJ0\\Temp\\shipsimple-health-canonical240-sOCPMu"
+    ],
+    "encryptedFilesRetained": [
+      {
+        "path": "Temp\\shipsimple-health-canonical240-sOCPMu\\accounts\\state.protected.json",
+        "bytes": 10446,
+        "sha256": "593c9bb6c8e84ca54ed4c25e7db0ccb0f73e1fa47ea05293b0253f33aa66be81"
+      },
+      {
+        "path": "Temp\\shipsimple-health-canonical240-qPQTUG\\accounts\\state.protected.json",
+        "bytes": 10447,
+        "sha256": "4bbb683d162e118ee8e362e810ae83a9d1bd1f300666aa45df2f0a52f42c5642"
+      },
+      {
+        "path": "Temp\\shipsimple-health-canonical240-NsOWR1\\accounts\\state.protected.json",
+        "bytes": 10486,
+        "sha256": "4b3adfdcc1c89a8a57c564298542975099e901cf0129cbe0a6992b70350f3430"
+      }
+    ],
+    "ownedNodeChildrenRemaining": [],
+    "classification": {
+      "memoryModelReader": 23,
+      "actualMainMemoryHttp": 4,
+      "explicitSyntheticNativeAccounts": 3
+    }
+  },
+  "browser": {
+    "officialProof": "output/e10-currentbf6-r4/browser-proof.json",
+    "officialCounts": {
+      "main": 30,
+      "controlled": 30,
+      "total": 60
+    },
+    "command": [
+      "scripts/release/run-browser-validation.mjs",
+      ".",
+      "2.41.0",
+      "tests/account-history-e10-browser-run.mjs",
+      "output/playwright/e10-bf6-current60-r4-summary.json",
+      "output/e10-currentbf6-r4/browser-proof.json",
+      "output/e10-currentbf6-r4/browser-env.json"
+    ],
+    "runnerPath": "tests/account-history-e10-browser-run.mjs",
+    "label": "e10-bf6-current60-r4",
+    "sourceHashCount": 833,
+    "testHashCount": 1125,
+    "originalScope": {
+      "format": "shipsimple-isolated-test-scope-v1",
+      "nonce": "c50282b3-c33c-40a4-99d4-95f4b43789c8",
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-NKdAmK",
+      "identity": {
+        "device": "1991382611",
+        "inode": "2814749769928194",
+        "birthtimeNs": "1793897720865705600"
+      },
+      "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-NKdAmK\\.shipsimple-test-scope.json",
+      "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\scripts\\test-safety\\preload.mjs"
+    },
+    "scopeRetained": true,
+    "nativeLaunch": {
+      "pid": 55244,
+      "parentPid": 86176,
+      "name": "node.exe",
+      "executable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\runtime\\node.exe",
+      "creationUtc": "2026-11-05T16:55:18.5250270Z"
+    },
+    "nativeExit": 0,
+    "nativeExitBeforeParsing": true,
+    "runtimeIdentity": {
+      "version": "v24.22.1",
+      "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+      "platform": "win32",
+      "arch": "x64"
+    },
+    "qaIdentitySha256": "a063bbb2b32f798b5f8587a0c9999d7a003ec751aacfba0397a7102f2982cf21",
+    "qaMode": "managed",
+    "qaBrowserVersion": "157.0.8103.15",
+    "standardVerificationPassed": true,
+    "sourceStable": true,
+    "testsStable": true,
+    "harnessStable": true,
+    "runtimeStable": true,
+    "allPreservationTrue": true,
+    "allBrowsersClosed": true,
+    "ownedNodeChildrenRemaining": [],
+    "profiles": [
+      {
+        "name": "public",
+        "kind": "public-app",
+        "expectedAssertions": 20,
+        "passed": 20,
+        "failed": 0,
+        "controlledPassed": 0,
+        "checks": [
+          "The public page is the actual second paired client with its original station",
+          "The walkthrough uses three real TLS runtimes and memory business records",
+          "Two people with the same phone and address remain separate customer cards",
+          "Customers offers a visible deliberate History action",
+          "History names the selected original account and honest source coverage",
+          "The complete explicit account history contains its six original entries",
+          "Payment shows the exact linked charge cents rather than the mixed receipt total",
+          "Other people and unrelated retail lines are absent from the customer history",
+          "The timeline retains the exact original refund UUID and cents",
+          "Original invoice opens through its original UUID inside History",
+          "Original invoice retains its reference and approved tax-inclusive total",
+          "Original mixed receipt retains its original full receipt ID and total",
+          "The original receipt separately identifies only this customer’s exact paid source line",
+          "Original service record retains its exact source UUID and amount",
+          "History and original views perform no business or source mutation POST",
+          "Keyboard Escape closes History and preserves the existing Customers view",
+          "The exact unfinished cart and its canonical source remain unchanged",
+          "Returning through the public Register preserves newer unsaved editor fields",
+          "Narrow view keeps the Close action visible and has no horizontal content overflow",
+          "Focused Close works with keyboard Enter and the walkthrough has no browser/outside errors"
+        ],
+        "controlledChecks": [],
+        "sourceStable": true,
+        "testsStable": true,
+        "businessPreserved": true,
+        "originalAccountsPreserved": true,
+        "originalFinancialFactsPreserved": true,
+        "stockPreserved": true,
+        "stationBindingsPreserved": true,
+        "effectCalls": {
+          "outside": 0,
+          "email": 0,
+          "spools": 0
+        },
+        "browserClosed": true,
+        "cleanup": {
+          "ownedResourcesOnly": true,
+          "exitCode": 0,
+          "allPortsClosed": true,
+          "ports": [
+            {
+              "origin": "http://127.0.0.1:51154",
+              "host": "127.0.0.1",
+              "port": 51154,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 69952,
+              "expectedOwnerPid": 69952,
+              "observedAt": "2026-11-05T16:55:38.754Z"
+            },
+            {
+              "origin": "http://127.0.0.1:51155",
+              "host": "127.0.0.1",
+              "port": 51155,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 69952,
+              "expectedOwnerPid": 69952,
+              "observedAt": "2026-11-05T16:55:38.754Z"
+            },
+            {
+              "origin": "http://127.0.0.1:51156",
+              "host": "127.0.0.1",
+              "port": 51156,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 69952,
+              "expectedOwnerPid": 69952,
+              "observedAt": "2026-11-05T16:55:38.754Z"
+            },
+            {
+              "origin": "http://127.0.0.1:51167",
+              "host": "127.0.0.1",
+              "port": 51167,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 69952,
+              "expectedOwnerPid": 69952,
+              "observedAt": "2026-11-05T16:55:38.755Z"
+            },
+            {
+              "origin": "https://127.0.0.1:51153",
+              "host": "127.0.0.1",
+              "port": 51153,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 69952,
+              "expectedOwnerPid": 69952,
+              "observedAt": "2026-11-05T16:55:38.755Z"
+            }
+          ]
+        },
+        "rawSummaryPath": "output/playwright/e10-bf6-current60-r4-01-public-summary.json",
+        "originalIds": {
+          "customers": [
+            "003ce467-585c-485b-b4b9-1a44521b3a67",
+            "9b5e36c3-9954-4466-8540-83208233d4e5"
+          ],
+          "invoices": [
+            "a4148aef-9b22-4e2f-bab1-b5819fe769a9",
+            "d1833095-566d-4817-b4a1-5cea32bfc44c"
+          ],
+          "mixedReceipt": "5e55b122-b8b2-45e6-a1c6-d8ed5364dc2d",
+          "serviceReceipt": "d5e6bb2e-55a5-41b4-afd6-143f87400f03",
+          "refund": "b0022898-18e4-44d4-85cb-18b401ffb0fd",
+          "extraInvoiceIds": []
+        }
+      },
+      {
+        "name": "privacy",
+        "kind": "actual-app-controlled-private-view",
+        "expectedAssertions": 24,
+        "passed": 24,
+        "failed": 0,
+        "controlledPassed": 24,
+        "checks": [
+          "An actual original History response is accepted before the A to B hold",
+          "Employee replacement immediately masks a busy original history",
+          "The employee replacement keeps the original owner lease in this controlled case",
+          "A late accepted A list cannot replace B’s new view or newer date",
+          "An actual original receipt response is accepted before its hold",
+          "Fresh same-person PIN changes sign-in generation under the same owner lease",
+          "Fresh PIN immediately masks the old busy original detail",
+          "Late original detail cannot overwrite the fresh same-person view",
+          "An original list is accepted before policy changes",
+          "A real policy opt-in ends the original employee authorization",
+          "Policy change masks the old private body while it is busy",
+          "Old policy response cannot overwrite a freshly authorized view",
+          "An original list is accepted before its owner lease ends",
+          "Actual lock and unlock renew owner lease without changing the employee PIN generation",
+          "Owner lease transition masks the original busy body",
+          "An old owner-lease response cannot alter the new view",
+          "Station-view control starts with a genuine accepted History response",
+          "A mismatched final-session station hint masks the original UI; this is not device-revocation proof",
+          "A subsequent genuine station view can explicitly reopen normally",
+          "Error control holds the genuine final-session reply after accepted original list",
+          "Replacement employee owns a distinct current loading run",
+          "Old failed final-session catch/finally cannot unlock the newer loading run",
+          "Replacement run finishes under its own body and status after the old error",
+          "Privacy controls have no unhandled browser errors or outside requests"
+        ],
+        "controlledChecks": [
+          "An actual original History response is accepted before the A to B hold",
+          "Employee replacement immediately masks a busy original history",
+          "The employee replacement keeps the original owner lease in this controlled case",
+          "A late accepted A list cannot replace B’s new view or newer date",
+          "An actual original receipt response is accepted before its hold",
+          "Fresh same-person PIN changes sign-in generation under the same owner lease",
+          "Fresh PIN immediately masks the old busy original detail",
+          "Late original detail cannot overwrite the fresh same-person view",
+          "An original list is accepted before policy changes",
+          "A real policy opt-in ends the original employee authorization",
+          "Policy change masks the old private body while it is busy",
+          "Old policy response cannot overwrite a freshly authorized view",
+          "An original list is accepted before its owner lease ends",
+          "Actual lock and unlock renew owner lease without changing the employee PIN generation",
+          "Owner lease transition masks the original busy body",
+          "An old owner-lease response cannot alter the new view",
+          "Station-view control starts with a genuine accepted History response",
+          "A mismatched final-session station hint masks the original UI; this is not device-revocation proof",
+          "A subsequent genuine station view can explicitly reopen normally",
+          "Error control holds the genuine final-session reply after accepted original list",
+          "Replacement employee owns a distinct current loading run",
+          "Old failed final-session catch/finally cannot unlock the newer loading run",
+          "Replacement run finishes under its own body and status after the old error",
+          "Privacy controls have no unhandled browser errors or outside requests"
+        ],
+        "sourceStable": true,
+        "testsStable": true,
+        "businessPreserved": true,
+        "originalAccountsPreserved": true,
+        "originalFinancialFactsPreserved": true,
+        "stockPreserved": true,
+        "stationBindingsPreserved": true,
+        "effectCalls": {
+          "outside": 0,
+          "email": 0,
+          "spools": 0
+        },
+        "browserClosed": true,
+        "cleanup": {
+          "ownedResourcesOnly": true,
+          "exitCode": 0,
+          "allPortsClosed": true,
+          "ports": [
+            {
+              "origin": "http://127.0.0.1:49228",
+              "host": "127.0.0.1",
+              "port": 49228,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 69952,
+              "expectedOwnerPid": 69952,
+              "observedAt": "2026-11-05T16:55:56.312Z"
+            },
+            {
+              "origin": "http://127.0.0.1:49229",
+              "host": "127.0.0.1",
+              "port": 49229,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 69952,
+              "expectedOwnerPid": 69952,
+              "observedAt": "2026-11-05T16:55:56.312Z"
+            },
+            {
+              "origin": "http://127.0.0.1:49230",
+              "host": "127.0.0.1",
+              "port": 49230,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 69952,
+              "expectedOwnerPid": 69952,
+              "observedAt": "2026-11-05T16:55:56.313Z"
+            },
+            {
+              "origin": "http://127.0.0.1:49241",
+              "host": "127.0.0.1",
+              "port": 49241,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 69952,
+              "expectedOwnerPid": 69952,
+              "observedAt": "2026-11-05T16:55:56.313Z"
+            },
+            {
+              "origin": "https://127.0.0.1:49227",
+              "host": "127.0.0.1",
+              "port": 49227,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 69952,
+              "expectedOwnerPid": 69952,
+              "observedAt": "2026-11-05T16:55:56.313Z"
+            }
+          ]
+        },
+        "rawSummaryPath": "output/playwright/e10-bf6-current60-r4-02-privacy-summary.json",
+        "originalIds": {
+          "customers": [
+            "e2c8b4c6-9aaa-4a90-a5e7-fede61ca0f73",
+            "5789e37d-697c-4b43-967d-83929bbcf1b4"
+          ],
+          "invoices": [
+            "a47368d2-c429-431f-b019-66961e59e40f",
+            "e5d9648c-6238-4ab7-83d2-bac3845e52e9"
+          ],
+          "mixedReceipt": "d85a1579-9514-4ece-b2b1-f4351cfb396f",
+          "serviceReceipt": "474ab0ca-3334-4a88-8b5e-4e8943c925f3",
+          "refund": "a1aabdab-dc90-4a93-bd63-f549d245d81e",
+          "extraInvoiceIds": []
+        }
+      },
+      {
+        "name": "paging",
+        "kind": "public-app-and-controlled-role-api",
+        "expectedAssertions": 16,
+        "passed": 16,
+        "failed": 0,
+        "controlledPassed": 6,
+        "checks": [
+          "Paging uses105 genuinely created extra invoices and a complete greater-than100-row history",
+          "The first public page contains100 real entries and a visible More records action",
+          "The second page contains every remaining real row without sampled completion",
+          "Distinct original event IDs cover both pages exactly once",
+          "Previous records returns to the original complete page",
+          "A real canonical head change refuses the old page token with a clear deliberate refresh",
+          "Explicit latest history gets a fresh original head and unchanged business entries",
+          "List and original receipt DTOs contain no cost, document, signature, consent, credential or raw proof fields",
+          "Actual bookkeeper PIN selects its current role",
+          "bookkeeper remains denied direct customer History even with owner settings unlocked",
+          "bookkeeper has no inherited private History body or actionable customer navigation",
+          "Actual receiving PIN selects its current role",
+          "receiving remains denied direct customer History even with owner settings unlocked",
+          "receiving has no inherited private History body or actionable customer navigation",
+          "Paging, role denial and original views never pay, confirm or refund",
+          "Paging and role controls have no module errors or outside page requests"
+        ],
+        "controlledChecks": [
+          "Actual bookkeeper PIN selects its current role",
+          "bookkeeper remains denied direct customer History even with owner settings unlocked",
+          "bookkeeper has no inherited private History body or actionable customer navigation",
+          "Actual receiving PIN selects its current role",
+          "receiving remains denied direct customer History even with owner settings unlocked",
+          "receiving has no inherited private History body or actionable customer navigation"
+        ],
+        "sourceStable": true,
+        "testsStable": true,
+        "businessPreserved": true,
+        "originalAccountsPreserved": true,
+        "originalFinancialFactsPreserved": true,
+        "stockPreserved": true,
+        "stationBindingsPreserved": true,
+        "effectCalls": {
+          "outside": 0,
+          "email": 0,
+          "spools": 0
+        },
+        "browserClosed": true,
+        "cleanup": {
+          "ownedResourcesOnly": true,
+          "exitCode": 0,
+          "allPortsClosed": true,
+          "ports": [
+            {
+              "origin": "http://127.0.0.1:62867",
+              "host": "127.0.0.1",
+              "port": 62867,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 69952,
+              "expectedOwnerPid": 69952,
+              "observedAt": "2026-11-05T16:57:20.179Z"
+            },
+            {
+              "origin": "http://127.0.0.1:62868",
+              "host": "127.0.0.1",
+              "port": 62868,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 69952,
+              "expectedOwnerPid": 69952,
+              "observedAt": "2026-11-05T16:57:20.180Z"
+            },
+            {
+              "origin": "http://127.0.0.1:62869",
+              "host": "127.0.0.1",
+              "port": 62869,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 69952,
+              "expectedOwnerPid": 69952,
+              "observedAt": "2026-11-05T16:57:20.180Z"
+            },
+            {
+              "origin": "http://127.0.0.1:62880",
+              "host": "127.0.0.1",
+              "port": 62880,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 69952,
+              "expectedOwnerPid": 69952,
+              "observedAt": "2026-11-05T16:57:20.180Z"
+            },
+            {
+              "origin": "https://127.0.0.1:62866",
+              "host": "127.0.0.1",
+              "port": 62866,
+              "state": "closed",
+              "reason": "ECONNREFUSED",
+              "closed": true,
+              "tcpProbe": true,
+              "observerPid": 69952,
+              "expectedOwnerPid": 69952,
+              "observedAt": "2026-11-05T16:57:20.180Z"
+            }
+          ]
+        },
+        "rawSummaryPath": "output/playwright/e10-bf6-current60-r4-03-paging-summary.json",
+        "originalIds": {
+          "customers": [
+            "fd833627-1d0d-4f90-82c0-db065d57dd64",
+            "a2c885e7-10d7-4d7d-88b6-97265eaad2f1"
+          ],
+          "invoices": [
+            "7f852c56-42d1-4238-ab1b-6ddc1ea4f050",
+            "b43384b1-e38e-4f9d-b77a-0cef5be35d65"
+          ],
+          "mixedReceipt": "d22f35dd-efa4-4e52-bfea-025d7e8d9945",
+          "serviceReceipt": "602e4b9a-2dbc-48f6-b65d-d7d06aba5028",
+          "refund": "4d8600e0-b314-404f-82cb-362def4818fb",
+          "extraInvoiceIds": [
+            "de5c3b4d-aa0e-43e6-8e5d-2dc503cd2dd1",
+            "285b4f41-ad19-46f4-9afe-69665ceba8de",
+            "3487c256-669f-4c5f-a226-53e87173f544",
+            "7d248e7c-ba20-4c70-9d8f-e4caad753d7a",
+            "549ca603-3cce-4f10-ac6a-29d8dbfd93ab",
+            "959501a3-d21a-458a-869c-edb40fbacf75",
+            "ebda655e-cb75-4a3a-b0cf-7b767515526a",
+            "8a4b9be3-6588-44a7-b199-21ada0690abf",
+            "a566fab5-a724-4081-b341-ae8acb9ab4c2",
+            "805dccaa-8d76-4612-ac6a-cf17271c167c",
+            "e5bcf934-25f3-499f-b7d1-263d421d46c8",
+            "8d482c55-3421-4821-863b-2db640b8a4b6",
+            "27bff0aa-a08d-40a8-9d02-5c0d0ca66f97",
+            "68770cd9-77f0-4e82-9656-622fa0bb9c63",
+            "0ff0ef1b-6ea8-4443-ab2a-d0d67f172446",
+            "30610d1c-e712-4d1e-b996-49e67760671a",
+            "f1344c39-07b2-46d4-9e71-8f1740820781",
+            "0b622221-ba77-45ef-be7a-8b23af6cf73b",
+            "f8eb8ee5-7536-4884-83ca-45f33c150c90",
+            "4c965cbb-c110-4dfb-b0c3-1008199834c9",
+            "bd33dcbb-e4a8-4d04-b449-1b2e3bfcf8b9",
+            "1828875e-b8d7-469e-86be-a2c511c3ef07",
+            "4634ebb9-d77e-42ad-8249-3bf8b902b1f3",
+            "cd6d1b03-60a4-4107-aaa0-1c16f0500661",
+            "9ffeb650-2a34-4f4d-adbe-8a0e631deffd",
+            "4e00e219-a5b7-4011-887e-95f670d2abe1",
+            "8ecd2dae-737c-4df9-9b3c-32bd76c9f522",
+            "90bd8a7b-bbd6-4e35-87db-a48437046868",
+            "ca806dcf-6feb-42f2-a75d-a26ea224f8cc",
+            "f8c0f0f7-8d42-4315-bed7-82bd9754a7b7",
+            "0937bb52-9b82-4d6a-bdf3-155e38daba8d",
+            "f9290ea4-866a-4664-a480-2b1060d84419",
+            "838b6753-39d5-4927-8fbf-ad69e1cca759",
+            "5ebd9467-68c2-499d-b1ba-65701b9272ec",
+            "f8260bfb-25ea-4877-aae5-f7d88c260b32",
+            "5c930f8d-2c4e-425b-8619-98dd590a946b",
+            "99413ff9-b864-4c3f-9994-d79d19d1745e",
+            "3c34b9df-24a9-4f79-8164-5fa37df55f3d",
+            "d542a154-b9db-41de-912c-d90123e0e880",
+            "2440fdf5-f032-4c1f-9ede-04bc5685f355",
+            "35881007-e899-4f06-86dd-2af108870930",
+            "b7065629-9e14-4617-b18c-f1751ec8c6fc",
+            "7c925a30-7f6f-443b-a211-525d396d40fd",
+            "ab32fb6b-8a74-4ad9-81ef-59e244ea2828",
+            "9821991b-a709-4de4-9e47-aa6424acedec",
+            "03418c1e-5f77-4c2f-a644-2a65290a1235",
+            "fcbedee0-5981-45fc-9a73-36c3058d0d3c",
+            "d1e5b696-520e-47cd-b768-a52edde166b0",
+            "d2668763-8fae-48c2-941a-c7bc2a93bf81",
+            "1c4aabb8-1e5d-425e-9d68-4aba88b84dce",
+            "824fa4ea-b63a-41e8-9c54-5ccf8891e2a5",
+            "3f701980-146c-4c10-bdc7-6c91d297af13",
+            "4696e9b3-1109-4842-b9fd-99833a5cad31",
+            "d689fac3-f03d-4a27-b4a7-623ce66d9a12",
+            "8e1d37eb-c538-4e23-ae16-6de4e3bd7400",
+            "3c88a326-b2fe-4a8a-9730-3fa9b30bffd9",
+            "1e2f8ba1-f5b4-4a10-a82e-abd26272798c",
+            "8aac8867-b323-4f50-9434-e4f5370aa37a",
+            "7a2cfaf5-ff90-4283-a59b-94e073614013",
+            "37749fbb-d1bd-402e-994c-958c1b9793f2",
+            "a9db9f68-dd59-406e-9024-bb9b4ddb3baa",
+            "6e490d2c-8464-41a5-8997-8c340f53d170",
+            "5a961793-67cb-4868-ab23-907e2c81dd6b",
+            "87c7f313-51f0-4043-958c-37116d11a31d",
+            "bdd0c3a8-4d94-4b1c-893a-2dcbd863420d",
+            "748fe443-5652-457d-a4a8-460239d58852",
+            "a33e0422-e85e-4c98-a181-0f3ac6d3e17c",
+            "64790e40-c987-4136-b853-454be3b845c6",
+            "66543928-20f3-4b87-8bdc-0809b69bc773",
+            "07c2b49c-6d5f-4fec-bb69-21f3bd4b31c0",
+            "8c4b9676-0d98-47f2-81ed-43e75635a19d",
+            "ad01e792-1864-4c1a-bc6b-2411c4d34abb",
+            "8cf3fca9-bd89-4828-89ed-0391dff39ba1",
+            "66ff7e63-1ed5-4042-b420-0544bdc25625",
+            "0e25b3c5-f768-436f-9e38-252be648366e",
+            "cca4d4b0-52f1-45ca-98da-7d9ca83cd7b4",
+            "7c1c88f6-b34c-4f6d-ad45-a970df953dad",
+            "11216144-b989-466b-a7ef-c9973a37085d",
+            "473fe57e-091d-4978-9d87-e84846b5d533",
+            "9630720d-9a1d-4be7-bde8-7e8c7162b4fb",
+            "d9884474-7373-45dd-90c4-54d669930c96",
+            "a16c185e-40ee-4fc3-9ed0-7c25eb27d588",
+            "e9cbfa51-81a9-4bd9-a408-e03ab3c5069d",
+            "41be0aaa-ccb5-450b-aa20-d13d1c43446e",
+            "96cbcaaa-2a42-4c7b-9695-b897e35bbc23",
+            "33a89604-dae9-4aff-b458-1e2cb17d1521",
+            "4d55a5cc-d28d-4bd1-b14a-daad0ed86f39",
+            "1ab2ba66-146a-4f27-888b-2b0118b25180",
+            "2c055c3f-3b81-42b3-8a86-10a8a39c5a76",
+            "18aa7566-6339-4c2c-aa5f-c8b8b17e2105",
+            "1d7a6bb9-166c-43cb-a585-0faaa4cbfc6a",
+            "0a83e1d7-0595-4814-a595-043998c581ec",
+            "fc42436e-017e-4448-b5c5-2fe4424655ae",
+            "f4689afa-7f37-40a7-88cb-4545e149cbd6",
+            "813481ec-f470-4488-a20b-60951e547b28",
+            "5ef17d3d-4bd7-46d5-9615-ec8924db6c0b",
+            "eb81a72e-f459-4c2d-b6a2-15bc61ade56f",
+            "dcbda2ed-e0b4-4f12-9093-647b2c442b17",
+            "ec9a067b-ca25-4192-880c-ee3e2c49345a",
+            "2a45f84a-b80b-4980-882c-3a57b452fded",
+            "b06a308e-b912-4c81-b7ac-77ffd614687a",
+            "bbc32230-3550-4603-b418-71b28b9799b5",
+            "83624784-b17b-4da4-b709-ade97076bea0",
+            "152762bb-1e65-4502-b049-00c93a2a7d1b",
+            "92c3a0a6-46d4-4ae2-bef5-cc016a40b9dd"
+          ]
+        }
+      }
+    ],
+    "aggregateCleanup": {
+      "ownedResourcesOnly": true,
+      "exitCode": 0,
+      "allPortsClosed": true,
+      "ports": [
+        {
+          "origin": "http://127.0.0.1:51154",
+          "host": "127.0.0.1",
+          "port": 51154,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 69952,
+          "expectedOwnerPid": 69952,
+          "observedAt": "2026-11-05T16:55:38.754Z",
+          "profile": "public",
+          "finalProbe": {
+            "origin": "http://127.0.0.1:51154",
+            "host": "127.0.0.1",
+            "port": 51154,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 69952,
+            "expectedOwnerPid": 69952,
+            "observedAt": "2026-11-05T16:57:20.792Z"
+          },
+          "finalClosed": true
+        },
+        {
+          "origin": "http://127.0.0.1:51155",
+          "host": "127.0.0.1",
+          "port": 51155,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 69952,
+          "expectedOwnerPid": 69952,
+          "observedAt": "2026-11-05T16:55:38.754Z",
+          "profile": "public",
+          "finalProbe": {
+            "origin": "http://127.0.0.1:51155",
+            "host": "127.0.0.1",
+            "port": 51155,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 69952,
+            "expectedOwnerPid": 69952,
+            "observedAt": "2026-11-05T16:57:20.792Z"
+          },
+          "finalClosed": true
+        },
+        {
+          "origin": "http://127.0.0.1:51156",
+          "host": "127.0.0.1",
+          "port": 51156,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 69952,
+          "expectedOwnerPid": 69952,
+          "observedAt": "2026-11-05T16:55:38.754Z",
+          "profile": "public",
+          "finalProbe": {
+            "origin": "http://127.0.0.1:51156",
+            "host": "127.0.0.1",
+            "port": 51156,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 69952,
+            "expectedOwnerPid": 69952,
+            "observedAt": "2026-11-05T16:57:20.792Z"
+          },
+          "finalClosed": true
+        },
+        {
+          "origin": "http://127.0.0.1:51167",
+          "host": "127.0.0.1",
+          "port": 51167,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 69952,
+          "expectedOwnerPid": 69952,
+          "observedAt": "2026-11-05T16:55:38.755Z",
+          "profile": "public",
+          "finalProbe": {
+            "origin": "http://127.0.0.1:51167",
+            "host": "127.0.0.1",
+            "port": 51167,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 69952,
+            "expectedOwnerPid": 69952,
+            "observedAt": "2026-11-05T16:57:20.792Z"
+          },
+          "finalClosed": true
+        },
+        {
+          "origin": "https://127.0.0.1:51153",
+          "host": "127.0.0.1",
+          "port": 51153,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 69952,
+          "expectedOwnerPid": 69952,
+          "observedAt": "2026-11-05T16:55:38.755Z",
+          "profile": "public",
+          "finalProbe": {
+            "origin": "https://127.0.0.1:51153",
+            "host": "127.0.0.1",
+            "port": 51153,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 69952,
+            "expectedOwnerPid": 69952,
+            "observedAt": "2026-11-05T16:57:20.792Z"
+          },
+          "finalClosed": true
+        },
+        {
+          "origin": "http://127.0.0.1:49228",
+          "host": "127.0.0.1",
+          "port": 49228,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 69952,
+          "expectedOwnerPid": 69952,
+          "observedAt": "2026-11-05T16:55:56.312Z",
+          "profile": "privacy",
+          "finalProbe": {
+            "origin": "http://127.0.0.1:49228",
+            "host": "127.0.0.1",
+            "port": 49228,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 69952,
+            "expectedOwnerPid": 69952,
+            "observedAt": "2026-11-05T16:57:20.793Z"
+          },
+          "finalClosed": true
+        },
+        {
+          "origin": "http://127.0.0.1:49229",
+          "host": "127.0.0.1",
+          "port": 49229,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 69952,
+          "expectedOwnerPid": 69952,
+          "observedAt": "2026-11-05T16:55:56.312Z",
+          "profile": "privacy",
+          "finalProbe": {
+            "origin": "http://127.0.0.1:49229",
+            "host": "127.0.0.1",
+            "port": 49229,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 69952,
+            "expectedOwnerPid": 69952,
+            "observedAt": "2026-11-05T16:57:20.793Z"
+          },
+          "finalClosed": true
+        },
+        {
+          "origin": "http://127.0.0.1:49230",
+          "host": "127.0.0.1",
+          "port": 49230,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 69952,
+          "expectedOwnerPid": 69952,
+          "observedAt": "2026-11-05T16:55:56.313Z",
+          "profile": "privacy",
+          "finalProbe": {
+            "origin": "http://127.0.0.1:49230",
+            "host": "127.0.0.1",
+            "port": 49230,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 69952,
+            "expectedOwnerPid": 69952,
+            "observedAt": "2026-11-05T16:57:20.793Z"
+          },
+          "finalClosed": true
+        },
+        {
+          "origin": "http://127.0.0.1:49241",
+          "host": "127.0.0.1",
+          "port": 49241,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 69952,
+          "expectedOwnerPid": 69952,
+          "observedAt": "2026-11-05T16:55:56.313Z",
+          "profile": "privacy",
+          "finalProbe": {
+            "origin": "http://127.0.0.1:49241",
+            "host": "127.0.0.1",
+            "port": 49241,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 69952,
+            "expectedOwnerPid": 69952,
+            "observedAt": "2026-11-05T16:57:20.793Z"
+          },
+          "finalClosed": true
+        },
+        {
+          "origin": "https://127.0.0.1:49227",
+          "host": "127.0.0.1",
+          "port": 49227,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 69952,
+          "expectedOwnerPid": 69952,
+          "observedAt": "2026-11-05T16:55:56.313Z",
+          "profile": "privacy",
+          "finalProbe": {
+            "origin": "https://127.0.0.1:49227",
+            "host": "127.0.0.1",
+            "port": 49227,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 69952,
+            "expectedOwnerPid": 69952,
+            "observedAt": "2026-11-05T16:57:20.793Z"
+          },
+          "finalClosed": true
+        },
+        {
+          "origin": "http://127.0.0.1:62867",
+          "host": "127.0.0.1",
+          "port": 62867,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 69952,
+          "expectedOwnerPid": 69952,
+          "observedAt": "2026-11-05T16:57:20.179Z",
+          "profile": "paging",
+          "finalProbe": {
+            "origin": "http://127.0.0.1:62867",
+            "host": "127.0.0.1",
+            "port": 62867,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 69952,
+            "expectedOwnerPid": 69952,
+            "observedAt": "2026-11-05T16:57:20.793Z"
+          },
+          "finalClosed": true
+        },
+        {
+          "origin": "http://127.0.0.1:62868",
+          "host": "127.0.0.1",
+          "port": 62868,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 69952,
+          "expectedOwnerPid": 69952,
+          "observedAt": "2026-11-05T16:57:20.180Z",
+          "profile": "paging",
+          "finalProbe": {
+            "origin": "http://127.0.0.1:62868",
+            "host": "127.0.0.1",
+            "port": 62868,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 69952,
+            "expectedOwnerPid": 69952,
+            "observedAt": "2026-11-05T16:57:20.794Z"
+          },
+          "finalClosed": true
+        },
+        {
+          "origin": "http://127.0.0.1:62869",
+          "host": "127.0.0.1",
+          "port": 62869,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 69952,
+          "expectedOwnerPid": 69952,
+          "observedAt": "2026-11-05T16:57:20.180Z",
+          "profile": "paging",
+          "finalProbe": {
+            "origin": "http://127.0.0.1:62869",
+            "host": "127.0.0.1",
+            "port": 62869,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 69952,
+            "expectedOwnerPid": 69952,
+            "observedAt": "2026-11-05T16:57:20.794Z"
+          },
+          "finalClosed": true
+        },
+        {
+          "origin": "http://127.0.0.1:62880",
+          "host": "127.0.0.1",
+          "port": 62880,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 69952,
+          "expectedOwnerPid": 69952,
+          "observedAt": "2026-11-05T16:57:20.180Z",
+          "profile": "paging",
+          "finalProbe": {
+            "origin": "http://127.0.0.1:62880",
+            "host": "127.0.0.1",
+            "port": 62880,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 69952,
+            "expectedOwnerPid": 69952,
+            "observedAt": "2026-11-05T16:57:20.794Z"
+          },
+          "finalClosed": true
+        },
+        {
+          "origin": "https://127.0.0.1:62866",
+          "host": "127.0.0.1",
+          "port": 62866,
+          "state": "closed",
+          "reason": "ECONNREFUSED",
+          "closed": true,
+          "tcpProbe": true,
+          "observerPid": 69952,
+          "expectedOwnerPid": 69952,
+          "observedAt": "2026-11-05T16:57:20.180Z",
+          "profile": "paging",
+          "finalProbe": {
+            "origin": "https://127.0.0.1:62866",
+            "host": "127.0.0.1",
+            "port": 62866,
+            "state": "closed",
+            "reason": "ECONNREFUSED",
+            "closed": true,
+            "tcpProbe": true,
+            "observerPid": 69952,
+            "expectedOwnerPid": 69952,
+            "observedAt": "2026-11-05T16:57:20.794Z"
+          },
+          "finalClosed": true
+        }
+      ]
+    }
+  },
+  "artifacts": [
+    {
+      "path": "output/e10-currentbf6-r4/preflight.json",
+      "bytes": 3568,
+      "sha256": "074941d81ae458b86112c4089091a4cfc6958cc468f3c3aed92d6afe45233d56"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/run.mjs",
+      "bytes": 8428,
+      "sha256": "641fe8e4c4ef2f2f239f0efd915b7a9d5df8c554c05a58cc4b42c9599d5dafe0"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/browser-env.json",
+      "bytes": 111,
+      "sha256": "100078c5fdb7297c9b23d940581ae2d7525515488f2d1d242cced0de0af97dcb"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/verify-result.json",
+      "bytes": 1747,
+      "sha256": "85f43c944b45353af1355e232c312e8ce0ba638f42ff129bed922476076728e6"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/verify-native-exit.json",
+      "bytes": 673,
+      "sha256": "e021700962374ef866423a234cc28c938f045246b42ce58d14e454febf749efd"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/verify-stdout.log",
+      "bytes": 4301,
+      "sha256": "634187f570373e4339cbfb24db4c1cff479c4cdb4079924a5fd909aed5d2e9a1"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/node-before.json",
+      "bytes": 383679,
+      "sha256": "a591b2ea7e0d9483d8eb46afa1f81dd9ffe104c798f0735216d2a9c589aa0f08"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/node-launch.json",
+      "bytes": 567,
+      "sha256": "30ed753cb77cea2d7daf0515dc2b088a0ae13c677a32ac75f09a696662aa96e4"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/node-native-exit.json",
+      "bytes": 673,
+      "sha256": "97fa745bdabf56a120a5debcf05ad1778fb5ec7eb8cc11079d819740080d3cb4"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/node-after.json",
+      "bytes": 383067,
+      "sha256": "edfbd9b7fb1df0334d6c3a02d3a720459b3760c4a8c57ec0f33d53e390cd2dae"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/node-result.json",
+      "bytes": 2936,
+      "sha256": "de643ef8c84e1ab0119561af853c8698f722216a784bd95be9b84deeaa977ec3"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/node-stdout.log",
+      "bytes": 7674,
+      "sha256": "3d279b66586fa9752cfd8abc1c39f2b788040add9cce171c9fd2ea4a8f695b84"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/node-stderr.log",
+      "bytes": 206,
+      "sha256": "aaf9fee9e3e22634a405e5d8bce8fa88ae5a5ad5c9586cc8fba9b2196f8663f6"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/browser-before.json",
+      "bytes": 383811,
+      "sha256": "629e2a7524b4dc57be38cd0cf3ba7b31de8b2f2136cd20c8167e6cf1c5f6b971"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/browser-launch.json",
+      "bytes": 699,
+      "sha256": "788ae044ed2566a40a097ae1cebc62835c634205200898493539dea6b3aa1de0"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/browser-native-exit.json",
+      "bytes": 2929,
+      "sha256": "78b3b2970505581ef58e20eb242f46b9efd908c3d0fb7011f3a882bc4ff478b6"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/browser-after.json",
+      "bytes": 383067,
+      "sha256": "edfbd9b7fb1df0334d6c3a02d3a720459b3760c4a8c57ec0f33d53e390cd2dae"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/browser-result.json",
+      "bytes": 2015,
+      "sha256": "bdcca202a5e0cea1ef99abdd2454939043cc354ff666bfad08addc0c64ddce83"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/browser-proof.json",
+      "bytes": 389751,
+      "sha256": "adf482814384f2a94621512416340703d7487a5e08986ff3399bea8b5540544e"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/browser-proof-run.log",
+      "bytes": 4704,
+      "sha256": "9fe69bb84a5b827e6738729f6da68b861fa98bcfb7153a38a3f283607d422a9f"
+    },
+    {
+      "path": "output/e10-currentbf6-r4/browser-proof-raw-summary.json",
+      "bytes": 492162,
+      "sha256": "bfc4c9d2be6971d03cd9f34fbfc55f8f6f6896e662230807003f94a2397b25ee"
+    },
+    {
+      "path": "output/playwright/e10-bf6-current60-r4-summary.json",
+      "bytes": 492162,
+      "sha256": "bfc4c9d2be6971d03cd9f34fbfc55f8f6f6896e662230807003f94a2397b25ee"
+    },
+    {
+      "path": "output/playwright/e10-bf6-current60-r4-01-public-summary.json",
+      "bytes": 487623,
+      "sha256": "3dea7f206b548aa9653c50abc13a2ebfc721dbb2d5da819d0186caa2c112a438"
+    },
+    {
+      "path": "output/playwright/e10-bf6-current60-r4-02-privacy-summary.json",
+      "bytes": 509842,
+      "sha256": "597ea65b8d28d3d165fc79d28c63f2873e9b4fbf809041d90a231afb23d118c0"
+    },
+    {
+      "path": "output/playwright/e10-bf6-current60-r4-03-paging-summary.json",
+      "bytes": 509287,
+      "sha256": "e8344098f8b7e9cd36fc58719ef1ddeb7547ad0e71adc3b4e5024bda61c5937d"
+    }
+  ],
+  "priorFailuresImmutable": [
+    "output/e10-current-fe771-r1/",
+    "output/e10-current45f-r2/",
+    "output/e10-current7da-r3/"
+  ],
+  "noInstalledReadsOrChanges": true,
+  "noProductionExternalOrPhysicalAcceptance": true,
+  "noWholeReleaseAcceptance": true,
+  "limitations": [
+    "Only explicitly linked billing-account customer history; shipping recipients, ordinary unrelated sales, mailbox and held-package person joins are not added.",
+    "Supplied final-session station-generation mismatch is UI privacy evidence, not actual TLS/device revocation or rejoin.",
+    "Synthetic memory hub+two clients with local authenticated TLS; no real customer/account/provider/SMTP/printer/custody test.",
+    "Paging seed uses one real60000ms normal rate-window pause; no product timing claim.",
+    "Complete release/integration acceptance remains separate; no shared Next or installed edits."
+  ]
+}

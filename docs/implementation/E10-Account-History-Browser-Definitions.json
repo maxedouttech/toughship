@@ -1,0 +1,280 @@
+{
+  "kind": "source-only-browser-definitions",
+  "definitionSourceCommit": "db86a275269d7c333667e7fafb424141196510f8",
+  "e10DefinitionsCommit": "ff889531dcfa7d483ed66d7d5bb5076270465135",
+  "approvedUnion": "fea3a591fa8ebb186947d776692fd583514cec45",
+  "sourceOnly": true,
+  "literalRunner": "tests/account-history-e10-browser-run.mjs",
+  "labelEnvironment": "SHIPSIMPLE_QA_ACCOUNT_HISTORY_LABEL",
+  "profiles": [
+    {
+      "name": "public",
+      "kind": "public-app",
+      "assertions": 20,
+      "controlled": 0
+    },
+    {
+      "name": "privacy",
+      "kind": "actual-app-controlled-private-view",
+      "assertions": 24,
+      "controlled": 24
+    },
+    {
+      "name": "paging",
+      "kind": "public-app-and-controlled-role-api",
+      "assertions": 16,
+      "controlled": 6
+    }
+  ],
+  "expectedAssertions": 60,
+  "expectedOrdinary": 30,
+  "expectedControlled": 30,
+  "currentNodeDefinitions": 30,
+  "expectedPortsPerProfile": 5,
+  "physicalDeviceRevocationTested": false,
+  "stationHintCase": "Supplied final-session station hint mismatch on genuine accepted source; UI freshness only.",
+  "files": [
+    {
+      "path": "tests/account-history-e10-browser-run.mjs",
+      "bytes": 9934,
+      "sha256": "292a9572bd41c27dac5ab8352980c35a3426f4f315e9ae89fc152ab54f6f16fe"
+    },
+    {
+      "path": "tests/account-history-e10-browser-flow.mjs",
+      "bytes": 24022,
+      "sha256": "a3f5d9692dcea9a9b5502fadab581bdeae809e05e37566bdfbf6eb58d4a36c66"
+    },
+    {
+      "path": "tests/account-history-e10-browser-fixture.mjs",
+      "bytes": 8689,
+      "sha256": "6a6d9aa13e49047a4fed0febb0b5ae9102d7a297c4c53e9a8ec7fd4cf49f545f"
+    },
+    {
+      "path": "tests/multi-register233-fixture.mjs",
+      "bytes": 10156,
+      "sha256": "1b9a87161fc68e2099efac325737ba9db02b55011f3545e5ddc70a832101ca35"
+    },
+    {
+      "path": "tests/browser-network29-server.mjs",
+      "bytes": 7446,
+      "sha256": "45f756131b825610b2810aae976a42f2002e1f9ca64cc247dee28c572885a092"
+    },
+    {
+      "path": "tests/account-history-e10.test.mjs",
+      "bytes": 19836,
+      "sha256": "edfb6d7e922a246b0bebc5c253c20cd237cfd03cc914d8265f3425fc3708bbd7"
+    },
+    {
+      "path": "tests/account-history-e10-fixture.mjs",
+      "bytes": 9406,
+      "sha256": "07c4d008c6ff91f06dab530390b19e130845615edab875ef06867b2937f00194"
+    },
+    {
+      "path": "lib/account-history-capture.mjs",
+      "bytes": 3845,
+      "sha256": "8db6a51803fe89b1fb71708724ac7dcc0568b3ab4c7ae86ee4f1073d752bd18c"
+    },
+    {
+      "path": "lib/account-customer-history-reader.mjs",
+      "bytes": 13077,
+      "sha256": "17486fd9fad3ad6f43062cfb96043f0adf0d1f2a2c8917632b938f1271d67856"
+    },
+    {
+      "path": "lib/account-customer-history-api.mjs",
+      "bytes": 4404,
+      "sha256": "264afadf4dc3aefcfbeaea19c545acbff5514bceab9d86f95b8c8ea3a2f2ea30"
+    },
+    {
+      "path": "lib/customer-accounts-store.mjs",
+      "bytes": 4611,
+      "sha256": "35eb067aba266b0c6ab82873a7e17f219a6688ec7232959f43594a00ed0d284c"
+    },
+    {
+      "path": "lib/customer-accounts-api.mjs",
+      "bytes": 7064,
+      "sha256": "2100a9da559f88ba4e0eef202ee21d9851ff288b413175809e580aa2631698bc"
+    },
+    {
+      "path": "lib/api.mjs",
+      "bytes": 111837,
+      "sha256": "25385ea71fc2b14275cb20abf86a1bb43a17e49d4ae94f6b04c5d4641ad41adb"
+    },
+    {
+      "path": "dist/account-customer-history-ui.mjs",
+      "bytes": 9755,
+      "sha256": "583adaffb2e92e1f371f9f2fca226681a91acfc7e1d501d354e0f50178fe240e"
+    },
+    {
+      "path": "dist/account-customer-history-ui.css",
+      "bytes": 992,
+      "sha256": "40c0f7f286abc9fc0cc275cbce0ed2ba6c5197293e7218f9cb8018f7c768b0df"
+    },
+    {
+      "path": "dist/customer-accounts-ui.mjs",
+      "bytes": 43623,
+      "sha256": "5b0bf8b564dd4eba9727c28018055d4953c7e33b80ad9bad283a39e6cbe01627"
+    },
+    {
+      "path": "dist/counter-shell.mjs",
+      "bytes": 24966,
+      "sha256": "cf35b2d97cb41e288503994bed7b2d6c9bedb17dfa27aa36ef1e878ff08c5aa4"
+    },
+    {
+      "path": "dist/counter.mjs",
+      "bytes": 90656,
+      "sha256": "a1832f003bae68f204dc0dd6180a64fa343cccc985b7d1a5054f984ec19eab91"
+    },
+    {
+      "path": "dist/private-view-scope.mjs",
+      "bytes": 1680,
+      "sha256": "567e1ef02102f943abacf53b328064bc07c717c7bd4a0098032d545a4168e4a4"
+    }
+  ],
+  "execution": {
+    "moduleImports": false,
+    "parser": false,
+    "constructors": false,
+    "fixture": false,
+    "qaProvision": false,
+    "runtimeCopy": false,
+    "nodeTests": false,
+    "browser": false
+  },
+  "acceptance": false,
+  "historicalNodeProof": {
+    "source": "16cbca9ddd414f352b367ae6db5404a4ef752a70",
+    "docs": "b4a25cf43e3659214b88051a6fe0d48bf5e7673b",
+    "passed": 30,
+    "currentAfterUnion": false
+  },
+  "checks": {
+    "textUtf8Read": true,
+    "staticCheckCounts": true,
+    "staticRelativeImportPaths": true,
+    "gitDiffCheck": true
+  },
+  "priorSourceReviewFreeze": "4d82c531e11ca4ee768accc6c29fdb1a530ca8e6",
+  "portClosureProof": {
+    "sourceCommit": "b2ac098cd7748296cfa6b5928a4d427b01155bcd",
+    "closedOnly": "ECONNREFUSED",
+    "connected": "open",
+    "timeoutAndOtherErrors": "unknown-fail",
+    "readOnlyMetadata": [
+      "origin",
+      "host",
+      "port",
+      "state",
+      "reason",
+      "closed",
+      "tcpProbe",
+      "observerPid",
+      "expectedOwnerPid",
+      "observedAt"
+    ],
+    "expectedOwnerPidMeaning": "Original in-process fixture owner; not a claim about a replacement listener.",
+    "initialFailureRetried": false,
+    "aggregateCheck": "Only an initially closed port receives the already-planned final probe; any failed initial or final observation refuses closure.",
+    "execution": false
+  },
+  "fixtureCorrection": {
+    "sourceCommit": "2abfb045742f7f67c5a02062e5b357d458a2e624",
+    "parent": "fe77129508ba10ff6d0a96f2504d0b3ae3c0d535",
+    "testOnlyFiles": [
+      "tests/multi-register233-fixture.mjs",
+      "tests/account-history-e10-browser-fixture.mjs",
+      "tests/account-history-e10-browser-flow.mjs"
+    ],
+    "initialServiceTaxRule": {
+      "percent": "8.375"
+    },
+    "admission": "Exact object key/value plus explicit account-history memory callback; before constructors.",
+    "timing": "Existing initial configure before complete unrelated-cart preservation baseline.",
+    "otherCallers": "Existing exempt defaults unchanged.",
+    "postBaselineTaxReconfigureRemoved": true,
+    "registerNavigation": "Observe actual parent; open All tools only when Register belongs there, otherwise ordinary visible primary control. Close open summary deliberately first.",
+    "oraclesAndCountsUnchanged": true,
+    "executed": true,
+    "executionSource": "45f227af4184f672b33ee187c10d6fd4ad784c0c"
+  },
+  "priorValidation": {
+    "sourceCommit": "fe77129508ba10ff6d0a96f2504d0b3ae3c0d535",
+    "qaProvisionAndVerifyPassed": true,
+    "nodePassed": 30,
+    "browserProfile": "public",
+    "browserPassedBeforeFailure": 2,
+    "browserFailures": 1,
+    "remainingProfilesExecuted": false,
+    "passingBrowserProof": false,
+    "record": "docs/implementation/E10-Account-History-Current-Validation.json",
+    "secondAttempt": {
+      "sourceCommit": "45f227af4184f672b33ee187c10d6fd4ad784c0c",
+      "qaVerifyPassed": true,
+      "nodePassed": 30,
+      "browserPassedBeforeFailure": 2,
+      "browserFailures": 1,
+      "allPreservationControlsTrue": true,
+      "remainingProfilesExecuted": false,
+      "passingBrowserProof": false
+    },
+    "thirdAttempt": {
+      "sourceCommit": "7da40e7d8d0560e8492fa21b0eedf1d6446a40c9",
+      "qaVerifyPassed": true,
+      "nodePassed": 30,
+      "publicPassed": 20,
+      "privacyPassed": 24,
+      "allCompletedProfilePreservationTrue": true,
+      "pagingBrowserStarted": false,
+      "pagingSeedError": "rate_limited429",
+      "passingBrowserProof": false,
+      "aggregateClosure": "Incomplete; failed constructor did not return metadata. Its existing catch awaited base.stop; no independent port claim for that profile."
+    }
+  },
+  "publicEditorCorrection": {
+    "sourceCommit": "7cce61f0319879e00d9ecdd6e36a57fc9ea95d56",
+    "parent": "45f227af4184f672b33ee187c10d6fd4ad784c0c",
+    "testOnlyFile": "tests/account-history-e10-browser-flow.mjs",
+    "newTaskPrecondition": "Only if collapsed, ordinary visible service summary click after Addcharge/idle/cart snapshot, before new unsaved typing.",
+    "returnOracle": "Exact original newer fields must still be visible on return; no return autoexpand.",
+    "fullPublicSourceReview": true,
+    "labelsAndCountsUnchanged": true,
+    "executed": true,
+    "executionSource": "7da40e7d8d0560e8492fa21b0eedf1d6446a40c9"
+  },
+  "fixturePacingCorrection": {
+    "sourceCommit": "db86a275269d7c333667e7fafb424141196510f8",
+    "parent": "7da40e7d8d0560e8492fa21b0eedf1d6446a40c9",
+    "testOnlyFile": "tests/account-history-e10-browser-fixture.mjs",
+    "initialAccountPosts": 14,
+    "extraInvoicesBeforeWait": 50,
+    "firstWindowPosts": 114,
+    "realWaitMs": 60000,
+    "extraInvoicesAfterWait": 55,
+    "secondWindowPosts": 110,
+    "existingLimit": {
+      "posts": 120,
+      "windowMs": 60000
+    },
+    "originalSessionAndPolicyUnchanged": true,
+    "all105GenuineApiInvoices": true,
+    "noRetryOrFakeClockOrDeadlineChange": true,
+    "executed": true,
+    "executionSource": "bf62066e86578626e1c328c38f496d476b4b5ccf"
+  },
+  "finalFocusedValidation": {
+    "sourceCommit": "bf62066e86578626e1c328c38f496d476b4b5ccf",
+    "nodePassed": 30,
+    "browserPassed": 60,
+    "counts": {
+      "main": 30,
+      "controlled": 30,
+      "total": 60
+    },
+    "standardVerifier": true,
+    "allPreservationTrue": true,
+    "all15PortsClosed": true,
+    "record": "docs/implementation/E10-Account-History-Verification.json",
+    "rawOfficialProof": "output/e10-currentbf6-r4/browser-proof.json",
+    "wholeReleaseAcceptance": false
+  },
+  "sourceOnlyFieldScope": "Original source-definition phase; later execution is explicitly recorded in finalFocusedValidation."
+}
