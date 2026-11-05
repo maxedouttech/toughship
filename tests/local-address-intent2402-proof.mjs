@@ -1,0 +1,16 @@
+// Only the explicit pure constructor test file. No discovery or .test imports.
+import assert from 'node:assert/strict';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {sourceHashes,testHashes,digest} from '../scripts/release/release-proof.mjs';
+import {requireTestStorageScope,testNodeArguments,testChildEnvironment} from '../lib/test-storage-scope.mjs';
+const scope=requireTestStorageScope(),phase=process.argv[2];assert.ok(['baseline','fixed'].includes(phase));const root=path.resolve(fileURLToPath(new URL('..',import.meta.url))),version=JSON.parse(await readFile(path.join(root,'package.json'),'utf8')).version,out=path.join(root,'output/local-address-intent2402',phase),files=['tests/local-address-intent2402.test.mjs'];
+assert.equal(process.version,'v24.22.1');const runtimeSha256=digest(await readFile(process.execPath));assert.equal(runtimeSha256,'d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5');
+const before=await sourceHashes(root,version,{includeDocumentation:false}),testsBefore=await testHashes(root),startedAt=new Date().toISOString();await mkdir(out,{recursive:true});let stdout='',stderr='',exitCode=0;
+try{({stdout,stderr}=await promisify(execFile)(process.execPath,testNodeArguments(['--test','--test-reporter=tap',...files]),{cwd:root,env:testChildEnvironment(),windowsHide:true,maxBuffer:4*1024*1024}));}catch(error){stdout=error.stdout||'';stderr=error.stderr||'';exitCode=Number.isInteger(error.code)?error.code:1;}
+const log=stdout+stderr;await writeFile(path.join(out,'node.tap'),log,{flag:'wx'});process.stdout.write(log);const counts={};for(const key of ['tests','pass','fail','cancelled','skipped']){const matches=[...log.matchAll(new RegExp('^# '+key+' (\\d+)\\r?$','gm'))];assert.equal(matches.length,1);counts[key]=Number(matches[0][1]);}
+const after=await sourceHashes(root,version,{includeDocumentation:false}),testsAfter=await testHashes(root),sourceStable=JSON.stringify(before)===JSON.stringify(after),testsStable=JSON.stringify(testsBefore)===JSON.stringify(testsAfter),expectationMatched=counts.tests===7&&counts.skipped===0&&counts.cancelled===0&&(phase==='baseline'?exitCode!==0&&counts.fail===6&&counts.pass===1:exitCode===0&&counts.fail===0&&counts.pass===7);
+const proof={format:'shipsimple-local-address-intent-proof-v1',phase,version,startedAt,finishedAt:new Date().toISOString(),runtime:{version:process.version,path:process.execPath,sha256:runtimeSha256},testStorageScope:scope,testRunRootRetained:true,command:['node','--test','--test-reporter=tap',...files],executedTests:files,observedTestExitCode:exitCode,counts,expectationMatched,passingAcceptance:phase==='fixed'&&expectationMatched&&sourceStable&&testsStable,sourceStable,testsStable,sourceHashes:after,testHashes:testsAfter,logSha256:digest(Buffer.from(log)),noDatabaseOrNativeWorker:true,noBusinessStorage:true,noBrowserOrQa:true,wholeReleaseGate:false};await writeFile(path.join(out,'proof.json'),JSON.stringify(proof,null,2)+'\n',{flag:'wx'});assert.equal(sourceStable,true);assert.equal(testsStable,true);assert.equal(expectationMatched,true);
