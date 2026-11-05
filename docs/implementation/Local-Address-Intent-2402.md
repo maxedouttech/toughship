@@ -1,0 +1,11 @@
+# Local-address native-only intent
+
+Base: `b071a183995675229cad8e2ec10a8c49c2322d52`. Pure baseline: `39b95b59a0884434f051aea111cec663bc1e249b`. Production correction: `126b381bfcbb79e0c7c08bf0d75fec3f7cf47ddf`.
+
+The constructor previously destructured its options before native-only admission, losing any original `memory` property. The same explicit seven-test file confirmed the baseline without selecting a real path: five memory variants reached a throwing synthetic directory getter, and invalid options lacked the typed refusal. The omitted/undefined/null directory control passed. Baseline result was **6 expected failures and 1 pass**, child exit 1; its record explicitly says it is not passing acceptance.
+
+The correction validates the original options and rejects any original own/inherited/getter `memory` property through the native-only resolver before destructuring other fields. The exact same tests then passed **7/7**, with no skips or cancellations. The guard never reads the memory getter, directory getter or timeout getter for those rejected cases. The intentional disabled service for omitted/undefined/null directories remains unchanged.
+
+Source-only comparison confirms every worker/read helper and the entire service body beginning at its original path/filename initialization are unchanged. There is no SQLite/database/worker/native-directory exercise, changed real-directory mode, fallback path, relaxed filesystem guard, browser, QA provisioning or account call. Only pure rejection and existing disabled-service behavior ran, through the central inherited-scope launcher and exact reviewed Node 24.22.1 runtime.
+
+Both phases have immutable raw TAP, complete source/test/runtime bindings and separate retained registered roots in `output/local-address-intent2402/{baseline,fixed}/`. Test bytes match between phases. Both phase-local source/test manifests were stable and the final owned-source Node query was empty. Registered roots `58JyUC` and `WRuqzo` remain retained; no cleanup or retry was attempted. No shared worktree, installed software, version or other domain changed. This focused proof does not replace a combined release gate or a real database integration test.

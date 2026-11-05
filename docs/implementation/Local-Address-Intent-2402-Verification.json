@@ -1,0 +1,89 @@
+{
+  "format": "shipsimple-local-address-intent-verification-v1",
+  "baseCommit": "b071a183995675229cad8e2ec10a8c49c2322d52",
+  "baselineCommit": "39b95b59a0884434f051aea111cec663bc1e249b",
+  "sourceCommit": "126b381bfcbb79e0c7c08bf0d75fec3f7cf47ddf",
+  "runtime": {
+    "version": "v24.22.1",
+    "path": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\test-scope-streamline2402\\runtime\\node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "executedTests": [
+    "tests/local-address-intent2402.test.mjs"
+  ],
+  "phases": [
+    {
+      "phase": "baseline",
+      "counts": {
+        "tests": 7,
+        "pass": 1,
+        "fail": 6,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "observedTestExitCode": 1,
+      "passingAcceptance": false,
+      "sourceStable": true,
+      "testsStable": true,
+      "proofPath": "output/local-address-intent2402/baseline/proof.json",
+      "proofSha256": "5f738195f35ddf2f2e11104bd4e950e41d3930fb09c523ef49646841cf7cbb4c",
+      "logSha256": "68a53883e4cf3d200a8a4a1bf5f36dff5388338b5cf45429b4d874bcabc87a31",
+      "testStorageScope": {
+        "format": "shipsimple-isolated-test-scope-v1",
+        "nonce": "09dbdf97-a3ef-4c2f-96d7-9113cf1f66c8",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-58JyUC",
+        "identity": {
+          "device": "1991382611",
+          "inode": "7881299348239373",
+          "birthtimeNs": "1793844408674264300"
+        },
+        "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-58JyUC\\.shipsimple-test-scope.json",
+        "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\local-address-intent2402\\scripts\\test-safety\\preload.mjs"
+      },
+      "registeredRootRetained": true
+    },
+    {
+      "phase": "fixed",
+      "counts": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "observedTestExitCode": 0,
+      "passingAcceptance": true,
+      "sourceStable": true,
+      "testsStable": true,
+      "proofPath": "output/local-address-intent2402/fixed/proof.json",
+      "proofSha256": "1e11028501704a6e3ae17d00fb81a1d1f68071a6b2f20c571c56c59aea92c7a3",
+      "logSha256": "0a0793630ecd1adc99aafccdafdc19737139b8a41b96e344dba6222611c325fd",
+      "testStorageScope": {
+        "format": "shipsimple-isolated-test-scope-v1",
+        "nonce": "2a366813-69ca-4f29-b9c9-75b443f33dbe",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-WRuqzo",
+        "identity": {
+          "device": "1991382611",
+          "inode": "4785074606825157",
+          "birthtimeNs": "1793844513145893300"
+        },
+        "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-WRuqzo\\.shipsimple-test-scope.json",
+        "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\local-address-intent2402\\scripts\\test-safety\\preload.mjs"
+      },
+      "registeredRootRetained": true
+    }
+  ],
+  "testCodeUnchangedBetweenPhases": true,
+  "workerAndReadHelpersUnchanged": true,
+  "serviceBodyUnchanged": true,
+  "ownedNodeAfterExit": 0,
+  "directoryGettersThrowBeforeAnyRealPath": true,
+  "databaseOpened": false,
+  "workerStarted": false,
+  "browserUsed": false,
+  "qaProvisioned": false,
+  "nativeStoreConstructed": false,
+  "guardsRelaxed": false,
+  "wholeReleaseGate": false,
+  "installedChanged": false
+}
