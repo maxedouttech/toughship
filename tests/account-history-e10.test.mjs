@@ -8,7 +8,7 @@ import {accountHistoryFixture,accountHistoryMainFixture,at,req,hash,gate} from '
 import {accountHistoryRange,readAccountCustomerHistory} from '../lib/account-customer-history-reader.mjs';
 import {captureAccountHistorySource} from '../lib/account-history-capture.mjs';
 import {createCustomerAccountsStore} from '../lib/customer-accounts-store.mjs';
-import {validateCustomerAccountsSnapshot,validateCustomerAccountsRegisterLinks} from '../lib/customer-accounts.mjs';
+import {validateCustomerAccountsSnapshot,validateCustomerAccountsRegisterLinks,validateCustomerAccountsRegisterLinksReader} from '../lib/customer-accounts.mjs';
 import {createLegacyFinancialReader} from '../lib/financial-reader.mjs';
 import {validateRegisterState} from '../lib/register.mjs';
 
@@ -24,6 +24,23 @@ test('account history keeps same-phone people and mixed receipt lines separate',
 test('accepted but unconfirmed payment is recorded without confirming or creating another charge',async()=>{
  const f=await accountHistoryFixture(),result=await f.read();assert.equal(result.rows.find(r=>r.kind==='payment').status,'confirmation_pending');assert.equal(f.storage.read().charges[0].status,'pending');assert.equal(Object.keys(f.register.read().sales).length,1);
 });
+const selectedJoinCases=[
+ {name:'different source revision',invoiceStock:false,change:({charge})=>{charge.revision++;}},
+ {name:'missing invoice ID',invoiceStock:false,change:({line})=>{delete line.sourceInvoiceId;}},
+ {name:'different invoice ID',invoiceStock:false,change:({line,f})=>{line.sourceInvoiceId=f.invoices[1].id;}},
+ {name:'missing required invoice fingerprint',invoiceStock:true,change:({line})=>{delete line.sourceInvoiceFingerprint;}},
+ {name:'different invoice fingerprint',invoiceStock:true,change:({line})=>{const old=line.sourceInvoiceFingerprint;line.sourceInvoiceFingerprint=(old[0]==='0'?'1':'0')+old.slice(1);}},
+ {name:'unexpected invoice fingerprint',invoiceStock:false,change:({line})=>{line.sourceInvoiceFingerprint='f'.repeat(64);}}
+];
+for(const scenario of selectedJoinCases)test('individually valid sources refuse '+scenario.name+' before selected history adoption',async()=>{
+ const f=await accountHistoryFixture({invoiceStock:scenario.invoiceStock}),billing=f.storage.read(),graph=f.register.read(),charge=billing.charges.find(row=>row.id===f.charges[0].id),line=graph.sales[f.sale.id].lines.find(row=>row.sourceId===charge.id);
+ assert.equal(charge.status,'pending');assert.equal(charge.saleId,null);assert.equal(line.sourceRevision,charge.revision);assert.equal(line.sourceInvoiceId,f.invoices[0].id);
+ if(scenario.invoiceStock){assert.match(f.invoices[0].invoiceFingerprint,/^[a-f0-9]{64}$/);assert.equal(line.sourceInvoiceFingerprint,f.invoices[0].invoiceFingerprint);}else assert.equal(line.sourceInvoiceFingerprint,undefined);
+ const reader=()=>createLegacyFinancialReader({state:graph,authorizeNow:()=>true,assertCurrent:()=>true});await validateCustomerAccountsRegisterLinksReader({snapshot:billing,registerReader:reader()});scenario.change({line,charge,f});
+ // These are complete individually valid families, not malformed partial state.
+ assert.doesNotThrow(()=>validateRegisterState(graph));assert.doesNotThrow(()=>validateCustomerAccountsSnapshot(billing));assert.throws(()=>validateCustomerAccountsRegisterLinks(billing,graph),code('ACCOUNT_REGISTER_LINK_INVALID'));await assert.rejects(validateCustomerAccountsRegisterLinksReader({snapshot:billing,registerReader:reader()}),code('ACCOUNT_REGISTER_LINK_INVALID'));
+ const store=await createCustomerAccountsStore({memory:true});await store.update(state=>Object.assign(state,billing));const before=hash({billing,graph});await assert.rejects(readAccountCustomerHistory({accountSource:store.captureHistoryReadGuard({authorizeNow:()=>true}),registerReader:reader(),customerId:f.customers[0].id,range:accountHistoryRange({},'America/Los_Angeles',at),authorizeNow:()=>true}),code('ACCOUNT_HISTORY_LINK_REVIEW'));assert.equal(hash({billing,graph}),before);f.validate();
+});
 test('original mixed receipt is explicit and carries only this customer linked charge evidence',async()=>{
  const f=await accountHistoryFixture(),result=await f.read({originalKind:'receipt',originalId:f.sale.id});assert.equal(result.detail.id,f.sale.id);assert.equal(result.detail.totalCents,f.sale.totalCents);assert.equal(result.detail.lines.length,3);assert.equal(result.detail.linkedCharges.length,1);assert.equal(result.detail.linkedCharges[0].chargeId,f.charges[0].id);
  assert.ok(!JSON.stringify(result).includes('sourceTax'));assert.ok(!JSON.stringify(result).includes('requestFingerprint'));assert.ok(!JSON.stringify(result).includes('email'));assert.ok(!JSON.stringify(result).includes('unitCostCents'));
@@ -37,7 +54,8 @@ test('genuine source refund retains exact original tax pennies and charge line i
 test('canonical installment payments and one refunded installment retain original tax allocation',async()=>{
  const f=await accountHistoryFixture(),input={customerId:f.customers[0].id,items:[{serviceId:'print-bw',pages:5,copies:1}]},preview=await f.accounts.previewInvoice(input),invoice=await f.accounts.createInvoice(req({...input,staff:'Synthetic owner',expectedOptionsFingerprint:preview.optionsFingerprint})),sales=[];
  for(const grossCents of [100,invoice.totalCents-100]){const charge=await f.accounts.prepareInvoicePayment(invoice.id,req({staff:'Synthetic owner',grossCents}));let cart=await f.register.createCart(req());cart=await f.register.addSource(cart.id,req({expectedRevision:0,sourceType:'customer-accounts',sourceId:charge.id}));const sale=await f.register.pay(cart.id,req({expectedRevision:cart.revision,tenderType:'cash',tenderedCents:cart.totalCents}));await f.accounts.confirmChargePayment(charge.id,{staff:'Synthetic owner',saleId:sale.id});sales.push(sale);}
- const refund=await f.register.refund(sales[0].id,req({lines:[{lineId:sales[0].lines[0].id,quantity:1}],method:'cash',reason:'Synthetic refunded first installment'}),f.session);const result=await f.read(),payments=result.rows.filter(r=>r.kind==='payment'&&sales.some(s=>s.id===r.saleId));assert.equal(payments.reduce((n,r)=>n+r.amountCents,0),invoice.totalCents);assert.equal(result.rows.find(r=>r.refundId===refund.id).amountCents,100);assert.equal(sales[0].taxCents+sales[1].taxCents,invoice.taxCents);f.validate();
+ const confirmed=f.storage.read().charges.find(charge=>charge.saleId===sales[0].id);assert.equal(confirmed.status,'paid');assert.deepEqual(confirmed.proof.refunds,[]);
+ const refund=await f.register.refund(sales[0].id,req({lines:[{lineId:sales[0].lines[0].id,quantity:1}],method:'cash',reason:'Synthetic refunded first installment'}),f.session),afterRefund=f.storage.read().charges.find(charge=>charge.id===confirmed.id);assert.equal(afterRefund.status,'paid');assert.deepEqual(afterRefund.proof,confirmed.proof,'The original acknowledged proof remains a historical prefix.');const result=await f.read(),payments=result.rows.filter(r=>r.kind==='payment'&&sales.some(s=>s.id===r.saleId));assert.equal(payments.reduce((n,r)=>n+r.amountCents,0),invoice.totalCents);assert.equal(result.rows.find(r=>r.refundId===refund.id).amountCents,100);assert.equal(sales[0].taxCents+sales[1].taxCents,invoice.taxCents);assert.deepEqual(f.storage.read().charges.find(charge=>charge.id===confirmed.id).proof,confirmed.proof,'History does not reconcile or rewrite the saved proof.');f.validate();
 });
 test('archived customer historical evidence stays separate from permission for new work',async()=>{
  const f=await accountHistoryFixture();await f.accounts.archiveCustomer(f.customers[0].id,req({staff:'Synthetic owner',reason:'Synthetic permission stopped'}));const result=await f.read();assert.equal(result.customer.active,false);assert.equal(result.rows.filter(r=>r.kind==='payment').length,1);assert.equal(f.storage.read().customers[0].consent.granted,false);

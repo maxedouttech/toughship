@@ -10,8 +10,8 @@
     },
     {
       "path": "lib/account-customer-history-reader.mjs",
-      "bytes": 12630,
-      "sha256": "474cafdfbb2872f14e9b9e8763ca30bbe764e5826b5e19f86aa66d50207b4f81"
+      "bytes": 13077,
+      "sha256": "17486fd9fad3ad6f43062cfb96043f0adf0d1f2a2c8917632b938f1271d67856"
     },
     {
       "path": "lib/account-customer-history-api.mjs",
@@ -50,21 +50,21 @@
     },
     {
       "path": "tests/account-history-e10-fixture.mjs",
-      "bytes": 8801,
-      "sha256": "e592c8ba32497879be948848770ffb7cedeaa3fc5e071b537003971f83f3b7c7"
+      "bytes": 9406,
+      "sha256": "07c4d008c6ff91f06dab530390b19e130845615edab875ef06867b2937f00194"
     },
     {
       "path": "tests/account-history-e10.test.mjs",
-      "bytes": 15474,
-      "sha256": "a4983bb16a81643f2e56b6d3b354da57be5db1ec8f10c38682939e0fe8fe53f2"
+      "bytes": 18842,
+      "sha256": "abd4ffd75dc915a4dcf8959a73e93445c6da0742f3c7fb8aab2ce068b245fdb0"
     }
   ],
   "testEntryList": [
     "tests/account-history-e10.test.mjs"
   ],
   "proposedDefinitions": {
-    "total": 25,
-    "memoryModelReader": 18,
+    "total": 30,
+    "memoryModelReader": 23,
     "actualMainMemoryHttp": 4,
     "nativeAccountSource": 3
   },
@@ -86,5 +86,26 @@
   "nodeResult": null,
   "browserResult": null,
   "acceptance": false,
-  "executionRequiresRootReview": true
+  "executionRequiresRootReview": true,
+  "historicalSourceCheckpoint": {
+    "commit": "fa790d762846064f591e6b4e47208ee73837dbcc",
+    "executed": false,
+    "correctedDefinitions": {
+      "total": 24,
+      "memoryModelReader": 17,
+      "actualMainMemoryHttp": 4,
+      "nativeAccountSource": 3
+    },
+    "withdrawnFinding": "No delegation fix: the service already spreads storage."
+  },
+  "sourceReviewCorrection": {
+    "selectedLineInvariant": "Exact parity with unchanged customer-accounts.mjs:80/190; no extra saved-refund-proof equality.",
+    "newMemoryCases": 6,
+    "preservedControls": [
+      "accepted-unconfirmed source payment",
+      "genuine canonical installment/refund proof prefix"
+    ],
+    "peerArtifactSha256": "dc904d9cf414c91d5afdf8a0c700918d7dc713b35ee89ed9c40154c8baf5e39f",
+    "execution": false
+  }
 }
