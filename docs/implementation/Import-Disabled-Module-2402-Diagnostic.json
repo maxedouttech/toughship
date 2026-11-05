@@ -1,0 +1,80 @@
+{
+  "format": "shipsimple-disabled-module-import-precondition-v1",
+  "sourceRevision": "f04db3e1b7bfa394d30669929b85f1038c2d3ede",
+  "passed": 0,
+  "failed": 1,
+  "error": "locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#ri-search') to be visible\u001b[22m\n\u001b[2m    27 \u00d7 locator resolved to hidden <input type=\"search\" id=\"ri-search\" maxlength=\"100\" autocomplete=\"off\" placeholder=\"Scan a barcode or type an item name\"/>\u001b[22m\n\n    at inventory (evalmachine.<anonymous>:6:684)\n    at async evalmachine.<anonymous>:10:54\n    at async evalmachine.<anonymous>:3:20\n    at async C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:70028:13",
+  "lastDOM": {
+    "view": "list",
+    "status": "",
+    "helper": "",
+    "open": [
+      {
+        "id": "staff-entry-dialog",
+        "busy": null,
+        "headline": "Your employee PINs are saved"
+      },
+      {
+        "id": "retail-inventory-dialog",
+        "busy": "false",
+        "headline": "Items & stock"
+      }
+    ]
+  },
+  "actualInventoryPostCountAfterSeed": 0,
+  "scope": {
+    "format": "shipsimple-isolated-test-scope-v1",
+    "nonce": "d5a3ee7c-ed7a-4321-90af-d0acf6efdc78",
+    "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-0rYA9a",
+    "identity": {
+      "device": "1991382611",
+      "inode": "2251799816461517",
+      "birthtimeNs": "1793853810925888900"
+    },
+    "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-0rYA9a\\.shipsimple-test-scope.json",
+    "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\scripts\\test-safety\\preload.mjs"
+  },
+  "summary": {
+    "path": "output/playwright/import-final2402-disabled-module-fixed1-summary.json",
+    "sha256": "41aab34471bfbe8fa5e04f5d1f629a4fae9dcb2919f7c493d291f85836886ff4"
+  },
+  "sourceStable": true,
+  "testsStable": true,
+  "qaStable": true,
+  "businessPreserved": true,
+  "devicePreserved": true,
+  "browserClosed": true,
+  "cleanup": {
+    "ownedResourcesOnly": true,
+    "exitCode": 0,
+    "allPortsClosed": true,
+    "ports": [
+      {
+        "origin": "http://127.0.0.1:53045",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:53046",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:53047",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:53058",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "https://127.0.0.1:53044",
+        "closed": true,
+        "tcpProbe": true
+      }
+    ]
+  },
+  "acceptancePass": false
+}

@@ -1,0 +1,326 @@
+{
+  "format": "shipsimple-import-completion-ownership-partial-v1",
+  "sourceRevision": "1e0dee4c141b5ddbd21bc0bb761b861cae76879c",
+  "sourceTestsRuntimeStable": true,
+  "ownedNodeProcessesAfterAllRuns": 0,
+  "acceptancePass": false,
+  "noticePositiveRerun": false,
+  "stoppedAfterFirstNewFinding": true,
+  "capturedAt": "2026-11-05T02:20:10.657173+00:00",
+  "boundFiles": 1754,
+  "proof": {
+    "path": "output/import-recovery2402/ownership-partial-proof.json",
+    "sha256": "a85110ad1862424e3f317ba431fb2fa3e4527722f4158a151b855a1d15ccfd5c"
+  },
+  "runs": [
+    {
+      "mode": "different",
+      "summary": {
+        "path": "output/playwright/import-complete-late2402-different-fixed1-summary.json",
+        "sha256": "5897477bd12b97769e718f477880a3ee0e408506204d8df04ad915ce9959f52d"
+      },
+      "log": {
+        "path": "output/import-recovery2402/late-different-fixed1.log",
+        "sha256": "ebe01be18b469a73a854a58ae63df88993dc40320fb23f83d618df48e4a8a040"
+      },
+      "scope": {
+        "format": "shipsimple-isolated-test-scope-v1",
+        "nonce": "dbc18c21-39d1-49b6-9848-c7d9e3014b1c",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-dl4sIy",
+        "identity": {
+          "device": "1991382611",
+          "inode": "1125899909591295",
+          "birthtimeNs": "1793844979133265000"
+        },
+        "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-dl4sIy\\.shipsimple-test-scope.json",
+        "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\scripts\\test-safety\\preload.mjs"
+      },
+      "qaStable": true,
+      "sourceStable": true,
+      "testsStable": true,
+      "businessPreserved": true,
+      "devicePreserved": true,
+      "browserClosed": true,
+      "closure": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:59203",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:59204",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:59205",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:59217",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "https://127.0.0.1:59202",
+            "closed": true,
+            "tcpProbe": true
+          }
+        ]
+      },
+      "passed": 12,
+      "failed": 0,
+      "controlledPassed": 11,
+      "original": {
+        "requestId": "64c9ea29-f3eb-46ed-aa30-008cb26022c0",
+        "draftId": "c37ae143-ff6d-41ac-8cc7-41d04231399e",
+        "itemId": "5f6c1fc9-2b1e-4082-abd8-d78936be2a0d"
+      },
+      "newCurrent": {
+        "draftId": "8e6e212a-23fd-4754-8558-507ddcf89a41",
+        "editorName": "Synthetic different exact edited typing must stay",
+        "before": {
+          "view": "import-editor",
+          "name": "Synthetic different exact edited typing must stay",
+          "status": "",
+          "panel": "Draft saved. You can continue it after signing in again.",
+          "sessionKey": "Synthetic Supervisor Casey",
+          "currentControlPresent": false,
+          "currentControlDisabled": null
+        },
+        "staffId": "753abbdb-564c-419a-b976-b3425fc1d120",
+        "signInKey": "205c2788cd24c696ab9714a2a815375b2fa5388b9558ce6f11d7cfb08dad8ce2",
+        "catalogReadsBefore": 5
+      },
+      "after": {
+        "dom": {
+          "view": "import-editor",
+          "name": "Synthetic different exact edited typing must stay",
+          "status": "",
+          "panel": "Draft saved. You can continue it after signing in again.",
+          "sessionKey": "Synthetic Supervisor Casey",
+          "currentControlPresent": false,
+          "currentControlDisabled": null
+        },
+        "staffId": "753abbdb-564c-419a-b976-b3425fc1d120",
+        "signInKey": "205c2788cd24c696ab9714a2a815375b2fa5388b9558ce6f11d7cfb08dad8ce2",
+        "catalogReadsAfter": 5,
+        "privateEditorName": "Synthetic different exact edited typing must stay",
+        "importPosts": 1,
+        "completePosts": 1
+      },
+      "error": null
+    },
+    {
+      "mode": "fresh",
+      "summary": {
+        "path": "output/playwright/import-complete-late2402-fresh-fixed1-summary.json",
+        "sha256": "06ef53b676af789ab0328a5ff32e98ea6e2e3d9536f5ed02f4b9a9de2a9a07ec"
+      },
+      "log": {
+        "path": "output/import-recovery2402/late-fresh-fixed1.log",
+        "sha256": "3d65d7ebd2f94ffec2f1cbdcc7738667716b3b6148f91f19ee5b342983a223e1"
+      },
+      "scope": {
+        "format": "shipsimple-isolated-test-scope-v1",
+        "nonce": "0c70f5b9-3987-4b32-a388-2aaf258052a8",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-yPl7JA",
+        "identity": {
+          "device": "1991382611",
+          "inode": "1407374886301960",
+          "birthtimeNs": "1793845019415642400"
+        },
+        "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-yPl7JA\\.shipsimple-test-scope.json",
+        "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\scripts\\test-safety\\preload.mjs"
+      },
+      "qaStable": true,
+      "sourceStable": true,
+      "testsStable": true,
+      "businessPreserved": true,
+      "devicePreserved": true,
+      "browserClosed": true,
+      "closure": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:59265",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:59266",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:59267",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:59279",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "https://127.0.0.1:59264",
+            "closed": true,
+            "tcpProbe": true
+          }
+        ]
+      },
+      "passed": 12,
+      "failed": 0,
+      "controlledPassed": 11,
+      "original": {
+        "requestId": "85052c64-b745-48c0-9504-ec33324bf613",
+        "draftId": "4c4831a9-1f6b-49e9-8f84-ce5c96c05ab5",
+        "itemId": "3dcb37de-c15b-4f06-92bb-856726d23afe"
+      },
+      "newCurrent": {
+        "draftId": "e210c06c-e5fc-4afb-925d-4df719e557da",
+        "editorName": "Synthetic fresh exact edited typing must stay",
+        "before": {
+          "view": "import-editor",
+          "name": "Synthetic fresh exact edited typing must stay",
+          "status": "",
+          "panel": "Draft saved. You can continue it after signing in again.",
+          "sessionKey": "Synthetic Rebecca",
+          "currentControlPresent": false,
+          "currentControlDisabled": null
+        },
+        "staffId": "6a0b6c96-1d2b-4006-bf38-0b8dd7f57ce9",
+        "signInKey": "12f66a299d3a909b0e83e98880b1d1fbdfe1256a654b2e01fcb9a5f50bc12e6e",
+        "catalogReadsBefore": 5
+      },
+      "after": {
+        "dom": {
+          "view": "import-editor",
+          "name": "Synthetic fresh exact edited typing must stay",
+          "status": "",
+          "panel": "Draft saved. You can continue it after signing in again.",
+          "sessionKey": "Synthetic Rebecca",
+          "currentControlPresent": false,
+          "currentControlDisabled": null
+        },
+        "staffId": "6a0b6c96-1d2b-4006-bf38-0b8dd7f57ce9",
+        "signInKey": "12f66a299d3a909b0e83e98880b1d1fbdfe1256a654b2e01fcb9a5f50bc12e6e",
+        "catalogReadsAfter": 5,
+        "privateEditorName": "Synthetic fresh exact edited typing must stay",
+        "importPosts": 1,
+        "completePosts": 1
+      },
+      "error": null
+    },
+    {
+      "mode": "loading",
+      "summary": {
+        "path": "output/playwright/import-complete-late2402-loading-fixed1-summary.json",
+        "sha256": "631d276bf0c34a6844acf39cfdeb0682b49558514f11fa127e8cd4dc0ea0c774"
+      },
+      "log": {
+        "path": "output/import-recovery2402/late-loading-fixed1.log",
+        "sha256": "49c7f30c4ac8135fa6dae3df6b9a1b860b2d557abca5a97aedbca6a1d48d457f"
+      },
+      "scope": {
+        "format": "shipsimple-isolated-test-scope-v1",
+        "nonce": "eb8c4374-571a-41e8-a6ab-ace7c0bae76e",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-yl0foD",
+        "identity": {
+          "device": "1991382611",
+          "inode": "13510798884834213",
+          "birthtimeNs": "1793845076522907900"
+        },
+        "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-yl0foD\\.shipsimple-test-scope.json",
+        "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\scripts\\test-safety\\preload.mjs"
+      },
+      "qaStable": true,
+      "sourceStable": true,
+      "testsStable": true,
+      "businessPreserved": true,
+      "devicePreserved": true,
+      "browserClosed": true,
+      "closure": {
+        "ownedResourcesOnly": true,
+        "exitCode": 0,
+        "allPortsClosed": true,
+        "ports": [
+          {
+            "origin": "http://127.0.0.1:52055",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:52056",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:52057",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "http://127.0.0.1:52068",
+            "closed": true,
+            "tcpProbe": true
+          },
+          {
+            "origin": "https://127.0.0.1:52054",
+            "closed": true,
+            "tcpProbe": true
+          }
+        ]
+      },
+      "passed": 12,
+      "failed": 1,
+      "controlledPassed": 12,
+      "original": {
+        "requestId": "67b06979-f392-464e-b9cd-55c752eab3f4",
+        "draftId": "3f6a193f-8275-419c-b39a-8b44affd1936",
+        "itemId": "d59e9552-c3d2-45b3-9b2e-f78140a4a9ee"
+      },
+      "newCurrent": {
+        "draftId": "6070d201-ffcf-4f8f-b36d-6cb8c715994f",
+        "editorName": "Synthetic loading exact edited typing must stay",
+        "before": {
+          "view": "list",
+          "name": null,
+          "status": "",
+          "panel": "Continue your unfinished import, or start a new file below.\n\n11/4/2026, 6:18:08 PM \u00c2\u00b7 Register 3\nContinue this import\nDiscard draft\nShow older unfinished imports",
+          "sessionKey": "Synthetic Supervisor Casey",
+          "currentControlPresent": true,
+          "currentControlDisabled": true
+        },
+        "staffId": "03a4fe60-f17d-428e-b12a-502109399b9b",
+        "signInKey": "2b04c05c0f60b713a9e6f6991b1d6d1ebde6571b80064206d60dc477cf97e04f",
+        "catalogReadsBefore": 6
+      },
+      "after": {
+        "dom": {
+          "view": "list",
+          "name": null,
+          "status": "",
+          "panel": "Continue your unfinished import, or start a new file below.\n\n11/4/2026, 6:18:08 PM \u00c2\u00b7 Register 3\nContinue this import\nDiscard draft\nShow older unfinished imports",
+          "sessionKey": "Synthetic Supervisor Casey",
+          "currentControlPresent": true,
+          "currentControlDisabled": true
+        },
+        "staffId": "03a4fe60-f17d-428e-b12a-502109399b9b",
+        "signInKey": "2b04c05c0f60b713a9e6f6991b1d6d1ebde6571b80064206d60dc477cf97e04f",
+        "catalogReadsAfter": 6,
+        "privateEditorName": "Synthetic loading exact edited typing must stay",
+        "importPosts": 1,
+        "completePosts": 1
+      },
+      "error": "locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#ri-import-edit-name') to be visible\u001b[22m\n\n    at evalmachine.<anonymous>:29:456\n    at async evalmachine.<anonymous>:3:20\n    at async C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\import-recovery2402\\tools\\qa\\node_modules\\playwright-core\\lib\\coreBundle.js:70028:13"
+    }
+  ]
+}
