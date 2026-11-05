@@ -1,5 +1,5 @@
 const el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(css)n.className=css;return n;};
-const labels={shipment:'Shipment',mail_pickup:'Group package pickup',customer_import:'Customer import',inventory_import:'Item import',identifier_import:'Extra product codes'};
+const labels={shipment:'Shipment',mail_pickup:'Group package pickup',carrier_pickup:'Carrier pickup checklist',customer_import:'Customer import',inventory_import:'Item import',identifier_import:'Extra product codes'};
 /** Owner maintenance shows metadata only. Private typing is opened solely by
  * its employee after an explicit, audited handover. */
 export function initWorkDraftCare({api,getContext}={}){

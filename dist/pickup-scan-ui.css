@@ -1,0 +1,13 @@
+#package-board-dialog .pkg-scan-panel{display:grid;gap:18px;padding:24px;margin:22px 0;background:var(--pkg-surface);border:1px solid var(--pkg-line);border-radius:14px}
+#package-board-dialog .pkg-scan-panel h3{font-size:25px;margin:0}
+#package-board-dialog .pkg-scan-panel>label{display:grid;gap:8px;font-size:17px;font-weight:700}
+#package-board-dialog .pkg-scan-progress{font-size:27px;color:var(--pkg-accent);font-variant-numeric:tabular-nums}
+#package-board-dialog .pkg-scan-groups{display:grid;gap:22px}
+#package-board-dialog .pkg-scan-group{display:grid;gap:12px;min-width:0}
+#package-board-dialog .pkg-scan-group h4{margin:0;font-size:20px;overflow-wrap:anywhere}
+#package-board-dialog .pkg-scan-boxes{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#package-board-dialog .pkg-scan-boxes li{display:grid;gap:7px;border:1px solid var(--pkg-line);border-radius:10px;padding:15px;overflow-wrap:anywhere}
+#package-board-dialog .pkg-scan-boxes li[data-checked=true]{background:var(--pkg-soft);border-color:var(--pkg-accent)}
+#package-board-dialog :is(.pkg-scan-saved,.pkg-scan-recovery){display:grid;gap:12px;padding:20px;margin:16px 0;border:1px solid var(--pkg-line);border-left:4px solid var(--pkg-accent);border-radius:10px;background:var(--pkg-soft)}
+#package-board-dialog .pkg-scan-status{min-height:1.4em;margin:0;line-height:1.5}
+@media(max-width:640px){#package-board-dialog .pkg-scan-panel{padding:16px}#package-board-dialog .pkg-scan-boxes{grid-template-columns:1fr}}
