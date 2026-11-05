@@ -1,0 +1,111 @@
+{
+  "format": "shipsimple-original-import-feedback-verification-v1",
+  "sourceRevision": "9734ddab618891cc32c26b2142bd56b4689acf18",
+  "sourceBase": "2f057597fedea5f89eb507052930c4ce005782f6",
+  "capturedAt": "2026-11-05T02:07:37.151530+00:00",
+  "command": "SHIPSIMPLE_QA_RECOVERY_LABEL=import-recovery2402-fixed1 runtime/node.exe scripts/test-safety/launch.mjs tests/import-recovery2402-run.mjs",
+  "memoryBusinessOnly": true,
+  "actualFullApp": true,
+  "actualLoopbackTls": true,
+  "productionFiles": [
+    "dist/retail-inventory-ui.mjs"
+  ],
+  "passed": 16,
+  "failed": 0,
+  "controlledPassed": 14,
+  "sourceTestsRuntimeStable": true,
+  "boundFileCount": 1752,
+  "qaBeforeAfterStable": true,
+  "registeredRoot": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-y3NYGg",
+  "rootRetained": true,
+  "original": {
+    "requestId": "4cd71f4c-7224-4e8c-8605-8233edbe7fa4",
+    "draftId": "6815c9ac-b4f3-433b-93d9-a879f8e16aa8",
+    "contentFingerprint": "0267212c1aa50b9dc070c3af1e34a99444f06796382f76345c59849620fceef2",
+    "itemId": "17565a4a-2e39-4c70-9e44-f023956f17b1"
+  },
+  "outcome": {
+    "importPosts": 1,
+    "receiptReads": 1,
+    "completePosts": 1,
+    "status": "The original import was already saved. Nothing was imported twice.",
+    "statusHidden": false,
+    "view": "list",
+    "itemCount": 1,
+    "stock": 5,
+    "originalItemIdRetained": true,
+    "originalDraftActive": false,
+    "saveButtons": 0,
+    "expectedConfirmationVisible": true,
+    "expectedConfirmationObserved": true
+  },
+  "browserClosed": true,
+  "ownedNodeProcessesAfterRun": 0,
+  "closure": {
+    "ownedResourcesOnly": true,
+    "exitCode": 0,
+    "allPortsClosed": true,
+    "ports": [
+      {
+        "origin": "http://127.0.0.1:53988",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:53989",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:53990",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:54001",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "https://127.0.0.1:53987",
+        "closed": true,
+        "tcpProbe": true
+      }
+    ]
+  },
+  "businessPreserved": true,
+  "devicePreserved": true,
+  "outsideCalls": 0,
+  "browserErrors": 0,
+  "runtime": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "proof": {
+    "path": "output/import-recovery2402/fixed-proof.json",
+    "sha256": "bf73206607e637bfcbd4b309decb24539aa68434497b014fccb1254ab778e671"
+  },
+  "summary": {
+    "path": "output/playwright/import-recovery2402-fixed1-summary.json",
+    "sha256": "bf490fea8815d65d5a37ed06bc989a82237e2d4f66e2dd8e01146bfe9833122f"
+  },
+  "log": {
+    "path": "output/import-recovery2402/fixed1.log",
+    "sha256": "b3541e3353107ff1100da6361721aeda083f68c8a3d6d476d08597263d1eaad9"
+  },
+  "baseline": {
+    "source": "3796dd3fc1537543a2c3ba7d45433049a78af02a",
+    "definitionCommit": "e766333e27ae37fb74366cfcfc9bb087e8687674",
+    "proofPath": "output/import-recovery2402/diagnostic-proof.json",
+    "sha256": "07625578d0226595b88c3a168341902d9660b71a1199bd2e8fe61576fc98e299",
+    "retainedRoot": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-ApUASu"
+  },
+  "limits": [
+    "One bounded accepted-inventory-import scenario; not a whole-app acceptance claim.",
+    "Employee negatives follow an explicit new task; neither identity inherits the earlier notice or prior typing.",
+    "Late accepted draft-complete reply across a changed view is a separate authorized diagnostic and is not claimed fixed.",
+    "No API, payload, financial, protected draft client, global refresh, provider or native business storage change."
+  ]
+}
