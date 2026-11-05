@@ -59,10 +59,10 @@ export function initFindAnything({api,getContext,openReceipt,openShipment,openOp
    if(valid(own,key,q))render();
   }));
  }
- async function open(){if(!privacy().allowed)return;focusBefore=document.activeElement;if(!dialog.open)dialog.showModal();armFocus();if(findQuery(input.value).valid&&!groups.length)await search();else if(!input.value)status.textContent=findQuery('').message;}
+ async function open(){if(!privacy().allowed)return;if(!dialog.open){clearResults({query:true});opening=false;}focusBefore=document.activeElement;if(!dialog.open)dialog.showModal();armFocus();if(findQuery(input.value).valid&&!groups.length)await search();else if(!input.value)status.textContent=findQuery('').message;}
  launch.addEventListener('click',open);close.addEventListener('click',()=>dialog.close());form.addEventListener('submit',event=>{event.preventDefault();search();});
  input.addEventListener('input',()=>{clearResults();if(findQuery(input.value).valid)status.textContent='Choose Find or press Enter to search saved records.';});clear.addEventListener('click',()=>{clearResults({query:true});armFocus();});
- dialog.addEventListener('close',()=>{clearResults({query:true});opening=false;if(focusBefore?.isConnected&&!document.querySelector('dialog[open]'))focusBefore.focus({preventScroll:true});});
+ dialog.addEventListener('close',()=>{if(dialog.open)return;clearResults({query:true});opening=false;if(focusBefore?.isConnected&&!document.querySelector('dialog[open]'))focusBefore.focus({preventScroll:true});});
  for(const name of ['shipsimple:state','shipsimple:staff','shipsimple:staff-entry','shipsimple:manager','shipsimple:staff-activity'])document.addEventListener(name,()=>queueMicrotask(privacy));
  document.addEventListener('shipsimple:staff-needed',()=>{clearResults({query:true});if(dialog.open)dialog.close();});
  document.addEventListener('shipsimple:shared-update',event=>{const changed=event.detail?.domains||[];if(!changed.some(domain=>['all','register','shipments','operations','mail-services','customer-accounts','counter'].includes(domain)))return;if(dialog.open&&input.value){if(detailView){clearResults();status.textContent='Store records changed. Choose Find to show the latest matches.';}else{recordsChanged=true;status.textContent='Store records changed. Choose Find to refresh the list. Opening a record checks its latest details.';}}});

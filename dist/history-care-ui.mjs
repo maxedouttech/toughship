@@ -50,7 +50,8 @@ export function initHistoryCare({api,getContext,refreshContext,openItems,navigat
   catch(error){if(own===generation&&dialog.open){if(error.status===401||error.status===403||['STAFF_SIGN_IN_CHANGED','STAFF_OWNER_REQUIRED','STAFF_HISTORY_OWNER_REQUIRED','STAFF_HISTORY_ACTOR_CHANGED','REGISTER_ARCHIVE_OWNER_REQUIRED','STATION_REVOKED'].includes(error.code)||!allowed())locked();else if(['REGISTER_ARCHIVE_CHANGED','STAFF_HISTORY_CHANGED','REGISTER_ARCHIVE_REQUEST_CONFLICT','STAFF_REQUEST_CONFLICT','STAFF_HISTORY_INVALID','STAFF_HISTORY_CAPACITY','STAFF_HISTORY_UNAVAILABLE','REGISTER_ARCHIVE_INVALID','REGISTER_ARCHIVE_CAPACITY','REGISTER_HISTORY_INVALID','STAFF_HISTORY_BUSY','REGISTER_ARCHIVE_BUSY'].includes(error.code)){pending=null;review=null;body.replaceChildren(button('Show latest history',tryLoad));say(error.message+' Choose Show latest history to review the current status. Saved records are kept.',true);}else{render();say(error.message+' Use Check and finish the same save to check this original request.',true);}}}
   finally{busy=false;dialog.removeAttribute('aria-busy');close.disabled=false;if(dialog.open&&review)render();}
  }
- dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault();});dialog.addEventListener('close',()=>{capacityReview?.reset();generation++;review=null;pending=null;identity=null;clearInterval(timer);body.replaceChildren();say('');});
+ function resetView(){capacityReview?.reset();generation++;review=null;pending=null;identity=null;clearInterval(timer);body.replaceChildren();say('');}
+ dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault();});dialog.addEventListener('close',()=>{if(!dialog.open)resetView();});
  for(const event of ['shipsimple:manager','shipsimple:state','shipsimple:staff'])document.addEventListener(event,checkAccess);
- return {dialog,async open(){if(dialog.open)return;if(!allowed())return;dialog.showModal();title.focus();timer=setInterval(checkAccess,1000);await tryLoad();}};
+ return {dialog,async open(){if(dialog.open||busy)return;if(!allowed())return;resetView();dialog.showModal();title.focus();timer=setInterval(checkAccess,1000);await tryLoad();}};
 }

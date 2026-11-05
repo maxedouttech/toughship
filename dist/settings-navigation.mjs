@@ -134,7 +134,7 @@ export function initSettingsNavigation({getContext=()=>({}),requestSignIn}={}){
  new MutationObserver(sync).observe(manager,{attributes:true,attributeFilter:['open']});if(close)new MutationObserver(sync).observe(close,{attributes:true,attributeFilter:['disabled']});
  for(const event of ['shipsimple:manager','shipsimple:state'])document.addEventListener(event,sync);
  document.addEventListener('shipsimple:settings-section',event=>{const node=event.detail?.id&&$(event.detail.id);if(node)reveal(node);});
- manager.addEventListener('close',()=>{lastOpen=false;lastUnlocked=false;requested=null;showHome({reset:true});});
+ manager.addEventListener('close',()=>{if(manager.open)return;lastOpen=false;lastUnlocked=false;requested=null;showHome({reset:true});});
  document.addEventListener('click',event=>{const more=$('fast-more-tools');if(more&&event.target instanceof Element&&event.target.closest('#fast-more-tools button'))queueMicrotask(()=>{more.open=false;});},true);
  showHome();sync();
  function decorate(dialog){if(!(dialog instanceof HTMLDialogElement))return;const heading=[...dialog.children].find(child=>child.matches('.dialog-heading,header,[class$="-heading"]'))||dialog.querySelector(':scope > form > .dialog-heading');if(!heading||!heading.querySelector('button'))return;dialog.classList.add('easy-dialog');heading.classList.add('easy-dialog-heading');for(const button of heading.querySelectorAll('button'))if(['×','✕'].includes(button.textContent.trim()))setButtonText(button,'Close');}

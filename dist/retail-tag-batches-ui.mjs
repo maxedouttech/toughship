@@ -252,13 +252,14 @@ export function initRetailTagBatches({api,getContext,onPrinterSetup}={}){
   append(list,pages,button('New batch',()=>renderSelection(),true));
  }
  async function open(){
-  if(dialog.open){title.focus();return;}returnOnClose=true;dialog.showModal();identityText();title.focus();who=key();
+  if(dialog.open){title.focus();return;}resetView();returnOnClose=true;dialog.showModal();identityText();title.focus();who=key();
   if(!owner()||!staffReady()){gate();return;}
   await run(async guard=>{await loadState();guard();const original=pointer();if(original)try{await openSaved(original.batchId);return;}catch(error){if(error.status!==404)throw error;message('The earlier preview was not saved. Review your product selection again.');}renderSelection();});
  }
  dialog.addEventListener('keydown',event=>{if(event.key==='Enter'&&event.target.tagName!=='BUTTON'){event.preventDefault();event.stopPropagation();}});
  dialog.addEventListener('cancel',event=>{event.preventDefault();if(!busy)dialog.close();});
- dialog.addEventListener('close',()=>{epoch++;runId++;pendingUnlock=null;setBusy(false);body.querySelectorAll('input[type=password]').forEach(n=>n.value='');body.replaceChildren();message('');if(returnOnClose&&staffReady())queueMicrotask(()=>document.dispatchEvent(new CustomEvent('shipsimple:inventory-home')));});
+ function resetView(){epoch++;runId++;pendingUnlock=null;setBusy(false);body.querySelectorAll('input[type=password]').forEach(n=>n.value='');body.replaceChildren();message('');}
+ dialog.addEventListener('close',()=>{if(dialog.open)return;resetView();if(returnOnClose&&staffReady())queueMicrotask(()=>document.dispatchEvent(new CustomEvent('shipsimple:inventory-home')));});
  function reflectAccess(){identityText();if(!dialog.open||acceptUnlock())return;if(who!==key()||!staffReady()||view!=='locked'&&!owner())mask();}
  for(const event of ['shipsimple:staff','shipsimple:manager','shipsimple:state'])document.addEventListener(event,reflectAccess);
  setInterval(()=>{if(dialog.open)reflectAccess();},500);

@@ -7,6 +7,8 @@ This update tidies the existing screens without adding steps to a sale or changi
 - Disclosure rows offer a larger area to click. The current setup step stays visibly selected.
 - Customer history wraps long names while keeping Close reachable. Empty history and successful report messages use simpler wording.
 - Carrier connection help opens its help window and returns to the same settings search when closed.
+- Inventory and staff setup keep their contents when quickly reopened. The original employee can restore unfinished edits; PINs are always cleared.
+- Older tools finish their own window cleanup before opening a new view. An earlier price-rule response cannot replace the newly opened screen.
 
 Customer history is under Customers & invoices. Carrier pickup offers Scan each box instead, followed by a deliberate collection confirmation. Reports offers Compare completed days across all registers or one register. These remain optional tools; opening them keeps the unfinished sale available.
 
