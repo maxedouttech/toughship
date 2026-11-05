@@ -1278,14 +1278,16 @@
         "docs/implementation/S05-Cancellation-Owner-Pure-Model.md",
         "docs/implementation/S05-Cancellation-Owner-Legacy-Pure-Model.md",
         "docs/implementation/S05-V1-Validator-Extraction-Verification.json",
-        "docs/implementation/S05-Pure-Operational-Policy-Verification.json"
+        "docs/implementation/S05-Pure-Operational-Policy-Verification.json",
+        "docs/implementation/S05-Tracked-Print-Guard-Verification.json",
+        "docs/implementation/S05-Tracked-Print-Compatibility-Verification.json"
       ],
       "remaining": [
         "Implement and prove terminal owner follow-up through all native/index/readback, backup/employee links, source holds and every label/custody eligibility consumer before enabling an API or UI. The integrated pure model is not activation.",
         "Complete final combined release/package gates and real provider/account credit acceptance. No cancellation POST retry or automatic customer credit is added."
       ],
       "updated": "2026-11-04",
-      "notes": "Unreleased 2.41 source saves exact original EasyPost cancellation observations using explicit GET checks for the original order and every child. Accepted results, native authorization and whole-record capacity remain protected. The terminal owner-follow-up model is now integrated as an UNACTIVATED pure foundation: modern/legacy original recipes, strict receipts, separate follow-up/provider-credit state and permanent label exclusion. Its independent V1 extraction passed 87 pure checks on 5b81a27; the central production validator still accepts only V1. No route, native V2 writer, source-hold release, eligibility consumer or UI is activated by that model. Customer refunds and settled carrier invoice credit remain separate. A later unused operational policy and same-job typed request reservation passed 125 pure checks on 8cf1380, including the earlier 87 regression controls. Its current-use callers, native V2 persistence and hold behavior remain unwired; the results are separate component evidence."
+      "notes": "Unreleased 2.41 source saves exact original EasyPost cancellation observations using explicit GET checks for the original order and every child. Accepted results, native authorization and whole-record capacity remain protected. The terminal owner-follow-up model is an UNACTIVATED pure foundation: modern/legacy original recipes, strict receipts, separate follow-up/provider-credit state and permanent label exclusion. Its independent V1 extraction passed 87 pure checks on 5b81a27; the central production validator still accepts only V1. No owner-review route, native V2 writer, source-hold release or owner-review UI is activated. Customer refunds and settled carrier invoice credit remain separate. The higher operational policy and same-job typed request reservation passed 125 pure checks on 8cf1380, including the earlier 87 controls. New tracked printing now consumes the label-use policy and a fresh complete-original guard, refreshed after its own durable print-intent writes and retained through the native callback. Exact original print intent returns saved state without spooling again; accepted queue outcomes are retained after later failure. That slice passed 147 component checks on edd1a54 and a separate24 existing compatibility checks on e927f53, with their original identities and teardown limits recorded. Other current-use callers, native V2 persistence, print reconciliation and hold release remain unfinished; no physical printer acceptance is claimed."
     },
     {
       "id": "S06",
