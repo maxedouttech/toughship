@@ -1,0 +1,62 @@
+{
+  "format": "shipsimple-startup-readiness-verification-v1",
+  "baseCommit": "2f057597fedea5f89eb507052930c4ce005782f6",
+  "sourceCommit": "58d08e3f463183e21568693c2056da4a0af1122a",
+  "productionFixCommit": "e70a981a553c0be14b64939775c2801437dc2cc9",
+  "sourceSha256": {
+    "lib/continuity-runtime.mjs": "43c3f2eba868c4c54da74e900f15d98cf66c72d3b2488572ac3cac9191b984e2",
+    "lib/api.mjs": "46e60f7fadb8749e32df245a6a50263ed73952c422e64e47c2722525e8302828",
+    "tests/private-output-tools240.test.mjs": "89573e8e887d5f435b54f57c43fe55f9bf9481fe5dede558341b53788bd3941a",
+    "tests/maintenance-startup-readiness2402-proof.mjs": "de2fd1f467d04270351c493b5c288b6969e7a3390fc1f9adaa7991ada58ccf30"
+  },
+  "executedFiles": [
+    "tests/runtime-windows29.test.mjs",
+    "tests/private-output-tools240.test.mjs"
+  ],
+  "counts": {
+    "tests": 22,
+    "pass": 22,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "sourceStable": true,
+  "testsStable": true,
+  "proofPath": "output/maintenance-startup-readiness2402/proof.json",
+  "proofSha256": "b4e631f66dad5c63f8eecd402f924e6d36a0044fb3371659b93cc5a316dc78c4",
+  "logPath": "output/maintenance-startup-readiness2402/node.tap",
+  "logSha256": "c272d15a8fa20712bfba4543613b29ef4618042319d0260cfafea8b66795503f",
+  "runtime": {
+    "version": "v24.22.1",
+    "path": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\test-scope-streamline2402\\runtime\\node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "reviewedBundledRuntime": true,
+    "copiedToWorktree": false
+  },
+  "testStorageScope": {
+    "format": "shipsimple-isolated-test-scope-v1",
+    "nonce": "1b654073-a000-4e53-b567-cfd44aa8ef37",
+    "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-kbD4uQ",
+    "identity": {
+      "device": "1991382611",
+      "inode": "2251799816419563",
+      "birthtimeNs": "1793842978331570200"
+    },
+    "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-kbD4uQ\\.shipsimple-test-scope.json",
+    "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\maintenance-startup-readiness2402\\scripts\\test-safety\\preload.mjs"
+  },
+  "testRunRootRetained": true,
+  "activePidsCaptured": false,
+  "afterExitOwnedNodeCount": 0,
+  "ownedProcessFilter": "node.exe command line contains maintenance-startup-readiness2402, not executable path",
+  "originalStoreHashComparison": "parent-owned, not independently claimed here",
+  "wholeReleaseGate": false,
+  "physicalHardwareUsed": false,
+  "qaProvisioned": false,
+  "storageGuardWeakened": false,
+  "globalFsMonkeypatch": false,
+  "installedChanged": false,
+  "remaining": [
+    "Parent source review and combined maintenance gate rerun."
+  ]
+}
