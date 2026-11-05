@@ -43,3 +43,5 @@ The first authorized50 attempt on59ff989 stopped public11pass/1fail at the compa
 ## Reviewed thirty-day row semantics
 
 The completed30day before-tax net is404cents and its prior baseline is0, so BOTH current and change correctly display $4.04. The erroneous unique-text count is replaced by the named Sales after refunds row in the FIRST summary table with exact current/prior/change columns $4.04/$0.00/$4.04. Same50 label/count, stronger column semantics, no fixture/source/totals change. Root approved this source correction together with full raw Blob/BOM bytes before a fresh complete50; no new run has occurred at this freeze.
+
+The one-day previous date contains the original refund: it is negative, not empty. Its unchanged Not comparable assertion now has the truthful nonpositive previous amount label. Root reviewed this exact copy accuracy correction; total50 and all fixture/permission/effect semantics remain unchanged.

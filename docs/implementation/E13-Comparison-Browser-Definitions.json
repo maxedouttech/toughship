@@ -12,8 +12,8 @@
     },
     {
       "path": "tests/retail-comparison-e13-browser-flow.mjs",
-      "bytes": 21552,
-      "sha256": "35def8b0a8a5e0726d2fb7f2d2d37635613519d00f0b5e715ae17a56db34e0f9"
+      "bytes": 21557,
+      "sha256": "fc3f1594c1b4b8b15d53c16a23df1076e1aa065b04fe3d86f7d263436acbe6c5"
     },
     {
       "path": "tests/retail-comparison-e13-browser-run.mjs",
@@ -115,6 +115,7 @@
     "lockedNegativeHelper": "Only restricted-counter negative explicitly calls reports({expectedLocked:true}); it waits genuine public dialog/idle/strict Reports are locked heading. Ordinary calls still require overview button. No fallback or changed API403 oracle.",
     "knownFailureLimit": "hold.ready does not reject an unexpected route.fetch/non2xx failure, so it can wait until existing180s CLI limit; cannot falsepass, no new timeout/framework introduced.",
     "blobBytes": "Actual blob.arrayBuffer Uint8Array with actual Blob.size/buffer.byteLength; exact full comparison against TextEncoder(expectedAPIcsv), BOM preserved. Ordinary schema oracle explicitly requires EFBBBF bytes and original decoded column prefix. No trim/normalization/CSV change;50 labels unchanged.",
-    "thirtyDayColumns": "Named Sales after refunds row in FIRST summary table; exact currenttd1 $4.04/prior2 $0.00/change3 $4.04 instead of incorrect unique-text cardinality. Same label/count; production/periods/totals unchanged."
+    "thirtyDayColumns": "Named Sales after refunds row in FIRST summary table; exact currenttd1 $4.04/prior2 $0.00/change3 $4.04 instead of incorrect unique-text cardinality. Same label/count; production/periods/totals unchanged.",
+    "nonpositivePriorLabel": "One-day previous date contains the original refund, so it is negative, not empty. Label now says nonpositive previous amount. Assertion/fixture/count remain exact."
   }
 }
