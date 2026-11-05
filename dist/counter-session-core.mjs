@@ -2,17 +2,17 @@ import {privateViewIdentity} from './private-view-scope.mjs';
 const object=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
 
 // Client reply ownership only. These values never authorize a server action.
-const replyStaffIdentity=state=>{const s=state?.staff,p=s?.current;return JSON.stringify([s?.enabled===true,s?.signInRequired===true,s?.maintenanceRequired===true,p?[p.id,p.signInKey,p.signedInAt,p.role,p.authGeneration,p.authVersion]:null]);};
+const replyStaffIdentity=state=>{const s=state?.staff,p=s?.current,station=state?.station||state?.register?.station||{};return JSON.stringify([s?.enabled===true,s?.signInRequired===true,s?.maintenanceRequired===true,p?[p.id,p.signInKey,p.signedInAt,p.role,p.authGeneration,p.authVersion]:null,state?.csrfToken,station.id??station.stationId,station.deviceId,station.authGeneration,station.deviceGeneration,state?.practice?.id??(state?.practice?'practice':null)]);};
 export function captureCounterReplyScope(state){
- const station=state?.station||state?.register?.station||{},owner=privateViewIdentity(state);
- return Object.freeze({staff:replyStaffIdentity(state),owner,full:JSON.stringify([owner,state?.csrfToken,state?.settings?.configured,station.deviceGeneration,state?.restorePending,state?.restoreReviewRequired,state?.rescueReviewRequired])});
+ const staff=replyStaffIdentity(state),owner=JSON.stringify([staff,privateViewIdentity(state),state?.restorePending,state?.restoreReviewRequired,state?.rescueReviewRequired]);
+ return Object.freeze({staff,owner,full:JSON.stringify([owner,state?.settings?.configured,state?.manager?.configured])});
 }
 export function counterReplyScopeCurrent(scope,state,kind='full'){return ['staff','owner','full'].includes(kind)&&typeof scope?.[kind]==='string'&&scope[kind]===captureCounterReplyScope(state)[kind];}
 export function counterReplyScopeError({mutating=false}={}){const error=new Error('Your sign-in or owner access changed while this reply was arriving. Your current screen is kept.');error.code='COUNTER_REPLY_SCOPE_CHANGED';error.status=409;error.ambiguous=mutating;return error;}
 export function preserveCounterSessionActivity(reply,current){
  let result=reply;
  if(replyStaffIdentity(reply)===replyStaffIdentity(current)&&reply.staff?.current&&current?.staff?.current&&Number.isFinite(reply.staff.current.expiresAt)&&reply.staff.current.expiresAt>0&&Number.isFinite(current.staff.current.expiresAt)&&current.staff.current.expiresAt>reply.staff.current.expiresAt)result={...result,staff:{...result.staff,current:{...result.staff.current,expiresAt:current.staff.current.expiresAt}}};
- if(reply.manager?.unlocked===true&&current?.manager?.unlocked===true&&reply.manager.leaseId&&reply.manager.leaseId===current.manager.leaseId&&privateViewIdentity(reply)===privateViewIdentity(current)&&Number.isFinite(reply.manager.expiresAt)&&reply.manager.expiresAt>0&&Number.isFinite(current.manager.expiresAt)&&current.manager.expiresAt>reply.manager.expiresAt)result={...result,manager:{...result.manager,expiresAt:current.manager.expiresAt}};
+ if(reply.manager?.unlocked===true&&current?.manager?.unlocked===true&&reply.manager.leaseId&&reply.manager.leaseId===current.manager.leaseId&&counterReplyScopeCurrent(captureCounterReplyScope(current),reply,'owner')&&Number.isFinite(reply.manager.expiresAt)&&reply.manager.expiresAt>0&&Number.isFinite(current.manager.expiresAt)&&current.manager.expiresAt>reply.manager.expiresAt)result={...result,manager:{...result.manager,expiresAt:current.manager.expiresAt}};
  return result;
 }
 /** Validate the fields used by counter initialization before replacing good state. */
