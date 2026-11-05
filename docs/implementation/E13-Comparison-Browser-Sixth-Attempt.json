@@ -1,0 +1,78 @@
+{
+  "kind": "partial_browser_component_global_closed_workspace_precondition",
+  "source": "d84d186bc73ab5131d854674531c7ff3ff7c6374",
+  "publicPassed": 21,
+  "privacyControlledPassed": 8,
+  "privacyFailed": 1,
+  "urls": "UNRUN",
+  "native": {
+    "pid": 96956,
+    "createdAtUTC": "2026-11-05T18:16:01.5842156Z",
+    "exit": 1,
+    "exitDurableBeforeTotals": true
+  },
+  "root": "shipsimple-test-run-plS6w3",
+  "rootRetained": true,
+  "manifestSha256": "523c38f0b9e5fc79363d0849b1fa3f16110d68f96b1c3e0425ec8977396286b5",
+  "rawBeforeAfterIdentical": true,
+  "failure": "Expected report visible after Counter swap; actual hidden by correct global sign-in/private-workspace lifecycle.",
+  "sourceRevision": "d84d186bc73ab5131d854674531c7ff3ff7c6374",
+  "sourceAndScreenshotRead": true,
+  "approvedOracle": "StrictactualcurrentCounter/dialoghidden/bodycleared/noresults/nodownload/navdata-staff-hiddentrue+isHidden with truthfullabel; unchangedactual403 and50/23count.",
+  "preservationClosure": "source/test/runtime/QA/financial/stock/cart/device/effects0/browserclosed/10first+aggregateports/currentownruntime0 allheld.",
+  "next": "Fresh officialR7 full50 approved, existingmanagedQAverifyonly/newimmutablelabels/nativeexitfirst; no31/provision/productionchange.",
+  "executedAfterFix": false,
+  "evidence": [
+    {
+      "path": "output/e13-browser50-r6-before.json",
+      "bytes": 567594,
+      "sha256": "523c38f0b9e5fc79363d0849b1fa3f16110d68f96b1c3e0425ec8977396286b5"
+    },
+    {
+      "path": "output/e13-browser50-r6-after.json",
+      "bytes": 567594,
+      "sha256": "523c38f0b9e5fc79363d0849b1fa3f16110d68f96b1c3e0425ec8977396286b5"
+    },
+    {
+      "path": "output/e13-browser50-r6.stdout",
+      "bytes": 3994,
+      "sha256": "fda77e9ea3991d7c6070919c10b2f8df9393a522dad2c805a7068691e0054157"
+    },
+    {
+      "path": "output/e13-browser50-r6.stderr",
+      "bytes": 206,
+      "sha256": "ad5c519980faf8b0fa10d3659065d0f19b02ae77fb2e35c2a5894e4ce99bf2e4"
+    },
+    {
+      "path": "output/e13-browser50-r6-exit.json",
+      "bytes": 210,
+      "sha256": "eab95661a291eb3d63941337074a99917a7d6008994760070dfa8a4d66670671"
+    },
+    {
+      "path": "output/e13-browser50-r6-pid.json",
+      "bytes": 669,
+      "sha256": "1bfd31ec46e3056cd361e37e61ec5a6ddc7aca70274226ec12defbd361272184"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r6-summary.json",
+      "bytes": 473994,
+      "sha256": "86f22d6d5143964fc3ae6422705f719f64e1fa398ea6ca9db2a25eae4ac3afc7"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r6-01-public-summary.json",
+      "bytes": 461638,
+      "sha256": "02777262830d4465d7ec9fb1fffb6dbd02d1bd22c8ffad6ecce783c372d38fab"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r6-02-privacy-summary.json",
+      "bytes": 465181,
+      "sha256": "70e3add68c21dc177d7d2f85fb6a8282f40245314ee717ce3f747d54b066fae9"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r6-02-privacy-failure.png",
+      "bytes": 309191,
+      "sha256": "f9e4aa9520051a1bbce5972e156bd1ee2e15a4a0f8ff82150e8dec15c3740d34"
+    }
+  ],
+  "sourceEvidence": "staff.mjs56/71 authVersion invalidation; staff-entry.mjs36/87 privateDialogClose; reports-hub-ui close\u2192clear; staff-policy-ui1..2 actualReportsnav gate"
+}

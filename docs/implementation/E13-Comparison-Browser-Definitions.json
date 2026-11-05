@@ -12,8 +12,8 @@
     },
     {
       "path": "tests/retail-comparison-e13-browser-flow.mjs",
-      "bytes": 23311,
-      "sha256": "195cea94f2e3047176a8f9454a83991d47e1111a2259a3db8a078a8eb060e18d"
+      "bytes": 23470,
+      "sha256": "aa47cf5035b6e8c3b389032927017f6f4ff6bd86291ecf739811defdab4b58fa"
     },
     {
       "path": "tests/retail-comparison-e13-browser-run.mjs",
@@ -100,7 +100,7 @@
     "javascriptParser": false,
     "nodeTestsOnMergedSource": false,
     "qaProvision": false,
-    "browser": "R5 public21/21 +privacy8controlledpass/1wrong hiddennav precondition; URLunrun. Current R6definition UNRUN.",
+    "browser": "R6 public21/21 +privacy8controlledpass/1incorrect expected-visible-dialog; URLunrun. Current R7definition UNRUN.",
     "newFixture": false,
     "nativeBusiness": false,
     "provider": false
@@ -112,7 +112,7 @@
     "policy": "Remove unsupported enabled:false POST; retain reviewed enabled policy and use a freshly signed-in authorized supervisor/owner for all remaining controls. No production/policy/oracle change.",
     "status": "Copy reviewed E10 pattern: reauthenticate fixed original synthetic Main supervisor and owner before base protected release-evidence GET after policy revisions invalidate Main authVersion. Never adopt browser actor; third-client scope untouched.",
     "literalChecksUnchanged": 50,
-    "lockedNegativeHelper": "Supersedes original helper assumption: optin policy correctly hidesReports nav. Keep genuinely alreadyopen comparison after counter swap; strict visible/idle/exactlockedheading, lockedcopy plus actualdata-staff-hiddentrue/isHidden in samecheck9; actualAPI403 unchanged. Ordinary helper always requiresoverview; unused expectedLocked branch removed.",
+    "lockedNegativeHelper": "Supersedes prior retained-local-locked-view assumption: actual policy revision invalidates old authVersion; global staff-entry must/privateDialogClose closesprivateworkspace; report close clearsbody. Strict currentCounter +dialoghidden/bodyempty/noresults/nodownload +actualnavdata-staff-hiddentrue/isHidden, unchangedAPI403; truthfulcheck9label; no force/productweakening.",
     "knownFailureLimit": "hold.ready does not reject an unexpected route.fetch/non2xx failure, so it can wait until existing180s CLI limit; cannot falsepass, no new timeout/framework introduced.",
     "blobBytes": "Actual blob.arrayBuffer Uint8Array with actual Blob.size/buffer.byteLength; exact full comparison against TextEncoder(expectedAPIcsv), BOM preserved. Ordinary schema oracle explicitly requires EFBBBF bytes and original decoded column prefix. No trim/normalization/CSV change;50 labels unchanged.",
     "thirtyDayColumns": "Named Sales after refunds row in FIRST summary table; exact currenttd1 $4.04/prior2 $0.00/change3 $4.04 instead of incorrect unique-text cardinality. Same label/count; production/periods/totals unchanged.",
