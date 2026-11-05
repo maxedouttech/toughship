@@ -20,8 +20,16 @@ Static comparison against the parent confirms **`saveTill`, `deliberateForm` and
 
 Browser definitions cover manual-count/note preservation; no POST from quantity entry/Use/Enter; only the original deliberate close; malformed/over-limit quantities; same-PIN activity; light/dark/narrow geometry; real employee switching/fresh PIN/owner approval/lock; explicitly labelled controlled public policy/station/device/deadline changes; detached old callbacks; busy and accepted-but-lost closing reply; exact original UUID/payload recovery with one canonical closure; and unchanged sale/other drawer/device queue. Controlled public-view changes are not server-authorization proofs.
 
-## Evidence so far and execution gate
+## Evidence at the original 91e92d8 source checkpoint
 
 Only parser/static checks have run: six JavaScript files parsed with the exact reviewed Node 24.22.1 binary, SHA-256 `d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5`; authoritative helper/callback source equality and whitespace checks passed. **No pure test, fixture, constructor, browser or new QA provisioning has executed.** No performance/store-hardware result is claimed.
 
 Root review comes before cohorts. Pure tests can use the exact verified borrowed runtime through a fresh central inherited scope. Browser execution belongs on the reviewed combined Next checkpoint after integration, using its existing source-root-local managed QA cache. This branch must not alter the QA toolchain, borrow a foreign managed cache under another label, copy a large browser installation or touch shared Next while its current work is held.
+
+## Authorized focused pure follow-up
+
+Test-only `65d9669` gives the different-employee and fresh-same-person-PIN browser controls distinct labels. On that exact clean source, the literal twelve-test pure entry ran through the central inherited-scope launcher with the reviewed borrowed runtime. Raw output reports **12 tests, 12 pass, 0 fail/cancel/skip**. Complete before/after tracked-byte manifests are identical: 1,185 non-test source files, 1,088 test files and runtime binding.
+
+The external evidence command then failed because its first parser accepted only `#` totals while this Node run emitted `ℹ` totals. Its exit was **1**. All raw logs/manifests were preserved; read-only canonical `#|ℹ` postprocessing reports the original counts. The native child exit code and observed PID list were not durably written before that parser error, and remain **unknown**. A separate process query found zero remaining Node commands belonging to this source checkout. No passing release-wrapper proof is inferred, and no test was rerun just to change reporter formatting.
+
+The registered `shipsimple-test-run-5ZVsTf` root remains retained, with no cleanup attempt or normal-closed marker claim. No application fixture, browser, QA provisioning or business constructor started. Raw artifacts are in this worktree's ignored `output/r08-calculator-pure-65d9669/`; [the focused verification](R08-Calculator-Pure-Verification.json) binds their hashes and explicitly records the evidence limitation. Browser and final full-Node acceptance remain for the combined reviewed Next source.

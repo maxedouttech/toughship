@@ -1,0 +1,43 @@
+{
+  "format": "shipsimple-r08-calculator-focused-evidence-v1",
+  "source": "65d9669eb80636c553f4d5fa161f4b5eb5483a1f",
+  "sourceParent": "91e92d8ac5ab6a38c755ec66b6e5adf0597f6068",
+  "entry": "tests/cash-denominations-r08.test.mjs",
+  "centralInheritedScope": true,
+  "runtime": {
+    "version": "24.22.1",
+    "path": "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241/runtime/node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "reportedCounts": {"tests":12,"pass":12,"fail":0,"cancelled":0,"skipped":0},
+  "childExitCode": null,
+  "observedPidList": null,
+  "outerEvidenceCommandExitCode": 1,
+  "evidenceLimitation": "The external parser expected # totals, but Node emitted ℹ totals. It threw after test completion and before durably saving the native child exit/PID list. Original raw logs were retained and read-only canonical postprocessing used # or ℹ totals; no tests were rerun.",
+  "sourceTestRuntimeStable": true,
+  "nonTestTrackedFiles": 1185,
+  "trackedTestFiles": 1088,
+  "artifacts": {
+    "relativeDirectory": "output/r08-calculator-pure-65d9669",
+    "before.json": "535482aa78102ac40a848633dd92f0a6f9529a87b3f271fc31370d8a3208dc9d",
+    "after.json": "535482aa78102ac40a848633dd92f0a6f9529a87b3f271fc31370d8a3208dc9d",
+    "stdout.tap": "7800072e730591f95b7581b9ebfa750747eff3fb381d714316e21a6c0e8a6f98",
+    "stderr.log": "f39b12569c6db7c033d4a67c2915cff3b8359ecfcbc5df0eb2a7e6756c6b6717",
+    "verification-readonly.json": "08c34e0515d5250c97f33ab151b9b81427146b65102ff28aa6af32f4c865a910"
+  },
+  "testStorageScope": {
+    "root": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-5ZVsTf",
+    "nonce": "93f340bf-57b1-49ac-94c4-758cfd2fa9bb",
+    "identity": {"device":"1991382611","inode":"5629499536961707","birthtimeNs":"1793850324041350500"}
+  },
+  "ownedSourceNodeRemaining": 0,
+  "rootRetained": true,
+  "cleanupAttempted": false,
+  "normalClosedMarkerClaimed": false,
+  "fixturesStarted": false,
+  "browserStarted": false,
+  "businessConstructorsStarted": false,
+  "passingReleaseWrapperProof": false,
+  "combinedBrowserAcceptance": false,
+  "fullReleaseAcceptance": false
+}
