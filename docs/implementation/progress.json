@@ -916,9 +916,9 @@
       "title": "Add comparative reports and saved report views before more report menus",
       "phase": "money",
       "priority": "P2",
-      "implementation": "queued",
-      "acceptance": "not_tested",
-      "owner": null,
+      "implementation": "partial",
+      "acceptance": "needs_live_acceptance",
+      "owner": "comparison-reports",
       "dependencies": [
         "frozen report snapshots and aligned period definitions",
         "cost-at-sale foundation for profit",
@@ -930,9 +930,19 @@
         "Charts reconcile exactly to existing CSV control totals and refund semantics.",
         "Unknown costs remain visibly unknown and never become zero-profit estimates."
       ],
-      "evidence": [],
-      "remaining": [],
-      "updated": "2026-11-03"
+      "evidence": [
+        "docs/implementation/E13-Completed-Comparison-Node-Verification.md",
+        "docs/implementation/E13-Completed-Comparison-Verification.md",
+        "docs/implementation/E13-Completed-Comparison-Verification.json"
+      ],
+      "remaining": [
+        "Complete the fresh combined-source software, package and extracted-app checks.",
+        "Saved views, aligned intraday Today comparisons and custom date ranges remain unimplemented.",
+        "Profit requires historical cost-at-sale evidence; current stock cost is not substituted.",
+        "Verify store calendar settings and observe real staff using the comparison."
+      ],
+      "updated": "2026-11-05",
+      "notes": "Unreleased 2.41 source adds Compare completed days inside Reports: the last 1, 7 or 30 completed store-calendar days against the preceding period, all registers or one original register. Both periods use one bounded financial snapshot and reconcile exact cents, tax, refunds and collected money with the CSV. Partial Today remains separate and nonpositive previous amounts are not presented as a percentage. Separate focused proofs passed a qualified 31 Node controls and 50 browser assertions (23 controlled), including actual employee/PIN/policy changes, delayed replies, private URL ownership, narrow layouts and unchanged cart/typing/device records. Full current-union and release acceptance remain pending."
     },
     {
       "id": "E14",

@@ -18,6 +18,8 @@ Interrupted imports keep their original file, request and saved result. Later re
 
 Customers & invoices now has a History button on each customer card. It shows that account's invoices, linked payments and refunds, with actions to open the original records. Reading history keeps the unfinished sale and newer typing in place. People who share a phone or address stay separate. Other retail sales, shipping recipients and mailbox records remain in their existing tools.
 
+Reports offers Compare completed days. Choose the last 1, 7 or 30 completed days and all registers or one register. The view compares the immediately preceding period, shows the exact dates and store time zone, and downloads the same figures as a spreadsheet. Today stays in the ordinary reports because it is still in progress. Sales, refunds, tax and collected money stay distinct; these comparisons do not estimate profit from current stock costs. Switching employees hides the previous private report and download.
+
 Inventory, mailboxes and saved business records remain shared through the store hub. Each register retains its own drawer and Zebra. Previous receipts, refunds and archived history remain available.
 
 Automatic carrier rates and labels require the approved carrier connection. Card processing, real carrier accounts, physical scale/printer checks, actual Windows-PC failover and observed novice timing still need their own store acceptance. Consult the version-specific validation report before installation.

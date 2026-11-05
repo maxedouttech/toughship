@@ -8,7 +8,7 @@ For every group: reproduce in an isolated store; implement; check employee chang
 
 Implementation is separate from acceptance. A provider setup field does not establish an integration. A simulated printer does not establish a physical print. A capacity warning is not a finished archival lifecycle. Live account, hardware, store-network and novice-user checks stay explicit.
 
-Current status: 28 implemented, 9 partial, 3 in progress, 14 queued. This is progress through the roadmap, not completion of the whole project.
+Current status: 28 implemented, 10 partial, 3 in progress, 13 queued. This is progress through the roadmap, not completion of the whole project.
 
 ## 1. Fix safety and remove dead ends
 
@@ -71,7 +71,7 @@ Current status: 28 implemented, 9 partial, 3 in progress, 14 queued. This is pro
 | R09 | Integrate reconciled carrier bills into bookkeeper exports and margin analysis | queued | not tested |
 | R10 | House-account credit limits and overdue collection workflow | queued | not tested |
 | R13 | Sealed rescue capture when an unresolved purchase hold blocks normal backups | implemented | needs live acceptance |
-| E13 | Add comparative reports and saved report views before more report menus | queued | not tested |
+| E13 | Add comparative reports and saved report views before more report menus | partial | needs live acceptance |
 | S14 | Make carrier-bill import easier and connect adjustments to follow-up | queued | not tested |
 
 ## 5. Automate customer and shipping follow-through
@@ -286,6 +286,14 @@ Remaining: Complete the fresh combined-source software, package and extracted-ap
 The top bar reflects actual saved clock state and offers direct clock-in/end-break actions. Unknown replies resolve their original clock request before any explicit same-request retry; signing in and moving registers never invent clock records.
 
 Evidence: `docs/implementation/Software-Verification-2.39.0.json`.
+
+### E13 — Add comparative reports and saved report views before more report menus
+
+Unreleased 2.41 source adds Compare completed days inside Reports: the last 1, 7 or 30 completed store-calendar days against the preceding period, all registers or one original register. Both periods use one bounded financial snapshot and reconcile exact cents, tax, refunds and collected money with the CSV. Partial Today remains separate and nonpositive previous amounts are not presented as a percentage. Separate focused proofs passed a qualified 31 Node controls and 50 browser assertions (23 controlled), including actual employee/PIN/policy changes, delayed replies, private URL ownership, narrow layouts and unchanged cart/typing/device records. Full current-union and release acceptance remain pending.
+
+Evidence: `docs/implementation/E13-Completed-Comparison-Node-Verification.md`, `docs/implementation/E13-Completed-Comparison-Verification.md`, `docs/implementation/E13-Completed-Comparison-Verification.json`.
+
+Remaining: Complete the fresh combined-source software, package and extracted-app checks. Saved views, aligned intraday Today comparisons and custom date ranges remain unimplemented. Profit requires historical cost-at-sale evidence; current stock cost is not substituted. Verify store calendar settings and observe real staff using the comparison.
 
 ### E14 — Make supplier ordering and receiving scan-first and searchable
 

@@ -85,6 +85,15 @@ use Register > Unfinished sales > Move here. Only saved sale items transfer;
 unsaved fields and waiting scans do not. The receiving drawer stays local,
 and the employee who finishes the sale is recorded on that payment.
 
+COMPARE SALES
+Open All tools > Reports > Compare completed days.
+Choose Last 1, 7 or 30 completed days and all registers or one register.
+Choose View comparison after changing either choice. Check the dates shown.
+Today is still in progress and stays in the ordinary sales reports.
+Download comparison saves the same figures as a spreadsheet (CSV).
+Tax and refunds are shown separately. Sales are not the same as profit.
+Reading a report does not change your sale, stock or cash drawer.
+
 END THE DAY OR GET HELP
 Count each physical drawer separately. An authorized person opens
 View / close cash drawer and enters the actual count and a note as needed.
