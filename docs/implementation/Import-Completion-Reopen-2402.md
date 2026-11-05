@@ -1,0 +1,7 @@
+# Interrupted private completion recovery
+
+The fresh healthy protocol run on frozen `6b7e067346934932b3dcc28bff8d010c448ebe58` passed all seventeen assertions. It used genuine authenticated three-TLS memory-business APIs and a supplied helper/restore component; the deliberately rejected restore callback is labelled as a component control.
+
+The case proved retained completion lookup after genuine owner prune, original payload/action epoch preservation, full result/source binding, pre-send completion loss, accepted claim reply loss, original claim UUID lookup and full source/revision/lease adoption, passive helper refresh preservation, newer-typing refusal, explicit original-result review, rejected-review recovery, and pre-send claim404 preservation without replacement/replay. Exactly one actual inventory import and one accepted original completion POST occurred. Original stock remained five.
+
+The managed QA identities and all source/test/runtime hashes matched; unrelated records and device/spool state were preserved. Browser and all five fixture listeners closed, with root `shipsimple-test-run-JuSktF` retained. No live store, SMTP/carrier/fetch/print effect, global clock change, manual deletion or policy-rejected retry occurred. This focused component evidence is not whole-release or physical acceptance. The remaining approved actual-app profiles and consolidated healthy default runner still need their own fresh proof.
