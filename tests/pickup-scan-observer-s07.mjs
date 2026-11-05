@@ -1,0 +1,16 @@
+import path from 'node:path';
+import net from 'node:net';
+import {fileURLToPath} from 'node:url';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {requireTestStorageScope,assertTestStoragePath,testChildEnvironment} from '../lib/test-storage-scope.mjs';
+const run=promisify(execFile),script=fileURLToPath(new URL('./pickup-scan-listeners-s07.ps1',import.meta.url));
+export function pickupFixtureObservation(metadata){
+ const scope=requireTestStorageScope();assertTestStoragePath(metadata.root);if(!metadata.isolation||metadata.isolation.root!==metadata.root||!metadata.actualTls||metadata.memoryOnly!==false||metadata.nodes?.length!==3)throw Error('Original protected fixture identity required');
+ const targets=[...metadata.nodes.map((row,index)=>{const url=new URL(row.origin);if(url.hostname!=='127.0.0.1')throw Error('Only original loopback origins may be observed');return {port:Number(url.port),role:'register-'+(index+1)};}),{port:metadata.tlsPort,role:'shared-tls'},(()=>{const url=new URL(metadata.controlOrigin);if(url.hostname!=='127.0.0.1')throw Error('Only original loopback control may be observed');return {port:Number(url.port),role:'fixture-control'};})()];
+ if(new Set(targets.map(row=>row.port)).size!==5||targets.some(row=>!Number.isInteger(row.port)||row.port<1||row.port>65535||[4173,4174,4175,4188].includes(row.port)))throw Error('Exactly five original nonlive fixture targets required');
+ const original={format:'shipsimple-s07-original-fixture-v1',pid:process.pid,testStorageScope:scope,fixtureRoot:metadata.root,isolation:metadata.isolation,targets,observedAtUTC:new Date().toISOString()};
+ async function os(){requireTestStorageScope();const powershell=path.join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe'),reply=await run(powershell,['-NoLogo','-NoProfile','-NonInteractive','-File',script,'-Ports',targets.map(row=>row.port).join(',')],{windowsHide:true,env:testChildEnvironment(),timeout:30000,maxBuffer:256*1024});requireTestStorageScope();const value=JSON.parse(reply.stdout.replace(/^\uFEFF/,''));if(value.format!=='shipsimple-s07-original-port-observation-v1'||JSON.stringify(value.ports)!==JSON.stringify(targets.map(row=>row.port))||!Array.isArray(value.listeners))throw Error('Original OS listener observation is incomplete');return value;}
+ const probe=target=>new Promise(resolve=>{requireTestStorageScope();const startedAtUTC=new Date().toISOString(),socket=net.createConnection({host:'127.0.0.1',port:target.port});let done=false;const finish=(state,code=null)=>{if(done)return;done=true;socket.destroy();resolve({...target,state,code,closed:state==='connection_refused',startedAtUTC,observedAtUTC:new Date().toISOString(),observer:{kind:'node:net',pid:process.pid}});};socket.once('connect',()=>finish('connected'));socket.once('error',error=>finish(error.code==='ECONNREFUSED'?'connection_refused':'socket_error',error.code||null));socket.setTimeout(1000,()=>finish('timeout','TIMEOUT'));});
+ return {original,os,async stopped(){const tcp=await Promise.all(targets.map(probe)),listeners=await os();return {original,tcp,listeners,allClosed:tcp.every(row=>row.closed)&&listeners.listeners.length===0};}};
+}
