@@ -1,4 +1,6 @@
-# Corrected notification case regression: source plan only
+# Archived corrected-baseline source plan
+
+This is the original pre-execution plan retained from the corrected fixture. Root subsequently cleared and safely ran that baseline on 5465283 (2/2 diagnostic checks, four wrong-record previews). Its expected-defect logs are retained unchanged in root's storage-safety2402 evidence. The test definition is now replaced by maintenance refusal/positive/recovery controls; see `Notification-Source-Ambiguity-2402.md`. The paragraphs below describe the earlier plan, not the current execution status.
 
 Parent: b8ccd19, the reviewed-so-far storage safety union. This is a new checkout, not the contaminated diagnostic. The final sidecar admission and allocator follow-ups are still pending root review. No test, constructor, fixture, launcher, worker, network or native operation has run here. The new source has only been parsed.
 

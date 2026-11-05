@@ -1,0 +1,62 @@
+{
+  "format": "shipsimple-selected-original-reference-verification-v1",
+  "sourceParent": "63b6f36234cb17ac4ac4dacec5be5ba1f8779531",
+  "dependencyNotes": [
+    "c4e3838 diagnostic kept frozen;82b091c combines e708+68streamline+56notification",
+    "reviewed e4ffd12 applied as63b6f36: typed missing-dir admission and backup path refusal"
+  ],
+  "command": "C:/Users/maxwa/Documents/ShipSimple/worktrees/native-storage-safety2402/runtime/node.exe scripts/test-safety/launch.mjs --test --test-reporter=tap tests/source-reference-cases2402.test.mjs tests/customer-accounts.test.mjs tests/register-invoice-stock.test.mjs tests/register-account-sources.test.mjs tests/phase27-mailbox-payments.test.mjs tests/register-context.test.mjs tests/register-context-peer27.test.mjs tests/notification-reference-case2402.test.mjs tests/notification-context.test.mjs tests/notifications-api.test.mjs tests/notification-templates.test.mjs tests/private-response-expiry.test.mjs",
+  "cohort": "explicit mixed: memory plus exactly four reviewed synthetic AES native lifecycle cases",
+  "tests": 125,
+  "passed": 125,
+  "failed": 0,
+  "skipped": 0,
+  "exitCode": 0,
+  "newActualMainChecks": 12,
+  "nativeLifecycleCases": 4,
+  "nativeCaseScope": [
+    "customer AES encrypted/corruption write",
+    "customer AES envelope bound",
+    "register invoice-stock AES checkpoint/reopen",
+    "register invoice-stock AES failure/retry"
+  ],
+  "runtime": {
+    "path": "C:/Users/maxwa/Documents/ShipSimple/worktrees/native-storage-safety2402/runtime/node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "sourceAndTestsBeforeAfterEqual": true,
+  "hashFileCount": 1728,
+  "manifestSha256": "d92466150793e0f71a86f5a598d0fe84cb2184916c436e144317206d78889a6d",
+  "fullProof": "output/source-selection-ambiguity2402/final-mixed125-proof.json",
+  "fullProofSha256": "4298f20dcf00fc3b2ef599e9be541eb6aa84877f92a52efda928b3bd9af6545b",
+  "tap": "output/source-selection-ambiguity2402/final-mixed125.tap",
+  "tapSha256": "f20ebe98d091c7edcb91a11af9575ca72e2060109b8ad075c73a66e528923252",
+  "registeredRoot": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-t09pRC",
+  "rootRetained": true,
+  "earlierRetainedRoots": [
+    "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-9CV65q",
+    "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-Nt2GuX"
+  ],
+  "manualCleanup": false,
+  "reviewedExistingNativeFixtureCleanup": true,
+  "priorFailedLog": "output/source-selection-ambiguity2402/memory-regressions1.tap",
+  "priorFailedLogSha256": "dfeb45afffde2c4764f2db155be5356a60a47f8fdc2702b4c1b292a88f713809",
+  "priorFailure": "124/125: legacy missing-directory text assertion only; four native cases unintentionally admitted by filter, then reviewed/authorized by root before this explicit mixed run",
+  "rootFilterReview": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\test-scope-streamline2402\\output\\storage-safety2402\\native-filter-review1.json",
+  "rootFilterReviewSha256": "616ccdf826f0d36a19d93371e9ec357b06da250506055e700d9b0dc362e57d83",
+  "outsideEffects": {
+    "actualSMTP": 0,
+    "carrier": 0,
+    "printer": 0,
+    "physicalDrawer": 0
+  },
+  "browserOrReleaseAcceptance": false,
+  "remainingBoundaries": [
+    "No UUID rewrite/global validator tightening/repair",
+    "Message and consent selectors unchanged",
+    "Internal historical FKs unchanged",
+    "No unreviewed native backup/corruption beyond four reviewed fixtures",
+    "New prequeue races are actual-main MEMORY model queue evidence; not a native-rename race claim",
+    "Root retains full release and independent actual35 protected-file verification"
+  ]
+}

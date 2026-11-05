@@ -10,4 +10,6 @@ The filesystem adapter preserves its Promise behavior, production handles, uncon
 
 This is accident prevention. It does not promise atomic confinement against a hostile external filesystem race. The cheap final root check detects some intervening replacements but does not remove the final operating-system race window. Registered roots remain retained, and no cleanup or policy-rejection retry is added.
 
-Source review is complete. Focused rerun, source-bound broad verification and release acceptance are still pending for this exact source.
+The revised boundary passed all 140 focused checks, including the marker/preload cases. The 35 encrypted store files matched the before-run inventory and no owned Node child remained. This is focused boundary evidence; complete release acceptance is still pending.
+
+The inherited failover regression now separates its two claims. The existing 1500 ms protocol bound runs with explicit memory replicas, while the native-replica case proves both exact committed generations and continued witness preference without treating test-only filesystem checking as a production latency measurement. The native settings source remains real in both cases. No deadline is raised, no production guard is disabled, and neither case establishes a store-PC performance budget.

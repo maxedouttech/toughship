@@ -1,0 +1,120 @@
+{
+  "format": "shipsimple-source-reference-diagnostic-verification-v1",
+  "sourceParent": "82b091c68c578fdf958ae9e56a70eaea004bf3d9",
+  "expectedDefect": true,
+  "releaseAcceptance": false,
+  "tests": 8,
+  "passed": 8,
+  "failed": 0,
+  "skipped": 0,
+  "exitCode": 0,
+  "wrongTargetOutcomes": [
+    {
+      "kind": "invoice",
+      "requested": "BCDEFABC-DEFA-4BCD-8EFA-BCDEFABCDEFA",
+      "returned": "bcdefabc-defa-4bcd-8efa-bcdefabcdefa",
+      "memoryOnly": true,
+      "expectedDefect": true
+    },
+    {
+      "kind": "package",
+      "requested": "CDEFABCD-EFAB-4CDE-8FAB-CDEFABCDEFAB",
+      "returned": "cdefabcd-efab-4cde-8fab-cdefabcdefab",
+      "memoryOnly": true,
+      "expectedDefect": true
+    },
+    {
+      "kind": "lease",
+      "requested": "DEFABCDE-FABC-4DEF-8ABC-DEFABCDEFABC",
+      "returned": "defabcde-fabc-4def-8abc-defabcdefabc",
+      "memoryOnly": true,
+      "expectedDefect": true
+    },
+    {
+      "kind": "cart",
+      "requested": "ABCDEFFF-ABCD-4ABC-8ABC-ABCDEFABCDEF",
+      "returned": "abcdefff-abcd-4abc-8abc-abcdefabcdef",
+      "memoryOnly": true,
+      "expectedDefect": true
+    },
+    {
+      "kind": "invoice_payment_preparation",
+      "requested": "BCDEFABC-DEFA-4BCD-8EFA-BCDEFABCDEFA",
+      "returned": "bcdefabc-defa-4bcd-8efa-bcdefabcdefa",
+      "chargeId": "3813437e-5486-4403-bfe3-7c7d7b7f2e6a",
+      "status": "pending",
+      "paymentRecorded": false,
+      "memoryOnly": true,
+      "expectedDefect": true
+    },
+    {
+      "kind": "package_owner_shelf_correction",
+      "requested": "CDEFABCD-EFAB-4CDE-8FAB-CDEFABCDEFAB",
+      "returned": "cdefabcd-efab-4cde-8fab-cdefabcdefab",
+      "memoryOnly": true,
+      "expectedDefect": true
+    },
+    {
+      "kind": "explicit_free_rental_renewal",
+      "requested": "DEFABCDE-FABC-4DEF-8ABC-DEFABCDEFABC",
+      "returned": "defabcde-fabc-4def-8abc-defabcdefabc",
+      "chargeId": "c4005484-52d5-4121-aafb-f80d2db10769",
+      "amountCents": 0,
+      "status": "no_charge",
+      "memoryOnly": true,
+      "expectedDefect": true
+    },
+    {
+      "kind": "cart_service_addition",
+      "requested": "ABCDEFFF-ABCD-4ABC-8ABC-ABCDEFABCDEF",
+      "returned": "abcdefff-abcd-4abc-8abc-abcdefabcdef",
+      "paymentRecorded": false,
+      "memoryOnly": true,
+      "expectedDefect": true
+    },
+    {
+      "kind": "cart_line_quantity",
+      "requested": "BCDEFFFF-BCDE-4BCD-8BCD-BCDEFABCDEFA",
+      "returned": "bcdeffff-bcde-4bcd-8bcd-bcdefabcdefa",
+      "cartId": "5695c2d9-7664-4fa0-834e-fbbd5cde866b",
+      "paymentRecorded": false,
+      "memoryOnly": true,
+      "expectedDefect": true
+    }
+  ],
+  "command": "C:/Users/maxwa/Documents/ShipSimple/worktrees/native-storage-safety2402/runtime/node.exe scripts/test-safety/launch.mjs --test --test-reporter=tap tests/source-reference-cases2402.test.mjs",
+  "runtime": {
+    "path": "C:/Users/maxwa/Documents/ShipSimple/worktrees/native-storage-safety2402/runtime/node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "sourceAndTestsBeforeAfterEqual": true,
+  "hashFileCount": 1726,
+  "manifestSha256": "9843cc72935646f8744fd3eb4940f223f05255b255c84a8ded198aab09602ce9",
+  "fullProof": "output/source-reference-cases2402/final-proof.json",
+  "fullProofSha256": "9dde0fa27c4167b8ad120ca5ea29f06eb1dd3cc68893e258c7c1d7dc175a0906",
+  "tap": "output/source-reference-cases2402/final-diagnostic.tap",
+  "tapSha256": "11efa5bf7f864db2677ebf02f921713cc099002b917ec272ab40e371e09a8e1c",
+  "registeredRoot": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-JHKmAB",
+  "rootRetained": true,
+  "earlierRetainedRoots": [
+    "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-bPU0uu"
+  ],
+  "manualCleanup": false,
+  "effects": {
+    "actualSMTP": 0,
+    "outsideFetch": 0,
+    "printer": 0,
+    "carrier": 0,
+    "newFinancialPayments": 0
+  },
+  "scope": "Actual main HTTP with real memory staff/owner/CSRF/release checks and complete compatibility validators. Genuine canonical Register engine over serialized checked memory adapter, no native journal claim. Intentional wrong-target memory mutations asserted; accepted financial/settings/catalog families immutable.",
+  "controls": [
+    "unique lowercase detail",
+    "stale revision409",
+    "ended employee401",
+    "other station409",
+    "original request repeat has no second mutation"
+  ],
+  "productionChanges": false,
+  "nativeOrBrowserAcceptance": false
+}
