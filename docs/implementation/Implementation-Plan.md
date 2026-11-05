@@ -303,6 +303,8 @@ Remaining: A real screen-reader/operator check is still required. Existing store
 
 ### E18 — Offer a simpler daily workspace tailored to the employee’s actual jobs
 
+Unreleased source now integrates Standard, Shipping, Retail and Mailboxes workspaces with permanent All tools and owner-assigned employee choices. The frozen component passed 109 Node checks and 58 browser assertions, including delayed employee/PIN responses, original-save fingerprints and shared-register updates. The combined tracking/maintenance/workspace union still needs fresh verification before acceptance or delivery.
+
 Evidence: `docs/implementation/E18-Daily-Workspace-Preferences.md`, `docs/implementation/E18-Daily-Workspaces-UI-Source.md`, `docs/implementation/E18-Daily-Workspaces-Verification.json`, `docs/implementation/E18-Integration-Source-Review.md`.
 
 Remaining: Complete current combined-source backend/browser and affected legacy flows, then the full release/package gates. Observe actual inexperienced staff using the layouts; layouts do not grant permissions.
