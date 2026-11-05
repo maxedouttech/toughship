@@ -47,6 +47,15 @@ A store receipt is not a carrier scan or a retailer's refund confirmation.
 For a refund of a store sale, find the original in Saved sales and use the
 permitted refund action. Do not create an unrelated negative sale.
 
+CUSTOMER ACCOUNT HISTORY
+Open All tools > Customers & invoices. Choose the right customer's History.
+Open an original invoice or receipt to read it. This does not add anything to
+the sale or change your unfinished typing. Dates are already filled in;
+change them only when you need an earlier record.
+People sharing a phone or address remain separate customer cards.
+Other retail sales, shipping recipients and mailbox records stay in their
+usual tools; they are not automatically linked to a customer account.
+
 MAILBOXES, HELD PACKAGES AND CARRIER PICKUP
 Use Mailboxes for rentals and renewals; pay the saved linked charge in Register.
 Use Incoming packages for packages held here. Check the customer/authorized
