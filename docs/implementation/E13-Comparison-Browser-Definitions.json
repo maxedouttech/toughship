@@ -1,0 +1,124 @@
+{
+  "kind": "source_only_unexecuted_browser_definitions",
+  "originalE13Base": "2291e799ecde7a93d05f9b271da9815d909f75cc",
+  "reviewedNextMerged": "d66b4d01f6f76cd3b14df2e13e138e9082d02a71",
+  "ownMergeCommit": "33a154817975ba40113a4ad1afb9080f6ec318d5",
+  "unchangedProductionFix": "a9b76607571b54a5e6bfd87e5e050358a6034b20",
+  "files": [
+    {
+      "path": "tests/retail-comparison-e13-browser-fixture.mjs",
+      "bytes": 5524,
+      "sha256": "f01f6d0cb2bac1db927f065859385b2425ecbddd445190ba9b9efdfce556560b"
+    },
+    {
+      "path": "tests/retail-comparison-e13-browser-flow.mjs",
+      "bytes": 23470,
+      "sha256": "aa47cf5035b6e8c3b389032927017f6f4ff6bd86291ecf739811defdab4b58fa"
+    },
+    {
+      "path": "tests/retail-comparison-e13-browser-run.mjs",
+      "bytes": 10522,
+      "sha256": "e195b27125fa2b579db8446e2f5b59f243d9a3c3e53c1e66f7a3e68dedc7cb46"
+    },
+    {
+      "path": "tests/multi-register233-fixture.mjs",
+      "bytes": 10156,
+      "sha256": "1b9a87161fc68e2099efac325737ba9db02b55011f3545e5ddc70a832101ca35"
+    },
+    {
+      "path": "tests/browser-network29-server.mjs",
+      "bytes": 7446,
+      "sha256": "45f756131b825610b2810aae976a42f2002e1f9ca64cc247dee28c572885a092"
+    },
+    {
+      "path": "lib/register-api.mjs",
+      "bytes": 18140,
+      "sha256": "bb30631cfd860984d9a6d88e0e5ad572a67ba35084f37c36c07eb5c7500c9c1d"
+    },
+    {
+      "path": "dist/reports-hub-ui.mjs",
+      "bytes": 37557,
+      "sha256": "f3752c9f83bdd21349e44c1e93b87ac6904080d2d3d2157f7a40490811bf99b1"
+    },
+    {
+      "path": "dist/reports-hub-ui.css",
+      "bytes": 14670,
+      "sha256": "4559d5b20f004afc36dc33136eadda09f38e18c165eec82dc2bf12f0c0591b95"
+    }
+  ],
+  "profiles": [
+    {
+      "name": "public",
+      "literalChecks": 21,
+      "controlled": 0,
+      "executed": false
+    },
+    {
+      "name": "privacy",
+      "literalChecks": 16,
+      "controlled": 14,
+      "executed": false
+    },
+    {
+      "name": "urls",
+      "literalChecks": 13,
+      "controlled": 9,
+      "executed": false
+    }
+  ],
+  "literalTotal": 50,
+  "literalControlled": 23,
+  "entry": "tests/retail-comparison-e13-browser-run.mjs",
+  "summary": "output/playwright/retail-comparison-e13-summary.json",
+  "optionalEvidenceLabelOnly": "SHIPSIMPLE_QA_COMPARISON_LABEL",
+  "roleSelector": "Three literal profiles only; no env cases/exclusions/baseline. Public primary Register/actual More tools Reports parent are inspected/clicked normally.",
+  "clock": "Injected canonical Register now only; staff/security/owner/UI/native/transport remain real Date.now. Open tills at initial old Register clock; all subsequent genuine canonical sales/refund later than opening. No fabricated financial rows.",
+  "tax": "Reviewed initialServiceTaxRule8.375 is admitted before base preservation cart/baseline; NEVER reconfigure tax after that baseline.",
+  "constructorClosure": [
+    "requireTestStorageScope before allocation/factory",
+    "createMultiRegister233Fixture enforceRelease true with reviewed exact-two-Main-stores callback",
+    "createRegisterStore memory true with trusted Register-only clock, immutable local memory metadata after constructor",
+    "createCustomerAccountsStore memory true (empty) with native directory undefined",
+    "existing base memory settings3/staff1/network runtimes3/dedicated memory shipment stores3/security3",
+    "existing Windows ephemeral X509 TLS helper; no cert-store trust/firewall/Startup mutation",
+    "existing fixture fake printer/firewall and counted throwing outside/SMTP",
+    "three loopback HTTP +one actual TLS +one owned control listener per profile; temporary TLS reservation closes before sameport TLSbind",
+    "QA managed exact browser wrapper only after separate parent approval; no installation or execution at this freeze"
+  ],
+  "effects": [
+    "canonical fixture cash sales, original partial cash refund and till opens only in explicit memory fixture",
+    "public UI adds one unpaid synthetic service cart line then tests saved cart +unsaved typing retention; no UI payment",
+    "read-only report controls/GET/CSV, intercepted genuine accepted route.fetch responses",
+    "explicit controlled actual sign-in/freshPIN/owner/policy APIs; station-generation case ONLY public DTO mismatch not device revocation",
+    "actual Blob/URL creation and exact CSV bytes; deliberate local download link intercepted, no file/native printing",
+    "cleanup callback control only exact owned1000ms revokeObjectURL function; no auth/business timer modification; not timing acceptance",
+    "original financial maps/drawers/stock/accounts/device bindings/spool counts plus unrelated base cart/settings preserved; current UI cart changes separately checked",
+    "normal exact server/API/runtime/browser closure, strict five-port probes; no deletion/kills/cleanup retry; initialunknown never aggregate-retried"
+  ],
+  "importEffects": "No new top-level business constructor in flow. Fixture imports source definitions; runner calls QA only when later authorized. No registering test suites imported. Static text/UTF8/Git diff checks only so far.",
+  "execution": {
+    "javascriptParser": false,
+    "nodeTestsOnMergedSource": false,
+    "qaProvision": false,
+    "browser": "R6 public21/21 +privacy8controlledpass/1incorrect expected-visible-dialog; URLunrun. Current R7definition UNRUN.",
+    "newFixture": false,
+    "nativeBusiness": false,
+    "provider": false
+  },
+  "previous31": "Historical40613ad/a9 component31/31 with qualified separate closure55a0696; not reused as proof for this merged browser/source union.",
+  "requiredFuture": "Parent finite source/import/constructor/observer/copy review BEFORE any parser/QA/fixture/browser execution; fresh source/test/runtime/QA identity/proof/closure with actual counts governs.",
+  "sourcePeerCorrections": {
+    "execution": "NONE; source-only review before parser/QA/fixture/browser",
+    "policy": "Remove unsupported enabled:false POST; retain reviewed enabled policy and use a freshly signed-in authorized supervisor/owner for all remaining controls. No production/policy/oracle change.",
+    "status": "Copy reviewed E10 pattern: reauthenticate fixed original synthetic Main supervisor and owner before base protected release-evidence GET after policy revisions invalidate Main authVersion. Never adopt browser actor; third-client scope untouched.",
+    "literalChecksUnchanged": 50,
+    "lockedNegativeHelper": "Supersedes prior retained-local-locked-view assumption: actual policy revision invalidates old authVersion; global staff-entry must/privateDialogClose closesprivateworkspace; report close clearsbody. Strict currentCounter +dialoghidden/bodyempty/noresults/nodownload +actualnavdata-staff-hiddentrue/isHidden, unchangedAPI403; truthfulcheck9label; no force/productweakening.",
+    "knownFailureLimit": "hold.ready does not reject an unexpected route.fetch/non2xx failure, so it can wait until existing180s CLI limit; cannot falsepass, no new timeout/framework introduced.",
+    "blobBytes": "Actual blob.arrayBuffer Uint8Array with actual Blob.size/buffer.byteLength; exact full comparison against TextEncoder(expectedAPIcsv), BOM preserved. Ordinary schema oracle explicitly requires EFBBBF bytes and original decoded column prefix. No trim/normalization/CSV change;50 labels unchanged.",
+    "thirtyDayColumns": "Named Sales after refunds row in FIRST summary table; exact currenttd1 $4.04/prior2 $0.00/change3 $4.04 instead of incorrect unique-text cardinality. Same label/count; production/periods/totals unchanged.",
+    "nonpositivePriorLabel": "One-day previous date contains the original refund, so it is negative, not empty. Label now says nonpositive previous amount. Assertion/fixture/count remain exact.",
+    "narrowPresentation": "Comparison-only screen max620px :has(.rh-comparison-controls): hide only decorative workspace picture/kicker/staticdescription, headingcopy block, title24px, headerpadding14x16/marginbottom16. Close/touchsizes/form/calendar/status/amounts/desktop/ordinaryreports/guards unchanged. Existing550x760 oracle unchanged, geometry flags now retained.",
+    "failedCommandLogging": "Await write once-only failed-command JSON retaining original qa.exec stdout/stderr/code/signal/killed/name/message/stack/argv/session BEFORE rethrowing exact error; no retry/recovery/count/oracle/production change.",
+    "heldRouteOwnership": "Synchronous one-shot claim before waits; mismatched/alreadyclaimed route.fallback; exact original Request diagnostic/failure observer; remove exact(pattern,handler) only after original fulfill settles. Errors retained/rethrown, no cancellation acceptance/swallowing, all50 oracles unchanged."
+  }
+}

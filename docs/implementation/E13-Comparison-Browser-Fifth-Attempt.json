@@ -1,0 +1,73 @@
+{
+  "kind": "partial_browser_component_and_test_only_existing_locked_view_correction",
+  "source": "c2db333408a02cbdf32b7d2f4575abb92fdf7e25",
+  "publicPassed": 21,
+  "privacyPassed": 8,
+  "privacyFailed": 1,
+  "privacyControlledPassed": 8,
+  "urls": "UNRUN",
+  "native": {
+    "pid": 42140,
+    "createdAtUTC": "2026-11-05T18:11:22.4711416Z",
+    "exit": 1,
+    "exitDurableBeforeTotals": true
+  },
+  "root": "shipsimple-test-run-wjxZ4V",
+  "rootRetained": true,
+  "manifestSha256": "69a39430d10449b25448a66b79325bf064be1f24b67561408ab16b01e2b2d959",
+  "rawBeforeAfterIdentical": true,
+  "failure": "Test closed genuine locked report then tried to click optin-policy-hidden #station-reports; timeout15000",
+  "sourceEvidence": "staff-policy-ui.mjs1..2 reports gate; staff-policy-ui.css displaynone; reports-hub-ui40..41 reflectAccess\u2192showLocked",
+  "heldRouteEvidence": "Five exact original accepted200/fillonce/removedaftersettled, no errors; firstsameRequestERR_ABORTED observed andfulfill completed. Old failure solecause/layer remainsunproven.",
+  "preservationClosure": "Allsource/test/runtime/QA/business/stock/cart/device/effects0/browserclose passed;10originalports first+aggregateECONNREFUSED; currentownruntimeafter0.",
+  "approvedSourceOnlyFix": "Keepalreadyopen report aftercounterswap; exactvisible/idle/lockedheading +lockedcopy/navdata-staff-hiddentrue/isHidden withincheck9; originalAPI403 and50counts/labels remain; noforce/permission/productchange.",
+  "next": "Fresh fixedR6 full50/23 approved aftersourcefreeze, managedQAverifyonly/officialcentral/nativeexitfirst/newimmutablelabel; no31/provision.",
+  "executedAfterFix": false,
+  "evidence": [
+    {
+      "path": "output/e13-browser50-r5-before.json",
+      "bytes": 567398,
+      "sha256": "69a39430d10449b25448a66b79325bf064be1f24b67561408ab16b01e2b2d959"
+    },
+    {
+      "path": "output/e13-browser50-r5-after.json",
+      "bytes": 567398,
+      "sha256": "69a39430d10449b25448a66b79325bf064be1f24b67561408ab16b01e2b2d959"
+    },
+    {
+      "path": "output/e13-browser50-r5.stdout",
+      "bytes": 4876,
+      "sha256": "a0eaeec2482019ce4696681bd80f446d3136838abe57a56a3aa07f04d09fb12f"
+    },
+    {
+      "path": "output/e13-browser50-r5.stderr",
+      "bytes": 206,
+      "sha256": "f3ae89de7f6dd0c7c3372f16f74455e93e4053cf7aa66776371a464eadad232e"
+    },
+    {
+      "path": "output/e13-browser50-r5-exit.json",
+      "bytes": 210,
+      "sha256": "4af24fc203b1fc0babc7291acc448cf19e959984d48b88867589a2523e7fcb1f"
+    },
+    {
+      "path": "output/e13-browser50-r5-pid.json",
+      "bytes": 669,
+      "sha256": "989b69f0fd609c1f36a804a3cc048112be6070b152e3aa97e24957191534a59e"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r5-summary.json",
+      "bytes": 474876,
+      "sha256": "93e6d301b8647cfb12dcdfc9df5b7506c2580f2b87b56c2da54c739cada7cdbf"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r5-01-public-summary.json",
+      "bytes": 461638,
+      "sha256": "646322e4564b7aef19e126c4bd9a84e6d82f217b0a52c40d9d9ea63d31b55176"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r5-02-privacy-summary.json",
+      "bytes": 466063,
+      "sha256": "3c6e644f119ca4050c708e61f6cce9362b82a08bf0944c00f15469046e187289"
+    }
+  ]
+}

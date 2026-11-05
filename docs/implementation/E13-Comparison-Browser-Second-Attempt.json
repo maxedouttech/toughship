@@ -1,0 +1,100 @@
+{
+  "kind": "stopped_browser_geometry_component_and_source_only_scoped_css_fix",
+  "source": "8b90c8c0bc7d9ddab6d3ed55aba34359ddc539bc",
+  "profile": "public",
+  "passed": 16,
+  "failed": 1,
+  "laterProfiles": "privacy/urlsUNRUN;stopfirstfailure",
+  "native": {
+    "pid": 76248,
+    "createdAtUTC": "2026-11-05T17:49:12.0380235Z",
+    "exit": 1,
+    "exitDurableBeforeTotals": true
+  },
+  "root": "shipsimple-test-run-Ncbuwf",
+  "rootRetained": true,
+  "sourceTestsHarnessRuntimeStable": true,
+  "manifestSha256": "03d8d14d08e5b1fe8c099842026cc74f771af10f9630c5c783a85cea6fd90500",
+  "qaVerifyRoot": "shipsimple-test-run-BFbd35",
+  "qaRootRetained": true,
+  "qaIdentityStable": true,
+  "originalBrowserClosed": true,
+  "closure": {
+    "fivePorts": [
+      52067,
+      52068,
+      52069,
+      52080,
+      52066
+    ],
+    "firstAndAggregate": "allECONNREFUSED",
+    "currentOwnRuntimeCimAfter": 0,
+    "effects": {
+      "outside": 0,
+      "email": 0,
+      "spools": 0
+    },
+    "businessDeviceSourceTestPreserved": true
+  },
+  "failure": "At550x760 the first choice and action remain unobscured without horizontal overflow",
+  "actualEvidence": "Failure screenshot visually inspected by author/root; tall decorated header leaves primaryaction clipped. Old computedgeometryobject not recorded; no invented numericbounds.",
+  "approvedSourceOnlyCorrection": "Comparison-only max620px decorativeheader compact; exact original geometryoracle retained and result.geometry recorded.",
+  "next": "Root minor source review before freshfixed50; existingmanagedQA verifyonly; no31/provision rerun. No newexecution yet.",
+  "evidence": [
+    {
+      "path": "output/e13-browser50-r2-before.json",
+      "bytes": 566807,
+      "sha256": "03d8d14d08e5b1fe8c099842026cc74f771af10f9630c5c783a85cea6fd90500"
+    },
+    {
+      "path": "output/e13-browser50-r2-after.json",
+      "bytes": 566807,
+      "sha256": "03d8d14d08e5b1fe8c099842026cc74f771af10f9630c5c783a85cea6fd90500"
+    },
+    {
+      "path": "output/e13-browser50-r2.stdout",
+      "bytes": 3368,
+      "sha256": "485cfca364875dcbb79bce176ec327c8e5d8c4b68c90910e2986a06996b676ec"
+    },
+    {
+      "path": "output/e13-browser50-r2.stderr",
+      "bytes": 206,
+      "sha256": "631eebc86b376a5543209c253cc9f33b82b186b9dc0efb982123ebfb6b2ea156"
+    },
+    {
+      "path": "output/e13-browser50-r2-pid.json",
+      "bytes": 669,
+      "sha256": "5b85c5e6f6008edad0d8e3f2a81f3f626e469f667949372fd5a0d742eddb37bd"
+    },
+    {
+      "path": "output/e13-browser50-r2-exit.json",
+      "bytes": 210,
+      "sha256": "2bef1d54ab03b44973831c363613f619dc531941d15a92579c4c7674f86c07b9"
+    },
+    {
+      "path": "output/e13-browser50-r2-cim-after.json",
+      "bytes": 291,
+      "sha256": "5ff256d7832a4d81d232a3049a88e1b41cd277d7f8c65414b73c484fc2a5a3c7"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r2-summary.json",
+      "bytes": 463706,
+      "sha256": "7cec176f24043c8f4db9922e5fe1084ade3405380c1d647cfc041485c4e37029"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r2-01-public-summary.json",
+      "bytes": 462605,
+      "sha256": "25588e88f00bc26bd3733aef3298d65d6618616970970289a2713e051c840cde"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r2-01-public-failure.png",
+      "bytes": 301308,
+      "sha256": "fc768ae9a5eea084806eaf8b5e44c295dc4444e32c704ffe99a415562caa6d35"
+    },
+    {
+      "path": "output/e13-qa-verify-r2.stdout",
+      "bytes": 4301,
+      "sha256": "634187f570373e4339cbfb24db4c1cff479c4cdb4079924a5fd909aed5d2e9a1"
+    }
+  ]
+}

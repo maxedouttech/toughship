@@ -1,0 +1,102 @@
+{
+  "kind": "partial_browser_component_and_runner_observability_followup",
+  "source": "2f866be92f0d3b30933947ae3afa3c2e64da9c58",
+  "public": {
+    "passed": 21,
+    "failed": 0,
+    "geometry": {
+      "firstClear": true,
+      "firstOnscreen": true,
+      "actionClear": true,
+      "noOverflow": true
+    }
+  },
+  "privacy": "Original native qa.exec run-code command failed; browser result not retrieved; assertion count/cause UNKNOWN",
+  "urls": "UNRUN; stopfirstfailure",
+  "native": {
+    "pid": 97196,
+    "createdAtUTC": "2026-11-05T17:56:22.3973880Z",
+    "exit": 1,
+    "exitDurableBeforeTotals": true
+  },
+  "root": "shipsimple-test-run-rEHLyD",
+  "rootRetained": true,
+  "manifestSha256": "5fdc6b923b3c8f5895be63c89f7c48874743139a04da17eb53ec505587a5576f",
+  "rawBeforeAfterEqual": true,
+  "qaVerifyRoot": "shipsimple-test-run-0jAOv4",
+  "qaRootRetained": true,
+  "qaIdentityEqualAndBrowsersClosed": true,
+  "allTenPortsFirstAndAggregate": "ECONNREFUSED",
+  "allOriginalPreservationAndEffectsZero": true,
+  "currentOwnRuntimeCimAfter": 0,
+  "failureGap": "command() discarded native qa.exec rejected error.stdout/stderr/code/signal; old missing output NOT reconstructed",
+  "approvedSourceOnlyFix": "Exclusive failed-command JSON before rethrow exact error. No retry or flow/oracle/production adjustment.",
+  "proposedFiniteNext": "Existing approved literal3profiles21/16/13=50/23controlled; managedQA verifyonly +officialcentral wrapper/newR4label/nativeexit first/fullbeforeafterbindings/original15ports; MUST await root review before execution.",
+  "evidence": [
+    {
+      "path": "output/e13-browser50-r3-before.json",
+      "bytes": 567005,
+      "sha256": "5fdc6b923b3c8f5895be63c89f7c48874743139a04da17eb53ec505587a5576f"
+    },
+    {
+      "path": "output/e13-browser50-r3-after.json",
+      "bytes": 567005,
+      "sha256": "5fdc6b923b3c8f5895be63c89f7c48874743139a04da17eb53ec505587a5576f"
+    },
+    {
+      "path": "output/e13-browser50-r3.stdout",
+      "bytes": 3374,
+      "sha256": "141c6dfe9c3ba484ecd2d0856a92fc350f2e00ce21f03d838985b332747f75c1"
+    },
+    {
+      "path": "output/e13-browser50-r3.stderr",
+      "bytes": 206,
+      "sha256": "ca381bb2a392957fb72d1e3a14cc5609e63e3807d5f9b339502f2ed1e0e6dcaf"
+    },
+    {
+      "path": "output/e13-browser50-r3-pid.json",
+      "bytes": 669,
+      "sha256": "2ab013d2d62f069891fdbe0bd3e69e96131ac13a687f803ec4298c1696a37152"
+    },
+    {
+      "path": "output/e13-browser50-r3-exit.json",
+      "bytes": 210,
+      "sha256": "798b019b7873d95148a02e5f21ed1657922b7561e61d01b9b02aa884e5c9a36c"
+    },
+    {
+      "path": "output/e13-browser50-r3-cim-after.json",
+      "bytes": 291,
+      "sha256": "d106abe55a2134564a52bb62de200ec06220d95e54ccf3591db7cd480e790680"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r3-summary.json",
+      "bytes": 473316,
+      "sha256": "ae2b09832336b0cd711f62757da9086de1b037d3bb68fac3144bd93b7c6dfe8f"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r3-01-public-summary.json",
+      "bytes": 461638,
+      "sha256": "82375880ba5d150d1b1bf1801e77dea4d535a3e497eec41eca5d04ea3c8116df"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r3-01-public-narrow.png",
+      "bytes": 45177,
+      "sha256": "5b4fa5a5f72ec936d9ebf2998ed9391c61f2903400c6c116b7100169baf365e8"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r3-02-privacy-summary.json",
+      "bytes": 460806,
+      "sha256": "a7e5e3cfaadde17e0bb5cdca871e2061e55d0caba93f78b313460cf79d6ea030"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r3-02-privacy-failure.png",
+      "bytes": 383610,
+      "sha256": "c58295bc5d9f380cf9e7d33f680ce30437acee4588a07d5074fd3c3e8c28f65f"
+    },
+    {
+      "path": "output/e13-qa-verify-r3.stdout",
+      "bytes": 4301,
+      "sha256": "634187f570373e4339cbfb24db4c1cff479c4cdb4079924a5fd909aed5d2e9a1"
+    }
+  ]
+}
