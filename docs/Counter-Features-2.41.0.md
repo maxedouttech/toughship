@@ -12,6 +12,8 @@ When closing a cash drawer, the optional Bills & coins calculator adds the count
 
 Carrier setup records the store's actual shipping program and reviewed approvals. FASCnet access alone does not establish an automatic FedEx connection. Uncertain or restricted contents can be kept as a review case with customer instructions. An owner PIN does not grant permission to ship dangerous goods.
 
+Carrier pickup now offers Scan each box instead. Customer headings and numbered boxes make it clear what remains to check. Duplicate or unexpected scans do not advance the checklist. After every listed box is checked, staff explicitly confirm collection and record the pickup. Saved checklists can continue on another register under the same employee, with fresh physical checks required. The store's pickup receipt stays separate from carrier tracking and acceptance scans.
+
 Interrupted imports keep their original file, request and saved result. Later replies cannot replace another employee's work or newer typing. Checking an existing payment or label uses its original saved records. An unclear result stops for review; it does not trigger another charge, postage purchase or print.
 
 Customers & invoices now has a History button on each customer card. It shows that account's invoices, linked payments and refunds, with actions to open the original records. Reading history keeps the unfinished sale and newer typing in place. People who share a phone or address stay separate. Other retail sales, shipping recipients and mailbox records remain in their existing tools.

@@ -63,6 +63,14 @@ collector and settle required charges before handing a package over.
 After an employee switch, check pickup identity again; it is not carried over.
 Use Carrier pickup to record outgoing packages handed to the carrier.
 Recording a handover does not prove that the carrier has scanned a package.
+Choose the carrier and whole package groups, then Review pickup.
+Scan each box instead opens a checklist with customer names and box numbers.
+Check every box. Only after the driver takes them, confirm collection and
+choose Record carrier pickup. For an unclear result, use Check saved pickup.
+Your saved checklist can continue on another register under your own PIN;
+check the physical boxes again there. Each register keeps its own equipment.
+If saving fails, keep the original window open: its latest unsaved note is
+kept in that window until you can save it.
 
 LEAVE OR MOVE UNFINISHED WORK
 Use Switch employee for the next person, or Lock register when stepping away.
