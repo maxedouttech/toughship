@@ -85,8 +85,8 @@
     },
     {
       "path": "output/e13-node31-r3-run.ps1",
-      "bytes": 8929,
-      "sha256": "8e6e37dafe82b3b5b7aafcf7c03382f840604d4af4adb310a349c824b38a5451"
+      "bytes": 9040,
+      "sha256": "5d1b15ea187cc721e7a9179b533582586c937a87ad18b25fcc60a15419084bc4"
     },
     {
       "path": "output/e13-node31-r3-manifest.py",
@@ -94,5 +94,6 @@
       "sha256": "3d284ef60be9e65e1b42a43a4dbc913b4c9ca1ae3d1ed730de22ea0b32a17c90"
     }
   ],
-  "nextExecution": "Not started. Fresh literal31 only after root reviews this frozen source and observer plan."
+  "nextExecution": "Not started. Fresh literal31 only after root reviews this frozen source and observer plan.",
+  "driverSourceReviewFollowup": "BFS child admission requires a nonblank executablePath exactly matching the approved runtime and retains that actual field; unavailable/different executable produces observationErrors/failure, never a fallback. No production/test/oracle change. Root approved fresh31 after this exact evidence-only correction."
 }
