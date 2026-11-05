@@ -271,9 +271,12 @@ foreach ($helperVersionFile in @('browser-helper\counter-bridge.js','browser-hel
   if (-not $helperVersionSource.Contains($ExpectedHelperVersion) -or $helperVersionSource.Contains('0.9.0')) { throw ('Embedded helper version mismatch: '+$helperVersionFile) }
 }
 if ($helper.manifest_version -ne 3 -or $helper.background.service_worker -cne 'background.mjs' -or $helper.background.type -cne 'module' -or @($helper.background.PSObject.Properties.Name | Where-Object {$_ -notin @('service_worker','type')}).Count -ne 0) { throw 'Unexpected extension manifest/background configuration.' }
-if (($helper.permissions -join ',') -ne 'activeTab,scripting' -or ($helper.host_permissions -join ',') -ne 'http://127.0.0.1:4173/*' -or $helper.externally_connectable) { throw 'Unexpected browser access permissions.' }
+$externalConnections = $helper.PSObject.Properties['externally_connectable']
+if (($helper.permissions -join ',') -ne 'activeTab,scripting' -or ($helper.host_permissions -join ',') -ne 'http://127.0.0.1:4173/*' -or ($null -ne $externalConnections -and $externalConnections.Value)) { throw 'Unexpected browser access permissions.' }
 $carrierOrigins=@('https://mydhl.express.dhl/*','https://www.fedex.com/*','https://www.ups.com/*','https://wwwapps.ups.com/*','https://cns.usps.com/*','https://cnsb.usps.com/*')
-if (($helper.optional_host_permissions -join ',') -cne ($carrierOrigins -join ',') -or $helper.optional_permissions -or $helper.web_accessible_resources) { throw 'Optional carrier access differs from the independently reviewed origins.' }
+$optionalPermissions = $helper.PSObject.Properties['optional_permissions']
+$webAccessibleResources = $helper.PSObject.Properties['web_accessible_resources']
+if (($helper.optional_host_permissions -join ',') -cne ($carrierOrigins -join ',') -or ($null -ne $optionalPermissions -and $optionalPermissions.Value) -or ($null -ne $webAccessibleResources -and $webAccessibleResources.Value)) { throw 'Optional carrier access differs from the independently reviewed origins.' }
 if (@($helper.content_scripts).Count -ne 1) { throw 'Unexpected content script count.' }
 $bridge=$helper.content_scripts[0]
 if (($bridge.matches -join ',') -cne 'http://127.0.0.1:4173/*' -or ($bridge.js -join ',') -cne 'counter-bridge.js' -or $bridge.run_at -ne 'document_idle' -or @($bridge.PSObject.Properties.Name | Where-Object {$_ -notin @('matches','js','run_at')}).Count -ne 0) { throw 'Counter bridge access is broader than the reviewed exact-loopback bridge.' }
@@ -313,7 +316,9 @@ foreach ($suite in $software.browser.suites) {
   if (-not $file.StartsWith($sourcePrefix,[StringComparison]::OrdinalIgnoreCase) -or -not $browserEvidenceSeen.Add($file)) { throw 'Browser evidence escaped the workspace or was counted more than once.' }
   $evidence=Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
   $passedCount=if ($evidence.passed -is [bool]) { if ($evidence.passed) {$evidence.passedCount} else {-1} } else {$evidence.passed}
-  if ($suite.count -le 0 -or $passedCount -ne $suite.count -or $evidence.failed -ne 0 -or $evidence.error -or $evidence.runnerError -or @($evidence.checks).Count -ne $suite.count -or @($evidence.checks | Where-Object {$_ -isnot [string] -and $_.passed -ne $true}).Count -gt 0 -or @($evidence.errors | Where-Object {$null -ne $_}).Count -gt 0) { throw ('Browser evidence does not support its exact assertion count: '+$suite.name) }
+  $evidenceError = $evidence.PSObject.Properties['error']
+  $evidenceRunnerError = $evidence.PSObject.Properties['runnerError']
+  if ($suite.count -le 0 -or $passedCount -ne $suite.count -or $evidence.failed -ne 0 -or ($null -ne $evidenceError -and $evidenceError.Value) -or ($null -ne $evidenceRunnerError -and $evidenceRunnerError.Value) -or @($evidence.checks).Count -ne $suite.count -or @($evidence.checks | Where-Object {$_ -isnot [string] -and $_.passed -ne $true}).Count -gt 0 -or @($evidence.errors | Where-Object {$null -ne $_}).Count -gt 0) { throw ('Browser evidence does not support its exact assertion count: '+$suite.name) }
   if ($suite.controlledClient) {$controlled += $suite.count} else {$actual += $suite.count}
 }
 if ($actual -ne $ExpectedActualMainChecks -or $controlled -ne $ExpectedControlledChecks -or $actual+$controlled -ne $ExpectedAppBrowserChecks -or $software.browser.mainUiAssertions -ne $actual -or $software.browser.controlledClientAssertions -ne $controlled) { throw 'Current browser cohort counts are inconsistent or include old/replayed counts.' }

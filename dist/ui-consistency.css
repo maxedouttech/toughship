@@ -8,6 +8,10 @@
   --ink:var(--ui-text);--muted:var(--ui-muted);--white:var(--ui-surface);--surface:var(--ui-surface);
   --line:var(--ui-border);--border:var(--ui-border);--green:var(--ui-primary);--green-dark:var(--store-accent-deep,#115657);
   --accent:var(--ui-primary);--teal:var(--ui-primary);--paper:var(--ui-bg);
+  /* Older tools share the same palette as the counter, including dark mode. */
+  --text:var(--ui-text);--soft:var(--ui-soft);--surface-soft:var(--ui-raised);
+  --counter-text:var(--ui-text);--counter-muted:var(--ui-muted);--counter-border:var(--ui-border);
+  --counter-surface:var(--ui-bg);--counter-card:var(--ui-surface);--counter-tint:var(--ui-soft);--counter-accent:var(--ui-primary);
  }
  html[data-counter-theme=dark] body.counter-station.cs-shell {
   --ui-bg:color-mix(in srgb,var(--store-accent,#176e70) 12%,#182329);--ui-surface:color-mix(in srgb,var(--store-accent,#176e70) 17%,#25343a);--ui-soft:color-mix(in srgb,var(--store-accent,#176e70) 23%,#2d3d44);--ui-raised:color-mix(in srgb,var(--store-accent,#176e70) 20%,#293a40);
@@ -37,10 +41,12 @@
   font-family:inherit!important;line-height:1.35;color:var(--ui-text)!important;background:var(--ui-surface)!important;
   border-color:var(--ui-border)!important;white-space:normal;overflow-wrap:break-word;
  }
- body.cs-shell dialog button:is(.primary-button,.register-primary,.ms-primary,.ca-primary,.staff-primary,.ri-primary,.ip-primary,.mf-primary,.rh-primary,.rc-primary,.sg-primary,.sg-entry-primary,.dc-primary,.sn-primary,.cu-primary,.il-primary,.ld-primary,.cb-primary,.bk-primary,.nt-primary,.np-primary,.cl-primary,.ci-primary,.cp-primary,.returns-primary,.rt-primary,.pkg-primary){
+ body.cs-shell dialog button:is(.primary-button,.register-primary,.ms-primary,.ca-primary,.staff-primary,.ri-primary,.ip-primary,.mf-primary,.rh-primary,.rc-primary,.sg-primary,.sg-entry-primary,.dc-primary,.sn-primary,.cu-primary,.il-primary,.ld-primary,.cb-primary,.bk-primary,.nt-primary,.np-primary,.cl-primary,.ci-primary,.cp-primary,.returns-primary,.rt-primary,.pkg-primary,.rd-primary,.st-primary,.psl-primary,.sh-primary,.crv-primary,.ct-primary,.me-primary,.mi-primary,.readiness-primary){
   background:var(--ui-primary)!important;border-color:var(--ui-primary)!important;color:var(--ui-primary-ink)!important;
+  --ui-action-icon:currentColor;
  }
- body.cs-shell dialog button:is([aria-pressed=true],[aria-selected=true],.active,.is-active){border-color:var(--ui-primary)!important;background:var(--ui-soft)!important;color:var(--ui-text)!important}
+ body.cs-shell dialog button:is([aria-pressed=true],[aria-selected=true],[aria-current=step],.active,.is-active){border-color:var(--ui-primary)!important;background:var(--ui-soft)!important;color:var(--ui-text)!important}
+ body.cs-shell dialog details>summary{min-height:44px;padding-block:10px;box-sizing:border-box;line-height:1.4;cursor:pointer}
  html[data-counter-theme=dark] body.cs-shell #ms-dialog :is(.ms-empty,.ms-filter,.ms-identity,.ms-search){background:var(--ui-surface)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important}
  html[data-counter-theme=dark] body.cs-shell #ms-dialog .ms-filter[aria-pressed=true]{background:var(--ui-primary)!important;color:var(--ui-primary-ink)!important}
  body.cs-shell dialog button:is(.danger-button,.register-danger,.ms-danger,.ca-danger,.staff-danger,.ri-danger){color:var(--ui-danger)!important;border-color:var(--ui-danger)!important}
@@ -168,6 +174,7 @@
  }
  html body.counter-station.cs-shell[data-store-accent] :is(.primary-button,.cs-cart-open) {
   background:var(--ui-primary)!important;color:var(--ui-primary-ink)!important;border-color:var(--ui-primary)!important;
+  --ui-action-icon:currentColor;
  }
  html body.counter-station.cs-shell[data-store-accent] :is(.primary-button,.cs-cart-open):hover:not(:disabled) {filter:brightness(.94)}
  html body.counter-station.cs-shell[data-store-accent] :is(.secondary-button,.setup-button,.packing-quantity button) {
@@ -197,8 +204,9 @@
  }
  html body.counter-station.cs-shell[data-store-accent] #manager-dialog.settings-hub :is(.settings-overview-card,.settings-quick-button,.settings-task-choice) {background:var(--ui-surface)!important;border-color:var(--ui-border)!important}
  html body.counter-station.cs-shell[data-store-accent] #manager-dialog.settings-hub :is(.settings-overview-card,.settings-quick-button,.settings-task-choice):hover:not(:disabled) {background:var(--ui-soft)!important;border-color:var(--ui-primary)!important}
- html body.counter-station.cs-shell[data-store-accent] #manager-dialog.settings-hub :is(.ss-icon,.settings-task-choice>.ss-icon,.settings-overview-card>.ss-icon) {color:var(--ui-primary)!important}
- html body.counter-station.cs-shell[data-store-accent] :is(.ss-icon,.text-button,.markup-button) {color:var(--ui-primary)}
+ html body.counter-station.cs-shell[data-store-accent] #manager-dialog.settings-hub :is(.ss-icon,.settings-task-choice>.ss-icon,.settings-overview-card>.ss-icon) {color:var(--ui-action-icon,var(--ui-primary))!important}
+ html body.counter-station.cs-shell[data-store-accent] .ss-icon {color:var(--ui-action-icon,var(--ui-primary))}
+ html body.counter-station.cs-shell[data-store-accent] :is(.text-button,.markup-button) {color:var(--ui-primary)}
  html body.counter-station.cs-shell[data-store-accent] #staff-entry-dialog :is(.sg-entry-picture,.sg-entry-intro,.sg-entry-welcome) {background:var(--ui-soft)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important}
  html body.counter-station.cs-shell[data-store-accent] #staff-entry-dialog .sg-entry-primary {background:var(--ui-primary)!important;color:var(--ui-primary-ink)!important;border-color:var(--ui-primary)!important}
  html body.counter-station.cs-shell[data-store-accent] #postage-prices-dialog>header {background:var(--ui-soft)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important}
