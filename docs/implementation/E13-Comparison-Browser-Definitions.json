@@ -12,8 +12,8 @@
     },
     {
       "path": "tests/retail-comparison-e13-browser-flow.mjs",
-      "bytes": 21582,
-      "sha256": "f529f5f83f0804c9fa14aba4f5876b38bea280c8777c74d087fb2f4ddaf22eeb"
+      "bytes": 23197,
+      "sha256": "c4dd40e61ab4b5d189140cba6693f3435394ff1d9bffdeedc34e2e1b778951ed"
     },
     {
       "path": "tests/retail-comparison-e13-browser-run.mjs",
@@ -100,7 +100,7 @@
     "javascriptParser": false,
     "nodeTestsOnMergedSource": false,
     "qaProvision": false,
-    "browser": "R3 on2f866be: public21/21, privacy native command rejected before result recovery (countsunknown), URLsUNRUN. Current runner-only logging change UNRUN. See Third-Attempt json.",
+    "browser": "R4 on184ecbe public21/21; privacy command raw Route is already handled error retained; countsunknown and URLsunrun. Current one-claim helper source UNRUN at freeze.",
     "newFixture": false,
     "nativeBusiness": false,
     "provider": false
@@ -118,6 +118,7 @@
     "thirtyDayColumns": "Named Sales after refunds row in FIRST summary table; exact currenttd1 $4.04/prior2 $0.00/change3 $4.04 instead of incorrect unique-text cardinality. Same label/count; production/periods/totals unchanged.",
     "nonpositivePriorLabel": "One-day previous date contains the original refund, so it is negative, not empty. Label now says nonpositive previous amount. Assertion/fixture/count remain exact.",
     "narrowPresentation": "Comparison-only screen max620px :has(.rh-comparison-controls): hide only decorative workspace picture/kicker/staticdescription, headingcopy block, title24px, headerpadding14x16/marginbottom16. Close/touchsizes/form/calendar/status/amounts/desktop/ordinaryreports/guards unchanged. Existing550x760 oracle unchanged, geometry flags now retained.",
-    "failedCommandLogging": "Await write once-only failed-command JSON retaining original qa.exec stdout/stderr/code/signal/killed/name/message/stack/argv/session BEFORE rethrowing exact error; no retry/recovery/count/oracle/production change."
+    "failedCommandLogging": "Await write once-only failed-command JSON retaining original qa.exec stdout/stderr/code/signal/killed/name/message/stack/argv/session BEFORE rethrowing exact error; no retry/recovery/count/oracle/production change.",
+    "heldRouteOwnership": "Synchronous one-shot claim before waits; mismatched/alreadyclaimed route.fallback; exact original Request diagnostic/failure observer; remove exact(pattern,handler) only after original fulfill settles. Errors retained/rethrown, no cancellation acceptance/swallowing, all50 oracles unchanged."
   }
 }

@@ -24,7 +24,29 @@ async page=>{
  async function comparison(){await reports();await page.locator('#reports-hub-dialog').getByRole('button',{name:'Compare completed days',exact:true}).click();await page.locator('#rh-comparison-controls').waitFor();await idle();await page.locator('#rh-results tbody tr').first().waitFor();}
  const text=()=>page.locator('#rh-results').innerText(),blobs=()=>page.evaluate(()=>window.__comparisonUrls.created.length),urls=()=>page.evaluate(()=>({created:window.__comparisonUrls.created,revoked:window.__comparisonUrls.revoked,clicks:window.__comparisonUrls.clicks,timers:window.__comparisonUrls.timers.map(t=>({due:t.due,called:t.called}))}));
  async function download(){const n=await blobs();await page.locator('#rh-download').click();await idle();await page.waitForFunction(n=>window.__comparisonUrls.created.length===n+1&&window.__comparisonUrls.created.at(-1).text!==null&&Array.isArray(window.__comparisonUrls.created.at(-1).bytes)&&window.__comparisonUrls.created.at(-1).bufferLength===window.__comparisonUrls.created.at(-1).size,n);return (await urls()).created.at(-1);}
- const allHolds=[];async function hold(csv){let ready,release,done;const state={ready:new Promise(r=>ready=r),held:new Promise(r=>release=r),settled:new Promise(r=>done=r),body:null,release:()=>release()};allHolds.push(state);state.handler=async route=>{const u=new URL(route.request().url());if((u.searchParams.get('format')==='csv')!==csv)return route.continue();await page.unroute('**/api/register/retail-reports/comparison?*',state.handler);try{const response=await route.fetch();if(!response.ok())throw Error('Genuine comparison was not accepted');state.body=await response.json();ready();await state.held;await route.fulfill({response});}finally{done();}};await page.route('**/api/register/retail-reports/comparison?*',state.handler);return state;}
+ const allHolds=[];
+ async function hold(csv){
+  const pattern='**/api/register/retail-reports/comparison?*';let ready,release,finish;
+  const completion=new Promise(resolve=>finish=resolve),state={ready:new Promise(resolve=>ready=resolve),held:new Promise(resolve=>release=resolve),body:null,claimed:false,request:null,release:()=>release()};
+  const diagnostic={kind:'one-original-held-route',csv,claimed:false,request:null,accepted:false,fulfillAttempted:false,fulfillCompleted:false,handlerRemoved:false,sameRequestFailure:null,error:null};(result.heldRouteDiagnostics??=[]).push(diagnostic);allHolds.push(state);
+  const failed=request=>{if(request===state.request)diagnostic.sameRequestFailure={errorText:request.failure()?.errorText??null,url:request.url(),method:request.method()};};
+  state.handler=async route=>{
+   const request=route.request(),u=new URL(request.url());
+   if(state.claimed||(u.searchParams.get('format')==='csv')!==csv)return route.fallback();
+   // One synchronous claim; unrelated/newer requests may reach their own handler.
+   state.claimed=true;state.request=request;diagnostic.claimed=true;diagnostic.request={url:request.url(),method:request.method(),resourceType:request.resourceType()};page.on('requestfailed',failed);let fault=null;
+   try{
+    const response=await route.fetch();diagnostic.responseStatus=response.status();if(!response.ok())throw Error('Genuine comparison was not accepted');state.body=await response.json();diagnostic.accepted=true;ready();await state.held;
+    diagnostic.fulfillAttempted=true;await route.fulfill({response});diagnostic.fulfillCompleted=true;
+   }catch(error){
+    fault=error;diagnostic.error={name:error.name,message:error.message,stack:error.stack};const detail=JSON.stringify(diagnostic);error.message+=' [Original E13 held-route diagnostics: '+detail+']';error.stack=(error.stack||error.message)+'\nOriginal E13 held-route diagnostics: '+detail;throw error;
+   }finally{page.off('requestfailed',failed);finish(fault);}
+  };
+  // Remove ONLY this registration AFTER its original fulfill attempt settles.
+  // A same-request cancellation is evidence, never permission to swallow an error.
+  state.settled=completion.then(async fault=>{await page.unroute(pattern,state.handler);diagnostic.handlerRemoved=true;if(fault)throw fault;});
+  await page.route(pattern,state.handler);return state;
+ }
  page.setDefaultTimeout(15000);
  try{
   await page.setViewportSize({width:1366,height:900});await page.goto(origin+'/');await page.locator('#staff-entry-person').selectOption(f.people[0].id);await page.locator('#staff-entry-pin').fill(f.people[0].pin);await page.locator('#staff-entry-submit').click();await page.locator('#staff-entry-dialog').waitFor({state:'hidden'});

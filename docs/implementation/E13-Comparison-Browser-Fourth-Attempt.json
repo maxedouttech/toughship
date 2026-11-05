@@ -1,0 +1,81 @@
+{
+  "kind": "partial_browser_component_exact_failure_and_source_only_helper_correction",
+  "source": "184ecbea5f6bcd6fae61fb76c9d5019b978419f7",
+  "publicPassed": 21,
+  "privacyCounts": "UNKNOWN; failed command before result recovery",
+  "urls": "UNRUN",
+  "native": {
+    "pid": 81180,
+    "createdAtUTC": "2026-11-05T18:04:39.8142091Z",
+    "exit": 1,
+    "exitDurableBeforeTotals": true
+  },
+  "root": "shipsimple-test-run-VEetKv",
+  "rootRetained": true,
+  "manifestSha256": "9cdf2ed8139a85d704618a49dd51fe3da0a597a628ef7b83fd6a34d5888066a6",
+  "rawBeforeAfterIdentical": true,
+  "failure": {
+    "stdout": "### Error\nError: route.fulfill: Route is already handled!\n",
+    "stderr": "",
+    "code": 1,
+    "signal": null,
+    "killed": false
+  },
+  "layerAndSoleCause": "UNPROVEN; client/server both use same text. No retrospective acceptance inferred.",
+  "preservationAndClosure": "All source/test/runtime/QA/business/stock/cart/device/effects0/browser-close held;10originalports first+aggregateECONNREFUSED; ownruntimecurrentafter0.",
+  "sourceOnlyCorrection": "One synchronous original claim, fallback for otherformat/alreadyclaimed, exact Request requestfailed/errorText, exact handler removal after fulfill settles; all errors rethrown, never accepted as cancellation.",
+  "finiteApprovedNext": "Fresh fixed3profiles50/23 via official central wrapper/R5 label/pinnedmanagedQA verifyonly; no filters/provision/31repeat/effect expansion.",
+  "executedAfterCorrection": false,
+  "evidence": [
+    {
+      "path": "output/e13-browser50-r4-before.json",
+      "bytes": 567201,
+      "sha256": "9cdf2ed8139a85d704618a49dd51fe3da0a597a628ef7b83fd6a34d5888066a6"
+    },
+    {
+      "path": "output/e13-browser50-r4-after.json",
+      "bytes": 567201,
+      "sha256": "9cdf2ed8139a85d704618a49dd51fe3da0a597a628ef7b83fd6a34d5888066a6"
+    },
+    {
+      "path": "output/e13-browser50-r4.stdout",
+      "bytes": 3374,
+      "sha256": "bdff92fad31a971eb1a13c84b514682df53a1bebca74a6472498780d9cd8aa21"
+    },
+    {
+      "path": "output/e13-browser50-r4.stderr",
+      "bytes": 206,
+      "sha256": "6ddb0c400653210a472ec185759624edfc0c5104ad107b19c8840dd84a8507c3"
+    },
+    {
+      "path": "output/e13-browser50-r4-exit.json",
+      "bytes": 210,
+      "sha256": "6994070404b4e6c8112187aea2f795585a3e1d61540f8125c3f9eb90a8c5b933"
+    },
+    {
+      "path": "output/e13-browser50-r4-pid.json",
+      "bytes": 669,
+      "sha256": "d21e69b928987e14b12f93a545dc75433678d5dea4713195923b05517f443c75"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r4-summary.json",
+      "bytes": 473316,
+      "sha256": "c01a0bb74d81ee4b138fc785fa071fca7de5f49aecc3fcab275beb44645e7809"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r4-01-public-summary.json",
+      "bytes": 461638,
+      "sha256": "72c94436e600bb2f2e184b91719bd4345cf452bf6184bf98c3f02dc94ba5a6a4"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r4-02-privacy-summary.json",
+      "bytes": 460806,
+      "sha256": "60b49fb6d59b1394e826fc123b6c7434f0959db944d4ba302abf0a7cc2e79def"
+    },
+    {
+      "path": "output/playwright/e13-reviewed-r4-02-privacy-flow-failed-command.json",
+      "bytes": 1828,
+      "sha256": "ce508f1d820b12e15ce62e9bbd060fb2b9d9ab061c9f8a13bfb21488913d0dde"
+    }
+  ]
+}
