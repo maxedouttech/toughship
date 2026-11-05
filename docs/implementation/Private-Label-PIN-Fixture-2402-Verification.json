@@ -1,0 +1,114 @@
+{
+  "format": "shipsimple-private-label-pin-fixture2402-focused-verification-v1",
+  "testedSourceCommit": "34adb31f63f80bb91ff83c31db7b4710fdabde3d",
+  "parentCommit": "c4cde029d9b3c2d96865e5cd2f385dab44809c98",
+  "productionChanged": false,
+  "testFlowFilesChanged": 1,
+  "controlledDirectSignAliasByteIdentical": true,
+  "originalChecksRetained": true,
+  "runner": "tests/private-label-ui239-run.mjs",
+  "counts": {
+    "main": 5,
+    "controlled": 16,
+    "total": 21
+  },
+  "findings": [],
+  "proofPath": "output/private-label-pin19133-proof1/labels.proof.json",
+  "proofSha256": "d3b1472a1bc5733d17a17f8a47b235d2f07c417b4e455b03b4f2f482577300c2",
+  "nativeExitPath": "output/private-label-pin19133-proof1/labels.native-exit.json",
+  "nativeExitSha256": "83fd049fd4b3710e2daf4201256947583c4e4153861c5a6e58a1ebbe2d07fd35",
+  "wrapperPid": 97064,
+  "wrapperNativeExit": 0,
+  "fixturePid": 87240,
+  "fixtureExit": 0,
+  "independentShutdown": {
+    "wrapperPid": 97064,
+    "fixturePid": 87240,
+    "ports": [
+      62124,
+      62125,
+      62126,
+      62127,
+      62138
+    ],
+    "listening": 0,
+    "ownedRemaining": [],
+    "capturedAtUTC": "2026-11-05T07:08:40.8661903Z"
+  },
+  "independentShutdownSha256": "0380900ced607233e4b30966d99dccd95ddc7ad22a0ce822dc7ebc4b6b1b1700",
+  "testStorageScope": {
+    "format": "shipsimple-isolated-test-scope-v1",
+    "nonce": "d7e802ab-ed32-445d-a27e-b9cb3d545180",
+    "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-ktM0ae",
+    "identity": {
+      "device": "1991382611",
+      "inode": "6755399443862434",
+      "birthtimeNs": "1793862494778238200"
+    },
+    "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-ktM0ae\\.shipsimple-test-scope.json",
+    "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\session-fixture-order2402\\scripts\\test-safety\\preload.mjs"
+  },
+  "registeredRootExists": true,
+  "markerExists": true,
+  "runtime": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "sessionSetup": [
+    {
+      "phase": "native-sign-in-before-owner-unlock",
+      "expectedEmployee": true,
+      "signInRequired": false,
+      "entryClosed": true
+    },
+    {
+      "phase": "native-sign-in-before-owner-unlock",
+      "expectedEmployee": true,
+      "signInRequired": false,
+      "entryClosed": true
+    },
+    {
+      "phase": "native-sign-in-before-owner-unlock",
+      "expectedEmployee": true,
+      "signInRequired": false,
+      "entryClosed": true
+    },
+    {
+      "phase": "native-sign-in-before-owner-unlock",
+      "expectedEmployee": true,
+      "signInRequired": false,
+      "entryClosed": true
+    },
+    {
+      "phase": "native-sign-in-before-owner-unlock",
+      "expectedEmployee": true,
+      "signInRequired": false,
+      "entryClosed": true
+    },
+    {
+      "phase": "native-sign-in-before-owner-unlock",
+      "expectedEmployee": true,
+      "signInRequired": false,
+      "entryClosed": true
+    }
+  ],
+  "sourceStable": true,
+  "businessPreserved": true,
+  "unrelatedCartPreserved": true,
+  "hardwareSpools": [],
+  "beforeManifestSha256": "8846036375fc1bd449763fd42d72904f8c42dbe1e6fdf67b5c6f9d3bb2738c47",
+  "afterManifestSha256": "8846036375fc1bd449763fd42d72904f8c42dbe1e6fdf67b5c6f9d3bb2738c47",
+  "protocolSha256": "80d7116ceafb8c7e58a072d6e8d749fbc1034fe8be9e150205280696d19f5573",
+  "old101ReboundToCurrent": false,
+  "old30ReboundToCurrent": false,
+  "old101ResultUnchangedSha256": "0909f6f745900e8b2ba0bc11a8a00855c2e8c66877c3f3e0d24fc2be6dec284f",
+  "old30ProofUnchangedSha256": "3209fb73621f7aa1c6792cf3f469736237e699f4cadf98eb187f101c5c6974ec",
+  "finalOwnedProcesses": 0,
+  "finalProcessCheckUTC": "2026-11-05T07:13:26.2964865Z",
+  "manualCleanup": false,
+  "retries": 0,
+  "liveOrPhysicalAcceptance": false,
+  "fullReleaseAcceptance": false
+}
