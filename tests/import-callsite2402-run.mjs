@@ -4,7 +4,7 @@ import {createMultiRegister233Fixture} from './multi-register233-fixture.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {connect} from 'node:net';
 import {testHashes} from '../scripts/release/release-proof.mjs';
-const mode=process.env.SHIPSIMPLE_QA_CALLSITE_MODE||'inventory-normal';if(!['inventory-normal','identifier-normal','identifier-recovery','identifier-modal'].includes(mode))throw Error('Use a reviewed late-complete mode.');
+const mode=process.env.SHIPSIMPLE_QA_CALLSITE_MODE||'inventory-normal';if(!['inventory-normal','identifier-normal','identifier-recovery','identifier-modal','inventory-notice'].includes(mode))throw Error('Use a reviewed late-complete mode.');
 const out='output/playwright',label=process.env.SHIPSIMPLE_QA_RECOVERY_LABEL||'import-callsite2402-'+mode,session=label+'-'+Date.now(),summary={toolchain:qa.evidence,actualFullApp:true,actualTls:true,memoryOnly:true,realStoreTouched:false,startedAt:new Date().toISOString()},extract=raw=>{const match=raw.match(/### Result\s*\r?\n([^\r\n]+)/);return match?JSON.parse(match[1]):null;};let fixture,opened=false;if(!/^[A-Za-z0-9_-]{1,64}$/.test(label))throw Error('Use a bounded owned diagnostic label.');summary.diagnosticLabel=label;
 await mkdir(out,{recursive:true});const testsBefore=await testHashes(process.cwd());
 async function command(args,name){const result=await qa.exec(session,args,{windowsHide:true,timeout:180000,maxBuffer:20*1024*1024});if(name)await writeFile(out+'/'+label+'-'+name+'.log',result.stdout+result.stderr);if(result.stdout.includes('### Error'))throw Error(result.stdout.slice(0,2000));return result.stdout;}
