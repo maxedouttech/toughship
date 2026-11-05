@@ -10,4 +10,6 @@ Browser verification retains the original registered test scope in its execution
 
 The earlier synthetic-shipment test incident is preserved separately. Its two added encrypted files were verified and moved to private quarantine; none was deleted. All 35 pre-existing encrypted store files matched the before-upgrade snapshot after containment and subsequent checked guard cohorts. The prior directory ACL could not be established and is not claimed unchanged. Actual store data is not used as a test fixture.
 
+The shared-printer acknowledgement fixture now separates functional protocol checks from host timing. Its two original lost-acknowledgement/next-label sequences use an explicit printer/agent business clock; a named control then advances that clock and requires the original 3,000 ms deadline to expire without a print. Production timing, real TLS/controller clocks and witness leases remain unchanged. The earlier real-clock failure is retained; this is not a three-second performance or physical-print claim.
+
 Application signing, real account/terminal/device acceptance, physical LAN/failover and observed novice timing remain separate. No cold financial activation, persistence cap increase, cost-history rewrite, automatic financial refund or provider retry is authorized by this report.
