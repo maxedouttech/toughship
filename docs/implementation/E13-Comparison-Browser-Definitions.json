@@ -17,8 +17,8 @@
     },
     {
       "path": "tests/retail-comparison-e13-browser-run.mjs",
-      "bytes": 10074,
-      "sha256": "200c551eb0f6917c6759b9163878986ed2f8536a9e5bf97874a6b9b300fca60f"
+      "bytes": 10522,
+      "sha256": "e195b27125fa2b579db8446e2f5b59f243d9a3c3e53c1e66f7a3e68dedc7cb46"
     },
     {
       "path": "tests/multi-register233-fixture.mjs",
@@ -100,7 +100,7 @@
     "javascriptParser": false,
     "nodeTestsOnMergedSource": false,
     "qaProvision": false,
-    "browser": "Two stopped attempts:59 public11/1,8b90 public16/1 geometry; privacy/URL unrun. Current CSS/diagnostic source UNRUN.",
+    "browser": "R3 on2f866be: public21/21, privacy native command rejected before result recovery (countsunknown), URLsUNRUN. Current runner-only logging change UNRUN. See Third-Attempt json.",
     "newFixture": false,
     "nativeBusiness": false,
     "provider": false
@@ -117,6 +117,7 @@
     "blobBytes": "Actual blob.arrayBuffer Uint8Array with actual Blob.size/buffer.byteLength; exact full comparison against TextEncoder(expectedAPIcsv), BOM preserved. Ordinary schema oracle explicitly requires EFBBBF bytes and original decoded column prefix. No trim/normalization/CSV change;50 labels unchanged.",
     "thirtyDayColumns": "Named Sales after refunds row in FIRST summary table; exact currenttd1 $4.04/prior2 $0.00/change3 $4.04 instead of incorrect unique-text cardinality. Same label/count; production/periods/totals unchanged.",
     "nonpositivePriorLabel": "One-day previous date contains the original refund, so it is negative, not empty. Label now says nonpositive previous amount. Assertion/fixture/count remain exact.",
-    "narrowPresentation": "Comparison-only screen max620px :has(.rh-comparison-controls): hide only decorative workspace picture/kicker/staticdescription, headingcopy block, title24px, headerpadding14x16/marginbottom16. Close/touchsizes/form/calendar/status/amounts/desktop/ordinaryreports/guards unchanged. Existing550x760 oracle unchanged, geometry flags now retained."
+    "narrowPresentation": "Comparison-only screen max620px :has(.rh-comparison-controls): hide only decorative workspace picture/kicker/staticdescription, headingcopy block, title24px, headerpadding14x16/marginbottom16. Close/touchsizes/form/calendar/status/amounts/desktop/ordinaryreports/guards unchanged. Existing550x760 oracle unchanged, geometry flags now retained.",
+    "failedCommandLogging": "Await write once-only failed-command JSON retaining original qa.exec stdout/stderr/code/signal/killed/name/message/stack/argv/session BEFORE rethrowing exact error; no retry/recovery/count/oracle/production change."
   }
 }
