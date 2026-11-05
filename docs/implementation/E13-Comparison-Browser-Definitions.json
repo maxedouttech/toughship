@@ -12,8 +12,8 @@
     },
     {
       "path": "tests/retail-comparison-e13-browser-flow.mjs",
-      "bytes": 20425,
-      "sha256": "f94723747de468c74c58447e36f0be1e4aa76626a801b4693a416eddf69d7c8a"
+      "bytes": 20658,
+      "sha256": "64f812b309e793a2b6ad5d7d7b60c6e1b78a605e8d0d479360dd8cab844dfaa1"
     },
     {
       "path": "tests/retail-comparison-e13-browser-run.mjs",
@@ -111,6 +111,8 @@
     "execution": "NONE; source-only review before parser/QA/fixture/browser",
     "policy": "Remove unsupported enabled:false POST; retain reviewed enabled policy and use a freshly signed-in authorized supervisor/owner for all remaining controls. No production/policy/oracle change.",
     "status": "Copy reviewed E10 pattern: reauthenticate fixed original synthetic Main supervisor and owner before base protected release-evidence GET after policy revisions invalidate Main authVersion. Never adopt browser actor; third-client scope untouched.",
-    "literalChecksUnchanged": 50
+    "literalChecksUnchanged": 50,
+    "lockedNegativeHelper": "Only restricted-counter negative explicitly calls reports({expectedLocked:true}); it waits genuine public dialog/idle/strict Reports are locked heading. Ordinary calls still require overview button. No fallback or changed API403 oracle.",
+    "knownFailureLimit": "hold.ready does not reject an unexpected route.fetch/non2xx failure, so it can wait until existing180s CLI limit; cannot falsepass, no new timeout/framework introduced."
   }
 }
