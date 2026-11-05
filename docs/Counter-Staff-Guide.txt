@@ -1,371 +1,70 @@
-SHIPSIMPLE - SIMPLE COUNTER ROUTINE
-Version 2.35.0 - software guide, November 3, 2026
+SHIPSIMPLE 2.40.2 — STAFF GUIDE
 
-START HERE
-Open ShipSimple from its desktop shortcut. Choose your name, enter your PIN
-and choose Sign in. Your name stays at the top of the screen.
-Choose Switch employee or Lock inside the working screen. Enter a personal
-PIN to return to the same task. Ordinary unfinished fields stay in this window;
-closing the browser still requires saved records. Check the customer and total.
-These actions do not clock anyone in or out. Use Time clock for shift actions.
-If employee PINs are not ready, the owner chooses Set up employee PINs,
-adds the staff names and enables Require staff sign-in before counter work.
-Use ShipSimple Register for new payments; do not also charge in Silver.
-Check this register's name before starting work.
-Use your own counted cash drawer and Zebra. Keep the main PC on.
-If the main PC stops, keep unfinished work. A configured and store-tested
-automatic backup can take over after its checked connection recovers.
-Without that setup, reconnect the main PC before continuing shared work.
-Each Zebra needs its own physical test. A changed printer may need a fresh test.
+START YOUR SHIFT
+Choose your name and enter your personal PIN. Check the name at the top.
+Use Time clock separately to clock in, take a break or clock out.
+In Register, an authorized supervisor uses Start cash drawer shift and enters
+the cash already in this drawer. Signing in does not start a drawer shift.
+Only use tools allowed by your role. Ask the owner or supervisor when a tool
+needs approval; do not borrow another employee's PIN.
 
-FIRST-TIME SETUP (OWNER)
-The illustrated guide opens on a new main PC. Choose Set up our first
-register, or This PC joins an existing store when a main PC already exists.
-Follow one step at a time. Save in each settings window, then use Back to
-setup guide. Save & finish later keeps saved progress and locks owner access.
-Use More tools > Setup guide to continue later. Pending checks still need
-attention before use; opening printer setup does not print a test label.
-After store setup, add employee names and PINs before counter work.
-Every new sale and return records the authenticated employee. Keep your
-PIN private; entering someone else's name in a note does not sign them in.
-
-MOVE AN UNFINISHED SALE
-Finish or review waiting scans on the original register first. Only saved
-items move with the sale; a waiting scan list stays in its original window.
-Sign in at the other register with your own PIN. Open Register, then
-Unfinished sales. Check the saved register name, items and total.
-Choose Move here. The old register stops editing that same sale.
-Continue sale opens a saved sale already at this register.
-The person who finishes payment is recorded on the receipt. Cash counts
-toward this register's drawer. The drawer shift and Zebra stay with this PC.
-If a move or payment reply is interrupted, check the saved result before
-trying again. Already-paid sales open their receipt instead of charging again.
+SELL AN ITEM
+Open Register. Scan a barcode or type an item name; a scanner that sends Enter
+adds a matching item. Check the item, quantity, price and tax in This sale.
+For cash, enter the amount received, check the change, then choose
+Finish cash sale. Pressing Enter in the cash field does not finish the sale.
+Card payments are not connected. Never type card numbers here.
+If scans were waiting, use Check saved scans and review them before paying.
+If the result is uncertain, check the original sale before taking payment again.
 
 SHIP A PACKAGE
-1. Enter the sender and return address, then the separate recipient.
-   Use Returning customer or a saved recipient when appropriate. Arrow keys
-   and Enter choose a saved sender. Paste address opens an editable review;
-   choose Use before it fills the shipment. Check apartment, phone and ZIP.
-   Enter moves to the next visible field. Tab works too.
-   When a different street or city leaves an old apartment number, answer
-   the question beside that field. Use followed by the old unit adds it
-   deliberately; No apartment or suite leaves it blank. If a suggestion
-   names a different apartment, choose the correct unit shown on its button.
-   Typing the correct new unit works too.
-2. Weigh and measure every packed box. Saved size buttons fill size only.
-   Add same-size box copies dimensions; always enter the new actual weight.
-   Standard box or envelope has preloaded carrier/store choices. Use measured
-   outside sizes; inside/reference sizes require measurement. Branded boxes
-   require the matching actual packaging and service.
-   Saved sizes and box barcodes do not guess weight or contents value.
-   Add actual packing charges and international contents when needed.
-3. With a configured account, prices appear after complete details settle.
-   Choose the actual service. Markup and selected packing are included once.
-   Use carrier website prices switches to the store's existing websites.
-   Enter their final actual total for all boxes before store markup.
-4. For automatic cash shipping, choose the service, review the contents,
-   enter actual cash received and choose Record cash & buy + print labels.
-   Its exact saved payment must come first. Other payment opens Register.
-5. Check EVERY real physical label: full print, recipient, return address,
-   correct box and its tracking number. Required international documents
-   have their own print/review step. Finish only after checking them.
-   A Windows queue message does not prove the physical label is correct.
+Keep the sender's return address separate from the recipient's address.
+Check apartment/unit, ZIP, service, every packed box's weight and measurements.
+Choosing a saved box size does not supply its weight. Check the final price.
+Take the linked payment before buying labels. With automatic shipping, use
+the displayed payment-and-label action. With a carrier website, enter the
+actual carrier price, take payment, then buy there and save all tracking details.
+Automatic shipping needs the store's approved, connected carrier account.
+To replace a misprint, reprint the original saved label; do not buy it again.
+A request to void unused postage is separate from refunding the customer.
+Ask the owner if a purchase or void is waiting or its result is unknown.
 
-For website shipping: collect the shown payment in Register, buy and print
-all labels on the carrier website, then record tracking and save completion.
-Never buy postage again just to reprint a saved label.
+RECEIVE A RETURN
+Open Returns and choose A shipping label for an attached prepaid label.
+Check each package's carrier and tracking, then Receive packages and give
+the store receipt. For a QR/return code, follow the network named in the
+customer's instructions; ShipSimple cannot redeem every partner-only code.
+Use Printing & packing charges > Take payment for linked store fees.
+A store receipt is not a carrier scan or a retailer's refund confirmation.
+For a refund of a store sale, find the original in Saved sales and use the
+permitted refund action. Do not create an unrelated negative sale.
 
-REGISTER AND UNFINISHED SALES
-Click Scan barcode or type item name, then scan the product. A scanner set
-to finish with Enter adds it. A bare number without Enter stays in the field.
-The scan list shows saved, waiting and need help counts. Keep scanning
-while a save runs; the queue keeps them in order. If it stops, check its
-saved result with Check saved scans before retrying. After locking, the
-original employee can use Resume my waiting scans. A full queue asks you to
-wait and rescan the new item; it does not silently accept more scans.
-Do not leave unresolved scans.
-Add only this customer's items. Enter the money actually received, check
-the total and change, then deliberately choose Finish cash sale. Pressing
-Enter inside the cash amount does not finish a sale. Keyboard users can
-Tab to the Finish cash sale button and press Enter or Space.
-Cards are not connected. Never type card details here.
-A shipment, mailbox or invoice opens its matching sale. Other unfinished
-sales remain saved. Unfinished sales shows items, dates, totals and register names.
-Starting New sale does not discard another unfinished sale.
-To move an unpaid saved sale, open Unfinished sales on the next register
-and choose Move here. Stop using the old counter for that sale.
-Start cash drawer shift records actual money already inside, including
-the change float. Enter 0 if empty. A supervisor handles drawer counts.
-Saved sales finds receipts. Authorized staff handle refunds. A register
-refund does not cancel postage or obtain a carrier refund.
+MAILBOXES, HELD PACKAGES AND CARRIER PICKUP
+Use Mailboxes for rentals and renewals; pay the saved linked charge in Register.
+Use Incoming packages for packages held here. Check the customer/authorized
+collector and settle required charges before handing a package over.
+After an employee switch, check pickup identity again; it is not carried over.
+Use Carrier pickup to record outgoing packages handed to the carrier.
+Recording a handover does not prove that the carrier has scanned a package.
 
-RETURNS AND DROP-OFFS
-Choose Returns in the top bar, then choose what the customer brought.
-For A shipping label, scan each box's actual attached prepaid label.
-Enter adds the box; it does not receive it yet. Check the carrier printed
-on the label. Use one carrier per batch, up to 20 boxes.
-The supported FedEx 34-digit format beginning 100 and the Code 128 scanner
-prefixes ]C0 and ]C1 can be read directly. Other full barcode formats may
-need the readable tracking number. If a code is not supported, use that
-number printed on the same label. Never invent or shorten a number.
-Tick the label check only after comparing every box. Receive packages saves
-the custody record. Print drop-off receipt gives the customer a store receipt.
-That receipt is not carrier acceptance or a retailer refund.
-If the save reply is interrupted, use Check saved return before starting again.
-For A QR code or return code, follow the approved system named in the
-customer's instructions. A code for another store cannot be accepted as a
-normal shipping label. ShipSimple does not redeem partner-only QR codes.
-No return started yet shows help; the customer uses their own retailer login
-on their phone. Never ask them to enter their password into ShipSimple.
-To charge for printing or packing, open Printing & packing charges on the
-received return. Add label printing, packing work or saved boxes and supplies.
-Review the prices and total, choose Add to cart, then Take payment.
-The register opens that return's saved sale; no retyping is needed.
-Back to return brings you to the same record. Reopening it shows its saved
-cart or paid receipt. An unrelated unfinished sale is kept separately.
-The Current sale panel also shows the saved cart beside the shipping form.
-Owners can save usual printing and packing prices in Store settings >
-Items & payments > Usual printing & packing prices. Blank prices stay unset.
-Printing and packing work use the store's Services tax setting; supplies
-use their saved item tax category. Shipping markup does not apply to these fees.
+LEAVE OR MOVE UNFINISHED WORK
+Use Switch employee for the next person, or Lock register when stepping away.
+These actions do not clock you out. Ordinary unfinished typing may remain in
+this window; do not assume it survives closing the browser or restarting.
+“Draft saved” confirms a store-saved draft. Use your own PIN to continue it.
+Private drafts may be hidden from other employees or restricted by role.
+Before moving a sale, resolve waiting scans. On the receiving PC, sign in and
+use Register > Unfinished sales > Move here. Only saved sale items transfer;
+unsaved fields and waiting scans do not. The receiving drawer stays local,
+and the employee who finishes the sale is recorded on that payment.
 
-FIND A SETTING
-The owner opens More tools > Store settings and enters the owner PIN.
-Choose Your store; Shipping; Items & payments;
-Mailboxes & customers; Staff & equipment; or Reports & backups.
-Or use Find a setting and type logo, printer, tax, mailbox, PIN or backup.
-Choose the task, change only what is needed and use its Save button.
-Back returns to settings and keeps unfinished fields while the window is open.
-Back to counter closes settings and locks owner access.
-
-RECEIPT LOGO
-The owner can add a logo in Store settings > Your store > Receipt logo.
-Choose an image, check the preview and Save logo. Remove logo returns to
-plain receipts. All connected registers use the shared saved logo.
-Receipt printing is still an explicit browser Print or PDF action. Check a
-physical sample on the actual receipt printer before using it for customers.
-The logo does not change payment totals, shipping labels or retail stickers.
-
-ITEMS & STOCK
-More tools > Items & stock. Unlock owner access to edit prices or counts.
-Add an item, scan/type its barcode, enter its selling price and save.
-Create a store barcode if needed. Save before making its barcode label.
-Print barcode sticker beside a saved item opens its sticker preview.
-Choose the size loaded in this register's Zebra: 2 x 1, 2.25 x 1.25,
-3 x 2 or 4 x 6 inches. Set Number of stickers from 1 to 100; each newly
-opened item starts at 1. Confirm the stock, then use the Print button showing
-that quantity. The browser remembers your size, not a bulk print quantity.
-The actual sticker includes barcode bars and the readable number. The browser
-preview is approximate. Check and scan a physical sample before a large batch.
-A barcode that needs more room asks for a wider sticker; it is never shortened.
-Reload 4 x 6 labels before shipping. Back to items returns to the inventory.
-If a batch result is uncertain, some or all stickers may already have printed.
-Check the Windows queue and the output before another batch. Nothing retries
-automatically. A queued batch is not proof every physical sticker printed.
-Type a Store category while adding an item, or choose a saved category.
-Manage categories adds/renames groups; categories also filter Register items.
-Save & add another keeps only the category for the next blank item. An unknown
-barcode offers Add this barcode. Click a stock count to change its quantity.
-For many items: Import inventory > Download inventory template. Fill it in,
-save as CSV, upload and review changes before saving. Keep barcode cells
-as Text in Excel so starting zeros remain.
-For updates, export first and keep Item IDs. Omitted items remain saved;
-blank optional cells keep existing values. Stock quantities are real counts.
-If inventory changed elsewhere or a save is unclear, Check saved items
-before trying again. Supplier orders & deliveries records counted incoming stock.
-Register item lists update while you work without clearing your typing.
-If a price or tax changes, review the new total before taking payment.
-
-MAILBOXES
-Your mailbox wall appears automatically from your saved mailbox numbers.
-Choose a door to rent that box or open its current customer. Colors and words
-show Available, Rented, Payment needed or Renewal due. Package counts come
-from saved incoming records; ordinary letters are not counted.
-The owner can Arrange wall to set boxes per row, move doors or add gaps.
-Save wall shares the layout; it does not change customers or payments.
-Choose List for the original detailed search, including closed rentals.
-More tools > Mailboxes. The owner uses Mailbox setup to add physical numbers
-and prices. A reviewed range such as 101-120 adds one mailbox size at a time.
-Choose month/year rental periods and enter the full-period price.
-Rent the mailbox, enter the customer, then pay its saved charge in Register.
-Unpaid rentals stay reserved. Review agreement and identity paperwork
-separately; payment does not complete paperwork.
-Renewals due lists people to follow up with. Preparing renewal does not
-extend the paid period until its exact Register charge is paid. A refunded
-rental payment needs owner review. Automatic card billing is not connected.
-Idle lists update from the shared store. If a record changes while you type,
-your unfinished details stay in place. Show latest details opens the current
-record after you choose whether to keep your changes. A charge already paid
-at the other register opens its saved receipt; do not take payment again.
-
-INCOMING PACKAGES
-More tools > Incoming packages. Receive the package and record its shelf.
-For several packages, Save & add another for this customer keeps the customer,
-carrier and shelf. Enter a NEW tracking number. Change customer starts blank.
-Search updates while typing; shelf barcode Find still works. Check identity and authorized
-pickup names using store policy. Settle any current charge before handover.
-If a signature is required, ask the person to draw on screen. The owner can
-allow Type their name instead in Package storage prices. When enabled, the
-typed name must match the authorized pickup person. Confirm their agreement
-to use and save the signature. Switching
-employees keeps the signature draft, but the next employee must check
-identity again. Record the actual pickup once. Forwarding starts at the customer's mailbox;
-review their written instructions, complete the ordinary paid shipment, then
-record the actual outgoing handoff separately. Labels alone do not release
-packages from store custody.
-
-TIME CLOCK
-Open Time clock. If there are no names yet, Set up staff names leads the
-owner directly through unlock and first-person setup.
-Choose your own name and enter your PIN. A sole active name
-is already selected. Opening the clock does not start or end your shift.
-Check your name and status, then choose Clock in, Start/End break or Clock out.
-On break for counts up from your saved break start; reopening does not reset it.
-Back to counter and Change person do not clock you out. Your time records
-opens older entries only when needed. Ask the owner to correct a missed time.
-If a connection reply is interrupted, check the shown status before retrying.
-
-OTHER WORK
-Customers & invoices: save contact details only with permission. An invoice
-is not payment. Open the invoice, choose today's amount and pay in Register.
-Print / copy / scan calculates a price. After payment, do the work on the
-store's equipment, then mark it finished. It does not control that equipment.
-Labels & tools prepares store labels or prints a supported existing label.
-It does not buy postage. Review the preview and original before printing.
-
-CHECK DEVICES
-More tools > Check devices names this PC and helps check the scanner,
-local Zebra, receipt printer and cash drawer. Scan a product and compare
-the number; it does not add an item. Confirm actual printed tests yourself.
-Drawer opening is manual. Last confirmed is a saved check, not live monitoring.
-
-REPORTS AND READY-MADE MESSAGES
-More tools > Reports shows sales, refunds, item history and current stock.
-Choose Today, This week, This month or your dates, then View report.
-In Items & stock, View item report opens that product's saved history.
-The owner or a supervisor must unlock private reports.
-Store settings > Ready-made emails & receipt messages supplies useful text.
-Preview examples without sending. Receipt messages have three ready choices.
-Save is needed to keep a change. Ask the owner about actual email delivery.
-
-SETTINGS AND HELP
-More tools > Store settings has six groups and Find a setting search.
-Back to counter stays visible while contents scroll. It locks owner
-access. Help & practice has larger controls, colors, number pad and a safe
-sample workspace. Practice creates no real postage or physical printing.
-The owner handles backups, records, staff access and connected services.
-
-IF SOMETHING STOPS
-Payment unclear: check Saved sales before taking money again.
-Postage unclear: open Shipment history; ask the owner to check the original
-carrier account. A lost response does not mean another purchase is needed.
-Printing unclear: check the Zebra and Windows queue before another copy.
-Do not delete records to clear an error or a purchase hold.
-
-RETURN HELP
-If a field needs attention, ShipSimple points to it. Correct that field and continue.
-Back to return keeps the entered boxes while you print supplied labels.
-Check the actual printed labels before checking the label confirmation.
-View package & carrier handoff keeps the initials you just entered. Staff notes are shown in the saved return.
-Cancel this received return is only for correcting a local receive record; it does not refund the retailer or cancel postage.
-Large receipts can use more than one page. The tracking pages repeat their drop-off reference.
-
-EASIER DAILY SHORTCUTS
-Choose the cart at the top to open the current sale directly.
-Help & practice has buttons for shipping, returns, Register and mailboxes.
-After receiving a return, Print receipt is above optional printing and packing fees.
-Item Save and Cancel stay reachable while you scroll.
-In item reports, scan a full barcode or type the complete item name.
-
-PRINTERS & EQUIPMENT
-Open More tools > Printers & equipment. Choose Scanner, Shipping label
-printer, Receipt printer or Cash drawer. Follow one check at a time.
-Confirm a result only after checking the actual number, paper or drawer.
-If it did not work, use the help on that screen and try again.
-These saved checks are confirmations by staff, not automatic connection tests.
-
-KEEP UNFINISHED DETAILS
-Customer, invoice and prepaid drop-off forms ask before discarding changes.
-Keep editing returns to the same fields. Leave without saving discards them.
-Lock or Switch employee keeps ordinary unfinished details in this browser window.
-Save a new record before closing the browser.
-
-PACKING COUNTS, BACKUPS AND RECEIPT PAPER
-The owner can link a packing charge to an item in Items & stock.
-A paid charge uses one of that item. Unpaid sales do not use stock.
-Only restock unused supplies that actually go back on the shelf.
-The old Packing stock tool is a separate manual count.
-
-Receipts offer Letter, 4 x 6, 80 mm roll and 58 mm roll.
-This PC remembers its paper choice; choose the correct printer in Windows.
-
-In Back up store records, the owner can keep an extra encrypted copy on
-another connected drive and choose Test recovery safely. The safe test
-does not replace active records. Keep the backup password separately.
-Daily backups need ShipSimple running.
-
-YOUR STORE AND POSTAGE PRICES
-Your company name and saved receipt logo appear at sign-in and the counter.
-The owner can change the store look in Store settings.
-Postage prices opens the saved USPS retail reference and your store shipping
-price guide. It is not a live shipment quote. Check the effective and checked
-dates. Find prices on the shipping screen for an actual package.
-
-PACKAGES HERE AND CARRIER PICKUP
-Packages here lists the physical boxes you have received, including returns
-and customer holds. Tracked boxes keep their tracking numbers and recorded stage.
-Saved labels need a physical check-in before they count as boxes in the store.
-Carrier pickup lists outgoing boxes ready for the driver. Review the selected
-boxes and record the actual handover. A staff handover is not a carrier scan.
-
-CORRECT A SHIPPING LABEL
-Open the saved shipment. Choose only the original boxes that need another
-label, check the printer and Windows queue, and confirm the copy is for the
-same boxes. No new postage is bought. Check the actual printed result.
-Ask the owner to request cancellation of unused postage. Every box must be
-unused, still here, and have its old labels removed. Carrier approval and any
-credit must be checked separately. Customer refunds use the original receipt.
-
-PRINT MERCHANDISE PRICE TAGS
-Open Items and stock. Choose the saved item and Print price tag. Choose the
-label size and number of copies. A barcode needs a saved barcode number;
-scan a sample before making a batch. This does not print shipping postage.
-
-CONTENTS AND CUSTOMS
-Ask what is inside the package. Choose Ordinary items only when sure.
-Batteries, liquids, aerosols and other flagged contents need a carrier review.
-For international goods, describe the actual items, quantity, value, weight
-and country of manufacture in each box. Copy repeated items when useful.
-Never guess tariff codes, export filings or restricted-goods approval.
-
-CAPACITY AND RECOVERY (OWNER)
-Store setup shows counts and warnings before saved-record limits. A full
-employee audit allows checked maintenance sign-in and owner tools, while
-sales and clock changes remain paused. Open Saved history & space and choose
-Keep earlier history and make room. Original records are kept. Make a full
-backup on another drive. Never delete protected files to clear a warning.
-If a supported recovery budget is full, ask for a capacity review.
-
-SOFTWARE CHECKS AND STORE CHECKS ARE DIFFERENT
-Practice and automated tests use synthetic data. Before store use, test
-the actual scale, each printer, drawer, network failover and approved
-carrier accounts. Cards and automatic rent billing remain unavailable
-until the real payment provider is connected and tested. Unknown equipment
-is not automatically compatible merely because a setup option is present.
-
-SAVED HISTORY AND RETIRED ITEMS
-Owner: Store settings > Reports & backups > Saved history & space.
-Keep earlier history and make room keeps original records; it does not delete them.
-Employee history is kept automatically as working records fill. At a pause,
-the owner can use Review saved history. PIN sign-in itself never archives records.
-
-Items & stock > Retired items finds earlier products. Stop selling an item and
-make sure its stock is zero before choosing Retire item. Finish open sales,
-stock orders, invoice obligations and packing links first. Restore brings back
-the same item stopped, ready for owner review. Old refunds may return stock to
-a retired item; it remains unavailable for sale until restored and enabled.
-
-All connected registers share these records. Each keeps its own drawer and
-printer. Use a verified backup on another drive. Archiving does not replace a
-backup or permit unlimited record growth. Ask for a review before a recovery
-budget is reached; never remove protected history files to make space.
+END THE DAY OR GET HELP
+Count each physical drawer separately. An authorized person opens
+View / close cash drawer, enters the actual count and a closing note as needed,
+then deliberately chooses Save count & end drawer shift.
+More tools contains Store settings, Printers & equipment and other tools.
+Use Help & practice for sample work, not a real payment or hardware test.
+If a scale has no usable reading, use a checked manual weight. If printing
+fails, check this register's printer/stock and the original saved job first.
+Tell the owner about missing equipment, uncertain money/postage, unexpected
+counts or a lost main-PC connection. Do not delete records or start a new store.
