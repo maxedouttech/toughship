@@ -33,6 +33,17 @@ and all five fixture ports closed normally. Run roots and failed evidence were
 retained. No manual cleanup or production-record reads were performed by this
 component run.
 
+A separate current-source first-launch cohort passed 45/45 browser assertions.
+It booted four genuinely empty temporary stores with the normal Windows DPAPI
+storage and staff policy, without seeded employees or owners. The actual UI
+created an employee PIN, required that employee's sign-in, advanced to prices
+and tax, and recovered setup after Finish later and partial settings success.
+Source, tests and runtime stayed identical; the QA evidence retained its exact
+original registered scope. The owned browser and ports closed normally and the
+existing fixture removed only its checked synthetic child directory. Its outer
+run root remains retained. Outside services and physical devices were blocked.
+This exercised source, not the final extracted package.
+
 An independent source review found no concrete blocker. Holding an accepted
 non-session payment or label result, and an independent same-PIN server-lock
 deadline control, remain optional additional component coverage. No live carrier,

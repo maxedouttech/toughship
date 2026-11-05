@@ -41,5 +41,33 @@
   },
   "fullReleaseAcceptance": false,
   "liveAcceptance": false,
-  "manualCleanup": false
+  "manualCleanup": false,
+  "freshFirstSetup": {
+    "sourceHead": "b9a91595d728888b6c9f719b9457cb223f2d4bae",
+    "proof": "output/session-firstsetup2402-r1/proof.json",
+    "sha256": "53c2f62c3b12515a7834a685b92e9ac27da6aea89d8664a3bc652726fa993172",
+    "passed": 45,
+    "failed": 0,
+    "originalScope": {
+      "format": "shipsimple-isolated-test-scope-v1",
+      "nonce": "8a4d2112-21a5-466c-a3c8-f529418a51eb",
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-hUVIPn",
+      "identity": {
+        "device": "1991382611",
+        "inode": "2251799816449086",
+        "birthtimeNs": "1793849634056560000"
+      },
+      "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-hUVIPn\\.shipsimple-test-scope.json",
+      "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\test-scope-streamline2402\\scripts\\test-safety\\preload.mjs"
+    },
+    "sourceAndTestsStable": true,
+    "actualWindowsDpapi": true,
+    "freshStoreCount": 4,
+    "outsideAndPhysicalEffects": 0,
+    "ownedPortsClosed": true,
+    "ownedFixtureLifecycleOnly": true,
+    "rootRetained": true,
+    "extractedPackage": false,
+    "fullReleaseAcceptance": false
+  }
 }
