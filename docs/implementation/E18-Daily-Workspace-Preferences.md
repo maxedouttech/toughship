@@ -1,6 +1,6 @@
 # E18 shared daily workspace preferences
 
-This checkpoint adds the protected preferences and API only. The counter keeps its existing navigation until the separately tested layout controller is implemented. No workspace choice is permission, owner approval, a cart claim, or a return-to-task authorization.
+This document records the protected preferences and API design. The separately implemented layout controller and its current development evidence are described in [Daily workspaces](E18-Daily-Workspaces-UI-Source.md). No workspace choice is permission, owner approval, a cart claim, or a return-to-task authorization.
 
 This preserved backend checkpoint has historical 108/108 Node/API evidence on the earlier 2.40.0 development source, before the later test-storage safety union. That result is not current acceptance for the merged feature/safety source. The preserved output is `output/e18-backend/final-proof.json` and `final-node.tap`; no test has been rerun during this source checkpoint or merge preparation. Current guard parity and fresh source-bound verification remain required before any release or UI acceptance claim.
 
