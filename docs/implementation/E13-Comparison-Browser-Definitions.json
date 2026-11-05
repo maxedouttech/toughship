@@ -12,8 +12,8 @@
     },
     {
       "path": "tests/retail-comparison-e13-browser-flow.mjs",
-      "bytes": 21557,
-      "sha256": "fc3f1594c1b4b8b15d53c16a23df1076e1aa065b04fe3d86f7d263436acbe6c5"
+      "bytes": 21582,
+      "sha256": "f529f5f83f0804c9fa14aba4f5876b38bea280c8777c74d087fb2f4ddaf22eeb"
     },
     {
       "path": "tests/retail-comparison-e13-browser-run.mjs",
@@ -42,8 +42,8 @@
     },
     {
       "path": "dist/reports-hub-ui.css",
-      "bytes": 14019,
-      "sha256": "0f02b6f160668865c1d4c563ae28b12985338da328a8cf3670e747f176380e36"
+      "bytes": 14670,
+      "sha256": "4559d5b20f004afc36dc33136eadda09f38e18c165eec82dc2bf12f0c0591b95"
     }
   ],
   "profiles": [
@@ -100,7 +100,7 @@
     "javascriptParser": false,
     "nodeTestsOnMergedSource": false,
     "qaProvision": false,
-    "browser": "First50 attempt on59ff989 STOPPED public11pass/1fail at CSV assertion, later profilesunrun; this new byte-observer source is UNRUN. See E13-Comparison-Browser-First-Attempt.json.",
+    "browser": "Two stopped attempts:59 public11/1,8b90 public16/1 geometry; privacy/URL unrun. Current CSS/diagnostic source UNRUN.",
     "newFixture": false,
     "nativeBusiness": false,
     "provider": false
@@ -116,6 +116,7 @@
     "knownFailureLimit": "hold.ready does not reject an unexpected route.fetch/non2xx failure, so it can wait until existing180s CLI limit; cannot falsepass, no new timeout/framework introduced.",
     "blobBytes": "Actual blob.arrayBuffer Uint8Array with actual Blob.size/buffer.byteLength; exact full comparison against TextEncoder(expectedAPIcsv), BOM preserved. Ordinary schema oracle explicitly requires EFBBBF bytes and original decoded column prefix. No trim/normalization/CSV change;50 labels unchanged.",
     "thirtyDayColumns": "Named Sales after refunds row in FIRST summary table; exact currenttd1 $4.04/prior2 $0.00/change3 $4.04 instead of incorrect unique-text cardinality. Same label/count; production/periods/totals unchanged.",
-    "nonpositivePriorLabel": "One-day previous date contains the original refund, so it is negative, not empty. Label now says nonpositive previous amount. Assertion/fixture/count remain exact."
+    "nonpositivePriorLabel": "One-day previous date contains the original refund, so it is negative, not empty. Label now says nonpositive previous amount. Assertion/fixture/count remain exact.",
+    "narrowPresentation": "Comparison-only screen max620px :has(.rh-comparison-controls): hide only decorative workspace picture/kicker/staticdescription, headingcopy block, title24px, headerpadding14x16/marginbottom16. Close/touchsizes/form/calendar/status/amounts/desktop/ordinaryreports/guards unchanged. Existing550x760 oracle unchanged, geometry flags now retained."
   }
 }

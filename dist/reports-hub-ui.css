@@ -57,3 +57,12 @@ html.reports-hub-print,html.reports-hub-print body{background:#fff!important;col
  html[data-counter-theme=dark] #reports-hub-dialog .rh-comparison-bar.prior{background:transparent;border-color:#8bdbc7}
  @media(max-width:620px){#reports-hub-dialog .rh-comparison-fields{grid-template-columns:minmax(0,1fr);gap:6px}#reports-hub-dialog .rh-comparison-bar-row{grid-template-columns:70px minmax(0,1fr);gap:8px}#reports-hub-dialog .rh-comparison-track{grid-column:1/-1}#reports-hub-dialog .rh-comparison-chart{padding:14px}}
 }
+
+/* Keep the comparison choices and primary action visible on narrow screens.
+   Only the repeated decorative workspace introduction is condensed. */
+@media screen and (max-width:620px){
+ body.cs-shell #reports-hub-dialog:has(.rh-comparison-controls) .rh-head{padding:14px 16px;margin-bottom:16px}
+ body.cs-shell #reports-hub-dialog:has(.rh-comparison-controls) .cw-heading-copy{display:block}
+ body.cs-shell #reports-hub-dialog:has(.rh-comparison-controls) :is(.cw-heading-picture,.cw-heading-kicker,.cw-heading-description){display:none}
+ body.cs-shell #reports-hub-dialog:has(.rh-comparison-controls) .rh-head h2{font-size:24px;line-height:1.25}
+}
