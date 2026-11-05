@@ -23,7 +23,7 @@ test('unrelated retail refund preserves paid proof; a partial original packing r
  const result=await readShippingPaymentStatus(onlyReader(f.register),f.job,trusted);assert.equal(JSON.stringify(result.payment),JSON.stringify(f.register.shippingPayment(f.job)));assert.deepEqual(result.payment,{paid:false,saleId:f.sale.id,fulfillmentStatus:f.register.read().fulfillments[f.job.id].status});
 });
 test('valid original group/quote/amount mismatches stay false rather than claiming an unpaid new receipt',async()=>{
- const f=await paymentFixture();for(const patch of [job=>job.quoteId=randomUUID(),job=>job.customerTotalCents++,job=>job.shipment.packages[0].weight.pounds++]){const job=structuredClone(f.job);patch(job);assert.equal(JSON.stringify((await readShippingPaymentStatus(onlyReader(f.register),job,trusted)).payment),JSON.stringify(f.register.shippingPayment(job)));}
+ const f=await paymentFixture({multi:true});for(const patch of [job=>job.quoteId=randomUUID(),job=>job.customerTotalCents++,job=>job.shipment.packages[0].weight.pounds++]){const job=structuredClone(f.job);patch(job);assert.equal(JSON.stringify((await readShippingPaymentStatus(onlyReader(f.register),job,trusted)).payment),JSON.stringify(f.register.shippingPayment(job)));}
 });
 test('a validated uppercase original sale preserves the established false DTO and exact spelling',async()=>{
  const f=await paymentFixture(),state=f.register.read(),upper=f.sale.id.toUpperCase();state.sales[upper]={...state.sales[f.sale.id],id:upper};delete state.sales[f.sale.id];state.carts[f.sale.cartId].saleId=upper;state.fulfillments[f.job.id].saleId=upper;validateRegisterState(state);
@@ -70,8 +70,8 @@ test('normal reads use the exact sale relation and never require current catalog
 });
 test('empty/refused awaits check original access and never return an old no-fulfillment result',async()=>{
  const f=await paymentFixture({paid:false}),reader=await f.register.financialSnapshot(trusted),gate=deferred(),entered=deferred();let allowed=true;
- const pending=readShippingPaymentStatus(null,f.job,{authorizeNow:()=>allowed,reader:{...reader,get:async(...args)=>{entered.resolve();await gate.promise;return reader.get(...args);}}});await entered.promise;allowed=false;gate.resolve();await assert.rejects(pending,{code:'REGISTER_READER_ACCESS_CHANGED'});
- let checks=0;await assert.rejects(readShippingPaymentStatus(null,f.job,{authorizeNow:()=>{checks++;return false;},reader}),{code:'REGISTER_READER_ACCESS_CHANGED'});assert.ok(checks>0);
+ const pending=readShippingPaymentStatus(null,f.job,{authorizeNow:()=>allowed,reader:{...reader,get:async(...args)=>{entered.resolve();await gate.promise;return reader.get(...args);}}});await entered.promise;allowed=false;gate.resolve();await assert.rejects(pending,{code:'STAFF_SIGN_IN_CHANGED',status:409});
+ let checks=0;await assert.rejects(readShippingPaymentStatus(null,f.job,{authorizeNow:()=>{checks++;return false;},reader}),{code:'STAFF_SIGN_IN_CHANGED',status:409});assert.ok(checks>0);
 });
 test('a sale/refund read ending under another employee or changed original head refuses; a fresh read retains the same accepted UUID',async()=>{
  const f=await paymentFixture(),reader=await f.register.financialSnapshot(trusted),entered=deferred(),release=deferred(),before=f.register.read();
