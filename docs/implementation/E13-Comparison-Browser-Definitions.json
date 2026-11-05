@@ -7,13 +7,13 @@
   "files": [
     {
       "path": "tests/retail-comparison-e13-browser-fixture.mjs",
-      "bytes": 5347,
-      "sha256": "16809ee9752390dd4c6b99700847f72e708967cec8cb44568f35492655852a0f"
+      "bytes": 5524,
+      "sha256": "f01f6d0cb2bac1db927f065859385b2425ecbddd445190ba9b9efdfce556560b"
     },
     {
       "path": "tests/retail-comparison-e13-browser-flow.mjs",
-      "bytes": 20669,
-      "sha256": "fb2f65ba2bd6e63bfb89597ac31d0663b760a2ab6b87bfc84ca0455d18203aa9"
+      "bytes": 20425,
+      "sha256": "f94723747de468c74c58447e36f0be1e4aa76626a801b4693a416eddf69d7c8a"
     },
     {
       "path": "tests/retail-comparison-e13-browser-run.mjs",
@@ -106,5 +106,11 @@
     "provider": false
   },
   "previous31": "Historical40613ad/a9 component31/31 with qualified separate closure55a0696; not reused as proof for this merged browser/source union.",
-  "requiredFuture": "Parent finite source/import/constructor/observer/copy review BEFORE any parser/QA/fixture/browser execution; fresh source/test/runtime/QA identity/proof/closure with actual counts governs."
+  "requiredFuture": "Parent finite source/import/constructor/observer/copy review BEFORE any parser/QA/fixture/browser execution; fresh source/test/runtime/QA identity/proof/closure with actual counts governs.",
+  "sourcePeerCorrections": {
+    "execution": "NONE; source-only review before parser/QA/fixture/browser",
+    "policy": "Remove unsupported enabled:false POST; retain reviewed enabled policy and use a freshly signed-in authorized supervisor/owner for all remaining controls. No production/policy/oracle change.",
+    "status": "Copy reviewed E10 pattern: reauthenticate fixed original synthetic Main supervisor and owner before base protected release-evidence GET after policy revisions invalidate Main authVersion. Never adopt browser actor; third-client scope untouched.",
+    "literalChecksUnchanged": 50
+  }
 }
