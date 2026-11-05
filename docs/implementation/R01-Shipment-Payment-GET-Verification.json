@@ -1,0 +1,88 @@
+{
+  "format": "shipsimple-shipping-payment-get-focused-verification-v1",
+  "applicationBase": "f528974e25f64d30fb297818544a9c85cafedfa9",
+  "productionCheckpoint": "3ac65a52dd7638df87a371808fa2bd4c78ea982a",
+  "protocolCheckpoint": "b1fdf5294d230ef8ee2485f913dd4c511d686aa1",
+  "executedCheckpoint": "12f23e30168e7247cbd533af9a5a8ba32f4a9900",
+  "productionUnchangedSinceSourceReview": true,
+  "runtime": {
+    "version": "v24.22.1",
+    "path": "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241/runtime/node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "command": [
+    "scripts/test-safety/launch.mjs",
+    "tests/shipping-payment-r01-proof.mjs",
+    "shipping-payment-r01-3ac65a5-proof2"
+  ],
+  "executedTests": [
+    "tests/shipping-payment-reader-r01.test.mjs",
+    "tests/shipping-payment-get-r01.test.mjs",
+    "tests/shipping-payment-main-r01.test.mjs"
+  ],
+  "testNodeArguments": ["--test", "--test-reporter=tap", "--test-timeout=60000"],
+  "counts": {"tests": 41, "pass": 41, "fail": 0, "cancelled": 0, "skipped": 0},
+  "runnerPid": 30240,
+  "nativeTestPid": 80084,
+  "nativeExitCode": 0,
+  "nativeSignal": null,
+  "nativeExitRecordedBeforeParsing": true,
+  "finishedAt": "2026-11-05T04:40:59.883Z",
+  "binding": {
+    "sourceFiles": 827,
+    "testFiles": 1095,
+    "explicitHarnessFiles": 4,
+    "sourceTestsRuntimeHarnessStable": true,
+    "beforeAndAfterBinding": "b6f15ba023ce1e35c31afeaaa81bac6f161ecde2fe79f493cf30372c2971cafe",
+    "beforeAndAfterFileSha256": "97d74227cde3d33e9b4d094b88e788efb3965d514a4b8f068b3d489e761c62c0"
+  },
+  "rawEvidence": {
+    "directory": "output/shipping-payment-r01-3ac65a5-proof2",
+    "proofSha256": "65b1bd357a8b4641cf90d10ba38aef0bf393b053e1e41e6057dcb6ffa7913724",
+    "nativeExitSha256": "e3731d545cd4fb7c451a25c0201337f34b5df4e5e2dd0de8ce60bd7f77f5059d",
+    "stdoutSha256": "c2c1dcf0686d51a3143a38121f374e5c0a622aab3d928ab60c89e9e2b09ad902",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "testStorageScope": {
+    "format": "shipsimple-isolated-test-scope-v1",
+    "nonce": "f2b54b39-a4e4-40eb-a014-a61fcb423c2a",
+    "root": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-pUneRa",
+    "identity": {"device": "1991382611", "inode": "1125899909619269", "birthtimeNs": "1793853653753003800"},
+    "rootRetained": true,
+    "normalClosedMarkerClaimed": false
+  },
+  "shutdown": {
+    "nativeTestChildExitedNormally": true,
+    "centralLauncherExitCode": 0,
+    "actualMainFixturesAwaitedServerCloseInAfter": true,
+    "independentCimOwnedRunnerChildDescendantAndTestCommandNodeCount": 0,
+    "manualCleanupOrProcessTermination": false
+  },
+  "firstRunPreserved": {
+    "directory": "output/shipping-payment-r01-3ac65a5-proof1",
+    "proofSha256": "22bf040ca28f59887d43da328d024f0e6ce59df5a58aaa2f914469b2dc0cc9b8",
+    "counts": {"tests": 41, "pass": 39, "fail": 2, "cancelled": 0, "skipped": 0},
+    "nativeExitCode": 1,
+    "sourceTestsRuntimeHarnessStable": true,
+    "root": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-B9IRvj",
+    "rootRetained": true,
+    "inspection": [
+      "A geometry mutation indexed the single-box fixture's absent packages array before either payment oracle was invoked. The same three geometry/quote/amount comparisons now use a genuine multi-box fixture.",
+      "The existing paymentAccessOptions original-access refusal is STAFF_SIGN_IN_CHANGED409. Both assertions now require that exact code/status, rather than the wrong reader-layer error."
+    ],
+    "productionCorrectionRequired": false
+  },
+  "scope": {
+    "businessStores": "supported memory stores only",
+    "testMetadata": "registered private retained OS-temp root",
+    "loopbackOnly": true,
+    "actualMainCases": 7,
+    "outsideRequests": 0,
+    "providerPrinterOrNativeBusinessEffects": 0,
+    "newBrowserOrQaExecution": false,
+    "nativeArchivePortableOrIndependentKeyAcceptance": false,
+    "performanceAcceptance": false,
+    "wholeReleaseAcceptance": false,
+    "coldSchemaIndexPruningOrCapacityActivation": false
+  }
+}
