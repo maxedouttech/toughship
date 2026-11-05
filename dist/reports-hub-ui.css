@@ -41,3 +41,19 @@ html.reports-hub-print,html.reports-hub-print body{background:#fff!important;col
 }
 
 @media screen{html[data-counter-large=true] body.cs-shell #reports-hub-dialog .rh-field{font-size:19px}html[data-counter-large=true] body.cs-shell #reports-hub-dialog :is(.rh-copy,.rh-choice>small,.rh-total span,.rh-result-scope,.rh-page-note){font-size:18px}html[data-counter-large=true] body.cs-shell #reports-hub-dialog :is(.rh-button,.rh-field input,.rh-field select){font-size:20px;min-height:56px}}
+
+/* Completed-period comparison uses the existing local report typography/theme. */
+@media screen{
+ #reports-hub-dialog .rh-comparison-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+ #reports-hub-dialog .rh-comparison-chart{margin:24px 0;padding:20px;border:1px solid #bfd3d3;border-radius:14px;background:var(--surface,#fff)}
+ #reports-hub-dialog .rh-comparison-bar-row{display:grid;grid-template-columns:90px minmax(100px,auto) minmax(100px,1fr);align-items:center;gap:16px;margin-top:15px}
+ #reports-hub-dialog .rh-comparison-track{position:relative;height:24px;border-radius:4px;background:var(--surface-muted,#eaf3f1);overflow:hidden}
+ #reports-hub-dialog .rh-comparison-track:after{content:'';position:absolute;inset:0 auto 0 50%;width:1px;background:currentColor;opacity:.5}
+ #reports-hub-dialog .rh-comparison-bar{position:absolute;top:3px;height:18px;background:var(--accent,#176b60);border-radius:3px}
+ #reports-hub-dialog .rh-comparison-bar.prior{background:transparent;border:2px solid var(--accent,#176b60)}
+ html[data-counter-theme=dark] #reports-hub-dialog .rh-comparison-chart{background:#24414a;border-color:#688890}
+ html[data-counter-theme=dark] #reports-hub-dialog .rh-comparison-track{background:#17343c}
+ html[data-counter-theme=dark] #reports-hub-dialog .rh-comparison-bar{background:#8bdbc7}
+ html[data-counter-theme=dark] #reports-hub-dialog .rh-comparison-bar.prior{background:transparent;border-color:#8bdbc7}
+ @media(max-width:620px){#reports-hub-dialog .rh-comparison-fields{grid-template-columns:minmax(0,1fr);gap:6px}#reports-hub-dialog .rh-comparison-bar-row{grid-template-columns:70px minmax(0,1fr);gap:8px}#reports-hub-dialog .rh-comparison-track{grid-column:1/-1}#reports-hub-dialog .rh-comparison-chart{padding:14px}}
+}

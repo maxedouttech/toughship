@@ -1,0 +1,115 @@
+{
+  "kind": "unexecuted_source_definitions",
+  "base": "2291e799ecde7a93d05f9b271da9815d909f75cc",
+  "worktree": "C:/Users/maxwa/Documents/ShipSimple/worktrees/e13-report-comparison",
+  "branch": "work/e13-report-comparison",
+  "partialE13": true,
+  "sourceFiles": [
+    {
+      "path": "lib/retail-report-comparison.mjs",
+      "bytes": 11438,
+      "sha256": "28a6351719f34d01a8244bcc8028b39a1cd1ea40169e7945846c976804323758"
+    },
+    {
+      "path": "lib/retail-comparison-api.mjs",
+      "bytes": 4718,
+      "sha256": "8466950e4c89af432b1c8b500aa7dfa0d2b15224e75707e27dc9d53d1d0c304c"
+    },
+    {
+      "path": "lib/api.mjs",
+      "bytes": 111692,
+      "sha256": "aed7d8ce5a4aaf10a83a643a655e7e373c40f15ab165bc4bf47519195e6b6f95"
+    },
+    {
+      "path": "lib/register-api.mjs",
+      "bytes": 17944,
+      "sha256": "3d408d6287ce9c01a3dbf018571812e2b450f8eab4ac2b6fbef9d7b10cb281a2"
+    },
+    {
+      "path": "lib/staff-permissions.mjs",
+      "bytes": 5083,
+      "sha256": "25b6889cd8a05561d7728a4aa9274e8c40577557206024fe0ec6ba1365e8dda3"
+    },
+    {
+      "path": "lib/business-route-effects.mjs",
+      "bytes": 3942,
+      "sha256": "96777cd106097dc193ff3a9b1e8003470f5317a071d040c9432b28977125e5c2"
+    },
+    {
+      "path": "dist/reports-hub-ui.mjs",
+      "bytes": 37381,
+      "sha256": "a802b1759c72e38b1b55311b8a0a019cabc7607aa9c9c1d2a5a448de1dbd7d71"
+    },
+    {
+      "path": "dist/reports-hub-ui.css",
+      "bytes": 14019,
+      "sha256": "0f02b6f160668865c1d4c563ae28b12985338da328a8cf3670e747f176380e36"
+    },
+    {
+      "path": "tests/retail-comparison-e13.test.mjs",
+      "bytes": 9690,
+      "sha256": "dd97c7c1e12670502279bb341675e937db5fbd2eced0d2a3b564c9c866ab46f4"
+    },
+    {
+      "path": "tests/retail-comparison-e13-api.test.mjs",
+      "bytes": 11147,
+      "sha256": "08798031403f51151ac27fabe584cdf077feec4b5746de9105686730ec29877c"
+    },
+    {
+      "path": "tests/retail-comparison-e13-fixture.mjs",
+      "bytes": 5676,
+      "sha256": "474cdca1a871a0f0ed7045b56ffc815015612032d3fcee8268422f64e7e49ffb"
+    },
+    {
+      "path": "docs/implementation/E13-Completed-Comparison-Source-Plan.md",
+      "bytes": 10991,
+      "sha256": "f1e2885e1e25d1853e959658fce264ce7fd835a17c07612b492ff132ef3a7710"
+    }
+  ],
+  "entries": {
+    "tests/retail-comparison-e13.test.mjs": 16,
+    "tests/retail-comparison-e13-api.test.mjs": 15
+  },
+  "definitions": {
+    "total": 31,
+    "pure": 5,
+    "memory": 26,
+    "actualMainMemoryHttp": 10,
+    "nativeBusiness": 0,
+    "pairedTls": 0
+  },
+  "executed": {
+    "javascriptParser": false,
+    "runtime": false,
+    "test": false,
+    "imports": false,
+    "constructors": false,
+    "server": false,
+    "native": false,
+    "qa": false,
+    "browser": false,
+    "provider": false,
+    "liveStore": false
+  },
+  "runtimeCopied": false,
+  "expectedRuntime": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "futureBrowserDefinitions": "not_yet_written_or_run",
+  "sourcePeer": {
+    "agent": "draft_imports236",
+    "kind": "finite_source_only",
+    "reviewedApiSha256": "52ffd9b70589ade8b862858041a66a9236d26d079fc9b408e995e4708a51ea62",
+    "finding": "No further concrete blocker after null-prototype/exact mapping/settings boundary corrections; no execution or acceptance claimed.",
+    "lineEndingNote": "Peer read the same JavaScript with CRLF. Files normalized to the original base LF before final source freeze; no semantic change or execution."
+  },
+  "knownRemaining": [
+    "Parent source/constructor/entry review before any parser/test/native/QA execution",
+    "Future genuine3TLS UI/CSV/privacy/desktop+narrow proof",
+    "Saved views/intraday/custom periods/profit/current-cost remain excluded",
+    "Current release gates untouched/no full release acceptance"
+  ],
+  "nativeBusinessEffects": "none in proposed fixture path; explicit supported memory factories only",
+  "cleanup": "Exact owned HTTP/API close only; central roots retained; no delete/move/process kill/retry"
+}
