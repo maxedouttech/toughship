@@ -1,5 +1,5 @@
 .ach-dialog{max-width:min(960px,calc(100vw - 24px));width:960px}.ach-body{padding:0 22px 24px}.ach-dialog #account-history-status{margin:12px 22px}.ach-dialog .ca-heading{position:sticky;top:0;z-index:1;background:var(--surface,#fff)}.ach-dialog .ca-heading button{min-height:44px}.ach-lines{width:100%;border-collapse:collapse;margin:18px 0}.ach-lines th,.ach-lines td{text-align:left;padding:10px;border-bottom:1px solid #d8dde5;overflow-wrap:anywhere}.ach-dialog .ca-record{gap:16px}.ach-dialog .ca-record p{overflow-wrap:anywhere}.ach-dialog .ca-search label{display:flex;flex-direction:column;gap:6px}.ach-dialog input{min-height:44px}.ach-dialog .ca-actions{display:flex;flex-wrap:wrap;gap:10px}@media(max-width:600px){.ach-body{padding:0 12px 18px}.ach-dialog .ca-record{align-items:stretch;flex-direction:column}.ach-lines th,.ach-lines td{padding:6px;font-size:.9rem}.ach-dialog .ca-search{align-items:stretch;flex-direction:column}}@media print{.ach-dialog{display:none!important}}
 @media screen{
- .ach-dialog .ca-heading h2{flex:1;min-width:0;overflow-wrap:anywhere}
- .ach-dialog .ca-heading button{flex:none}
+ body.cs-shell .ach-dialog .ca-heading h2{flex:1;min-width:0;overflow-wrap:anywhere}
+ body.cs-shell .ach-dialog .ca-heading button{flex:none}
 }
