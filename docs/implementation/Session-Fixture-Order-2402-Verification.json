@@ -1,0 +1,214 @@
+{
+  "format": "shipsimple-session-fixture-order2402-focused-verification-v1",
+  "testedSourceCommit": "9a2bc5066eddea4da35f839600cabddc01dc1db2",
+  "parentCommit": "19133c8040be4d8fa4d71288d9c1f7cbe9aff55c",
+  "productionChanged": false,
+  "testFlowFilesChanged": 4,
+  "originalChecksRetained": true,
+  "counts": {
+    "controlled": 29,
+    "total": 101,
+    "main": 72
+  },
+  "cases": [
+    {
+      "runner": "tests/import-drafts236-run.mjs",
+      "counts": {
+        "main": 23,
+        "controlled": 14,
+        "total": 37
+      },
+      "proofPath": "output/session-fixture-order19133-proof1/imports.proof.json",
+      "proofSha256": "7c70341811c1278ac14702c645c5d0c883d10b2be41faf398599fec733cf786c",
+      "wrapperPid": 85172,
+      "nativeExit": 0,
+      "nativeExitPath": "output/session-fixture-order19133-proof1/imports.native-exit.json",
+      "nativeExitSha256": "e464924c0247e09bc6fb97817ab7048ca693a83678cdfe5382a51ce47b75b43c",
+      "fixturePid": 64680,
+      "shutdownPath": "output/session-fixture-order19133-proof1/imports.independent-shutdown.json",
+      "shutdownSha256": "a8450e10063baeea6fd3989305324444f017f9bdf6faced2be442fccab0e3d73",
+      "ports": [
+        55839,
+        55840,
+        55841,
+        55842,
+        55854
+      ],
+      "testStorageScope": {
+        "format": "shipsimple-isolated-test-scope-v1",
+        "nonce": "8b16d5ff-a34a-4adc-8ccb-4f0df6293a0a",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-3mlymd",
+        "identity": {
+          "device": "1991382611",
+          "inode": "1125899909648969",
+          "birthtimeNs": "1793861173556938000"
+        },
+        "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-3mlymd\\.shipsimple-test-scope.json",
+        "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\session-fixture-order2402\\scripts\\test-safety\\preload.mjs"
+      },
+      "registeredRootExists": true,
+      "markerExists": true,
+      "runtime": {
+        "version": "v24.22.1",
+        "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+        "platform": "win32",
+        "arch": "x64"
+      },
+      "rawSummarySha256": "74273df18e0e814561b2088ce03d4621aa96376eaa531b774e5c4be6f358be03",
+      "sourceHashCount": 768,
+      "testHashCount": 1006
+    },
+    {
+      "runner": "tests/network-renewal-r05-run.mjs",
+      "counts": {
+        "main": 9,
+        "controlled": 10,
+        "total": 19
+      },
+      "proofPath": "output/session-fixture-order19133-proof1/renewal.proof.json",
+      "proofSha256": "8b6910ba6198f797e6cdc867390c90d544f2a1d059531154b52dadf55ddd58b9",
+      "wrapperPid": 91980,
+      "nativeExit": 0,
+      "nativeExitPath": "output/session-fixture-order19133-proof1/renewal.native-exit.json",
+      "nativeExitSha256": "d7f501fc91cc3f08f1e52793fb311823c4e541886ce19ee68f0b293c0047bc79",
+      "fixturePid": 54100,
+      "shutdownPath": "output/session-fixture-order19133-proof1/renewal.independent-shutdown.json",
+      "shutdownSha256": "2203d9db7a0f79ff6351b12abe222b56bbe8861ad18a536817dfdf5968d84007",
+      "ports": [
+        56047,
+        56048,
+        56049,
+        56050,
+        56066
+      ],
+      "testStorageScope": {
+        "format": "shipsimple-isolated-test-scope-v1",
+        "nonce": "5f088918-b780-4f34-bede-20d08a7a52d9",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-VwUyvs",
+        "identity": {
+          "device": "1991382611",
+          "inode": "12384898978068732",
+          "birthtimeNs": "1793861213728670100"
+        },
+        "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-VwUyvs\\.shipsimple-test-scope.json",
+        "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\session-fixture-order2402\\scripts\\test-safety\\preload.mjs"
+      },
+      "registeredRootExists": true,
+      "markerExists": true,
+      "runtime": {
+        "version": "v24.22.1",
+        "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+        "platform": "win32",
+        "arch": "x64"
+      },
+      "rawSummarySha256": "68f5a137854ad466bcd9433aeed5bb5feeaf619dc22e6fa7346156809c4fab35",
+      "sourceHashCount": 768,
+      "testHashCount": 1006
+    },
+    {
+      "runner": "tests/catalog-identifiers-run.mjs",
+      "counts": {
+        "main": 17,
+        "controlled": 0,
+        "total": 17
+      },
+      "proofPath": "output/session-fixture-order19133-proof1/identifiers.proof.json",
+      "proofSha256": "6de56b10c342f8e3629325887ddaaba802cd0bb5c1175b8d42971d204ca72043",
+      "wrapperPid": 12276,
+      "nativeExit": 0,
+      "nativeExitPath": "output/session-fixture-order19133-proof1/identifiers.native-exit.json",
+      "nativeExitSha256": "46f478b1e27b3501ea78e6883a651191137716304976c195a4ffddfab842d9e5",
+      "fixturePid": 52816,
+      "shutdownPath": "output/session-fixture-order19133-proof1/identifiers.independent-shutdown.json",
+      "shutdownSha256": "128943f6be5679ebd1a1b7de205050141f515de74f3c9c912118f9ca240af3cd",
+      "ports": [
+        56146,
+        56147
+      ],
+      "testStorageScope": {
+        "format": "shipsimple-isolated-test-scope-v1",
+        "nonce": "ac0e6343-d0a7-470f-9224-f3168cb20990",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-Hx2bgW",
+        "identity": {
+          "device": "1991382611",
+          "inode": "11258999071223377",
+          "birthtimeNs": "1793861238037309500"
+        },
+        "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-Hx2bgW\\.shipsimple-test-scope.json",
+        "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\session-fixture-order2402\\scripts\\test-safety\\preload.mjs"
+      },
+      "registeredRootExists": true,
+      "markerExists": true,
+      "runtime": {
+        "version": "v24.22.1",
+        "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+        "platform": "win32",
+        "arch": "x64"
+      },
+      "rawSummarySha256": "5e5d10c5478a9fc545d00a56419856d1c66e2a898cbc83cb92319fb1e91cfbe1",
+      "sourceHashCount": 768,
+      "testHashCount": 1006
+    },
+    {
+      "runner": "tests/mail-source-admission-browser-run.mjs",
+      "counts": {
+        "main": 23,
+        "controlled": 5,
+        "total": 28
+      },
+      "proofPath": "output/session-fixture-order19133-proof1/mail.proof.json",
+      "proofSha256": "574c6755b57bde239bf67e276abbb7f9b3c1428393728cd20e5b02bb9a3984f7",
+      "wrapperPid": 64716,
+      "nativeExit": 0,
+      "nativeExitPath": "output/session-fixture-order19133-proof1/mail.native-exit.json",
+      "nativeExitSha256": "e324bcdacb2de33f7d3b8d5107b539af85b32ad51a9a3a4d588e00878b2c1762",
+      "fixturePid": 96880,
+      "shutdownPath": "output/session-fixture-order19133-proof1/mail.independent-shutdown.json",
+      "shutdownSha256": "17344ff6b9dbaf205653f5900330786992ec17a133349d64bb3daae559b742e8",
+      "ports": [
+        50074,
+        50075,
+        50077,
+        50078,
+        50111,
+        50114
+      ],
+      "testStorageScope": {
+        "format": "shipsimple-isolated-test-scope-v1",
+        "nonce": "1ac58165-cab7-4902-b9c2-a5386285c23e",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-LMU79X",
+        "identity": {
+          "device": "1991382611",
+          "inode": "11540474047936803",
+          "birthtimeNs": "1793861263010947200"
+        },
+        "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-LMU79X\\.shipsimple-test-scope.json",
+        "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\session-fixture-order2402\\scripts\\test-safety\\preload.mjs"
+      },
+      "registeredRootExists": true,
+      "markerExists": true,
+      "runtime": {
+        "version": "v24.22.1",
+        "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+        "platform": "win32",
+        "arch": "x64"
+      },
+      "rawSummarySha256": "de01ffb3d964288f3fc2e4e7c3a437981aa98906fa38030a0bfa4f63eb860cb0",
+      "sourceHashCount": 768,
+      "testHashCount": 1006
+    }
+  ],
+  "wholeTrackedManifestBeforeSha256": "d250460cefd88e871300ff5fc57dc25c05a7a27967440598a87d9142a46457e9",
+  "wholeTrackedManifestAfterSha256": "d250460cefd88e871300ff5fc57dc25c05a7a27967440598a87d9142a46457e9",
+  "protocolSha256": "9839ec77d4362df9806d8a1f59b47eec87e03ff03049a3a440a66a5d64cdff1e",
+  "provisionNativeExit": 0,
+  "provisionPid": 18596,
+  "provisionRootRetained": "shipsimple-test-run-jXIZvn",
+  "aggregateMetadataIssue": "Original cohort-result.actualCount is null; preserved unchanged. This supplement sums the four original official proof counts explicitly.",
+  "independentFinalOwnedProcessCount": 0,
+  "independentFinalProcessCheckUTC": "2026-11-05T06:50:33.5240220Z",
+  "manualCleanup": false,
+  "retries": 0,
+  "liveOrPhysicalAcceptance": false,
+  "fullReleaseAcceptance": false
+}
