@@ -691,5 +691,417 @@
       }
     ]
   },
-  "fixtureCorrectionExecutionSource": "45f227af4184f672b33ee187c10d6fd4ad784c0c"
+  "fixtureCorrectionExecutionSource": "45f227af4184f672b33ee187c10d6fd4ad784c0c",
+  "thirdAttempt": {
+    "sourceCommit": "7da40e7d8d0560e8492fa21b0eedf1d6446a40c9",
+    "node": {
+      "kind": "E10-current-source-node",
+      "phase": "node",
+      "sourceCommit": "7da40e7d8d0560e8492fa21b0eedf1d6446a40c9",
+      "version": "2.41.0",
+      "command": [
+        "scripts/test-safety/launch.mjs",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tests/account-history-e10.test.mjs"
+      ],
+      "exit": {
+        "exitCode": 0,
+        "signal": null,
+        "endedAt": "2026-11-05T16:48:50.774Z"
+      },
+      "counts": {
+        "tests": 30,
+        "suites": 0,
+        "pass": 30,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceStable": true,
+      "testsStable": true,
+      "harnessStable": true,
+      "runtimeStable": true,
+      "trackedSourceStable": true,
+      "runtimeIdentity": {
+        "path": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\runtime\\node.exe",
+        "version": "v24.22.1",
+        "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+      },
+      "testStorageScope": {
+        "format": "shipsimple-isolated-test-scope-v1",
+        "nonce": "6c23dfa6-ff6a-4cb8-a99a-bbd66d61427a",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-69f8rD",
+        "identity": {
+          "device": "1991382611",
+          "inode": "1125899909664137",
+          "birthtimeNs": "1793897327279769400"
+        },
+        "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-69f8rD\\.shipsimple-test-scope.json",
+        "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\scripts\\test-safety\\preload.mjs"
+      },
+      "rootRetained": true,
+      "nativeSubroots": [
+        "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-69f8rD\\Temp\\shipsimple-health-canonical240-A4xBwc",
+        "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-69f8rD\\Temp\\shipsimple-health-canonical240-shJvfE",
+        "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-69f8rD\\Temp\\shipsimple-health-canonical240-Sl1fmB"
+      ],
+      "encryptedFilesRetained": [
+        {
+          "path": "Temp\\shipsimple-health-canonical240-Sl1fmB\\accounts\\state.protected.json",
+          "bytes": 10447,
+          "sha256": "4c3e201ee385328721e6081c94b8333b43d11e3a2d969a2294b38e3333262ef2"
+        },
+        {
+          "path": "Temp\\shipsimple-health-canonical240-shJvfE\\accounts\\state.protected.json",
+          "bytes": 10446,
+          "sha256": "faed07afe30c32da45680fce23a21b576f72c0f2af61a87e14c6c3ec43f91d2d"
+        },
+        {
+          "path": "Temp\\shipsimple-health-canonical240-A4xBwc\\accounts\\state.protected.json",
+          "bytes": 10486,
+          "sha256": "862fff4195bbae5844e5a031e2b6643a48813cf28b2374a889575346e547aa5e"
+        }
+      ],
+      "ownedNodeChildrenRemaining": [],
+      "identityObservationError": null,
+      "stdoutSha256": "e7749f1d3b455a85f12eb36d2006bb173ed366905a180b3e6ee50398c57dee43",
+      "stderrSha256": "422df6c824940966400abbeab3a2f44ac6e809a992b5c03dd96f91eeb48b2a5d",
+      "browserCounts": null,
+      "noWholeReleaseAcceptance": true,
+      "noLiveOrPhysicalAcceptance": true,
+      "passed": true
+    },
+    "browser": {
+      "passingProofCreated": false,
+      "assertionsPassed": 44,
+      "profileEvidence": [
+        {
+          "name": "public",
+          "passed": 20,
+          "failed": 0,
+          "browserStarted": true,
+          "runnerError": null,
+          "sourceStable": true,
+          "testsStable": true,
+          "preservation": {
+            "businessPreserved": true,
+            "originalAccountRecordsPreserved": true,
+            "originalFinancialFactsPreserved": true,
+            "stockPreserved": true,
+            "stationBindingsPreserved": true,
+            "effectCalls": {
+              "outside": 0,
+              "email": 0,
+              "spools": 0
+            }
+          },
+          "browserClosed": true,
+          "cleanup": {
+            "ownedResourcesOnly": true,
+            "exitCode": 0,
+            "allPortsClosed": true,
+            "ports": [
+              {
+                "origin": "http://127.0.0.1:59324",
+                "host": "127.0.0.1",
+                "port": 59324,
+                "state": "closed",
+                "reason": "ECONNREFUSED",
+                "closed": true,
+                "tcpProbe": true,
+                "observerPid": 69028,
+                "expectedOwnerPid": 69028,
+                "observedAt": "2026-11-05T16:49:24.436Z"
+              },
+              {
+                "origin": "http://127.0.0.1:59325",
+                "host": "127.0.0.1",
+                "port": 59325,
+                "state": "closed",
+                "reason": "ECONNREFUSED",
+                "closed": true,
+                "tcpProbe": true,
+                "observerPid": 69028,
+                "expectedOwnerPid": 69028,
+                "observedAt": "2026-11-05T16:49:24.437Z"
+              },
+              {
+                "origin": "http://127.0.0.1:59326",
+                "host": "127.0.0.1",
+                "port": 59326,
+                "state": "closed",
+                "reason": "ECONNREFUSED",
+                "closed": true,
+                "tcpProbe": true,
+                "observerPid": 69028,
+                "expectedOwnerPid": 69028,
+                "observedAt": "2026-11-05T16:49:24.437Z"
+              },
+              {
+                "origin": "http://127.0.0.1:59340",
+                "host": "127.0.0.1",
+                "port": 59340,
+                "state": "closed",
+                "reason": "ECONNREFUSED",
+                "closed": true,
+                "tcpProbe": true,
+                "observerPid": 69028,
+                "expectedOwnerPid": 69028,
+                "observedAt": "2026-11-05T16:49:24.437Z"
+              },
+              {
+                "origin": "https://127.0.0.1:59323",
+                "host": "127.0.0.1",
+                "port": 59323,
+                "state": "closed",
+                "reason": "ECONNREFUSED",
+                "closed": true,
+                "tcpProbe": true,
+                "observerPid": 69028,
+                "expectedOwnerPid": 69028,
+                "observedAt": "2026-11-05T16:49:24.438Z"
+              }
+            ]
+          },
+          "summaryPath": "output/playwright/e10-7da-current60-r3-01-public-summary.json",
+          "summarySha256": "7bfe592b1aab7ee88d8b5746d335fc4d72caf62cb64a0a3b9bcd724d7c5a7d95"
+        },
+        {
+          "name": "privacy",
+          "passed": 24,
+          "failed": 0,
+          "browserStarted": true,
+          "runnerError": null,
+          "sourceStable": true,
+          "testsStable": true,
+          "preservation": {
+            "businessPreserved": true,
+            "originalAccountRecordsPreserved": true,
+            "originalFinancialFactsPreserved": true,
+            "stockPreserved": true,
+            "stationBindingsPreserved": true,
+            "effectCalls": {
+              "outside": 0,
+              "email": 0,
+              "spools": 0
+            }
+          },
+          "browserClosed": true,
+          "cleanup": {
+            "ownedResourcesOnly": true,
+            "exitCode": 0,
+            "allPortsClosed": true,
+            "ports": [
+              {
+                "origin": "http://127.0.0.1:59377",
+                "host": "127.0.0.1",
+                "port": 59377,
+                "state": "closed",
+                "reason": "ECONNREFUSED",
+                "closed": true,
+                "tcpProbe": true,
+                "observerPid": 69028,
+                "expectedOwnerPid": 69028,
+                "observedAt": "2026-11-05T16:49:44.728Z"
+              },
+              {
+                "origin": "http://127.0.0.1:59378",
+                "host": "127.0.0.1",
+                "port": 59378,
+                "state": "closed",
+                "reason": "ECONNREFUSED",
+                "closed": true,
+                "tcpProbe": true,
+                "observerPid": 69028,
+                "expectedOwnerPid": 69028,
+                "observedAt": "2026-11-05T16:49:44.728Z"
+              },
+              {
+                "origin": "http://127.0.0.1:59379",
+                "host": "127.0.0.1",
+                "port": 59379,
+                "state": "closed",
+                "reason": "ECONNREFUSED",
+                "closed": true,
+                "tcpProbe": true,
+                "observerPid": 69028,
+                "expectedOwnerPid": 69028,
+                "observedAt": "2026-11-05T16:49:44.728Z"
+              },
+              {
+                "origin": "http://127.0.0.1:59390",
+                "host": "127.0.0.1",
+                "port": 59390,
+                "state": "closed",
+                "reason": "ECONNREFUSED",
+                "closed": true,
+                "tcpProbe": true,
+                "observerPid": 69028,
+                "expectedOwnerPid": 69028,
+                "observedAt": "2026-11-05T16:49:44.729Z"
+              },
+              {
+                "origin": "https://127.0.0.1:59376",
+                "host": "127.0.0.1",
+                "port": 59376,
+                "state": "closed",
+                "reason": "ECONNREFUSED",
+                "closed": true,
+                "tcpProbe": true,
+                "observerPid": 69028,
+                "expectedOwnerPid": 69028,
+                "observedAt": "2026-11-05T16:49:44.729Z"
+              }
+            ]
+          },
+          "summaryPath": "output/playwright/e10-7da-current60-r3-02-privacy-summary.json",
+          "summarySha256": "cc5c33ef4fcacdb33cfecdb0dbf3fd09be5396115e7f43c440567c27d81dc9eb"
+        },
+        {
+          "name": "paging",
+          "passed": 0,
+          "failed": 0,
+          "browserStarted": false,
+          "runnerError": "Error: 0 POST /api/customer-accounts/invoices/preview: {\"error\":\"Too many requests. Please wait a few minutes and try again.\",\"code\":\"rate_limited\"}\n    at Object.request (file:///C:/Users/maxwa/Documents/ShipSimple/worktrees/e10-account-history/tests/multi-register233-fixture.mjs:19:446)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async invoice (file:///C:/Users/maxwa/Documents/ShipSimple/worktrees/e10-account-history/tests/account-history-e10-browser-fixture.mjs:27:124)\n    at async createAccountHistoryBrowserFixture (file:///C:/Users/maxwa/Documents/ShipSimple/worktrees/e10-account-history/tests/account-history-e10-browser-fixture.mjs:33:95)\n    at async runProfile (file:///C:/Users/maxwa/Documents/ShipSimple/worktrees/e10-account-history/tests/account-history-e10-browser-run.mjs:32:11)\n    at async file:///C:/Users/maxwa/Documents/ShipSimple/worktrees/e10-account-history/tests/account-history-e10-browser-run.mjs:46:13",
+          "sourceStable": null,
+          "testsStable": null,
+          "preservation": {
+            "businessPreserved": null,
+            "originalAccountRecordsPreserved": null,
+            "originalFinancialFactsPreserved": null,
+            "stockPreserved": null,
+            "stationBindingsPreserved": null,
+            "effectCalls": null
+          },
+          "browserClosed": null,
+          "cleanup": null,
+          "summaryPath": "output/playwright/e10-7da-current60-r3-03-paging-summary.json",
+          "summarySha256": "58f69700f79d454b96e462239097ae1aa99a1a143b4544a36654fa219e6003d4"
+        }
+      ],
+      "scope": {
+        "format": "shipsimple-isolated-test-scope-v1",
+        "nonce": "a0b4c673-cf77-44b5-bc67-eec878abb061",
+        "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-fLsRAX",
+        "identity": {
+          "device": "1991382611",
+          "inode": "2814749769928104",
+          "birthtimeNs": "1793897342975358600"
+        },
+        "marker": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-fLsRAX\\.shipsimple-test-scope.json",
+        "preload": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\scripts\\test-safety\\preload.mjs"
+      },
+      "aggregateClosed": false,
+      "closureLimitation": "Paging constructor failed during seed and awaited its base.stop catch before returning; no paging metadata returned for independent TCP proof, so aggregate correctly refuses closure.",
+      "native": {
+        "exitCode": 1,
+        "signal": null,
+        "endedAt": "2026-11-05T16:49:47.002Z",
+        "pid": 89668,
+        "launchIdentity": {
+          "pid": 89668,
+          "parentPid": 11316,
+          "name": "node.exe",
+          "executable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\runtime\\node.exe",
+          "creationUtc": "2026-11-05T16:49:00.1382310Z"
+        },
+        "knownOwnedNodeIdentities": [
+          {
+            "pid": 89668,
+            "parentPid": 11316,
+            "name": "node.exe",
+            "executable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\runtime\\node.exe",
+            "creationUtc": "2026-11-05T16:49:00.1382310Z"
+          },
+          {
+            "pid": 69028,
+            "parentPid": 89668,
+            "name": "node.exe",
+            "executable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\runtime\\node.exe",
+            "creationUtc": "2026-11-05T16:49:03.5052090Z"
+          },
+          {
+            "pid": 99112,
+            "parentPid": 69028,
+            "name": "node.exe",
+            "executable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\runtime\\node.exe",
+            "creationUtc": "2026-11-05T16:49:11.1594390Z"
+          },
+          {
+            "pid": 85572,
+            "parentPid": 69028,
+            "name": "node.exe",
+            "executable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\runtime\\node.exe",
+            "creationUtc": "2026-11-05T16:49:12.0340350Z"
+          },
+          {
+            "pid": 95360,
+            "parentPid": 69028,
+            "name": "node.exe",
+            "executable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\e10-account-history\\runtime\\node.exe",
+            "creationUtc": "2026-11-05T16:49:29.8424050Z"
+          }
+        ],
+        "identityObservationError": null
+      },
+      "ownedNodeChildrenRemaining": []
+    },
+    "sourceDiagnosisOnly": "Existing customer-accounts-action120 per60000ms;14initial account POSTs plus210extra preview/create POSTs exceed the ordinary original-session window.",
+    "noRetry": true,
+    "files": [
+      {
+        "path": "output/e10-current7da-r3/run.mjs",
+        "bytes": 8428,
+        "sha256": "7a8cab8592699a5dced286ff88509516aa326947106bd27969d953d63159e8c6"
+      },
+      {
+        "path": "output/e10-current7da-r3/preflight.json",
+        "bytes": 3609,
+        "sha256": "6a27cf9774f8ae2c8ae5e5e0a3a835b5879fe1fb636ca89123e68ca4f51a85f7"
+      },
+      {
+        "path": "output/e10-current7da-r3/verify-result.json",
+        "bytes": 1747,
+        "sha256": "077b5c0498a0317ed974be24e90873ccef18637972f7a94c0ee148b94784157f"
+      },
+      {
+        "path": "output/e10-current7da-r3/node-result.json",
+        "bytes": 2936,
+        "sha256": "4a23c5d15dfc545da76a5d92b348e69caeeca1b980a1a977f880e7e454f349a9"
+      },
+      {
+        "path": "output/e10-current7da-r3/node-native-exit.json",
+        "bytes": 924,
+        "sha256": "a7ca6980c742ec5ed30f12f8576fa85ae4f1c52c57e5d1b49b01a4bd59aba681"
+      },
+      {
+        "path": "output/e10-current7da-r3/node-stdout.log",
+        "bytes": 7673,
+        "sha256": "e7749f1d3b455a85f12eb36d2006bb173ed366905a180b3e6ee50398c57dee43"
+      },
+      {
+        "path": "output/e10-current7da-r3/browser-result.json",
+        "bytes": 1405,
+        "sha256": "d088a0ecdda27682e0d48e383dd6c90d3d8b5c2273fcd4da2c7c267daaeff330"
+      },
+      {
+        "path": "output/e10-current7da-r3/browser-native-exit.json",
+        "bytes": 1677,
+        "sha256": "facef0a50cccaf7b1b9cf61ea459b6b83d30d7f3518d7347dc799ff55675335f"
+      },
+      {
+        "path": "output/e10-current7da-r3/browser-proof-run.log",
+        "bytes": 3575,
+        "sha256": "c4471993c8ca06f7cdeba8be4f97ccdcdf1a13d52fc2126aeb4ba9a5579a148f"
+      },
+      {
+        "path": "output/playwright/e10-7da-current60-r3-summary.json",
+        "bytes": 384640,
+        "sha256": "ffdd769de8120a10434676ea2eae777cf61169799e4df28a79521a25b6234f29"
+      }
+    ]
+  }
 }

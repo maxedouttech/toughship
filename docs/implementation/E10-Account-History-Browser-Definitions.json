@@ -1,6 +1,6 @@
 {
   "kind": "source-only-browser-definitions",
-  "definitionSourceCommit": "7cce61f0319879e00d9ecdd6e36a57fc9ea95d56",
+  "definitionSourceCommit": "db86a275269d7c333667e7fafb424141196510f8",
   "e10DefinitionsCommit": "ff889531dcfa7d483ed66d7d5bb5076270465135",
   "approvedUnion": "fea3a591fa8ebb186947d776692fd583514cec45",
   "sourceOnly": true,
@@ -46,8 +46,8 @@
     },
     {
       "path": "tests/account-history-e10-browser-fixture.mjs",
-      "bytes": 8461,
-      "sha256": "43ef772f9b20f67fe73644f43ecb2d80fd1fdebc583a8f7e81e83056e6dfe370"
+      "bytes": 8689,
+      "sha256": "6a6d9aa13e49047a4fed0febb0b5ae9102d7a297c4c53e9a8ec7fd4cf49f545f"
     },
     {
       "path": "tests/multi-register233-fixture.mjs",
@@ -215,6 +215,18 @@
       "allPreservationControlsTrue": true,
       "remainingProfilesExecuted": false,
       "passingBrowserProof": false
+    },
+    "thirdAttempt": {
+      "sourceCommit": "7da40e7d8d0560e8492fa21b0eedf1d6446a40c9",
+      "qaVerifyPassed": true,
+      "nodePassed": 30,
+      "publicPassed": 20,
+      "privacyPassed": 24,
+      "allCompletedProfilePreservationTrue": true,
+      "pagingBrowserStarted": false,
+      "pagingSeedError": "rate_limited429",
+      "passingBrowserProof": false,
+      "aggregateClosure": "Incomplete; failed constructor did not return metadata. Its existing catch awaited base.stop; no independent port claim for that profile."
     }
   },
   "publicEditorCorrection": {
@@ -225,6 +237,26 @@
     "returnOracle": "Exact original newer fields must still be visible on return; no return autoexpand.",
     "fullPublicSourceReview": true,
     "labelsAndCountsUnchanged": true,
+    "executed": true,
+    "executionSource": "7da40e7d8d0560e8492fa21b0eedf1d6446a40c9"
+  },
+  "fixturePacingCorrection": {
+    "sourceCommit": "db86a275269d7c333667e7fafb424141196510f8",
+    "parent": "7da40e7d8d0560e8492fa21b0eedf1d6446a40c9",
+    "testOnlyFile": "tests/account-history-e10-browser-fixture.mjs",
+    "initialAccountPosts": 14,
+    "extraInvoicesBeforeWait": 50,
+    "firstWindowPosts": 114,
+    "realWaitMs": 60000,
+    "extraInvoicesAfterWait": 55,
+    "secondWindowPosts": 110,
+    "existingLimit": {
+      "posts": 120,
+      "windowMs": 60000
+    },
+    "originalSessionAndPolicyUnchanged": true,
+    "all105GenuineApiInvoices": true,
+    "noRetryOrFakeClockOrDeadlineChange": true,
     "executed": false
   }
 }
