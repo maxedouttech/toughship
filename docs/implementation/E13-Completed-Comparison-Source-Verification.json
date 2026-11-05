@@ -37,8 +37,8 @@
     },
     {
       "path": "dist/reports-hub-ui.mjs",
-      "bytes": 37381,
-      "sha256": "a802b1759c72e38b1b55311b8a0a019cabc7607aa9c9c1d2a5a448de1dbd7d71"
+      "bytes": 37557,
+      "sha256": "f3752c9f83bdd21349e44c1e93b87ac6904080d2d3d2157f7a40490811bf99b1"
     },
     {
       "path": "dist/reports-hub-ui.css",
@@ -62,8 +62,8 @@
     },
     {
       "path": "docs/implementation/E13-Completed-Comparison-Source-Plan.md",
-      "bytes": 10991,
-      "sha256": "f1e2885e1e25d1853e959658fce264ce7fd835a17c07612b492ff132ef3a7710"
+      "bytes": 12346,
+      "sha256": "050616a932331dc2b7c358d6e9e88114ae28123c6a6b9e0f7668b1be3da00561"
     }
   ],
   "entries": {
@@ -111,5 +111,16 @@
     "Current release gates untouched/no full release acceptance"
   ],
   "nativeBusinessEffects": "none in proposed fixture path; explicit supported memory factories only",
-  "cleanup": "Exact owned HTTP/API close only; central roots retained; no delete/move/process kill/retry"
+  "cleanup": "Exact owned HTTP/API close only; central roots retained; no delete/move/process kill/retry",
+  "rootSourceCorrection": {
+    "kind": "private_csv_url_lifetime",
+    "sourceOnly": true,
+    "ordinaryAndComparison": true,
+    "sameTimerDeadline": true,
+    "browserControlsStillUnwrittenUnrun": [
+      "eagerClose",
+      "employeeSwitch",
+      "oldTimerCannotClearNewerUrl"
+    ]
+  }
 }
