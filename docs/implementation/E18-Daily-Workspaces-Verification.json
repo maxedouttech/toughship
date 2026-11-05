@@ -1,0 +1,133 @@
+{
+  "format": "shipsimple-e18-workspaces-verification-v1",
+  "sourceCommit": "f4d965273fc692ed7dee2269a801738fd2ba5000",
+  "sourceVersion": "2.40.1",
+  "unshipped": true,
+  "runtime": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "sourceSha256": {
+    "dist/workspace-layout-core.mjs": "517ab6d6402dd1ea1ec33bb158e76454e67cfc74c227dfda7fdb7dd78bc252f5",
+    "dist/daily-workspaces-ui.mjs": "b2faddc19929c7b39d096439ae8d3f360165f9a491b075d8bb72ab0aa81ab0ab",
+    "dist/daily-workspaces.css": "680078a479ce28304dde26f67141438f302839d985139cf8ca3222b69a20c8d0",
+    "dist/counter-shell.mjs": "ba129c731c1140a21a414bc1ef4228b3ab406523cf88cf87b7c658fbb7163f5c",
+    "dist/counter-shell.css": "176188de2aff0a1f56ef47787b1b327ccc32444548f90de798c879c2aae2dbb9",
+    "dist/counter.mjs": "191731691fdbd3376f6fa22971a121f3dfaf49144375d4f8d392d1a2daabb40a",
+    "dist/simple-counter.mjs": "e2c9f27deb6302fe2a52eb50b24450154f4c648cc2dbcf61340e02b481ecd8fb",
+    "dist/staff-policy-ui.mjs": "d3b5b0bf1fd4f7402b7d1eb01d0025000376e89ea7ac397614030855b906a5e0",
+    "dist/mail-services-ui.mjs": "0125d7980d33e952e6010b5e3d94974f3957caba7465e16981aad21def3f91c1",
+    "lib/counter-workspace-layouts.mjs": "c08ef501c185faeac1e8e11016217d3d5ba742f917752e76d5db75ee80be6d1b"
+  },
+  "node": {
+    "tests": 109,
+    "pass": 109,
+    "fail": 0,
+    "skipped": 0,
+    "sourceStable": true,
+    "testsStable": true,
+    "proof": "output/e18-backend-current/final-proof.json",
+    "proofSha256": "22001910dcd44ca89d8b61eae987bd8b3b620ae4137d43e6e970c1a558e5df0a",
+    "log": "output/e18-backend-current/final-node.tap",
+    "logSha256": "41f41c6048b320eb9bac2e3e737da92c0807fbc64fe4864eba9f08041dcca05c",
+    "registeredOuterRoot": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-OKLHI2",
+    "outerRootRetained": true
+  },
+  "browser": {
+    "assertions": 58,
+    "controlledIncluded": 25,
+    "failed": 0,
+    "summaryVerified": true,
+    "sourceStable": true,
+    "testsStable": true,
+    "unrelatedBusinessAndDevicesPreserved": true,
+    "workspaceChangesOnly": true,
+    "startedAt": "2026-11-05T01:06:19.16Z",
+    "finishedAt": "2026-11-05T01:07:05.411Z",
+    "summary": "output/playwright/daily-workspaces-e18-summary.json",
+    "summarySha256": "850cdc6728268696792141a978437364f189dc4f898effecc8d8feb25ed97e78",
+    "browser": {
+      "mode": "managed",
+      "name": "chromium",
+      "version": "157.0.8103.15",
+      "revision": "1252",
+      "executableSha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21",
+      "content": {
+        "files": 308,
+        "bytes": 467066989,
+        "sha256": "3c0f87977f1f0896acdefe2eec386507d6b5cff69b77f65ebd227dac4edaf514"
+      },
+      "acceptanceLabel": null
+    },
+    "browserClosed": true,
+    "ownedPorts": [
+      {
+        "port": 60219,
+        "closed": true
+      },
+      {
+        "port": 60220,
+        "closed": true
+      },
+      {
+        "port": 60221,
+        "closed": true
+      },
+      {
+        "port": 60218,
+        "closed": true
+      },
+      {
+        "port": 60240,
+        "closed": true
+      }
+    ],
+    "fixtureChildRemoved": true,
+    "registeredOuterRoot": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-6sVsKW",
+    "outerRootRetained": true,
+    "memoryOnly": false,
+    "encryptedTemporaryFiles": true,
+    "actualFullApp": true,
+    "actualTls": true
+  },
+  "scope": {
+    "developmentPcOnly": true,
+    "realStoreTouched": false,
+    "fakeNativeOnly": true,
+    "physicalHardwareUsed": false,
+    "carrierAccountsUsed": false,
+    "outsideActions": false,
+    "newTimingSamples": false,
+    "oldDiagnosticResiduesUntouched": true
+  },
+  "peerReview": {
+    "reviewer": "draft_backend236",
+    "kind": "source-only",
+    "independentTestsClaimed": false,
+    "digestAndPendingRecoveryNoFurtherBlocker": true,
+    "confirmedGlobalRefreshDefect": true,
+    "narrowEventOnlyRemedyReviewed": true,
+    "reviewedSourceCommit": "f4d965273fc692ed7dee2269a801738fd2ba5000"
+  },
+  "preservedFailure": {
+    "commit": "0e87abc",
+    "kind": "held accepted post-save session overwrote newer employee/header",
+    "directory": "output/playwright/e18-twelfth-post-save-header-repro-0e87abc",
+    "assertionsBeforeFailure": 37,
+    "controlledBeforeFailure": 18,
+    "sourceAndTestsStable": true,
+    "unrelatedPreserved": true,
+    "resourcesClosed": true,
+    "followUpCommit": "f4d965273fc692ed7dee2269a801738fd2ba5000"
+  },
+  "remaining": [
+    "Rebind and reprove after the separately corrected recorded-scope QA metadata verifier is cleared.",
+    "Run the complete combined-release and extracted clean-PC/offline gates before publication.",
+    "Observed store-PC, physical hardware and novice-operator acceptance remain separate."
+  ],
+  "noColdActivation": true,
+  "noLimitIncrease": true,
+  "noPermissionChange": true,
+  "noGlobalSessionRefreshAdded": true,
+  "noAutomaticBusinessRetry": true
+}

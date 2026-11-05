@@ -230,3 +230,10 @@ html:root body.counter-station.cs-shell .cs-cart-shortcut>strong{grid-column:2/4
 }
 @media(prefers-reduced-motion:no-preference){html:root body.counter-station.cs-shell .cs-topbar button,html:root body.counter-station.cs-shell #fast-more-summary{transition:background-color .14s,border-color .14s}}
 
+/* One shell-owned layout; original task buttons keep their handlers. */
+html:root body.counter-station.cs-shell .cs-primary-nav[data-workspace]{grid-template-columns:repeat(var(--workspace-actions,3),minmax(0,1fr))}
+html:root body.counter-station.cs-shell .cs-workspace-label{display:block;font-size:12px;line-height:1.4;color:var(--ui-muted,#62727d)}
+html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav[data-workspace]>.station-nav-button{grid-column:auto}
+html:root body.counter-station.cs-shell .cs-primary-nav>.station-nav-button .cw-tool-copy{display:none}
+@media(max-width:760px){html:root body.counter-station.cs-shell .cs-primary-nav[data-workspace=shipping]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
