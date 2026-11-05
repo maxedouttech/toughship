@@ -1,0 +1,156 @@
+{
+  "kind": "source-only-browser-definitions",
+  "definitionSourceCommit": "a619e86df63154e43ab09a481f91b4d57213a3bb",
+  "e10DefinitionsCommit": "ff889531dcfa7d483ed66d7d5bb5076270465135",
+  "approvedUnion": "fea3a591fa8ebb186947d776692fd583514cec45",
+  "sourceOnly": true,
+  "literalRunner": "tests/account-history-e10-browser-run.mjs",
+  "labelEnvironment": "SHIPSIMPLE_QA_ACCOUNT_HISTORY_LABEL",
+  "profiles": [
+    {
+      "name": "public",
+      "kind": "public-app",
+      "assertions": 20,
+      "controlled": 0
+    },
+    {
+      "name": "privacy",
+      "kind": "actual-app-controlled-private-view",
+      "assertions": 24,
+      "controlled": 24
+    },
+    {
+      "name": "paging",
+      "kind": "public-app-and-controlled-role-api",
+      "assertions": 16,
+      "controlled": 6
+    }
+  ],
+  "expectedAssertions": 60,
+  "expectedOrdinary": 30,
+  "expectedControlled": 30,
+  "currentNodeDefinitions": 30,
+  "expectedPortsPerProfile": 5,
+  "physicalDeviceRevocationTested": false,
+  "stationHintCase": "Supplied final-session station hint mismatch on genuine accepted source; UI freshness only.",
+  "files": [
+    {
+      "path": "tests/account-history-e10-browser-run.mjs",
+      "bytes": 9027,
+      "sha256": "5a02b8ef1111980e5408fb7d06341cd1892353578d7e6c4ccf820ac25c86cea3"
+    },
+    {
+      "path": "tests/account-history-e10-browser-flow.mjs",
+      "bytes": 23645,
+      "sha256": "30c5cc85c5fd5e0243ed1fd09ff84779540c162519ba165e680d5a377aef60f8"
+    },
+    {
+      "path": "tests/account-history-e10-browser-fixture.mjs",
+      "bytes": 8651,
+      "sha256": "de3833d4cc14d76e3b53056264ddeb1fc35c4c05744d26fd35bde34aa5b257e9"
+    },
+    {
+      "path": "tests/multi-register233-fixture.mjs",
+      "bytes": 9640,
+      "sha256": "177e7050ef278b659fd15189842fb8754244a38342d57d5968376c1d3fdba8ef"
+    },
+    {
+      "path": "tests/browser-network29-server.mjs",
+      "bytes": 7446,
+      "sha256": "45f756131b825610b2810aae976a42f2002e1f9ca64cc247dee28c572885a092"
+    },
+    {
+      "path": "tests/account-history-e10.test.mjs",
+      "bytes": 19836,
+      "sha256": "edfb6d7e922a246b0bebc5c253c20cd237cfd03cc914d8265f3425fc3708bbd7"
+    },
+    {
+      "path": "tests/account-history-e10-fixture.mjs",
+      "bytes": 9406,
+      "sha256": "07c4d008c6ff91f06dab530390b19e130845615edab875ef06867b2937f00194"
+    },
+    {
+      "path": "lib/account-history-capture.mjs",
+      "bytes": 3845,
+      "sha256": "8db6a51803fe89b1fb71708724ac7dcc0568b3ab4c7ae86ee4f1073d752bd18c"
+    },
+    {
+      "path": "lib/account-customer-history-reader.mjs",
+      "bytes": 13077,
+      "sha256": "17486fd9fad3ad6f43062cfb96043f0adf0d1f2a2c8917632b938f1271d67856"
+    },
+    {
+      "path": "lib/account-customer-history-api.mjs",
+      "bytes": 4404,
+      "sha256": "264afadf4dc3aefcfbeaea19c545acbff5514bceab9d86f95b8c8ea3a2f2ea30"
+    },
+    {
+      "path": "lib/customer-accounts-store.mjs",
+      "bytes": 4611,
+      "sha256": "35eb067aba266b0c6ab82873a7e17f219a6688ec7232959f43594a00ed0d284c"
+    },
+    {
+      "path": "lib/customer-accounts-api.mjs",
+      "bytes": 7064,
+      "sha256": "2100a9da559f88ba4e0eef202ee21d9851ff288b413175809e580aa2631698bc"
+    },
+    {
+      "path": "lib/api.mjs",
+      "bytes": 111837,
+      "sha256": "25385ea71fc2b14275cb20abf86a1bb43a17e49d4ae94f6b04c5d4641ad41adb"
+    },
+    {
+      "path": "dist/account-customer-history-ui.mjs",
+      "bytes": 9755,
+      "sha256": "583adaffb2e92e1f371f9f2fca226681a91acfc7e1d501d354e0f50178fe240e"
+    },
+    {
+      "path": "dist/account-customer-history-ui.css",
+      "bytes": 992,
+      "sha256": "40c0f7f286abc9fc0cc275cbce0ed2ba6c5197293e7218f9cb8018f7c768b0df"
+    },
+    {
+      "path": "dist/customer-accounts-ui.mjs",
+      "bytes": 43623,
+      "sha256": "5b0bf8b564dd4eba9727c28018055d4953c7e33b80ad9bad283a39e6cbe01627"
+    },
+    {
+      "path": "dist/counter-shell.mjs",
+      "bytes": 24966,
+      "sha256": "cf35b2d97cb41e288503994bed7b2d6c9bedb17dfa27aa36ef1e878ff08c5aa4"
+    },
+    {
+      "path": "dist/counter.mjs",
+      "bytes": 90656,
+      "sha256": "a1832f003bae68f204dc0dd6180a64fa343cccc985b7d1a5054f984ec19eab91"
+    },
+    {
+      "path": "dist/private-view-scope.mjs",
+      "bytes": 1680,
+      "sha256": "567e1ef02102f943abacf53b328064bc07c717c7bd4a0098032d545a4168e4a4"
+    }
+  ],
+  "execution": {
+    "moduleImports": false,
+    "parser": false,
+    "constructors": false,
+    "fixture": false,
+    "qaProvision": false,
+    "runtimeCopy": false,
+    "nodeTests": false,
+    "browser": false
+  },
+  "acceptance": false,
+  "historicalNodeProof": {
+    "source": "16cbca9ddd414f352b367ae6db5404a4ef752a70",
+    "docs": "b4a25cf43e3659214b88051a6fe0d48bf5e7673b",
+    "passed": 30,
+    "currentAfterUnion": false
+  },
+  "checks": {
+    "textUtf8Read": true,
+    "staticCheckCounts": true,
+    "staticRelativeImportPaths": true,
+    "gitDiffCheck": true
+  }
+}
