@@ -6,6 +6,7 @@ This update tidies the existing screens without adding steps to a sale or changi
 - Older settings cards and warnings remain readable in light and dark mode. Setup cards and progress follow the store's saved theme.
 - Disclosure rows offer a larger area to click. The current setup step stays visibly selected.
 - Customer history wraps long names while keeping Close reachable. Empty history and successful report messages use simpler wording.
+- Carrier connection help opens its help window and returns to the same settings search when closed.
 
 Customer history is under Customers & invoices. Carrier pickup offers Scan each box instead, followed by a deliberate collection confirmation. Reports offers Compare completed days across all registers or one register. These remain optional tools; opening them keeps the unfinished sale available.
 
