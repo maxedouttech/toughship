@@ -1,0 +1,98 @@
+{
+  "format": "shipsimple-source-v1-extraction-pure-verification-v1",
+  "parentCommit": "3de209ff69856c682578e1d86806c121ca350ed2",
+  "sourceCommit": "5b81a27e5afddb3a0318a82b8e72f83e04d37b7a",
+  "scope": "Independent pure V1 validation and literal-behavior parity only; central public validator remains V1-only.",
+  "bodyTextParity": {
+    "exactAfterExportRename": true,
+    "originalAndMovedSha256": "037fdf73879e14fb7ddbaabc98515c725544acde0c382a1bdf45f74447e3a2ac",
+    "method": "Source text comparison only; no module was imported for this check."
+  },
+  "node": {
+    "tests": 87,
+    "passed": 87,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exitCode": 0,
+    "reporter": "Node default spec; raw test-summary totals, not raw TAP",
+    "breakdown": {
+      "extractionParity": 19,
+      "reviewRetention": 9,
+      "modernModel": 39,
+      "legacyModel": 20
+    },
+    "sourceFileCount": 832,
+    "testLauncherFileCount": 7,
+    "sourceTestRuntimeStable": true,
+    "originalRootFromCentralLauncherLog": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-gZY5Q7",
+    "rootRetained": true,
+    "scopeDescriptorCapturedInTestManifest": false,
+    "historicalQaProofClaim": false,
+    "command": "C:/Users/maxwa/Documents/ShipSimple/shipsimple-counter/runtime/node.exe scripts/test-safety/launch.mjs --test tests/shipping-source-v1-extraction-s05.test.mjs tests/original-account-review-retention2402.test.mjs tests/cancellation-owner-model-s05.test.mjs tests/cancellation-owner-legacy-model-s05.test.mjs"
+  },
+  "runtime": {
+    "path": "C:/Users/maxwa/Documents/ShipSimple/shipsimple-counter/runtime/node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "activated": false,
+  "businessStorageFactories": 0,
+  "businessApiServers": 0,
+  "providerCalls": 0,
+  "deviceCalls": 0,
+  "manualCleanup": false,
+  "artifacts": {
+    "lib/shipping-source-record-v1.mjs": {
+      "sha256": "5f99b04ab75f7e8896991b772b353b3e86760a585597bc9dd990c6cb9b941837",
+      "bytes": 3610
+    },
+    "lib/shipping-source-binding.mjs": {
+      "sha256": "6ec2bd4f14680365ea08d4b2729b81fbcecf96b2972f076a7c216f9a4d4ad7f7",
+      "bytes": 4923
+    },
+    "lib/cancellation-owner-review.mjs": {
+      "sha256": "635828cee4d352af4351f3108321cef8d88ce4b3277b32a8cca6bdb63ae5238d",
+      "bytes": 24261
+    },
+    "tests/shipping-source-v1-extraction-s05.test.mjs": {
+      "sha256": "91f1471186c4e85547fd3caaadf53263597420564cdb3f37024197d134103a0b",
+      "bytes": 10053
+    },
+    "tests/original-account-review-retention2402.test.mjs": {
+      "sha256": "3148deacbd2e553f023b92062584f7f3a5307fb7574a22f7941988eadcda8d9b",
+      "bytes": 3915
+    },
+    "tests/cancellation-owner-model-s05.test.mjs": {
+      "sha256": "d20d61d98e7b078fbea64ec817b329719f378f584418cd4aa07e89eafbde2063",
+      "bytes": 26480
+    },
+    "tests/cancellation-owner-legacy-model-s05.test.mjs": {
+      "sha256": "dda9d2a8ee88e8857518d175c7ef74242c33e12b7c6c507b4015fbad2ecd5c91",
+      "bytes": 16694
+    },
+    "docs/implementation/S05-V1-Validator-Extraction-Verification.md": {
+      "sha256": "f46efa51442533a77797d9664172ffc8e5a5abb2a087c4d84c733b1a7c8a8254",
+      "bytes": 3001
+    },
+    "output/shipping-source-v1-extraction-before.json": {
+      "sha256": "9bfc496d31446a4e6075d629448bd5877a351cd0377449e7c05c06363ea83538",
+      "bytes": 128604
+    },
+    "output/shipping-source-v1-extraction-after.json": {
+      "sha256": "9bfc496d31446a4e6075d629448bd5877a351cd0377449e7c05c06363ea83538",
+      "bytes": 128604
+    },
+    "output/shipping-source-v1-extraction-node.log": {
+      "sha256": "42b9dd98b32bb892828585680832ffff9d9d23ba5d709be6f1ddc751d387850a",
+      "bytes": 8990
+    }
+  },
+  "limits": [
+    "No native/owner/request-entry/station publication guard acceptance.",
+    "No persistence/service/API/index/UI/source-hold/backup graph or operational eligibility activation.",
+    "No browser/QA/historical-proof scope descriptor fabricated or retrofitted.",
+    "Node summary totals were captured with default spec, not raw TAP reporter.",
+    "No physical/carrier/financial/performance/full-release acceptance."
+  ]
+}

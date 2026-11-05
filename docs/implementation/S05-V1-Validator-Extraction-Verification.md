@@ -1,0 +1,15 @@
+# Independent v1 validation: focused verification
+
+Source checkpoint `5b81a27` is based on frozen pure59 `3de209f`. It moves the existing v1 source validator into a pure independent module and leaves the central public function as a v1-only delegate. The owner model imports the base directly. No service, API, native store, index, source-hold, backup graph, UI or eligibility integration is activated.
+
+Source-only comparison confirmed the moved complete validator body is identical after restoring its original export name: SHA-256 `037fdf73879e14fb7ddbaabc98515c725544acde0c382a1bdf45f74447e3a2ac`. Branch order, messages, caps, accepted legacy shapes and source/history behavior are unchanged. Parent reviewed the exact source diff and pure import closure before authorizing execution.
+
+The central guarded launcher then ran exactly four named test entries, without name filters or imported registering suites:19 new extraction/parity controls,9 existing review-retention controls,39 existing modern model controls and20 explicit legacy model controls. All87 passed, with zero failures, cancellations, skips or todos; Node exit was0. The raw log uses Node's default spec reporter and records its test-summary totals; it is not a raw TAP artifact.
+
+Raw before/after manifests match for832 tracked production-source files, seven exact test/launcher files and the approved bundled Node24.22.1 executable. The original registered central run root is recorded in the launcher log as `C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-gZY5Q7` and remains retained. No manual cleanup occurred. No browser/QA or historical proof was generated, and no descriptor was inferred afterward to manufacture such a proof.
+
+The parity controls preserve expected error name/code/status/message and failure priority. They exercise absent/empty families, valid old v1 records and legacy shapes, ordinary append, omission/undefined/shrink/reorder/change refusals, fingerprint/source checks and competing-invalid-field cases. The same current public validator and independent base both still refuse v2, while the pure union validates prospective v2 through the base without recursion. No expected metadata needed adjustment after execution.
+
+The tests import only Node test/assert/crypto and the reviewed pure model/source/cancellation/tracking helpers. They create no business storage factory, server, provider or device. Central launcher registration/ACL work applies only to its new checked run root. This does not prove native publication, request/owner/station authority, API/UI integration, portable employee links, physical devices, carrier behavior, financial acceptance, performance or a full release. Those remain separate work before activation.
+
+The adjacent verification JSON retains the exact source/runtime/artifact hashes, explicit command and result counts. The earlier design review is frozen separately at `fa031a2`; this implementation does not silently perform that later central-union wiring.
