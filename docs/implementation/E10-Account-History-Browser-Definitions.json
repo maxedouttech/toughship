@@ -1,6 +1,6 @@
 {
   "kind": "source-only-browser-definitions",
-  "definitionSourceCommit": "a619e86df63154e43ab09a481f91b4d57213a3bb",
+  "definitionSourceCommit": "b2ac098cd7748296cfa6b5928a4d427b01155bcd",
   "e10DefinitionsCommit": "ff889531dcfa7d483ed66d7d5bb5076270465135",
   "approvedUnion": "fea3a591fa8ebb186947d776692fd583514cec45",
   "sourceOnly": true,
@@ -36,8 +36,8 @@
   "files": [
     {
       "path": "tests/account-history-e10-browser-run.mjs",
-      "bytes": 9027,
-      "sha256": "5a02b8ef1111980e5408fb7d06341cd1892353578d7e6c4ccf820ac25c86cea3"
+      "bytes": 9934,
+      "sha256": "292a9572bd41c27dac5ab8352980c35a3426f4f315e9ae89fc152ab54f6f16fe"
     },
     {
       "path": "tests/account-history-e10-browser-flow.mjs",
@@ -152,5 +152,28 @@
     "staticCheckCounts": true,
     "staticRelativeImportPaths": true,
     "gitDiffCheck": true
+  },
+  "priorSourceReviewFreeze": "4d82c531e11ca4ee768accc6c29fdb1a530ca8e6",
+  "portClosureProof": {
+    "sourceCommit": "b2ac098cd7748296cfa6b5928a4d427b01155bcd",
+    "closedOnly": "ECONNREFUSED",
+    "connected": "open",
+    "timeoutAndOtherErrors": "unknown-fail",
+    "readOnlyMetadata": [
+      "origin",
+      "host",
+      "port",
+      "state",
+      "reason",
+      "closed",
+      "tcpProbe",
+      "observerPid",
+      "expectedOwnerPid",
+      "observedAt"
+    ],
+    "expectedOwnerPidMeaning": "Original in-process fixture owner; not a claim about a replacement listener.",
+    "initialFailureRetried": false,
+    "aggregateCheck": "Only an initially closed port receives the already-planned final probe; any failed initial or final observation refuses closure.",
+    "execution": false
   }
 }
