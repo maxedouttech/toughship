@@ -2,7 +2,7 @@
 const clone=value=>value===undefined?undefined:structuredClone(value);
 const problem=(code,message,status=409)=>Object.assign(Error(message),{code,status});
 export function createWorkDraftClient({api,kind,identity=()=>null}={}){
-  if(typeof api!=='function'||!['shipment','customer_import','inventory_import','identifier_import','mail_pickup'].includes(kind))throw TypeError('Choose a supported private draft.');
+  if(typeof api!=='function'||!['shipment','customer_import','inventory_import','identifier_import','mail_pickup','carrier_pickup'].includes(kind))throw TypeError('Choose a supported private draft.');
   let epoch=null,draft=null,pending=null,generation=0,running=null,binding=null,blocked=false,flushHandler=null;
   const who=()=>{const value=identity();return typeof value==='string'?value:JSON.stringify(value);};
   const current=()=>clone({epoch,draft,pending,blocked,busy:!!running});

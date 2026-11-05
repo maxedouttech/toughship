@@ -50,7 +50,9 @@ export function matchPickupScan(source,entries,input,entryMode='scanner'){
 // This is precisely the original recordPickup request-hash content order. The
 // caller validates source/evidence first; legacy absent fields remain absent.
 export function pickupRequestContent(payload){
- if(!object(payload)||!CARRIERS.includes(payload.carrier)||!Array.isArray(payload.intakeIds)||!payload.intakeIds.length||payload.intakeIds.length>PICKUP_SCAN_LIMITS.groups||payload.intakeIds.some(value=>typeof value!=='string')||new Set(payload.intakeIds).size!==payload.intakeIds.length||!Number.isInteger(payload.actualBoxCount)||payload.actualBoxCount<1||payload.actualBoxCount>PICKUP_SCAN_LIMITS.boxes)invalid();sha(payload.expectedFingerprint);const note=payload.note===undefined||payload.note===null?'':payload.note;if(typeof note!=='string')invalid();const content={carrier:payload.carrier,intakeIds:[...payload.intakeIds].sort(),expectedFingerprint:payload.expectedFingerprint,actualBoxCount:payload.actualBoxCount,note:plain(note.trim().normalize('NFC'),500)};
+ // This normalizes original request content before lookup. Prospective group,
+ // box and storage limits belong after exact accepted-result recovery.
+ if(!object(payload)||!CARRIERS.includes(payload.carrier)||!Array.isArray(payload.intakeIds)||!payload.intakeIds.length||payload.intakeIds.some(value=>typeof value!=='string')||new Set(payload.intakeIds).size!==payload.intakeIds.length||!Number.isSafeInteger(payload.actualBoxCount)||payload.actualBoxCount<1)invalid();sha(payload.expectedFingerprint);const note=payload.note===undefined||payload.note===null?'':payload.note;if(typeof note!=='string')invalid();const content={carrier:payload.carrier,intakeIds:[...payload.intakeIds].sort(),expectedFingerprint:payload.expectedFingerprint,actualBoxCount:payload.actualBoxCount,note:plain(note.trim().normalize('NFC'),500)};
  if(payload.scanEvidence!==undefined)content.scanEvidence=structuredClone(payload.scanEvidence);
  if(payload.draftId!==undefined)content.draftId=id(payload.draftId);
  return content;
