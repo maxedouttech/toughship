@@ -1,0 +1,163 @@
+{
+  "kind": "focused_e13_component_with_separate_qualified_readonly_closure",
+  "sourceCommit": "40613ad92db16a7ed444b30fb6f9a7f342f9bb8d",
+  "productionTestSourceCommit": "a9b76607571b54a5e6bfd87e5e050358a6034b20",
+  "base": "2291e799ecde7a93d05f9b271da9815d909f75cc",
+  "literalEntries": [
+    "tests/retail-comparison-e13.test.mjs",
+    "tests/retail-comparison-e13-api.test.mjs"
+  ],
+  "actualTap": {
+    "tests": 31,
+    "pass": 31,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "concurrency": 1,
+  "reporter": "tap",
+  "nativeTestPid": 95460,
+  "nativeTestCreatedAtUTC": "2026-11-05T17:10:00.5676663Z",
+  "nativeTestExit": 0,
+  "nativeExitDurableBeforeParsing": true,
+  "registeredRoot": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-y1tGId",
+  "rootRetained": true,
+  "fullExecutionScopeReceipt": false,
+  "descriptorLimitation": "Original central launcher printed registered root only; no scope descriptor reconstructed or historical proof retrofitted.",
+  "beforeAfter": {
+    "byteIdentical": true,
+    "sha256": "ed6777339d2f338f5be0f6645ecf0e99eb231c458c723d08a55aa4dcb40f43a4",
+    "allTracked": 2415,
+    "production": 843,
+    "selectedHarness": 9,
+    "afterCaptured": "Unchanged original r3 manifest executed after collector stopped, BEFORE ANY subsequent file edit; exact full bytes match."
+  },
+  "runtime": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "ordinaryCollector": {
+    "passed": false,
+    "nativeTestsPassed": true,
+    "error": "Invalid/unobserved exact original E13 fixture listener record; PowerShell ConvertFrom-Json decoded valid numeric port as System.Int64 while original collector allowed only Int32.",
+    "toolResult": "4bcbf3",
+    "stoppedBefore": "Independent port probes/after manifest; in-memory BFS metadata not persisted.",
+    "noRerun": true
+  },
+  "separateReadOnlySupplement": {
+    "nativePid": 86084,
+    "createdAtUTC": "2026-11-05T17:14:34.7141917Z",
+    "nativeExit": 0,
+    "originalPairs": 10,
+    "firstProbes": 10,
+    "allReasons": "ECONNREFUSED",
+    "probeAttemptsEach": 1,
+    "ownedRuntimeCurrentCimBefore": 0,
+    "ownedRuntimeCurrentCimAfter": 0,
+    "originalWorkerCreation": "Unobserved/lost, NOT reconstructed. Fixture original PID94572 is source-bound diagnostic only, not independently recovered process creation.",
+    "noRetryUnknown": true,
+    "noBusinessPayloadStoreFactory": true
+  },
+  "effectCoverage": {
+    "pure": 5,
+    "memory": 26,
+    "actualMainMemoryHttp": 10,
+    "nativeBusiness": 0,
+    "pairedTls": 0,
+    "browser": 0,
+    "qaProvisioning": 0,
+    "provider": 0,
+    "print": 0,
+    "email": 0
+  },
+  "preservation": "All fixture zero-effect and original business-preservation oracles passed. Failed first/r2/r3 collector artifacts and roots retained; no ad hoc cleanup, kill, scope clearing or rejected retry.",
+  "remaining": [
+    "Genuine3TLS browser definitions and reviewed execution pending",
+    "Native business/device/hardware/physical/novice/live-account acceptance unperformed",
+    "Saved views/intraday/custom periods/profit/currentcost excluded",
+    "No full release/E13 completion claim"
+  ],
+  "evidence": [
+    {
+      "path": "output/e13-node31-r3-before.json",
+      "bytes": 562078,
+      "sha256": "ed6777339d2f338f5be0f6645ecf0e99eb231c458c723d08a55aa4dcb40f43a4"
+    },
+    {
+      "path": "output/e13-node31-r3-after.json",
+      "bytes": 562078,
+      "sha256": "ed6777339d2f338f5be0f6645ecf0e99eb231c458c723d08a55aa4dcb40f43a4"
+    },
+    {
+      "path": "output/e13-node31-r3.tap",
+      "bytes": 10759,
+      "sha256": "8e31547f9275386d9ccaac6695f6ab321f9be784bdc89b5078c595152e5d95b2"
+    },
+    {
+      "path": "output/e13-node31-r3-launcher.log",
+      "bytes": 206,
+      "sha256": "62d943387c24701deafdf65b3bfa75bd3e197989248f423370d1a2798a6e3cdc"
+    },
+    {
+      "path": "output/e13-node31-r3-pid.json",
+      "bytes": 735,
+      "sha256": "c1d72de8c910cce6be3eb6c1ac699fc7b841eaeb7ca02845ab78eed9e92eaad0"
+    },
+    {
+      "path": "output/e13-node31-r3-exit.json",
+      "bytes": 293,
+      "sha256": "2e39ef0ec38b551ba105c7d88c8973ab46c30440914a0d931dbd532d41532c44"
+    },
+    {
+      "path": "output/e13-node31-r3-run.ps1",
+      "bytes": 9040,
+      "sha256": "5d1b15ea187cc721e7a9179b533582586c937a87ad18b25fcc60a15419084bc4"
+    },
+    {
+      "path": "output/e13-node31-r3-manifest.py",
+      "bytes": 1589,
+      "sha256": "3d284ef60be9e65e1b42a43a4dbc913b4c9ca1ae3d1ed730de22ea0b32a17c90"
+    },
+    {
+      "path": "output/e13-node31-r3-supplement.mjs",
+      "bytes": 5195,
+      "sha256": "dfa29eb47916fbe5ecda6401689a9356a6f4830197081f90bece60bb741c2252"
+    },
+    {
+      "path": "output/e13-node31-r3-supplement.json",
+      "bytes": 5856,
+      "sha256": "9351fb2b4eb002203cd27d9b862c1a72ee1e38063f97d62d76ef35785c4714e3"
+    },
+    {
+      "path": "output/e13-node31-r3-supplement-before-cim.json",
+      "bytes": 289,
+      "sha256": "1088a7ab542eb6d523825df3bf5333d25753bfdf836a10a6612ca0a9595242ce"
+    },
+    {
+      "path": "output/e13-node31-r3-supplement-after-cim.json",
+      "bytes": 288,
+      "sha256": "ccbb729f784de6d008bdf4f46bfd65f79166c7e0c60abd66763f95b9e74ad687"
+    },
+    {
+      "path": "output/e13-node31-r3-supplement-pid.json",
+      "bytes": 237,
+      "sha256": "7909bec19b4c2b293721a8464d46a1fd7cfb2535317406542c5bbe23b24ac612"
+    },
+    {
+      "path": "output/e13-node31-r3-supplement-exit.json",
+      "bytes": 185,
+      "sha256": "73cabb8260e33f8fc83dc65f4fdec776c7b46916e2d295ce33e9c607fa80092a"
+    },
+    {
+      "path": "output/e13-node31-r3-supplement.stdout",
+      "bytes": 87,
+      "sha256": "3513ee3506d1cf0a596e46c27eab66704aa1be63e04c096ae2cdeb4b843f9a93"
+    },
+    {
+      "path": "output/e13-node31-r3-supplement.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}
