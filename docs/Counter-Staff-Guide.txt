@@ -1,4 +1,4 @@
-SHIPSIMPLE 2.40.2 — STAFF GUIDE
+SHIPSIMPLE 2.41.0 — STAFF GUIDE (FEATURE CANDIDATE)
 
 START YOUR SHIFT
 Choose your name and enter your personal PIN. Check the name at the top.
@@ -7,6 +7,9 @@ In Register, an authorized supervisor uses Start cash drawer shift and enters
 the cash already in this drawer. Signing in does not start a drawer shift.
 Only use tools allowed by your role. Ask the owner or supervisor when a tool
 needs approval; do not borrow another employee's PIN.
+Your owner may choose Standard, Shipping, Retail or Mailboxes shortcuts.
+All tools is always available for the other tools your role permits.
+Changing the layout does not change your employee, sale, drawer or permissions.
 
 SELL AN ITEM
 Open Register. Scan a barcode or type an item name; a scanner that sends Enter
@@ -28,6 +31,11 @@ Automatic shipping needs the store's approved, connected carrier account.
 To replace a misprint, reprint the original saved label; do not buy it again.
 A request to void unused postage is separate from refunding the customer.
 Ask the owner if a purchase or void is waiting or its result is unknown.
+Carrier updates in the saved shipment shows saved carrier reports. Use
+Check carrier now for a new check, or the displayed original-result action if
+one is waiting. A check does not buy, void, refund or reprint anything.
+“Carrier reports delivered” is a carrier report. “Mark reviewed” records staff
+review; it does not solve a carrier problem or mark a package collected here.
 
 RECEIVE A RETURN
 Open Returns and choose A shipping label for an attached prepaid label.
@@ -60,9 +68,12 @@ and the employee who finishes the sale is recorded on that payment.
 
 END THE DAY OR GET HELP
 Count each physical drawer separately. An authorized person opens
-View / close cash drawer, enters the actual count and a closing note as needed,
-then deliberately chooses Save count & end drawer shift.
-More tools contains Store settings, Printers & equipment and other tools.
+View / close cash drawer and enters the actual count and a note as needed.
+Bills & coins (optional) can add up quantities of bills and coins.
+Use this total only fills Cash counted in this drawer now ($). Review it,
+then choose Save count & end drawer shift. The calculator never saves,
+closes the drawer or moves money. Its quantities are not saved for later.
+All tools contains Store settings, Printers & equipment and other tools.
 Use Help & practice for sample work, not a real payment or hardware test.
 If a scale has no usable reading, use a checked manual weight. If printing
 fails, check this register's printer/stock and the original saved job first.

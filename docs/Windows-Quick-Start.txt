@@ -1,7 +1,7 @@
-SHIPSIMPLE 2.40.2 — WINDOWS QUICK START
+SHIPSIMPLE 2.41.0 — WINDOWS QUICK START (FEATURE CANDIDATE)
 
 1. Put ShipSimple on the PC
-   Extract the whole ShipSimple-Windows-2.40.2.zip into a permanent folder.
+   Extract the whole ShipSimple-Windows-2.41.0.zip into a permanent folder.
    Open Start ShipSimple.cmd from that folder. Use the same Windows account
    each day. Keep the complete folder; do not run from inside the ZIP.
 
@@ -24,10 +24,10 @@ SHIPSIMPLE 2.40.2 — WINDOWS QUICK START
    Use carrier websites, or connect an approved automatic shipping account.
    Save changes in each task. “Done — back to setup” returns to the guide.
    “Save & finish later” keeps completed setup progress; reopen Setup guide
-   from More tools. Skipped equipment tests still need to be done.
+   from All tools. Skipped equipment tests still need to be done.
 
 4. Check this register's equipment before serving customers
-   Open More tools > Printers & equipment. Choose this PC's actual Windows
+   Open All tools > Printers & equipment. Choose this PC's actual Windows
    printer and correct label size/DPI. Print and inspect a real sample label
    and receipt, test this cash drawer, and test the scale with a known weight.
    A paired scale or queued print job does not prove a usable reading or print.
@@ -35,15 +35,21 @@ SHIPSIMPLE 2.40.2 — WINDOWS QUICK START
    Carrier labels, including 300-DPI output, need the matching supported
    carrier connection and printer profile. Test the actual combination.
 
-5. Use your own employee PIN
+5. Make the counter familiar
+   Standard is the starting layout. In Store settings, the owner can open
+   Counter workspace and choose Standard, Shipping, Retail or Mailboxes,
+   with optional choices for individual employees. Save workspace choices
+   when finished. This changes shortcuts only; it does not change permissions, sales or drawers.
+   All tools remains available for tools allowed by the employee's role.
+
+6. Use your own employee PIN
    Check the name shown before taking payment or handling packages.
    The employee PIN identifies your work; the owner PIN unlocks settings.
    Time clock is separate: signing in does not clock you in or open a drawer.
    Ask an authorized supervisor to start the drawer with the cash already in it.
-   Your role determines which tools and approvals are available.
 
-6. Learn in the separate practice counter
-   On the main PC, open More tools > Help & practice and start Practice.
+7. Learn in the separate practice counter
+   Open All tools > Help & practice and start Practice.
    Check that the practice window says Practice before using sample records.
    Retail: scan an item, check the cart and tax, then deliberately finish payment.
    Shipping: check every address, packed weight, size, service and final price.
@@ -51,8 +57,11 @@ SHIPSIMPLE 2.40.2 — WINDOWS QUICK START
    shipment, enter the actual carrier price and save the tracking details.
    Card payments are not connected. Never enter card numbers in ShipSimple.
    Do not collect or record the same payment twice in another system.
+   In a saved shipment, Carrier updates shows saved tracking checks.
+   Check carrier now asks for a new update; it does not buy or reprint postage.
+   A saved update is the carrier's report, not proof of physical handover here.
 
-7. Protect work and records
+8. Protect work and records
    Use Switch employee or Lock register when leaving the counter.
    Unfinished typing may stay in this window. “Draft saved” confirms a saved
    draft; sign back in as the original employee to continue eligible drafts.
@@ -60,13 +69,15 @@ SHIPSIMPLE 2.40.2 — WINDOWS QUICK START
    Register > Unfinished sales > Move here. Unsaved fields do not move with it.
    If a payment, save or label result is uncertain, check its original result
    before trying again. Reprint the saved label instead of buying more postage.
+   At drawer close, Bills & coins (optional) can help total the actual cash.
+   Use this total only fills the count field; saving the closing count is separate.
 
-8. Prepare for a real store day
+9. Prepare for a real store day
    Keep the main PC available unless a tested backup arrangement is ready.
    Make a backup on another drive, keep its password separately, and test
    recovery on a spare PC. Keep the installer too. Never delete store files
    to clear space or fix an error. Before updating, finish or reconcile work
    and make a backup; keep the previous program folder until verified.
-   Help & practice uses sample work. It does not prove live cards, carrier
-   account approval, physical printing, scale accuracy or automatic failover.
+   This candidate and Help & practice do not prove live cards, carrier account
+   approval, physical printing, scale accuracy or automatic failover.
    The owner must check those on the actual registers before live use.
