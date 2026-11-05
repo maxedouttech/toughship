@@ -8,7 +8,7 @@ For every group: reproduce in an isolated store; implement; check employee chang
 
 Implementation is separate from acceptance. A provider setup field does not establish an integration. A simulated printer does not establish a physical print. A capacity warning is not a finished archival lifecycle. Live account, hardware, store-network and novice-user checks stay explicit.
 
-Current status: 28 implemented, 6 partial, 3 in progress, 17 queued. This is progress through the roadmap, not completion of the whole project.
+Current status: 28 implemented, 7 partial, 3 in progress, 16 queued. This is progress through the roadmap, not completion of the whole project.
 
 ## 1. Fix safety and remove dead ends
 
@@ -67,7 +67,7 @@ Current status: 28 implemented, 6 partial, 3 in progress, 17 queued. This is pro
 | A06 | Give the owner one privacy-safe health and support report | implemented | software verified |
 | A07 | Record cost evidence at sale before offering historical item margin | queued | not tested |
 | R06 | Real processor/terminal integration and tender reconciliation | queued | not tested |
-| R08 | Drawer custody, blind count, variance review and deposit tracking | queued | not tested |
+| R08 | Drawer custody, blind count, variance review and deposit tracking | partial | software verified |
 | R09 | Integrate reconciled carrier bills into bookkeeper exports and margin analysis | queued | not tested |
 | R10 | House-account credit limits and overdue collection workflow | queued | not tested |
 | R13 | Sealed rescue capture when an unresolved purchase hold blocks normal backups | implemented | needs live acceptance |
@@ -180,6 +180,14 @@ Remaining: Certificate activation and continuity-managed identity distribution r
 Optional job presets, explicit task permissions and distinct-employee one-use refund/discount approvals are implemented. Exact actor, station, amount, request, source and approval proofs survive original-result recovery. Owner/private cost boundaries and changed-employee delayed requests are covered by the combined release gates. Version 2.40 retains original employee, PIN/policy, owner and station scope through delayed private outputs and local configuration writes. Mail-service pickup, payment confirmation, renewal and refund review retain their exact original payment through native publication; already completed outcomes remain saved.
 
 Evidence: `docs/implementation/Software-Verification-2.39.0.json`, `docs/implementation/P1-Shipment-Reports-Private-Scope-2.40.md`, `docs/implementation/Private-Output-Original-Scope-240.md`, `docs/implementation/Private-Output-Mail-Carrier-240.md`, `docs/implementation/Private-Output-Tools-240.md`, `docs/implementation/Owner-Configuration-Original-Scope-240.md`, `docs/implementation/Mail-Payment-Custody-Fences-240.md`.
+
+### R08 — Drawer custody, blind count, variance review and deposit tracking
+
+The unreleased closing-count form now has an optional Bills & coins calculator. Explicit Use this total fills only the existing counted-cash amount; notes, pending request identity and deliberate saving remain unchanged. The current combined source passed 31 managed-browser assertions across three synthetic TLS registers, including a lost closing reply, original UUID retry, employee/PIN changes, owner locking, light/dark/narrow layout and preservation of the unfinished sale, other drawer and local devices. Twelve pure arithmetic checks also passed, with their separate outer evidence-parser failure documented honestly. No custody, blind-count policy, variance approval or bank-deposit ledger is activated.
+
+Evidence: `docs/implementation/R08-Calculator-Source-Plan.md`, `docs/implementation/R08-Calculator-Pure-Verification.json`, `docs/implementation/R08-Calculator-Verification.md`.
+
+Remaining: Implement and prove optional atomic count/continue, named custody, explicit variance/approval rules and cash-only deposit source allocation with full request/Reader/native/backup/continuity closure. Preserve the current fast shared-shift default. An enforced blind-count permission needs redacted endpoints/results; exclusive custody needs reviewed cash-context binding on every cash action. Neither is claimed by a local calculator. Complete final combined release gates, physical store drawer/printer checks and observed novice use before store acceptance.
 
 ### R11 — Avoid treating read-only protected searches as continuity mutations
 

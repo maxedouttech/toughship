@@ -450,8 +450,8 @@
       "title": "Drawer custody, blind count, variance review and deposit tracking",
       "phase": "money",
       "priority": "P2",
-      "implementation": "queued",
-      "acceptance": "not_tested",
+      "implementation": "partial",
+      "acceptance": "software_verified",
       "owner": null,
       "dependencies": [
         "Owner cash handling policy",
@@ -463,9 +463,18 @@
         "A variance above the configured threshold requires a reason and the appropriate approval.",
         "Cash handovers and deposits retain the correct physical register and shift and cannot duplicate on retry."
       ],
-      "evidence": [],
-      "remaining": [],
-      "updated": "2026-11-03"
+      "evidence": [
+        "docs/implementation/R08-Calculator-Source-Plan.md",
+        "docs/implementation/R08-Calculator-Pure-Verification.json",
+        "docs/implementation/R08-Calculator-Verification.md"
+      ],
+      "remaining": [
+        "Implement and prove optional atomic count/continue, named custody, explicit variance/approval rules and cash-only deposit source allocation with full request/Reader/native/backup/continuity closure. Preserve the current fast shared-shift default.",
+        "An enforced blind-count permission needs redacted endpoints/results; exclusive custody needs reviewed cash-context binding on every cash action. Neither is claimed by a local calculator.",
+        "Complete final combined release gates, physical store drawer/printer checks and observed novice use before store acceptance."
+      ],
+      "updated": "2026-11-04",
+      "notes": "The unreleased closing-count form now has an optional Bills & coins calculator. Explicit Use this total fills only the existing counted-cash amount; notes, pending request identity and deliberate saving remain unchanged. The current combined source passed 31 managed-browser assertions across three synthetic TLS registers, including a lost closing reply, original UUID retry, employee/PIN changes, owner locking, light/dark/narrow layout and preservation of the unfinished sale, other drawer and local devices. Twelve pure arithmetic checks also passed, with their separate outer evidence-parser failure documented honestly. No custody, blind-count policy, variance approval or bank-deposit ledger is activated."
     },
     {
       "id": "R09",
