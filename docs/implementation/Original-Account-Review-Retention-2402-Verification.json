@@ -1,0 +1,87 @@
+{
+  "format": "shipsimple-original-account-review-retention-verification-v1",
+  "baselineCommit": "2f057597fedea5f89eb507052930c4ce005782f6",
+  "diagnosticCommit": "7dd1ac0ba75b00967bd4c5c396193083f8b0a795",
+  "scope": "One optional-property retention guard; v1/schema/IDs/permissions/capacity unchanged; pure in-memory values only.",
+  "baseline": {
+    "tests": 9,
+    "passed": 7,
+    "failed": 2,
+    "skipped": 0,
+    "failures": [
+      "delete whole originalAccountReviews property accepted",
+      "assign undefined to originalAccountReviews accepted"
+    ],
+    "retainedRoot": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-teUvWl"
+  },
+  "fixed": {
+    "tests": 9,
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0,
+    "retainedRoot": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-Dxql3A",
+    "sourceFileCount": 777,
+    "testLauncherFileCount": 4,
+    "sourceTestRuntimeStable": true,
+    "command": "C:/Users/maxwa/Documents/ShipSimple/shipsimple-counter/runtime/node.exe scripts/test-safety/launch.mjs --test tests/original-account-review-retention2402.test.mjs"
+  },
+  "runtime": {
+    "path": "C:/Users/maxwa/Documents/ShipSimple/shipsimple-counter/runtime/node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "businessStorageFactories": 0,
+  "providerCalls": 0,
+  "hardwareCalls": 0,
+  "fixtureBusinessRoots": 0,
+  "manualCleanup": false,
+  "artifacts": {
+    "lib/shipping-source-binding.mjs": {
+      "bytes": 7839,
+      "sha256": "1be8899e976b348d0203400cf19b3d86ddc1d481ecac3c0c0b062787881012cd"
+    },
+    "tests/original-account-review-retention2402.test.mjs": {
+      "bytes": 3915,
+      "sha256": "3148deacbd2e553f023b92062584f7f3a5307fb7574a22f7941988eadcda8d9b"
+    },
+    "output/original-account-review-retention2402-baseline.log": {
+      "bytes": 3002,
+      "sha256": "6443f2af9f9dc56c19e026f72e83898b66f5c7ffa2d50a00574ee2f4e8160ceb"
+    },
+    "output/original-account-review-retention2402-fixed.log": {
+      "bytes": 1007,
+      "sha256": "fe0c58b0eed34f64e480e451d0db87f0f2227b0976ed63bf1a113aaa9cefc30e"
+    },
+    "output/original-account-review-retention2402-before.json": {
+      "bytes": 119966,
+      "sha256": "de8631359c6f78592d74931204947a8f180bef8a64bd7f966c1dc11dbdb27d53"
+    },
+    "output/original-account-review-retention2402-after.json": {
+      "bytes": 119966,
+      "sha256": "de8631359c6f78592d74931204947a8f180bef8a64bd7f966c1dc11dbdb27d53"
+    },
+    "output/original-account-review-retention2402-final.log": {
+      "bytes": 1006,
+      "sha256": "c2a7fc7137e088a666a52381991a9e73b2858e47a184ae1bef4426cb062a854d"
+    },
+    "output/original-account-review-retention2402-final-before.json": {
+      "bytes": 119966,
+      "sha256": "496e50c265da15749d0a0b11061dd798cfe88a0a82ccb068e81dfd3a7baceafe"
+    },
+    "output/original-account-review-retention2402-final-after.json": {
+      "bytes": 119966,
+      "sha256": "496e50c265da15749d0a0b11061dd798cfe88a0a82ccb068e81dfd3a7baceafe"
+    }
+  },
+  "limits": [
+    "No native store or backup/restore workflow execution.",
+    "No whole-release, carrier, physical or performance acceptance.",
+    "No v2 cancellation-owner review implementation."
+  ],
+  "earlierPassingRun": {
+    "passed": 9,
+    "failed": 0,
+    "retainedRoot": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-Wz8pW1",
+    "note": "Retained before final LF normalization of the sole modified production file; final source proof uses the separate final log/manifests."
+  },
+  "sourceText": "The sole production file is normalized LF, matching canonical Git text. Final exact nine-test proof and raw manifests were rerun afterward."
+}
