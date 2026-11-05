@@ -1,5 +1,6 @@
+import {privateViewIdentity,privateViewAllowed} from './private-view-scope.mjs';
 import {createCancellationPanel,cancellationTitle} from './cancellation-checks-ui.mjs';
-import {createTrackingPanel} from './shipping-assistance-ui.mjs';
+import {createTrackingPanel,openTrackingIssues} from './shipping-assistance-ui.mjs';
 import {printerChoice} from './printer-choice-core.mjs';
 import {api,getContext,openManager,refreshConnectedState} from './connected.mjs';
 import {formatMoney,parseMoneyToCents} from './quote-core.mjs';
@@ -131,6 +132,7 @@ function createHistoryDialog(){
   historyDialog=document.createElement('dialog');historyDialog.id='history-dialog';historyDialog.className='history-dialog';historyDialog.setAttribute('aria-labelledby','history-title');
   historyDialog.append(template(`<div class="dialog-heading"><div><p class="eyebrow">SAVED STORE RECORDS</p><h2 id="history-title">Shipment history</h2></div><button class="close-button" type="button" id="history-close" aria-label="Close shipment history">Close</button></div><p class="dialog-intro">Open a saved shipment to check its status, print the original label again, or review required documents. Reprinting never buys another label.</p><p id="history-message" role="status"></p><div id="shipment-history-list"></div><button type="button" id="refresh-history" class="secondary-button full-width">Refresh saved status</button>`));
   document.body.append(historyDialog);$('history-close').addEventListener('click',()=>{jobLoadSequence++;historyDialog.close();});historyDialog.addEventListener('cancel',()=>{jobLoadSequence++;});historyDialog.addEventListener('close',()=>{historySequence++;$('shipment-history-list').replaceChildren();});$('refresh-history').addEventListener('click',()=>loadHistory());
+  const trackingIssues=node('button','Tracking to review','secondary-button');trackingIssues.id='history-tracking-issues';trackingIssues.type='button';trackingIssues.addEventListener('click',()=>{historyDialog.close();if(!openTrackingIssues({openShipment:openTrackingAlert,backToShipments:openHistory}))announce('Sign in with your employee PIN before opening tracking.');});$('history-message').before(trackingIssues);
   const search=node('form',undefined,'history-search');search.id='history-search';search.append(template(`<label>Find a shipment<input id="history-ticket" type="search" maxlength="160" autocomplete="off" placeholder="Customer, phone, tracking or receipt number"></label><details class="history-filters"><summary>Narrow by date, carrier or status</summary><div class="history-filter-grid"><label>First date<input id="history-from" type="date"></label><label>Last date<input id="history-to" type="date"></label><label>Carrier<select id="history-carrier"><option value="">All carriers</option><option value="fedex">FedEx</option><option value="ups">UPS</option><option value="usps">USPS</option><option value="dhl">DHL Express</option></select></label><label>Shipment status<select id="history-status"><option value="">All saved shipments</option>${Object.entries(STATUS).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label></div><p class="checkout-small">Dates use the store’s time zone. Searching does not contact a carrier.</p></details><div class="history-search-actions"><button type="submit" id="history-find" class="primary-button">Find shipments</button><button type="button" id="history-clear" class="secondary-button">Clear search</button></div>`));$('history-message').before(search);search.addEventListener('submit',event=>{event.preventDefault();loadHistory();});$('history-clear').addEventListener('click',()=>{search.reset();loadHistory();});
   const pages=node('nav',undefined,'history-page-actions');pages.setAttribute('aria-label','Shipment search pages');pages.append(template('<button type="button" id="history-previous" class="secondary-button" disabled>Previous shipments</button><span id="history-page-count" role="status"></span><button type="button" id="history-next" class="secondary-button" disabled>More shipments</button>'));$('refresh-history').before(pages);$('history-previous').addEventListener('click',()=>loadHistory({offset:Math.max(0,historyOffset-25)}));$('history-next').addEventListener('click',()=>loadHistory({offset:historyOffset+25}));
   search.addEventListener('input',()=>{historySequence++;historyOffset=0;$('shipment-history-list').replaceChildren();$('history-page-count').textContent='';$('history-message').textContent='Search changed. Choose Find shipments.';for(const id of ['history-next','history-previous'])$(id).disabled=true;for(const id of ['history-find','refresh-history'])$(id).disabled=false;});
@@ -142,7 +144,7 @@ async function openCheckout(){
   jobLoadSequence++;fastCash?.reset();
   if(!c.state.shipping?.verified||!c.state.shipping?.enabledCarriers?.includes(c.selected.carrier)){await openManager();$('shipping-setup').scrollIntoView({block:'start'});return;}
   if(uncertainQuotes.has(c.selected.id)){await openHistory();return;}
-  quote=c.selected;quoteGeneration=c.generation;job=null;paidSaleId=null;stale=false;rows=[];dialog.classList.remove('payment-stage');
+  quote=c.selected;quoteGeneration=c.generation;job=null;paidSaleId=null;stale=false;rows=[];dialog.classList.remove('payment-stage','tracking-status-view');
   $('label-details-form').reset();$('label-details-form').hidden=false;$('checkout-payment').hidden=true;$('shipment-result').hidden=true;setError('');
   const contentsScreening=getContentsScreeningInput();$('ordinary-parcel').checked=contentsScreening?.answer==='ordinary'&&contentsScreening.confirmed===true;$('ordinary-parcel').disabled=!!contentsScreening&&contentsScreening.answer!=='ordinary';
   for(const key of ['name','company','phone','email'])$('recipient-'+key).value=$('counter-recipient-'+key)?.value.trim()||'';
@@ -236,10 +238,18 @@ async function loadHistory({offset=0}={}){
   }catch(error){if(own===historySequence&&historyDialog.open)$('history-message').textContent=errorMessage(error);}
   finally{if(own===historySequence){$('refresh-history').disabled=false;$('history-find').disabled=false;}}
 }
-async function loadJob(id,{requireOpen=false}={}){
+async function openTrackingAlert(id){
+  const sourceKey=()=>privateViewIdentity({...context().state,manager:{}}),key=sourceKey(),sequence=jobLoadSequence+1;
+  const current=()=>key!==null&&sourceKey()===key&&privateViewAllowed(context().state,{capability:'counter'})&&document.body.dataset.staffEntryRequired!=='true'&&jobLoadSequence===sequence;
+  await loadJob(id,{requireOpen:true,isCurrent:current,afterRead:async()=>{const latest=await api('/api/session',undefined,'GET');return current()&&privateViewIdentity({...latest,manager:{}})===key&&privateViewAllowed(latest,{capability:'counter'});}});
+  if(!current()||!dialog.open||job?.id!==id)return;
+  const panel=dialog.querySelector('.saved-tracking');if(!panel)return;panel.open=true;panel.style.scrollMarginTop=(dialog.querySelector('.dialog-heading').offsetHeight+16)+'px';panel.scrollIntoView({block:'start'});panel.querySelector('summary')?.focus({preventScroll:true});
+}
+
+async function loadJob(id,{requireOpen=false,isCurrent=()=>true,afterRead}={}){
   const interrupted=()=>Object.assign(new Error('Finish the shipment on screen, then open the saved shipment again.'),{status:409,code:'SHIPMENT_VIEW_BUSY'});
-  if(busy){if(requireOpen)throw interrupted();return;}const sequence=++jobLoadSequence;
-  try{const loaded=await api(`/api/shipments/${id}`,undefined,'GET');if(['prepared','purchase_rejected','purchase_not_created'].includes(loaded.status))try{loaded.registerPayment=await api(`/api/register/shipping/${encodeURIComponent(id)}/payment`,undefined,'GET');}catch{loaded.registerPayment={paid:false,lookupFailed:true};}if(sequence!==jobLoadSequence||busy){if(requireOpen)throw interrupted();return;}job=loaded;historyDialog.close();quote=null;paidSaleId=null;setError('');renderJob(job);if(!dialog.open)dialog.showModal();}catch(error){if(sequence===jobLoadSequence&&!busy)announce(errorMessage(error));if(requireOpen)throw error;}
+  if(busy){if(requireOpen)throw interrupted();return;}const sequence=++jobLoadSequence;if(isCurrent()!==true){if(requireOpen)throw interrupted();return;}
+  try{const loaded=await api(`/api/shipments/${id}`,undefined,'GET');if(isCurrent()!==true||afterRead&&await afterRead()!==true){if(requireOpen)throw interrupted();return;}if(['prepared','purchase_rejected','purchase_not_created'].includes(loaded.status))try{loaded.registerPayment=await api(`/api/register/shipping/${encodeURIComponent(id)}/payment`,undefined,'GET');}catch{loaded.registerPayment={paid:false,lookupFailed:true};}if(sequence!==jobLoadSequence||busy||isCurrent()!==true){if(requireOpen)throw interrupted();return;}job=loaded;historyDialog.close();quote=null;paidSaleId=null;setError('');renderJob(job);if(!dialog.open)dialog.showModal();}catch(error){if(sequence===jobLoadSequence&&!busy&&isCurrent()===true)announce(errorMessage(error));if(requireOpen)throw error;}
 }
 
 function renderJob(value){
@@ -264,7 +274,7 @@ function renderJob(value){
   if(job.cancellation){const cancellation=createCancellationPanel(job,{api,getContext:context,onSaved:renderJob,openOwner:options=>{dialog.close();return openManager(options);},onOwnerUnlocked:()=>loadJob(value.id),isTaskCurrent:()=>job?.id===value.id&&jobLoadSequence===renderSequence});if(cancellation)area.append(cancellation);}
   if(['purchased','external_completed'].includes(job.status)){const receipt=node('button','View customer receipt','secondary-button full-width');receipt.type='button';receipt.id='customer-receipt-button';receipt.addEventListener('click',()=>document.dispatchEvent(new CustomEvent('shipsimple:receipt-open',{detail:{jobId:job.id}})));area.append(receipt);}
   if(!['purchasing','purchase_unknown'].includes(job.status))renderTicket(area);
-  const trackingPanel=createTrackingPanel(job);if(trackingPanel)area.append(trackingPanel);
+  const trackingPanel=createTrackingPanel(job);dialog.classList.toggle('tracking-status-view',!!trackingPanel);if(trackingPanel)area.append(trackingPanel);
   if(job.warnings?.length){const notes=node('details',undefined,'job-tools');notes.append(node('summary','Shipping notes'));for(const warning of job.warnings)notes.append(node('p',warning,'checkout-small'));area.append(notes);}
   const refresh=node('button','Check for an updated status','text-button');refresh.type='button';refresh.addEventListener('click',()=>loadJob(job.id));area.append(refresh);
   const checked=job.status==='external_completed'||(job.status==='purchased'&&job.physicalLabelConfirmed&&(!job.documents?.length||job.documentsConfirmed));

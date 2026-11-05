@@ -4,12 +4,16 @@ import {mkdir,lstat,readdir} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {QA_ROOT,qaPath,verifyQaDependencyPlan,qaSourceIdentity,verifyQaPackages,inspectQaToolchain,requireQa,qaFileHash} from './toolchain.mjs';
+import {isIsolatedTestProcess,testChildEnvironment} from '../../lib/test-storage-scope.mjs';
 const run=promisify(execFile);
 async function noLinks(folder){for(const row of await readdir(folder,{withFileTypes:true})){requireQa(!row.isSymbolicLink(),'Linked QA installation cannot be replaced.');if(row.isDirectory())await noLinks(path.join(folder,row.name));}}
 export async function provisionQa({sourceRoot=QA_ROOT,npmCli=path.join(path.dirname(process.execPath),'node_modules/npm/bin/npm-cli.js'),downloadBrowser=true}={}){
  sourceRoot=path.resolve(sourceRoot);const {policy:p}=await verifyQaDependencyPlan(sourceRoot),before=await qaSourceIdentity(sourceRoot);requireQa(process.version==='v'+p.node&&process.platform===p.platform&&process.arch===p.arch&&await qaFileHash(process.execPath)===p.nodeSha256,'Use the exact reviewed bundled Windows x64 QA runtime.');
  const npm=path.resolve(npmCli);let stat;try{stat=await lstat(npm);}catch(e){if(e.code==='ENOENT')requireQa(false,'Supply the reviewed npm10.9.2 JavaScript CLI explicitly with --npm-cli; PATH npm is never used.');throw e;}requireQa(stat.isFile()&&!stat.isSymbolicLink(),'An explicit ordinary npm CLI file is required.');
- const temporary=await qaPath(sourceRoot,'tools/qa/.cache/tmp',{missing:true});await mkdir(temporary,{recursive:true});await qaPath(sourceRoot,'tools/qa/.cache/tmp');const childEnv={...process.env,TEMP:temporary,TMP:temporary,NO_UPDATE_NOTIFIER:'1',CI:'1'};
+ const temporary=await qaPath(sourceRoot,'tools/qa/.cache/tmp',{missing:true});await mkdir(temporary,{recursive:true});await qaPath(sourceRoot,'tools/qa/.cache/tmp');
+ // Developer artifacts remain in their separately verified source cache. A
+ // declared test's children keep all four original owned environment roots.
+ const childEnv=isIsolatedTestProcess()?testChildEnvironment({NO_UPDATE_NOTIFIER:'1',CI:'1'}):{...process.env,TEMP:temporary,TMP:temporary,NO_UPDATE_NOTIFIER:'1',CI:'1'};
  const npmCache=await qaPath(sourceRoot,'tools/qa/.cache/npm',{missing:true});await mkdir(npmCache,{recursive:true});await qaPath(sourceRoot,'tools/qa/.cache/npm');
  await noLinks(await qaPath(sourceRoot,'tools/qa/.cache'));
  let activeRuns=[];try{activeRuns=await readdir(await qaPath(sourceRoot,'tools/qa/.cache/runs'));}catch(e){if(e.code!=='ENOENT')throw e;}requireQa(activeRuns.length===0,'Close the active QA runs before provisioning; review an interrupted owned run folder instead of deleting it automatically.');

@@ -2,6 +2,7 @@ import http from 'node:http';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
+import {assertTestNativeEffect,isIsolatedTestProcess,testChildEnvironment,testNodeArguments} from '../lib/test-storage-scope.mjs';
 
 const root = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
 const address = 'http://127.0.0.1:4173';
@@ -47,6 +48,7 @@ async function showMessage(message, isError = false) {
 }
 
 export async function createDesktopShortcut() {
+  assertTestNativeEffect('desktop-shortcut');
   if (process.platform !== 'win32') throw new Error('The desktop shortcut is available on Windows 11.');
   const script = "$ErrorActionPreference='Stop'; try { $root=[Console]::In.ReadToEnd(); $desktop=[Environment]::GetFolderPath('Desktop'); $shell=New-Object -ComObject WScript.Shell; $shortcut=$shell.CreateShortcut([IO.Path]::Combine($desktop,'ShipSimple.lnk')); $shortcut.TargetPath=$env:ComSpec; $quote=[string][char]34; $start=[IO.Path]::Combine($root,'windows','Start ShipSimple.cmd'); $shortcut.Arguments='/c '+$quote+$quote+$start+$quote+$quote; $shortcut.WorkingDirectory=$root; $shortcut.Description='Open the ShipSimple shipping counter on this computer'; $shortcut.WindowStyle=7; $shortcut.Save() } catch { exit 1 }";
   await powershell(script, root);
@@ -54,13 +56,17 @@ export async function createDesktopShortcut() {
 }
 
 export async function launch({openBrowser = true} = {}) {
+  // A test must not probe, adopt or open the already-running real register.
+  // Actual test app servers are started by guarded fixtures with owned ports.
+  assertTestNativeEffect('desktop-launcher');
   if (Number(process.versions.node.split('.')[0]) < 22) throw new Error('ShipSimple needs its included Windows runtime or Node.js 22 or later. Please extract the complete ShipSimple download and try again.');
   const initial = await probeServer();
   if(initial==='maintenance')throw new Error('ShipSimple is protected while its store update is paused. Keep this PC on and connected, then continue App updates on the controlling register. Do not set up an independent store.');
   if (initial === 'outdated') throw new Error('Another ShipSimple version is still running. Finish any current shipment, restart Windows, then open this version of Start ShipSimple. Your saved settings and shipments stay on this Windows account.');
   if (initial === 'occupied') throw new Error('Another program is using ShipSimple’s local address (port 4173). Close that program or ask your administrator for help. ShipSimple has not changed or stopped it.');
   if (initial !== 'ready') {
-    const child = spawn(process.execPath, [path.join(root, 'server.mjs')], {cwd: root, windowsHide: true, detached: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc']});
+    const args=[path.join(root,'server.mjs')],isolated=isIsolatedTestProcess();
+    const child = spawn(process.execPath, isolated?testNodeArguments(args):args, {cwd: root,...(isolated?{env:testChildEnvironment()}:{}), windowsHide: true, detached: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc']});
     let startError;
     let exited = false;
     child.on('error', () => {startError = 'Windows could not start ShipSimple. Extract the complete download to a normal folder and try again.';});

@@ -1,0 +1,213 @@
+{
+  "format": "shipsimple-s06-focused-verification-v1",
+  "scope": "Saved tracking observations and staff review; not full release acceptance",
+  "sourceBranch": "work/tracking-observations-s06",
+  "base": "7116590363547ca02ab0c26e3d886721f0ef052c",
+  "mergedFeatureSource": "60ec48cb5ae05994ab89dba4e4193ac49e2bd3ab",
+  "mergedSafetySource": "5465283578a8a53c02b6ee006f2b953234568c5e",
+  "guardStreamline": "68f6ace77b9a43732e40cdd97d02a73e77a88b9e",
+  "reviewedProvisionFix": "4db867c1e919b79e124194b6393b72c02ba203b2",
+  "backupPathContractFix": "e4ffd12cd13150ccf3a5d1f7f08c6857d13595f6",
+  "node": {
+    "proof": "output/tracking-s06-node-verification.json",
+    "proofSha256": "3fab63292dd6fa2f54e58dff652652ab44b2ecab86b3782f3d73925ac042aa7e",
+    "log": "output/tracking-s06-node-verification.log",
+    "logSha256": "163c583d2ebbff3865db8e9f51dffe422c6e31bb69a2ab58a5bbfee28077b404",
+    "counts": {
+      "tests": 100,
+      "pass": 100,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "sourceStable": true,
+    "testStable": true,
+    "qaSourceStable": true,
+    "wholeProjectValidation": false,
+    "runtime": {
+      "version": "v24.22.1",
+      "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+    },
+    "registeredRoot": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-HTira7",
+    "rootRetained": true
+  },
+  "browser": {
+    "summary": "output/playwright/tracking-s06-summary.json",
+    "summarySha256": "77d9ae0eaf4d74ac0c57d7dff16837c64b341e249f140227de8ecc5fee6514b1",
+    "log": "output/s06-browser-verified.log",
+    "logSha256": "f136688cb9bc26fceee5815db61c3f8548dacf2c9c0870dd70706dfd42f0ea5d",
+    "passed": 35,
+    "ordinary": 24,
+    "controlled": 11,
+    "actualFullApp": true,
+    "actualThreeRegisters": true,
+    "actualTls": true,
+    "protectedFixtureOnly": true,
+    "memoryOnly": false,
+    "fakeNativeOnly": true,
+    "realStoreTouched": false,
+    "sourceStable": true,
+    "requiredTestFilesBound": true,
+    "qaBeforeAfterEqual": true,
+    "browserClosed": true,
+    "fiveOwnedPortsClosed": true,
+    "fixtureRootRemoved": true,
+    "registeredRootRetained": true,
+    "isolation": {
+      "format": "shipsimple-disposable-browser-store-v1",
+      "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-Uq2Rsg\\Temp\\shipsimple-cancellation-s05-uS93nS",
+      "nonce": "f2a65c0b-d48e-45b3-ac4b-402c391b3375",
+      "syntheticOnly": true,
+      "realStoreTouched": false,
+      "encryptedTemporaryFiles": true,
+      "identity": {
+        "device": "1991382611",
+        "inode": "12666373954691434",
+        "createdMs": 1793837136256.881
+      }
+    },
+    "browser": {
+      "mode": "managed",
+      "name": "chromium",
+      "version": "157.0.8103.15",
+      "revision": "1252",
+      "executableSha256": "7ca0cf1b2cba9b9ec812a8e3df2cb92a5ddbea8c7013b8d71d589a43589fad21",
+      "content": {
+        "files": 308,
+        "bytes": 467066989,
+        "sha256": "3c0f87977f1f0896acdefe2eec386507d6b5cff69b77f65ebd227dac4edaf514"
+      },
+      "acceptanceLabel": null
+    },
+    "mainChecks": [
+      "A genuine canonical cash sale owns the original two-box label group",
+      "Opening the saved shipment reads local reports with zero carrier GETs",
+      "Authorized counter staff can check tracking without owner approval",
+      "One explicit keyboard check reads exactly the original order and both saved trackers",
+      "Each original box has a plain carrier status",
+      "Limited scan history clearly states both retained and supplied counts",
+      "Other actual TLS registers open the same shared report without a fresh carrier lookup",
+      "The third register sees the first register’s accepted carrier report",
+      "Mark reviewed preserves the carrier exception and original custody/payment status",
+      "A follow-up note is saved once without contacting the provider",
+      "Inbox coverage stays explicit rather than certifying unscanned shipments",
+      "Changing the saved issue filter makes no carrier lookup",
+      "Opening a selected alert lands directly on its existing local Carrier updates section",
+      "A newly recurring carrier exception never inherits the earlier staff review",
+      "The recovered report retains the actual employee who deliberately checked it",
+      "A lookup outage remains separate from an earlier matched carrier report",
+      "An in-transit carrier exception clearly explains the address correction that staff need to review",
+      "The narrow tracking action is readable, large and not covered by the sticky heading",
+      "The saved tracking heading stays flush so scrolled content cannot clip above its title",
+      "The inbox uses clear singular wording for one carrier issue",
+      "The narrow inbox heading never covers its first filter control",
+      "Checks preserve original labels, shipment status, customer payment and every external-effect count",
+      "Every register retains its drawer, Zebra, unfinished cart, stock and employee shifts",
+      "The full app has no module errors or outside browser requests"
+    ],
+    "controlledChecks": [
+      "A provider reply held across employee replacement cannot expose the old private tracking view",
+      "Leaving during the provider read prevents a new observation rather than adopting the replacement employee",
+      "The replacement employee checks the original missing receipt without replaying the departed employee request",
+      "A deliberately lost accepted response keeps one durable report with its original request",
+      "Original receipt recovery adds no duplicate observation or provider GET",
+      "Selected-alert replacement employee control holds the actual accepted original shipment read",
+      "A held selected-alert reply cannot reopen or scroll after replacement employee even before global state refresh",
+      "Selected-alert same employee fresh PIN control holds the actual accepted original shipment read",
+      "A held selected-alert reply cannot reopen or scroll after same employee fresh PIN even before global state refresh",
+      "Selected-alert newer shipment view control holds the actual accepted original shipment read",
+      "A held old selected-alert read cannot expand or scroll a newer shipment view"
+    ]
+  },
+  "preservation": {
+    "registerPreserved": true,
+    "profileFilesPreserved": true,
+    "printerBindingsPreserved": true,
+    "businessPreserved": true,
+    "unrelatedPreserved": true,
+    "staffShiftsPreserved": true,
+    "printerSpoolsPreserved": true
+  },
+  "originalShipment": {
+    "calls": 17,
+    "waiting": false,
+    "externalEffectsPreserved": true,
+    "moneyPreserved": true,
+    "originalPreserved": true,
+    "job": {
+      "id": "bb6a2ff5-681b-4cdd-9186-60d54038fdff",
+      "status": "purchased",
+      "checks": 6,
+      "actions": 2,
+      "actors": [
+        "b29782a4-2497-4492-84cb-db96470e7c41",
+        "b29782a4-2497-4492-84cb-db96470e7c41",
+        "b29782a4-2497-4492-84cb-db96470e7c41",
+        "cd439780-a2c4-417a-b6eb-c0b2083a1b51",
+        "cd439780-a2c4-417a-b6eb-c0b2083a1b51",
+        "cd439780-a2c4-417a-b6eb-c0b2083a1b51"
+      ],
+      "actionActors": [
+        "b29782a4-2497-4492-84cb-db96470e7c41",
+        "b29782a4-2497-4492-84cb-db96470e7c41"
+      ]
+    }
+  },
+  "sourceFiles": {
+    "lib/tracking-observations.mjs": "d12dfc6bce13f9d96719a0b3b28d27b3d3aac48579daf9d3dad25b7086497b12",
+    "lib/easypost-tracking-observations.mjs": "84135cdf7c99bf5a4882543ad96342bf9d3429c4c101b6001cf7eb298a74da4d",
+    "lib/tracking-store-admission.mjs": "1b0d343916aab8c4f5a7408c2ea6f834d047abc633d250ad1d6b691612cc4395",
+    "lib/tracking-service.mjs": "60e8fb0cc8abd229921f94d4528f720ff98ec1985132af72f633c67736dde2fa",
+    "lib/tracking-inbox-reader.mjs": "2b4510e8160914dff30decb58a7e8f8681bfa1fc07e4dbdc7eb822712b8308d2",
+    "lib/shipment-store.mjs": "b7eaf470a51b72c5cadde395ab7fbbfdfe560c956dc03a4cfc06e9272e13b8d8",
+    "lib/shipping-source-binding.mjs": "1516996e56ffd2635778bbdfe40510b300c89d47a25ad56e9e82eaee1a4960da",
+    "lib/backups.mjs": "f683da2a0846bf7de04c72fa72eb77ec9cc65d4ca1347ae418f3d2a1697508c6",
+    "lib/capacity-registry.mjs": "a1e940f5d0c3aae32f24fbcc72bd44a97f46989b06279ccb16839a8b79a9bd85",
+    "lib/api.mjs": "3072944c450828bc2444f04d3f1013f50544cd7f4d095acb7873a2217963758d",
+    "lib/business-route-effects.mjs": "77e8b601a865289014872a251be82ba9f08f9dc4635a03584a0e684f2f19a552",
+    "dist/tracking-ui.mjs": "7cb1f8b2b00f6c40b8039bf7678f4a962e7b041c00f7b04f097ed8024abfd4fe",
+    "dist/shipping-assistance-ui.mjs": "5ad63af607b82c2b63968cfeb0256d6988106b3d712d8fd9ba3e93286987a054",
+    "dist/shipping-assistance-ui.css": "32443c929aeaea3af06574f66749cf9ff9a363d943add8de9ee0d856e21c1eaa",
+    "dist/checkout.mjs": "d2fa4ba08fc89a114d6359136aa2204bf488d696397762449156fbc9ab388cec",
+    "tests/tracking-s06-browser-server.mjs": "fc6353c0c6e9467e3a4e89b7734322fa3d7b322ea050cb222c0ac7ce42418de2",
+    "tests/tracking-s06-browser-flow.mjs": "17757ef19186f157e333c79ece81bcb9fb17ce9e2440e88eb19f8041c17dca53",
+    "tests/tracking-s06-run.mjs": "7c16c4e2b3da60ae06b1ac5fbb82c9eb0eca511b40422fff5b473150462d85ed",
+    "tests/tracking-s06-node-run.mjs": "9cd69a39946daca91271ead3d84a85d450ce6e98b8a8d7b766c4df44fad2f8fa",
+    "tests/tracking-backup-s06.test.mjs": "a241e317124515ea613a092f5d7b10e8b7bb7ab619a33feafd7f3bcf12c53562",
+    "tests/tracking-main-s06.test.mjs": "98b091d108732b25e25428c802f9316ce948a42eeb108ec6212508622208596b"
+  },
+  "screenshots": {
+    "output/playwright/tracking-s06-narrow.png": "4427864ee44e18d68d7c7aeac4f0c34ec37de4f80cabdb43d065284664117bf3",
+    "output/playwright/tracking-s06-inbox-narrow.png": "423cfb4cf5b9d19bab3a8dad58ce420ead09df86b6510309fc683f997e265c48",
+    "output/playwright/tracking-s06-desktop.png": "63a720c2004c3c419b0f8241790b674521c408d1e6ee361bba301072157eb251"
+  },
+  "limits": {
+    "observations": 32,
+    "actions": 32,
+    "historyBytes": 131072,
+    "observationBytes": 32768,
+    "indexHintBytes": 512,
+    "boxes": 20,
+    "providerGets": 21,
+    "providerConcurrency": 2,
+    "providerResponseBytes": 2097152,
+    "providerTotalBytes": 8388608,
+    "inboxCards": 20,
+    "inboxResponseBytes": 262144,
+    "inboxHydrationBytes": 33554432
+  },
+  "liveCarrierAccountsTested": false,
+  "physicalHardwareTested": false,
+  "productionPerformanceAcceptance": false,
+  "wholeRoadmapComplete": false,
+  "crossScopeRecheck": {
+    "originalBrowserScopeVerified": true,
+    "newScope": "BQU6m5",
+    "outcome": "refused_by_current_temp_boundary",
+    "log": "output/s06-final-proof-recheck.log",
+    "newRootRetained": true,
+    "environmentChanged": false,
+    "retryAttempted": false,
+    "finalReleaseVerificationClaimed": false
+  }
+}

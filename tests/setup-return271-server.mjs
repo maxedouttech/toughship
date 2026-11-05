@@ -6,14 +6,16 @@ import path from 'node:path';
 import {once} from 'node:events';
 import {createHash} from 'node:crypto';
 import {pathToFileURL,fileURLToPath} from 'node:url';
+import {requireTestStorageScope,assertTestStoragePath} from '../lib/test-storage-scope.mjs';
+requireTestStorageScope();
 const appRoot=path.resolve(process.env.SETUP_RETURN271_APP_ROOT||fileURLToPath(new URL('..',import.meta.url)));
-const {createAppServer}=await import(pathToFileURL(path.join(appRoot,'server.mjs')).href);
-const {createWindowsCipher}=await import(pathToFileURL(path.join(appRoot,'lib/store.mjs')).href);
 
 if(process.platform!=='win32')throw Error('This regression needs the real Windows protected store.');
 const controlledPrinter=process.env.SETUP_RETURN271_CONTROLLED_PRINTER==='1';let releasePrint;
 const root=await mkdtemp(path.join(tmpdir(),'ShipSimple-setup-return271-'));
-process.env.LOCALAPPDATA=path.join(root,'LocalAppData');await mkdir(process.env.LOCALAPPDATA,{recursive:true});
+assertTestStoragePath(root);process.env.LOCALAPPDATA=path.join(root,'LocalAppData');assertTestStoragePath(process.env.LOCALAPPDATA);await mkdir(process.env.LOCALAPPDATA,{recursive:true});
+const {createAppServer,desktopStorageOptions}=await import(pathToFileURL(path.join(appRoot,'server.mjs')).href);
+const {createWindowsCipher}=await import(pathToFileURL(path.join(appRoot,'lib/store.mjs')).href);
 const cipher=createWindowsCipher(),nodes=[],requests=[],counts={external:0,printers:0,prints:0,firewall:0,addressDownloads:0};
 const tracked=['server.mjs','lib/api.mjs','lib/setup-guide.mjs','lib/setup-guide-api.mjs','lib/staff.mjs','lib/staff-permissions.mjs','lib/store.mjs','dist/register-ui.mjs','dist/backup-ui.mjs','dist/connected.mjs','dist/counter.mjs','dist/setup-guide-ui.mjs','dist/setup-guide-ui.css','dist/staff-entry.mjs','dist/staff-entry.css','dist/staff-ui.mjs','dist/staff-ui.css','dist/readiness-ui.mjs','dist/simple-counter.css','dist/checkout.mjs','dist/printer-choice-core.mjs','lib/printer.mjs'];
 const hashes=async()=>Object.fromEntries(await Promise.all(tracked.map(async file=>[file,createHash('sha256').update(await readFile(path.join(appRoot,file))).digest('hex')]))),startupSources=await hashes();
@@ -30,7 +32,8 @@ const networkOptions={printer,hosts:()=>[],allowFirewall:async()=>{counts.firewa
 async function list(folder,prefix=''){let values=[];for(const entry of await readdir(folder,{withFileTypes:true})){const relative=path.join(prefix,entry.name),target=path.join(folder,entry.name);if(entry.isSymbolicLink())throw Error('A QA path contains a symlink.');if(entry.isDirectory())values.push(...await list(target,relative));else values.push(relative);}return values;}
 async function settings(node){try{const envelope=JSON.parse(await readFile(path.join(node.directory,'settings.protected.json'),'utf8')),data=JSON.parse(await cipher.decrypt(envelope.ciphertext));return {configured:data.settings.configured,hasPin:!!data.managerPinHash,progress:data.setupGuide||null,settingsCipher:envelope.cipher};}catch(error){if(error.code==='ENOENT')return {configured:false,hasPin:false,progress:null,settingsCipher:null};throw error;}}
 async function boot(node){
- const server=await createAppServer({storeOptions:{directory:node.directory},fetchImpl:deniedFetch,apiOptions,networkOptions});
+ const storage=desktopStorageOptions({localAppData:path.dirname(node.directory)});
+ const server=await createAppServer({...storage,storeOptions:{...storage.storeOptions,directory:node.directory},fetchImpl:deniedFetch,apiOptions:{...storage.apiOptions,...apiOptions},networkOptions:{...storage.networkOptions,...networkOptions}});
  const original=server.listeners('request')[0];server.removeListener('request',original);
  server.on('request',async(req,res)=>{
   const route=req.url?.split('?')[0];
