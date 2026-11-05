@@ -31,7 +31,9 @@
       "evidence": [
         "docs/implementation/Software-Verification-2.34.0.json",
         "docs/implementation/A01-Quick-Shipping-Cash-Intent.md",
-        "docs/implementation/Software-Verification-2.40.0.json"
+        "docs/implementation/Software-Verification-2.40.0.json",
+        "docs/implementation/R01-Shipment-Payment-GET-Focused-Results.md",
+        "docs/implementation/R01-Shipment-Payment-GET-Verification.json"
       ],
       "remaining": [
         "Physical scanner profile acceptance remains a store check."
@@ -257,6 +259,7 @@
       ],
       "remaining": [
         "The64MiB derived financial projection still needs the authenticated cold reader/index, original UUID lookup, pinned live crosslinks and immutable refund/invoice overlays described in the R01 design. No financial pruning is implemented.",
+        "The upcoming shipment-payment GET uses bounded original financial evidence and a fresh complete shipment guard. Its41 memory/loopback-HTTP cases passed on the documented source; native archive/portable compatibility and full integrated release gates remain pending. No measured speed improvement is claimed.",
         "Original-record families without a supported lifecycle action still have their existing finite limits and explicit verified-backup/capacity-review guidance; there is no generic deletion. Device-local authority and real independent Windows-PC recovery/failover acceptance are separate."
       ],
       "updated": "2026-11-04",
