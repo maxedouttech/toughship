@@ -1,0 +1,45 @@
+{
+  "format": "shipsimple-counter-reply-scope-component-v1",
+  "sourceHead": "e7484a19d744771e171f196193552106e1ed41d7",
+  "capturedAt": "2026-11-05T03:05:49.8901506Z",
+  "browser": {
+    "summary": "output/session-reply2402/fixed2-summary.json",
+    "sha256": "581f1459c3a4753f548b84d5c19a05de9218c3ecb8760c71cfcf7b6afd7bb62d",
+    "passed": 18,
+    "failed": 0,
+    "controlled": 15,
+    "sourceStable": true,
+    "testsStable": true,
+    "unrelatedPreserved": true,
+    "devicePreserved": true,
+    "browserClosed": true,
+    "allPortsClosed": true,
+    "scopeRoot": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-lANgDR"
+  },
+  "pure": {
+    "tap": "output/session-reply2402/focused2.tap",
+    "sha256": "d4d5f97f3d447345b00a5b40a3d2d21ae37e10fcae4147b371cda00b8cba0f3b",
+    "tests": 21,
+    "passed": 21,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "sourceHead": "515bb68",
+    "scopeRoot": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-mzAyWl"
+  },
+  "baseline": {
+    "summary": "output/session-reply2402/baseline-summary.json",
+    "sha256": "7e9a3cbffedde858d40a72bcbe5d6737f8b606ce275f10266b6e0a28ce790863",
+    "expectedDefect": "Old full session reply restored employee A after employee B signed in",
+    "scopeRoot": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-PcaHWO"
+  },
+  "sourceReview": {
+    "head": "e7484a19d744771e171f196193552106e1ed41d7",
+    "blockers": 0,
+    "execution": false,
+    "optionalCoverage": "Held accepted non-session money result and independent same-PIN owner-lock deadline control were not exercised in this component cohort"
+  },
+  "fullReleaseAcceptance": false,
+  "liveAcceptance": false,
+  "manualCleanup": false
+}
