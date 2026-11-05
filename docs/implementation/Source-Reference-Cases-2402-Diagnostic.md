@@ -1,4 +1,6 @@
-# Original-reference compatibility diagnostics
+# Archived original-reference compatibility diagnostics
+
+This diagnostic was frozen at c4e3838 before the separate production fix. Its source and expected-defect logs remain preserved at that commit; current tests now assert refusal and original-result recovery. See `Selected-Original-Reference-Refusal-2402.md` for the fix.
 
 This packet records expected defects, not acceptance of the existing behavior. Base merge `82b091c68c578fdf958ae9e56a70eaea004bf3d9` combines safety e708773, reviewed streamline 68f6ace and notification-source refusal 56d4a7c. No production code changes are part of this diagnostic commit. Notification message/consent selectors remain outside scope.
 
