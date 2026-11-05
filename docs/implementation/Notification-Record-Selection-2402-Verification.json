@@ -1,0 +1,70 @@
+{
+  "format": "shipsimple-notification-record-selection-proof-v1",
+  "capturedAt": "2026-11-05T00:44:46.535645+00:00",
+  "sourceParent": "e45a24982d1736a0e3ebfe855869acc0eb49a446",
+  "command": "C:/Users/maxwa/Documents/ShipSimple/worktrees/native-storage-safety2402/runtime/node.exe scripts/test-safety/launch.mjs --test --test-reporter=tap tests/notification-record-ids2402.test.mjs",
+  "entryFiles": [
+    "tests/notification-record-ids2402.test.mjs"
+  ],
+  "importsTestRegisteringSuites": false,
+  "tests": 15,
+  "passed": 15,
+  "failed": 0,
+  "skipped": 0,
+  "exitCode": 0,
+  "sourceAndTestsBeforeAfterEqual": true,
+  "registeredRoot": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-efdPCu",
+  "rootRetained": true,
+  "manualCleanup": false,
+  "tap": "output/notification-record-selection2402/focused3.tap",
+  "tapSha256": "8d9841a95ddfccb630371764dc61e091184975a63fb2c7459a9b8650b8708f4b",
+  "effects": {
+    "actualSMTP": 0,
+    "outsideFetch": 0,
+    "print": 0,
+    "nativeBusinessStore": 0
+  },
+  "sourceFileHashes": {
+    "lib/notifications.mjs": "3e04c42be75e1848496d0cb308e4352d5aa5d024d35ebe5a443631c90236bcb3",
+    "tests/notification-record-ids2402.test.mjs": "e6cb3a75bfc9751a8df64ca95a826dc9caf8ac7355f68778ac31533bbaabd562"
+  },
+  "runtimeActivation": "Existing notification core only; no Reader wiring, format changes, ID rewriting, migration, real sends, or release acceptance.",
+  "earlierRuns": [
+    {
+      "tap": "focused1.tap",
+      "tests": 14,
+      "passed": 10,
+      "failed": 4,
+      "root": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-d0NXVU",
+      "reason": "Fixture source phone mismatch safely blocked before fake transport; production source unchanged.",
+      "retained": true
+    },
+    {
+      "tap": "focused2.tap",
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "root": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-7Hsioq",
+      "reason": "Before source-peer shared-request ambiguity follow-up.",
+      "retained": true
+    }
+  ],
+  "baseline": {
+    "commit": "e45a24982d1736a0e3ebfe855869acc0eb49a446",
+    "proof": "C:/Users/maxwa/Documents/ShipSimple/worktrees/notification-record-ids2402/output/notification-record-ids2402/final-proof.json",
+    "proofSha256": "0782be437a8323a38701135f8da8be6e650a3584c324466b4fd8f2a6e9292d54",
+    "tapSha256": "1e0aefca3a76bbd2f403d61aeb1e91f9b69730b87ebd023406bba64179348617",
+    "retainedRoot": "C:/Users/maxwa/AppData/Local/Temp/shipsimple-test-run-x4Lx56",
+    "oldExpectedDefectLogUnchanged": true
+  },
+  "runtime": {
+    "path": "C:/Users/maxwa/Documents/ShipSimple/worktrees/native-storage-safety2402/runtime/node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5"
+  },
+  "sourceAndTestFileCount": 1729,
+  "fullProof": {
+    "path": "output/notification-record-selection2402/final-proof.json",
+    "sha256": "6f339e6efc62cfb15bf25ff3bc4d2f2a4608236b35e4d687e8476f72d1f48679"
+  },
+  "independentReview": "Pending root review; sibling finite source-only pass is separate from executed acceptance."
+}
