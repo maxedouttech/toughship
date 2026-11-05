@@ -20,10 +20,10 @@ export function createImportDraftSupport({api,kind,identity,employee,enabled,cap
   const reopenProblem=message=>Object.assign(Error(message),{code:'WORK_DRAFT_REOPEN_REVIEW_REQUIRED',status:409});
   function originalActiveFile(value,response,revision,leaseId){const d=response?.draft;return response?.epoch===value.payload.epoch&&d?.id===value.payload.draftId&&d.kind===kind&&d.status==='active'&&!d.expired&&d.revision===revision&&d.ownerStaffId===value.ownerStaffId&&d.stationId===value.stationId&&d.leaseId===leaseId&&d.contentFingerprint===value.sourceFingerprint&&JSON.stringify(d.data)===value.acknowledgedSourceText;}
   function completionReview(value,message){if(!completionCurrent(value))return;value.reviewReason=message;status(message+' Your original file and request details are kept. Nothing is imported or closed by this review.');showRecovery();}
-  async function reviewKeptFile(value){
-    if(!completionCurrent(value))return;let current;
-    try{current=await api('/api/work-drafts/'+encodeURIComponent(value.payload.draftId),undefined,'GET');}catch(error){if(completionCurrent(value)){status('Your original file is kept. Its latest saved state could not be read. Reconnect and ask the owner to review saved imports before continuing.');showRecovery();}return;}
-    if(!completionCurrent(value))return;
+  async function reviewKeptFile(value,isCurrent=()=>completionCurrent(value)){
+    if(!isCurrent())return;let current;
+    try{current=await api('/api/work-drafts/'+encodeURIComponent(value.payload.draftId),undefined,'GET');}catch(error){if(isCurrent()){status('Your original file is kept. Its latest saved state could not be read. Reconnect and ask the owner to review saved imports before continuing.');if(completionCurrent(value))showRecovery();}return;}
+    if(!isCurrent())return;
     status(value.reviewReason||'Your original file is kept for review. Nothing is imported or closed here.');
     keptReview.replaceChildren(node('h3','Your original saved file'),node('p','Latest saved state: '+(current.draft?.status==='active'?'unfinished file':current.draft?.status==='completed'?'finished file':current.draft?.status==='discarded'?'discarded note':'needs owner review')+'. Ask the owner to review this file before continuing.'));
     const original=JSON.parse(value.acknowledgedSourceText),details=node('details'),summary=node('summary','View the kept file');details.append(summary);
@@ -66,6 +66,21 @@ export function createImportDraftSupport({api,kind,identity,employee,enabled,cap
       return await keepReopening(value,response);
     }catch(error){if(!completionCurrent(value))return {reopened:false,scopeChanged:true};completionReview(value,error.message||'The file reopening could not be confirmed. Check the original reopening or review the kept file.');return {reopened:false,retained:true,code:error.code||'WORK_DRAFT_REOPEN_UNCONFIRMED'};}
   }
+  const adoptedReviewCurrent=scope=>same()&&identity()===scope.key&&intentVersion===scope.intent&&version===scope.version&&client===scope.client;
+  function adoptedSourceCurrent(scope){try{const data=capture(),matches=text=>text===scope.sourceText||text===scope.value.sourceText;return (!data||matches(JSON.stringify(data)))&&(!latest||matches(JSON.stringify(latest)));}catch{return false;}}
+  function adoptedReviewRecovery(scope,message){if(!adoptedReviewCurrent(scope))return;status(message);if(completion)showRecovery();else actions.replaceChildren(control('Retry original review',()=>reviewAdoptedResult(scope)),control('Review kept file',()=>reviewKeptFile(scope.value,()=>adoptedReviewCurrent(scope))));}
+  async function reviewAdoptedResult(scope){
+    if(!adoptedReviewCurrent(scope))return;
+    try{
+      if(!adoptedSourceCurrent(scope))throw reopenProblem('Your newer typing is kept. Ask the owner to review it with the original saved file.');
+      const full=await api('/api/work-drafts/'+encodeURIComponent(scope.value.payload.draftId),undefined,'GET');
+      if(!adoptedReviewCurrent(scope))return;
+      const state=client.current();if(!adoptedSourceCurrent(scope)||!verifiedClaim(scope.value,scope.value.reopening.response,full)||state.pending||state.draft?.id!==full.draft.id||state.draft.revision!==full.draft.revision||state.draft.leaseId!==full.draft.leaseId||JSON.stringify(state.draft.data)!==scope.sourceText)throw reopenProblem('The reopened file or editing access changed. Ask the owner to review the kept file.');
+      actions.replaceChildren();await restore(structuredClone(full.draft.data),structuredClone(full.draft));
+      if(!adoptedReviewCurrent(scope))return;
+      status('Your exact saved file is open for review. Check its original saved result before making any change.');if(completion&&!completion.accepted)showRecovery();
+    }catch(error){if(adoptedReviewCurrent(scope))adoptedReviewRecovery(scope,'Your exact saved file is kept. Its original-result review could not finish. Retry that review, or ask the owner to review the kept file.');}
+  }
   async function reviewReopenedResult(){
     const value=completion,reopening=value?.reopening;if(!completionCurrent(value)||!reopening?.verified)return;
     try{
@@ -73,12 +88,11 @@ export function createImportDraftSupport({api,kind,identity,employee,enabled,cap
       const full=await api('/api/work-drafts/'+encodeURIComponent(value.payload.draftId),undefined,'GET');
       if(!completionCurrent(value)||value.reopening!==reopening)return;
       const state=client.current();if(!sameCompletionSource(value)||!verifiedClaim(value,reopening.response,full)||client!==reopening.client||state.pending||state.epoch!==reopening.payload.epoch||state.draft?.id!==full.draft.id||state.draft.revision!==full.draft.revision||state.draft.leaseId!==full.draft.leaseId||JSON.stringify(state.draft.data)!==value.acknowledgedSourceText)throw reopenProblem('The reopened file or editing access changed. Review the kept file with the owner.');
-      const data=structuredClone(full.draft.data),key=identity();intentVersion++;completion=null;version++;saved=JSON.stringify(data);latest=structuredClone(data);const intent=intentVersion;
-      actions.replaceChildren();await restore(data,structuredClone(full.draft));
-      if(!same()||key!==identity()||intent!==intentVersion)return;
-      status('Your exact saved file is open for review. Check its original saved result before making any change.');
+      const data=structuredClone(full.draft.data),key=identity();intentVersion++;completion=null;version++;saved=JSON.stringify(data);latest=structuredClone(data);
+      const scope={value,key,intent:intentVersion,version,client,sourceText:saved};await reviewAdoptedResult(scope);
     }catch(error){if(completionCurrent(value))completionReview(value,error.message||'The reopened file needs owner review.');}
   }
+
   async function checkCompletion(){const value=completion;if(!completionCurrent(value))return {completed:false,scopeChanged:true};if(value.reopening)return {completed:false,retained:true,code:'WORK_DRAFT_REOPEN_REVIEW_REQUIRED'};try{const response=await api('/api/work-drafts/requests/'+encodeURIComponent(value.payload.requestId),undefined,'GET');if(!completionCurrent(value))return {completed:false,scopeChanged:true};if(!keepCompletion(value,response,{lookup:true})){completionReview(value,'The saved completion differs from its original request. Ask the owner to review the kept file.');return {completed:false,retained:true,code:'WORK_DRAFT_COMPLETE_MISMATCH'};}status('Draft completion confirmed. The original saved result is kept.');actions.replaceChildren(control('Show saved drafts',()=>refresh()));return completionResult(value);}catch(error){if(!completionCurrent(value))return {completed:false,scopeChanged:true};if(error.status===404||error.code==='WORK_DRAFT_REQUEST_NOT_FOUND'){value.notFound=true;status('This completion has no recent saved receipt. Your file is kept. Reopen the exact saved file to review its original result, or ask the owner to review it.');showRecovery();}else{status(completionCopy);showRecovery();}return {completed:false,retained:true,code:error.code||'WORK_DRAFT_COMPLETE_UNCONFIRMED'};}}
 
 
