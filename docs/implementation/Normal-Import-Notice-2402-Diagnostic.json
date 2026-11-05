@@ -1,0 +1,77 @@
+{
+  "format": "shipsimple-normal-import-notice-diagnostic-v1",
+  "sourceRevision": "60c28d570e3cda84b80cd96baa0a8d10f22ccb3a",
+  "sourceTestsRuntimeStable": true,
+  "summary": {
+    "path": "output/playwright/import-callsite2402-inventory-notice-baseline2-summary.json",
+    "sha256": "7be549b56c2fc388b2379f5ef5ff4c87dd736380e5367810ee6829f6c084b44e"
+  },
+  "log": {
+    "path": "output/import-recovery2402/callsite-inventory-notice-baseline2.log",
+    "sha256": "1157d117c9c57a4ecba7642e9ddeec6448efa98d5ca143796b347da74ea47125"
+  },
+  "root": "C:\\Users\\maxwa\\AppData\\Local\\Temp\\shipsimple-test-run-zyPPcY",
+  "qaStable": true,
+  "sourceStable": true,
+  "testsStable": true,
+  "businessPreserved": true,
+  "devicePreserved": true,
+  "browserClosed": true,
+  "closure": {
+    "ownedResourcesOnly": true,
+    "exitCode": 0,
+    "allPortsClosed": true,
+    "ports": [
+      {
+        "origin": "http://127.0.0.1:58261",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:58262",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:58263",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "http://127.0.0.1:58274",
+        "closed": true,
+        "tcpProbe": true
+      },
+      {
+        "origin": "https://127.0.0.1:58260",
+        "closed": true,
+        "tcpProbe": true
+      }
+    ]
+  },
+  "acceptancePass": false,
+  "capturedAt": "2026-11-05T03:29:20.821038+00:00",
+  "boundFiles": 1758,
+  "passed": 4,
+  "failed": 1,
+  "heldChange": {
+    "domains": [
+      "work-drafts",
+      "register"
+    ],
+    "revision": 21
+  },
+  "notice": {
+    "before": "Inventory saved to the shared store. 1 added, 0 updated. You can edit an item or choose Stop selling below.",
+    "after": "",
+    "hidden": true,
+    "businessPosts": 1,
+    "completePosts": 1,
+    "readsBefore": 2,
+    "readsAfter": 3
+  },
+  "proof": {
+    "path": "output/import-recovery2402/normal-notice-diagnostic-proof.json",
+    "sha256": "82b5c237c774c1c523faba534f6ddffc512cf2bad6016e1467d2254af55cbf94"
+  }
+}
