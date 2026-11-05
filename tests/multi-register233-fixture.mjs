@@ -7,9 +7,10 @@ import {randomUUID,createHash} from 'node:crypto';
 import {readFile,readdir} from 'node:fs/promises';
 import {createBrowserNetwork29Fixture} from './browser-network29-server.mjs';
 
-export async function createMultiRegister233Fixture({enforceRelease=false,preservationExcludedStoreFields=[],shippingRecords=[],requireStaffIdentity=true,businessNow=Date.now,createMainAccountHistoryStores}={}){
+export async function createMultiRegister233Fixture({enforceRelease=false,preservationExcludedStoreFields=[],shippingRecords=[],requireStaffIdentity=true,businessNow=Date.now,createMainAccountHistoryStores,initialServiceTaxRule}={}){
  if(typeof requireStaffIdentity!=='boolean'||typeof businessNow!=='function')throw Error('Use an explicit fixture identity mode and trusted business clock.');
  if(createMainAccountHistoryStores!==undefined&&typeof createMainAccountHistoryStores!=='function')throw Error('Use the explicit main-memory account history factory.');
+ if(initialServiceTaxRule!==undefined&&(!createMainAccountHistoryStores||!initialServiceTaxRule||typeof initialServiceTaxRule!=='object'||Array.isArray(initialServiceTaxRule)||Object.keys(initialServiceTaxRule).join(',')!=='percent'||initialServiceTaxRule.percent!=='8.375'))throw Error('Only the explicit memory account-history fixture may supply the reviewed initial service tax rule.');
  if(!Array.isArray(preservationExcludedStoreFields)||preservationExcludedStoreFields.some(name=>name!=='inventoryMigrationMappings'))throw Error('Unsupported synthetic preservation exclusion');
  const fixture=await createBrowserNetwork29Fixture({additionalClients:1,requireStaffIdentity,enforceRelease,shippingRecords,businessNow,...(createMainAccountHistoryStores?{createMainAccountHistoryStores}: {})}),nodes=[fixture.main,fixture.client,...fixture.extraClients],sessions=new Map(),events=[];
  const origins=nodes.map(n=>'http://127.0.0.1:'+n.port),hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
@@ -31,7 +32,7 @@ export async function createMultiRegister233Fixture({enforceRelease=false,preser
   for(let index=1;index<nodes.length;index++){const target=index===1?stationRows.find(s=>s.id!==third.station.id):third.station,pair=await request(0,'/api/store-network/pair',{requestId:randomUUID(),stationId:target.id});await request(index,'/api/store-network/join',{requestId:randomUUID(),pairingCode:pair.pairingCode});sessions.delete(index);}
   for(let index=0;index<nodes.length;index++)await request(index,'/api/staff/sign-in',{staffId:people[0].id,pin:people[0].pin});
   await request(0,'/api/unlock',{pin:'824691'});
-  const state=await request(0,'/api/register/state');await request(0,'/api/register/settings',{requestId:randomUUID(),expectedRevision:state.settings.revision,taxRules:Object.fromEntries(['products','packing','postage','services'].map(key=>[key,{exempt:true}]))});
+  const state=await request(0,'/api/register/state'),taxRules=Object.fromEntries(['products','packing','postage','services'].map(key=>[key,{exempt:true}]));if(initialServiceTaxRule!==undefined)taxRules.services={percent:initialServiceTaxRule.percent};await request(0,'/api/register/settings',{requestId:randomUUID(),expectedRevision:state.settings.revision,taxRules});
   const retailCategories=[{id:randomUUID(),name:'Boxes & packing'},{id:randomUUID(),name:'Stamps'}],items=['Synthetic shared box','Synthetic gift wrap','Synthetic stamp book'].map((name,index)=>({id:randomUUID(),name,category:'products',retailCategoryId:retailCategories[index===2?1:0].id,unitPriceCents:[600,249,1000][index],unitCostCents:100,barcode:'000233'+String(index+1).padStart(3,'0'),trackStock:true,stockQuantity:40,reorderPoint:2,active:true}));
   await request(0,'/api/register/catalog',{requestId:randomUUID(),expectedRevision:0,retailCategories,items});
   let preservedCart=await request(0,'/api/register/carts',{requestId:randomUUID()});preservedCart=await request(0,'/api/register/carts/'+preservedCart.id+'/service',{requestId:randomUUID(),expectedRevision:preservedCart.revision,name:'Unrelated preserved service',amountCents:725});

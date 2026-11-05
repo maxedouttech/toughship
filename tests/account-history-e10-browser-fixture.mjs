@@ -11,7 +11,7 @@ const req=value=>({requestId:randomUUID(),...value}),hash=value=>createHash('sha
 const financial=state=>Object.fromEntries(Object.entries(state).filter(([key])=>key!=='carts'));
 export async function createAccountHistoryBrowserFixture({largeHistory=false}={}){
  requireTestStorageScope();assert.equal(typeof largeHistory,'boolean');let register,storage;
- const base=await createMultiRegister233Fixture({enforceRelease:true,requireStaffIdentity:true,createMainAccountHistoryStores:async({store})=>{
+ const base=await createMultiRegister233Fixture({enforceRelease:true,requireStaffIdentity:true,initialServiceTaxRule:{percent:'8.375'},createMainAccountHistoryStores:async({store})=>{
   storage=await createCustomerAccountsStore({memory:true});let accounts;
   register=await createRegisterStore({memory:true,business:()=>store.read().settings,resolveSource:value=>accounts.getChargeForSale(value)});
   // Explicit constructor above selected memory. This immutable test metadata is
@@ -21,7 +21,7 @@ export async function createAccountHistoryBrowserFixture({largeHistory=false}={}
   return {registerStore:register,customerAccountsStore:storage};
  }});
  try{
-  const call=(path,payload)=>base.request(0,path,payload),state=await call('/api/register/state');await call('/api/register/settings',req({expectedRevision:state.settings.revision,taxRules:{products:{exempt:true},packing:{exempt:true},postage:{exempt:true},services:{percent:'8.375'}}}));await call('/api/register/till/open',req({openingCashCents:10000}));
+  const call=(path,payload)=>base.request(0,path,payload);await call('/api/register/till/open',req({openingCashCents:10000}));
   const current=await call('/api/customer-accounts');await call('/api/customer-accounts/prices',req({staff:'Synthetic owner',expectedRevision:current.pricingRevision,services:['print-bw','print-color','copy-bw','copy-color','scan'].map(id=>({id,enabled:id==='print-bw',unitPriceCents:id==='print-bw'?101:null}))}));
   const customers=[];for(const name of ['SYNTHETIC History Person A','SYNTHETIC History Person B'])customers.push((await call('/api/customer-accounts/customers',req({staff:'Synthetic owner',name,company:'SYNTHETIC shared household',phone:'2095550100',email:'shared-history@example.test',address:'10 Synthetic Shared Street',consentConfirmed:true}))).customer);
   async function invoice(customerId,pages){const input={customerId,items:[{serviceId:'print-bw',pages,copies:1}]},preview=(await call('/api/customer-accounts/invoices/preview',input)).preview;return (await call('/api/customer-accounts/invoices',req({...input,staff:'Synthetic owner',expectedOptionsFingerprint:preview.optionsFingerprint}))).invoice;}
