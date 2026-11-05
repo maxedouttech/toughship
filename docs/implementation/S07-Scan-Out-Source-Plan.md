@@ -4,6 +4,8 @@ Base: `17f092b8522c5c334dd6861e90169f465149afd3`. Isolated branch `feature/picku
 
 Initial b491/040 source review used text/Git checks only. The first execution on040 stopped at **39pass/4fail of43**, nativeexit1; its browser25 did not start. The next approved execution on584 stopped at **42pass/1fail of43**, nativeexit1, before the portable scenario because the additional live OS observation returned no matching listener. Its browser25 also did not start. Both failed histories remain retained; see `S07-Scan-Out-First-Run-Findings.md` and `S07-Scan-Out-Observer-Contract.md`. The current observer/UI definitions require source review before any further execution. There is no healthy focused/full release, physical/store-PC/carrier acceptance or performance claim.
 
+The separately approved ad4 r3 Node phase passed **43/43** with its original worker/three-handle/five-live-TCP/first-refusal closure verified; OS live attribution remained explicitly incomplete. Its first browser attempt stopped **13pass/1fail** when the test tried the page-header employee switch through an open modal. Its normal five-port fixture closure passed, but a separate nonfixture OS row caused an outer unknown-listener stop. The small test-only public-Close correction is unexecuted. See `S07-Scan-Out-First-Browser-Findings.md`. No passing browser or combined cohort is claimed, and the43 proof is bound only to ad4.
+
 ## Operator flow
 
 The existing **Carrier pickups → choose carrier → choose whole customer groups → Review pickup** remains the normal counted workflow. Its review adds **Scan each box instead**. There is no new top-level menu or provider action.
