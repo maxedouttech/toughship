@@ -1,0 +1,7 @@
+# Retained completion receipt lookup
+
+The healthy rerun on frozen `dd15254e3b51773066aabb8f8cb46856b63fb223` passed all nine controlled checks. Direct completion replies still require the original action epoch. An authenticated lookup by the original request UUID instead treats its epoch as current metadata, while preserving the exact original payload, draft, source fingerprint, revision and full result descriptor. The response has no request-ID field; the trusted exact lookup URL binds that UUID.
+
+The genuine owner prune removed only one older discarded note, rotated the current epoch and retained the byte-equal recent completion receipt. Original-result recovery then succeeded without rewriting the original action epoch or making another business/complete POST. Wrong result and newer source controls refused evidence consumption. The never-dispatched completion control retained its acknowledged file and original pending UUID after real request404; explicit reopening usability is the next separately reviewed change.
+
+The actual three-TLS memory-business fixture retained root `shipsimple-test-run-pe22La`. Source/test/runtime and managed-QA identities matched; business/device records were preserved, browser and all five listeners closed. No real store, transport, hardware, global clock change, manual cleanup or denied-action retry occurred. This is focused helper/API evidence, not a whole-release or physical acceptance claim.
