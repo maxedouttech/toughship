@@ -23,3 +23,7 @@ Follow-up typing survives rerenders within its current private view. Unsaved typ
 Parser checks, strict UTF-8 decoding and diff checks cover the changed modules. The layout uses the existing theme, large controls, an opaque sticky dialog heading and responsive cards. No screenshot, keyboard, narrow-window geometry, hardware or novice acceptance is claimed before a real browser run.
 
 The next approved cohort must prove local-only opening; explicit UUID/receipt recovery; transient `{}` compatibility with no saved observation/index/history writes; each original box; stale/unknown/conflicting reports; independent staff review; role/PIN/register changes and held replies; backup/restore; unchanged money, drawer, printer and original shipment data; and source-bound registered-fixture shutdown evidence.
+
+## Subsequent acceptance
+
+This earlier source-only checkpoint is retained as history. Current scoped software acceptance and its explicit limits are recorded in `S06-Saved-Tracking-Verification.md` and its adjacent JSON verification record.

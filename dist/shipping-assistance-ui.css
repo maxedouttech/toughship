@@ -36,3 +36,7 @@
 .tracking-inbox-dialog>button:last-child{margin:4px 24px 24px}
 .saved-tracking button:focus-visible,.saved-tracking summary:focus-visible,.tracking-inbox-dialog button:focus-visible{outline:3px solid var(--accent,#357e75);outline-offset:3px}
 @media(max-width:600px){.tracking-inbox-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}.tracking-inbox-dialog>.dialog-heading{padding:16px;gap:12px}.tracking-inbox-dialog h2{font-size:23px}.tracking-inbox-dialog>.dialog-intro,.tracking-inbox-dialog>.tracking-message,.tracking-inbox-dialog>.tracking-muted,.tracking-inbox-dialog>label,.tracking-inbox-cards,.tracking-inbox-pages{margin:16px}.tracking-inbox-dialog>button:last-child{margin:0 16px 16px}.tracking-inbox-pages button{flex:1 1 140px}.saved-tracking{padding:16px}.tracking-review-card{padding:14px}.tracking-inbox-dialog .close-button{min-width:62px}}
+
+#checkout-dialog.tracking-status-view{--tracking-gutter:30px;padding-top:0}
+#checkout-dialog.tracking-status-view>.dialog-heading{top:0;margin-inline:calc(-1 * var(--tracking-gutter));padding:18px var(--tracking-gutter);background:var(--ui-surface,var(--surface,#fff));border-bottom:1px solid var(--ui-border,var(--line));box-shadow:0 8px 0 var(--ui-surface,var(--surface,#fff))}
+@media(max-width:650px){#checkout-dialog.tracking-status-view{--tracking-gutter:18px}}
