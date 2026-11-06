@@ -9,9 +9,11 @@ The completed component checks use execution source `162ff4e45949b5099212a3e78f1
 - Every component has its original runtime identity and durable native zero-exit record. Qualification verifies those records before accepting the result counts.
 - The runtime is the bundled Windows x64 Node 24.22.1, SHA256 `d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5`. Browser checks use the existing pinned managed toolchain.
 
+The UI release checks passed: 3940/3940 Node tests and 3167/3167 browser assertions.
+
 Current evidence is under `output/release2411-candidate3`: `node-proof.json`, `node-completed.json`, `matrix-completed.json`, the 73 browser proofs and their original native records. Earlier failed candidates and focused diagnostics are retained separately and are not reused as passing release evidence.
 
-The [machine-readable component checkpoint](implementation/Software-Verification-2.41.1.json) is a pre-qualification snapshot derived from those exact proofs. The first whole-release verifier attempt stopped because that required record was missing; its native failure and partial outputs remain retained. The unchanged official validator runs against both finalized documents with a fresh `output/release2411-candidate5/software-final.json` output. Whole-release qualification must bind the final document bytes as well as the unchanged executable, test, QA and runtime vectors.
+The [machine-readable component checkpoint](implementation/Software-Verification-2.41.1.json) is a pre-qualification snapshot derived from those exact proofs. The first whole-release verifier attempt stopped because that required record was missing; its native failure and partial outputs remain retained. The unchanged official validator runs against both finalized documents with a fresh `output/release2411-candidate7/software-final.json` output. Whole-release qualification must bind the final document bytes as well as the unchanged executable, test, QA and runtime vectors.
 
 ## UI coverage and corrections
 
