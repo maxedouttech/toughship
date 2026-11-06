@@ -2,7 +2,7 @@
 
 Verification is in progress. No passing 2.41.1 result is reused as a current 2.41.2 result.
 
-The original signed-out recovery failure is retained under `output/release2412-pin/phases/baseline`. Its original native identity was observed live and its native exit was 1. The actual recovery view was dismissed during its initial status lookup. The isolated browser, financial, hardware, unrelated-cart and owned-listener cleanup checks passed for that diagnostic; the failed run is not a software qualification.
+The original signed-out recovery failure is retained under `output/release2412-pin/phases/baseline`. Its original native identity was observed live and its native exit was 1. The actual recovery view was invisible during its initial status lookup. Its modal blocked the screen beneath it. The first corrected candidate exposed a second matching visibility rule; that original native failure is also retained under `phases/recovery`. The isolated browser, financial, hardware, unrelated-cart and owned-listener cleanup checks passed for both diagnostics; failed runs are not software qualification.
 
 The fix keeps only the explicitly marked public recovery view above employee sign-in. It makes the initial status GET visible and cancellable, limits its wait, rejects stale replies, and offers retry after failure. Existing credential mutation and private-route protections remain in place.
 
