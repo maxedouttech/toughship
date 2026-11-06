@@ -110,6 +110,8 @@ html[data-counter-theme=dark] #retail-inventory-dialog .ri-count-warning{backgro
  body.cs-shell #retail-inventory-dialog .ri-editor{padding:26px;border-radius:16px}
  body.cs-shell #retail-inventory-dialog .ri-editor-grid{gap:4px 24px;grid-template-columns:repeat(2,minmax(0,1fr))}
  body.cs-shell #retail-inventory-dialog .ri-field{font-size:17px;gap:9px;margin-bottom:22px}
+ body.cs-shell #retail-inventory-dialog .ri-find-bar>.ri-field{margin:0}
+ body.cs-shell #retail-inventory-dialog .ri-button>.ss-icon{margin:0}
  body.cs-shell #retail-inventory-dialog .ri-field :is(input,select,textarea){min-height:54px;font-size:19px;padding:12px 14px}
  body.cs-shell #retail-inventory-dialog .ri-item-values .ri-stock-edit{font-size:16px;min-height:48px}
  body.cs-shell #retail-inventory-dialog .ri-category-row{padding:20px;gap:18px;border-radius:14px}

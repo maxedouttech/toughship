@@ -1,8 +1,8 @@
-# ShipSimple 2.41.2 — Windows pack-and-ship counter
+# ShipSimple 2.41.3 — Windows pack-and-ship counter
 
 ShipSimple runs locally on Windows 11. Shared registers use one store record while each keeps its own printer and cash drawer. Check the version-specific validation report for tested behavior and remaining real-store acceptance.
 
-Version 2.41.2 fixes forgotten owner-PIN recovery from the sign-in screen. Recovery options show clear loading and connection guidance, Close and Escape remain available during the initial lookup, and old replies cannot disturb a reopened view. The existing counter and older-tool tidy-up is retained. Customer history, pickup scanning and completed-day comparisons remain available. See the [current feature guide](docs/Counter-Features-2.41.2.md) and [version-specific validation](docs/Validation-Report-2.41.2.md) for the verification status and store-acceptance boundaries. Independent archive audit and extracted first-launch acceptance are recorded separately in release provenance before distribution.
+Version 2.41.3 balances Settings buttons, icon spacing, navigation and older action rows, with readable large-text and narrow-window layouts. The employee PIN pad and owner recovery controls also have consistent internal spacing. The earlier forgotten owner-PIN recovery fix is retained. Customer history, pickup scanning and completed-day comparisons remain available. See the [current feature guide](docs/Counter-Features-2.41.3.md) and [version-specific validation](docs/Validation-Report-2.41.3.md) for the verification status and store-acceptance boundaries. Independent archive audit and extracted first-launch acceptance are recorded separately in release provenance before distribution.
 
 Customer cards now open their original account history. Carrier pickups offer a saved checklist for scanning every box before a deliberate handover. Reports compare completed days across the store or one register, with matching spreadsheet downloads. These tools preserve unfinished sales and keep each register's drawer and printer separate.
 
@@ -68,7 +68,7 @@ Version 2.5 removes the wizard navigation, starts valid automatic pricing after 
 
 ## Start on Windows
 
-1. Extract the complete **ShipSimple-Windows-2.41.2.zip** into a permanent folder.
+1. Extract the complete **ShipSimple-Windows-2.41.3.zip** into a permanent folder.
 2. Double-click **Start ShipSimple.cmd** using the store's usual Windows account. The supplied runtime starts the local app; staff do not need to install Node or use a terminal.
 3. On a new PC, follow the illustrated setup guide. Choose **Set up our first register**, or **This PC joins an existing store** when the store already has a main PC. Finish the store contact/origin, access, pricing, approved tax treatment and backups before the first sale. Reopen **Setup guide** from More tools to continue later.
 4. For automatic labels, complete [EasyPost setup](docs/EasyPost-Setup.md) and physically accept the store's Zebra ZD421 before serving customers.
@@ -115,7 +115,7 @@ Original financial events are retained. Authenticated sharded checkpoints speed 
 
 Source use requires Node 22 or newer: `npm test` runs checks and `npm start` starts the app. Windows needs no separate package installation; PDF.js and its licenses are bundled locally. Isolated fixtures do not establish live account, payment, message or physical printer acceptance. Never put production keys or customer data in source, test fixtures, screenshots or chat.
 
-Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.41.2.md).
+Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.41.3.md).
 
 ## Connected Windows registers
 

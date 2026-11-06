@@ -8,7 +8,8 @@
  #manager-dialog.settings-hub>.dialog-heading{flex:none;position:relative;top:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0;padding:14px 28px;border-bottom:1px solid var(--settings-card-line);box-shadow:none;isolation:isolate;background:var(--settings-welcome)}
  #manager-dialog.settings-hub .dialog-heading h2{min-width:0;margin:0;font:750 30px/1.25 'Segoe UI',sans-serif;letter-spacing:-.45px;overflow-wrap:normal}
  #manager-dialog.settings-hub .dialog-heading .eyebrow{display:none}
- #manager-dialog.settings-hub #manager-close{flex:none;min-width:172px;min-height:48px;padding:11px 16px;border:1px solid var(--settings-card-line);border-radius:11px;font-size:17px;font-weight:750;white-space:nowrap}
+ #manager-dialog.settings-hub #manager-close{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:none;min-width:172px;min-height:50px;margin:0;padding:12px 16px;box-sizing:border-box;border:1px solid var(--settings-card-line);border-radius:11px;font-size:17px;font-weight:750;white-space:nowrap}
+ #manager-dialog.settings-hub #manager-close>.ss-icon{margin:0}
  #manager-dialog.settings-hub>#manager-message{flex:none;width:100%;max-width:none;margin:0;padding:7px 28px;background:var(--settings-card);color:var(--ui-muted,var(--muted,#53636b));font-size:15px;line-height:1.4}
  #manager-dialog.settings-hub>#manager-error{flex:none;max-height:100px;overflow:auto;margin:0;padding:0 28px}
  #manager-dialog.settings-hub>#manager-error:empty{display:none}
@@ -20,9 +21,10 @@
  #manager-dialog.settings-hub .settings-find{flex:none;display:flex;align-items:end;gap:14px;padding:10px 28px 13px;border-bottom:1px solid var(--settings-card-line);background:var(--settings-card)}
  #manager-dialog.settings-hub .settings-search-label{display:block;flex:1;min-width:0;margin:0;color:var(--ui-text,var(--ink));font-size:16px;font-weight:700;line-height:1.3}
  #manager-dialog.settings-hub #settings-search{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:50px;margin-top:7px;padding:11px 15px;border:1px solid var(--settings-card-line);border-radius:10px;background:var(--settings-card);color:var(--ui-text,var(--ink));font:400 18px/1.3 'Segoe UI',sans-serif}
- #manager-dialog.settings-hub .settings-search-clear{flex:none;min-height:50px;padding:10px 16px;border:1px solid var(--settings-card-line);border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
- #manager-dialog.settings-hub .settings-trail{flex:none;display:flex;align-items:center;gap:18px;width:100%;margin:0;padding:10px 28px;border-bottom:1px solid var(--settings-card-line);background:var(--ui-bg,#f3f6f3)}
- #manager-dialog.settings-hub .settings-back{flex:none;max-width:100%;min-height:48px;padding:10px 15px;border:1px solid var(--settings-card-line);border-radius:10px;background:var(--settings-card);color:var(--ui-text,var(--ink));font:750 16px/1.35 'Segoe UI',sans-serif;cursor:pointer;text-align:left}
+ #manager-dialog.settings-hub .settings-search-clear{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:none;min-height:50px;margin:0;padding:12px 16px;box-sizing:border-box;border:1px solid var(--settings-card-line);border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
+ #manager-dialog.settings-hub .settings-trail{flex:none;display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:10px 28px;border-bottom:1px solid var(--settings-card-line);background:var(--ui-bg,#f3f6f3)}
+ #manager-dialog.settings-hub .settings-back{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:none;max-width:100%;min-height:50px;margin:0;padding:12px 16px;box-sizing:border-box;border:1px solid var(--settings-card-line);border-radius:10px;background:var(--settings-card);color:var(--ui-text,var(--ink));font:750 16px/1.35 'Segoe UI',sans-serif;cursor:pointer;text-align:left}
+ #manager-dialog.settings-hub :is(.settings-search-clear,.settings-back)>.ss-icon{margin:0}
  #manager-dialog.settings-hub #settings-location{min-width:0;color:var(--ui-muted,var(--muted));font-size:15px;line-height:1.4;overflow-wrap:anywhere}
  #manager-dialog.settings-hub .settings-category-content{flex:1;min-width:0;min-height:0;overflow:auto;padding:24px 28px 30px;background:var(--ui-bg,#f3f6f3);overscroll-behavior:contain;scrollbar-gutter:stable}
  #manager-dialog.settings-hub .settings-welcome{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:110px;margin:0 0 20px;padding:20px 26px;border:1px solid var(--settings-card-line);border-radius:16px;background:var(--settings-welcome);color:var(--settings-welcome-ink);overflow:hidden}
@@ -40,11 +42,11 @@
  #manager-dialog.settings-hub .settings-art-small>.ss-icon{width:23px;height:23px}
  #manager-dialog.settings-hub .settings-quick{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:0 0 22px}
  #manager-dialog.settings-hub .settings-quick-label{align-self:center;margin-right:6px;color:var(--ui-muted,var(--muted));font-size:15px;font-weight:700}
- #manager-dialog.settings-hub .settings-quick-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:11px 16px;border:1px solid var(--settings-card-line);border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
+ #manager-dialog.settings-hub .settings-quick-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;margin:0;padding:12px 16px;box-sizing:border-box;border:1px solid var(--settings-card-line);border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
  #manager-dialog.settings-hub .settings-quick-button>.ss-icon{flex:none;margin:0;color:var(--ui-primary,var(--green))}
  #manager-dialog.settings-hub .settings-overview-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:18px;margin:0}
  #manager-dialog.settings-hub .settings-overview-card{display:grid;grid-template-columns:46px minmax(0,1fr);align-content:center;gap:8px 16px;min-height:136px;padding:23px;border:1px solid var(--settings-card-line);border-radius:14px;background:var(--settings-card);color:var(--ui-text,var(--ink));text-align:left;cursor:pointer}
- #manager-dialog.settings-hub .settings-overview-card>.ss-icon{grid-row:1/3;align-self:start;width:44px;height:44px;padding:7px;border-radius:11px;background:var(--settings-welcome);color:var(--ui-primary,var(--green))}
+ #manager-dialog.settings-hub .settings-overview-card>.ss-icon{grid-row:1/3;align-self:start;width:44px;height:44px;min-width:0;margin:0;padding:7px;box-sizing:border-box;border-radius:11px;background:var(--settings-welcome);color:var(--ui-primary,var(--green))}
  #manager-dialog.settings-hub .settings-overview-card strong{font:750 21px/1.3 'Segoe UI',sans-serif;letter-spacing:-.2px}
  #manager-dialog.settings-hub .settings-overview-card>span{font:400 16px/1.45 'Segoe UI',sans-serif;color:var(--ui-muted,var(--muted))}
  #manager-dialog.settings-hub :is(.settings-overview-card,.settings-quick-button,.settings-task-choice):hover:not(:disabled){background:var(--settings-card-hover)!important;border-color:var(--ui-primary,var(--green))!important;box-shadow:0 3px 10px #17382b0b}
@@ -52,12 +54,12 @@
  #manager-dialog.settings-hub :is(.settings-category-intro,.settings-task-intro){max-width:85ch;margin:0 0 24px;color:var(--ui-muted,var(--muted));font-size:17px;line-height:1.5}
  #manager-dialog.settings-hub :is(.settings-task-list,.settings-search-results){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:16px}
  #manager-dialog.settings-hub .settings-search-results>.settings-category-intro{grid-column:1/-1;margin-bottom:2px}
- #manager-dialog.settings-hub .settings-task-choice{display:flex;align-items:center;gap:18px;width:100%;min-width:0;min-height:106px;padding:20px 22px;border:1px solid var(--settings-card-line);border-radius:13px;background:var(--settings-card);color:var(--ui-text,var(--ink));text-align:left;cursor:pointer}
- #manager-dialog.settings-hub .settings-task-choice>.ss-icon{flex:none;width:31px;height:31px;color:var(--ui-primary,var(--green))}
- #manager-dialog.settings-hub .settings-task-copy{display:grid;flex:1;min-width:0;gap:7px}
+ #manager-dialog.settings-hub .settings-task-choice{display:flex;align-items:center;gap:14px;width:100%;min-width:0;min-height:106px;padding:20px;box-sizing:border-box;border:1px solid var(--settings-card-line);border-radius:13px;background:var(--settings-card);color:var(--ui-text,var(--ink));text-align:left;cursor:pointer}
+ #manager-dialog.settings-hub .settings-task-choice>.ss-icon{flex:none;width:31px;height:31px;margin:0;color:var(--ui-primary,var(--green))}
+ #manager-dialog.settings-hub .settings-task-copy{display:grid;align-self:flex-start;flex:1;min-width:0;gap:7px}
  #manager-dialog.settings-hub .settings-task-copy strong{font:750 20px/1.35 'Segoe UI',sans-serif;letter-spacing:-.1px}
  #manager-dialog.settings-hub .settings-task-copy>span{font:400 16px/1.45 'Segoe UI',sans-serif;color:var(--ui-muted,var(--muted))}
- #manager-dialog.settings-hub .settings-task-arrow{flex:none;font-size:29px;font-weight:400}
+ #manager-dialog.settings-hub .settings-task-arrow{flex:none;min-width:16px;font-size:29px;font-weight:400;line-height:1;text-align:center}
  #manager-dialog.settings-hub .settings-more{grid-column:1/-1;margin-top:6px;padding-top:10px;border-top:1px solid var(--settings-card-line)}
  #manager-dialog.settings-hub .settings-more>summary{min-height:48px;padding:12px 3px;font-size:17px;line-height:1.4;font-weight:700;cursor:pointer}
  #manager-dialog.settings-hub .settings-more .settings-task-choice{margin-top:14px}
@@ -66,7 +68,12 @@
  #manager-dialog.settings-hub .settings-task-panel>#store-form{padding:0;border:0;background:transparent}
  #manager-dialog.settings-hub .settings-task-panel :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){min-height:50px;font-size:18px}
  #manager-dialog.settings-hub .settings-task-panel label{min-width:0;font-size:17px;line-height:1.4}
+ #manager-dialog.settings-hub .settings-task-panel :is(button.primary-button,button.secondary-button,button.text-button){display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;max-width:100%;padding:12px 18px;box-sizing:border-box;line-height:1.4;white-space:normal}
+ #manager-dialog.settings-hub .settings-task-panel :is(button.primary-button,button.secondary-button,button.text-button)>.ss-icon{margin:0}
  #manager-dialog.settings-hub .settings-task-panel :is(.field-hint,.rb-help){font-size:16px;line-height:1.5}
+ #manager-dialog.settings-hub .settings-task-panel .rb-actions{margin-bottom:16px}
+ #manager-dialog.settings-hub .settings-task-panel .connection-form>summary{padding:12px 18px;font-size:17px;line-height:1.4}
+ #manager-dialog.settings-hub .settings-task-panel .connection-form>summary strong{font-size:inherit;line-height:inherit}
  #manager-dialog.settings-hub .settings-task-panel :is(.settings-grid,.settings-price-fields){gap:20px}
  #manager-dialog.settings-hub .settings-form-block{min-width:0;margin:0 0 24px;padding:24px;border:1px solid var(--settings-card-line);border-radius:14px;background:var(--settings-card)}
  #manager-dialog.settings-hub .settings-form-block legend{padding:0 8px;font:750 23px/1.3 'Segoe UI',sans-serif}

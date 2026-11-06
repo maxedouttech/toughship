@@ -106,6 +106,7 @@
  }
  body.cs-shell dialog[data-counter-workspace] :is(.ca-tabs,.cu-tabs,.ip-tabs,.mf-tabs,.il-tabs,.cb-tabs) {gap:10px;flex-wrap:wrap}
  body.cs-shell dialog[data-counter-workspace] :is(.ca-actions,.cu-actions,.ci-actions,.ae-actions,.nt-actions,.so-actions,.cb-actions,.ct-actions,.ip-actions,.mf-actions,.il-actions,.pricing-actions) {gap:12px;flex-wrap:wrap}
+ body.cs-shell dialog[data-counter-workspace] :is(.ca-actions,.cu-actions,.ci-actions,.ae-actions,.nt-actions,.so-actions,.cb-actions,.ct-actions,.ip-actions,.mf-actions,.il-actions,.pricing-actions)>button {margin:0}
  body.cs-shell dialog[data-counter-workspace] :is(.ca-panel,.cu-panel,.ci-panel,.ae-panel,.nt-panel,.so-panel,.cb-panel,.ct-panel,.ip-panel,.mf-panel,.il-panel,.pricing-rule,.backup-status,.backup-safe-test) {
   border-radius:14px;border-color:var(--ui-border);background:var(--ui-surface);color:var(--ui-text);
  }
@@ -132,6 +133,7 @@
  body.cs-shell :is(#device-check-dialog,#cu-dialog,#customer-import-dialog,#ip-dialog,#mf-dialog,#ld-dialog,#imported-labels-dialog)[data-counter-workspace] {width:min(1360px,calc(100vw - 32px));max-width:none}
  body.cs-shell #device-check-dialog :is(.dc-body,.dc-card) {gap:24px}
  body.cs-shell #cu-dialog :is(.cu-tab,.cu-button) {padding:12px 18px}
+ body.cs-shell #cu-dialog .cu-tabs {align-items:stretch}
  body.cs-shell #cu-dialog .cu-tabs>button {flex:1 1 180px}
  body.cs-shell #cu-dialog :is(.cu-label-options,.cu-import-options) {gap:20px}
  body.cs-shell dialog :is(input,select,textarea,button,summary) {scroll-margin-block:170px 24px}

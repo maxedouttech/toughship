@@ -1,0 +1,12 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "2.41.3",
+  "status": "pending",
+  "softwareComponentsPassed": false,
+  "componentCheckpointOnly": true,
+  "wholeReleaseQualified": false,
+  "priorReleaseResultsReused": false,
+  "realStoreAcceptance": false,
+  "physicalHardwareAcceptance": false,
+  "liveCarrierOrPaymentAcceptance": false
+}
