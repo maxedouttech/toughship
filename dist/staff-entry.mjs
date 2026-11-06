@@ -1,6 +1,7 @@
 import {initStaffClockHeader} from './staff-clock-header.mjs';
 import {reflectStaffPolicy} from './staff-policy-ui.mjs';
 import {icon} from './counter-icons.mjs';
+import {isPublicOwnerRecoveryDialog} from './owner-security-ui.mjs';
 const el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(css)n.className=css;return n;};
 
 /** A view of server staff access. No PIN, identity or paid state is kept in browser storage. */
@@ -26,14 +27,14 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSet
  const ownerSetup=()=>state()?.manager?.unlocked===true&&Number.isFinite(state()?.manager?.expiresAt)&&state().manager.expiresAt>Date.now();
  const setError=message=>{error.textContent=message||'';error.hidden=!message;};
  function guidedStaffSetup(d){return d.id==='staff-dialog'&&d.dataset.setupGuideTask==='true'&&document.querySelector('#setup-guide-dialog[open]');}
- function allowedSetupDialog(){if(setupSignIn)return false;return [...document.querySelectorAll('dialog[open]')].some(d=>['manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)||d.id==='readiness-dialog'&&ownerSetup()||d.id==='staff-dialog'&&setupInProgress||guidedStaffSetup(d));}
+ function allowedSetupDialog(){if(setupSignIn)return false;return [...document.querySelectorAll('dialog[open]')].some(d=>isPublicOwnerRecoveryDialog(d)||['manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)||d.id==='readiness-dialog'&&ownerSetup()||d.id==='staff-dialog'&&setupInProgress||guidedStaffSetup(d));}
  const resumableTasks=new Set(['register-dialog','checkout-dialog','returns-dialog','ms-dialog','ca-dialog','operations-dialog','device-check-dialog','ip-dialog','package-board-dialog']);
  function suspendTask(){
   if(suspendedTask)return;const focused=document.activeElement?.closest('dialog[open]'),top=focused?.id!=='staff-entry-dialog'&&focused||[...document.querySelectorAll('dialog[open]')].filter(d=>d.id!=='staff-entry-dialog').at(-1);
   if(!top||!resumableTasks.has(top.id))return;
   suspendedTask=top.id;document.dispatchEvent(new CustomEvent('shipsimple:suspend-task',{detail:{dialogId:suspendedTask}}));
  }
- function privateDialogClose(){suspendTask();for(const d of document.querySelectorAll('dialog[open]'))if(!(locking&&['customer-import-dialog','retail-inventory-dialog'].includes(d.id))&&!['staff-entry-dialog','manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)&&!(d.id==='readiness-dialog'&&ownerSetup())&&!(d.id==='staff-dialog'&&setupInProgress)&&!guidedStaffSetup(d)){if(resumableTasks.has(d.id)&&d.id!==suspendedTask)document.dispatchEvent(new CustomEvent('shipsimple:suspend-task',{detail:{dialogId:d.id}}));if(d.open&&d.getAttribute('aria-busy')!=='true')d.close();}}
+ function privateDialogClose(){suspendTask();for(const d of document.querySelectorAll('dialog[open]'))if(!isPublicOwnerRecoveryDialog(d)&&!(locking&&['customer-import-dialog','retail-inventory-dialog'].includes(d.id))&&!['staff-entry-dialog','manager-dialog','store-network-dialog','setup-guide-dialog'].includes(d.id)&&!(d.id==='readiness-dialog'&&ownerSetup())&&!(d.id==='staff-dialog'&&setupInProgress)&&!guidedStaffSetup(d)){if(resumableTasks.has(d.id)&&d.id!==suspendedTask)document.dispatchEvent(new CustomEvent('shipsimple:suspend-task',{detail:{dialogId:d.id}}));if(d.open&&d.getAttribute('aria-busy')!=='true')d.close();}}
  function resumeTask(){
   if(!suspendedTask||busy||required()||!current()||setupInProgress||document.body.dataset.hubOffline==='true')return;const dialogId=suspendedTask,permission=dialogId==='ip-dialog'?'inventory_receive':'counter',mayResume=()=>!state()?.staff?.permissionPolicy||state()?.staff?.permissions?.includes(permission);if(!mayResume())return;suspendedTask=null;
   requestAnimationFrame(()=>{if(mayResume()&&!busy&&!required()&&current()&&document.body.dataset.hubOffline!=='true'&&!document.querySelector('dialog[open]'))document.dispatchEvent(new CustomEvent('shipsimple:resume-task',{detail:{dialogId}}));});
