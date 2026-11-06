@@ -13,6 +13,9 @@
  #manager-dialog.settings-hub>#manager-error{flex:none;max-height:100px;overflow:auto;margin:0;padding:0 28px}
  #manager-dialog.settings-hub>#manager-error:empty{display:none}
  #manager-dialog.settings-hub>#unlock-form{max-width:540px;padding:24px 28px;overflow:auto}
+ #manager-dialog.settings-hub>#unlock-form:not([hidden]){display:grid;gap:16px;align-content:start}
+ #manager-dialog.settings-hub>#unlock-form>button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin:0;padding:12px 20px;box-sizing:border-box;line-height:1.4}
+ #manager-dialog.settings-hub>#unlock-form>button>.ss-icon{margin:0}
  #manager-dialog.settings-hub #manager-settings:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
  #manager-dialog.settings-hub .settings-find{flex:none;display:flex;align-items:end;gap:14px;padding:10px 28px 13px;border-bottom:1px solid var(--settings-card-line);background:var(--settings-card)}
  #manager-dialog.settings-hub .settings-search-label{display:block;flex:1;min-width:0;margin:0;color:var(--ui-text,var(--ink));font-size:16px;font-weight:700;line-height:1.3}

@@ -72,6 +72,13 @@
  @media(max-height:820px) and (min-width:761px){.sg-entry-content{padding:25px 32px 19px}.sg-entry-welcome{padding-top:30px}.sg-entry-copy{margin-bottom:16px}.sg-entry-body form{gap:10px}.sg-entry-dialog .sg-pin-key{min-height:42px}.sg-entry-owner-tools{margin-top:13px;padding-top:9px}.sg-entry-note{margin-top:8px}}
  @media(max-width:760px){.sg-entry-dialog{width:min(470px,calc(100vw - 22px));border-radius:17px}.sg-entry-layout{grid-template-columns:minmax(0,1fr)}.sg-entry-welcome{padding:20px 24px;border:0;border-bottom:1px solid #d5e2da}.sg-entry-picture,.sg-entry-art,.sg-entry-welcome:after{display:none}#staff-entry-dialog .si-welcome-brand{gap:7px;margin:0 0 12px}#staff-entry-dialog .si-welcome-brand>strong{font-size:24px}#staff-entry-dialog .si-welcome-brand>span{display:none}#staff-entry-dialog .si-welcome-logo{max-height:45px;max-width:150px}.sg-entry-station{font-size:12px;padding:5px 9px}.sg-entry-content{padding:23px 24px 20px}.sg-entry-content h2{font-size:27px}.sg-entry-copy{margin-bottom:18px}.sg-entry-dialog .sg-pin-key{min-height:43px}}
  @media(max-width:360px){.sg-entry-welcome,.sg-entry-content{padding-left:18px;padding-right:18px}.sg-entry-owner-tools{gap:3px}.sg-entry-content h2{font-size:25px}.sg-entry-copy{font-size:14px}.sg-entry-body :is(input,select){font-size:17px}.sg-entry-keypad{gap:7px}}
+
+/* Keep the PIN keypad and field gaps independent of generic counter controls. */
+body.cs-shell.counter-station #staff-entry-dialog .sg-pin-key{min-height:48px;padding:8px;font-size:23px;line-height:1.1;box-sizing:border-box}
+body.cs-shell.counter-station #staff-entry-dialog .sg-pin-key-tool{font-size:14px}
+body.cs-shell #staff-entry-dialog .sg-entry-body label>:is(input,select){margin-block-start:0}
+body.cs-shell #staff-entry-dialog :is(.sg-entry-owner,.sg-top-button)>.ss-icon{margin:0}
+body.cs-shell .sg-identity .sg-top-button>.ss-icon{margin:0}
 }
 
 /* Actual clock status stays inside the employee group, beside Lock and Switch. */
