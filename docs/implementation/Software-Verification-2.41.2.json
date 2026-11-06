@@ -1,11 +1,261 @@
 {
   "format": "shipsimple-implementation-verification-v1",
   "version": "2.41.2",
-  "status": "verification_in_progress",
-  "softwareComponentsPassed": false,
+  "status": "software_components_passed_qualification_pending",
+  "recordedAtUTC": "2026-11-06T02:34:43.7705401Z",
+  "sourceCommit": "394e7dcf6758fdc91abe4be802c5955249f6a262",
+  "softwareComponentsPassed": true,
   "componentCheckpointOnly": true,
   "wholeReleaseQualified": false,
+  "scope": "Fresh full literal Node suite and five officially qualified owner/recovery/browser cohorts. Windows extracted first launch is a separate 45-check cohort and is not included in the browser total.",
   "priorReleaseResultsReused": false,
+  "originalNativeRecordsVerifiedBeforeCounts": true,
+  "runtimeIdentity": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "node": {
+    "tests": 3940,
+    "pass": 3940,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "controlled": 34,
+    "main": 97,
+    "suites": 5,
+    "assertions": 131
+  },
+  "components": [
+    {
+      "phase": "node2",
+      "readiness": {
+        "path": "output/release2412-pin/phases/node2/readiness.json",
+        "sha256": "28a2899cbc585a3062b9212ff977fd7beff7a05183b53ed897f3e18ae9b986b0"
+      },
+      "completion": {
+        "path": "output/release2412-pin/phases/node2/phase-completed.json",
+        "sha256": "998ec48d0ecf4327b8592ebcedbae0b7afaf0ec7e83d88de7ecc5b24866215ec"
+      },
+      "nativeStart": {
+        "path": "output/release2412-pin/phases/node2/native-native-start.json",
+        "sha256": "a06c170387d0bfd66d4d3ee43d65ed4f63ebf34c97812274bacb481b066993c1"
+      },
+      "nativeExit": {
+        "path": "output/release2412-pin/phases/node2/native-native-exit.json",
+        "sha256": "43b4167b655536cbbb414ce0b4da8df7dab67a78f2cd2475c3a58cd540017fb8"
+      },
+      "proof": {
+        "path": "output/release2412-pin/phases/node2/node-proof.json",
+        "sha256": "c1ad2dbff4e09d8362c6a9084e445098677014616576fa208a4d99d2adc0065e"
+      },
+      "counts": {
+        "tests": 3940,
+        "pass": 3940,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "phase": "recovery2",
+      "readiness": {
+        "path": "output/release2412-pin/phases/recovery2/readiness.json",
+        "sha256": "b7f8ba12982c9f707c87af76289ea6d5f2d5a64a2930d80a3299c98ce14d32fc"
+      },
+      "completion": {
+        "path": "output/release2412-pin/phases/recovery2/phase-completed.json",
+        "sha256": "f2d7c348df5d7de9feb87e2cbde31d990c7be367b2a1c04841bdefffb9c957c0"
+      },
+      "nativeStart": {
+        "path": "output/release2412-pin/phases/recovery2/native-native-start.json",
+        "sha256": "f3d8aa843f2dea160f5170e799a46c7234612da11154c7a158da6dadf221280b"
+      },
+      "nativeExit": {
+        "path": "output/release2412-pin/phases/recovery2/native-native-exit.json",
+        "sha256": "b4594c3ed562c4c8c605133ee8500eb52ec7ec994e876c0ba446de0b6f63d0aa"
+      },
+      "proof": {
+        "path": "output/release2412-pin/phases/recovery2/browser-proof.json",
+        "sha256": "8f751c5ec6ef9a6d31eb7718c7ba5807486a5b5d59c80e6ec45c055cdcee9072"
+      },
+      "counts": {
+        "main": 21,
+        "controlled": 6,
+        "total": 27
+      }
+    },
+    {
+      "phase": "security2",
+      "readiness": {
+        "path": "output/release2412-pin/phases/security2/readiness.json",
+        "sha256": "eddda98da4fc31f916d35210e3381d65d49f40e88a6710265c7fd7230c9d2e84"
+      },
+      "completion": {
+        "path": "output/release2412-pin/phases/security2/phase-completed.json",
+        "sha256": "836d4a8890123bb7fa15e5b95b15ee6a408cdc5c3db47df52601d3f3d8c69c39"
+      },
+      "nativeStart": {
+        "path": "output/release2412-pin/phases/security2/native-native-start.json",
+        "sha256": "b0844a835af7c808205c5c58a403189246fc87721aac979c056c4efae0340a06"
+      },
+      "nativeExit": {
+        "path": "output/release2412-pin/phases/security2/native-native-exit.json",
+        "sha256": "30d505078759bbfbaaf8a944538ea5b0ae21ee9fa9b7b1a13078de5c41248af9"
+      },
+      "proof": {
+        "path": "output/release2412-pin/phases/security2/browser-proof.json",
+        "sha256": "5c5dc37a7c1b8b17f791253ca52d9a0d5859e86bb2df1d80cd478b402b3d5a78"
+      },
+      "counts": {
+        "main": 22,
+        "controlled": 0,
+        "total": 22
+      }
+    },
+    {
+      "phase": "pin-typing2",
+      "readiness": {
+        "path": "output/release2412-pin/phases/pin-typing2/readiness.json",
+        "sha256": "b6df2268cf73204f3d783d54849e2ddd608f322763af20e3e41365cf2e53a973"
+      },
+      "completion": {
+        "path": "output/release2412-pin/phases/pin-typing2/phase-completed.json",
+        "sha256": "65305519fae6f84ca09b697d76d40cfd7813e6aac3d191cf66c00a23b5f1bfde"
+      },
+      "nativeStart": {
+        "path": "output/release2412-pin/phases/pin-typing2/native-native-start.json",
+        "sha256": "31d5f2b4533cb74692b5a93fb660af6941928c4904da0b06c5642d69f433e2c1"
+      },
+      "nativeExit": {
+        "path": "output/release2412-pin/phases/pin-typing2/native-native-exit.json",
+        "sha256": "89d6b7785d80012dc06b6d0c4fd6cd879e623d2551a56bc5f09517df93f36a7b"
+      },
+      "proof": {
+        "path": "output/release2412-pin/phases/pin-typing2/browser-proof.json",
+        "sha256": "4cb13eea85c350fb7fae0a35c0e31090e37242e836968ab7519dbfa00b99ef96"
+      },
+      "counts": {
+        "main": 17,
+        "controlled": 22,
+        "total": 39
+      }
+    },
+    {
+      "phase": "staff-refresh2",
+      "readiness": {
+        "path": "output/release2412-pin/phases/staff-refresh2/readiness.json",
+        "sha256": "9682b2a4fe9df9907dafac800bba495a23f64d4200bdab4e21be07809d885c7e"
+      },
+      "completion": {
+        "path": "output/release2412-pin/phases/staff-refresh2/phase-completed.json",
+        "sha256": "41ec04c5e741d15fea33479a5fe29cb69e9effddeca8387ed7841155f0a7d059"
+      },
+      "nativeStart": {
+        "path": "output/release2412-pin/phases/staff-refresh2/native-native-start.json",
+        "sha256": "473309dffda75e5bc6d63da40618a85cb0ae77ebcf8ed1ff7a2104756b5b456a"
+      },
+      "nativeExit": {
+        "path": "output/release2412-pin/phases/staff-refresh2/native-native-exit.json",
+        "sha256": "5405c7e48b6641ce185fdce52dd6f4ad93648a6504ec330f7a55b5ea824e417a"
+      },
+      "proof": {
+        "path": "output/release2412-pin/phases/staff-refresh2/browser-proof.json",
+        "sha256": "68c9cfe8616cc696869eee1b039c8b219052e42949abed3ed0116372241807ec"
+      },
+      "counts": {
+        "main": 0,
+        "controlled": 4,
+        "total": 4
+      }
+    },
+    {
+      "phase": "dialogs2",
+      "readiness": {
+        "path": "output/release2412-pin/phases/dialogs2/readiness.json",
+        "sha256": "480aa4d6f70cf0aeab20d61d6d3d3f0bbe515044f7e33e0876ef2e2a768728d9"
+      },
+      "completion": {
+        "path": "output/release2412-pin/phases/dialogs2/phase-completed.json",
+        "sha256": "038e124ee60dc6ef1f6e822f0423e44631dfcadd97a7d71017dd23fb7b92dbfd"
+      },
+      "nativeStart": {
+        "path": "output/release2412-pin/phases/dialogs2/native-native-start.json",
+        "sha256": "1b6a34715d32b1aa95922e62d35903f6b413370c31522cdcb56edb9017f5c429"
+      },
+      "nativeExit": {
+        "path": "output/release2412-pin/phases/dialogs2/native-native-exit.json",
+        "sha256": "1ce8c2d6e818bb02cd66644eb27e0788b35d6cd146d5253df25f16a3dcbaa6c1"
+      },
+      "proof": {
+        "path": "output/release2412-pin/phases/dialogs2/browser-proof.json",
+        "sha256": "0a4aa757dcfa84858cf6f9b34483e3b09b5dbcd3c1b415252aac2819d562ad54"
+      },
+      "counts": {
+        "main": 37,
+        "controlled": 2,
+        "total": 39
+      }
+    }
+  ],
+  "excludedAttempts": [
+    {
+      "phase": "baseline",
+      "reason": "Original invisible signed-out recovery modal; diagnostic native exit1.",
+      "nativeStart": {
+        "path": "output/release2412-pin/phases/baseline/native-native-start.json",
+        "sha256": "22175929eac9d8d8ff35df7ca5ccbbe584a47d6be99949d10af7e075eedf0a95"
+      },
+      "nativeExit": {
+        "path": "output/release2412-pin/phases/baseline/native-native-exit.json",
+        "sha256": "285914f4886ea27c6f992f30bfdecc2072d65b12dc9b355684617c17ab854bc4"
+      },
+      "accepted": false
+    },
+    {
+      "phase": "recovery",
+      "reason": "First candidate still met the CSS sign-in hiding rule; native exit1.",
+      "nativeStart": {
+        "path": "output/release2412-pin/phases/recovery/native-native-start.json",
+        "sha256": "dc82363f712d62a1f6aa53289c7f8ceb1f65d36aaed886ae347c3e5db9ee372a"
+      },
+      "nativeExit": {
+        "path": "output/release2412-pin/phases/recovery/native-native-exit.json",
+        "sha256": "f3965a08c18e970b6b234fd292069dc31abb31c3a5c815932b7498f612aaa37e"
+      },
+      "accepted": false
+    },
+    {
+      "phase": "startup2",
+      "reason": "An obsolete setup261 flow expected Add a person rather than the current guided employee form; native exit1.",
+      "nativeStart": {
+        "path": "output/release2412-pin/phases/startup2/native-native-start.json",
+        "sha256": "42aae412e103af7feb4982a737cdb727e84643b58bae51379150e841bfa89a3e"
+      },
+      "nativeExit": {
+        "path": "output/release2412-pin/phases/startup2/native-native-exit.json",
+        "sha256": "4377fbfcaca8c983874fcc5f0c90fae5f5515f89589b132366a4a096b3c7ce64"
+      },
+      "accepted": false
+    },
+    {
+      "phase": "setup3",
+      "reason": "The current setup262 app flow completed 45 checks, but its generic browser wrapper rejected its legacy protected-store summary schema; wrapper native exit1. It is not counted as a qualified browser proof.",
+      "nativeStart": {
+        "path": "output/release2412-pin/phases/setup3/native-native-start.json",
+        "sha256": "bcc9de9229038972058e79b99ba6d50624e6c058865177dd48434f6064db7932"
+      },
+      "nativeExit": {
+        "path": "output/release2412-pin/phases/setup3/native-native-exit.json",
+        "sha256": "daadb56f9bf1fc56e0f8b5ee6fc2aa841b7ee5238aa62eacc259cc9ca863a3fe"
+      },
+      "accepted": false
+    }
+  ],
+  "distributionAcceptance": "Pending the unchanged official whole-release qualifier, independent Windows archive audit, separate actual extracted-app acceptance and provenance.",
   "realStoreAcceptance": false,
   "physicalHardwareAcceptance": false,
   "liveCarrierOrPaymentAcceptance": false
