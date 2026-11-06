@@ -1,0 +1,3159 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "2.41.1",
+  "status": "software_components_passed_qualification_pending",
+  "date": "2026-11-06",
+  "sourceVectorScope": "Executable production source with includeDocumentation:false; the report and this checkpoint are not part of that vector.",
+  "scope": "Fresh unchanged executable/test/QA C3 components only: full literal Node discovery and all 73 original ordered browser suites. Whole-release software qualification, distribution audit and extracted acceptance remain pending.",
+  "sourceCommit": "162ff4e45949b5099212a3e78f187d823e631be5",
+  "preparationParentCommit": "11025d7fa65909215779cd53257d357057615add",
+  "softwareComponentsPassed": true,
+  "componentCheckpointOnly": true,
+  "wholeReleaseQualified": false,
+  "distributionAcceptance": "Pending separate official whole-release qualification, nonpreliminary archive audit, extracted first launch and distribution provenance. No acceptance is certified here.",
+  "sourceHashesSha256": "2700286bf9a7e293310dad765d484ab8f40bff33c27942b5b05425ccec85d476",
+  "testHashesSha256": "6fb005d695a9e1128cb4ab0108b05033ddcd9cc44871a0be03ff8744b525ec56",
+  "vectorDigestEncoding": "SHA256 of UTF-8 compact JSON with recursively sorted object keys",
+  "runtimeIdentity": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "qaSourceHashesSha256": "b4e512dde802f04c574ffa208f2857d3a3177b6c34569fb3cc7fd37e12829abb",
+  "qaToolchainSha256": "76ce70da5f9cdb8370b0ac7cc0f28b5cebd018dcb62468dfe3003bba237c2606",
+  "qaToolchainDigestShape": "Array of distinct original private QA identities; original before/after proofs retain full identity.",
+  "node": {
+    "tests": 3940,
+    "passed": 3940,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "proof": "output/release2411-candidate3/node-proof.json",
+    "proofSha256": "a75753153c3b54a95f9cda0f421cacd2aa86e7321157d4f50824c91cc93625a3",
+    "logSha256": "a220b7448df7b32c8cc2951949f4ecdd6e5afdcc84e0ece417888b73efdc1c86",
+    "originalScopeSha256": "4ba70989ceb07ceb03ab402c7ee6b6f0139c075149dd7678f5537837731fb2c1",
+    "fullLiteralDiscovery": true
+  },
+  "browser": {
+    "suites": 73,
+    "assertions": 3167,
+    "passed": 3167,
+    "mainUiAssertions": 2423,
+    "controlledClientAssertions": 744,
+    "matrix": "output/release2411-candidate3/browser-matrix.json",
+    "matrixSha256": "3ddb72f2e1de8059ce941fc1ffbf3dacfc6e7aa48922e816bb5812ec2361f02f",
+    "completion": "output/release2411-candidate3/matrix-completed.json",
+    "completionSha256": "612895eac8244a939db5da6b90ec10f8063a1d1061c56f3c8ef4cb5de9945927",
+    "results": [
+      {
+        "index": 0,
+        "name": "Scanner safety and recovery",
+        "main": 29,
+        "controlled": 17,
+        "total": 46,
+        "proof": "output/release2411-candidate3/browser-0-proof.json",
+        "proofSha256": "219575a470f590faf080b7e401545a292c81ca5eb0af0525e5206395e8d67b6b",
+        "verifiedPath": "output/release2411-candidate3/browser-0-verified.json",
+        "verifiedSha256": "29ebaa936e2888828281d628a9f7fd256e81c153e1210f834b82e85efe67e4fd",
+        "originalScopeSha256": "a2a05ab2d996604f80589f89447392e987b54fabb9793d019ca6e7b95c7e6b4a",
+        "rawSummary": "output/release2411-candidate3/browser-0-proof-raw-summary.json",
+        "rawSummarySha256": "8b1261cacc0acaa6ed816d80df6889d189a727d7f5c1d8b5a7acf10f4acd1b90",
+        "log": "output/release2411-candidate3/browser-0-proof-run.log",
+        "logSha256": "b6ab0d3e15f34b4f945c31f198e14f306b1d8cd3eff326e4f3387d4e1fe5bce0"
+      },
+      {
+        "index": 1,
+        "name": "Favorites and sale ownership",
+        "main": 35,
+        "controlled": 3,
+        "total": 38,
+        "proof": "output/release2411-candidate3/browser-1-proof.json",
+        "proofSha256": "0aa474d10e5079cf5d6b40eb500f3f3ff4fdea80aecbcd2280a428c88bdb1389",
+        "verifiedPath": "output/release2411-candidate3/browser-1-verified.json",
+        "verifiedSha256": "4c2010aa446399775cbc78164bfa615cb12c66828b5b80ffb512b0a841c58783",
+        "originalScopeSha256": "b45f74f13511b27c8c6111ece49f12b551a8000fa67a9c81115c1537caae6028",
+        "rawSummary": "output/release2411-candidate3/browser-1-proof-raw-summary.json",
+        "rawSummarySha256": "24d254492476de258efce0a32affe5c899871df2ecad3c3537313d2ec8e89748",
+        "log": "output/release2411-candidate3/browser-1-proof-run.log",
+        "logSha256": "32cc05f73a49a624fc42cf8fa8e33aea829dbaf5e1c59225ae5c5ffd01bb04ed"
+      },
+      {
+        "index": 2,
+        "name": "Favorites and payment regression",
+        "main": 57,
+        "controlled": 5,
+        "total": 62,
+        "proof": "output/release2411-candidate3/browser-2-proof.json",
+        "proofSha256": "30e3398113ee3ffca99be04edc73a35ae95d510b161de836d34be61be3e014a2",
+        "verifiedPath": "output/release2411-candidate3/browser-2-verified.json",
+        "verifiedSha256": "0287e6c4e896efd97efc4514f32db2e363fa31e093f60945c62a3727f1cc898c",
+        "originalScopeSha256": "5c294e8d84285f00f2df7aecc3ed5fa7cfe5d9af9355310d7dbf04f66eb3ee4f",
+        "rawSummary": "output/release2411-candidate3/browser-2-proof-raw-summary.json",
+        "rawSummarySha256": "db58ceac12ce72bcee643523654586eef4b4868f6364a207503d3e1508bcb6ae",
+        "log": "output/release2411-candidate3/browser-2-proof-run.log",
+        "logSha256": "07772523bf0cff1552576d2b6dadd232ba94a4223acaad1487b76ca14582dc19"
+      },
+      {
+        "index": 3,
+        "name": "Register browse and payment",
+        "main": 153,
+        "controlled": 0,
+        "total": 153,
+        "proof": "output/release2411-candidate3/browser-3-proof.json",
+        "proofSha256": "e276b93919c5336ee33b6971e3fafab5d6e7670c73a571d52857e016265c9e93",
+        "verifiedPath": "output/release2411-candidate3/browser-3-verified.json",
+        "verifiedSha256": "0302e1feef49a1ce66e74d23faa0fd0bcd80543b7721509e50179057ee0ad76e",
+        "originalScopeSha256": "b19e9b177c61f7c54bdfe0c4191d4f4ce5aee83927b6b86521f202bdeff42587",
+        "rawSummary": "output/release2411-candidate3/browser-3-proof-raw-summary.json",
+        "rawSummarySha256": "3c4f92060ccbcd15dcb5012f3b3131da669560faab71da793b4775c8bc689f53",
+        "log": "output/release2411-candidate3/browser-3-proof-run.log",
+        "logSha256": "dfc009dec6727efde13d639dce216fa7ca0bbe606b9943e3936c344d967fdad6"
+      },
+      {
+        "index": 4,
+        "name": "Whole app menus",
+        "main": 298,
+        "controlled": 0,
+        "total": 298,
+        "proof": "output/release2411-candidate3/browser-4-proof.json",
+        "proofSha256": "ad9f7b010978780bdd737f19e6256b81f26c7b0b0aa046bc389658d3df7405ec",
+        "verifiedPath": "output/release2411-candidate3/browser-4-verified.json",
+        "verifiedSha256": "3befe3d5eb9a67b25bb020728bedc02f1d37d78692eaf0dd4508f1b92f62ff44",
+        "originalScopeSha256": "fb76b287328e56cb37b68aa0959a5f3585ddb7888a0248aaa686153b32ae80e4",
+        "rawSummary": "output/release2411-candidate3/browser-4-proof-raw-summary.json",
+        "rawSummarySha256": "752d56918109752931b52dacee64496f2a252518a6a661ed446672ec3dbca368",
+        "log": "output/release2411-candidate3/browser-4-proof-run.log",
+        "logSha256": "d065acbe737cb89ebce5743fc7fca2ab9ed4301d80ef2e04ea38466dfc561ddc"
+      },
+      {
+        "index": 5,
+        "name": "Themes and keyboard pickup",
+        "main": 109,
+        "controlled": 0,
+        "total": 109,
+        "proof": "output/release2411-candidate3/browser-5-proof.json",
+        "proofSha256": "d330ade1a1fee36c85d704efdec025df72d5ece4e67d1ec3f45372d9f7d6f1e9",
+        "verifiedPath": "output/release2411-candidate3/browser-5-verified.json",
+        "verifiedSha256": "3038552e6e550fd0268e549a52074d5dc1ec7789eff8d78ddfa2874cd0e8749e",
+        "originalScopeSha256": "856e7de29fe561fbce977f1938023cf7d762602225e4543fcee71093f7c6ab3d",
+        "rawSummary": "output/release2411-candidate3/browser-5-proof-raw-summary.json",
+        "rawSummarySha256": "2530bdcedaa8a92d0175563c825df733c23b85294c0cb8d0c3aa5d933ddce7b2",
+        "log": "output/release2411-candidate3/browser-5-proof-run.log",
+        "logSha256": "b85f118321de144cb66ca4c5a94ee87eb35ceb5ce789f411a3b46e60d2df4bb3"
+      },
+      {
+        "index": 6,
+        "name": "Address units and return labels",
+        "main": 47,
+        "controlled": 0,
+        "total": 47,
+        "proof": "output/release2411-candidate3/browser-6-proof.json",
+        "proofSha256": "844b3f67708a50e23c9e9d340f726802faf4c392e27c9bc3d359a65619ec1bf9",
+        "verifiedPath": "output/release2411-candidate3/browser-6-verified.json",
+        "verifiedSha256": "4fcd97cc5c1824026f8013ea4f66514b581e077c20c193819943ad58a017ae0b",
+        "originalScopeSha256": "78fb0a24740f8b3eee43e1f90eedae547d7b0e60a70a30986e4ca14fb45d8230",
+        "rawSummary": "output/release2411-candidate3/browser-6-proof-raw-summary.json",
+        "rawSummarySha256": "2c9638976d92c8e657d42d64b8b48008406fd50eb10193a6330ea5fb20430de5",
+        "log": "output/release2411-candidate3/browser-6-proof-run.log",
+        "logSha256": "9fc76e0fe5159f6d3b6a01cf6a007fe0e2589eabf49eb98f8712144c88e3ee64"
+      },
+      {
+        "index": 7,
+        "name": "Address regression",
+        "main": 38,
+        "controlled": 4,
+        "total": 42,
+        "proof": "output/release2411-candidate3/browser-7-proof.json",
+        "proofSha256": "c073a2f6f353da186ad37074f492ada389638c58a81f5fee47ebc3224679c86e",
+        "verifiedPath": "output/release2411-candidate3/browser-7-verified.json",
+        "verifiedSha256": "d1423aec800f9a24b6dda95e43fae4675d1a59da071ca6212df6079ec8d63383",
+        "originalScopeSha256": "8daaabba8922022bc68f00122113ec567d381b0a0a6d234b6ca17849e2721479",
+        "rawSummary": "output/release2411-candidate3/browser-7-proof-raw-summary.json",
+        "rawSummarySha256": "a1f54c4f5ca69d24348460e4a765f82e838acbac8170cff488683c667a84187c",
+        "log": "output/release2411-candidate3/browser-7-proof-run.log",
+        "logSha256": "6535e61fa0b29f70b61483136acccfe756c63decacc0242522b21f4971068834"
+      },
+      {
+        "index": 8,
+        "name": "Capacity owner recovery",
+        "main": 11,
+        "controlled": 0,
+        "total": 11,
+        "proof": "output/release2411-candidate3/browser-8-proof.json",
+        "proofSha256": "0bc11381d703893405a22c3de17233a1ee1d6b046785ad7a4f921c16d6375706",
+        "verifiedPath": "output/release2411-candidate3/browser-8-verified.json",
+        "verifiedSha256": "0d818eeebdb0f614286a626f8dc5b28b23045613e8fe2f501060324b8f37ba21",
+        "originalScopeSha256": "5ed6ef5ba94600a36a5538cef8f86ca87ff9497b4881a1d418c14f37ff7cdf00",
+        "rawSummary": "output/release2411-candidate3/browser-8-proof-raw-summary.json",
+        "rawSummarySha256": "5bfec3f05f7997a1b0a6b224962e70758b805cff1ba80132751d55eeedface3d",
+        "log": "output/release2411-candidate3/browser-8-proof-run.log",
+        "logSha256": "81c6f8c289a1ec7bc0a28786b886680e81633d10d87f7ff4ecd8ccf4ba3bfcf7"
+      },
+      {
+        "index": 9,
+        "name": "Find across three registers",
+        "main": 79,
+        "controlled": 7,
+        "total": 86,
+        "proof": "output/release2411-candidate3/browser-9-proof.json",
+        "proofSha256": "f4871cfd438da9ac195e0e2ae41d8c821a6de4d2c79b462414f23081afff9c01",
+        "verifiedPath": "output/release2411-candidate3/browser-9-verified.json",
+        "verifiedSha256": "c06a774c7f0876b30b9ec5bf7e440202bb122d1da975434e85171c069d4782c8",
+        "originalScopeSha256": "939db4b91c56a06b3cd0cea23a3f47e221fe6b8a244da87e28109d7971d390f1",
+        "rawSummary": "output/release2411-candidate3/browser-9-proof-raw-summary.json",
+        "rawSummarySha256": "10319d27f26d5ebd4eb11da4e7980bd0f4a7682805619caea3b09525eada3877",
+        "log": "output/release2411-candidate3/browser-9-proof-run.log",
+        "logSha256": "0ee4c63200b1d7be4f8ad2f5bfe7f52c01fc6049e51bd5a95042c1ded5e9163f"
+      },
+      {
+        "index": 10,
+        "name": "Imports across three registers",
+        "main": 34,
+        "controlled": 7,
+        "total": 41,
+        "proof": "output/release2411-candidate3/browser-10-proof.json",
+        "proofSha256": "c99e4f1c7771b39e71a2ada28b08d266a8c77e0f9a370f9e433f42e434a212fb",
+        "verifiedPath": "output/release2411-candidate3/browser-10-verified.json",
+        "verifiedSha256": "0794eeb81907f08f7abb315d8bcc35bdec32e508bb3c409f6b3a8df58587570f",
+        "originalScopeSha256": "cf3828019cb4d79cfd32d1c8acfdcbeba15b9a07303dd80f5299d0e96cbf76ca",
+        "rawSummary": "output/release2411-candidate3/browser-10-proof-raw-summary.json",
+        "rawSummarySha256": "eb980f6f8a9a2e7a9e957266c7576cd80e5c3bbbbecbe58ff083622d20cd4361",
+        "log": "output/release2411-candidate3/browser-10-proof-run.log",
+        "logSha256": "acf5a3e0896df1a6d9c5bbcaf474b8eb428c03eed42c62bb639f1ad22e41e790"
+      },
+      {
+        "index": 11,
+        "name": "Cash and discounts",
+        "main": 37,
+        "controlled": 0,
+        "total": 37,
+        "proof": "output/release2411-candidate3/browser-11-proof.json",
+        "proofSha256": "899a3556e8ae6d34011fd37ecf0a527dd9c3afb2a40269241049f55c04ada2e6",
+        "verifiedPath": "output/release2411-candidate3/browser-11-verified.json",
+        "verifiedSha256": "89ec09d84ecfec60204877b0daf1105a36bdb34970c53c29e53e750646adecb0",
+        "originalScopeSha256": "c69946fece3030de6c25b03ae20d6ab5d47ab7e11404e0d1c8820e8fe170639b",
+        "rawSummary": "output/release2411-candidate3/browser-11-proof-raw-summary.json",
+        "rawSummarySha256": "e657d90a6650d668c0172790c9235b4136bc72c05cc44f180d39b565f3b8618b",
+        "log": "output/release2411-candidate3/browser-11-proof-run.log",
+        "logSha256": "858c8cc2eb3ef3cbd57b49de49431441bf514e7e6aca610ba70eca1bf5a7f9a1"
+      },
+      {
+        "index": 12,
+        "name": "Settings search and imports",
+        "main": 47,
+        "controlled": 0,
+        "total": 47,
+        "proof": "output/release2411-candidate3/browser-12-proof.json",
+        "proofSha256": "b408ef672c03ec89265350fd2b6b5f2c2cb9657a3386689856c1a461a8bd88ec",
+        "verifiedPath": "output/release2411-candidate3/browser-12-verified.json",
+        "verifiedSha256": "f7895ef427a1f9fef2db5b9be0b7fb591840fae81df225ced0c728b6b6b72c70",
+        "originalScopeSha256": "534c2deeb9d513663e256379c896246feed7b15573fd48e2fe2ab776f84adfd9",
+        "rawSummary": "output/release2411-candidate3/browser-12-proof-raw-summary.json",
+        "rawSummarySha256": "cb687761a7cf38eb8636296d40cee1f317e8d50cb816695f050f166ef9c29032",
+        "log": "output/release2411-candidate3/browser-12-proof-run.log",
+        "logSha256": "4cd67eeb5a968a7485ee64a0462d0e68e16acf3e1cf30091a7e1e9cd50888209"
+      },
+      {
+        "index": 13,
+        "name": "Counter guidance",
+        "main": 29,
+        "controlled": 1,
+        "total": 30,
+        "proof": "output/release2411-candidate3/browser-13-proof.json",
+        "proofSha256": "7c5282a1a28c8458b9c59e38b341208011b04817aa1d9505b3dae0c3a38910b3",
+        "verifiedPath": "output/release2411-candidate3/browser-13-verified.json",
+        "verifiedSha256": "4e5706bdc1757f11c88f0366580222b9b7e460f1e9bec67cdd7e39ed6d7715b9",
+        "originalScopeSha256": "5d2c8fd8f846aa3cdd1f1a9021e4ae81c9bf4e994c7661ae9c757cb5ffe4851d",
+        "rawSummary": "output/release2411-candidate3/browser-13-proof-raw-summary.json",
+        "rawSummarySha256": "7346ccbd4d9ec09adf24467e6d600e1a595d60b51896ba3833ce682dba5c0e4b",
+        "log": "output/release2411-candidate3/browser-13-proof-run.log",
+        "logSha256": "40ffcb38c22c32552b9c8f43858d078760586b1135492203e0be2d87b3c64e28"
+      },
+      {
+        "index": 14,
+        "name": "Find and store trial regression",
+        "main": 49,
+        "controlled": 8,
+        "total": 57,
+        "proof": "output/release2411-candidate3/browser-14-proof.json",
+        "proofSha256": "da1ab2dd7f96d91884618ba2d075b0e1fd6144d42c64ea116eb3d0223c62a22c",
+        "verifiedPath": "output/release2411-candidate3/browser-14-verified.json",
+        "verifiedSha256": "16fab04f3a208617d935c0125604f5741665d2e9bab2a410f4a972146cb9eab9",
+        "originalScopeSha256": "90aff06c1310a55c0528d3dbc9066f66f085993606794adafdd31f7a5e4d7da0",
+        "rawSummary": "output/release2411-candidate3/browser-14-proof-raw-summary.json",
+        "rawSummarySha256": "907a7c5b529c6a420c2d80c0904a49d1b6bb9052a7c955a703085e717f17bd20",
+        "log": "output/release2411-candidate3/browser-14-proof-run.log",
+        "logSha256": "431debb96d0eed1c87252b80656f527f852d71c0f4bd3aaf5416fbd929ef022d"
+      },
+      {
+        "index": 15,
+        "name": "Retired catalog owner workflow",
+        "main": 22,
+        "controlled": 0,
+        "total": 22,
+        "proof": "output/release2411-candidate3/browser-15-proof.json",
+        "proofSha256": "8861e9b581740f0f31ab9455f06be6cf7460eddb8fab1f263bb47ac34b99b3c5",
+        "verifiedPath": "output/release2411-candidate3/browser-15-verified.json",
+        "verifiedSha256": "abba8ed415b57a902c90998826262c0c1fdf4e638cfafb4892af6d830f42caf2",
+        "originalScopeSha256": "1cc0ce6b8165b9ed9bfb7544c368c51a77bce25f8458c57a81b20d76a0c574d8",
+        "rawSummary": "output/release2411-candidate3/browser-15-proof-raw-summary.json",
+        "rawSummarySha256": "5d99aef114cc6fbcd730515919ec81049db24707070081a42dbe86310518d66c",
+        "log": "output/release2411-candidate3/browser-15-proof-run.log",
+        "logSha256": "fcc610c4fb4c09b300debcf2997cc2cad91af97b1dd0ad0137273bd6d652f84c"
+      },
+      {
+        "index": 16,
+        "name": "Safe history owner recovery",
+        "main": 20,
+        "controlled": 3,
+        "total": 23,
+        "proof": "output/release2411-candidate3/browser-16-proof.json",
+        "proofSha256": "a5183888b7cb8082e0fecab131bbfbed9aa1cd3b983b9a99cb6b8ec7a2a93fe1",
+        "verifiedPath": "output/release2411-candidate3/browser-16-verified.json",
+        "verifiedSha256": "8a7b677fecaa0a0841788f8e9dff31fd664e307202049afda957ef8635664e59",
+        "originalScopeSha256": "cca9a67a105ffe23df95e043cb41d2a07e65eaca85c83d261bede9bbb58b563c",
+        "rawSummary": "output/release2411-candidate3/browser-16-proof-raw-summary.json",
+        "rawSummarySha256": "3201c3405f207bd7329461eb1fa951ce6d64edf446bd85ab112be3fde7250e8f",
+        "log": "output/release2411-candidate3/browser-16-proof-run.log",
+        "logSha256": "579694e2f86438338e51ff89f1c0e7f169e68c6cda4f77fb12b3800420390fbc"
+      },
+      {
+        "index": 17,
+        "name": "Private import recovery",
+        "main": 23,
+        "controlled": 14,
+        "total": 37,
+        "proof": "output/release2411-candidate3/browser-17-proof.json",
+        "proofSha256": "dca887c9b1870343697f957dfce354b5a470a1d8671ca3fcce477778ef8a9547",
+        "verifiedPath": "output/release2411-candidate3/browser-17-verified.json",
+        "verifiedSha256": "8dc38f873e4dde1d397e67c2a370886cc76930d048d691253448d46edff791b9",
+        "originalScopeSha256": "7c62c4844cc1835bd27584bf65b273d212decb7395a6910772437599beeaa9f2",
+        "rawSummary": "output/release2411-candidate3/browser-17-proof-raw-summary.json",
+        "rawSummarySha256": "fbf34b9d1e6837ae6fccaebf2d5c21e80f25b53b9b7753a46bf18be440148fa6",
+        "log": "output/release2411-candidate3/browser-17-proof-run.log",
+        "logSha256": "3b44b7fd6594096dad090c96016fbd71144c587adf553c427de4353cd2fa7344"
+      },
+      {
+        "index": 18,
+        "name": "Private shipment recovery",
+        "main": 26,
+        "controlled": 7,
+        "total": 33,
+        "proof": "output/release2411-candidate3/browser-18-proof.json",
+        "proofSha256": "35053373c73be53f06d3f00d7d404b527a23fc58f56901fadc56602fb5b38dfc",
+        "verifiedPath": "output/release2411-candidate3/browser-18-verified.json",
+        "verifiedSha256": "277fe16604a690f6210a00d544b619489ef148715162a3fb36f31842573c3cc4",
+        "originalScopeSha256": "378ff288bd95a8828b9687de34e5578e740e22d6dfeda748cf9b756b9e07d0af",
+        "rawSummary": "output/release2411-candidate3/browser-18-proof-raw-summary.json",
+        "rawSummarySha256": "c7c75b6e992792f5366a02f17f7dc8b2a8ca57e05ab6b5a51a200d6810f337ef",
+        "log": "output/release2411-candidate3/browser-18-proof-run.log",
+        "logSha256": "f0e167e34062bccbf298840864fccfcc61f5204c05e32161857f41aefcb61236"
+      },
+      {
+        "index": 19,
+        "name": "Owner draft recovery",
+        "main": 16,
+        "controlled": 2,
+        "total": 18,
+        "proof": "output/release2411-candidate3/browser-19-proof.json",
+        "proofSha256": "7d4b7976776b8e5af8df57e252b0842bf753ff4a2f0aa41ba44032d2f0d8b5c8",
+        "verifiedPath": "output/release2411-candidate3/browser-19-verified.json",
+        "verifiedSha256": "5d9e7f053a5faccac3cfc88f9c8a4afbefb812305bd0e312b22e4c4641d7df92",
+        "originalScopeSha256": "8b336881981b273d05f4696ba354ffa343a759ac831a127fc77030f90dc0db68",
+        "rawSummary": "output/release2411-candidate3/browser-19-proof-raw-summary.json",
+        "rawSummarySha256": "86f087503135ca0cf3e67172d4bdfe5852c82d469e832345cd7ff47440faa032",
+        "log": "output/release2411-candidate3/browser-19-proof-run.log",
+        "logSha256": "7e9ceaf4f4ac814cc66aa4d4a19b25846c815b98a1a6d32ad313d627216cbd93"
+      },
+      {
+        "index": 20,
+        "name": "Owner PIN and recovery",
+        "main": 22,
+        "controlled": 0,
+        "total": 22,
+        "proof": "output/release2411-candidate3/browser-20-proof.json",
+        "proofSha256": "35c3e7c2fdd7d84dfe48be931a5acbb0cc82e984ab998ee041c82d12be266a62",
+        "verifiedPath": "output/release2411-candidate3/browser-20-verified.json",
+        "verifiedSha256": "6ec731806439239cbf1fc856edd368828e0a9e2b384817ed483c0310041a7546",
+        "originalScopeSha256": "3b46948ee9e4d97abd12a98c1f2555306ed2cf2ab01893e20766d4e7d279fad7",
+        "rawSummary": "output/release2411-candidate3/browser-20-proof-raw-summary.json",
+        "rawSummarySha256": "24bd567c5db7c47db402e106cede874e32ed4f2d26f2d9b8fabd5cf12d204be3",
+        "log": "output/release2411-candidate3/browser-20-proof-run.log",
+        "logSha256": "c265837c78cb6e9cad9e80bfe2a872d37e78d443fcf760f7b65ce765584b1ae5"
+      },
+      {
+        "index": 21,
+        "name": "Recovery kit and owner drill",
+        "main": 28,
+        "controlled": 0,
+        "total": 28,
+        "proof": "output/release2411-candidate3/browser-21-proof.json",
+        "proofSha256": "e79f3d66e46bdf9c5c775925da14510a5d48c0355ee75d1798c2373a22eb71c9",
+        "verifiedPath": "output/release2411-candidate3/browser-21-verified.json",
+        "verifiedSha256": "c72fd5c3c48c5611882397bb05fa020037ef6d4738060b4c27237a4d5dab2dc3",
+        "originalScopeSha256": "e4e3d89fc73d5552b494cd42c022c4f3ad6eea10e5d2a0e9de5b7e8ce357b317",
+        "rawSummary": "output/release2411-candidate3/browser-21-proof-raw-summary.json",
+        "rawSummarySha256": "2d038ae5bb7d372f838cccfa92a80e8b8a0227fa50fe13579be6dc002d6e7a31",
+        "log": "output/release2411-candidate3/browser-21-proof-run.log",
+        "logSha256": "5ede9db2a0ea66948aeebabdffd6b3e27182a58e9e322e4913ca58edd13de2f4"
+      },
+      {
+        "index": 22,
+        "name": "Sealed rescue and saved files",
+        "main": 19,
+        "controlled": 0,
+        "total": 19,
+        "proof": "output/release2411-candidate3/browser-22-proof.json",
+        "proofSha256": "5cdea1df292d9e6e39564f7b4a7ce99b3097f59abce53b66db72f7fd48f836ad",
+        "verifiedPath": "output/release2411-candidate3/browser-22-verified.json",
+        "verifiedSha256": "cd17c7f350d01fa9e2f44410dfd0f93533db43f8e40f328ed57e042a07e71564",
+        "originalScopeSha256": "3f4dc120279bfe0dd8569283cbd165158085040b470688149630c1502f06c993",
+        "rawSummary": "output/release2411-candidate3/browser-22-proof-raw-summary.json",
+        "rawSummarySha256": "9e475d958682d8d0e8a4fc823b0f71a653d1c0243d2c3765e92a2b7bdbe94d4b",
+        "log": "output/release2411-candidate3/browser-22-proof-run.log",
+        "logSha256": "8a5ba004b445c6c72c68af299f649966b90502c6ce4fc35e8ba926a992f0f21d"
+      },
+      {
+        "index": 23,
+        "name": "Rescue activation and review",
+        "main": 23,
+        "controlled": 0,
+        "total": 23,
+        "proof": "output/release2411-candidate3/browser-23-proof.json",
+        "proofSha256": "4bfe90a2f1e48492793eb7ebb854518efa08b7d19dba9c7973aca746890b58e8",
+        "verifiedPath": "output/release2411-candidate3/browser-23-verified.json",
+        "verifiedSha256": "4d9ef111a7a73316e6923e48ff70f6d938193f949130093d096e2d0c0d405cb5",
+        "originalScopeSha256": "bfc12859620ae93da8834dbcba04f918ced375e62b3c5236e43919dbd4a0ceb0",
+        "rawSummary": "output/release2411-candidate3/browser-23-proof-raw-summary.json",
+        "rawSummarySha256": "3fc898ae20dbbf149753f88a5be07de7e96c6cc79805c014e2767daa50117267",
+        "log": "output/release2411-candidate3/browser-23-proof-run.log",
+        "logSha256": "54c178d8961b57cc4cd4c51cdb698c8eed6e82930e14b0f9cec321e6fc92e8ea"
+      },
+      {
+        "index": 24,
+        "name": "Strict browser release and update readiness",
+        "main": 13,
+        "controlled": 0,
+        "total": 13,
+        "proof": "output/release2411-candidate3/browser-24-proof.json",
+        "proofSha256": "cc71fd7821747e3ad26deb340ccb4fb215972073ff9b3d7402483c560ab9e3f0",
+        "verifiedPath": "output/release2411-candidate3/browser-24-verified.json",
+        "verifiedSha256": "15f989eb599c6ee3d4eaa4c58064ec9eaf39877e529fefcdbff026dffba63b67",
+        "originalScopeSha256": "515989de9c030a14a42d37e888a6b52603e73b734ef0d6be10a1e08864212781",
+        "rawSummary": "output/release2411-candidate3/browser-24-proof-raw-summary.json",
+        "rawSummarySha256": "26009a795cfabc927e8dc71c20a399802241009fd216b22a18d566ae4e1e386a",
+        "log": "output/release2411-candidate3/browser-24-proof-run.log",
+        "logSha256": "8aa25fdbb76d6475b487e4640dd2d03bb80a6a1d09fc95491ef6b545d5b88b9a"
+      },
+      {
+        "index": 25,
+        "name": "Station trial evidence",
+        "main": 18,
+        "controlled": 0,
+        "total": 18,
+        "proof": "output/release2411-candidate3/browser-25-proof.json",
+        "proofSha256": "4ad19bb593ad6d902e8dcb710527090af2d14ad3367a19b25a49120f63c968a0",
+        "verifiedPath": "output/release2411-candidate3/browser-25-verified.json",
+        "verifiedSha256": "72b58d055528b1bd8b13c07bf2ad65d1a81832fdef590c3ae3a20e7e68985daa",
+        "originalScopeSha256": "378cfcb1af71f095fa0a14420f68de70ef340ede00cf6ea83dc879752c1fd4ca",
+        "rawSummary": "output/release2411-candidate3/browser-25-proof-raw-summary.json",
+        "rawSummarySha256": "53d8efac4b4f16e0ad74669efc9dcdc5a283a3c64ad36d540d8fa5e53d005caf",
+        "log": "output/release2411-candidate3/browser-25-proof-run.log",
+        "logSha256": "66460d72322870c1b887c12ffdeddebd4ee526ee9d341070ad7f0c3d5a46dbdd"
+      },
+      {
+        "index": 26,
+        "name": "Original register renewal",
+        "main": 9,
+        "controlled": 10,
+        "total": 19,
+        "proof": "output/release2411-candidate3/browser-26-proof.json",
+        "proofSha256": "a50bfadc7fbd1ae42d5053e05d44f2c84acf046d5b77eeded4be6037478dbdbf",
+        "verifiedPath": "output/release2411-candidate3/browser-26-verified.json",
+        "verifiedSha256": "e54cdb6af285d99062db532cd3e5a60ec15cc4a369e7d06a5ae509b907f4fde5",
+        "originalScopeSha256": "068ba50ba3092060eecb494f841ed6d0ddeb0e88466cfc6901580307ba547d9e",
+        "rawSummary": "output/release2411-candidate3/browser-26-proof-raw-summary.json",
+        "rawSummarySha256": "c2f73479263bf2c4eea26a7319a275a45921f6e9096a4394f8b94023c44b9798",
+        "log": "output/release2411-candidate3/browser-26-proof-run.log",
+        "logSha256": "1b32c428f4e6d8b01004105f4992596189e400f3b6f4dbfeb1f7a73109e98dad"
+      },
+      {
+        "index": 27,
+        "name": "Physical stock count and handover",
+        "main": 32,
+        "controlled": 9,
+        "total": 41,
+        "proof": "output/release2411-candidate3/browser-27-proof.json",
+        "proofSha256": "6fb626d3f12c0b96d5c9edacb8b0e6ab75032168159e66a491f5fb71653d56e8",
+        "verifiedPath": "output/release2411-candidate3/browser-27-verified.json",
+        "verifiedSha256": "5467d2a60f55d8c7aec12efd7fc113a36e3126a2e14e93b68d137059e33cc351",
+        "originalScopeSha256": "5aa0120f68914c8e8b683e1edf01b532806d23616d2aad5854372bc171fef97d",
+        "rawSummary": "output/release2411-candidate3/browser-27-proof-raw-summary.json",
+        "rawSummarySha256": "841239e3155d9af18fa356c5cde99ec90f8c9ec156858a61f03ea61a6b1408a1",
+        "log": "output/release2411-candidate3/browser-27-proof-run.log",
+        "logSha256": "0ce39923241eeaaba6398926b9d99493a385dd6c3ff2e553a0bf2be81b6e92c7"
+      },
+      {
+        "index": 28,
+        "name": "Extra product codes and case quantities",
+        "main": 17,
+        "controlled": 0,
+        "total": 17,
+        "proof": "output/release2411-candidate3/browser-28-proof.json",
+        "proofSha256": "9ad27cecb99abc6db613bcecff64b10f17577a8e03d447a0e3b8705d74e38fff",
+        "verifiedPath": "output/release2411-candidate3/browser-28-verified.json",
+        "verifiedSha256": "e0b82b76d6743c5a9f77e11d12f52ce5552518121f4d9642cc3ea7ee1a8a364a",
+        "originalScopeSha256": "c95989f78a78d1cdf22b20db81fb8ac80445b893b321d6a9a80e59e747b0b74e",
+        "rawSummary": "output/release2411-candidate3/browser-28-proof-raw-summary.json",
+        "rawSummarySha256": "3992da9cbd6e149cf197c18980b9e3b39365b2287447dfd11fad6b49934f8061",
+        "log": "output/release2411-candidate3/browser-28-proof-run.log",
+        "logSha256": "74be66dcb69c9e834735ec712d00083c2b3806e9935b16aec121b6e01886e054"
+      },
+      {
+        "index": 29,
+        "name": "Retailer CSV column matching",
+        "main": 27,
+        "controlled": 2,
+        "total": 29,
+        "proof": "output/release2411-candidate3/browser-29-proof.json",
+        "proofSha256": "742c923965fa81d4294405ed86f6bf4c74f73ab9bbadaef7e2454d739cf1985f",
+        "verifiedPath": "output/release2411-candidate3/browser-29-verified.json",
+        "verifiedSha256": "a48bf501db81424788f405eeb0e6b9e88e45ac95f38592df88a8c6d9e86e4d68",
+        "originalScopeSha256": "4231f268a1f097d2d4eb20ba0edc47402d7c2eb335bb032b24a17bfdb0ff226f",
+        "rawSummary": "output/release2411-candidate3/browser-29-proof-raw-summary.json",
+        "rawSummarySha256": "56d5356372ae3e7f22db1c18e0f55b6c78a02c672a633343b2898bfff0e66c7f",
+        "log": "output/release2411-candidate3/browser-29-proof-run.log",
+        "logSha256": "97fbcfa8c0c1376388e5b578c0da050596595180f08ba8072e46c5a5974b466d"
+      },
+      {
+        "index": 30,
+        "name": "Protected history capacity component",
+        "main": 15,
+        "controlled": 6,
+        "total": 21,
+        "proof": "output/release2411-candidate3/browser-30-proof.json",
+        "proofSha256": "fe082b56794e5e9993bebc33398c7caaa0f093d9f5ed56de0005ef6e5cf56445",
+        "verifiedPath": "output/release2411-candidate3/browser-30-verified.json",
+        "verifiedSha256": "df510a16ea85f5215f9c97f44dc400093503c871d0fddbfa5b28989ff35640a9",
+        "originalScopeSha256": "37ce990424ecaeda0a7c91f66881f19232fe1bf189113cfc0325d0c49a4b6026",
+        "rawSummary": "output/release2411-candidate3/browser-30-proof-raw-summary.json",
+        "rawSummarySha256": "c8af43fd61b05a6c8a8720b7a549e52fa873877ceabc0464d227706aeaf0b7a3",
+        "log": "output/release2411-candidate3/browser-30-proof-run.log",
+        "logSha256": "1d0bc88181302b51bdd5da6691a0b6f5c479e13dec1acadcdec4539f8a63b4ad"
+      },
+      {
+        "index": 31,
+        "name": "Employee permissions and exact approvals",
+        "main": 20,
+        "controlled": 3,
+        "total": 23,
+        "proof": "output/release2411-candidate3/browser-31-proof.json",
+        "proofSha256": "808bb5fa075ad964acc2ad6defc149e94e39498be276ad8cd7d4e9effdaef8a2",
+        "verifiedPath": "output/release2411-candidate3/browser-31-verified.json",
+        "verifiedSha256": "c9f982d3b063fdb45db7c66b03eb256f13550f3a3e09f24efa69d43fc9f849d7",
+        "originalScopeSha256": "2845f53e24349a891551068f36a8b1dcc842d9bdc76e15250e849fdc771578a1",
+        "rawSummary": "output/release2411-candidate3/browser-31-proof-raw-summary.json",
+        "rawSummarySha256": "9759a96d9869533ae0f95bddedba8ac6aa3758fe3a599aa15c0c534a66e93110",
+        "log": "output/release2411-candidate3/browser-31-proof-run.log",
+        "logSha256": "cb8701c4affc859b31bb88196813c8bd94023b98e4a0f7655c24b7dbd8d420e2"
+      },
+      {
+        "index": 32,
+        "name": "Employee clock status and original action recovery",
+        "main": 16,
+        "controlled": 5,
+        "total": 21,
+        "proof": "output/release2411-candidate3/browser-32-proof.json",
+        "proofSha256": "3cd4d2af3ece4383e8a5b8334f15fe9487a4d6ab10421d882dc598d2bad309f8",
+        "verifiedPath": "output/release2411-candidate3/browser-32-verified.json",
+        "verifiedSha256": "1cba528ac15219d30474bceea8901d91dab3bf5e5244b5cf747be7fffbda620d",
+        "originalScopeSha256": "160e01efce874c2f5235aceca027c6173a7683ea1b16f4858807339e13109074",
+        "rawSummary": "output/release2411-candidate3/browser-32-proof-raw-summary.json",
+        "rawSummarySha256": "7dbce256d3300c00f96a347cbe269a43b6b33ab55a6274f84189d4dfbc409ae2",
+        "log": "output/release2411-candidate3/browser-32-proof-run.log",
+        "logSha256": "91a04f3c031fb4235611e95395c520ef54fd2a71c30a68e92f02bb5d1cdceba3"
+      },
+      {
+        "index": 33,
+        "name": "Scan-first receiving and private save boundaries",
+        "main": 18,
+        "controlled": 9,
+        "total": 27,
+        "proof": "output/release2411-candidate3/browser-33-proof.json",
+        "proofSha256": "b346443060c1501ddd8bf27891c7bbce6e86ac25854f547d4f0e99144d530cb3",
+        "verifiedPath": "output/release2411-candidate3/browser-33-verified.json",
+        "verifiedSha256": "1dfe10bf592ff716bac28212aee17eb82829d709ca68033363b9a3e0f7d23272",
+        "originalScopeSha256": "47b0a17a4a6676d06a11fffc591af906c62e4e843a99a9f5f67e363e07cef27e",
+        "rawSummary": "output/release2411-candidate3/browser-33-proof-raw-summary.json",
+        "rawSummarySha256": "7bd14c5933576372493257d7a1f2ddb46aa63054c0ff11a077f055dee473e520",
+        "log": "output/release2411-candidate3/browser-33-proof-run.log",
+        "logSha256": "96202d678bb3c52a2378d26dc82bdcfada390d6b0d2c3b951c16656e427572b6"
+      },
+      {
+        "index": 34,
+        "name": "Legacy stock, staff and mailbox workflows",
+        "main": 57,
+        "controlled": 3,
+        "total": 60,
+        "proof": "output/release2411-candidate3/browser-34-proof.json",
+        "proofSha256": "a8147dfcbd0012e39769729decf3943fab72b2ad635a530236a696865bfb3d53",
+        "verifiedPath": "output/release2411-candidate3/browser-34-verified.json",
+        "verifiedSha256": "8acda871377bb0ebe236e8135eea449759f451823559b2f8fb5276fe0fe9e4a6",
+        "originalScopeSha256": "2179d52478fa2cbec2f01b346872cb59c83f61ecf33414ae429109daf0541195",
+        "rawSummary": "output/release2411-candidate3/browser-34-proof-raw-summary.json",
+        "rawSummarySha256": "c1ea26010b98a1e4032dc95a2cdbd9b1d78be4ec7997d7c52563b8afc4b9e488",
+        "log": "output/release2411-candidate3/browser-34-proof-run.log",
+        "logSha256": "7db8dd365092de1e927f2c6d38f73a277d8b0618162a441332bdb9a266a7aaa4"
+      },
+      {
+        "index": 35,
+        "name": "Legacy stock reporting and exports",
+        "main": 23,
+        "controlled": 0,
+        "total": 23,
+        "proof": "output/release2411-candidate3/browser-35-proof.json",
+        "proofSha256": "3d5509e2fbd4a61bdf14574fb892d100c9b38e1115b03ed33dd874034dd2f48e",
+        "verifiedPath": "output/release2411-candidate3/browser-35-verified.json",
+        "verifiedSha256": "4113a1bc6af8cba191de38495a7609c043345434fe4fcb4b82b8162268fe56d4",
+        "originalScopeSha256": "62e5f43dbe6d7aaf90c9a68752c684ec042ceb40a175c4386aa2ef8c73a06226",
+        "rawSummary": "output/release2411-candidate3/browser-35-proof-raw-summary.json",
+        "rawSummarySha256": "3e502db13ad13d2435914ac1c8c07f5ac5fb20481b6b7c1b90f0bab3f05d9162",
+        "log": "output/release2411-candidate3/browser-35-proof-run.log",
+        "logSha256": "e522816aed5c911768cae7ba8ed5b69117b14182fe6c44c60c1a70dadb8b54f2"
+      },
+      {
+        "index": 36,
+        "name": "Consistent item availability and save scope",
+        "main": 15,
+        "controlled": 5,
+        "total": 20,
+        "proof": "output/release2411-candidate3/browser-36-proof.json",
+        "proofSha256": "6a9841fe805514ec315e8f8c2894929f22246f1cd9cdba930e4f3ea2515d4c2a",
+        "verifiedPath": "output/release2411-candidate3/browser-36-verified.json",
+        "verifiedSha256": "86c7fb280e32b8b9495525fa1ed0df85fca3a701ad3f5b8bc30b7f86f1db9d7e",
+        "originalScopeSha256": "a2404604f5d0290416f9b2a8e695647a47f1df3acf5cf79a3aa698c3aebad8bf",
+        "rawSummary": "output/release2411-candidate3/browser-36-proof-raw-summary.json",
+        "rawSummarySha256": "2b528a4269ed3f90aae0bbd0e9af977a2219549ae7c0683810849afb9c2aaf4a",
+        "log": "output/release2411-candidate3/browser-36-proof-run.log",
+        "logSha256": "5daae8099e7539dbce5d01101fe32c4d0aaac6bf504f8f36ff9aa21031362384"
+      },
+      {
+        "index": 37,
+        "name": "Private retail and staff screens during employee changes",
+        "main": 14,
+        "controlled": 11,
+        "total": 25,
+        "proof": "output/release2411-candidate3/browser-37-proof.json",
+        "proofSha256": "fc1607dfa8f8a221eea837cafa9073fd9e23b2917fbde8bb5822c43aa2abf50e",
+        "verifiedPath": "output/release2411-candidate3/browser-37-verified.json",
+        "verifiedSha256": "285d95f84e742d6140d7b9e05a11f931b4acbc454d91cf80375217f33ff19af5",
+        "originalScopeSha256": "3dc407b85017b2cd849971105a78f77b3eaea1e7c91013bc2d1c367ffe32b7b1",
+        "rawSummary": "output/release2411-candidate3/browser-37-proof-raw-summary.json",
+        "rawSummarySha256": "33e807c0ce7e88e55efeec7977751cd50a1e391dccd5dd54edbab4db747733f0",
+        "log": "output/release2411-candidate3/browser-37-proof-run.log",
+        "logSha256": "22248cdf1c5b7e8d183dcd0e418996c96089cb74f0a639e9e79b7475286924e6"
+      },
+      {
+        "index": 38,
+        "name": "Original staff mutation receipts and time corrections",
+        "main": 15,
+        "controlled": 14,
+        "total": 29,
+        "proof": "output/release2411-candidate3/browser-38-proof.json",
+        "proofSha256": "4811c3cc981925affe2ced31f217220d4357f895e166cfdb601a7728c923c86a",
+        "verifiedPath": "output/release2411-candidate3/browser-38-verified.json",
+        "verifiedSha256": "4769db36b663b5626c15e2b5825e3b3a0b60fbf42ad354c9bb05a04fa54bc789",
+        "originalScopeSha256": "13aa50d064d7d57aea50251447d6d3975d940e9ba73a63c590404b1b7af9ed08",
+        "rawSummary": "output/release2411-candidate3/browser-38-proof-raw-summary.json",
+        "rawSummarySha256": "3631d7472413dc59f62d975892b40f85560d3dd9a4250ebd86cb80186c02e40d",
+        "log": "output/release2411-candidate3/browser-38-proof-run.log",
+        "logSha256": "b0e436bd9468bd908018dece8469dcc74fd5c3756ac1c0592cf6ac52860bd909"
+      },
+      {
+        "index": 39,
+        "name": "Private accounting review and downloads",
+        "main": 18,
+        "controlled": 10,
+        "total": 28,
+        "proof": "output/release2411-candidate3/browser-39-proof.json",
+        "proofSha256": "6a8613be89df25fd7739a258c973635409c3b46f5e2b0948b91b5b66bd0d81c9",
+        "verifiedPath": "output/release2411-candidate3/browser-39-verified.json",
+        "verifiedSha256": "16125956a820bdcbf39bdf6a92d902860d80e31bc0536a50b09ac51786c3e75b",
+        "originalScopeSha256": "ce45a228b33072a53a18e9c25273e4d35a4a7abdbe360e24026d04c9ce729d7f",
+        "rawSummary": "output/release2411-candidate3/browser-39-proof-raw-summary.json",
+        "rawSummarySha256": "dbb8b1a829bf6ed982875ec1722ab51f1065102e55419a42c503e3008b916f72",
+        "log": "output/release2411-candidate3/browser-39-proof-run.log",
+        "logSha256": "d474f0b8f028a49d34f7d142ed1aa3f2936191e2050a02e697079b2a263d93b1"
+      },
+      {
+        "index": 40,
+        "name": "Private existing-label views and exact upload recovery",
+        "main": 5,
+        "controlled": 16,
+        "total": 21,
+        "proof": "output/release2411-candidate3/browser-40-proof.json",
+        "proofSha256": "31aff7e776a0d8a371fc6fd6649b5beae8704f755ec87caa8dc629c312696227",
+        "verifiedPath": "output/release2411-candidate3/browser-40-verified.json",
+        "verifiedSha256": "e077362ec0485887670fc8b1ee96ab9bd047478d194a2fb3155e8899c60e799b",
+        "originalScopeSha256": "7e41f15a5431f4a578f2bb8029e0e189254a4e777bad826a19ea305f942ee5fa",
+        "rawSummary": "output/release2411-candidate3/browser-40-proof-raw-summary.json",
+        "rawSummarySha256": "f9adb17b4e7d844e1f64857e9bb0898637cf389bb2a16c5f4043323acfbc398b",
+        "log": "output/release2411-candidate3/browser-40-proof-run.log",
+        "logSha256": "e1381aaba632dae1787d0d5f5a9e2b809020619fbb1b93de5bf46c2bb2d80a63"
+      },
+      {
+        "index": 41,
+        "name": "Protected retail price-tag batches and original queue recovery",
+        "main": 17,
+        "controlled": 12,
+        "total": 29,
+        "proof": "output/release2411-candidate3/browser-41-proof.json",
+        "proofSha256": "d7a1e5c7c13f8e72588c41979102cb9080eaa129fd7535a69d52269f817aa4e2",
+        "verifiedPath": "output/release2411-candidate3/browser-41-verified.json",
+        "verifiedSha256": "6d7464576b36c000649cc36544481598a86ac88a798017513b25609256404795",
+        "originalScopeSha256": "334448530c2db6bc945407b22a59c10690c8af1eee7111334ab0c384ebf4f915",
+        "rawSummary": "output/release2411-candidate3/browser-41-proof-raw-summary.json",
+        "rawSummarySha256": "b614f85aec77f883596881b76926bf32e4933111255383aa81d74e367d7a8e45",
+        "log": "output/release2411-candidate3/browser-41-proof-run.log",
+        "logSha256": "bd089ee7dcadb5cb791eff5534337f9e3a915a58c41144a178423b972c439867"
+      },
+      {
+        "index": 42,
+        "name": "Price-tag owner lease and policy boundaries",
+        "main": 6,
+        "controlled": 13,
+        "total": 19,
+        "proof": "output/release2411-candidate3/browser-42-proof.json",
+        "proofSha256": "c0b13205d567114ff367bedf1c06b454e7d2aaed5d65a934cba2fa908458fac6",
+        "verifiedPath": "output/release2411-candidate3/browser-42-verified.json",
+        "verifiedSha256": "e44315b86928ca849dc3331be0ba174caff5fd41040d9864ac6ceb81b1a08f5f",
+        "originalScopeSha256": "0066ec2322ddf607871360fea5522bbcd67ef60a294acf56045816e9d4991fd8",
+        "rawSummary": "output/release2411-candidate3/browser-42-proof-raw-summary.json",
+        "rawSummarySha256": "2c584ed5ea6ae1b8ae4ea8e1920e4b6840841dc5f1c3d1d226a1ba77ba11554e",
+        "log": "output/release2411-candidate3/browser-42-proof-run.log",
+        "logSha256": "93141c9d1d61bd085a18aa9580661a8713fa59aac5326b50db63fd20a5da8e0a"
+      },
+      {
+        "index": 43,
+        "name": "Canonical protected owner health and recovery",
+        "main": 30,
+        "controlled": 10,
+        "total": 40,
+        "proof": "output/release2411-candidate3/browser-43-proof.json",
+        "proofSha256": "3a2e3d81337f8e1565e0814f7bb0e0087820aa6dcc340b3a277634504e712864",
+        "verifiedPath": "output/release2411-candidate3/browser-43-verified.json",
+        "verifiedSha256": "00449a21c2fe9190351a089d9ac16fda8945a50db8d17ed3b231ec510ba42ad2",
+        "originalScopeSha256": "81c0bbcdf6d819d0b8b9f87ef641f771ce76ce902fef7adbe4f0385f9e4c04ff",
+        "rawSummary": "output/release2411-candidate3/browser-43-proof-raw-summary.json",
+        "rawSummarySha256": "7988f2aae4932a559c195b88714c08906bda827e8ad3cf0e5aad5d4c199d9601",
+        "log": "output/release2411-candidate3/browser-43-proof-run.log",
+        "logSha256": "1db4062c1c0b4e1dcd6d25431f2e9c0f2587fa8ccac0aa5d1f6286939f82cafa"
+      },
+      {
+        "index": 44,
+        "name": "Owner health and private support export",
+        "main": 23,
+        "controlled": 6,
+        "total": 29,
+        "proof": "output/release2411-candidate3/browser-44-proof.json",
+        "proofSha256": "09fbeb296c85baf371e5d6bd92a0d5f16618bdaf8ce58d9638ecc20d4bf24de4",
+        "verifiedPath": "output/release2411-candidate3/browser-44-verified.json",
+        "verifiedSha256": "a1ae72c1ab0c13813f2331158789f1f6d7df83555d0c6c537ef3bff329ee113d",
+        "originalScopeSha256": "b041fa408dfc0ce8cce92ca5016a8a7b60cb645742c4f5b4b18def1849219a32",
+        "rawSummary": "output/release2411-candidate3/browser-44-proof-raw-summary.json",
+        "rawSummarySha256": "7e087960655efa04442ae71bac9ae3de18bc7841208913e55f56546f5a277129",
+        "log": "output/release2411-candidate3/browser-44-proof-run.log",
+        "logSha256": "c982bd42cbda65c2ad05445634c14ca2b2379c75d5564ade2d126889b6a9b0da"
+      },
+      {
+        "index": 45,
+        "name": "Original receipts drawers and retail CSV",
+        "main": 33,
+        "controlled": 3,
+        "total": 36,
+        "proof": "output/release2411-candidate3/browser-45-proof.json",
+        "proofSha256": "07eddb54aeed8e2b3486a0a1335481b9245e2f360504038a57b82104fc985402",
+        "verifiedPath": "output/release2411-candidate3/browser-45-verified.json",
+        "verifiedSha256": "8ae0c90978561625acc069117ea64cee4c154a8dd8df783342ce49fc3f16bb85",
+        "originalScopeSha256": "6713054f0cdc76269c473c5b67634ec3b54676a3f3165b80efb0695191323e0c",
+        "rawSummary": "output/release2411-candidate3/browser-45-proof-raw-summary.json",
+        "rawSummarySha256": "c5eca510f513e21d1a42869b5f8aac8e38d40f47def2010cbabd49a94160c9ec",
+        "log": "output/release2411-candidate3/browser-45-proof-run.log",
+        "logSha256": "ae846967edd76a904a000df9c530ef025966c45e961db1b618451ee4e8e509fc"
+      },
+      {
+        "index": 46,
+        "name": "Report employee scope and local downloads",
+        "main": 11,
+        "controlled": 5,
+        "total": 16,
+        "proof": "output/release2411-candidate3/browser-46-proof.json",
+        "proofSha256": "b1ddea98a551271c81e3b6b7445fd18bd46de391a076b5da0d89499540551b13",
+        "verifiedPath": "output/release2411-candidate3/browser-46-verified.json",
+        "verifiedSha256": "1356bbbea76000b2636ed9c1c1152f2e64edc3aa7add53a5a11cca0650db505e",
+        "originalScopeSha256": "fe81fa721a0e134c2753def646b5658ba14514b7f7f14c726362951d11c41e12",
+        "rawSummary": "output/release2411-candidate3/browser-46-proof-raw-summary.json",
+        "rawSummarySha256": "977222c9bc19b73bbc394e9af18513f6061292247b6c52797464f197f1938df5",
+        "log": "output/release2411-candidate3/browser-46-proof-run.log",
+        "logSha256": "542c440b5eb0cce5ae662fd73d76bc4bda2afe8138f7c06520eb608e97e048cd"
+      },
+      {
+        "index": 47,
+        "name": "Two-box shipping PIN recovery payment and labels",
+        "main": 28,
+        "controlled": 0,
+        "total": 28,
+        "proof": "output/release2411-candidate3/browser-47-proof.json",
+        "proofSha256": "204e0823ce7502e1a36958b9d21a3688d8f74e8214c8da295c5e754ce0c7ca22",
+        "verifiedPath": "output/release2411-candidate3/browser-47-verified.json",
+        "verifiedSha256": "f94b16d46646f38bc8446fdef275621399d1ce71be15f4ee4a6aaafd168e346f",
+        "originalScopeSha256": "adea229fe4973f38a52238573f9ad9c5c93789799f00ea9ba2ef08614c937146",
+        "rawSummary": "output/release2411-candidate3/browser-47-proof-raw-summary.json",
+        "rawSummarySha256": "40aa8cde3dabaf52d465ad51be92190581a1eda994dd2f50b4900326a39dd78a",
+        "log": "output/release2411-candidate3/browser-47-proof-run.log",
+        "logSha256": "ccd55b7b2396d661fb0a5e777501b12362b19ae22d72d121fc00491c64230579"
+      },
+      {
+        "index": 48,
+        "name": "Quick shipping deliberate keyboard payment",
+        "main": 19,
+        "controlled": 0,
+        "total": 19,
+        "proof": "output/release2411-candidate3/browser-48-proof.json",
+        "proofSha256": "ce374480f753390604b6108b81d5d1cf3b934a63d0bcf3ecc581e752bace6329",
+        "verifiedPath": "output/release2411-candidate3/browser-48-verified.json",
+        "verifiedSha256": "90d38c99b3cbb7fc26e14dd09f7f53882b88e554af021d6684a1a78bfc61f56c",
+        "originalScopeSha256": "5de8874d736e0b49e9428a603460aefb930c9d9bd60afd52737cc4d914cfb4a8",
+        "rawSummary": "output/release2411-candidate3/browser-48-proof-raw-summary.json",
+        "rawSummarySha256": "b8482f609ef89bd720ed3e64d58c5ce85ce60a9806841fc74753250e2ea660e0",
+        "log": "output/release2411-candidate3/browser-48-proof-run.log",
+        "logSha256": "ca4833bda9fc42924d8843926f1306ce7b60bc89901fac22a40718448196e02e"
+      },
+      {
+        "index": 49,
+        "name": "Protected shipment reports and private CSV during employee changes",
+        "main": 17,
+        "controlled": 13,
+        "total": 30,
+        "proof": "output/release2411-candidate3/browser-49-proof.json",
+        "proofSha256": "5e98b657a45138f00b06a38a979b67dbec7b47409a822ff80f745e867c1d72b5",
+        "verifiedPath": "output/release2411-candidate3/browser-49-verified.json",
+        "verifiedSha256": "11af02fe87bcfa3551ac9211fdb58b4bfbf2f23aebe15da445218b74acefba03",
+        "originalScopeSha256": "63db271ed43a8b8c9296901f5ec28c4a65c30ba96b2ecc5b94e0acae0097ada2",
+        "rawSummary": "output/release2411-candidate3/browser-49-proof-raw-summary.json",
+        "rawSummarySha256": "8eb19bdef714ee05ac5595c8452ce43103a165e35aee31b1ca1f3fb22c167216",
+        "log": "output/release2411-candidate3/browser-49-proof-run.log",
+        "logSha256": "debce78b82341bdaecc5017820bfd251d1c43f73137d14809a8af10213ace3f7"
+      },
+      {
+        "index": 50,
+        "name": "Mail fees and original receipt recovery",
+        "main": 23,
+        "controlled": 5,
+        "total": 28,
+        "proof": "output/release2411-candidate3/browser-50-proof.json",
+        "proofSha256": "095f874e97d2aba2c46cf5919356b4910c6fbed6605176cb54dbbba4f59c4977",
+        "verifiedPath": "output/release2411-candidate3/browser-50-verified.json",
+        "verifiedSha256": "d8e3ec3eda82737119b48aa4f84f25d8f01ef86f954010758bc44afcdef374f0",
+        "originalScopeSha256": "6a7998ed991f5482ce4526be8857a3bf9a6be7b030458d66f2d8f83e17a9879d",
+        "rawSummary": "output/release2411-candidate3/browser-50-proof-raw-summary.json",
+        "rawSummarySha256": "ade9756d814c23e7de23f64751c68532c86f8472548457230c53186e8bebde77",
+        "log": "output/release2411-candidate3/browser-50-proof-run.log",
+        "logSha256": "956ef62ada34a9d6865ccbf12b38b92279645ad5a360583d8bc6cf9fa6a6cc60"
+      },
+      {
+        "index": 51,
+        "name": "Private shipping overview and original employee downloads",
+        "main": 16,
+        "controlled": 18,
+        "total": 34,
+        "proof": "output/release2411-candidate3/browser-51-proof.json",
+        "proofSha256": "e05062689a5df5852737ce0bd1090c3398b4508aa754e737a937839aac88b9f0",
+        "verifiedPath": "output/release2411-candidate3/browser-51-verified.json",
+        "verifiedSha256": "dca885d810559c8a00e8dc56f59c1c8b6691beed6bc57c852f8dcd8d5b32ffb2",
+        "originalScopeSha256": "cb27ea2e5fa31522e8c4190773046433b3c10594618cbcea0f3c0231062314cb",
+        "rawSummary": "output/release2411-candidate3/browser-51-proof-raw-summary.json",
+        "rawSummarySha256": "34108dc65fd5aecc348a4f3c67a72c60df50ec412f94846eeffae8cf139a7bae",
+        "log": "output/release2411-candidate3/browser-51-proof-run.log",
+        "logSha256": "833614c493d0bb7ff224c2f256c569c3e1e707acae81ec5a1908fcc4e89a5331"
+      },
+      {
+        "index": 52,
+        "name": "Common owner PIN typing and delayed employee replies",
+        "main": 17,
+        "controlled": 22,
+        "total": 39,
+        "proof": "output/release2411-candidate3/browser-52-proof.json",
+        "proofSha256": "c955566e51c3eb0d89849bd35bd044765a5df573e808b82c5ae0f970e2b9181c",
+        "verifiedPath": "output/release2411-candidate3/browser-52-verified.json",
+        "verifiedSha256": "5db10750de201daf5bcecfcf08c48981968867195578067b429d0ffa93b09fb0",
+        "originalScopeSha256": "5d3cf27b16f69de5b657f39e82b3e74161698d2f421e46791402ea4035ce46f8",
+        "rawSummary": "output/release2411-candidate3/browser-52-proof-raw-summary.json",
+        "rawSummarySha256": "a9affaf8320888e50238cbb2f65274b31f41faddc78ae727db1c2e64cd8544ee",
+        "log": "output/release2411-candidate3/browser-52-proof-run.log",
+        "logSha256": "41173150e46a0653aafd628c64de53aa7b3e61d9fa9c2e9269341f6f790093a7"
+      },
+      {
+        "index": 53,
+        "name": "Session replies and employee ownership",
+        "main": 3,
+        "controlled": 15,
+        "total": 18,
+        "proof": "output/release2411-candidate3/browser-53-proof.json",
+        "proofSha256": "baff0ac9847b33ebfab04b9360ebe0f53647b6f8463d9f1c6d78117b44eaba9c",
+        "verifiedPath": "output/release2411-candidate3/browser-53-verified.json",
+        "verifiedSha256": "65ab46369ca7008c4be7dbd8db34975c25a9d5caa76886a86c7bcf074414b353",
+        "originalScopeSha256": "74bf963ed8e7996fa4a709a1aef898d38fa87833988a91f5b1aede26554aa095",
+        "rawSummary": "output/release2411-candidate3/browser-53-proof-raw-summary.json",
+        "rawSummarySha256": "025da75483877bed2588427218043aaa48b48e73f6508d97f8514b0e7fc1d175",
+        "log": "output/release2411-candidate3/browser-53-proof-run.log",
+        "logSha256": "aed20f56610f2dbec2248ade91e91358e8a3748964b080aa0f08b2513a377fab"
+      },
+      {
+        "index": 54,
+        "name": "Original import recovery and waiting saves",
+        "main": 6,
+        "controlled": 160,
+        "total": 166,
+        "proof": "output/release2411-candidate3/browser-54-proof.json",
+        "proofSha256": "803aff9b9371cf588fe871c8e263fee6119e960134f5db87792da712c9589da0",
+        "verifiedPath": "output/release2411-candidate3/browser-54-verified.json",
+        "verifiedSha256": "4cf4f303802ad84dad5ea220b1e2ff141425c5bfb24816eb5c34841b322a07b0",
+        "originalScopeSha256": "4dc55602ee0d7f194361624cc0f0776849ab939244b6151d9d592a9230b7b793",
+        "rawSummary": "output/release2411-candidate3/browser-54-proof-raw-summary.json",
+        "rawSummarySha256": "8c5ccc05b7ebaa17ec9f0645d97f521b3b95ef4170dc154148c27180d132b809",
+        "log": "output/release2411-candidate3/browser-54-proof-run.log",
+        "logSha256": "31d673d23bc614519e2472c63f0057dee2e9233c2dc47dcd04233ee3777f00fa"
+      },
+      {
+        "index": 55,
+        "name": "Carrier programs, employee/owner return and prerequisite unlock",
+        "main": 52,
+        "controlled": 44,
+        "total": 96,
+        "proof": "output/release2411-candidate3/browser-55-proof.json",
+        "proofSha256": "f3c1b94f1175406cc3ef18de9b438f84706cb82d5b3c3657421a452619b40ece",
+        "verifiedPath": "output/release2411-candidate3/browser-55-verified.json",
+        "verifiedSha256": "a53c89413381e0a3f3226ea2ccc95b7aa2c5136091fc0d73c70cc3811ef84929",
+        "originalScopeSha256": "0c5a26859679534735d01faaf020e8da4ae4988bb6a33f2034a5547f608fae99",
+        "rawSummary": "output/release2411-candidate3/browser-55-proof-raw-summary.json",
+        "rawSummarySha256": "43afd699b1077a3af810c4b1052f29e8da36e5ab286f3969698998ee2dbcf469",
+        "log": "output/release2411-candidate3/browser-55-proof-run.log",
+        "logSha256": "1c0b20de9f906c7357c23745395b67281b1da2aefcc14efcb57fe405ac6e21fb"
+      },
+      {
+        "index": 56,
+        "name": "Original restricted/uncertain contents review notes",
+        "main": 30,
+        "controlled": 16,
+        "total": 46,
+        "proof": "output/release2411-candidate3/browser-56-proof.json",
+        "proofSha256": "5b832de48af087cb0a731f2306943bf8c77b4b3d0caa23af4a914f6b5507f503",
+        "verifiedPath": "output/release2411-candidate3/browser-56-verified.json",
+        "verifiedSha256": "09dfed2234ebc37f9978f8be05b7d03ca17dfb4ea4eae39422dac17f447ffdff",
+        "originalScopeSha256": "4b92d300e5741da4d0182ebadc03b2945b27b7ff2d1f64910067d2202e408976",
+        "rawSummary": "output/release2411-candidate3/browser-56-proof-raw-summary.json",
+        "rawSummarySha256": "f30b73e2ce02f48d57809c1ff1043d54680b58baa5cbdda895332529df1b1a52",
+        "log": "output/release2411-candidate3/browser-56-proof-run.log",
+        "logSha256": "eb9110ce23b5ae9f252f18e83be43c63c409e8135e5a30aafadef1135a38792b"
+      },
+      {
+        "index": 57,
+        "name": "GET-only original-account cancellation rechecks",
+        "main": 17,
+        "controlled": 9,
+        "total": 26,
+        "proof": "output/release2411-candidate3/browser-57-proof.json",
+        "proofSha256": "48f37659b9e50076e538d5b67b802f6147312b55d2e48a1726f6c36f7539f6e4",
+        "verifiedPath": "output/release2411-candidate3/browser-57-verified.json",
+        "verifiedSha256": "988bb2a21cd3c45881ab0cfa95197ea0ed1a563dbc2dd1c5bb77fd9de5b01148",
+        "originalScopeSha256": "5684a13e35e0c2e35d76ed85b96422e5f77840f29671582f4cf0cff4cdbaabec",
+        "rawSummary": "output/release2411-candidate3/browser-57-proof-raw-summary.json",
+        "rawSummarySha256": "873fa4204c482f234ae37ad873b7b2df579fb997cfe309b7bd4f96718a489510",
+        "log": "output/release2411-candidate3/browser-57-proof-run.log",
+        "logSha256": "42c16180eed00ed3779c0cf79435187c7c3592bbd0c41f12d60335c0dfbafca9"
+      },
+      {
+        "index": 58,
+        "name": "Saved tracking, explicit check, inbox and original employee/privacy",
+        "main": 24,
+        "controlled": 11,
+        "total": 35,
+        "proof": "output/release2411-candidate3/browser-58-proof.json",
+        "proofSha256": "969b41f3a7d35ffc3f026aeb3a970ef271b4e90fed6c0457e4140c0340c8cf19",
+        "verifiedPath": "output/release2411-candidate3/browser-58-verified.json",
+        "verifiedSha256": "5515bf21059a5d48c103014fdb156ceceb3f497041e718da24214f3a275d985d",
+        "originalScopeSha256": "03c4d522020f25668b2b3bce801aef70a8639afcc46ce080041cfa5d9de73094",
+        "rawSummary": "output/release2411-candidate3/browser-58-proof-raw-summary.json",
+        "rawSummarySha256": "b8aaec1a777f1a6d08a20c90b6404091be4bb267b1873e0ca01463bf4c593e31",
+        "log": "output/release2411-candidate3/browser-58-proof-run.log",
+        "logSha256": "ff9e831d4ed027e7eb6d8046b843ca6608a19a5ac858471ac6f276e2c5724653"
+      },
+      {
+        "index": 59,
+        "name": "Daily workspace selection, exact requests and layout privacy",
+        "main": 33,
+        "controlled": 25,
+        "total": 58,
+        "proof": "output/release2411-candidate3/browser-59-proof.json",
+        "proofSha256": "1334ca217331a8dfddbc8f594485ecb889feb2398ad96d0143bac2608317ba5f",
+        "verifiedPath": "output/release2411-candidate3/browser-59-verified.json",
+        "verifiedSha256": "6df12de69920142274f401b6b9c62d46e032b9ae401baf5675fe922b6bc5c672",
+        "originalScopeSha256": "6e87aba83116929446293bd3a2e242312b9914a3b271a42100f3e11bc7ea9967",
+        "rawSummary": "output/release2411-candidate3/browser-59-proof-raw-summary.json",
+        "rawSummarySha256": "4d802c599905257b7bc91d5cf384a28ba26feb3fc87a89bb02b2d0bdf8980838",
+        "log": "output/release2411-candidate3/browser-59-proof-run.log",
+        "logSha256": "837fd3a4081f03b647fe9cafee6f62b0259495f7520bcfaedbc4ec7b04f521cf"
+      },
+      {
+        "index": 60,
+        "name": "Optional bills/coins calculator without implicit closing action",
+        "main": 13,
+        "controlled": 18,
+        "total": 31,
+        "proof": "output/release2411-candidate3/browser-60-proof.json",
+        "proofSha256": "538611a34c8d1141917c71f149b29776b94dabd97874ed280e968e9351c00f5b",
+        "verifiedPath": "output/release2411-candidate3/browser-60-verified.json",
+        "verifiedSha256": "71ee6acfeb5decb4758958132610331e02a1306f90b2b26561842d05fd846f84",
+        "originalScopeSha256": "a548d92d80e0d068cf4c32dc56ee415f4e772e79c8453324b38e110c4b7ef48b",
+        "rawSummary": "output/release2411-candidate3/browser-60-proof-raw-summary.json",
+        "rawSummarySha256": "33be479f8963e9766f278b5f21bb52a7557f7159c6a89b8a71a85d3ac1841806",
+        "log": "output/release2411-candidate3/browser-60-proof-run.log",
+        "logSha256": "d3debd91d487d30cb7006de8b63262c2efc6eac899505cbe0aecc94a1ba0d7c5"
+      },
+      {
+        "index": 61,
+        "name": "Lazy workspace loading, privacy and bounded deliberate cache recovery",
+        "main": 16,
+        "controlled": 17,
+        "total": 33,
+        "proof": "output/release2411-candidate3/browser-61-proof.json",
+        "proofSha256": "a0c8eca31be24de51a7584870fd6c9a489609bb6c42fdbece5a39c2c410c47f8",
+        "verifiedPath": "output/release2411-candidate3/browser-61-verified.json",
+        "verifiedSha256": "373fc3fa4b88676a056684d65a748aa2a772a6dcfdb853f618f2ca292e5f3797",
+        "originalScopeSha256": "dc2906c2425930eb444953960d0dba7efd24857884ce2d8ebabc90ba6abdd62d",
+        "rawSummary": "output/release2411-candidate3/browser-61-proof-raw-summary.json",
+        "rawSummarySha256": "5d03f71d4ef436b2656cb79ad9738c44f2fa2f35336faa2bdbe6bd5a1be213b4",
+        "log": "output/release2411-candidate3/browser-61-proof-run.log",
+        "logSha256": "a3c4c83bacdad2f5c124bbe7fa5112c4f0f74c4761a9396d8286224a649f7af8"
+      },
+      {
+        "index": 62,
+        "name": "Guided Practice missions via actual dialogs and payment links",
+        "main": 28,
+        "controlled": 12,
+        "total": 40,
+        "proof": "output/release2411-candidate3/browser-62-proof.json",
+        "proofSha256": "beb0ffaf856c90759bf039b617b9b98f2fe089be4b1a2fec34d8110f29e1c823",
+        "verifiedPath": "output/release2411-candidate3/browser-62-verified.json",
+        "verifiedSha256": "eeb42ff6257f778369385ce75523b558adc769f7bbabcc40b3342d6d7ac85e6c",
+        "originalScopeSha256": "6f765ba132aea8cceb4d49140e32fb41060d27f2eabbbe6220935f60893b1f0e",
+        "rawSummary": "output/release2411-candidate3/browser-62-proof-raw-summary.json",
+        "rawSummarySha256": "f6194cb4182c380074a31d7de4332987c8d9a28234c0ae6dbd08b20cdb5dde34",
+        "log": "output/release2411-candidate3/browser-62-proof-run.log",
+        "logSha256": "c19ed094bea48cd20c380440aa7d54fef9e1aca5076f2af54be4b315ffbde55e"
+      },
+      {
+        "index": 63,
+        "name": "Paired-client Practice launch and original local runtime ownership",
+        "main": 9,
+        "controlled": 11,
+        "total": 20,
+        "proof": "output/release2411-candidate3/browser-63-proof.json",
+        "proofSha256": "cbcfacbeb03f43e36d5cbc2995f820fc8c316215067cd33e55a87dcc60b27378",
+        "verifiedPath": "output/release2411-candidate3/browser-63-verified.json",
+        "verifiedSha256": "37a2d4c8b0acddeb7bd555135f4809d2892d57d05f5c9d8b22d37bb0c88a66e5",
+        "originalScopeSha256": "a649b68b4ffaef733d081c19f51e35085d7a5fc3729c32ada82169444f68d840",
+        "rawSummary": "output/release2411-candidate3/browser-63-proof-raw-summary.json",
+        "rawSummarySha256": "47ce446ddf59160cc37e7bc82a8535307b3565383501cc0fd18c96a6b0a7cf50",
+        "log": "output/release2411-candidate3/browser-63-proof-run.log",
+        "logSha256": "e0ada9b4adc4808911a1eae770c1ce77257db4937e9d33ad5b7a5620dbc2094a"
+      },
+      {
+        "index": 64,
+        "name": "Bounded accounting reader, exact export/ZIP and native source privacy",
+        "main": 25,
+        "controlled": 10,
+        "total": 35,
+        "proof": "output/release2411-candidate3/browser-64-proof.json",
+        "proofSha256": "dd0ada471c1050eb99a58658b3e857400388fbe5583729bbc35529975f615764",
+        "verifiedPath": "output/release2411-candidate3/browser-64-verified.json",
+        "verifiedSha256": "41047e04543a3a8ea744e6fd036d1424027d4b3f99cc611d12d073a1a9ce9f5d",
+        "originalScopeSha256": "361cead0a8d0ee89fa9f911932ec32dd3860b775a4ce6f9f68274b7f423c5ba1",
+        "rawSummary": "output/release2411-candidate3/browser-64-proof-raw-summary.json",
+        "rawSummarySha256": "9a512e5047371fe86d2195d682feafa04a78dbe9f054ab5e40137de2a3e1770f",
+        "log": "output/release2411-candidate3/browser-64-proof-run.log",
+        "logSha256": "31add38562abfa2433d2bef0041ddf5a933ee7d27fc5b2d5aa9d130685bb601d"
+      },
+      {
+        "index": 65,
+        "name": "Bounded shipping overview reader and complete-original byte budgets",
+        "main": 16,
+        "controlled": 26,
+        "total": 42,
+        "proof": "output/release2411-candidate3/browser-65-proof.json",
+        "proofSha256": "5773da344637c78929c925f5b806aced7bfb4a65f95a7d7e27cd2397a97853e2",
+        "verifiedPath": "output/release2411-candidate3/browser-65-verified.json",
+        "verifiedSha256": "5ec21b7ff4a4ce36d830b5d0e701715419501712f154a3f4dd58ea7330315c5e",
+        "originalScopeSha256": "7b4eaf0b4fef0729143d219a81056e7d923cf60b2fbe4c7a16f794525a78cacd",
+        "rawSummary": "output/release2411-candidate3/browser-65-proof-raw-summary.json",
+        "rawSummarySha256": "a52b78d90f766a8124ee7f699803c921d54bd0363e75af98d75e89217b1be033",
+        "log": "output/release2411-candidate3/browser-65-proof-run.log",
+        "logSha256": "af636e44ce35404de3324db66c289c2bb1848d6380e88fa56a5951a5574aa7f2"
+      },
+      {
+        "index": 66,
+        "name": "Grouped package pickup with original paid-source/remainder and R12 recovery",
+        "main": 23,
+        "controlled": 10,
+        "total": 33,
+        "proof": "output/release2411-candidate3/browser-66-proof.json",
+        "proofSha256": "fb700ae7b3f0aef47e8c357c86ce5e45afa739800c913d30c9f5e0118658cca9",
+        "verifiedPath": "output/release2411-candidate3/browser-66-verified.json",
+        "verifiedSha256": "7b4603379d683fb95088f66d257e89512efacde98604c90a52873e7bc9a84e44",
+        "originalScopeSha256": "43dd77aaa9dd6afad3b08c2b06164076df21adb098ac7ba3edd0226239cf0b6d",
+        "rawSummary": "output/release2411-candidate3/browser-66-proof-raw-summary.json",
+        "rawSummarySha256": "4c967d7a23f4226c8edbe8ba743a231d731d9c441e358c825cbd5fc4a90d0c5c",
+        "log": "output/release2411-candidate3/browser-66-proof-run.log",
+        "logSha256": "53f7353e349cda132b1c46d682aaf4d701802b82ad5b525ca7d2d3a274f311ca"
+      },
+      {
+        "index": 67,
+        "name": "Automatic sign-in refresh errors and original employee recovery",
+        "main": 0,
+        "controlled": 4,
+        "total": 4,
+        "proof": "output/release2411-candidate3/browser-67-proof.json",
+        "proofSha256": "02deccf6f16df77e7486b5a6f3034f5aebc659c0447cd1df188362fad34d62eb",
+        "verifiedPath": "output/release2411-candidate3/browser-67-verified.json",
+        "verifiedSha256": "a3231019a3b8799417524a3c761234aa6bd6878bd541b2574e83f9dc960c8ce5",
+        "originalScopeSha256": "2f50c08b48aba40318bbc0e0dc2e3fe9c90c504e84cb73dd8c69374f4d94f986",
+        "rawSummary": "output/release2411-candidate3/browser-67-proof-raw-summary.json",
+        "rawSummarySha256": "249d6afe8255a444f353d31f7796aff10d551a717e7178ebc857eaadcbeb86a8",
+        "log": "output/release2411-candidate3/browser-67-proof-run.log",
+        "logSha256": "f08eaed6eded33bc06f19c44d9be3a9003b422e0eb7295a31feca4b187d24334"
+      },
+      {
+        "index": 68,
+        "name": "Explicit account-customer history, original receipts and private paging",
+        "main": 33,
+        "controlled": 30,
+        "total": 63,
+        "proof": "output/release2411-candidate3/browser-68-proof.json",
+        "proofSha256": "fed346ab6f05a0b79775b497aa1fd840ca90716e45a6eff25b7c54a88c3f03b3",
+        "verifiedPath": "output/release2411-candidate3/browser-68-verified.json",
+        "verifiedSha256": "e2748e7abdb3b865db7bdee8ccf7397e7280464ef78990ea0ea93020cbf5425c",
+        "originalScopeSha256": "f1d50a4e565f74a4d17a2d2134aec32068aff7b7ef7c7c0d85769aed74bea1c7",
+        "rawSummary": "output/release2411-candidate3/browser-68-proof-raw-summary.json",
+        "rawSummarySha256": "44c65699a5cd50f7c374b389c8136d315cfcf72a1e5760071e8571a48b5f1c97",
+        "log": "output/release2411-candidate3/browser-68-proof-run.log",
+        "logSha256": "e850d9a61f9e3063d8ee8695d2ec1284b3b1a04c5302209f7824ff68a17200c8"
+      },
+      {
+        "index": 69,
+        "name": "Scanned carrier pickup, original checklist and exact handover recovery",
+        "main": 14,
+        "controlled": 13,
+        "total": 27,
+        "proof": "output/release2411-candidate3/browser-69-proof.json",
+        "proofSha256": "42e0d4faee88512a6b5845ea1cbae39b53eb2b6ff73d5490cac547b5e10ad4a3",
+        "verifiedPath": "output/release2411-candidate3/browser-69-verified.json",
+        "verifiedSha256": "b398b8baa80f061b3784ee6448d5f679c9a2b52b4a29e2844903f522f121cb64",
+        "originalScopeSha256": "149db4c1cb100bfc2bb3ef2f7a87fc60d92cc19f4d25d1587ea8f93387bd8ed2",
+        "rawSummary": "output/release2411-candidate3/browser-69-proof-raw-summary.json",
+        "rawSummarySha256": "c85dd63da11c7342108bf743674035185314ba350c48c910f6f0881f777f991b",
+        "log": "output/release2411-candidate3/browser-69-proof-run.log",
+        "logSha256": "89feb559336a9beb25af0b76bfb5f5df4372a5128e7d32691514d45a4bd1c77f"
+      },
+      {
+        "index": 70,
+        "name": "Completed-day report comparison and scoped CSV lifecycle",
+        "main": 27,
+        "controlled": 23,
+        "total": 50,
+        "proof": "output/release2411-candidate3/browser-70-proof.json",
+        "proofSha256": "9350eae67f8163f2c55f697682dff0c174bde6355fb002da86e72d392c82f4ea",
+        "verifiedPath": "output/release2411-candidate3/browser-70-verified.json",
+        "verifiedSha256": "b8a82467d1ba4a6752599ebfe26f9ab0197a545d9dc812f14813360b0cd46a6e",
+        "originalScopeSha256": "17c435e499755f6a7ba1a3cb989871b59af4c0a02122af11d719f965c5b488b8",
+        "rawSummary": "output/release2411-candidate3/browser-70-proof-raw-summary.json",
+        "rawSummarySha256": "8cd2285c0001fa4d337ba03e7ddcd4a70b1ae4b217178be6a1e32f35fc90b7d4",
+        "log": "output/release2411-candidate3/browser-70-proof-run.log",
+        "logSha256": "641d1a224787d5410c57162d5aa5e5f7faf6cafe509542b6200cf093a1cfed85"
+      },
+      {
+        "index": 71,
+        "name": "Whole-app UI tidiness, readable primary actions and large-text layouts",
+        "main": 194,
+        "controlled": 0,
+        "total": 194,
+        "proof": "output/release2411-candidate3/browser-71-proof.json",
+        "proofSha256": "d972b230e71b3ea4c4ff1396b448d22407f5c8718de0897dd70d18ab29c15742",
+        "verifiedPath": "output/release2411-candidate3/browser-71-verified.json",
+        "verifiedSha256": "e12c258a8b4f319247f10a528852ad1587e7feacdd27409554b850176accad2c",
+        "originalScopeSha256": "cf2c148d6417f76195e8912397d1f5fd60fc0cae862d705cd95206df602d7cfa",
+        "rawSummary": "output/release2411-candidate3/browser-71-proof-raw-summary.json",
+        "rawSummarySha256": "f5069333446950256da5ec93aaffb1ae50e4127b32555015b6286c20f59c9ded",
+        "log": "output/release2411-candidate3/browser-71-proof-run.log",
+        "logSha256": "d2352f41d7a76e2018c9542513b6e30395bc0aeb0d029924790e0a4bf1689bdd"
+      },
+      {
+        "index": 72,
+        "name": "Dialog close/reopen lifecycle and preserved work",
+        "main": 37,
+        "controlled": 2,
+        "total": 39,
+        "proof": "output/release2411-candidate3/browser-72-proof.json",
+        "proofSha256": "9ff11575ce5833555833c83ef20b1b571cc668ced023f216843997754940949e",
+        "verifiedPath": "output/release2411-candidate3/browser-72-verified.json",
+        "verifiedSha256": "b626e7e87b9fbe5c2534e3dffc470acd756b683b74c7b02e2fda94796fc39f2a",
+        "originalScopeSha256": "736e09602eebe72ecd754019c71817c74ff47855f1b10f9082f135467fdf796b",
+        "rawSummary": "output/release2411-candidate3/browser-72-proof-raw-summary.json",
+        "rawSummarySha256": "cf508f735ea54939b6ecdd064cb0aa3b11d562e565881a19e418d760546f5a13",
+        "log": "output/release2411-candidate3/browser-72-proof-run.log",
+        "logSha256": "bcf7c317522fa6a33936def37c152a1a91ac83def34ff4666856fd28d47b3c43"
+      }
+    ]
+  },
+  "attemptHistory": {
+    "retainedMetadataOnlyFailure": {
+      "prefix": "output/release2411-candidate3/software-validation",
+      "start": "output/release2411-candidate3/software-validation-native-start.json",
+      "startSha256": "6bd0aacbef653a5085b8c9a0a7077b1b426b31f8b2e7c9d4e52e669922204e6c",
+      "exit": "output/release2411-candidate3/software-validation-native-exit.json",
+      "exitSha256": "6149bce8b1e7b7fb07c8548145ede8be7ca7c0e4ae1b5573cfc3f80e99807e88",
+      "pid": 82796,
+      "creationTimeUTC": "2026-11-06T01:05:36.5553670Z",
+      "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+      "arguments": [
+        "scripts/release/validate-release.mjs",
+        "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+        "output/release2411-candidate3/spec.json",
+        "output/release2411-candidate3/software-final.json"
+      ],
+      "nativeExit": 1,
+      "stderr": "output/release2411-candidate3/software-validation-stderr.log",
+      "stderrSha256": "bf2cc754b60dc64b1f4e027438c7475b2332a21b18fd7714db26d1c32230065e",
+      "stdout": "output/release2411-candidate3/software-validation-stdout.log",
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "cause": "The official final validator could not hash this missing embedded documentation file. This attempt is not accepted as whole-release qualification.",
+      "retainedPartialEvidence": [
+        {
+          "path": "output/release2411-candidate3/software-final-browser-0-controlled.json",
+          "sha256": "6f5593eea0d41f24f53d791d4580dcf943402dd572e5b811a270a817e9becf41"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-0-main.json",
+          "sha256": "f1763ec63b796a5fd1f0804743b1d285973120590ecd246529b00ee9030b9d53"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-1-controlled.json",
+          "sha256": "5c95630fd54f282a62b42c95ffc69de1d85ba665f8043b646bb12be1ea954ed3"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-1-main.json",
+          "sha256": "bf2ad898d3873dd5512dca43924851b6765706fc455ebd5e53b83c65f068dece"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-10-controlled.json",
+          "sha256": "9b5d6a111c2c049ed4a2719d256bb44a44137fd6cfef6428e129a87d879f7e6c"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-10-main.json",
+          "sha256": "15754d483cf0f15cb7692af37bc547eba345a7e0a8bfe492b2dde0753d947cd7"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-11-main.json",
+          "sha256": "7aff115da28c7aef56b54d28f410738a3446fc1909f3c609aec3324c87716530"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-12-main.json",
+          "sha256": "c83637640f776468d9e0445a21f638c3126c70cb3957586a8673a54a0bc18897"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-13-controlled.json",
+          "sha256": "21ec67b9345cb5acc3e060cfbeb7bbf4fe4217781bea16537094f17395925645"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-13-main.json",
+          "sha256": "0cc19a73cb76ee352bf8754da03abd9f8d3eaed8b34c64926fc0b3772dc39ae5"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-14-controlled.json",
+          "sha256": "fed87de9fcd8c2bc4a40d11967f0bd96bdf86e1c20327386b1ff31140a2afd3e"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-14-main.json",
+          "sha256": "a8dbb0810329d0289a3053b3f2ead3812ae88dbfb82fceb4f27e43ddca4841d8"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-15-main.json",
+          "sha256": "591c22eec0ec75c044afa0b502c863f51080aea5d6d8d05a5b6410a981e840aa"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-16-controlled.json",
+          "sha256": "efd2924a75a49b6b2471260e47b313134e568b86c8192ad2e271139a8bb0e124"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-16-main.json",
+          "sha256": "0ad41ec5b49e6ad0b0862d763b231ac72eed62d2e79899a68884eb4d57f62084"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-17-controlled.json",
+          "sha256": "248d166fc7686937707e98f74db58f81dfd276100863f377a94c9cf5978ffbb5"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-17-main.json",
+          "sha256": "b5f6259139c822775c5c3482a293210a1cd31388e136106faf5f0302a4140ce7"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-18-controlled.json",
+          "sha256": "2edbca432f866256aeaf0e74a2feac6974affcf0028a3e863f03008ad01e80b7"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-18-main.json",
+          "sha256": "53fd6c7247d911bbeaaa9f82aa3e7bece67e02b3d326d1125f5a1051dc0b1164"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-19-controlled.json",
+          "sha256": "1f8ecd5ba4115c74ec518f6c239468eff39f6c88f9b718188abfb8e71043b756"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-19-main.json",
+          "sha256": "a72093cef279d377a533e5fa48478b533764fa68c1dc21e5391f0baf785eba81"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-2-controlled.json",
+          "sha256": "fce42646be08f19ad537c47eaa4f7ccd5f9bb834acb230faa2ab28c8cfa41e79"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-2-main.json",
+          "sha256": "2596627dd1157c6485754376add96213fdf7de35adb9ff49b91bfd32f0ab2ac0"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-20-main.json",
+          "sha256": "8629cedcc3d2c981045017ab61ecf5b0286c267a6aaa483b23dc30356931b422"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-21-main.json",
+          "sha256": "3f0e1e1bb361235424658d892a1b951ab22576a32f53e84aacf10cfa2b2f6711"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-22-main.json",
+          "sha256": "da6c57f0da8783d0b57f56d2a487bc917dc93fafa4846a61d1e6cdf6614653d8"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-23-main.json",
+          "sha256": "62860bd231f2d48efc7afa8410b641819f16c4fb3efa4121bf48ff51ef5bdc7a"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-24-main.json",
+          "sha256": "a41092422c75e95c6595aa05011bba9214f6f6fd6504b239a24b88084c5e474d"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-25-main.json",
+          "sha256": "52b3b5d8d533d399c651f86813bad649cc705c141b0a6d7a1104b1b76d821ee1"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-26-controlled.json",
+          "sha256": "4bf0af8b372505c7cbf572a92e768fec0d096d9a93d987a4566611ddd5a86943"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-26-main.json",
+          "sha256": "db46b19b2e078ed8ba58cd573d9f578830fc3732fd132b6a6dbdfe5f696b464f"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-27-controlled.json",
+          "sha256": "099628c0dc687dd0b891c47363d014f66b8d03e7ccc6b6ed617bdcaa6b348144"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-27-main.json",
+          "sha256": "31957caa2ea1e19fe8236d758528244ba3002b4abd93e88ca9a3af8d600d2451"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-28-main.json",
+          "sha256": "22c59e58e9c497f238599986631c30b8b4aa3a4ea3b72affd629973d46209803"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-29-controlled.json",
+          "sha256": "75fa6b08d8011c8fd917acb47b99b40ba5c12fd74cfaeea9902c40580e59bc0b"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-29-main.json",
+          "sha256": "1bfe77f565ac98cdca33a0cf76191060ade4aaf94ad315c6c01e5425ee485676"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-3-main.json",
+          "sha256": "1bbd39c2cd7408b9738a8c229f85a8fde538cd460ecdb3f2124314703bad2b74"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-30-controlled.json",
+          "sha256": "3d910ace977beb4b4852e3335589c4a12803fa01b51219795d143497e17e80ec"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-30-main.json",
+          "sha256": "05e7fad0a7476ee36812706c51b4d362dc18cf64c81d49df8d747ce32b3ac7af"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-31-controlled.json",
+          "sha256": "9aa81b4d7f25236f4b3044803a7d1426a6f645f85bbbb2b0aecdfdf6d9b86aa7"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-31-main.json",
+          "sha256": "11e118c33078ef988e68d74213e9618d29d71db12cc8b0f38b3c6974671a0510"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-32-controlled.json",
+          "sha256": "3f43da2291ce095a3975076e0b42f6a59f47efa3142d9972e67b44aed7b57fc6"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-32-main.json",
+          "sha256": "149206836f547c060a2a028d12f3ee10013f4912d0da79dead542c6a13710848"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-33-controlled.json",
+          "sha256": "a53cb3c11ce2133cfcf1f620bc701eab15d6a5cc17cd5cf442ff22985dc2e79e"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-33-main.json",
+          "sha256": "931aed247265c75e53938f672ecbfd405745497d5dab2e6635a59f846176bc10"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-34-controlled.json",
+          "sha256": "5b88095e5aec50b537df580f4cb9e9b38ff29733f4cc8b4158f73bc0539f77fe"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-34-main.json",
+          "sha256": "b0ed60e620db1727019fba355c86f9d5130857c6615656cd411cc56481eb5ebd"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-35-main.json",
+          "sha256": "3d6925380f6cfbc453f5c5555bb16809ec4f1092d208b102735c567060014ded"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-36-controlled.json",
+          "sha256": "79d8ced024485d50e57312ad20edb35846b12ba0ec464d69dc2665bc5d85578e"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-36-main.json",
+          "sha256": "ad698406c0a41340d7ea65647a3d40a7da0d4e976c29ffa51491b7c7bb82e5c6"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-37-controlled.json",
+          "sha256": "61fdc4cffb53c8afa08c99ca840ffe7ed3d86086853961f6ee01f5aa22ecc1d6"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-37-main.json",
+          "sha256": "0b15d94d0f643bf586d7dd92c5a3cb24f51bfab85fbb90df3ae36b5e23eef88a"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-38-controlled.json",
+          "sha256": "7d902f5a3303f968c850ac0d96b4240a139230e2e9925e560de2512603bad87c"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-38-main.json",
+          "sha256": "c1c31337e1552e925422d4611300bddc6b8f9fce2380b2fb43fc657addbb6143"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-39-controlled.json",
+          "sha256": "60d17e8fdca5342698feab4f885da913b9a5b537a57764efb7a737290fd26060"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-39-main.json",
+          "sha256": "4162c40f3b6039472f3ad34355035bf20fe6e3b94d6656d639690e137a05c6d0"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-4-main.json",
+          "sha256": "b4c856bf0e3857326ee5821731b9840bc6d5980ac600ab5cb494886991facdc4"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-40-controlled.json",
+          "sha256": "0b279e41c95839c5337e0d191d47de6bb9767fc8b634084bd05f97a01a4b918c"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-40-main.json",
+          "sha256": "8ddb4af74c06e34ede221a04bde1056ec0769ea2d6c2fa815d3f790632d76791"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-41-controlled.json",
+          "sha256": "b4077cab9324fbb047fe4f49984c41f12233dd3cd125553f96917dd8ae4c06fc"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-41-main.json",
+          "sha256": "7a8e199e4ec6d1eb3b450a790d8d09e5a79bb301cb2ad4aae4e80b6524332808"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-42-controlled.json",
+          "sha256": "9aaa6d16fd07fd5e1563bc865068e198cfcf1e3dbed0b143d1fff33fac5ae92f"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-42-main.json",
+          "sha256": "857da60c6924ca9ec2f7e8e576f8bc4da8aa5644bce19f029496edb72c6da22e"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-43-controlled.json",
+          "sha256": "92187950974081f054e9725448ec670bd1bbfc57a33acef6f89446a1283ed5a4"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-43-main.json",
+          "sha256": "ab7911e2ff20be8a805ba048fb33903a433f74db4634b35063a0b3c0d24e9630"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-44-controlled.json",
+          "sha256": "8fc3e534ffe3e4e72f48e18cfe0a15a0379837a813cb53e499366607f32e74ec"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-44-main.json",
+          "sha256": "1977802b049cf05593add2782515e6782004546d41129641113ecefc1f111017"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-45-controlled.json",
+          "sha256": "a789900234cbbe794654caabfd9c946151fc2319ea73712ca35e62070b5be0e9"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-45-main.json",
+          "sha256": "37b3496c6a49aa4f761d349565b18eecdfde9634277bdf9503f509901704fe0c"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-46-controlled.json",
+          "sha256": "51fdc21f382b920ec872cf6a9ebbac707e1c9944571f17eaece9faba243c7b74"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-46-main.json",
+          "sha256": "84f29fc5e13450de7648659d902de4fcb0eb02fe52e3b4c7b17088c686d16a03"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-47-main.json",
+          "sha256": "22ad6875a32c381840266f2ca59e9a850e1e7a285dc87a1f3ab9960707b0ae1c"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-48-main.json",
+          "sha256": "65634b7550c6cfb3edcff53bb449a30e157010203ec615ee445ee29578976889"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-49-controlled.json",
+          "sha256": "60f33dbccd25213c7ecc8ba9f9691117ab1d4ac6ce7a80dec8eb11d0e9bedde1"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-49-main.json",
+          "sha256": "3b18b830cb03e577e3a035af0ecba1d8cc584764b3174471c8d7bebca98895b2"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-5-main.json",
+          "sha256": "cf7d36eff5434950d96d1f5b8a86bba7b67480445ff81cc4335ce0aae7d1cfa8"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-50-controlled.json",
+          "sha256": "353c1edba40ceef9d242b1fc36cd567a362b1bd6c12d0b559471b907946660bd"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-50-main.json",
+          "sha256": "0bedbfe94ae018d5cf993f39b6e5767d1dc8cb338829ecc9afaa89840be123d8"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-51-controlled.json",
+          "sha256": "1f88fefe4d2b54624240d2c05cf0bb88d0b9dfa5257870ba4a880b7a1d832d84"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-51-main.json",
+          "sha256": "ed5048e5da2b3e24191022c1734ed4a94c07fe3d8d4ab443b0b7968c60729d42"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-52-controlled.json",
+          "sha256": "c89557786d767ffb325076d76e0d7a94fc304180dfecd37006f7131516ffce95"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-52-main.json",
+          "sha256": "eb4f4dc3b68482e2dc62b8aa61e2d7fda61ba3be4f4a07d3c5c8eb1b92da79e3"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-53-controlled.json",
+          "sha256": "6db63f7097a67db8354c90dab5a4e5fa953925df458497dd14b634c811a791ba"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-53-main.json",
+          "sha256": "f8480c8374dca9d7850035dcd5102a104e244fd1799f1df5f5b574b2c8352d1a"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-54-controlled.json",
+          "sha256": "e46bbcf332f16537ed473a73665d5814a79d4da6421d7d9cac43ec0d8036209f"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-54-main.json",
+          "sha256": "8e6f028565e35975c7806ad18a846b7f29b8db2ddc6bff5180554814953be403"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-55-controlled.json",
+          "sha256": "e2188e1821e048c086c9fae3ad69e90d791764838710b4f03e5427d150b813cf"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-55-main.json",
+          "sha256": "c4ce2793ca362fcb643bfdb159bf5e6fc3272e022528cbb7fc95dc3f15caed99"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-56-controlled.json",
+          "sha256": "52eedab6ef629678bac8d2a6a82de55c8b37bc93f2c554df68bedabcd1e76683"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-56-main.json",
+          "sha256": "c1b6054e3f8db7faab5285f4f8458eef73f263cb489f193ec5194ddcec5d3aea"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-57-controlled.json",
+          "sha256": "37390291a7e0630f9ccabc4d70fafd8f0fe2090465ab956978e7c5b20ef645de"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-57-main.json",
+          "sha256": "d7a0b3bc20396a85539166fdefcf3c386f9ca774bff63f4759aa82740c1151db"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-58-controlled.json",
+          "sha256": "3bae83f79edc28c9a6e2aff58959b2687ee1654c6b6187dc3f911956b6de8aa1"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-58-main.json",
+          "sha256": "e18c88bba2854c59b4c8f019b6c1bb4a631816e1d2890ba65a0059067a7eb63a"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-59-controlled.json",
+          "sha256": "4a173c66ca97bdeefe497d4f30114e968dc622d2f301a95ea2d975bee2af5201"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-59-main.json",
+          "sha256": "33bcddfff26243503bb6f92934741b06fd8a091d5f717aea51ea7951165c4229"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-6-main.json",
+          "sha256": "6103e3e4d1b50d3abc1e5a99a7995c15aedeb2e1a90524fa539e553c566db843"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-60-controlled.json",
+          "sha256": "fe457ce7c736a43525907ebdb79e585f74d38f10d5b930a6f2c65dc393d8b329"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-60-main.json",
+          "sha256": "b9149fe6430767d71de9fe60ca2cde5cafcf4c7297704573f67735d0e8b6bf97"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-61-controlled.json",
+          "sha256": "74e4392adaa80d8bd196b4e728cf7a26436a1ad1114f90c94e5ba1bf37cbf39a"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-61-main.json",
+          "sha256": "7fa0e0c01f650cea56e81e0a117d90bc5e4b92efda9b553264708493aa663351"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-62-controlled.json",
+          "sha256": "a138dabb0f430fd0e3bf954fd3a5cf54662b3d413be61fbf79c371168eba34eb"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-62-main.json",
+          "sha256": "c0a682d917b2dc10c0d580c9dc3e6abe2e6df7e8554be175815a323e56a6314d"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-63-controlled.json",
+          "sha256": "05278ce2993fd67ec10ebfad564da4e385b072ffe1a4182030f4f26b6ba02ece"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-63-main.json",
+          "sha256": "be008e4951816fb4c6f749ea323724237600b1e147516bd281a38175dcbaf948"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-64-controlled.json",
+          "sha256": "cb59320c684e5c1fd91ada5a9e658cbf95b400c68de642c978f590ac45c8d558"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-64-main.json",
+          "sha256": "ec454d00f318d9f58702aaeb4083f9c3425f2f4c6d8f46f4388d6ab83c7029d5"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-65-controlled.json",
+          "sha256": "12d22281ac4e7314b9c0005ab634ae86083cafe68fffb76ed5fc07ee76763504"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-65-main.json",
+          "sha256": "b59ac3cdd49b04f5267e409babc5016f05e5e73b7ddfcaf88e77dee06275922c"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-66-controlled.json",
+          "sha256": "e2be389812b38afac0ec93434bfe3e16ff08e7334a0587f4e94ecda6e668caec"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-66-main.json",
+          "sha256": "73e64b6aa6e867f215f82f5286b2fa144d98c9aef904f15bd4e05f88f399f1da"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-67-controlled.json",
+          "sha256": "fffffec8f7935d1c2f949efe47c81b775b78f6f53448629d706da9e9e125f98a"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-68-controlled.json",
+          "sha256": "ebad0edc0bfa4a9c86777a3f974836b21db5a25733976f12f8c7d112efa381b2"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-68-main.json",
+          "sha256": "cc555e657661ba8e198394148cfd84d8e09a3d7886eedce5290760601c7cc875"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-69-controlled.json",
+          "sha256": "5365c899d099ce253060387cb5fe6d746521b51fa471f06e2a5af933537ce6f4"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-69-main.json",
+          "sha256": "a2a33b75aa4b484b0043bea88bda89a8aba09a3415ed2d0c2198ce22c6c983e1"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-7-controlled.json",
+          "sha256": "378c4474d310173becb6aa9664435d3401dd3825e7bc9059b370faa3bca9564b"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-7-main.json",
+          "sha256": "31023b5ed5a52c05040877b79031d3d9d1a9425b2d864a93b4b721d91c4c580a"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-70-controlled.json",
+          "sha256": "d929d188efd8b111ce4e0739f3141b7e02d3865579311a6939623bc022e283c5"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-70-main.json",
+          "sha256": "edfe4ffbee2c41fdb9e7900b61e20fcd995bdec18ef79f1cf1a216667bfb79e4"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-71-main.json",
+          "sha256": "0225e5e07cd2b2dd6b48dcd18d2974572193c55a1a6fb79a83fa44961b2aa225"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-72-controlled.json",
+          "sha256": "e17e710afbab31bf7d210c01a68626a9d7eff1a9d8bd35b215080378c9000fc3"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-72-main.json",
+          "sha256": "49c847d157e20d4a21225ca4d2780cfcf146e1262bb393c24ae1551837a4f79d"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-8-main.json",
+          "sha256": "393cbaaa1a815c7a51d808a3058bf4cd6ed8e907c5e3be1831451ddc46717320"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-9-controlled.json",
+          "sha256": "1799440a5474960660ae553259ed273373d600c932a0c3e2b04f39a7e8bcf709"
+        },
+        {
+          "path": "output/release2411-candidate3/software-final-browser-9-main.json",
+          "sha256": "8588f4dd114b8921bb6cbfdf123ecb315d6b75a6aba51993e5e5b00f5a6f6141"
+        }
+      ]
+    },
+    "currentWholeReleaseQualification": "Pending a fresh C5 original native validation; no failed C3 output is reused as a final proof."
+  },
+  "native": {
+    "records": 74,
+    "allExitZeroAndIdentityVerified": true,
+    "verifiedBeforeResultCounts": true,
+    "evidence": [
+      {
+        "prefix": "output/release2411-candidate3/node-wrapper",
+        "start": "output/release2411-candidate3/node-wrapper-native-start.json",
+        "startSha256": "1d85132b906c142bc9be8ae9afaea3069759c39341a1b1f2a21e0aa680f7cc61",
+        "exit": "output/release2411-candidate3/node-wrapper-native-exit.json",
+        "exitSha256": "8c2a6a391c3c9e804ba57e9a59c2fc0510114b14f838402c10337e8bb33d1cd4",
+        "pid": 67316,
+        "creationTimeUTC": "2026-11-06T00:00:13.5164200Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "output/release2411-candidate3/run-node.mjs"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-0",
+        "start": "output/release2411-candidate3/browser-0-native-start.json",
+        "startSha256": "4fd74143c3ea7169582bd84667f9b4fa6cdc9084382a3a6da183de73676ac589",
+        "exit": "output/release2411-candidate3/browser-0-native-exit.json",
+        "exitSha256": "2b53ba85cbb743859385672ddddac0378679839c4fa657d6df11c6df6db8af5e",
+        "pid": 40892,
+        "creationTimeUTC": "2026-11-06T00:00:14.8756540Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/scanner234-run.mjs",
+          "output/playwright/gate-u3-00-scanner234-summary.json",
+          "output/release2411-candidate3/browser-0-proof.json",
+          "output/release2411-candidate3/env-0.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-1",
+        "start": "output/release2411-candidate3/browser-1-native-start.json",
+        "startSha256": "39c17e7da101eef6ea6ee0c9db4d031bd926cf657f509cb0fb486dc0238c838d",
+        "exit": "output/release2411-candidate3/browser-1-native-exit.json",
+        "exitSha256": "921c9aa56c06c7a6b1068cb1beeb5253c0bf0ae873d5a2fa93251444abd73ae4",
+        "pid": 87404,
+        "creationTimeUTC": "2026-11-06T00:01:10.1508600Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/favorites233-run.mjs",
+          "output/playwright/gate-u3-01-favorites233-summary.json",
+          "output/release2411-candidate3/browser-1-proof.json",
+          "output/release2411-candidate3/env-1.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-2",
+        "start": "output/release2411-candidate3/browser-2-native-start.json",
+        "startSha256": "c6bc7a537f6f03d2e86ec2dc96fcc5beffb11159dd99507eed3747486dc394a6",
+        "exit": "output/release2411-candidate3/browser-2-native-exit.json",
+        "exitSha256": "4f10d01bc6091487e5d00e9ac279f675051075ce6768a22320841637bdcf1164",
+        "pid": 70932,
+        "creationTimeUTC": "2026-11-06T00:01:52.2841160Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/register-favorites232-run.mjs",
+          "output/playwright/gate-u3-02-register-favorites232-summary.json",
+          "output/release2411-candidate3/browser-2-proof.json",
+          "output/release2411-candidate3/env-2.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-3",
+        "start": "output/release2411-candidate3/browser-3-native-start.json",
+        "startSha256": "3580db272d97e08a305f40e8c7cb9a1e0d5c5931972ccfbc0ab1bb6a849f13c5",
+        "exit": "output/release2411-candidate3/browser-3-native-exit.json",
+        "exitSha256": "b289fa055a4c0d8d6897553c979d499336a6fe9e9dfa4516a3fbdeb6de0d2be6",
+        "pid": 28104,
+        "creationTimeUTC": "2026-11-06T00:02:19.4141490Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/register-roomier230-run.mjs",
+          "output/playwright/gate-u3-03-register-roomier230-summary.json",
+          "output/release2411-candidate3/browser-3-proof.json",
+          "output/release2411-candidate3/env-3.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-4",
+        "start": "output/release2411-candidate3/browser-4-native-start.json",
+        "startSha256": "aaecfbd9aea32ca96aa32ff2f5dc7a546df23a642007019ab727fbed2a8e9288",
+        "exit": "output/release2411-candidate3/browser-4-native-exit.json",
+        "exitSha256": "41aa13793378046e3ef63324738bde2b7557920cf94d576cb7b2a50122af4893",
+        "pid": 53704,
+        "creationTimeUTC": "2026-11-06T00:02:56.5858030Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/roomier-app231-run.mjs",
+          "output/playwright/gate-u3-04-roomier-app231-summary.json",
+          "output/release2411-candidate3/browser-4-proof.json",
+          "output/release2411-candidate3/env-4.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-5",
+        "start": "output/release2411-candidate3/browser-5-native-start.json",
+        "startSha256": "4b789adaf396e39282aa23077c03ec718ec656e725daf66f5c3d2809f97e7f78",
+        "exit": "output/release2411-candidate3/browser-5-native-exit.json",
+        "exitSha256": "ab68df07e3c9ea17e6ecc8e72b8e0d3aa6e269b2aaaf9f06ce5a04ff68733668",
+        "pid": 78932,
+        "creationTimeUTC": "2026-11-06T00:04:08.1088490Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/accessibility234-run.mjs",
+          "output/playwright/gate-u3-05-accessibility234-summary.json",
+          "output/release2411-candidate3/browser-5-proof.json",
+          "output/release2411-candidate3/env-5.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-6",
+        "start": "output/release2411-candidate3/browser-6-native-start.json",
+        "startSha256": "caf11d954a6b296e7b23b77af560189e8961ae6afdfdd2fcbca62d36e568db69",
+        "exit": "output/release2411-candidate3/browser-6-native-exit.json",
+        "exitSha256": "0208c2bd51021920769b240d4c7757cc956c5771a766b5cf41c281eec851f953",
+        "pid": 71552,
+        "creationTimeUTC": "2026-11-06T00:05:06.5227120Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/address234-browser-run.mjs",
+          "output/playwright/gate-u3-06-address234-browser-summary.json",
+          "output/release2411-candidate3/browser-6-proof.json",
+          "output/release2411-candidate3/env-6.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-7",
+        "start": "output/release2411-candidate3/browser-7-native-start.json",
+        "startSha256": "caaaeb71c8f627f4d82105fcf0ddf8ada597f6af0c9bc68d317ff30ce6a6021f",
+        "exit": "output/release2411-candidate3/browser-7-native-exit.json",
+        "exitSha256": "65b5566f3dc291f1e9b9ee08d8ad73b760699bb3ef7138e3c113094f3f7df8e9",
+        "pid": 54532,
+        "creationTimeUTC": "2026-11-06T00:05:55.4295670Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/address224-browser-run.mjs",
+          "output/playwright/address224-summary.json",
+          "output/release2411-candidate3/browser-7-proof.json",
+          "output/release2411-candidate3/env-7.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-8",
+        "start": "output/release2411-candidate3/browser-8-native-start.json",
+        "startSha256": "4e0bf9a79c15894db3b1b0e8a29c30669dc49091fda519e9e8bd0477d514c84c",
+        "exit": "output/release2411-candidate3/browser-8-native-exit.json",
+        "exitSha256": "070a62913c1286a4f1ff5c1536b3f37d6884f4a66d57be7a2b604f7f3648f17c",
+        "pid": 97196,
+        "creationTimeUTC": "2026-11-06T00:06:37.3898520Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/capacity234-run.mjs",
+          "output/playwright/capacity234-summary.json",
+          "output/release2411-candidate3/browser-8-proof.json",
+          "output/release2411-candidate3/env-8.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-9",
+        "start": "output/release2411-candidate3/browser-9-native-start.json",
+        "startSha256": "330b11b4b9c31514619866ebbce33a451f60ed64bdfd9b08f76750749d09d06c",
+        "exit": "output/release2411-candidate3/browser-9-native-exit.json",
+        "exitSha256": "9e9c1a5fec60b6a39ec5fc6630b054494591fb289e7b51009fda067dc78209e0",
+        "pid": 96944,
+        "creationTimeUTC": "2026-11-06T00:07:04.5024560Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/find233-run.mjs",
+          "output/playwright/find233-summary.json",
+          "output/release2411-candidate3/browser-9-proof.json",
+          "output/release2411-candidate3/env-9.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-10",
+        "start": "output/release2411-candidate3/browser-10-native-start.json",
+        "startSha256": "91d669202326bec7c5bacd0082b97868972c93835513ac90df0250a8887a7874",
+        "exit": "output/release2411-candidate3/browser-10-native-exit.json",
+        "exitSha256": "7d3e92ce15b384992a3dee7293153e6b83a4d0e86a85336fb8bf1b1a0b86c32c",
+        "pid": 90676,
+        "creationTimeUTC": "2026-11-06T00:08:05.1502670Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/imports233-run.mjs",
+          "output/playwright/imports233-summary.json",
+          "output/release2411-candidate3/browser-10-proof.json",
+          "output/release2411-candidate3/env-10.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-11",
+        "start": "output/release2411-candidate3/browser-11-native-start.json",
+        "startSha256": "214aeedd0104da4912df1614e82046a48f07925c9f3bb17cd8afa026baa5bb29",
+        "exit": "output/release2411-candidate3/browser-11-native-exit.json",
+        "exitSha256": "1616f92b02d5defcea05c5699ae462f8c353a7fed45b8daf7931dce03da0f5fe",
+        "pid": 10724,
+        "creationTimeUTC": "2026-11-06T00:08:59.3419850Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/ui226-register-run.mjs",
+          "output/playwright/ui226-register-summary.json",
+          "output/release2411-candidate3/browser-11-proof.json",
+          "output/release2411-candidate3/env-11.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-12",
+        "start": "output/release2411-candidate3/browser-12-native-start.json",
+        "startSha256": "752f81ddb91368d7f321f126f0370d4726400d05bda5efb65008ede3cc1a8963",
+        "exit": "output/release2411-candidate3/browser-12-native-exit.json",
+        "exitSha256": "ccd8559158d81754c3fee6951cb61281a01c001cd99a91c5bcdda7564505915a",
+        "pid": 90444,
+        "creationTimeUTC": "2026-11-06T00:09:24.0699520Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/search-import232-run.mjs",
+          "output/playwright/search-import232-summary.json",
+          "output/release2411-candidate3/browser-12-proof.json",
+          "output/release2411-candidate3/env-12.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-13",
+        "start": "output/release2411-candidate3/browser-13-native-start.json",
+        "startSha256": "7342ab34a7f6a4827983fa3120be7cdf30f12c143f652128b4fcea5f71e96342",
+        "exit": "output/release2411-candidate3/browser-13-native-exit.json",
+        "exitSha256": "36df5ddfa6a9b4b8f551fbeac64772c6be10fe5b2a60f19a3d0acbd3b4d4b71a",
+        "pid": 97704,
+        "creationTimeUTC": "2026-11-06T00:09:58.5606470Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/guidance232-run.mjs",
+          "output/playwright/guidance232-summary.json",
+          "output/release2411-candidate3/browser-13-proof.json",
+          "output/release2411-candidate3/env-13.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-14",
+        "start": "output/release2411-candidate3/browser-14-native-start.json",
+        "startSha256": "99fd4f1a38f72dd325cffe2126e80ec9c866452d8b3b597ec6ffef6eea53e432",
+        "exit": "output/release2411-candidate3/browser-14-native-exit.json",
+        "exitSha256": "b098513e6dec44db6662f5bf7c18965d63ec63cc6150588e8482c7dbcac881fd",
+        "pid": 86176,
+        "creationTimeUTC": "2026-11-06T00:10:26.6223950Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/find-anything232-run.mjs",
+          "output/playwright/find-anything232-summary.json",
+          "output/release2411-candidate3/browser-14-proof.json",
+          "output/release2411-candidate3/env-14.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-15",
+        "start": "output/release2411-candidate3/browser-15-native-start.json",
+        "startSha256": "6cb2421f6f6c00afc5de55e11c0ae5b5f852393d069c9f2f210c5bbd2f9ec1d4",
+        "exit": "output/release2411-candidate3/browser-15-native-exit.json",
+        "exitSha256": "d35d0ddf77e449404ab6111228efcd1433601c02fc4309a085a54059c71366aa",
+        "pid": 51612,
+        "creationTimeUTC": "2026-11-06T00:11:07.7130550Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/catalog-archive235-run.mjs",
+          "output/playwright/catalog-archive235-summary.json",
+          "output/release2411-candidate3/browser-15-proof.json",
+          "output/release2411-candidate3/env-15.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-16",
+        "start": "output/release2411-candidate3/browser-16-native-start.json",
+        "startSha256": "43d1e2df692697f20e68016ba8858ec11d4965e54d7a8fb20213e6d8352ca511",
+        "exit": "output/release2411-candidate3/browser-16-native-exit.json",
+        "exitSha256": "b792f1f6c7e5d6d36bfc7ba135e24a8e8665c6f697b12e7841d973bb58fc7d7a",
+        "pid": 8632,
+        "creationTimeUTC": "2026-11-06T00:11:36.1748200Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/history-care235-run.mjs",
+          "output/playwright/history-care235-summary.json",
+          "output/release2411-candidate3/browser-16-proof.json",
+          "output/release2411-candidate3/env-16.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-17",
+        "start": "output/release2411-candidate3/browser-17-native-start.json",
+        "startSha256": "31ae101ffcbb9c104bc255780f122d0b797b36c48a7af1d9f00b8269d3e451b4",
+        "exit": "output/release2411-candidate3/browser-17-native-exit.json",
+        "exitSha256": "57e1e2fdde4563b9ef730a865f93267092937d67881388946ec2e756e233fb9f",
+        "pid": 41712,
+        "creationTimeUTC": "2026-11-06T00:12:37.5647560Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/import-drafts236-run.mjs",
+          "output/playwright/import-drafts236-summary.json",
+          "output/release2411-candidate3/browser-17-proof.json",
+          "output/release2411-candidate3/env-17.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-18",
+        "start": "output/release2411-candidate3/browser-18-native-start.json",
+        "startSha256": "508cf3ebfe89d04b1dfad3f71cca0955caf45376a492e68b09098722e21c7b3e",
+        "exit": "output/release2411-candidate3/browser-18-native-exit.json",
+        "exitSha256": "5c99d32e583326d7b7d5bbea378b12d183af6d901de32b469f3aa22d881d9e05",
+        "pid": 90708,
+        "creationTimeUTC": "2026-11-06T00:13:18.8152450Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/shipment-draft236-run.mjs",
+          "output/playwright/shipment-draft236-summary.json",
+          "output/release2411-candidate3/browser-18-proof.json",
+          "output/release2411-candidate3/env-18.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-19",
+        "start": "output/release2411-candidate3/browser-19-native-start.json",
+        "startSha256": "6bfd322c1244a4cb5a239c92cb0718683a8edd4e5f11388727959d255d29dc1c",
+        "exit": "output/release2411-candidate3/browser-19-native-exit.json",
+        "exitSha256": "4b9a834829251425130fe9b2c58a5edb70bb0269a9b03666a82d9f744229d80d",
+        "pid": 62756,
+        "creationTimeUTC": "2026-11-06T00:13:55.7171560Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/work-draft-care236-run.mjs",
+          "output/playwright/work-draft-care236-summary.json",
+          "output/release2411-candidate3/browser-19-proof.json",
+          "output/release2411-candidate3/env-19.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-20",
+        "start": "output/release2411-candidate3/browser-20-native-start.json",
+        "startSha256": "a987af2e5b61ab16220995eb811dc284cf59ed8f8ad23283c4150fabc804b7ea",
+        "exit": "output/release2411-candidate3/browser-20-native-exit.json",
+        "exitSha256": "d02cbc6cdeb4b0e4188bb12ad10ae9d4cd8496b5de62fdf778becadede2c7d88",
+        "pid": 32948,
+        "creationTimeUTC": "2026-11-06T00:14:29.1409510Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/owner-security-r14-run.mjs",
+          "output/playwright/owner-security-r14-summary.json",
+          "output/release2411-candidate3/browser-20-proof.json",
+          "output/release2411-candidate3/env-20.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-21",
+        "start": "output/release2411-candidate3/browser-21-native-start.json",
+        "startSha256": "436dd52ecc636efafe50f15ccd98d2683a1f6e7286196293d7e020a90d28cc59",
+        "exit": "output/release2411-candidate3/browser-21-native-exit.json",
+        "exitSha256": "b48df42781da6b20effa86375e7ef1916e99d9d8e23f1cb7ae036465df6a5ec4",
+        "pid": 65708,
+        "creationTimeUTC": "2026-11-06T00:14:55.8360600Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/recovery-kit-r02-browser-run.mjs",
+          "output/playwright/recovery-kit-r02-summary.json",
+          "output/release2411-candidate3/browser-21-proof.json",
+          "output/release2411-candidate3/env-21.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-22",
+        "start": "output/release2411-candidate3/browser-22-native-start.json",
+        "startSha256": "70831c827bd833620bca429c80543525a9f05952723b1a3436c75d8bbba11847",
+        "exit": "output/release2411-candidate3/browser-22-native-exit.json",
+        "exitSha256": "1ad0bc0e18b6d3a1472acd22297dde2fa47ce80852918befcd85972056643617",
+        "pid": 3792,
+        "creationTimeUTC": "2026-11-06T00:15:20.3419090Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/sealed-rescue-r13-run.mjs",
+          "output/playwright/sealed-rescue-r13-summary.json",
+          "output/release2411-candidate3/browser-22-proof.json",
+          "output/release2411-candidate3/env-22.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-23",
+        "start": "output/release2411-candidate3/browser-23-native-start.json",
+        "startSha256": "6a2b4f95054d46208571ae874d98ad2c64d1d680236be58a94f6033143cf7d6d",
+        "exit": "output/release2411-candidate3/browser-23-native-exit.json",
+        "exitSha256": "0b1f3e81d2542179fe87b8f1230060b114314b8d4258455b0ff587787df68f2e",
+        "pid": 50964,
+        "creationTimeUTC": "2026-11-06T00:15:46.6257810Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/sealed-rescue-activation-run.mjs",
+          "output/playwright/sealed-rescue-activation-summary.json",
+          "output/release2411-candidate3/browser-23-proof.json",
+          "output/release2411-candidate3/env-23.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-24",
+        "start": "output/release2411-candidate3/browser-24-native-start.json",
+        "startSha256": "4c7adc704eb19b93775624cf46bdca4fed87a905bf2b455f2201d6c001059eb1",
+        "exit": "output/release2411-candidate3/browser-24-native-exit.json",
+        "exitSha256": "fe693226df3211bf078270477d135e100d71653ca99bc3a3bf50f26e916db14b",
+        "pid": 8060,
+        "creationTimeUTC": "2026-11-06T00:16:18.1098770Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/cluster-update-r04-run.mjs",
+          "output/playwright/cluster-update-r04-summary.json",
+          "output/release2411-candidate3/browser-24-proof.json",
+          "output/release2411-candidate3/env-24.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-25",
+        "start": "output/release2411-candidate3/browser-25-native-start.json",
+        "startSha256": "f7ab7226720fc1bb07cf755cf3026fcd10bbb792a5f4a506938e43ef01b67811",
+        "exit": "output/release2411-candidate3/browser-25-native-exit.json",
+        "exitSha256": "a4b448ff954c403c1e7f7405daa90617b682ecb4c08ced257bfc529fdc3cd0db",
+        "pid": 6336,
+        "creationTimeUTC": "2026-11-06T00:16:42.3873020Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/commissioning-r15-run.mjs",
+          "output/playwright/commissioning-r15-summary.json",
+          "output/release2411-candidate3/browser-25-proof.json",
+          "output/release2411-candidate3/env-25.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-26",
+        "start": "output/release2411-candidate3/browser-26-native-start.json",
+        "startSha256": "ddae01368e0e3821eac3f717af9b0a207fa83b32d8f1a13080ef5263c0e0e626",
+        "exit": "output/release2411-candidate3/browser-26-native-exit.json",
+        "exitSha256": "9ef47bd72dc990d25ce6454b54e1ebe1c423726f4fbf996bc9bc5bdf49a605f4",
+        "pid": 75736,
+        "creationTimeUTC": "2026-11-06T00:17:06.5833250Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/network-renewal-r05-run.mjs",
+          "output/playwright/network-renewal-r05-summary.json",
+          "output/release2411-candidate3/browser-26-proof.json",
+          "output/release2411-candidate3/env-26.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-27",
+        "start": "output/release2411-candidate3/browser-27-native-start.json",
+        "startSha256": "41451c21badab8fa75a23862c56b243d80627acb7de96262c15bfdc11e6d555f",
+        "exit": "output/release2411-candidate3/browser-27-native-exit.json",
+        "exitSha256": "d385848331fe6d754f090b49169f87f62ce47a4636e72a6da74409deaeec87bb",
+        "pid": 68656,
+        "creationTimeUTC": "2026-11-06T00:17:33.7908320Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/stocktake-e05-run.mjs",
+          "output/playwright/stocktake-e05-summary.json",
+          "output/release2411-candidate3/browser-27-proof.json",
+          "output/release2411-candidate3/env-27.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-28",
+        "start": "output/release2411-candidate3/browser-28-native-start.json",
+        "startSha256": "f64c5810e949c5baef14f500b3518434875d0fa4d82584f05928e5c54013152c",
+        "exit": "output/release2411-candidate3/browser-28-native-exit.json",
+        "exitSha256": "b46f87d7d425b3c2b9c20b578843bbedd437d0a922faf6269f86a4b5d4638724",
+        "pid": 75744,
+        "creationTimeUTC": "2026-11-06T00:18:18.2500020Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/catalog-identifiers-run.mjs",
+          "output/playwright/catalog-identifiers-e06-summary.json",
+          "output/release2411-candidate3/browser-28-proof.json",
+          "output/release2411-candidate3/env-28.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-29",
+        "start": "output/release2411-candidate3/browser-29-native-start.json",
+        "startSha256": "3cc57c64a631dbf40f42761d3aaffc1abe8aadc0a7979dd8f675d59eb01ecd90",
+        "exit": "output/release2411-candidate3/browser-29-native-exit.json",
+        "exitSha256": "7687475c25391c99b74080c4a52b532eaa30223026e8506cf96413d50bf5f3f6",
+        "pid": 17964,
+        "creationTimeUTC": "2026-11-06T00:18:44.0048780Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/inventory-migration-e07-run.mjs",
+          "output/playwright/inventory-migration-e07-summary.json",
+          "output/release2411-candidate3/browser-29-proof.json",
+          "output/release2411-candidate3/env-29.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-30",
+        "start": "output/release2411-candidate3/browser-30-native-start.json",
+        "startSha256": "0a811e898c66e276341959fc8aacf69d8a5de4705fc700e6ddb180c187923d94",
+        "exit": "output/release2411-candidate3/browser-30-native-exit.json",
+        "exitSha256": "2e8ac3f8a25991741d4a8869b036cbe37657301e89b4a5bd9b722ccce078e9bc",
+        "pid": 22512,
+        "creationTimeUTC": "2026-11-06T00:19:14.0977160Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/capacity-r01-browser-run.mjs",
+          "output/playwright/capacity-r01-summary.json",
+          "output/release2411-candidate3/browser-30-proof.json",
+          "output/release2411-candidate3/env-30.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-31",
+        "start": "output/release2411-candidate3/browser-31-native-start.json",
+        "startSha256": "f811cd416e3416c4c68be550e7d4c00cb51343a9597940596649c8e8f2f28db3",
+        "exit": "output/release2411-candidate3/browser-31-native-exit.json",
+        "exitSha256": "e05dcf00a8a672c5800dedc798bc0f7ae82bf9a0e0ee3b0d010c93c69fef3307",
+        "pid": 57244,
+        "creationTimeUTC": "2026-11-06T00:19:34.7040220Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/staff-permissions-r07-run.mjs",
+          "output/playwright/staff-permissions-r07-summary.json",
+          "output/release2411-candidate3/browser-31-proof.json",
+          "output/release2411-candidate3/env-31.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-32",
+        "start": "output/release2411-candidate3/browser-32-native-start.json",
+        "startSha256": "275a33f97a79df16deb3d19e6887abb5b50f9110ff10add6769b28f2465b1716",
+        "exit": "output/release2411-candidate3/browser-32-native-exit.json",
+        "exitSha256": "de9654ea9d60a71cac0ff2952b50879e5e40af1edc025d271555d0fc42eda612",
+        "pid": 95896,
+        "creationTimeUTC": "2026-11-06T00:20:02.4931160Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/staff-clock-header-e12-run.mjs",
+          "output/playwright/staff-clock-header-e12-summary.json",
+          "output/release2411-candidate3/browser-32-proof.json",
+          "output/release2411-candidate3/env-32.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-33",
+        "start": "output/release2411-candidate3/browser-33-native-start.json",
+        "startSha256": "3b4eb8d6252e4a360fd4da9ed1c16a512003a9a2677011f9735ee5bb2692e142",
+        "exit": "output/release2411-candidate3/browser-33-native-exit.json",
+        "exitSha256": "75dcb6989380830e9bc15e912a61d5298adee9f6e17fa44ab163a53668eac04a",
+        "pid": 97588,
+        "creationTimeUTC": "2026-11-06T00:20:32.7435520Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/purchasing-e14-run.mjs",
+          "output/playwright/purchasing-e14-summary.json",
+          "output/release2411-candidate3/browser-33-proof.json",
+          "output/release2411-candidate3/env-33.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-34",
+        "start": "output/release2411-candidate3/browser-34-native-start.json",
+        "startSha256": "7ac49920cdeed1f3e10e4a40091a635b18084dc93ed05684ff0821fc02332006",
+        "exit": "output/release2411-candidate3/browser-34-native-exit.json",
+        "exitSha256": "3c6a19101ce9257f9e854d4aaae1c2672309ef21834b03f1d7b933fe8348bc4f",
+        "pid": 96328,
+        "creationTimeUTC": "2026-11-06T00:20:59.4679260Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/inventory222-run.mjs",
+          "output/playwright/inventory222-summary.json",
+          "output/release2411-candidate3/browser-34-proof.json",
+          "output/release2411-candidate3/env-34.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-35",
+        "start": "output/release2411-candidate3/browser-35-native-start.json",
+        "startSha256": "b08340ccd2b572e4b5c564c70175f220be2ce36610cddd495b46fd33f0ff36b7",
+        "exit": "output/release2411-candidate3/browser-35-native-exit.json",
+        "exitSha256": "7edc7947ab03104bb975afbb857a1c7ae047ef8bfd959009194ce682299470bc",
+        "pid": 93428,
+        "creationTimeUTC": "2026-11-06T00:21:31.6451200Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/audit270-stock-run.mjs",
+          "output/playwright/audit270-stock-summary.json",
+          "output/release2411-candidate3/browser-35-proof.json",
+          "output/release2411-candidate3/env-35.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-36",
+        "start": "output/release2411-candidate3/browser-36-native-start.json",
+        "startSha256": "62fccaa6671f60355863b022dfa886fc083b7e5a3b07334d5d0344a74ab9882d",
+        "exit": "output/release2411-candidate3/browser-36-native-exit.json",
+        "exitSha256": "215a4b091bde2982ef33f87dcf08f574a583d3a8a6a1786a66bc806565f2b70d",
+        "pid": 94284,
+        "creationTimeUTC": "2026-11-06T00:21:59.5712840Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/item-actions-e21-run.mjs",
+          "output/playwright/item-actions-e21-summary.json",
+          "output/release2411-candidate3/browser-36-proof.json",
+          "output/release2411-candidate3/env-36.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-37",
+        "start": "output/release2411-candidate3/browser-37-native-start.json",
+        "startSha256": "57518e7b7b84460f2462285733e7e79e30ab461fc1351893651f9904606b141e",
+        "exit": "output/release2411-candidate3/browser-37-native-exit.json",
+        "exitSha256": "79e12b09fde0b13787e700dae0ee4343d8f2fc29a143e3343590b808fceb571f",
+        "pid": 49352,
+        "creationTimeUTC": "2026-11-06T00:22:25.6525720Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/private-staff-retail-p1-run.mjs",
+          "output/playwright/private-staff-retail-p1-summary.json",
+          "output/release2411-candidate3/browser-37-proof.json",
+          "output/release2411-candidate3/env-37.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-38",
+        "start": "output/release2411-candidate3/browser-38-native-start.json",
+        "startSha256": "a650e5ee673cbda8dc50af37371572bde8a888300931687d3d76ef169867e799",
+        "exit": "output/release2411-candidate3/browser-38-native-exit.json",
+        "exitSha256": "1a9395b63bbc38c57aec8fa7648c5203b7cd4e695d7f024b8d9ceb0a79435c7b",
+        "pid": 58664,
+        "creationTimeUTC": "2026-11-06T00:22:53.1077580Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/staff-mutation-receipts-p1-run.mjs",
+          "output/playwright/staff-mutation-receipts-p1-summary.json",
+          "output/release2411-candidate3/browser-38-proof.json",
+          "output/release2411-candidate3/env-38.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-39",
+        "start": "output/release2411-candidate3/browser-39-native-start.json",
+        "startSha256": "b674806ff7328aa8f9028d99c025f0fdebf32b33e73e8fc6b65ad1d018babbb1",
+        "exit": "output/release2411-candidate3/browser-39-native-exit.json",
+        "exitSha256": "130fadd3167965c73eaf701da1b30c58255e20677ecea1a40c8d446d8860429a",
+        "pid": 32748,
+        "creationTimeUTC": "2026-11-06T00:23:28.0988370Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/private-accounting-p1-run.mjs",
+          "output/playwright/private-accounting-p1-summary.json",
+          "output/release2411-candidate3/browser-39-proof.json",
+          "output/release2411-candidate3/env-39.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-40",
+        "start": "output/release2411-candidate3/browser-40-native-start.json",
+        "startSha256": "1102783f51a40e2bd7bbe957717e4d90afcececb158b01124e2e6f42ef78b051",
+        "exit": "output/release2411-candidate3/browser-40-native-exit.json",
+        "exitSha256": "ad4b0e77b856c81dfe08990491582ca5ab4cf44c55f27d886e37620a79624a16",
+        "pid": 62424,
+        "creationTimeUTC": "2026-11-06T00:24:08.5821110Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/private-label-ui239-run.mjs",
+          "output/playwright/private-label-ui239-summary.json",
+          "output/release2411-candidate3/browser-40-proof.json",
+          "output/release2411-candidate3/env-40.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-41",
+        "start": "output/release2411-candidate3/browser-41-native-start.json",
+        "startSha256": "a455dcdf286976e35b59787f0ee0df8088c4a1da519e73737f687d5b0d2a4030",
+        "exit": "output/release2411-candidate3/browser-41-native-exit.json",
+        "exitSha256": "602ef5b5e452a590b8656592326dd175bb667c1b5ea55459f7bd39df0cd47d59",
+        "pid": 25156,
+        "creationTimeUTC": "2026-11-06T00:24:40.4706910Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/retail-tags-e20-run.mjs",
+          "output/playwright/retail-tags-e20-summary.json",
+          "output/release2411-candidate3/browser-41-proof.json",
+          "output/release2411-candidate3/env-41.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-42",
+        "start": "output/release2411-candidate3/browser-42-native-start.json",
+        "startSha256": "47ae7905231c6d77ed4797410c77c044544ef3f3966750b83c9256262fdbc853",
+        "exit": "output/release2411-candidate3/browser-42-native-exit.json",
+        "exitSha256": "e6be201735da9f91fc6eddc2cadfc88a4e39104f82ef547fc74f9af01c97237f",
+        "pid": 27408,
+        "creationTimeUTC": "2026-11-06T00:25:09.4961210Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/retail-tags-identity-p2-run.mjs",
+          "output/playwright/retail-tags-identity-p2-summary.json",
+          "output/release2411-candidate3/browser-42-proof.json",
+          "output/release2411-candidate3/env-42.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-43",
+        "start": "output/release2411-candidate3/browser-43-native-start.json",
+        "startSha256": "8279b8f257434e4e0075d067efe9c3b5963c100755ec184726c090d52583fbf3",
+        "exit": "output/release2411-candidate3/browser-43-native-exit.json",
+        "exitSha256": "0402f5c9f098c59cfc378f3f1550a237b3e27c0d4f4545588f5bcdd87ac8f3d4",
+        "pid": 9784,
+        "creationTimeUTC": "2026-11-06T00:25:33.2557100Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/owner-health-canonical240-run.mjs",
+          "output/playwright/owner-health-canonical240-summary.json",
+          "output/release2411-candidate3/browser-43-proof.json",
+          "output/release2411-candidate3/env-43.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-44",
+        "start": "output/release2411-candidate3/browser-44-native-start.json",
+        "startSha256": "bb024141feac077fc9dae3b692bef3ec46df4d0daa5f8cecf4df76768d7560f3",
+        "exit": "output/release2411-candidate3/browser-44-native-exit.json",
+        "exitSha256": "5303c1bd9d59aa982b2c4fa4ba6b8b5c33f8c880dbe7a4a56554c725141b2c43",
+        "pid": 68828,
+        "creationTimeUTC": "2026-11-06T00:28:43.7527000Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/owner-health-a06-run.mjs",
+          "output/playwright/owner-health-a06-summary.json",
+          "output/release2411-candidate3/browser-44-proof.json",
+          "output/release2411-candidate3/env-44.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-45",
+        "start": "output/release2411-candidate3/browser-45-native-start.json",
+        "startSha256": "db1f127c36c7aa5ce676b0e0c23f57c4a112c983e425478b40b5ae24d395bcff",
+        "exit": "output/release2411-candidate3/browser-45-native-exit.json",
+        "exitSha256": "8fc8bca96249e3f5297b58dda9df7dc6bc3bf9788df60efbcb74bb01eba90566",
+        "pid": 87224,
+        "creationTimeUTC": "2026-11-06T00:29:16.4948410Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/financial-queries-r01a-browser-run.mjs",
+          "output/playwright/financial-queries-r01a-summary.json",
+          "output/release2411-candidate3/browser-45-proof.json",
+          "output/release2411-candidate3/env-45.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-46",
+        "start": "output/release2411-candidate3/browser-46-native-start.json",
+        "startSha256": "8b4c6e54c47a38272e3c0aa0a060b7cda0c1929ef0db7d80609ebd6989b59a10",
+        "exit": "output/release2411-candidate3/browser-46-native-exit.json",
+        "exitSha256": "d7e9f439f8b3f19768c0b990c5e4c91a5787b6dd2120002100b0d5fa2eecb260",
+        "pid": 3644,
+        "creationTimeUTC": "2026-11-06T00:29:43.6873150Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/reports-scope-r01-browser-run.mjs",
+          "output/playwright/reports-scope-r01-summary.json",
+          "output/release2411-candidate3/browser-46-proof.json",
+          "output/release2411-candidate3/env-46.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-47",
+        "start": "output/release2411-candidate3/browser-47-native-start.json",
+        "startSha256": "514800cd77765b79ef55a9570b8c1ae57b3f1588041b3727bff54ad3fe969f74",
+        "exit": "output/release2411-candidate3/browser-47-native-exit.json",
+        "exitSha256": "344fe971b44470040df0c8d7beab3448a57a8b4d85de35b43b5619d80cef6040",
+        "pid": 77656,
+        "creationTimeUTC": "2026-11-06T00:30:05.9186450Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/shipping240-checkout-run.mjs",
+          "output/playwright/gate-u3-47-shipping240-checkout-summary.json",
+          "output/release2411-candidate3/browser-47-proof.json",
+          "output/release2411-candidate3/env-47.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-48",
+        "start": "output/release2411-candidate3/browser-48-native-start.json",
+        "startSha256": "b32d02ce06919eb3bc01ce901a70724b652ba27789ea75cbf135a58bac597568",
+        "exit": "output/release2411-candidate3/browser-48-native-exit.json",
+        "exitSha256": "9ec65eac9c4c3bace4d2bd54e14ddd9a1acafcf178611435ad5792f917ce696d",
+        "pid": 12304,
+        "creationTimeUTC": "2026-11-06T00:30:32.3436560Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/shipping240-checkout-run.mjs",
+          "output/playwright/gate-u3-48-shipping240-checkout-summary.json",
+          "output/release2411-candidate3/browser-48-proof.json",
+          "output/release2411-candidate3/env-48.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-49",
+        "start": "output/release2411-candidate3/browser-49-native-start.json",
+        "startSha256": "717eca9ccd923a7aa3ee3062bd1d45902369b509bdd420fee0b7f86e3838c651",
+        "exit": "output/release2411-candidate3/browser-49-native-exit.json",
+        "exitSha256": "dae445c6e482768d3b39955c3ecccc076aec70fba1e36fc5183802cde0b7ee26",
+        "pid": 43232,
+        "creationTimeUTC": "2026-11-06T00:30:55.6640260Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/shipping-report-private240-run.mjs",
+          "output/playwright/shipping-report-private240-summary.json",
+          "output/release2411-candidate3/browser-49-proof.json",
+          "output/release2411-candidate3/env-49.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-50",
+        "start": "output/release2411-candidate3/browser-50-native-start.json",
+        "startSha256": "d19841ce02f822c48dbe36fca3f974b4328a82d7d5c1fbf1ce9761e0df6c1b03",
+        "exit": "output/release2411-candidate3/browser-50-native-exit.json",
+        "exitSha256": "e1b222ea0193cb46ad3961a89ac66f0fcd00d4521a69241ad7b90dbd87d5fdc2",
+        "pid": 55196,
+        "creationTimeUTC": "2026-11-06T00:31:30.4314020Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/mail-source-admission-browser-run.mjs",
+          "output/playwright/mail-source-admission240-summary.json",
+          "output/release2411-candidate3/browser-50-proof.json",
+          "output/release2411-candidate3/env-50.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-51",
+        "start": "output/release2411-candidate3/browser-51-native-start.json",
+        "startSha256": "07f5e325b5809b30f9a55310b81410d733dad4b905a9b6c71c5d1e14441fd485",
+        "exit": "output/release2411-candidate3/browser-51-native-exit.json",
+        "exitSha256": "3bf4e5203c610efb49a9015a19123a65f9c1155683dc81ef952933dc58d03186",
+        "pid": 16228,
+        "creationTimeUTC": "2026-11-06T00:32:07.9185730Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/shipping-overview-private240-run.mjs",
+          "output/playwright/shipping-overview-private240-summary.json",
+          "output/release2411-candidate3/browser-51-proof.json",
+          "output/release2411-candidate3/env-51.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-52",
+        "start": "output/release2411-candidate3/browser-52-native-start.json",
+        "startSha256": "e138bb04625ac40f7b422608923f30715cdce08495eb9e000bcfc0b7f4c8267c",
+        "exit": "output/release2411-candidate3/browser-52-native-exit.json",
+        "exitSha256": "cf4f64b62ebdf47ee212a2e42e0038e85a900304a5193919e2ccd5fd0261dfd4",
+        "pid": 47584,
+        "creationTimeUTC": "2026-11-06T00:35:35.2485590Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/owner-pin-maintenance2401-run.mjs",
+          "output/playwright/owner-pin-maintenance2401-summary.json",
+          "output/release2411-candidate3/browser-52-proof.json",
+          "output/release2411-candidate3/env-52.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-53",
+        "start": "output/release2411-candidate3/browser-53-native-start.json",
+        "startSha256": "da566a904ab80eb2f54b1c417148738a137514a31360c954b2b064608ba33a67",
+        "exit": "output/release2411-candidate3/browser-53-native-exit.json",
+        "exitSha256": "98605f757ed51895baa3b0680309dcfb66ac2edb59f8056d564328f5c6fbb5b6",
+        "pid": 86816,
+        "creationTimeUTC": "2026-11-06T00:36:29.2913060Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/session-reply2402-run.mjs",
+          "output/playwright/gate-u3-53-session-reply2402-summary.json",
+          "output/release2411-candidate3/browser-53-proof.json",
+          "output/release2411-candidate3/env-53.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-54",
+        "start": "output/release2411-candidate3/browser-54-native-start.json",
+        "startSha256": "57530fd7b25a292822a028dd9852a0841c41d8b2de9e1d53d2127f7e6209b920",
+        "exit": "output/release2411-candidate3/browser-54-native-exit.json",
+        "exitSha256": "2715f9240d53d2a2da576978a3bd3ec19d96e4a3082ecd49b223f2dc7513fd23",
+        "pid": 74736,
+        "creationTimeUTC": "2026-11-06T00:36:58.3658430Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/import-recovery-healthy2402-run.mjs",
+          "output/playwright/gate-u3-54-import-recovery-health-summary.json",
+          "output/release2411-candidate3/browser-54-proof.json",
+          "output/release2411-candidate3/env-54.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-55",
+        "start": "output/release2411-candidate3/browser-55-native-start.json",
+        "startSha256": "7d08d9675628ad9da79d9a7f7b0d4958c4812aec0f7e05fba4ef5be1f06ca8ee",
+        "exit": "output/release2411-candidate3/browser-55-native-exit.json",
+        "exitSha256": "febb2394aab527d4b5f7127dddfd5e37f8513a9235e25f0442bf4ed1e8cad9f2",
+        "pid": 75624,
+        "creationTimeUTC": "2026-11-06T00:42:33.3329550Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/carrier-programs-s03-run.mjs",
+          "output/playwright/carrier-programs-s03-summary.json",
+          "output/release2411-candidate3/browser-55-proof.json",
+          "output/release2411-candidate3/env-55.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-56",
+        "start": "output/release2411-candidate3/browser-56-native-start.json",
+        "startSha256": "56cc31124e5c3be840ccb4561c52cbc27161d7f3bc66ca09c81b923644ff6a52",
+        "exit": "output/release2411-candidate3/browser-56-native-exit.json",
+        "exitSha256": "a88c5723c7e0de12927342d591696d4c31d54bf0c46cc9d604897ed1af944c2b",
+        "pid": 78824,
+        "creationTimeUTC": "2026-11-06T00:44:06.3227520Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/contents-reviews-s09-run.mjs",
+          "output/playwright/contents-reviews-s09-summary.json",
+          "output/release2411-candidate3/browser-56-proof.json",
+          "output/release2411-candidate3/env-56.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-57",
+        "start": "output/release2411-candidate3/browser-57-native-start.json",
+        "startSha256": "971ad76bdbb20a2ecf6bfe7e43c9cdc20f60480cd286ccd89351b49f107e2428",
+        "exit": "output/release2411-candidate3/browser-57-native-exit.json",
+        "exitSha256": "f49c90913d9ef92324e3056c260f2ca4d513bea2e299a885fc0b41f05eb55297",
+        "pid": 96100,
+        "creationTimeUTC": "2026-11-06T00:44:44.7725660Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/cancellation-s05-run.mjs",
+          "output/playwright/cancellation-s05-summary.json",
+          "output/release2411-candidate3/browser-57-proof.json",
+          "output/release2411-candidate3/env-57.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-58",
+        "start": "output/release2411-candidate3/browser-58-native-start.json",
+        "startSha256": "814eba3921c7226113677838955d55ebc3fff40b9688db77cdc56b819aefb7b4",
+        "exit": "output/release2411-candidate3/browser-58-native-exit.json",
+        "exitSha256": "29171fd412a4906b9fe3827def98ccb438249d4a2c85495e90d9057d890371fc",
+        "pid": 64420,
+        "creationTimeUTC": "2026-11-06T00:45:30.4623410Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/tracking-s06-run.mjs",
+          "output/playwright/tracking-s06-summary.json",
+          "output/release2411-candidate3/browser-58-proof.json",
+          "output/release2411-candidate3/env-58.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-59",
+        "start": "output/release2411-candidate3/browser-59-native-start.json",
+        "startSha256": "2263fe11fa43f0d5e7b88a273c606c5acd1bcf3f25ea1e904a026e7c92e80b87",
+        "exit": "output/release2411-candidate3/browser-59-native-exit.json",
+        "exitSha256": "360d83de1e53f6b6f8d81f8c0fe881373cd62040a591525bf0ff640adea2645c",
+        "pid": 44280,
+        "creationTimeUTC": "2026-11-06T00:46:33.2194620Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/daily-workspaces-e18-run.mjs",
+          "output/playwright/daily-workspaces-e18-summary.json",
+          "output/release2411-candidate3/browser-59-proof.json",
+          "output/release2411-candidate3/env-59.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-60",
+        "start": "output/release2411-candidate3/browser-60-native-start.json",
+        "startSha256": "8873b5156fd94ba7ac3f4afa04baa918e3715087fcedf68938bdb4169bc8b75f",
+        "exit": "output/release2411-candidate3/browser-60-native-exit.json",
+        "exitSha256": "37acf4fb32236e284fb2f8b6389d7c7ea6f0f93727915b86bbc0cdf553ff694a",
+        "pid": 33464,
+        "creationTimeUTC": "2026-11-06T00:47:34.2751680Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/cash-calculator-r08-run.mjs",
+          "output/playwright/gate-u3-60-cash-calculator-r08-summary.json",
+          "output/release2411-candidate3/browser-60-proof.json",
+          "output/release2411-candidate3/env-60.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-61",
+        "start": "output/release2411-candidate3/browser-61-native-start.json",
+        "startSha256": "87da9987a1c88a4c96f8632bfdd2d9f515ac8dc773e304224b6ad7ee830ddc2e",
+        "exit": "output/release2411-candidate3/browser-61-native-exit.json",
+        "exitSha256": "3f287441cc38a0e2a394bc40c43f1ecf86a98ff962b6bf1a3b1d3487309d5468",
+        "pid": 88112,
+        "creationTimeUTC": "2026-11-06T00:48:10.5174850Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/lazy-workspace-a04-run.mjs",
+          "output/playwright/lazy-workspace-a04-summary.json",
+          "output/release2411-candidate3/browser-61-proof.json",
+          "output/release2411-candidate3/env-61.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-62",
+        "start": "output/release2411-candidate3/browser-62-native-start.json",
+        "startSha256": "e70ac6a9b18077e33acd38c41bae790195382fb1e75c3256cedc74e2fe60823b",
+        "exit": "output/release2411-candidate3/browser-62-native-exit.json",
+        "exitSha256": "f5f189524b8ebe6ad8e9b052440238740771333ac0f7d8c203b4f0e09c0d7e7f",
+        "pid": 14296,
+        "creationTimeUTC": "2026-11-06T00:49:07.8734990Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/practice-lessons-e15-run.mjs",
+          "output/playwright/practice-lessons-e15-summary.json",
+          "output/release2411-candidate3/browser-62-proof.json",
+          "output/release2411-candidate3/env-62.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-63",
+        "start": "output/release2411-candidate3/browser-63-native-start.json",
+        "startSha256": "0f80ab2925a3e96ef81431178e29d660a615ac9f7ec9a2e935a2384c510a63f9",
+        "exit": "output/release2411-candidate3/browser-63-native-exit.json",
+        "exitSha256": "5aa38ee3df6b2f3b7197af6448372e750d6fe54daa9d8fa00a2d0cf4b9ded5f0",
+        "pid": 70312,
+        "creationTimeUTC": "2026-11-06T00:49:44.2246850Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/practice-paired-e15-run.mjs",
+          "output/playwright/practice-paired-e15-summary.json",
+          "output/release2411-candidate3/browser-63-proof.json",
+          "output/release2411-candidate3/env-63.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-64",
+        "start": "output/release2411-candidate3/browser-64-native-start.json",
+        "startSha256": "b0d394f08bba06855f5dd34b0058350d836de8e82d20ce2f0ef8c523bfb485c7",
+        "exit": "output/release2411-candidate3/browser-64-native-exit.json",
+        "exitSha256": "ce5a18fcf2af0d319e0d75d86981202d79e25096037757aa1805c7c0b2596b6a",
+        "pid": 68688,
+        "creationTimeUTC": "2026-11-06T00:50:13.2959250Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/accounting-reader-r01-browser-run.mjs",
+          "output/playwright/accounting-reader-r01-summary.json",
+          "output/release2411-candidate3/browser-64-proof.json",
+          "output/release2411-candidate3/env-64.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-65",
+        "start": "output/release2411-candidate3/browser-65-native-start.json",
+        "startSha256": "853c7bd7c5e10ef50bea41b29078b8b8180bd0160ea433a4c957f9e3a7710803",
+        "exit": "output/release2411-candidate3/browser-65-native-exit.json",
+        "exitSha256": "5d553b69dbe662d56c13032743fb691bce4a29cfe38bf8441f515619eed3dabc",
+        "pid": 68224,
+        "creationTimeUTC": "2026-11-06T00:50:48.2591760Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/shipping-overview-reader-browser-run.mjs",
+          "output/playwright/shipping-overview-reader-r01-summary.json",
+          "output/release2411-candidate3/browser-65-proof.json",
+          "output/release2411-candidate3/env-65.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-66",
+        "start": "output/release2411-candidate3/browser-66-native-start.json",
+        "startSha256": "8610fbfb87dbe97641a3247b258e7609c6290c7710694074934b1dc907816fdd",
+        "exit": "output/release2411-candidate3/browser-66-native-exit.json",
+        "exitSha256": "5c68740deaac7c477fcc1f49748752092eea7eae87a0c6f9eff6283c1cb06675",
+        "pid": 78516,
+        "creationTimeUTC": "2026-11-06T00:54:20.9143610Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/mail-pickup-bundle-browser-run.mjs",
+          "output/playwright/mail-pickup-bundle-e09-summary.json",
+          "output/release2411-candidate3/browser-66-proof.json",
+          "output/release2411-candidate3/env-66.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-67",
+        "start": "output/release2411-candidate3/browser-67-native-start.json",
+        "startSha256": "27fba5e4ce11cbf0234d2c64e449b5e6e9d42ee3540b3fb004263b85bedf4f4d",
+        "exit": "output/release2411-candidate3/browser-67-native-exit.json",
+        "exitSha256": "6cb681c95a43b90107f312c3b7cfe91325167a7ba7fe01f0ca4600694cfc4a90",
+        "pid": 8724,
+        "creationTimeUTC": "2026-11-06T00:55:09.2741530Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/staff-prompt-refresh2402-run.mjs",
+          "output/playwright/staff-prompt-refresh2402-summary.json",
+          "output/release2411-candidate3/browser-67-proof.json",
+          "output/release2411-candidate3/env-67.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-68",
+        "start": "output/release2411-candidate3/browser-68-native-start.json",
+        "startSha256": "259db56712105868e3bb8876f418b9612becc97f15aae9e043fcc05fadc9450f",
+        "exit": "output/release2411-candidate3/browser-68-native-exit.json",
+        "exitSha256": "9f4fb21ad9d9127b71c2fb392f60304fcf7a700dbe33a40e4ddab3a2270cf62d",
+        "pid": 46232,
+        "creationTimeUTC": "2026-11-06T00:55:38.1651300Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/account-history-e10-browser-run.mjs",
+          "output/playwright/gate-u3-68-account-history-summary.json",
+          "output/release2411-candidate3/browser-68-proof.json",
+          "output/release2411-candidate3/env-68.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-69",
+        "start": "output/release2411-candidate3/browser-69-native-start.json",
+        "startSha256": "c31516b7f3ddd0e3f69ffcab9b25a3dfc57d72bb11332c6c37fe40645fe4e2bb",
+        "exit": "output/release2411-candidate3/browser-69-native-exit.json",
+        "exitSha256": "3c6dbe81e27d0ad0f9d556e64e9888b81cb5eaf4f9ffe1245fd4fe9573a92605",
+        "pid": 76464,
+        "creationTimeUTC": "2026-11-06T00:57:48.0800870Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/pickup-scan-s07-run.mjs",
+          "output/playwright/gate-u3-69-pickup-scan-summary.json",
+          "output/release2411-candidate3/browser-69-proof.json",
+          "output/release2411-candidate3/env-69.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-70",
+        "start": "output/release2411-candidate3/browser-70-native-start.json",
+        "startSha256": "3b506aa5c32e0d00fdb23a2b52a6710ea0fd165333e9fd806013fe3334f6a91c",
+        "exit": "output/release2411-candidate3/browser-70-native-exit.json",
+        "exitSha256": "2527042fab8fc7fdb89dcd1d693e6407dd7005218f6601f71f328638d4db0083",
+        "pid": 92120,
+        "creationTimeUTC": "2026-11-06T00:58:34.8819890Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/retail-comparison-e13-browser-run.mjs",
+          "output/playwright/gate-u3-70-report-comparison-summary.json",
+          "output/release2411-candidate3/browser-70-proof.json",
+          "output/release2411-candidate3/env-70.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-71",
+        "start": "output/release2411-candidate3/browser-71-native-start.json",
+        "startSha256": "06547a655b1f2c2a2be6d479bd4655f7b179da85e2afc52eda2ff7db9d40b972",
+        "exit": "output/release2411-candidate3/browser-71-native-exit.json",
+        "exitSha256": "9fa32ce345b5e8ddce34e2b9fe29c38e8f3a89abd8ee51f7e4e023050e0428e0",
+        "pid": 82012,
+        "creationTimeUTC": "2026-11-06T00:59:47.6842330Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/tidiness241-run.mjs",
+          "output/playwright/gate-u3-71-tidiness-summary.json",
+          "output/release2411-candidate3/browser-71-proof.json",
+          "output/release2411-candidate3/env-71.json"
+        ]
+      },
+      {
+        "prefix": "output/release2411-candidate3/browser-72",
+        "start": "output/release2411-candidate3/browser-72-native-start.json",
+        "startSha256": "983fbdab940eed54976df13e1cc698f3bc76223eb1c0e1ae3df1dc669a5f0e36",
+        "exit": "output/release2411-candidate3/browser-72-native-exit.json",
+        "exitSha256": "11320313d2f8c9046abeed2f4b7c716ee6c9a8b8c9a92df503100fe15071c813",
+        "pid": 17344,
+        "creationTimeUTC": "2026-11-06T01:01:50.6255780Z",
+        "actualExecutable": "C:\\Users\\maxwa\\Documents\\ShipSimple\\worktrees\\next-release241\\runtime\\node.exe",
+        "arguments": [
+          "scripts/release/run-browser-validation.mjs",
+          "C:/Users/maxwa/Documents/ShipSimple/worktrees/next-release241",
+          "2.41.1",
+          "tests/dialog-reopen241-run.mjs",
+          "output/playwright/gate-u3-72-dialog-reopen-summary.json",
+          "output/release2411-candidate3/browser-72-proof.json",
+          "output/release2411-candidate3/env-72.json"
+        ]
+      }
+    ]
+  },
+  "testRoots": "Original registered descriptors remain in the component proofs; no QA scope is adopted or cleared.",
+  "noLiveOrPhysicalAcceptance": true
+}

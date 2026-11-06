@@ -1,6 +1,6 @@
 # ShipSimple 2.41.1 verification
 
-The completed software qualification uses execution source `162ff4e45949b5099212a3e78f187d823e631be5`. The full browser matrix finished on 2026-11-06 at 01:02:16 UTC. Only this report was finalized after execution; application code, tests, QA tools and runtime remain unchanged.
+The completed component checks use execution source `162ff4e45949b5099212a3e78f187d823e631be5`. The full browser matrix finished on 2026-11-06 at 01:02:16 UTC. Only the report and machine-readable verification record were finalized after execution; application code, tests, QA tools and runtime remain unchanged.
 
 ## Actual results
 
@@ -10,6 +10,8 @@ The completed software qualification uses execution source `162ff4e45949b5099212
 - The runtime is the bundled Windows x64 Node 24.22.1, SHA256 `d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5`. Browser checks use the existing pinned managed toolchain.
 
 Current evidence is under `output/release2411-candidate3`: `node-proof.json`, `node-completed.json`, `matrix-completed.json`, the 73 browser proofs and their original native records. Earlier failed candidates and focused diagnostics are retained separately and are not reused as passing release evidence.
+
+The [machine-readable component checkpoint](implementation/Software-Verification-2.41.1.json) is a pre-qualification snapshot derived from those exact proofs. The first whole-release verifier attempt stopped because that required record was missing; its native failure and partial outputs remain retained. The unchanged official validator runs against both finalized documents with a fresh `output/release2411-candidate5/software-final.json` output. Whole-release qualification must bind the final document bytes as well as the unchanged executable, test, QA and runtime vectors.
 
 ## UI coverage and corrections
 
@@ -29,6 +31,6 @@ The original 25-check private retail/staff employee-switching suite also passes.
 
 Fixtures use synthetic memory or registered disposable protected folders. No real store data, carrier account, payment processor or physical equipment was used. Preservation and owned-resource cleanup checks remain required. Destructive customer removal is not exercised by the visual audit. Guided setup, Practice, populated history, pickup, financial reports and installed backup/recovery screens use their separate dedicated cohorts rather than forced DOM visibility or fabricated service availability.
 
-Windows distribution evidence is recorded separately under `output/release2411-candidate4`: the independent nonpreliminary ZIP audit, exact archive/source parity, the separate 45-check walkthrough of the actual extracted application and its bundled runtime, and official release provenance. The extracted checks are not added to the 3,167 browser total.
+Windows distribution evidence is recorded separately under `output/release2411-candidate6`: the independent nonpreliminary ZIP audit, exact archive/source parity, the separate 45-check walkthrough of the actual extracted application and its bundled runtime, and official release provenance. The extracted checks are not added to the 3,167 browser total.
 
 Live carrier accounts, card processing, physical scanner/printer/scale checks, actual multi-PC failover and observed novice timing remain separate store acceptance. The application's signing identity remains unconfigured; the OpenJS runtime publisher signature does not sign ShipSimple. The running installed register was not restarted for this software review.
