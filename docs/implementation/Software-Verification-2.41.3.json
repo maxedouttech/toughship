@@ -1,12 +1,241 @@
 {
   "format": "shipsimple-implementation-verification-v1",
   "version": "2.41.3",
-  "status": "pending",
-  "softwareComponentsPassed": false,
+  "status": "software_components_passed_qualification_pending",
+  "recordedAtUTC": "2026-11-06T06:46:29.6682966Z",
+  "sourceCommit": "ecfec20249cee746a50fd72c3000e9b4cae3dd2e",
+  "softwareComponentsPassed": true,
   "componentCheckpointOnly": true,
   "wholeReleaseQualified": false,
+  "scope": "Fresh full literal Node suite and six officially qualified Settings/owner/browser cohorts. Windows extracted first launch is a separate 45-check cohort and is not included in the browser total.",
   "priorReleaseResultsReused": false,
+  "allSevenOriginalNativeRecordsVerifiedBeforeCounts": true,
+  "originalNativeRecordsVerifiedBeforeCounts": true,
+  "runtimeIdentity": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "node": {
+    "tests": 3940,
+    "pass": 3940,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "main": 291,
+    "suites": 6,
+    "assertions": 325,
+    "controlled": 34
+  },
+  "components": [
+    {
+      "phase": "node",
+      "readiness": {
+        "path": "output/release2413-settings/phases/node/readiness.json",
+        "sha256": "a5e968288c06f2a399049044dd4c350cd756ef07c5f4cdc182b639f1e839162f"
+      },
+      "completion": {
+        "path": "output/release2413-settings/phases/node/phase-completed.json",
+        "sha256": "fe2385de707169122ba94ab722674b1696e1777d55dd7892afd33184c57a5b5a"
+      },
+      "nativeStart": {
+        "path": "output/release2413-settings/phases/node/native-native-start.json",
+        "sha256": "8ee1c8525880763d09802e6bfbcc4e7137b8cd7e760340d2b874b171955a61d3"
+      },
+      "nativeExit": {
+        "path": "output/release2413-settings/phases/node/native-native-exit.json",
+        "sha256": "2855a5226662f94b60d6047c2054be560f16af10f0f7758eeec6131dc1da7a36"
+      },
+      "proof": {
+        "path": "output/release2413-settings/phases/node/node-proof.json",
+        "sha256": "6a19782a1aaf9a35117d6d74778001f4159b6f9ef554334df3883add6ed20ef3"
+      },
+      "counts": {
+        "tests": 3940,
+        "pass": 3940,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "phase": "settings",
+      "readiness": {
+        "path": "output/release2413-settings/phases/settings/readiness.json",
+        "sha256": "0d103619efc5e327d3df0227a6484ef835c6991bcbeaef1c07b37e6b6a2f4c55"
+      },
+      "completion": {
+        "path": "output/release2413-settings/phases/settings/phase-completed.json",
+        "sha256": "59cec289926cae010f83b212f1ef538d89bced5b2e9d49863a7f0af5d3ab14bd"
+      },
+      "nativeStart": {
+        "path": "output/release2413-settings/phases/settings/native-native-start.json",
+        "sha256": "cbae316f5d2dd80a211720d907cf9bf7d62504ecc56e303928860a03370f0608"
+      },
+      "nativeExit": {
+        "path": "output/release2413-settings/phases/settings/native-native-exit.json",
+        "sha256": "5362de75eff820d4f8278c12b38386cde6ce04a20106e3bbdb485558f71de693"
+      },
+      "proof": {
+        "path": "output/release2413-settings/phases/settings/browser-proof.json",
+        "sha256": "6542136a0cb4aa39fa000efe332d746f273e8859e7f6f3f45d88a809399b671d"
+      },
+      "counts": {
+        "main": 194,
+        "controlled": 0,
+        "total": 194
+      }
+    },
+    {
+      "phase": "recovery",
+      "readiness": {
+        "path": "output/release2413-settings/phases/recovery/readiness.json",
+        "sha256": "4ec6a07e3c564632fbca23459498d887718786f6a61e3085cce18ef5c1f82a85"
+      },
+      "completion": {
+        "path": "output/release2413-settings/phases/recovery/phase-completed.json",
+        "sha256": "19af072ba55c9d2d006c566fdc6dfdd9f5a8c299849b44c0e86672c736729ad3"
+      },
+      "nativeStart": {
+        "path": "output/release2413-settings/phases/recovery/native-native-start.json",
+        "sha256": "483d8793f0be38daacb8f6f6ccf066fb580cb65a1c6e48858b840c08b176a80c"
+      },
+      "nativeExit": {
+        "path": "output/release2413-settings/phases/recovery/native-native-exit.json",
+        "sha256": "e5de7a8f1031cebffc17d9f037144a66fd7d9f58c87ce846cad8404970164b9b"
+      },
+      "proof": {
+        "path": "output/release2413-settings/phases/recovery/browser-proof.json",
+        "sha256": "f583969fa038cebcb714b61c4c2dcf56dae44691c1af4cf79204845eb5c18025"
+      },
+      "counts": {
+        "main": 21,
+        "controlled": 6,
+        "total": 27
+      }
+    },
+    {
+      "phase": "security",
+      "readiness": {
+        "path": "output/release2413-settings/phases/security/readiness.json",
+        "sha256": "5692b3b86578f0568b9b597753c437cfeb12ed8a5cdc84bf2760769c6c9faf72"
+      },
+      "completion": {
+        "path": "output/release2413-settings/phases/security/phase-completed.json",
+        "sha256": "f6c4f77f43118af4589a56472b2c8413552495c2a08ba8c52cf690e32aa637e3"
+      },
+      "nativeStart": {
+        "path": "output/release2413-settings/phases/security/native-native-start.json",
+        "sha256": "5d985c0035ce25b6a471aacfc7bc5abd6e459a57d696f7cb8b994ba6bba1569c"
+      },
+      "nativeExit": {
+        "path": "output/release2413-settings/phases/security/native-native-exit.json",
+        "sha256": "5579580206327aa3893480736f7d4ffa31c7bbb07ee48a7d8c9e93763add622c"
+      },
+      "proof": {
+        "path": "output/release2413-settings/phases/security/browser-proof.json",
+        "sha256": "c57667b4d5a90654c41c479adc481b51b878d52f30279944b66b504cd19d8d2f"
+      },
+      "counts": {
+        "main": 22,
+        "controlled": 0,
+        "total": 22
+      }
+    },
+    {
+      "phase": "typing",
+      "readiness": {
+        "path": "output/release2413-settings/phases/typing/readiness.json",
+        "sha256": "26aca15ce570d59169cfd3b0cea02506a1ff3a08ace12afadc696c2b948c8c8d"
+      },
+      "completion": {
+        "path": "output/release2413-settings/phases/typing/phase-completed.json",
+        "sha256": "6b766c3b59d060757e37a3afc32802aee7aacf2eabe7dacd98e3753f7d8c9b1a"
+      },
+      "nativeStart": {
+        "path": "output/release2413-settings/phases/typing/native-native-start.json",
+        "sha256": "03d29a92c4f1fe114c32668fe9d430472cb8f9eb65c79881ab5c461e2ca14754"
+      },
+      "nativeExit": {
+        "path": "output/release2413-settings/phases/typing/native-native-exit.json",
+        "sha256": "d8e857d9122073563f9c606eb6cf13cb955aa27f728755136643acb0e44f906f"
+      },
+      "proof": {
+        "path": "output/release2413-settings/phases/typing/browser-proof.json",
+        "sha256": "bbfc4457dfadd6ac69660f54b2bdfdba7ce0fb091f381e6e188eaa0571c7e7ec"
+      },
+      "counts": {
+        "main": 17,
+        "controlled": 22,
+        "total": 39
+      }
+    },
+    {
+      "phase": "staff",
+      "readiness": {
+        "path": "output/release2413-settings/phases/staff/readiness.json",
+        "sha256": "01aaceca4f59bbe21d11da92b5eecfc092ef26f46a24d538e95e6dd41c07440c"
+      },
+      "completion": {
+        "path": "output/release2413-settings/phases/staff/phase-completed.json",
+        "sha256": "2d4d245267c5354a558fc0c3100914f7babe295837fd685121683da462a389d4"
+      },
+      "nativeStart": {
+        "path": "output/release2413-settings/phases/staff/native-native-start.json",
+        "sha256": "c4db19946fe2ac5aaf17ce46a734239b40f57ca874e8b49f984d9e56352b951d"
+      },
+      "nativeExit": {
+        "path": "output/release2413-settings/phases/staff/native-native-exit.json",
+        "sha256": "d9eb4f7712ca95501b8b945cc602c2ecced9b77e8dc8e6a70bfe4a19eeeb6b3d"
+      },
+      "proof": {
+        "path": "output/release2413-settings/phases/staff/browser-proof.json",
+        "sha256": "0994732d5d2db123d8a0637992749fa4869a62f1959b680023f728d98470fbc3"
+      },
+      "counts": {
+        "main": 0,
+        "controlled": 4,
+        "total": 4
+      }
+    },
+    {
+      "phase": "dialogs",
+      "readiness": {
+        "path": "output/release2413-settings/phases/dialogs/readiness.json",
+        "sha256": "ad2d7f7a02e02fc4a8b9308ffed6a0cbab562ece4053581312e21a34281a7a15"
+      },
+      "completion": {
+        "path": "output/release2413-settings/phases/dialogs/phase-completed.json",
+        "sha256": "b3625d7b46a328ee2dc3a53139d14627d19907f91fea5a9b03ae18e91f0b06a7"
+      },
+      "nativeStart": {
+        "path": "output/release2413-settings/phases/dialogs/native-native-start.json",
+        "sha256": "a44328d9e57c10ff011510d392f6a8d59b32eda0689a52ab9bd88de56360dd9d"
+      },
+      "nativeExit": {
+        "path": "output/release2413-settings/phases/dialogs/native-native-exit.json",
+        "sha256": "8ae4709c299b965027cf0dc205a3eafa61e97e87167a4ee324476f73eb94fa99"
+      },
+      "proof": {
+        "path": "output/release2413-settings/phases/dialogs/browser-proof.json",
+        "sha256": "2e8f7c7924276b839eabff7311ce67362f13c11a7f86cf766d00cc43219ee938"
+      },
+      "counts": {
+        "main": 37,
+        "controlled": 2,
+        "total": 39
+      }
+    }
+  ],
+  "excludedAttempts": [],
+  "visualScreenshotReview": "Agent visual inspection completed for 15 current screenshots: Settings navigation, category/task cards, inventory search, printer actions, receipt logo, owner access, packing, staff, mailboxes, email, backups and Labels & tools; desktop light and narrow dark large-text layouts. User and store acceptance remain separate.",
+  "distributionAcceptance": "Pending the unchanged official whole-release qualifier, independent Windows archive audit, separate actual extracted-app acceptance and provenance.",
   "realStoreAcceptance": false,
   "physicalHardwareAcceptance": false,
-  "liveCarrierOrPaymentAcceptance": false
+  "liveCarrierOrPaymentAcceptance": false,
+  "agentVisualReviewCompleted": true,
+  "userVisualAcceptance": false
 }
