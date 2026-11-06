@@ -76,6 +76,7 @@
 /* Keep the PIN keypad and field gaps independent of generic counter controls. */
 body.cs-shell.counter-station #staff-entry-dialog .sg-pin-key{min-height:48px;padding:8px;font-size:23px;line-height:1.1;box-sizing:border-box}
 body.cs-shell.counter-station #staff-entry-dialog .sg-pin-key-tool{font-size:14px}
+html[data-counter-large=true] body.cs-shell.counter-station #staff-entry-dialog .sg-pin-key:not(.sg-pin-key-tool){font-size:26px!important}
 body.cs-shell #staff-entry-dialog .sg-entry-body label>:is(input,select){margin-block-start:0}
 body.cs-shell #staff-entry-dialog :is(.sg-entry-owner,.sg-top-button)>.ss-icon{margin:0}
 body.cs-shell .sg-identity .sg-top-button>.ss-icon{margin:0}
