@@ -254,7 +254,7 @@ document.addEventListener('shipsimple:shipment-draft-replacing',()=>{localCustom
 initContentsReviews({api,getContext,openOwner:openManager,dismissOwnerDialog:()=>document.getElementById('manager-dialog')?.close(),refreshContext:refreshConnectedState,announce});
 initShipmentDraftUI({api,getContext,onAnnounce:announce,onOpenSavedShipment:id=>openSavedShipment(id,{requireOpen:true}),canRestore:access=>access?.state?.restorePending||access?.state?.restoreReviewRequired?'Finish the restored-store review before continuing this shipment.':access?.state?.shipping?.hold||document.querySelector('#checkout-dialog[open],#manual-completion-dialog[open],#register-dialog[open]')?'Finish or save the transaction on screen before continuing this shipment. Your draft is kept.':true});
 initBoxBarcodes({api,getContext,refreshContext:refreshConnectedState,invalidatePackage,announce});
-initRegisterUI();
+initRegisterUI({onInitialSetup:openInitialSetupIfRequired});
 const returnFeeSetup=node('button','Usual printing & packing prices','secondary-button');returnFeeSetup.id='manager-return-fees';returnFeeSetup.type='button';returnFeeSetup.disabled=!context().state;returnFeeSetup.addEventListener('click',()=>openReturnChargeSettings({api,getContext}));document.querySelector('.register-manager-shortcut')?.append(returnFeeSetup);
 let pendingStaffSetup;
 function requestStaffSetup(){pendingStaffSetup?.();const currentOwner=context().state?.manager;if(currentOwner?.unlocked===true&&(!Number.isFinite(currentOwner.expiresAt)||currentOwner.expiresAt>Date.now())){staffTools.openManager();return;}const manager=$('manager-dialog');const cleanup=()=>{document.removeEventListener('shipsimple:manager',ready);manager?.removeEventListener('close',cleanup);pendingStaffSetup=null;};const ready=()=>{if(context().state?.manager?.unlocked){cleanup();queueMicrotask(()=>{if(manager?.open)manager.close();staffTools.openManager();});}};pendingStaffSetup=cleanup;document.addEventListener('shipsimple:manager',ready);manager?.addEventListener('close',cleanup);openManager();}
@@ -328,6 +328,16 @@ initCounterIcons();
 initFastAddressEntry({api,getContext,announce});
 initReceiptBranding({api,getContext});
 let setupGuide,staffEntry;
+async function openInitialSetupIfRequired(){
+  try{
+    const status=await api('/api/setup-guide/status',undefined,'GET');
+    if(status.initialSetupRequired!==true)return false;
+    await setupGuide.open();
+  }catch{
+    announce('Store setup could not be checked. Open the setup guide or try again.');
+  }
+  return true;
+}
 const setupGuideOwner=node('button','Friendly setup guide','secondary-button');setupGuideOwner.id='manager-setup-guide';setupGuideOwner.type='button';setupGuideOwner.addEventListener('click',()=>setupGuide?.open({review:true}));$('manager-lock')?.before(setupGuideOwner);
 const setupGuideNav=node('button','Setup guide','station-nav-button');setupGuideNav.id='station-setup-guide';setupGuideNav.type='button';setupGuideNav.dataset.counterIcon='store';setupGuideNav.addEventListener('click',()=>setupGuide?.open());document.querySelector('#fast-more-tools .fast-more-content')?.append(setupGuideNav);
 initAddressDatabaseSetup({api,getContext});
@@ -357,7 +367,6 @@ setupGuide=initSetupGuide({api,getContext,refreshContext:()=>refreshConnectedSta
  printer:{open:()=>guidedSettings('shipping-printer'),dialogId:'manager-dialog',closeSelector:'#manager-close,#manager-lock',isBusy:isPrinterSetupBusy},
  items:{open:()=>openInventory(),dialogId:'retail-inventory-dialog',closeSelector:'#ri-close'},
  mailboxes:{open:()=>mailServices.open({tab:'setup'}),dialogId:'ms-dialog',closeSelector:'#ms-close'},
- backups:{open:()=>openBackups(),dialogId:'backup-dialog',closeSelector:'#backup-close'},
  connect:{open:()=>networkTools.open('second'),dialogId:'store-network-dialog',closeSelector:':scope > header button,:scope > .dialog-heading button'},
  devices:{open:()=>deviceTools.open(),dialogId:'device-check-dialog',closeSelector:':scope > header button,:scope > .dialog-heading button'},
  practice:{open:()=>{$('open-practice')?.click();}},

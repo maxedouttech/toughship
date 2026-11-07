@@ -46,14 +46,6 @@ export const SETUP_GUIDE_STEPS=Object.freeze([
   caption:'Products and mailbox rentals are optional; adding mailbox numbers builds the mailbox wall automatically.'
  },
  {
-  id:'backups',label:'Backups',title:'Keep a safe copy of your records',
-  copy:'Choose a backup folder on a separate drive and save your first encrypted copy.',
-  art:'./setup-art/backups.svg',
-  alt:'A computer sends a protected document to a separate storage drive.',
-  caption:'Keep the backup password safe and separate from the backup file; you’ll need it to restore that copy.',
-  actionLabel:'Set up a backup',action:'backups'
- },
- {
   id:'finish',label:'Review',title:'Here’s where your setup stands',
   copy:'Review the saved checks below. Anything that still needs attention stays on your list, so you can finish it later.',
   art:'./setup-art/registers.svg',

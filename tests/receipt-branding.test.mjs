@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
+import {Readable} from 'node:stream';
 import {deflateSync} from 'node:zlib';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -10,7 +11,9 @@ import {createBackupService,applyPendingRestore} from '../lib/backups.mjs';
 import {createReceiptBrandingApi,normalizeReceiptLogo,validateReceiptBrandingSnapshot,receiptLogoFromStore,receiptLogoHtml,receiptLogoCrc32} from '../lib/receipt-branding.mjs';
 import {renderRegisterReceiptHtml,buildCustomerReceipt,renderReceiptHtml} from '../lib/receipts.mjs';
 import {staffPermission} from '../lib/staff-permissions.mjs';
-import {easyPostApiFixture} from './easypost-fixture.mjs';
+import {createApi} from '../lib/api.mjs';
+import {createSecurity} from '../lib/security.mjs';
+import {easyPostApiFixture,settings as setupSettings} from './easypost-fixture.mjs';
 
 const SIGNATURE=Buffer.from([137,80,78,71,13,10,26,10]);
 function chunk(type,data){const bytes=Buffer.alloc(data.length+12);bytes.writeUInt32BE(data.length);bytes.write(type,4);data.copy(bytes,8);bytes.writeUInt32BE(receiptLogoCrc32(bytes.subarray(4,-4)),bytes.length-4);return bytes;}
@@ -28,6 +31,69 @@ function direct(){
   const call=async(payload,method=payload===undefined?'GET':'POST',req={})=>{let body,status;await api.handle({method,...req},{writeHead(n){status=n;},end(value){body=JSON.parse(value);}},new URL('/api/receipt-branding','http://127.0.0.1'),session,payload);return {status,body};};
   return {store,session,api,call,revoke(){deviceCurrent=false;}};
 }
+
+function setupFixture(t,initial){
+  const memory=createMemoryStore(initial),commits=[];
+  const store={...memory,async update(...args){const value=await memory.update(...args);commits.push(value);return value;}};
+  const security=createSecurity({store});
+  const session=security.getSession({headers:{}},{setHeader(){}});
+  const api=createApi({store,security,requireStaffIdentity:true,fetchImpl:async()=>{throw Error('Outside network disabled for setup tests');}});
+  t.after(()=>api.close());
+  const base='http://127.0.0.1:42935';
+  async function request(path,payload){
+    const method=payload===undefined?'GET':'POST';
+    const req=Readable.from(method==='GET'?[]:[Buffer.from(JSON.stringify(payload))]);
+    req.method=method;
+    req.headers={host:new URL(base).host,origin:base,'content-type':'application/json','x-csrf-token':session.csrfToken};
+    let status,body;
+    await api(req,{setHeader(){},writeHead(value){status=value;},end(value){body=JSON.parse(value);}},new URL(path,base),{session});
+    return {status,body};
+  }
+  return {store,commits,request};
+}
+
+test('first store setup validates the optional logo before committing the PIN and details together',async t=>{
+  const f=setupFixture(t),original=f.store.read(),image=logo({metadata:true});
+  const setup={settings:setupSettings,pin:'824691'};
+  const invalid=await f.request('/api/setup',{...setup,logo:{...image,width:401}});
+  assert.equal(invalid.status,400);
+  assert.equal(invalid.body.code,'RECEIPT_LOGO_INVALID');
+  assert.deepEqual(f.store.read(),original);
+  assert.equal(f.commits.length,0);
+
+  const saved=await f.request('/api/setup',{...setup,logo:image});
+  const expectedLogo=normalizeReceiptLogo(image);
+  assert.equal(saved.status,200);
+  assert.equal(saved.body.manager.configured,true);
+  assert.equal(saved.body.manager.unlocked,true);
+  assert.deepEqual(saved.body.storeBranding.logo,expectedLogo);
+  assert.ok(f.commits[0].managerPinHash);
+  assert.equal(f.commits[0].settings.configured,true);
+  assert.deepEqual(f.commits[0].receiptBranding,{revision:1,logo:expectedLogo});
+  assert.deepEqual((await f.request('/api/session')).body.storeBranding.logo,expectedLogo);
+
+  const after=f.store.read();
+  const replay=await f.request('/api/setup',{...setup,logo:logo({colour:255})});
+  assert.equal(replay.status,409);
+  assert.equal(replay.body.code,'already_configured');
+  assert.deepEqual(f.store.read(),after);
+});
+
+test('first store setup keeps existing receipt branding when a new logo is omitted',async t=>{
+  const existing={revision:3,logo:normalizeReceiptLogo(logo())};
+  const f=setupFixture(t,{receiptBranding:existing}),original=f.store.read();
+  const setup={settings:setupSettings,pin:'824691'};
+  const conflict=await f.request('/api/setup',{...setup,logo:logo({colour:255})});
+  assert.equal(conflict.status,409);
+  assert.equal(conflict.body.code,'RECEIPT_LOGO_CHANGED');
+  assert.deepEqual(f.store.read(),original);
+  assert.equal(f.commits.length,0);
+
+  const saved=await f.request('/api/setup',setup);
+  assert.equal(saved.status,200);
+  assert.deepEqual(saved.body.storeBranding.logo,existing.logo);
+  assert.deepEqual(f.store.read().receiptBranding,existing);
+});
 
 test('receipt logo validation keeps only bounded static PNG pixels and strips ancillary metadata',()=>{
   const original=logo({metadata:true}),normalized=normalizeReceiptLogo(original);assert.equal(normalized.width,8);assert.equal(normalized.height,4);assert.notEqual(normalized.dataUrl,original.dataUrl);assert.equal(Buffer.from(normalized.dataUrl.split(',')[1],'base64').includes(Buffer.from('gAMA')),false);assert.deepEqual(normalizeReceiptLogo(normalized),normalized);

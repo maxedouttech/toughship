@@ -249,6 +249,10 @@ html:root body.counter-station.cs-shell .cs-workspace-label{display:block;font-s
 html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav[data-workspace]>.station-nav-button{grid-column:auto}
 html:root body.counter-station.cs-shell .cs-primary-nav>.station-nav-button .cw-tool-copy{display:none}
 @media(max-width:760px){html:root body.counter-station.cs-shell .cs-primary-nav[data-workspace=shipping]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media screen and (min-width:1241px){
+ /* Keep workspace shortcuts together, with Find and the sale at the right. */
+ html:root body.counter-station.cs-shell .cs-primary-nav[data-workspace]{grid-template-columns:repeat(var(--workspace-actions,3),minmax(0,190px))}
+}
 
 /* One shipping workspace: addresses across the top; boxes, prices and payment
    below. The register sale remains a separate record with its own actual total. */

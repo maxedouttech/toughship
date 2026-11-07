@@ -28,6 +28,7 @@ const input=(label,id,{type='text',value='',placeholder='',max=150}={})=>{const 
 const requestId=()=>crypto.randomUUID();
 let retailInventory,pendingInventoryUnlock;
 let initialized=false,dialog,content,message,paymentRecovery,state=null,cart=null,receipt=null,busy=false,paidCallback=null,paidCallbackContext=null,pendingContext=null,displayChannel=null,manualSale=null,pendingPayment=null,pendingRefund=null,pendingTill=null,pendingResume=null,staffAccess=null,managerTimer=null,currentView='sale',lastView=null;
+let redirectInitialSetup;
 let productCategory='',refreshSaleProducts=null,refreshSaleReview=null,sharedCatalogPending=false,sharedCatalogSequence=0;
 let activeCashCalculator=null;
 let productBrowse={key:'',limit:36,scroll:0,columnScroll:0};
@@ -501,7 +502,8 @@ async function renderSettings(){
   const inventory=surface('Items & stock');inventory.append(el('p','Add retail items, scan or create their barcodes, and import your inventory from a simple template.','field-hint'),action('Manage items & stock',()=>openInventory()));box.append(inventory,action('Back to register',()=>run(returnToCurrentSale)));showContent(box);
 }
 
-export function initRegisterUI(){
+export function initRegisterUI({onInitialSetup}={}){
+  if(typeof onInitialSetup==='function')redirectInitialSetup=onInitialSetup;
   if(initialized)return;initialized=true;const link=el('link');link.rel='stylesheet';link.href='./register-ui.css';document.head.append(link);dialog=el('dialog',undefined,'register-dialog');dialog.id='register-dialog';dialog.setAttribute('aria-labelledby','register-title');const heading=el('div',undefined,'dialog-heading'),title=el('h2','Register'),session=el('div',undefined,'register-session-context');title.id='register-title';session.id='register-session-context';session.setAttribute('role','group');session.setAttribute('aria-label','Current employee and local cash drawer');heading.append(title,session,action('Close',()=>{if(!busy){captureSaleEntry();dialog.close();}},'close-button register-no-print'));message=el('p',undefined,'register-message');message.id='register-message';message.hidden=true;message.setAttribute('role','status');content=el('div');content.id='register-content';paymentRecovery=el('div',undefined,'register-recovery-actions register-no-print');paymentRecovery.hidden=true;const checkPayment=action('Check saved payment',()=>run(checkSavedPayment),'secondary-button');checkPayment.id='register-check-payment';checkPayment.prepend(icon('receipt',20));paymentRecovery.append(checkPayment);dialog.append(heading,el('p','Add items, check the total, then take payment.','register-intro'),message,paymentRecovery,content);document.body.append(dialog);dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault();});
   dialog.addEventListener('close',()=>{if(!dialog.open){activeCashCalculator?.dispose();activeCashCalculator=null;}});
   document.addEventListener('keydown',event=>{
@@ -538,7 +540,13 @@ export function initRegisterUI(){
   $('confirm-reset')?.addEventListener('click',()=>{manualSale=null;if($('station-manual-register'))$('station-manual-register').textContent='Open register & take payment';});
 }
 export async function openRegister(options={}){
-  initRegisterUI();if(busy)return;if(!dialog.open)clearClosedRegisterView();const previousContext=pendingContext;if(!getContext().state){notice('The register runs in the Windows app. The web link is a preview.',true);if(!dialog.open)showRegisterDialog();return;}
+  initRegisterUI();
+  if(busy)return;
+  const connected=getContext().state;
+  if(!options.settings&&connected&&!connected.practice&&(connected.settings?.configured!==true||connected.manager?.configured!==true)&&redirectInitialSetup){
+    if(await redirectInitialSetup()||busy)return;
+  }
+  if(!dialog.open)clearClosedRegisterView();const previousContext=pendingContext;if(!getContext().state){notice('The register runs in the Windows app. The web link is a preview.',true);if(!dialog.open)showRegisterDialog();return;}
   const closeButton=dialog.querySelector(':scope > .dialog-heading .close-button');if(closeButton){closeButton.textContent={returns:'Back to return','customer-accounts':'Back to customer account','mail-services':'Back to packages & mailboxes'}[options.returnTo]||'Close';closeButton.setAttribute('aria-label',closeButton.textContent);}
   if(!options.cartId&&!options.saleId&&!options.newSale&&!options.settings&&!options.till&&!options.drafts&&!options.shipmentId&&!options.manualShipping&&!options.sourceId){const preferred=preferredCartId?.(),selected=/^[a-f0-9-]{36}$/i.test(preferred||'')?preferred:rememberedCart();if(selected&&selected!==cart?.id)options={...options,cartId:selected};}
   if(pendingPayment&&(options.newSale||options.cartId&&options.cartId!==pendingPayment.cartId)){notice('Check the earlier payment in Saved sales before opening another sale.',true);if(!dialog.open)showRegisterDialog();return;}

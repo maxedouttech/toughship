@@ -38,13 +38,23 @@ dialog>footer.ri-foot>.sg-task-return .sg-button{min-height:48px;white-space:nor
 .sg-dialog .sg-form-section .sg-form-grid{margin:0;gap:20px 18px}
 .sg-dialog .sg-form-section .sg-field{margin:0}
 .sg-dialog .sg-form-section .sg-field-wide{grid-column:1/-1}
+.sg-dialog .sg-logo-actions{display:flex;flex-wrap:wrap;gap:10px}
+.sg-dialog .sg-logo-preview{display:flex;align-items:center;justify-content:center;margin-bottom:12px;padding:12px;border:1px solid var(--ui-border,#c6d9ce);border-radius:8px;background:#fff}
+.sg-dialog :is(.sg-logo-preview .receipt-logo,.sg-saved-logo){width:auto;height:auto;max-width:100%;max-height:92px;object-fit:contain}
+.sg-dialog .sg-saved-logo{align-self:start;padding:6px;border-radius:6px;background:#fff}
+.sg-dialog .sg-logo-status{margin:12px 0 0;color:var(--ui-muted,#58736f);font-size:15px;line-height:1.5}
+.sg-dialog .sg-logo-error{color:var(--ui-text,#203c3d);font-weight:700}
 .sg-dialog .sg-field input,.sg-dialog .sg-field select{margin:0}
-.sg-dialog #sg-store-save{width:100%;min-height:56px;margin-top:6px}
-.sg-dialog .sg-join-choice{margin:26px 0 0;padding:22px;border:1px solid var(--ui-border,#c6d9ce);border-radius:13px;background:var(--ui-surface,#fff)}
-.sg-dialog .sg-join-choice h3{margin:0 0 10px;font-size:21px;line-height:1.35}
-.sg-dialog .sg-join-choice p{margin:0 0 18px;font-size:16px;line-height:1.6;color:var(--ui-muted,#58736f)}
-.sg-dialog .sg-join-choice .sg-button{width:100%}
-.sg-dialog .sg-join-choice .sg-small{margin:16px 0 0;font-size:14px}
+.sg-dialog #sg-store-save{min-height:50px;margin-left:auto}
+.sg-dialog :is(.sg-welcome-choice,.sg-join-choice){
+ display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:10px 14px;
+ margin:0 0 14px;padding:18px;border-radius:14px;
+ background:var(--ui-surface,#fff);border:1px solid var(--ui-border,#c6d9ce)
+}
+.sg-dialog .sg-welcome-choice{background:var(--ui-soft,#eaf1eb)}
+.sg-dialog :is(.sg-welcome-choice,.sg-join-choice)>.ss-icon{color:var(--ui-primary,#206b5b)}
+.sg-dialog :is(.sg-welcome-choice,.sg-join-choice) .sg-button{width:100%;min-width:0;min-height:50px;font-size:16px}
+.sg-dialog :is(.sg-welcome-choice,.sg-join-choice) .sg-small{grid-column:2;margin:0;font-size:15px}
 .sg-dialog #sg-team-setup ul{display:grid;gap:10px;margin:0 0 20px;padding:0;list-style:none}
 .sg-dialog #sg-team-setup li{padding:12px 14px;border-radius:8px;background:var(--ui-soft,#eaf1eb);font-size:17px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
 .sg-dialog .sg-review li{padding:18px;gap:20px}
@@ -65,6 +75,25 @@ dialog>footer.ri-foot>.sg-task-return .sg-button{min-height:48px;white-space:nor
  .sg-dialog .sg-form-section{padding:16px;margin-bottom:22px}
  .sg-dialog .sg-form-section legend{font-size:19px}
  .sg-dialog .sg-form-section .sg-form-grid{gap:18px 14px}
- .sg-dialog .sg-join-choice{padding:18px}
+ .sg-dialog .sg-columns:has(.sg-store-form)>.sg-figure{order:0}
+ .sg-dialog #sg-store-save{flex:1;min-width:0}
 }
 @media(max-height:650px) and (max-width:1120px){.sg-dialog .sg-figure{padding:10px}.sg-dialog .sg-figure img{max-height:85px;max-width:160px}.sg-dialog .sg-figure figcaption{font-size:13px}}
+
+html:has(#setup-guide-dialog[open]){overflow:hidden}
+#setup-guide-dialog{overscroll-behavior:contain;scroll-padding-block:115px 90px}
+#setup-guide-dialog .sg-header h2:focus{outline:none;box-shadow:none}
+.sg-dialog .sg-pin-box+.sg-form-section{margin-top:24px}
+.sg-dialog .sg-nav .sg-button:disabled{background:transparent;border-color:transparent;box-shadow:none}
+.sg-dialog[data-step=welcome] .sg-nav .sg-button{min-height:44px;padding-block:7px}
+.sg-dialog[data-step=welcome] .sg-nav ol{gap:4px}
+@media(min-width:1121px) and (min-height:780px){
+ .sg-dialog .sg-nav{position:sticky;top:94px;align-self:start;border-radius:0 0 16px 0}
+ .sg-dialog[data-step=store] .sg-figure{position:sticky;top:115px}
+}
+@media(max-width:760px){
+ .sg-dialog[data-basics-required=true] .sg-nav{display:none}
+}
+@media(max-width:480px){
+ .sg-dialog :is(.sg-welcome-choice,.sg-join-choice){padding:14px;gap:8px 10px;grid-template-columns:27px minmax(0,1fr)}
+}
