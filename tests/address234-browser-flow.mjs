@@ -26,6 +26,7 @@ async page=>{
   await fill('destinationStreet','456 NEWER ST');ok(await review('destinationStreet2').isVisible()&&await read('destinationStreet2')==='','Manually typing a different base street never silently retains its previous unit');
   await fill('destinationStreet2','Unit 2');ok(await review('destinationStreet2').isHidden()&&await read('destinationStreet2')==='Unit 2','Entering the correct new unit resolves the question directly');
   await fill('destinationStreet2','');await fill('destinationCity','');await fill('destinationState','');await recipient('95354','123 MAIN','APT 1');
+  await page.locator('.people-recipient .cs-address-lookup > summary').click();
   await fill('counter-customer-search','Synthetic Saved Recipient');await page.locator('#counter-customer-search-suggestions [role=option]').first().click();
   ok(await read('counter-recipient-name')==='Synthetic Saved Recipient'&&await read('destinationStreet')==='88 Recipient Court'&&await read('destinationStreet2')===''&&await review('destinationStreet2').isVisible(),'Choosing a different saved recipient uses the same apartment safeguard');await page.locator('#destinationStreet2-review-clear').click();
   await fill('counter-sender-zip','95814');await waitValue('counter-sender-city','Sacramento');await fill('counter-sender-street2','Unit 4');await fill('counter-sender-street','99 RETURN');await page.locator('#counter-sender-street-suggestions [role=option]').first().click();

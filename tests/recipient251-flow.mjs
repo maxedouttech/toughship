@@ -26,6 +26,7 @@ async page=>{
   await page.locator('#destinationStreet').fill('');await consent().check();await page.waitForFunction(()=>!document.getElementById('save-customer-consent').disabled&&!document.getElementById('save-customer-consent').checked);
   ok((await status().innerText()).length>10&&!(await status().innerText()).includes('saved for next time'),'An incomplete address is not saved and receives a useful message');
   s=await stats();ok(s.contacts.length===1,'A failed save leaves the existing address book intact');
+  await page.locator('.people-recipient .cs-address-lookup > summary').click();
   await page.locator('#counter-customer-search').fill('Synthetic Checkbox');await page.locator('#counter-customer-search-suggestions [role=option]').first().waitFor();await page.locator('#counter-customer-search').press('ArrowDown');await page.locator('#counter-customer-search').press('Enter');
   ok(await page.locator('#counter-recipient-name').inputValue()==='Synthetic Checkbox Recipient'&&await page.locator('#destinationStreet').inputValue()==='451 Example Lane'&&!await consent().isChecked(),'The saved recipient can be chosen again without inheriting new consent');
   await consent().check();await saved();await page.locator('#destinationStreet2').fill('Suite 4');ok(!await consent().isChecked()&&(await status().innerText())==='','Editing the apartment or suite clears the saved indication too');

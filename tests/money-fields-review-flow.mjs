@@ -3,14 +3,24 @@ async page=>{
  if(!fixture.memoryOnly||[4173,4174].includes(node.port))throw Error('Disposable money review required');
  await context.route('**/*',route=>{const url=new URL(route.request().url());if(fixture.nodes.some(n=>n.origin===url.origin)||url.protocol==='data:'||url.protocol==='blob:')return route.continue();blocked.push(url.origin);return route.abort();});page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(10000);
  const request=(path,payload)=>page.evaluate(async({path,payload})=>{const s=await fetch('/api/session').then(r=>r.json()),r=await fetch(path,{method:payload===undefined?'GET':'POST',headers:payload===undefined?{}:{'content-type':'application/json','x-csrf-token':s.csrfToken},...(payload===undefined?{}:{body:JSON.stringify(payload)})});return {status:r.status,body:await r.json()};},{path,payload});
+ const requireReply=async(path,payload)=>{const reply=await request(path,payload);if(reply.status!==200)throw Error(path+' failed: '+reply.status+' '+reply.body?.error);return reply.body;};
  const prefix=id=>page.locator('#'+id).evaluate(n=>n.parentElement.classList.contains('usd-amount-field')&&n.parentElement.querySelectorAll(':scope>.usd-symbol').length===1&&n.parentElement.querySelector(':scope>.usd-symbol').textContent==='$');
  const shown=async id=>{await page.locator('#'+id).evaluate(n=>{for(let p=n.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;});};
  const idle=()=>page.waitForFunction(()=>document.getElementById('register-dialog')?.getAttribute('aria-busy')!=='true');
  try{
   await page.setViewportSize({width:1440,height:1000});await page.goto(node.origin+'/');await page.locator('#station-register').waitFor({state:'attached'});await page.evaluate(async()=>{const m=await import('/money-fields.mjs');m.initMoneyFields();});
+  const staffPin='357913';
+  await requireReply('/api/unlock',{pin:'824691'});
+  const staff=await requireReply('/api/staff/admin');
+  const employee=await requireReply('/api/staff/people',{requestId:crypto.randomUUID(),name:'Synthetic currency reviewer',pin:staffPin,role:'supervisor',active:true});
+  await requireReply('/api/staff/settings',{requestId:crypto.randomUUID(),expectedRevision:staff.settings.revision,enabled:true,autoLockMinutes:30});
+  await requireReply('/api/staff/sign-in',{staffId:employee.id,pin:staffPin});
+  await requireReply('/api/register/till/open',{requestId:crypto.randomUUID(),openingCashCents:0,note:'Synthetic drawer for currency display checks'});
+  const startingDrawer=(await requireReply('/api/register/till')).current;
+  await page.reload();await page.locator('#staff-entry-dialog').waitFor({state:'hidden'});
   ok(await prefix('declaredValue')&&await prefix('customsValue'),'Shipping values have a clear dollar prefix');
   for(const id of ['weightLb','weightOz','length','width','height','destination','counter-sender-phone'])ok(!await page.locator('#'+id).evaluate(n=>n.parentElement.classList.contains('usd-amount-field')),id+' stays a weight, size, postal code or phone field');
-  await shown('declaredValue');await page.locator('#declaredValue').fill('');await page.locator('#declaredValue').pressSequentially('14.2');ok(await page.locator('#declaredValue').inputValue()==='14.2','Typing an amount is not reformatted while the user is entering it');await page.locator('#weightLb').focus();ok(await page.locator('#declaredValue').inputValue()==='14.20','A valid dollar amount shows two decimals after leaving the field');
+  await page.locator('#station-step-2').click();await shown('declaredValue');await page.locator('#declaredValue').fill('');await page.locator('#declaredValue').pressSequentially('14.2');ok(await page.locator('#declaredValue').inputValue()==='14.2','Typing an amount is not reformatted while the user is entering it');await page.locator('#weightLb').focus();ok(await page.locator('#declaredValue').inputValue()==='14.20','A valid dollar amount shows two decimals after leaving the field');
   for(const value of ['', '12.345', '-1', '$12.00']){await page.locator('#declaredValue').fill(value);await page.locator('#weightLb').focus();ok(await page.locator('#declaredValue').inputValue()===value,'Blank or invalid '+JSON.stringify(value)+' stays unchanged for normal validation');}
   await page.locator('#declaredValue').fill('12.50');await page.locator('#weightLb').fill('1');await page.locator('#weightOz').fill('2.5');await page.locator('#length').fill('12');ok(await page.locator('#weightOz').inputValue()==='2.5'&&await page.locator('#length').inputValue()==='12','Dollar presentation does not pad ounces or dimensions');
   await page.evaluate(async()=>{const m=await import('/register-ui.mjs');await m.openRegister({newSale:true});});await page.locator('#register-dialog').waitFor();await idle();await shown('register-service-price');await page.waitForFunction(()=>document.getElementById('register-service-price')?.closest('.usd-amount-field'));
@@ -24,7 +34,9 @@ async page=>{
   ok(await prefix('ri-item-price')&&await prefix('ri-item-cost'),'Inventory selling price and private cost are clearly money');ok(!await page.locator('#ri-item-barcode').evaluate(n=>n.parentElement.classList.contains('usd-amount-field')),'Retail barcodes remain plain barcode fields');
   for(const[width,dark,large]of [[620,true,true],[683,false,false]]){await page.setViewportSize({width,height:900});await page.evaluate(({dark,large})=>{document.documentElement.dataset.counterTheme=dark?'dark':'light';document.documentElement.dataset.counterLarge=String(large);},{dark,large});await page.locator('#ri-item-price').scrollIntoViewIfNeeded();ok(await page.locator('#ri-item-price').evaluate(n=>{const a=n.getBoundingClientRect(),s=n.parentElement.querySelector('.usd-symbol').getBoundingClientRect();return a.width>90&&s.left>=a.left&&s.right<a.left+36&&s.top>=a.top&&s.bottom<=a.bottom&&a.right<=innerWidth;}),'Money prefix fits its price input at '+width+' pixels');}
   await page.screenshot({path:'output/playwright/money-fields-inventory-narrow.png'});
-  const stats=(await request('/api/qa-returns/status')).body;ok(!stats.sales&&!stats.refunds&&!stats.tills&&!stats.external&&!stats.printers&&!stats.prints,'The currency review creates no payment, refund, till, carrier request or printer action');ok(errors.length===0&&blocked.length===0,'Currency presentation has no page error or external browser request');
-  return context.__moneyReview={passed:checks.length,checks,errors,blocked,memoryOnly:true,physicalPrinting:false};
+  const stats=(await request('/api/qa-returns/status')).body,endingDrawer=(await requireReply('/api/register/till')).current;
+  const drawerPreserved=stats.tills===1&&startingDrawer?.id&&JSON.stringify(startingDrawer)===JSON.stringify(endingDrawer);
+  ok(!stats.sales&&!stats.refunds&&drawerPreserved&&!stats.external&&!stats.printers&&!stats.prints,'The currency review leaves the original synthetic drawer unchanged and creates no payments, refunds, carrier requests or printer actions');ok(errors.length===0&&blocked.length===0,'Currency presentation has no page error or external browser request');
+  return context.__moneyReview={passed:checks.length,checks,errors,blocked,memoryOnly:true,physicalPrinting:false,drawerPreserved};
  }catch(error){context.__moneyReview={passed:checks.length,failed:1,error:error.message,checks,errors,blocked,memoryOnly:true};await page.screenshot({path:'output/playwright/money-fields-review-failure.png'}).catch(()=>{});throw error;}
 }

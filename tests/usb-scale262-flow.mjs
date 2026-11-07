@@ -11,6 +11,7 @@ async page=>{
   Object.defineProperty(navigator,'hid',{configurable:true,value:hid});window.__usbHidQa={scale,hid,send,connection};
  },{descriptor:f.descriptor});
  const entry=page.locator('#staff-entry-dialog'),connect=page.locator('#usb-scale-connect'),status=page.locator('#usb-scale-status'),use=index=>page.locator('[data-usb-scale-use][data-box-index="'+index+'"]');
+ const boxes=()=>page.locator('#station-step-2').click();
  async function sign(index=0){await entry.waitFor();await page.locator('#staff-entry-person').selectOption(f.people[index].id);await page.locator('#staff-entry-pin').fill(f.people[index].pin);await page.locator('#staff-entry-submit').click();await entry.waitFor({state:'hidden'});}
  const send=values=>page.evaluate(v=>window.__usbHidQa.send(v),values),stats=()=>page.evaluate(()=>({requests:window.__usbHidQa.hid.requests,lookups:window.__usbHidQa.hid.lookups,opens:window.__usbHidQa.scale.opens,closes:window.__usbHidQa.scale.closes,opened:window.__usbHidQa.scale.opened}));
  try{
@@ -18,6 +19,8 @@ async page=>{
   ok((await stats()).requests===0&&(await stats()).opens===0,'A locked register never asks for hardware permission or opens the USB scale.');
   await sign();await page.waitForTimeout(100);
   ok((await stats()).requests===0&&(await stats()).opens===0,'Signing in alone leaves USB access untouched until the employee chooses Connect.');
+  ok(!await connect.isVisible(),'Scale controls are kept off the starting address screen.');
+  await boxes();
   ok(await connect.isVisible()&&await connect.isEnabled(),'The signed-in employee has one clearly named Connect USB scale action.');
   await page.evaluate(()=>window.__usbHidQa.hid.waitForPermission=true);await connect.click();
   ok(await connect.isDisabled()&&(await connect.innerText()).includes('browser')&&(await status.innerText()).includes('blue Connect'),'While the chooser is open, ShipSimple explains the blue browser Connect button and prevents duplicate attempts.');
@@ -32,6 +35,8 @@ async page=>{
   await use(0).click();
   ok(await page.locator('#weightLb').inputValue()==='5'&&await page.locator('#weightOz').inputValue()==='4','Use scale applies the reviewed pounds and ounces to Box1 through the existing shipping event.');
   ok(await use(0).isDisabled(),'A used reading is consumed so an accidental repeated click cannot reuse it.');
+  await page.locator('#station-step-1').click();await boxes();
+  ok(await page.locator('#weightLb').inputValue()==='5'&&await use(0).isDisabled()&&(await stats()).opens===1,'Visiting addresses and returning to boxes preserves the entered weight and the current scale connection.');
   await page.locator('#add-package-box').click();await use(1).waitFor();
   ok(await use(1).isDisabled(),'Adding a second box does not reuse the reading consumed by Box1.');
   await send({weight:225});await page.waitForFunction(()=>!document.querySelector('[data-usb-scale-use][data-box-index="1"]').disabled);await use(1).click();
@@ -50,7 +55,7 @@ async page=>{
   await page.waitForFunction(()=>document.getElementById('weightLb').value==='5');
   ok(await page.locator('#weightOz').inputValue()==='4'&&await use(1).count()===1,'The same employee can resume both boxes with the original weight after locking.');
   await page.locator('#staff-lock').click();
-  await sign(1);await page.waitForFunction(()=>window.__usbHidQa.scale.opened);await send({weight:125});await page.waitForFunction(()=>!document.querySelector('[data-usb-scale-use]').disabled);await use(0).click();
+  await sign(1);await boxes();await page.waitForFunction(()=>window.__usbHidQa.scale.opened);await send({weight:125});await page.waitForFunction(()=>!document.querySelector('[data-usb-scale-use]').disabled);await use(0).click();
   ok(await page.locator('#staff-current-name').innerText()===f.people[1].name&&await page.locator('#weightLb').inputValue()==='1'&&await page.locator('#weightOz').inputValue()==='4'&&await use(1).count()===0,'The next employee reconnects locally and applies a new reading to their own shipment.');
   await page.locator('#add-package-box').click();await use(1).waitFor();
   await page.locator('#package-boxes>.package-box').nth(1).getByRole('button',{name:'Remove box',exact:true}).click();ok(await page.locator('[data-usb-scale-use]').count()===1&&await page.locator('#weightLb').inputValue()==='1','Removing an extra box removes its old scale action and keeps Box1 unchanged.');
@@ -61,7 +66,7 @@ async page=>{
   await page.locator('#usb-scale-disconnect').click();await page.waitForFunction(()=>!window.__usbHidQa.scale.opened);const manual=await stats();await page.evaluate(()=>window.__usbHidQa.connection('connect'));await page.waitForTimeout(100);ok((await stats()).opens===manual.opens&&await use(0).isDisabled(),'Disconnect remains disconnected even when another device connection event arrives.');
   await page.locator('#shipment-draft[data-state="saved"]').waitFor();
   await page.reload();await page.waitForTimeout(300);ok((await stats()).opens===0&&await use(0).isDisabled(),'An explicit Disconnect stays off after reload even when Chrome still remembers permission.');
-  await page.evaluate(()=>localStorage.removeItem('shipsimple.usb-scale.connected.v1'));await page.reload();await page.waitForFunction(()=>window.__usbHidQa.scale.opened===true);ok((await stats()).requests===0&&!await connect.isVisible()&&(await page.locator('#usb-scale-state').innerText())==='Connected','An already-paired single scale reconnects without another chooser even when an older app did not save a connection preference.');
+  await page.evaluate(()=>localStorage.removeItem('shipsimple.usb-scale.connected.v1'));await page.reload();await page.waitForFunction(()=>window.__usbHidQa.scale.opened===true);await boxes();ok((await stats()).requests===0&&!await connect.isVisible()&&(await page.locator('#usb-scale-state').innerText())==='Connected','An already-paired single scale reconnects without another chooser even when an older app did not save a connection preference.');
   ok(await use(0).isDisabled(),'Automatic reconnection does not reuse an old or missing weight.');await send({weight:350});await page.waitForFunction(()=>!document.querySelector('[data-usb-scale-use]').disabled);ok((await use(0).innerText()).includes('3 lb 8 oz'),'A new stable report after automatic reconnect makes the correct weight available.');
   await page.setViewportSize({width:320,height:900});await page.evaluate(()=>{document.documentElement.dataset.counterLarge='true';document.documentElement.dataset.counterTheme='dark';});await page.locator('#usb-scale-panel details summary').click();ok(await page.locator('#usb-scale-panel').evaluate(n=>n.scrollWidth<=n.clientWidth+2),'The connection state and one-click support help fit320px with large text.');
   const unchangedWeights=()=>page.evaluate(()=>[...document.querySelectorAll('#package-boxes input[id*=weight],#weightLb,#weightOz')].map(n=>[n.id,n.value]));const beforeTest=await unchangedWeights();await send({status:3});await page.locator('#usb-scale-test').click();const scaleTest=page.locator('#usb-scale-test-dialog');await scaleTest.waitFor();ok((await scaleTest.innerText()).includes('does not change any shipment weight')&&await page.locator('#usb-scale-test-confirm').isDisabled(),'Test scale opens a clearly read-only check and cannot confirm a moving or missing weight.');

@@ -253,7 +253,7 @@ body.counter-station{background:#f2f5f6;color:var(--ink);font-family:'Segoe UI',
  .fast-counter.counter-station .station-connection{padding:10px 14px;margin-bottom:16px;gap:14px}
  .fast-counter.counter-station .station-connection :is(strong,span){font-size:17px;line-height:1.4}
  .fast-counter.counter-station .station-connection button{font-size:17px;min-height:50px}
- .fast-counter.counter-station :is(.station-step-navigation,.station-step-actions #station-back,.station-step-actions #station-next,.station-step-count){display:none!important}
+ .fast-counter.counter-station .station-step-count{display:none}
  .fast-counter.counter-station .counter-layout{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr) 310px;gap:18px;align-items:start}
  .fast-counter.counter-station :is(.working-area,.package-panel,#package-form){display:contents}
  .fast-counter.counter-station .package-panel>.section-heading{display:none}

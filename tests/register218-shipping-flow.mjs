@@ -12,11 +12,23 @@ async page=>{
   await call(a,'/api/unlock',{pin:'824691'});const settings=await call(a,'/api/register/settings',{requestId:crypto.randomUUID(),expectedRevision:0,taxRules:Object.fromEntries(['products','packing','postage','services'].map(k=>[k,{exempt:true}]))});if(settings.status!==200)throw Error(JSON.stringify(settings));await call(a,'/api/lock',{});
   for(const [i,p]of pages.entries()){await call(p,'/api/unlock',{pin:'824691'});const r=await call(p,'/api/register/till/open',{requestId:crypto.randomUUID(),openingCashCents:[5000,2000,1000][i]});if(r.status!==200)throw Error(JSON.stringify(r));await call(p,'/api/lock',{});}
   const fields={'counter-sender-name':'Synthetic Shipping Sender','counter-sender-phone':'2095550198','counter-sender-street':'123 Example Lane','counter-sender-city':'Modesto','counter-sender-state':'CA','counter-sender-zip':'95354','counter-recipient-name':'Synthetic Shipping Receiver','counter-recipient-phone':'2125550198',destinationStreet:'10 Example Street',destinationCity:'New York',destinationState:'NY',destination:'10001',weightLb:'2',weightOz:'8',length:'12',width:'9',height:'6'};
-  for(const[id,value]of Object.entries(fields))await a.locator('#'+id).fill(value);
+  for(const[id,value]of Object.entries(fields)){if(id==='weightLb')await a.locator('#station-step-2').click();await a.locator('#'+id).fill(value);}
   await a.locator('#add-package-box').click();for(const[key,value]of Object.entries({weightLb:'5',weightOz:'0',length:'18',width:'13',height:'10'}))await a.locator('#box-2-'+key).fill(value);
-  const values=async p=>p.evaluate(()=>Object.fromEntries(['counter-sender-name','counter-sender-phone','counter-sender-street','counter-recipient-name','counter-recipient-phone','destinationStreet','destinationCity','destinationState','destination','weightLb','weightOz','box-2-weightLb','box-2-length'].map(id=>[id,document.getElementById(id).value]))),before=await values(a);
-  await a.locator('#staff-switch').click();await sign(a,'Shipping Blair','135790');ok(JSON.stringify(await values(a))===JSON.stringify(before),'Switching employee mid-entry keeps both addresses, phones and unequal two-box measurements');
-  await a.locator('.rate-option .select-quote').first().waitFor();await a.locator('.rate-option .select-quote').first().click();await a.locator('#ordinary-parcel').check();await a.locator('#fast-cash-received').waitFor();const prepared=await stats(),job=prepared.jobs[0];ok(prepared.buys===0&&prepared.spools.length===0&&job.packageCount===2,'Preparing the two-box quote saves details without buying or printing');
+  const values=p=>p.evaluate(async()=>({
+   addresses:Object.fromEntries(['counter-sender-name','counter-sender-phone','counter-sender-street','counter-recipient-name','counter-recipient-phone','destinationStreet','destinationCity','destinationState','destination'].map(id=>[id,document.getElementById(id).value])),
+   boxes:(await import('/packages-ui.mjs')).getPackageInputs()
+  })),before=await values(a);
+  const draft=a.locator('#shipment-draft');
+  await a.locator('#shipment-draft-status').getByText('Draft saved',{exact:true}).waitFor();
+  await a.locator('#staff-switch').click();await sign(a,'Shipping Blair','135790');
+  ok(await a.locator('#counter-recipient-name').inputValue()===''&&await a.locator('#package-boxes>.package-box').count()===1,'Another employee cannot see the first employee’s unfinished shipping details');
+  await a.locator('#staff-switch').click();await sign(a,'Shipping Alex','246810');
+  await draft.getByRole('button',{name:'Continue shipment',exact:true}).click();
+  const reviewDraft=draft.getByRole('button',{name:'Check details & get current prices',exact:true});
+  await reviewDraft.waitFor();
+  ok(JSON.stringify(await values(a))===JSON.stringify(before),'The original employee can recover both addresses, phones and unequal two-box measurements after switching');
+  await reviewDraft.click();
+  await a.locator('#station-step-3').click();await a.locator('.rate-option .select-quote').first().waitFor();await a.locator('.rate-option .select-quote').first().click();await a.locator('#ordinary-parcel').check();await a.locator('#fast-cash-received').waitFor();const prepared=await stats(),job=prepared.jobs[0];ok(prepared.buys===0&&prepared.spools.length===0&&job.packageCount===2,'Preparing the two-box quote saves details without buying or printing');
   await a.locator('#fast-cash-received').fill('150.00');const firstCart=(await call(a,'/api/register/carts')).body.carts.find(x=>x.lines.some(l=>l.shipping?.shipmentId===job.id));ok(firstCart.totalCents===12000,'Two boxes receive one $100 carrier cost plus one 20 percent markup');
   await a.locator('[data-shipping-session-action="staff-lock"]').click();await sign(a,'Shipping Casey','369852');await a.locator('#checkout-dialog').waitFor({state:'visible'});await a.locator('#fast-cash-received').waitFor();ok(await a.locator('#fast-cash-received').inputValue()==='150.00','Shipping resumes after PIN entry with the unsubmitted cash amount intact');ok((await stats()).jobs.length===1&&(await call(a,'/api/register/carts')).body.carts.filter(x=>x.lines.some(l=>l.shipping?.shipmentId===job.id)).length===1,'Employee switch keeps one original prepared shipment and one exact unpaid cart');
   // Controlled expiry boundary: the actual server session signs out, then only

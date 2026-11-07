@@ -4,10 +4,15 @@ async page=>{
  const stats=()=>page.evaluate(async()=>await fetch('/api/audit270-intl').then(r=>r.json())),read=()=>page.evaluate(async()=>({customs:(await import('/customs-entry.mjs')).getCustomsInput(),screen:(await import('/customs-entry.mjs')).getContentsScreeningInput()}));
  try{
   await page.setViewportSize({width:1440,height:1000});await page.goto(f.origin+'/');await page.locator('#staff-entry-person').selectOption(f.person.id);await page.locator('#staff-entry-pin').fill(f.person.pin);await page.locator('#staff-entry-submit').click();await page.locator('#staff-entry-dialog').waitFor({state:'hidden'});
-  await page.locator('#fast-sender-search').fill('Returning');await page.locator('.fast-sender-choice').first().click();await page.locator('#counter-customer-search').fill('Returning Sample Recipient');await page.locator('#counter-customer-search-suggestions [role=option]').first().click();await page.locator('#country').selectOption('CA');
-  for(const[id,value]of Object.entries({destinationStreet:'123 Synthetic Canadian Road',destinationCity:'Toronto',destinationState:'ON',destination:'M5V3L9',weightLb:'2',weightOz:'0',length:'12',width:'9',height:'6'}))await page.locator('#'+id).fill(value);
+  await page.locator('.people-sender .cs-address-lookup > summary').click();
+  await page.locator('#fast-sender-search').fill('Returning');await page.locator('.fast-sender-choice').first().click();
+  await page.locator('.people-recipient .cs-address-lookup > summary').click();
+  await page.locator('#counter-customer-search').fill('Returning Sample Recipient');await page.locator('#counter-customer-search-suggestions [role=option]').first().click();await page.locator('#country').selectOption('CA');
+  for(const[id,value]of Object.entries({destinationStreet:'123 Synthetic Canadian Road',destinationCity:'Toronto',destinationState:'ON',destination:'M5V3L9'}))await page.locator('#'+id).fill(value);
+  await page.locator('#station-next').click();
+  for(const[id,value]of Object.entries({weightLb:'2',weightOz:'0',length:'12',width:'9',height:'6'}))await page.locator('#'+id).fill(value);
   await page.locator('#itemized-customs').waitFor();ok(await page.locator('#itemized-customs-title').innerText()==='International customs','The complete strict app exposes international customs for a Canadian destination.');
-  await page.locator('#contents-review').click();await page.locator('#contents-category-batteries').check();await page.locator('#destination').press('Enter');
+  await page.locator('#contents-review').click();await page.locator('#contents-category-batteries').check();await page.locator('#station-find-prices').click();
   ok((await read()).screen.answer==='review','A restricted battery answer remains a distinct review state.');ok((await stats()).buys===0&&Object.keys((await stats()).register.sales).length===0,'Restricted-content review never purchases labels or records payment.');
   await page.locator('#contents-ordinary').click();await page.locator('#customs-reason').selectOption('GIFT');await page.locator('#customs-use-sender').click();const first=page.locator('.customs-entry-box').first();
   for(const[suffix,value]of Object.entries({description:'Cotton shirts',quantity:'1',value:'10.25',weight:'4.001',hs:'610910'}))await first.locator('input[id$="-'+suffix+'"]').fill(value);await first.locator('select[id$="-country"]').selectOption('US');
@@ -15,7 +20,7 @@ async page=>{
   ok((await read()).customs.confirmed===true,'The actual app keeps an explicit checked customs declaration.');
   await page.locator('#add-package-box').click();for(const[id,value]of Object.entries({weightLb:'5',weightOz:'0',length:'18',width:'13',height:'10'}))await page.locator('#box-2-'+id).fill(value);const second=page.locator('.customs-entry-box').nth(1);await second.getByRole('button',{name:'Copy items from Box 1',exact:true}).click();
   ok((await read()).customs.boxes.length===2&&(await read()).customs.boxes[1].items[0].description==='Cotton shirts','Each physical box keeps its own customs item list after explicit copy.');ok(!(await read()).customs.confirmed&&!(await read()).customs.exportConfirmed,'Adding and copying a second box clears both prior approvals.');
-  await second.locator('input[id$="-value"]').fill('22.00');await page.locator('#customs-export-confirmed').check();await page.locator('#customs-check').check();await page.locator('#destination').press('Enter');await page.locator('.rate-option .select-quote').first().waitFor();
+  await second.locator('input[id$="-value"]').fill('22.00');await page.locator('#customs-export-confirmed').check();await page.locator('#customs-check').check();await page.locator('#station-find-prices').click();await page.locator('.rate-option .select-quote').first().waitFor();
   ok((await page.locator('#rate-options').innerText()).includes('all 2 boxes'),'International comparison prices the entire two-box group.');ok((await stats()).buys===0,'Finding international rates does not buy postage.');
   await page.evaluate(async()=>await fetch('/api/audit270-intl/prepare-unavailable',{method:'POST'}));await page.locator('.rate-option .select-quote').first().click();await page.locator('#checkout-error').waitFor();
   ok(await page.locator('#prepare-shipment').isVisible()&&await page.locator('#recipient-phone').isVisible(),'A failed fast preparation falls back to visible shipping details and Continue rather than an empty cash pane.');
