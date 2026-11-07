@@ -56,7 +56,7 @@ Backups stop safely if a label purchase/hold is unresolved, records are still be
 ## Recover on this PC or a replacement PC
 
 1. Install/open the local Windows counter. Set up manager access first if this is a new installation.
-2. Unlock **Backups & recovery → Restore an older backup - manager only**. Select the encrypted `.shipbackup` file and enter its backup password.
+2. In **All tools → Store settings → Reports & backups → Backups & restore**, open **Restore store records from a backup**. Select the encrypted `.shipbackup` file and enter its backup password.
 3. Choose **Check this backup** and review its date and shipment/report counts. Changing the selected file or phrase clears that inspection.
 4. Explicitly confirm recovery, then choose **Use this backup after restart**. This stages and verifies an encrypted recovery copy. It does not immediately overwrite the running records.
 5. Wait for the ready message. **Restart this Windows PC**, then open ShipSimple from its shortcut. Closing only the browser tab does not restart the local service.

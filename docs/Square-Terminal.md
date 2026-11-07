@@ -15,15 +15,15 @@ In **Square Terminal** settings, choose **Try a test payment**, enter your Squar
 
 ## Take a payment
 
-1. Review the total in the full **Register** and choose **Square Terminal**. From shipping, open the register with **Other payment or add shop items**.
+1. Review the total in **Register** and choose **Pay by card**. From shipping, open the register with **Other payment or add shop items**.
 2. Ask the customer to follow the prompts on the Terminal. Leave the sale open until ShipSimple confirms payment and shows the receipt. If the connection drops or the register restarts, reopen the sale and check the existing payment before trying again.
 3. For shipping, continue to the labels after the receipt appears.
 
-Use one card payment for the full register total. For an invoice installment or a mailbox charge, open the saved charge and choose **Pay in register**, then **Square Terminal**. ShipSimple applies the exact saved receipt to the original charge when you return to it. If the card payment is interrupted, open the unfinished sale before taking another payment.
+Use one card payment for the full register total. From a saved invoice, enter the amount and choose **Open register & take payment**. For a mailbox charge, choose **Pay in register**. In the register, choose **Pay by card**. ShipSimple applies the exact saved receipt to the original charge. If the card payment is interrupted, open the unfinished sale before taking another payment.
 
 To refund a card sale, open **Saved sales**, find the receipt, and choose **Return or refund items**. Enter the quantities and reason, then choose **Refund original card**. The refund goes to the original payment method after Square confirms it. If the refund needs a check, return to that receipt and choose **Check card refund**. A refund made in Square Dashboard needs separate owner review in **Close the day**. Carrier postage cancellation is a separate step. [Square refunds](https://developer.squareup.com/reference/square/refunds-api)
 
-If a sale remains on hold, use **Check card payment** in **Unfinished sales**. The owner can unlock access and check it from another register on the same shared store. ShipSimple saves a confirmed payment under the original register and employee. If Square access expired, reconnect the original Square location in Store settings. A checkout that times out can still complete, so check its status before taking another payment. [Square timeout and cancellation](https://developer.squareup.com/docs/terminal-api/square-terminal-payments#checkout-request-timeout-cancellation)
+If a sale remains on hold, open **Unfinished sales** and choose **Check card payment**. At another register on the same shared store, the owner can choose **Unlock to check payment**, then **Check card payment**. ShipSimple saves a confirmed payment under the original register and employee. If Square access expired, reconnect the original Square location in Store settings. A checkout that times out can still complete, so check its status before taking another payment. [Square timeout and cancellation](https://developer.squareup.com/docs/terminal-api/square-terminal-payments#checkout-request-timeout-cancellation)
 
 ## Link an existing Square mailbox subscription
 

@@ -12,14 +12,22 @@ async page=>{
  stage='label import';await page.locator('#operations-dialog .ops-close').click();if(!await page.locator('#station-returns').isVisible())await page.locator('#fast-more-tools > summary').click();await page.locator('#station-returns').click();await page.locator('#rd-label').click();await page.locator('#rd-import').click();await page.locator('#imported-labels-dialog').waitFor();await page.locator('#il-file').setInputFiles({name:'SAMPLE-two-Code128-labels.pdf',mimeType:'application/pdf',buffer:Buffer.from(fixture.pdfBase64,'base64')});await page.waitForFunction(()=>document.getElementById('imported-labels-dialog').getAttribute('aria-busy')==='false');
  ok(await page.locator('.il-label-pages canvas').count()===2,'Actual return label importer renders both original Code128 PDF pages');ok(await page.locator('.il-label-pages canvas').evaluateAll(nodes=>nodes.every(n=>n.width===812&&n.height===1218)),'Imported Code128 pages keep exact203dpi4x6bitmapgeometry');
  for(let i=0;i<2;i++){const downloadPromise=page.waitForEvent('download');await page.evaluate(index=>{const canvas=document.querySelectorAll('.il-label-pages canvas')[index],a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='sample-raster-'+index+'.png';a.click();},i);const download=await downloadPromise;await download.saveAs('output/playwright/returns-label-proof-native-raster-'+(i+1)+'.png');}
- const before=await page.evaluate(async()=>await(await fetch('/api/qa-label-proof/status')).json());ok(before.prints===0,'Importing and rendering real barcode pixels never auto-prints');await page.locator('#il-print').click();await page.waitForFunction(()=>document.getElementById('imported-labels-dialog').getAttribute('aria-busy')==='false');const after=await page.evaluate(async()=>await(await fetch('/api/qa-label-proof/status')).json());ok(after.prints===2,'One explicit imported-label print queues bothpages through actualAPI and fakeWindows boundary');ok(await page.locator('#il-print').isDisabled(),'A second full-label-group copy stays blocked until physicalqueuecheck');
- stage='match printed pages';
+ const stats=()=>page.evaluate(async()=>await(await fetch('/api/qa-label-proof/status')).json());
+ ok((await stats()).prints===0,'Importing and rendering real barcode pixels never auto-prints');
+ stage='match pages before printing';
+ await page.locator('#il-print').click();
+ ok((await stats()).prints===0&&await page.locator('#il-match-page-1').getAttribute('aria-invalid')==='true','Printing with blank matches focuses the first page and queues nothing');
  const [first,second]=fixture.labelTrackingNumbers;
  await page.locator('#il-match-page-1').fill(first);
  await page.locator('#il-match-page-2').fill(first);
- await page.locator('#il-use-matches').click();
- ok(await page.locator('#il-match-page-2').getAttribute('aria-invalid')==='true','The same number cannot be entered for two label pages');
+ await page.locator('#il-print').click();
+ ok((await stats()).prints===0&&await page.locator('#il-match-page-2').getAttribute('aria-invalid')==='true','The same number cannot be printed for two label pages');
  await page.locator('#il-match-page-2').fill(second);
+ await page.locator('#il-print').click();
+ await page.waitForFunction(()=>document.getElementById('imported-labels-dialog').getAttribute('aria-busy')==='false');
+ ok((await stats()).prints===2,'One explicit match and print queues both pages through the real API and fake Windows boundary');
+ ok(await page.locator('#il-print').isDisabled(),'A second full label group stays blocked until staff check the printer');
+ ok(await page.locator('#il-match-page-1').inputValue()===first&&await page.locator('#il-match-page-2').inputValue()===second,'Printing keeps the reviewed match for each preview');
  await page.locator('#il-use-matches').click();
  await page.locator('#imported-labels-dialog').waitFor({state:'hidden'});
  ok((await page.locator('#rd-boxes li').first().innerText()).includes(first)&&(await page.locator('#rd-boxes li').nth(1).innerText()).includes('Page 2'),'Each reviewed page returns to its own box and tracking number');

@@ -94,6 +94,17 @@ test('a saved offsite copy checks the exact encrypted file and keeps settings pr
   assert.equal(saved.includes(destination.password),false);
   const restart=await createBackupService(options);
   assert.deepEqual(restart.offsiteStatus().checked,checked.checked);
+  const remoteName=[...objects.keys()][0],mismatch=Buffer.alloc(saved.length,5);
+  objects.set(remoteName,mismatch);
+  assert.equal((await service.copyOffsite({},access)).current,false);
+  const failed=await completed();
+  assert.equal(failed.current,false);
+  assert.equal(failed.checked,null);
+  assert.match(failed.error,/differs from the saved backup/);
+  assert.deepEqual(objects.get(remoteName),mismatch);
+  const afterFailure=await createBackupService(options);
+  assert.equal(afterFailure.offsiteStatus().current,false);
+  assert.equal(afterFailure.offsiteStatus().checked,null);
   const next=await service.create();
   assert.notEqual(next.id,original.id);
   assert.equal(service.offsiteStatus().current,false);

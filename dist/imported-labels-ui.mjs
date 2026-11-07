@@ -38,7 +38,7 @@ export function initImportedLabels({api,getContext}={}){
   note.retryAllowed=true;message('No saved print result is visible yet. Nothing was sent again. Check the printer, then check again or retry the original print request.',{error:true});if(await refreshList(scope))render(scope);
  }
  function render(scope=view){
-  if(!current(scope))return;clearPrivateDom();body.append(el('p','Use a label already supplied by the carrier or customer. Choose the file, check it, then print.','il-copy'));
+  if(!current(scope))return;clearPrivateDom();body.append(el('p',scope.onMatched?'Choose the customer’s label file. Match each page to the tracking number on it, then print or return to the boxes.':'Use a label already supplied by the carrier or customer. Choose the file, check it, then print.','il-copy'));
   const note=pending.get(scope.owner);
   if(note){const panel=el('section',undefined,'il-choice');panel.append(el('h3',note.kind==='upload'?'Check your earlier label':'Check your earlier print result'),el('p','The earlier reply was not confirmed here. Check the saved original first. Nothing retries automatically.','il-copy'),button(note.kind==='upload'?'Check earlier saved label':'Check earlier print result',()=>run(s=>recover(s,note),scope)));
    if(note.retryAllowed){let checked;if(note.kind==='print'){const label=el('label',undefined,'il-check');checked=el('input');checked.type='checkbox';label.append(checked,el('span','I checked the Windows queue and physical labels. Finish only the original print request.'));panel.append(label);}const retry=button(note.kind==='upload'?'Retry saving the same file':'Retry original print request',()=>run(async s=>{if(checked&&!checked.checked)return;const result=await call(note.kind==='upload'?'':'/'+note.labelId+'/print',note.payload);if(current(s))await accept(s,note,result);},scope));retry.disabled=!!checked;checked?.addEventListener('change',()=>retry.disabled=!checked.checked);panel.append(retry);}body.append(panel);}
@@ -53,7 +53,24 @@ export function initImportedLabels({api,getContext}={}){
  function prepare(file,scope){return run(async s=>{message('Preparing your label…');const prepared=await prepareImportedLabel(file,{dpi:state?.printer?.dpi||203});if(!current(s))return;const requestId=crypto.randomUUID(),note=remember(s,{kind:'upload',labelId:requestId,requestId,payload:{requestId,...prepared}}),result=await call('',note.payload);if(current(s))await accept(s,note,result);},scope);}
  function renderSaved(scope){
   const record=saved,section=el('section',undefined,'il-result'),preview=el('div',undefined,'il-label-pages');
-  const matching=typeof scope.onMatched==='function'&&!pending.has(scope.owner)&&record.status!=='printing',matchInputs=[];
+  const forReturn=typeof scope.onMatched==='function',matching=forReturn&&!pending.has(scope.owner)&&record.status!=='printing',matchInputs=[];
+  const savedMatches=scope.returnMatch?.id===record.id?scope.returnMatch.pages:[];
+  function useMatches(){
+   if(!matching||!current(scope)||busy||pending.has(scope.owner))return false;
+   const pages=[],seen=new Set();
+   for(const [index,input]of matchInputs.entries()){
+    const value=classifyReturnTracking(input.value);
+    if(value.kind!=='tracking'||seen.has(value.normalized)){
+     message(value.kind==='tracking'?'Each page needs a different tracking number.':'Scan or type the tracking number shown on page '+(index+1)+'.',{error:true});
+     input.setAttribute('aria-invalid','true');input.focus();return false;
+    }
+    seen.add(value.normalized);pages.push({pageNumber:index+1,trackingNumber:value.normalized});
+   }
+   const match={id:record.id,sha256:record.originalSha256,pages},problem=scope.onMatched(match);
+   if(problem){message(problem,{error:true});return false;}
+   scope.returnMatch=match;
+   return true;
+  }
   for(const [index,page]of record.pages.entries()){
    const figure=el('figure'),canvas=drawImportedBitmap(page),pageNumber=index+1;
    canvas.setAttribute('role','img');canvas.setAttribute('aria-label',`Label preview ${pageNumber} of ${record.pageCount}`);
@@ -61,39 +78,33 @@ export function initImportedLabels({api,getContext}={}){
    if(matching){
     const label=el('label',`Tracking number on page ${pageNumber}`,'il-choice'),input=el('input');
     input.id='il-match-page-'+pageNumber;input.type='text';input.maxLength=150;input.autocomplete='off';input.spellcheck=false;
+    input.value=savedMatches[index]?.trackingNumber||'';
     input.addEventListener('input',()=>input.removeAttribute('aria-invalid'));
     input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();(matchInputs[index+1]||document.getElementById('il-use-matches'))?.focus();}});
     label.append(input);figure.append(label);matchInputs.push(input);
    }
    preview.append(figure);
   }
-  const details=el('div');details.append(el('h3','2. Check the label'),el('p',record.filename),el('p','Check the address, barcode and every page. The complete page prints at 4 × 6 inches without stretching or cropping.'));
+  const details=el('div');details.append(el('h3',forReturn?'2. Check and match each label':'2. Check the label'),el('p',record.filename),el('p','Check the address, barcode and every page. The complete page prints at 4 × 6 inches without stretching or cropping.'));
+  if(matching)details.append(el('p','Scan or type the tracking number under each preview. Check the number on every page.','il-muted'),el('h3','3. Print or go back to the return'));
   if(record.status!=='ready')details.append(el('p',record.status==='queued'?'Sent to the Windows queue. Check the physical labels before attaching them.':record.status==='printing'?'This group is being sent to Windows. Wait for the result before requesting another copy.':'The last print result needs attention. Check the Windows queue and every physical label. Nothing retries automatically.','il-note-strong'));
   const needsCheck=record.requiresQueueCheck===true;let checked;
   if(needsCheck){const label=el('label',undefined,'il-check');checked=el('input');checked.type='checkbox';checked.id='il-queue-checked';label.append(checked,el('span','I checked the Windows queue and the physical printer. I need another copy of every label shown.'));details.append(label);}
-  const print=button(needsCheck?`Print ${record.pageCount===1?'another copy':'all labels again'}`:`Print ${record.pageCount===1?'on Zebra':`all ${record.pageCount} labels on Zebra`}`,()=>run(async s=>{
-   if(pending.has(s.owner))throw Error('Check the earlier saved result before another print.');if(needsCheck&&!checked.checked)throw Error('Check the Windows queue and printer before making another copy.');
-   const requestId=crypto.randomUUID(),note=remember(s,{kind:'print',labelId:record.id,requestId,payload:{requestId,confirmed:true,reprint:needsCheck,printerChecked:checked?.checked===true}}),answer=await call('/'+record.id+'/print',note.payload);if(current(s))await accept(s,note,answer);
-  },scope),'il-button il-primary');print.id='il-print';const blocked=()=>!state?.printer?.ready||record.status==='printing'||pending.has(scope.owner)||needsCheck&&!checked?.checked;print.disabled=blocked();checked?.addEventListener('change',()=>print.disabled=blocked());
-  const actions=el('div',undefined,'il-actions');actions.append(print,button('Choose a different label',()=>{if(!current(scope))return;saved=null;message('');render(scope);document.getElementById('il-file')?.focus();}));details.append(actions,el('p','Check the physical label before using it. Importing a file does not buy postage or verify the label’s validity.','il-muted'));
+  const printText=needsCheck?`Print ${record.pageCount===1?'another copy':'all labels again'}`:forReturn?`Match and print ${record.pageCount===1?'label':record.pageCount+' labels'}`:`Print ${record.pageCount===1?'on Zebra':`all ${record.pageCount} labels on Zebra`}`;
+  const print=button(printText,()=>{
+   if(forReturn&&!useMatches())return;
+   return run(async s=>{
+    if(pending.has(s.owner))throw Error('Check the earlier saved result before another print.');if(needsCheck&&!checked.checked)throw Error('Check the Windows queue and printer before making another copy.');
+    const requestId=crypto.randomUUID(),note=remember(s,{kind:'print',labelId:record.id,requestId,payload:{requestId,confirmed:true,reprint:needsCheck,printerChecked:checked?.checked===true}}),answer=await call('/'+record.id+'/print',note.payload);if(current(s))await accept(s,note,answer);
+   },scope);
+  },'il-button il-primary');print.id='il-print';const blocked=()=>!state?.printer?.ready||record.status==='printing'||pending.has(scope.owner)||needsCheck&&!checked?.checked;print.disabled=blocked();checked?.addEventListener('change',()=>print.disabled=blocked());
+  const actions=el('div',undefined,'il-actions');actions.append(print);
   if(matching){
-   details.append(el('h3','3. Match the labels to the return'),el('p','Scan or type the tracking number under its matching preview. Check the number on every page before continuing.','il-muted'));
-   const use=button('Use these page matches',()=>{
-    if(!current(scope)||busy||pending.has(scope.owner))return;
-    const pages=[],seen=new Set();
-    for(const [index,input]of matchInputs.entries()){
-     const value=classifyReturnTracking(input.value);
-     if(value.kind!=='tracking'||seen.has(value.normalized)){
-      message(value.kind==='tracking'?'Each page needs a different tracking number.':'Scan or type the tracking number shown on page '+(index+1)+'.',{error:true});
-      input.setAttribute('aria-invalid','true');input.focus();return;
-     }
-     seen.add(value.normalized);pages.push({pageNumber:index+1,trackingNumber:value.normalized});
-    }
-    const problem=scope.onMatched({id:record.id,sha256:record.originalSha256,pages});
-    if(problem){message(problem,{error:true});return;}
-    dialog.close();
-   },'il-button il-primary');use.id='il-use-matches';details.append(use);
+   const use=button(savedMatches.length?'Back to return with these matches':'Use these matches without printing',()=>{if(useMatches())dialog.close();});
+   use.id='il-use-matches';actions.append(use);
   }
+  actions.append(button('Choose a different label',()=>{if(!current(scope))return;saved=null;message('');render(scope);document.getElementById('il-file')?.focus();}));
+  details.append(actions,el('p','Check the physical label before using it. Importing a file does not buy postage or verify the label’s validity.','il-muted'));
   const original=el('details',undefined,'il-original');original.append(el('summary','Save a copy of the original file'),button('Download original file',()=>run(async s=>{const result=await call('/'+record.id+'/original',undefined,'GET');if(!current(s))return;const bytes=Uint8Array.from(atob(result.dataBase64),char=>char.charCodeAt(0));if(!current(s))return;const url=URL.createObjectURL(new Blob([bytes],{type:result.mime}));urls.add(url);try{if(!current(s))return;const a=el('a');a.href=url;a.download=result.filename;a.click();}finally{urls.delete(url);URL.revokeObjectURL(url);}},scope)));details.append(original);section.append(preview,details);body.append(section);
  }
  async function open(options={}){

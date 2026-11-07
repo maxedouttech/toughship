@@ -1,4 +1,4 @@
-SHIPSIMPLE 2.43.0 — STAFF GUIDE
+SHIPSIMPLE 2.44.1 — STAFF GUIDE
 
 START YOUR SHIFT
 Choose your name and enter your personal PIN. Check the name at the top.

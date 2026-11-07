@@ -43,7 +43,7 @@ function details(title, rows) {
   return result;
 }
 
-export function initStoreDayCloseout({api, getContext, openBookkeeping} = {}) {
+export function initStoreDayCloseout({api, getContext, openBookkeeping, onUnlock} = {}) {
   const dialog = el('dialog', undefined, 'sdc-dialog');
   dialog.id = 'store-day-closeout-dialog';
   dialog.setAttribute('aria-labelledby', 'sdc-title');
@@ -78,7 +78,14 @@ export function initStoreDayCloseout({api, getContext, openBookkeeping} = {}) {
     clearTimeout(expiry);
     if (!owns()) {
       clear();
-      status.textContent = 'Unlock Store settings with the owner PIN, then open Close the day again.';
+      if (state()?.staff?.signInRequired) {
+        status.textContent = 'Sign in as an employee, then open Close the day again.';
+      } else if (!privateViewAllowed(state(), {capability: 'cost_view'})) {
+        status.textContent = 'This employee cannot see the closeout. Ask the owner or switch to an authorized employee.';
+      } else {
+        status.textContent = 'Use the owner PIN to see drawer counts, Square deposits, and carrier bills.';
+        if (onUnlock) main.append(button('Unlock closeout', onUnlock, true));
+      }
       return;
     }
     const next = Math.min(state()?.manager?.expiresAt || Infinity, state()?.staff?.current?.expiresAt || Infinity);
@@ -113,7 +120,10 @@ export function initStoreDayCloseout({api, getContext, openBookkeeping} = {}) {
     const square = card('Square payments & deposits', 'register', 'Compare this day’s ShipSimple receipts with deposits Square reports for the connected location.');
     square.append(amounts([['Card payments saved', data.card.paymentsCents], ['Card refunds saved', data.card.refundsCents]]));
     if (data.card.pendingPayments || data.card.pendingRefunds) {
-      square.append(el('p', `${data.card.pendingPayments} payments and ${data.card.pendingRefunds} refunds started on this date still need a check. Open Unfinished sales for payments or Saved sales for refunds.`, 'sdc-attention'));
+      const pending = [];
+      if (data.card.pendingPayments) pending.push(`${data.card.pendingPayments} ${data.card.pendingPayments === 1 ? 'payment' : 'payments'} in Unfinished sales`);
+      if (data.card.pendingRefunds) pending.push(`${data.card.pendingRefunds} ${data.card.pendingRefunds === 1 ? 'refund' : 'refunds'} in Saved sales`);
+      square.append(el('p', `Still to check: ${pending.join(' and ')}.`, 'sdc-attention'));
     }
     if (data.square.status === 'disconnected') square.append(el('p', 'Connect a live Square location in Store settings to check deposits.', 'sdc-empty'));
     else square.append(button(data.square.status === 'checked' ? 'Check Square again' : 'Check Square deposits', () => load(data.day, true), true));
@@ -151,7 +161,7 @@ export function initStoreDayCloseout({api, getContext, openBookkeeping} = {}) {
     const grid = el('div', undefined, 'sdc-grid');
     grid.append(drawers, square, carrier);
     main.append(tools, grid);
-    if (openBookkeeping) main.append(button('Open bookkeeper export', () => { clear(); dialog.close(); openBookkeeping(); }));
+    if (openBookkeeping) main.append(button('Open bookkeeper export', () => { clear(); dialog.close(); openBookkeeping(data.day); }));
   }
 
   async function load(day, square = false) {

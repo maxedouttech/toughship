@@ -8,7 +8,8 @@ import {promisify} from 'node:util';
 import path from 'node:path';
 import {signReviewedRelease} from '../scripts/release/sign-release.mjs';
 import {checkSignedRelease} from '../scripts/release/verify-signed-release.mjs';
-import {releaseDigest,releaseFileByteLimit,RELEASE_LIMITS} from '../lib/release-manifest.mjs';
+import {releaseDigest,releaseFileByteLimit,releaseRelative,RELEASE_LIMITS} from '../lib/release-manifest.mjs';
+import {readRunningRelease} from '../lib/release-compatibility.mjs';
 import {releaseFixture} from './cluster-update-r04-fixture.mjs';
 
 test('the Windows runtime exception applies to the exact supported file only',()=>{
@@ -17,15 +18,27 @@ test('the Windows runtime exception applies to the exact supported file only',()
   assert.equal(releaseFileByteLimit('runtime/node.exe.extra'),RELEASE_LIMITS.fileBytes);
 });
 
+test('scoped vendor license names are allowed while unsafe Windows paths are rejected',()=>{
+  const vendorLicense='lib/mailbox-forms-vendor/node_modules_@cantoo_pdf-lib-LICENSE.md';
+  assert.equal(releaseRelative(vendorLicense),vendorLicense);
+  for(const unsafe of ['../@vendor','lib/@vendor.','lib/CON.@vendor','lib/@vendor:stream','lib\\@vendor']){
+    assert.throws(()=>releaseRelative(unsafe),{code:'RELEASE_PATH_INVALID'});
+  }
+});
+
 test('the publisher signs only an approved matching Windows archive and separate public trust verifies its large runtime', {skip:process.platform!=='win32'},async t=>{
   const root=await mkdtemp(path.join(tmpdir(),'shipsimple-release-signing-'));
   t.after(async()=>{assert.equal(path.dirname(path.resolve(root)),path.resolve(tmpdir()));assert.match(path.basename(root),/^shipsimple-release-signing-/);await rm(root,{recursive:true,force:true});});
   const extractedDirectory=path.join(root,'ShipSimple'),runtime=path.join(extractedDirectory,'runtime','node.exe');
-  const release=await releaseFixture(extractedDirectory);
+  await releaseFixture(extractedDirectory);
   await mkdir(path.dirname(runtime));
   await writeFile(runtime,'SYNTHETIC runtime bytes');
   await truncate(runtime,65*1024*1024);
-  const relative=['server.mjs','package.json','lib/app-version.mjs','dist/index.html','windows/launcher.mjs','runtime/node.exe'];
+  const vendorLicense='lib/mailbox-forms-vendor/node_modules_@cantoo_pdf-lib-LICENSE.md';
+  await mkdir(path.join(extractedDirectory,path.dirname(vendorLicense)));
+  await writeFile(path.join(extractedDirectory,vendorLicense),'SYNTHETIC scoped vendor license');
+  const release=await readRunningRelease({root:extractedDirectory,version:'9.4.1'});
+  const relative=['server.mjs','package.json','lib/app-version.mjs','dist/index.html','windows/launcher.mjs','runtime/node.exe',vendorLicense];
   const sums=await Promise.all(relative.map(async name=>`${releaseDigest(await readFile(path.join(extractedDirectory,name)))}  ${name.replaceAll('/','\\')}`));
   await writeFile(path.join(extractedDirectory,'SHA256SUMS.txt'),'\uFEFF'+sums.join('\r\n')+'\r\n');
   const archivePath=path.join(root,'audited.zip'),auditPath=path.join(root,'audit.json'),manifestPath=path.join(root,'signed.json'),publisherTrustPath=path.join(root,'trusted-publisher.json'),privateKeyPath=path.join(root,'private-key.pem');

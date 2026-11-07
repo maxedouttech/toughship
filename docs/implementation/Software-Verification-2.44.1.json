@@ -1,0 +1,44 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "2.44.1",
+  "recordedAtUtc": "2026-11-07T21:27:57.6290827Z",
+  "scope": "Isolated Windows store trial preview and targeted workflow verification",
+  "baselineVersion": "2.44.0",
+  "baselineArchiveSha256": "9b6e521f3a286d258a6ced51c3f5c4dd88ffba9cbc5fb7aef9eb1c8d5aa30f51",
+  "componentCheckpointOnly": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "evidence": [
+    {
+      "assertions": 15,
+      "phase": "published-baseline",
+      "name": "Installed Square checkout and refund browser"
+    },
+    {
+      "assertions": 10,
+      "phase": "published-baseline",
+      "name": "Installed linked billing browser"
+    },
+    {
+      "assertions": 14,
+      "phase": "changed-source",
+      "name": "Closeout and bookkeeper browser"
+    },
+    {
+      "assertions": 34,
+      "phase": "changed-source",
+      "name": "Returns, tracking and postage browser"
+    },
+    {
+      "assertions": 73,
+      "phase": "changed-source",
+      "name": "Shipping targeted regression"
+    },
+    {
+      "assertions": 10,
+      "phase": "changed-source",
+      "name": "Backup and update targeted regression"
+    }
+  ]
+}
