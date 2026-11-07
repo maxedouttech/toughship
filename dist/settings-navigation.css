@@ -72,6 +72,15 @@
  #manager-dialog.settings-hub .settings-task-panel label{min-width:0;font-size:17px;line-height:1.4}
  #manager-dialog.settings-hub .settings-task-panel :is(button.primary-button,button.secondary-button,button.text-button){display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;max-width:100%;padding:12px 18px;box-sizing:border-box;line-height:1.4;white-space:normal}
  #manager-dialog.settings-hub .settings-task-panel :is(button.primary-button,button.secondary-button,button.text-button)>.ss-icon{margin:0}
+ #manager-dialog.settings-hub .settings-task-panel button.text-button{border:1px solid var(--settings-card-line);border-radius:10px;background:var(--settings-card);margin:10px 0}
+ #manager-dialog.settings-hub .settings-task-panel .carrier-section-actions{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px}
+ #manager-dialog.settings-hub .settings-task-panel .carrier-section-actions>button{margin:0}
+ #manager-dialog.settings-hub .settings-task-panel .checkbox-label{margin:16px 0;gap:12px}
+ #manager-dialog.settings-hub #settings-panel-delivery-checks form>button{margin-top:4px}
+ #manager-dialog.settings-hub #settings-panel-rate-mode>#search-mode:not([hidden]){display:grid!important;gap:12px}
+ #manager-dialog.settings-hub #settings-panel-rate-mode label{margin:0;font-weight:750}
+ #manager-dialog.settings-hub #easypost-setup-status:empty{display:none}
+ #manager-dialog.settings-hub #easypost-setup-status:not(:empty){background:var(--ui-raised);color:var(--ui-text);border:1px solid var(--ui-border);padding:14px 16px;border-radius:10px;font-size:16px;line-height:1.5}
  #manager-dialog.settings-hub .settings-task-panel :is(.field-hint,.rb-help){font-size:16px;line-height:1.5}
  #manager-dialog.settings-hub .settings-task-panel .rb-actions{margin-bottom:16px}
  #manager-dialog.settings-hub .settings-task-panel .connection-form>summary{padding:12px 18px;font-size:17px;line-height:1.4}

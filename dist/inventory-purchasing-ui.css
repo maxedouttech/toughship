@@ -4,3 +4,9 @@ html[data-counter-theme=dark] .ip-dialog{background:#182822;color:#e5eee7;border
 .ip-leave{margin:18px 28px 0;padding:18px;border:2px solid #b18a3b;border-radius:9px;background:#fff4d9;color:#5b4114}.ip-leave[hidden]{display:none}.ip-leave h3{margin:0 0 8px;font-size:22px}.ip-leave p{margin:0 0 14px}.ip-leave .ip-button{margin-right:10px;margin-top:5px}html[data-counter-theme=dark] .ip-leave{background:#493c23;color:#ffedc8;border-color:#c7a766}@media(max-width:850px){.ip-leave{margin:16px 18px 0}}
 
 .ip-head>div:first-child{min-width:0}.ip-head-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px}.ip-current-employee{font-size:16px;margin:7px 0 0!important;line-height:1.35;color:#446259}.ip-head h2{overflow-wrap:anywhere}.ip-dialog .ip-note{overflow-wrap:anywhere}@media(max-width:760px){.ip-head{flex-wrap:wrap}.ip-head>div{width:100%}.ip-head-actions{justify-content:stretch}.ip-head-actions .ip-button{flex:1;min-width:100px}}html[data-counter-theme=dark] .ip-current-employee{color:#c9ddd2}
+
+/* Employee controls remain aligned when a name or action wraps. */
+@media screen{
+ body.cs-shell #ip-dialog>.ip-head>.ip-head-actions{align-items:stretch;align-self:center}
+ body.cs-shell #ip-dialog>.ip-head>.ip-head-actions>.ip-button{display:inline-flex;align-items:center;justify-content:center;margin:0}
+}

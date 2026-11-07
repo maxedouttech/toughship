@@ -19,6 +19,13 @@ function arrangeShippingCounter(){
  const title=document.getElementById('price-title');if(title)title.textContent='Shipping & packing';
  const subtitle=price.querySelector('.receipt-subtitle');if(subtitle)subtitle.textContent='Markup and selected packing included. Before sales tax.';
  const packageTitle=document.querySelector('#station-boxes>.people-package-title');if(packageTitle)packageTitle.textContent='Package details';
+ for(const id of ['counter-sender-street2','destinationStreet2']){
+  const field=document.getElementById(id),label=field?.closest('label'),text=[...(label?.childNodes||[])].find(node=>node.nodeType===Node.TEXT_NODE&&node.textContent.trim());
+  if(!text)continue;const caption=el('span','Apartment / suite (optional)','cs-unit-caption');text.before(caption);text.remove();label.querySelector(':scope>.optional-label')?.remove();
+ }
+ const country=document.getElementById('country'),postal=document.getElementById('destination'),region=document.getElementById('destinationState');
+ const addressPlaceholders=()=>{if(postal)postal.placeholder=country?.value==='US'?'ZIP':'Postal';if(region)region.placeholder=country?.value==='US'?'CA':country?.value==='CA'?'ON':'';};
+ addressPlaceholders();country?.addEventListener('change',addressPlaceholders);
  const connection=document.querySelector('.station-connection'),intro=document.querySelector('main>.intro');if(connection&&intro)intro.append(connection);
 }
 

@@ -264,6 +264,7 @@ html:root body.counter-station.cs-shell .cs-primary-nav>.station-nav-button .cw-
  html:root body.counter-station.cs-shell.fast-counter .people-heading h3{font-size:26px!important;line-height:1.25}
  html:root body.counter-station.cs-shell.fast-counter .people-street-grid,
  html:root body.counter-station.cs-shell.fast-counter .fast-delivery-street{grid-template-columns:minmax(0,3fr) minmax(130px,1fr);gap:16px;margin-bottom:16px}
+ html:root body.counter-station.cs-shell.fast-counter .cs-unit-caption{display:block;line-height:1.35}
  html:root body.counter-station.cs-shell.fast-counter .people-contact-grid,
  html:root body.counter-station.cs-shell.fast-counter .people-recipient>.counter-contact-grid{gap:16px;margin:0 0 16px}
  html:root body.counter-station.cs-shell.fast-counter #customer-search-status:empty{display:none}
@@ -316,6 +317,7 @@ html:root body.counter-station.cs-shell .cs-primary-nav>.station-nav-button .cw-
   html:root body.counter-station.cs-shell.fast-counter .quote-sidebar{grid-column:1;grid-row:4}
  }
  @media(max-width:620px){
+  html:root body.counter-station.cs-shell .toast{top:12px;bottom:auto;max-width:min(480px,calc(100vw - 24px));font-size:15px;line-height:1.45;padding:12px 16px}
   html:root body.counter-station.cs-shell.fast-counter .people-card{padding:18px}
   html:root body.counter-station.cs-shell.fast-counter .people-card .people-heading{padding:16px 18px;margin:-18px -18px 18px}
   html:root body.counter-station.cs-shell.fast-counter .people-heading h3{font-size:23px!important}

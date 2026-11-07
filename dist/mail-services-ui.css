@@ -153,3 +153,9 @@
 }
 
 @media screen{html[data-counter-large=true] body.cs-shell .ms-dialog label{font-size:19px}html[data-counter-large=true] body.cs-shell .ms-dialog :is(.ms-help,.ms-record small,.ms-summary span,.ms-connection-note,.ms-subtitle,.ms-panel-copy){font-size:18px}html[data-counter-large=true] body.cs-shell .ms-dialog :is(.ms-button,.ms-button.ms-small,.ms-tab,input:not([type=checkbox]),select,textarea){font-size:20px;min-height:56px}}
+
+/* Employee actions share a full-height target when a label wraps. */
+@media screen{
+ body.cs-shell #ms-dialog>.ms-heading .ms-heading-actions{align-items:stretch;align-self:center}
+ body.cs-shell #ms-dialog>.ms-heading .ms-heading-actions>.ms-button{margin:0;display:inline-flex;align-items:center;justify-content:center}
+}

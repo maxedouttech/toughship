@@ -1,3 +1,22 @@
 .dw-dialog{width:min(960px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--ui-border,#cddbd5);border-radius:18px;background:var(--ui-surface,#fffefb);color:var(--ui-text,#223e49)}
 .dw-dialog::backdrop{background:#18343f70}.dw-heading,.dw-footer{position:sticky;z-index:2;background:var(--ui-surface,#fffefb);display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 28px}.dw-heading{top:0;border-bottom:1px solid var(--ui-border,#d5dfda)}.dw-heading h2{margin:3px 0 8px;font-size:30px;line-height:1.2}.dw-heading p{margin:0;color:var(--ui-muted,#5f747b);line-height:1.5}.dw-heading .dw-kicker{font-size:11px;font-weight:800;letter-spacing:.09em;color:var(--ui-primary,#176e70)}.dw-heading>button{flex:none}.dw-body{padding:4px 28px 26px;display:grid;gap:24px}.dw-section{display:grid;gap:14px}.dw-section h3{margin:0;font-size:22px}.dw-section>p{margin:0;color:var(--ui-muted,#5f747b);line-height:1.5}.dw-presets{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dw-preset{display:flex;gap:15px;align-items:flex-start;text-align:left;padding:19px;border:2px solid var(--ui-border,#d6dfd9);border-radius:12px;background:var(--ui-soft,#f7f9f4);color:inherit}.dw-preset>svg{flex:none;color:var(--ui-primary,#176e70)}.dw-preset>span{display:grid;gap:6px}.dw-preset strong{font-size:18px}.dw-preset span span{font-size:14px;line-height:1.5;color:var(--ui-muted,#5f747b)}.dw-preset[aria-pressed=true]{border-color:var(--ui-primary,#176e70);background:var(--ui-raised,#e8f3ed);box-shadow:0 0 0 1px var(--ui-primary,#176e70)}.dw-section label{display:grid;gap:8px;font-size:16px;font-weight:700}.dw-section select{width:100%;min-height:50px;padding:10px 13px;border:1px solid var(--ui-border,#c9d9d1);border-radius:8px;background:var(--ui-surface,#fff);color:inherit;font:inherit}.dw-note{display:flex;gap:14px;padding:18px;border-radius:12px;background:var(--ui-soft,#f0f4ed)}.dw-note svg{flex:none;color:var(--ui-primary,#176e70)}.dw-note p{margin:0;line-height:1.6}.dw-message{padding:18px 28px;margin:0;color:var(--ui-primary,#176e70);line-height:1.5}.dw-message[data-error=true]{color:var(--ui-danger,#964f3b)}.dw-help{font-size:13px;line-height:1.6;color:var(--ui-muted,#5f747b)}.dw-footer{bottom:0;border-top:1px solid var(--ui-border,#d5dfda);justify-content:flex-start;flex-wrap:wrap}.dw-leave{margin:0 28px 20px;padding:18px;border:1px solid var(--ui-border,#cbd9d2);border-radius:12px;background:var(--ui-soft,#f1f5ed)}.dw-leave[hidden]{display:none}.dw-leave p{margin:0 0 14px;line-height:1.5}.dw-leave button{margin:0 10px 4px 0}.dw-dialog :focus-visible{outline:3px solid var(--ui-primary,#176e70);outline-offset:3px}
 @media(max-width:650px){.dw-heading,.dw-footer{padding:18px}.dw-heading{align-items:flex-start}.dw-heading h2{font-size:25px}.dw-body{padding:4px 18px 20px}.dw-presets{grid-template-columns:1fr}.dw-preset{padding:16px}.dw-message{padding:16px 18px}.dw-leave{margin-inline:18px}}
+
+/* Scroll the choices rather than letting content show below a floating footer. */
+@media screen{
+ body.cs-shell #daily-workspaces-dialog.dw-dialog[open]{display:flex;flex-direction:column;padding:0;overflow:hidden;max-height:calc(100dvh - 32px)}
+ body.cs-shell #daily-workspaces-dialog>.dw-heading{flex:none;position:relative;top:auto;margin:0;padding:24px 28px}
+ body.cs-shell #daily-workspaces-dialog>.dw-message{flex:none;margin:0;padding:14px 28px}
+ body.cs-shell #daily-workspaces-dialog>.dw-message:empty{display:none}
+ body.cs-shell #daily-workspaces-dialog>.dw-leave{flex:none;max-height:35dvh;overflow:auto}
+ body.cs-shell #daily-workspaces-dialog>.dw-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:20px 28px 28px}
+ body.cs-shell #daily-workspaces-dialog>footer.dw-footer{flex:none;position:relative;bottom:auto;margin:0;padding:20px 28px;gap:12px;flex-direction:row;align-items:stretch;background:var(--ui-surface,#fffefb);border-top:1px solid var(--ui-border,#d5dfda);box-shadow:0 -6px 18px #173c3d0b}
+ body.cs-shell #daily-workspaces-dialog>footer.dw-footer>button{margin:0;min-height:50px}
+ @media(max-width:650px){
+  body.cs-shell #daily-workspaces-dialog>.dw-heading{padding:20px}
+  body.cs-shell #daily-workspaces-dialog>.dw-message{padding:14px 20px}
+  body.cs-shell #daily-workspaces-dialog>.dw-body{padding:18px 20px 24px}
+  body.cs-shell #daily-workspaces-dialog>footer.dw-footer{padding:16px 20px}
+  body.cs-shell #daily-workspaces-dialog>footer.dw-footer>button{flex:1 1 200px}
+ }
+}

@@ -163,3 +163,9 @@ body.counter-station.cs-shell #retail-inventory-dialog[data-inventory-view="migr
 #retail-inventory-dialog[data-inventory-view=editor]>.import-draft-panel{display:none}
 
 .ri-shared-change{margin:0;padding:10px 18px;font-size:16px;line-height:1.4;color:var(--ui-muted,#45616a);border-top:1px solid var(--ui-border,#bad0d4);background:var(--ui-soft,#edf3f2)}
+
+/* Price tags and receiving share one level toolbar, including large text. */
+@media screen{
+ body.cs-shell #retail-inventory-dialog .ri-stock-jobs{align-items:stretch}
+ body.cs-shell #retail-inventory-dialog .ri-stock-jobs>.ri-button{align-self:stretch;margin:0}
+}

@@ -5,3 +5,9 @@
 .cp-dialog .cp-warning{background:#fff8e9;color:#674d1c;border-color:#c6a356}.cp-dialog .cp-warning :is(h3,p){color:inherit}
 html[data-counter-theme=dark] .cp-dialog .cp-warning{background:#4a3c24;color:#ffe9b4;border-color:#a58a54}
 }
+
+/* Carrier choices stay the same height when DHL Express uses two lines. */
+@media screen{
+ body.cs-shell .cp-dialog .cp-tabs{align-items:stretch}
+ body.cs-shell .cp-dialog .cp-tabs>.cp-button{display:inline-flex;align-items:center;justify-content:center;margin:0;line-height:1.4}
+}

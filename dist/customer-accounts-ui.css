@@ -4,3 +4,14 @@
 
 .ca-dialog .ca-button{font-size:16px;font-weight:750}.ca-dialog .ca-tab{font-size:17px;font-weight:800}@media(max-width:850px){.ca-dialog .ca-tab{font-size:14px}}
 @media screen{.ca-heading-actions{display:flex;align-items:flex-start;justify-content:flex-end;flex-wrap:wrap;gap:8px;flex:none}.ca-current-employee{font-size:15px;line-height:1.4;margin:12px 0 0;font-weight:750;color:var(--ui-text,#213e49)}.ca-leave{padding:18px;border:1px solid #ba8e49;border-radius:10px;background:#fff3da;color:#4a3820;margin-bottom:20px}.ca-leave h3{font-size:22px;line-height:1.35;margin:0 0 8px}.ca-leave p{line-height:1.5;margin:0 0 14px}.ca-leave .ca-button{margin:0 8px 8px 0}.ca-dialog [hidden]{display:none!important}html[data-counter-theme=dark] .ca-leave{background:#3a352b;border-color:#b79a65;color:#fff2d9}@media(max-width:760px){.ca-heading{flex-wrap:wrap}.ca-heading-actions{width:100%;justify-content:flex-start}.ca-heading-actions .ca-button{flex:1}.ca-leave .ca-button{width:100%;margin-right:0}}@media(max-width:430px){.ca-heading-actions>.ca-button:first-child{flex:1 1 100%}}}
+
+/* Four daily choices form balanced rows; wrapped labels share a full-height target. */
+@media screen{
+ body.cs-shell #ca-dialog>.ca-heading>.ca-heading-actions{align-items:stretch;align-self:center}
+ body.cs-shell #ca-dialog>.ca-heading>.ca-heading-actions>.ca-button{margin:0;display:inline-flex;align-items:center;justify-content:center}
+ body.cs-shell #ca-dialog>.ca-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:8px;padding:8px}
+ body.cs-shell #ca-dialog>.ca-tabs>.ca-tab{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-width:0;height:100%;margin:0;padding:14px 16px;line-height:1.4}
+ body.cs-shell #ca-dialog>.ca-tabs>.ca-tab>.ss-icon{margin:0;flex:none}
+ @media(max-width:1000px){body.cs-shell #ca-dialog>.ca-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @media(max-width:420px){body.cs-shell #ca-dialog>.ca-tabs{grid-template-columns:minmax(0,1fr)}}
+}
