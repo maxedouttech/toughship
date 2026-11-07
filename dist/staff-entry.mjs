@@ -8,8 +8,14 @@ const el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefine
 export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSetup,onStoreSetup,beforeEmployeeChange=async()=>{},announce=()=>{}}={}){
  const css=el('link');css.rel='stylesheet';css.href=new URL('./staff-entry.css',import.meta.url).href;document.head.append(css);
  const identity=el('section',undefined,'sg-identity');identity.setAttribute('aria-label','Signed-in employee');
- const who=el('div',undefined,'sg-who'),name=el('strong','Not signed in');name.id='staff-current-name';const personLabel=el('div',undefined,'sg-person-label');personLabel.append(name);who.append(icon('customers',22),personLabel);initStaffClockHeader({parent:personLabel,api,getContext,refreshContext,announce});
- const switcher=el('button','Switch employee','sg-top-button'),lock=el('button',undefined,'sg-top-button');switcher.id='staff-switch';lock.id='staff-lock';switcher.type=lock.type='button';lock.append(icon('lock',19),el('span','Lock register'));identity.append(who,switcher,lock);
+ const who=el('div',undefined,'sg-who'),name=el('strong','Not signed in');name.id='staff-current-name';
+ const personLabel=el('div',undefined,'sg-person-label'),avatar=el('span',undefined,'sg-avatar');
+ avatar.append(icon('customers',19));personLabel.append(name);who.append(avatar,personLabel);
+ const actions=el('div',undefined,'sg-actions');
+ initStaffClockHeader({parent:personLabel,actions,api,getContext,refreshContext,announce});
+ const switcher=el('button','Switch employee','sg-top-button'),lock=el('button',undefined,'sg-top-button');
+ switcher.id='staff-switch';lock.id='staff-lock';switcher.type=lock.type='button';
+ lock.append(icon('lock',16),el('span','Lock register'));actions.append(switcher,lock);identity.append(who,actions);
  (document.querySelector('.cs-utilities')||document.querySelector('header')||document.body).prepend(identity);
  const dialog=el('dialog',undefined,'sg-entry-dialog');dialog.id='staff-entry-dialog';dialog.setAttribute('aria-labelledby','staff-entry-title');dialog.setAttribute('aria-describedby','staff-entry-copy');
  const picture=el('div',undefined,'sg-entry-picture');picture.append(icon('store',34));picture.setAttribute('aria-hidden','true');
@@ -83,7 +89,7 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSet
   // were underneath an import. First-time owner setup still opens normally.
   const activeEmployee=current();if(hadEmployee&&!activeEmployee&&document.querySelector('#manager-dialog[open]')){setupInProgress=false;settingsEntry={label:'continue your work'};setupSignIn=true;viewKey='';}hadEmployee=!!activeEmployee;
   if(setupSignIn&&!document.querySelector(settingsEntry?'#manager-dialog[open]':'#setup-guide-dialog[open]')){setupSignIn=false;settingsEntry=null;}setupBack.hidden=!setupSignIn;setupBack.textContent=settingsEntry?'Back to settings':'Back to setup guide';note.textContent=!established()?'The guide saves your finished steps. You can return to it whenever you’re ready.':setupSignIn?'Signing in does not clock you in or start a sale. Your unfinished work stays saved.':'Your unfinished work stays here. Use Time clock after signing in to start or end your shift.';
-  const s=state(),p=current(),must=required();identity.hidden=!s;name.textContent=locking||lockFailed?'Register locked':p?.name||'Not signed in';identity.dataset.signed=String(!!p&&!locking&&!lockFailed);switcher.hidden=lock.hidden=!p;switcher.disabled=lock.disabled=busy;
+  const s=state(),p=current(),must=required(),signed=!!p&&!locking&&!lockFailed;identity.hidden=!s;name.textContent=locking||lockFailed?'Register locked':p?.name||'Not signed in';identity.dataset.signed=String(signed);actions.hidden=!signed;switcher.disabled=lock.disabled=busy;
   station.textContent=s?.station?.name||'This register';document.body.dataset.staffEntryRequired=String(must);
   if(must){document.querySelector('main')?.setAttribute('inert','');privateDialogClose();if(!busy)formView();const setupOpen=allowedSetupDialog();if(setupOpen&&dialog.open)dialog.close();if(!setupOpen&&!dialog.open){document.body.append(dialog);dialog.showModal();requestAnimationFrame(()=>{const first=dialog.querySelector(current()?'button':'select,button');if(first?.tagName==='SELECT'&&first.value)dialog.querySelector('#staff-entry-pin')?.focus();else first?.focus();});}}
   else{if(dialog.open)dialog.close();if(document.body.dataset.hubOffline!=='true'&&s?.staff?.signInRequired!==true)document.querySelector('main')?.removeAttribute('inert');resumeTask();}

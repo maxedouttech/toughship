@@ -1,12 +1,25 @@
 import {clockHeaderStatus,clockEmployeeKey} from './staff-clock-status.mjs';
+import {icon} from './counter-icons.mjs';
 const el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(css)n.className=css;return n;};
 /** Display canonical time records. Rendering/timers never clock anyone in/out. */
-export function initStaffClockHeader({parent,api,getContext,refreshContext,announce=()=>{},openClock=()=>document.getElementById('station-staff')?.click()}={}){
- const row=el('div',undefined,'sg-clock-row'),status=el('span','Checking time clock…','sg-clock-status'),button=el('button','Time clock','sg-clock-action');row.id='staff-clock-header';status.id='staff-header-clock-status';status.setAttribute('aria-live','off');button.id='staff-header-clock-action';button.type='button';row.append(status,button);parent.append(row);
+export function initStaffClockHeader({parent,actions,api,getContext,refreshContext,announce=()=>{},openClock=()=>document.getElementById('station-staff')?.click()}={}){
+ const row=el('div',undefined,'sg-clock-row'),status=el('span','Checking time clock…','sg-clock-status');
+ const button=el('button',undefined,'sg-top-button sg-clock-action'),label=el('span','Time clock');
+ row.id='staff-clock-header';status.id='staff-header-clock-status';status.setAttribute('aria-live','off');
+ button.id='staff-header-clock-action';button.type='button';button.setAttribute('aria-describedby',status.id);
+ button.append(icon('clock',16),label);row.append(status);parent.append(row);actions.append(button);
  let sample=null,sampledAt=performance.now(),key=null,generation=0,loading=false,acting=false,actingOperation=null,stale=true,pending=null,pollTimer,tickTimer,stopped=false;
  const current=()=>getContext()?.state?.staff,online=()=>document.body.dataset.hubOffline!=='true',active=()=>{const s=current();return !!s?.current&&!s.signInRequired&&(!Number.isFinite(s.current.expiresAt)||s.current.expiresAt>Date.now());};
  const scoped=seq=>!stopped&&seq===generation&&active()&&clockEmployeeKey(current())===key;
- function paint(){const view=clockHeaderStatus(sample,performance.now()-sampledAt);row.hidden=!active();status.textContent=stale||!online()?'Check time clock':view.text;row.dataset.clockPhase=stale?'unknown':view.phase;button.textContent=pending?(pending.notFound?'Retry '+(pending.payload.action==='in'?'Clock in':'End break'):'Check saved clock action'):sample?.maintenanceRequired?'Time clock':stale?'Check status':view.button;button.disabled=acting||loading||!active()||!online();button.title=pending?'Check the original button press. A new clock action will not be sent.':view.action==='in'?'Start your time record now. Signing in does not clock you in.':view.action==='break_end'?'Record the end of your current break now.':'Open your saved time clock and history.';}
+ function paint(){
+  const view=clockHeaderStatus(sample,performance.now()-sampledAt),unavailable=stale||!online();
+  row.hidden=button.hidden=!active();
+  status.textContent=unavailable?(loading?'Checking time clock…':'Clock status unavailable'):view.text;
+  row.dataset.clockPhase=unavailable?'unknown':view.phase;
+  label.textContent=pending?(pending.notFound?'Retry '+(pending.payload.action==='in'?'Clock in':'End break'):'Check saved clock action'):sample?.maintenanceRequired?'Time clock':stale?'Check status':view.button;
+  button.disabled=acting||loading||!active()||!online();
+  button.title=pending?(pending.notFound?'Send the same clock action again.':'Check whether the original clock action was saved.'):stale&&!sample?.maintenanceRequired?'Refresh your time clock status.':view.action==='in'?'Start your time record now. Signing in does not clock you in.':view.action==='break_end'?'Record the end of your current break now.':'Open your saved time clock and history.';
+ }
  async function readStatus(){if(stopped||!active()||!online()||document.hidden)return;const seq=++generation,who=clockEmployeeKey(current());key=who;loading=true;paint();try{const value=await api('/api/staff/state',undefined,'GET');if(!scoped(seq))return;if(clockEmployeeKey(value)!==who){stale=true;await refreshContext?.({invalidateQuotes:false});return;}sample=value;sampledAt=performance.now();stale=false;}catch{if(scoped(seq))stale=true;}finally{if(scoped(seq)){loading=false;paint();}}}
  function identityChanged(){const who=active()?clockEmployeeKey(current()):null;if(who!==key){generation++;key=who;sample=null;stale=true;loading=false;acting=false;actingOperation=null;pending=null;}paint();if(active()&&online()&&!acting)readStatus();}
  async function lookupOriginal(own,seq){const path='/api/staff/clock/requests/'+encodeURIComponent(own.payload.requestId)+'?action='+encodeURIComponent(own.payload.action)+'&expectedShiftId='+encodeURIComponent(own.payload.expectedShiftId??'none');try{const found=await api(path,undefined,'GET');if(!scoped(seq)||pending!==own)return;if(found.recorded===true){pending=null;announce('Your original clock action is saved.');await refreshContext?.({invalidateQuotes:false});if(scoped(seq))await readStatus();}}catch(error){if(!scoped(seq)||pending!==own)return;if(error.code==='STAFF_CLOCK_REQUEST_NOT_FOUND'){own.notFound=true;announce('No saved result was found yet. Choose Retry to send the same original clock action, or open Time clock to review.');}else announce(error.message||'The saved clock action could not be checked.');}}
