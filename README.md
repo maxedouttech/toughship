@@ -1,8 +1,8 @@
-# ShipSimple 2.42.1 — Windows pack-and-ship counter
+# ShipSimple 2.42.2 — Windows pack-and-ship counter
 
 ShipSimple runs locally on Windows 11. Shared registers use one store record while each keeps its own printer and cash drawer. Check the version-specific validation report for tested behavior and remaining real-store acceptance.
 
-Version 2.42.1 adds optional logo upload during first-store setup, puts ZIP and postal codes before street entry, and makes navigation, scale controls, and dark and large-text views easier to read. Pickup checklists and receipts stay visible during updates from other registers. Returns, inventory, mailbox search, and bookkeeper reports have clearer recovery and search paths. See the [feature guide](docs/Counter-Features-2.42.1.md) and [version-specific validation](docs/Validation-Report-2.42.1.md).
+Version 2.42.2 adds an EasyPost test inside Shipping settings. Try a sample box, review rates with the store markup, and send a clearly marked 4 × 6 test label to this register’s Zebra. See the [feature guide](docs/Counter-Features-2.42.2.md) and [version-specific validation](docs/Validation-Report-2.42.2.md).
 
 Customer cards now open their original account history. Carrier pickups offer a saved checklist for scanning every box before a deliberate handover. Reports compare completed days across the store or one register, with matching spreadsheet downloads. These tools preserve unfinished sales and keep each register's drawer and printer separate.
 
@@ -68,7 +68,7 @@ Version 2.5 removes the wizard navigation, starts valid automatic pricing after 
 
 ## Start on Windows
 
-1. Extract the complete **ShipSimple-Windows-2.42.1.zip** into a permanent folder.
+1. Extract the complete **ShipSimple-Windows-2.42.2.zip** into a permanent folder.
 2. Double-click **Start ShipSimple.cmd** using the store's usual Windows account. The supplied runtime starts the local app; staff do not need to install Node or use a terminal.
 3. On a new PC, follow the illustrated setup guide. Choose **Set up our first register**, or **This PC joins an existing store** when the store already has a main PC. On the first register, save the store details and owner PIN, then add employees and sign in. Review prices and approved tax choices. Backups are under Store settings. Reopen **Setup guide** from **All tools** to continue later.
 4. For automatic labels, complete [EasyPost setup](docs/EasyPost-Setup.md) and physically accept the store's Zebra ZD421 before serving customers.
@@ -115,7 +115,7 @@ Original financial events are retained. Authenticated sharded checkpoints speed 
 
 Source use requires Node 22 or newer: `npm test` runs checks and `npm start` starts the app. Windows needs no separate package installation; PDF.js and its licenses are bundled locally. Isolated fixtures do not establish live account, payment, message or physical printer acceptance. Never put production keys or customer data in source, test fixtures, screenshots or chat.
 
-Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.42.1.md).
+Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.42.2.md).
 
 ## Connected Windows registers
 

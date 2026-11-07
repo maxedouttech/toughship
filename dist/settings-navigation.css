@@ -82,6 +82,40 @@
  #manager-dialog.settings-hub #easypost-setup-status:empty{display:none}
  #manager-dialog.settings-hub #easypost-setup-status:not(:empty){background:var(--ui-raised);color:var(--ui-text);border:1px solid var(--ui-border);padding:14px 16px;border-radius:10px;font-size:16px;line-height:1.5}
  #manager-dialog.settings-hub .settings-task-panel :is(.field-hint,.rb-help){font-size:16px;line-height:1.5}
+ .easypost-test-shortcut,.easypost-test-banner{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 20px;border:1px solid var(--settings-card-line);border-radius:12px;background:var(--settings-welcome)}
+ .easypost-test-shortcut{flex-wrap:wrap;margin:16px 0 20px}
+ .easypost-test-shortcut p,.easypost-test-banner p:last-child{margin:5px 0 0}
+ .easypost-test h4{margin:0 0 8px;font-size:clamp(19px,2.4vw,25px);line-height:1.25}
+ .easypost-test-banner{padding:clamp(14px,3vw,24px);align-items:flex-start}
+ .easypost-test-badge{display:inline-block;margin:0 0 10px;padding:4px 9px;border-radius:5px;background:var(--ui-text,#243e40);color:var(--ui-surface,#fff);font-size:12px;font-weight:800;letter-spacing:.07em}
+ .easypost-test-art{flex:none;display:grid;place-items:center;width:66px;height:66px;border:1px dashed var(--ui-muted,#546871);border-radius:10px;color:var(--ui-primary,var(--green));transform:rotate(7deg)}
+ .easypost-test-sample{display:flex;flex-wrap:wrap;gap:4px 15px;padding:12px 0 15px;border-bottom:1px solid var(--settings-card-line);color:var(--ui-muted,var(--muted))}
+ .easypost-test-sample strong{color:var(--ui-text,var(--ink))}
+ .easypost-test :is(form,#easypost-test-result){margin:20px 0 0}
+ .easypost-test #easypost-test-key{display:block;width:min(100%,35rem);margin-top:6px}
+ .easypost-test-rates{display:grid;gap:8px;margin:12px 0 16px}
+ #manager-dialog.settings-hub .easypost-test-rate{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,.75fr) auto;gap:12px;align-items:center;margin:0;padding:12px 14px;border:1px solid var(--settings-card-line);border-radius:10px;background:var(--settings-card);cursor:pointer}
+ .easypost-test-rate:hover,.easypost-test-rate:has(input:checked){background:var(--settings-welcome)}
+ .easypost-test-rate:has(input:checked){box-shadow:inset 0 0 0 1px var(--ui-primary,var(--green))}
+ .easypost-test-rate input[type=radio]{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--ui-primary,var(--green))}
+ .easypost-test-rate :is(small,strong){display:block;overflow-wrap:anywhere}
+ .easypost-test-rate small{color:var(--ui-muted,var(--muted));font-size:.84em;font-weight:500}
+ .easypost-test-total{text-align:right;font-variant-numeric:tabular-nums}
+ .easypost-test-total strong{font-size:1.2em;white-space:nowrap}
+ .easypost-test-printer{width:fit-content;padding:10px 12px;border-radius:8px;background:var(--settings-welcome);overflow-wrap:anywhere}
+ .easypost-test :is(.easypost-test-status,.field-error):not(:empty){margin:12px 0}
+ .easypost-test :is(.easypost-test-status,.field-error):empty{margin:0}
+ .easypost-test #easypost-test-reset{margin-top:10px}
+ @media(max-width:620px){
+  .easypost-test-art{display:none}
+  #manager-dialog.settings-hub .easypost-test-rate{grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px}
+  .easypost-test-breakdown{grid-column:2/4;grid-row:2}
+  .easypost-test-total{grid-column:3;grid-row:1}
+ }
+ @media(max-width:380px){
+  #manager-dialog.settings-hub .easypost-test-rate{grid-template-columns:auto minmax(0,1fr)}
+  .easypost-test-breakdown,.easypost-test-total{grid-column:2;grid-row:auto;text-align:left}
+ }
  #manager-dialog.settings-hub .settings-task-panel .rb-actions{margin-bottom:16px}
  #manager-dialog.settings-hub .settings-task-panel .connection-form>summary{padding:12px 18px;font-size:17px;line-height:1.4}
  #manager-dialog.settings-hub .settings-task-panel .connection-form>summary strong{font-size:inherit;line-height:inherit}
