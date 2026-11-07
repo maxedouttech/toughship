@@ -1,7 +1,7 @@
 {
   "format": "shipsimple-implementation-verification-v1",
   "version": "2.44.0",
-  "recordedAtUtc": "2026-11-07T20:23:56.9869930Z",
+  "recordedAtUtc": "2026-11-07T20:25:02.1600326Z",
   "sourceCommit": "767e50e61c38a968cd650736647afda2954a6fc8",
   "scope": "Square payments and refunds, owner closeout, shipping follow-up, offsite backup, signed update preparation and linked billing.",
   "priorReleaseResultsReused": false,

@@ -1,6 +1,6 @@
 # ShipSimple 2.44.0 preview verification
 
-The release verifier accepted 3993/3993 Node tests and 43/43 browser assertions from executable source 767e50e61c38a968cd650736647afda2954a6fc8. The Node suite had zero failed, skipped or cancelled tests. The browser suites covered 40 workflow checks and 3 controlled cases across Square checkout and refunds and regular shipping checkout.
+The UI release checks passed. The release verifier accepted 3993/3993 Node tests and 43/43 browser assertions from executable source 767e50e61c38a968cd650736647afda2954a6fc8. The Node suite had zero failed, skipped or cancelled tests. The browser suites covered 40 workflow checks and 3 controlled cases across Square checkout and refunds and regular shipping checkout.
 
 The Windows fixtures covered recovery from another register, partial refunds after Square reduces the remaining payment amount, retries after a lost refund reply, version conflicts, mailbox and invoice payment holds, drawer and payout reconciliation, recorded item costs, carrier credits, scheduled tracking and return label matching.
 
