@@ -150,7 +150,7 @@ html:root body.counter-station.cs-shell .cs-topbar{
  --cs-menu-ink:var(--ui-text,#294653);--cs-menu-muted:var(--ui-muted,#5f757b);--cs-menu-line:var(--ui-border,#d4dfd9);--cs-menu-icon:var(--ui-primary,#316e6c);
  background:var(--ui-surface,#fffefb);border-color:var(--ui-border,#d4dfd9);color:var(--ui-text,#294653);
 }
-html:root body.counter-station.cs-shell .cs-masthead{display:grid;grid-template-columns:minmax(240px,1fr) auto;gap:28px;min-height:100px;padding-block:16px;align-items:center}
+html:root body.counter-station.cs-shell .cs-masthead{display:grid;grid-template-columns:minmax(240px,1fr) auto;gap:24px;min-height:88px;padding-block:12px;align-items:center}
 html:root body.counter-station.cs-shell .cs-brand-area{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0;align-content:center}
 html:root body.counter-station.cs-shell .cs-brand-area>.brand{min-width:0;max-width:100%;font-size:26px;line-height:1.2;letter-spacing:-.5px;color:var(--ui-text,#294653)}
 html:root body.counter-station.cs-shell .cs-brand-area>.cs-identity{display:flex;flex-wrap:wrap;align-items:center;gap:7px 13px;min-width:0;max-width:none;padding:0;border:0}
@@ -178,7 +178,7 @@ html:root body.counter-station.cs-shell .cs-tools .cs-tools-group-title{font-siz
 html:root body.counter-station.cs-shell .station-navigation.cs-tools #cs-tools-content .cs-tool-button{min-height:54px;padding:12px;font-size:15px;font-weight:650;line-height:1.35;border-radius:10px;overflow-wrap:normal;word-break:normal}
 html:root body.counter-station.cs-shell .cs-tools #station-setup-guide{grid-column:auto}
 html:root body.counter-station.cs-shell .cs-tools #cs-tools-content .cs-tool-button:hover:not(:disabled){border-color:var(--ui-primary,#316e6c)!important}
-html:root body.counter-station.cs-shell .cs-toolbar{display:flex;flex-wrap:nowrap;align-items:stretch;gap:16px;min-height:80px;padding-block:12px;background:var(--ui-soft,#f4f7f5);border-color:var(--ui-border,#d4dfd9)}
+html:root body.counter-station.cs-shell .cs-toolbar{display:flex;flex-wrap:nowrap;align-items:stretch;gap:16px;min-height:74px;padding-block:9px;background:var(--ui-soft,#f4f7f5);border-color:var(--ui-border,#d4dfd9)}
 html:root body.counter-station.cs-shell .cs-primary-nav{display:grid;flex:1;grid-template-columns:repeat(3,minmax(0,1.12fr)) repeat(2,minmax(0,1fr));align-items:stretch;gap:7px;min-width:0}
 html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button{display:flex;flex-direction:row;align-items:center;justify-content:center;min-width:0;width:100%;height:auto;min-height:56px;margin:0;padding:10px 12px;gap:8px;border:1px solid transparent;border-radius:10px;font-size:16px;line-height:1.3;color:var(--ui-text,#294653);background:transparent;overflow-wrap:normal;word-break:normal;box-shadow:none}
 html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button>.ss-icon{position:static;inset:auto;transform:none;width:24px;height:24px;min-width:24px;margin:0;color:var(--ui-primary,#316e6c)}
@@ -275,9 +275,8 @@ html:root body.counter-station.cs-shell .cs-primary-nav>.station-nav-button .cw-
  html:root body.counter-station.cs-shell.fast-counter .people-contact-grid,
  html:root body.counter-station.cs-shell.fast-counter .people-recipient>.counter-contact-grid{gap:16px;margin:0 0 16px}
  html:root body.counter-station.cs-shell.fast-counter #customer-search-status:empty{display:none}
- html:root body.counter-station.cs-shell.fast-counter .people-town-grid{grid-template-columns:110px minmax(0,1fr) 90px;gap:16px}
- html:root body.counter-station.cs-shell.fast-counter .fast-delivery-town{grid-template-columns:110px minmax(0,1fr) 100px;gap:16px}
- html:root body.counter-station.cs-shell.fast-counter .fast-delivery-town>label:has(#country){grid-column:1/-1}
+ html:root body.counter-station.cs-shell.fast-counter :is(.people-town-grid,.fast-delivery-town){grid-template-columns:110px minmax(0,1fr) 96px;gap:16px;margin:0 0 16px}
+ html:root body.counter-station.cs-shell.fast-counter .fast-delivery-country{display:block;max-width:290px;margin-bottom:14px}
  html:root body.counter-station.cs-shell.fast-counter .people-package-title{font-size:25px;line-height:1.3;margin:0 0 20px}
  html:root body.counter-station.cs-shell.fast-counter .carriers-panel .section-heading{display:grid;gap:12px;margin-bottom:18px}
  html:root body.counter-station.cs-shell.fast-counter .carriers-panel .heading-with-number{min-width:0}
@@ -306,10 +305,6 @@ html:root body.counter-station.cs-shell .cs-primary-nav>.station-nav-button .cw-
  html:root body.counter-station.cs-shell.fast-counter .cs-shipment-review .markup-setting{margin:16px 0;padding:12px 0;border-block:1px solid var(--ui-border)}
  html:root body.counter-station.cs-shell.fast-counter .cs-shipment-review .station-manual-finish{margin-top:18px;padding-top:12px;border-top:1px solid var(--ui-border)}
  html:root body.counter-station.cs-shell.fast-counter .cs-shipment-review :is(#station-manual-register,#review-label){margin:12px 0 0;width:100%;min-height:54px}
- @media(min-width:1600px){
-  html:root body.counter-station.cs-shell.fast-counter .fast-delivery-town{grid-template-columns:110px minmax(0,1fr) 110px 180px}
-  html:root body.counter-station.cs-shell.fast-counter .fast-delivery-town>label:has(#country){grid-column:auto}
- }
  @media(max-width:1250px){
   html:root body.counter-station.cs-shell.fast-counter .counter-layout{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
   html:root body.counter-station.cs-shell.fast-counter .quote-sidebar{grid-column:1/-1;grid-row:3;grid-template-columns:minmax(0,1fr)}
@@ -324,7 +319,6 @@ html:root body.counter-station.cs-shell .cs-primary-nav>.station-nav-button .cw-
   html:root body.counter-station.cs-shell.fast-counter .quote-sidebar{grid-column:1;grid-row:4}
  }
  @media(max-width:620px){
-  html:root body.counter-station.cs-shell .toast{top:12px;bottom:auto;max-width:min(480px,calc(100vw - 24px));font-size:15px;line-height:1.45;padding:12px 16px}
   html:root body.counter-station.cs-shell.fast-counter .people-card{padding:18px}
   html:root body.counter-station.cs-shell.fast-counter .people-card .people-heading{padding:16px 18px;margin:-18px -18px 18px}
   html:root body.counter-station.cs-shell.fast-counter .people-heading h3{font-size:23px!important}
@@ -337,10 +331,8 @@ html:root body.counter-station.cs-shell .cs-primary-nav>.station-nav-button .cw-
   html:root body.counter-station.cs-shell.fast-counter :is(#station-boxes,.carriers-panel,#automatic-results,.cs-shipment-review){padding:18px}
  }
  @media(max-width:420px){
-  html:root body.counter-station.cs-shell.fast-counter .people-town-grid,
-  html:root body.counter-station.cs-shell.fast-counter .fast-delivery-town{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  html:root body.counter-station.cs-shell.fast-counter .people-town-grid>label:has(#counter-sender-city),
-  html:root body.counter-station.cs-shell.fast-counter .fast-delivery-town>label:has(#destinationCity){grid-column:1/-1;grid-row:2}
+  html:root body.counter-station.cs-shell.fast-counter :is(.people-town-grid,.fast-delivery-town){grid-template-columns:minmax(0,1fr)}
+  html:root body.counter-station.cs-shell.fast-counter :is(.people-town-grid,.fast-delivery-town)>label{grid-column:1;grid-row:auto}
  }
 }
 

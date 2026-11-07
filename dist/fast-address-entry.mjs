@@ -10,8 +10,9 @@ export function initFastAddressEntry({api,getContext,announce}={}){
  const savedAllowed=()=>!!getContext?.()?.state&&allowed();
  function focusNextAddressField(which){
   if(!allowed()||dialog.open)return;
-  const sender=['name','phone','street','postalCode','city','state'].map(key=>IDS.sender[key]);
-  const recipient=['name','phone','street',...(['US','CA'].includes($('country')?.value)?['postalCode']:[]),'city',...(['US','CA'].includes($('country')?.value)?['state']:[])].map(key=>IDS.recipient[key]);
+  const sender=['name','phone','postalCode','city','state','street'].map(key=>IDS.sender[key]);
+  const northAmerican=['US','CA'].includes($('country')?.value);
+  const recipient=['name','phone',...(northAmerican?['postalCode']:[]),'city',...(northAmerican?['state']:[]),'street'].map(key=>IDS.recipient[key]);
   const ordered=which==='sender'?[...sender,...recipient]:[...recipient,...sender];
   for(const id of ordered){const input=$(id);if(input&&!input.disabled&&!input.value.trim()&&input.getClientRects().length){input.focus();return;}}
   const emptyBox=[...document.querySelectorAll('#package-boxes input')].find(input=>!input.disabled&&input.type!=='checkbox'&&/^(?:weightLb|length|width|height)$/.test(input.dataset.boxField||input.id)&&!input.value.trim()&&input.getClientRects().length);

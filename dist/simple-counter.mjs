@@ -30,9 +30,15 @@ function fieldError(input,message){input.setAttribute('aria-invalid','true');let
 function checkAddresses(){
   if(deliveryAddressNeedsReview()){setStep(0);document.getElementById('delivery-address-check')?.scrollIntoView({block:'center'});announce('Review the delivery address suggestion, then continue.');return false;}
   if(!validateSenderFields({show:true,focus:false}).valid){setStep(0);const field=addresses.querySelector('[aria-invalid=true]');field?.focus();announce('Finish the customer’s name, phone and return address.');return false;}
-  const required=[['counter-sender-name','Enter the customer’s full name.'],['counter-sender-phone','Enter the customer’s phone number.'],['counter-sender-street','Enter the return street address.'],['counter-sender-city','Enter the return city.'],['counter-sender-state','Enter the return state.'],['counter-sender-zip','Enter the return ZIP code.'],['counter-recipient-name','Enter the recipient’s full name.'],['counter-recipient-phone','Enter the recipient’s phone number.'],['destinationStreet','Enter the delivery street address.'],['destinationCity','Enter the delivery city.'],['destination','Enter the destination postal code.']];
-  if(!['US','CA'].includes($('country').value))required.splice(required.findIndex(([id])=>id==='destination'),1);
-  if(['US','CA'].includes($('country').value))required.push(['destinationState','Enter the destination state or province.']);
+  const northAmerican=['US','CA'].includes($('country').value);
+  const required=[
+    ['counter-sender-name','Enter the customer’s full name.'],['counter-sender-phone','Enter the customer’s phone number.'],
+    ['counter-sender-zip','Enter the return ZIP code.'],['counter-sender-city','Enter the return city.'],
+    ['counter-sender-state','Enter the return state.'],['counter-sender-street','Enter the return street address.'],
+    ['counter-recipient-name','Enter the recipient’s full name.'],['counter-recipient-phone','Enter the recipient’s phone number.'],
+    ...(northAmerican?[['destination','Enter the destination postal code.']]:[]),['destinationCity','Enter the delivery city.'],
+    ...(northAmerican?[['destinationState','Enter the destination state or province.']]:[]),['destinationStreet','Enter the delivery street address.'],
+  ];
   let missing=null;for(const[id,message]of required){const input=$(id);if(input&&!input.value.trim()){fieldError(input,message);missing??=input;}}
   if(missing){setStep(0);missing.focus();announce('Finish the highlighted address fields.');return false;}return true;
 }
@@ -68,7 +74,7 @@ function refresh(){
   const provider=ctx.state?.easypost;status.dataset.mode=automatic?(provider?.environment==='sandbox'?'test':'live'):'manual';
   const connectedNames=COUNTER_PROFILE.activeCarriers.filter(id=>provider?.carrierAccounts?.[id]).map(id=>({fedex:'FedEx',ups:'UPS',usps:'USPS',dhl:'DHL Express'}[id])).join(' & ');
   status.querySelector('strong').textContent=!ctx.state?(location.hostname==='127.0.0.1'?'Store connection unavailable':'Windows setup required'):automatic?(provider?.environment==='sandbox'?'Test connection — no customer charges':`Automatic ${connectedNames||'carrier'} shipping`):'Carrier website prices';
-  status.querySelector('span').textContent=!ctx.state?(location.hostname==='127.0.0.1'?'Choose Try connection again. Your saved records stay on this PC.':'Web preview. Open the Windows app for saved records and printing.'):automatic?'Prices use the store’s connected accounts. Payment is required before labels.':'Use your existing carrier logins and enter their final cost below. Automatic rates need a connection.';
+  status.querySelector('span').textContent=!ctx.state?(location.hostname==='127.0.0.1'?'Choose Try connection again. Your saved records stay on this PC.':'Web preview. Open the Windows app for saved records and printing.'):automatic?'Prices use the store’s connected accounts. Payment is required before labels.':'Look up the price on the carrier website, then enter it below.';
   $('carrier-instructions').textContent='Enter the carrier’s final cost for all boxes. Markup and selected packing are added once.';
   const ownerCanSetup=ctx.state?.manager?.unlocked===true&&ctx.state?.staff?.ownerUnlocked!==false&&(!Number.isFinite(ctx.state.manager.expiresAt)||ctx.state.manager.expiresAt>Date.now());$('station-open-setup').hidden=!ctx.state||!automatic&&!provider?.configured&&!ownerCanSetup;$('station-open-setup').textContent=automatic?'Use carrier website prices':provider?.configured?'Use automatic prices':'Set up automatic shipping';$('station-history').disabled=!ctx.state;$('station-history').title=ctx.state?'Open saved shipments':'Saved shipments are available in the Windows app';
   $('settings-button').disabled=!ctx.state;
@@ -132,17 +138,19 @@ function compactFastAddresses(){
   const recipient=document.querySelector('.people-recipient');if(!recipient)return;
   const street=node('div',undefined,'fast-delivery-street'),town=node('div',undefined,'fast-delivery-town');
   for(const id of ['destinationStreet','destinationStreet2'])move($(id)?.closest('.address-unit-field')||$(id)?.closest('label'),street);
-  for(const id of ['destination','destinationCity','destinationState','country'])move($(id)?.closest('label'),town);
+  for(const id of ['destination','destinationCity','destinationState'])move($(id)?.closest('label'),town);
   const choices=$('destination-city-choice')?.closest('label');if(choices)town.append(choices);
-  const contact=recipient.querySelector('.counter-contact-grid');contact?.after(street,town);
-  const sender=$('customer-sender'),senderTown=sender?.querySelector('.people-town-grid'),senderStreet=sender?.querySelector('.people-street-grid');if(senderTown&&senderStreet)senderTown.before(senderStreet);
+  const deliveryCountry=$('country')?.closest('label');deliveryCountry?.classList.add('fast-delivery-country');
+  const contact=recipient.querySelector('.counter-contact-grid');contact?.after(town,street);
+  if(deliveryCountry)street.after(deliveryCountry);
+  const sender=$('customer-sender'),senderTown=sender?.querySelector('.people-town-grid'),senderStreet=sender?.querySelector('.people-street-grid');if(senderTown&&senderStreet)senderStreet.before(senderTown);
   // A full-width status stays readable without making the ZIP column several lines tall.
   for(const[id,parent]of [['destination-postal-status',town],['counter-sender-postal-status',senderTown]]){const status=$(id);if(status&&parent){status.classList.add('fast-postal-status');parent.append(status);}}
   for(const[inputId,parent]of [['destinationStreet',street],['counter-sender-street',senderStreet]]){const hint=$(inputId)?.closest('label')?.querySelector('.counter-status');if(hint&&parent){hint.classList.add('fast-postal-status');parent.append(hint);}}
   for(const[id,label]of [['destinationStreet','Delivery street address'],['destinationStreet2','Apartment / suite '],['destinationCity','City'],['destinationState','State / province'],['country','Country']]){const wrap=$(id)?.closest('label'),text=[...(wrap?.childNodes||[])].find(child=>child.nodeType===Node.TEXT_NODE&&child.textContent.trim());if(text)text.textContent=label;}
   for(const[id,label]of [['counter-sender-zip','ZIP code'],['counter-sender-city','City'],['counter-sender-state','State']]){const wrap=$(id)?.closest('label'),text=[...(wrap?.childNodes||[])].find(child=>child.nodeType===Node.TEXT_NODE&&child.textContent.trim());if(text)text.textContent=label;}
-  const extras=recipient.querySelector('.counter-contact-extras');if(extras)town.after(extras);
-  const generic=/^(Enter the full street address, including the building number\.|Enter the ZIP code first, then the street address\. Choose a matching address below\.|Enter the postal code or city first, then choose a matching street address\.|Enter ZIP code first to fill city and state from this PC\.|Enter the full postal code to fill city and province from this PC\.|Enter the postal code, city and state \/ province from the address\.)$/;
+  const extras=recipient.querySelector('.counter-contact-extras');if(extras)(deliveryCountry||street).after(extras);
+  const generic=/^(Enter the full street address, including the building number\.|Enter the ZIP code first, then the street (?:address|number and name)\. Choose a matching address below\.|Enter the postal code or city first, then choose a matching street address\.|Enter ZIP code first to fill city and state from this PC\.|Enter the full postal code to fill city and province from this PC\.|Enter the postal code, city and state \/ province from the address\.)$/;
   for(const card of [sender,recipient]){if(!card)continue;const hints=[...card.querySelectorAll('.fast-postal-status')],reflect=()=>{for(const hint of hints)hint.classList.toggle('fast-default-guidance',generic.test(hint.textContent.trim()));};for(const hint of hints)new MutationObserver(reflect).observe(hint,{childList:true,subtree:true,characterData:true});reflect();}
   const origin=document.querySelector('.people-store-origin');if(origin){const details=node('details',undefined,'fast-store-origin'),summary=node('summary');summary.id='fast-origin-summary';origin.before(details);details.append(summary,origin);}
   for(const id of ['customer-sender-title','counter-recipient-title'])if($(id))$(id).textContent=id==='customer-sender-title'?'Sender / return address':'Recipient / deliver to';
@@ -168,8 +176,8 @@ function refreshBoxShortcuts(){
 }
 function initEntryShortcuts(){
   const select=$('saved-box-size');if(select){boxShortcuts=node('div',undefined,'fast-box-shortcuts');boxShortcuts.id='fast-box-shortcuts';boxShortcuts.setAttribute('role','group');boxShortcuts.setAttribute('aria-label','Saved sizes for Box 1');select.closest('label').before(boxShortcuts);select.addEventListener('change',refreshBoxShortcuts);}
-  const help=node('p','Press Enter for the next field. Tab works too.','fast-entry-key-hint');addresses.prepend(help);
-  const addressIds=['counter-sender-name','counter-sender-phone','counter-sender-street','counter-sender-street2','counter-sender-zip','counter-sender-city','counter-sender-state','counter-recipient-name','counter-recipient-phone','counter-recipient-company','counter-recipient-email','destinationStreet','destinationStreet2','destination','destinationCity','destinationState'];
+  const help=node('p','Use the ZIP or postal code for address suggestions. For international delivery, choose Country first. Press Enter to move through text fields.','fast-entry-key-hint');addresses.prepend(help);
+  const addressIds=['counter-sender-name','counter-sender-phone','counter-sender-zip','counter-sender-city','counter-sender-state','counter-sender-street','counter-sender-street2','counter-recipient-name','counter-recipient-phone','destination','destinationCity','destinationState','destinationStreet','destinationStreet2','counter-recipient-company','counter-recipient-email'];
   const form=$('package-form');form.addEventListener('keydown',event=>{
     if(event.key!=='Enter'||event.defaultPrevented||event.isComposing||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey)return;
     const input=event.target,isAddress=addressIds.includes(input.id),boxField=input.dataset?.boxField||input.id,isBox=input.closest?.('#package-boxes')&&['weightLb','weightOz','length','width','height','declaredValue'].includes(boxField);

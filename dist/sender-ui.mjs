@@ -47,6 +47,6 @@ export function initSenderSection({onChange,copy,announce}={}){
   sender.addEventListener('input',event=>{const target=event.target;target.removeAttribute('aria-invalid');const error=$(target.id+'-error');if(error)error.textContent='';onChange?.();});
   $('confirm-reset').addEventListener('click',()=>{for(const key of fields)$('counter-sender-'+key).value='';validateSenderFields({show:true});});
   document.addEventListener('shipsimple:sender-intake',event=>{
-    const details=event.detail||{};for(const key of fields)$('counter-sender-'+key).value='';$('counter-sender-name').value=details.name||'';$('counter-sender-phone').value=details.phone||'';onChange?.();sender.scrollIntoView({block:'start'});$('counter-sender-street').focus();
+    const details=event.detail||{};for(const key of fields)$('counter-sender-'+key).value='';$('counter-sender-name').value=details.name||'';$('counter-sender-phone').value=details.phone||'';onChange?.();sender.scrollIntoView({block:'start'});$('counter-sender-zip').focus();
   });
 }

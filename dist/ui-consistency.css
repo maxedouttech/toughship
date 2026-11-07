@@ -1,8 +1,10 @@
 /* Shared screen surfaces. Printed receipts, label rasters and paper sizes keep their own rules. */
 @media screen {
+ html[data-counter-theme=dark]{color-scheme:dark}
+ html:has(body.cs-shell dialog:modal){overflow:hidden}
  body.counter-station.cs-shell {
   --ui-primary:var(--store-accent,#176e70);
-  --ui-bg:color-mix(in srgb,var(--store-accent,#176e70) 6%,#f7f7f3);--ui-surface:color-mix(in srgb,var(--store-accent,#176e70) 1.5%,#fff);--ui-soft:color-mix(in srgb,var(--store-accent,#176e70) 10%,#f9faf7);--ui-raised:color-mix(in srgb,var(--store-accent,#176e70) 4%,#fff);
+  --ui-bg:color-mix(in srgb,var(--store-accent,#176e70) 4%,#f7f7f3);--ui-surface:color-mix(in srgb,var(--store-accent,#176e70) 1%,#fff);--ui-soft:color-mix(in srgb,var(--store-accent,#176e70) 7%,#f9faf7);--ui-raised:color-mix(in srgb,var(--store-accent,#176e70) 11%,#fff);
   --ui-text:color-mix(in srgb,var(--store-accent,#176e70) 18%,#24333c);--ui-muted:color-mix(in srgb,var(--store-accent,#176e70) 15%,#53636b);--ui-border:color-mix(in srgb,var(--store-accent,#176e70) 22%,#dce2df);
   --ui-primary-ink:#ffffff;--ui-focus:#a46c22;--ui-danger:#a23e31;
   --ink:var(--ui-text);--muted:var(--ui-muted);--white:var(--ui-surface);--surface:var(--ui-surface);
@@ -14,7 +16,7 @@
   --counter-surface:var(--ui-bg);--counter-card:var(--ui-surface);--counter-tint:var(--ui-soft);--counter-accent:var(--ui-primary);
  }
  html[data-counter-theme=dark] body.counter-station.cs-shell {
-  --ui-bg:color-mix(in srgb,var(--store-accent,#176e70) 12%,#182329);--ui-surface:color-mix(in srgb,var(--store-accent,#176e70) 17%,#25343a);--ui-soft:color-mix(in srgb,var(--store-accent,#176e70) 23%,#2d3d44);--ui-raised:color-mix(in srgb,var(--store-accent,#176e70) 20%,#293a40);
+  --ui-bg:color-mix(in srgb,var(--store-accent,#176e70) 12%,#182329);--ui-surface:color-mix(in srgb,var(--store-accent,#176e70) 17%,#25343a);--ui-soft:color-mix(in srgb,var(--store-accent,#176e70) 19%,#2b3a41);--ui-raised:color-mix(in srgb,var(--store-accent,#176e70) 25%,#34474d);
   --ui-text:#eef5f4;--ui-muted:#c1d1d2;--ui-border:color-mix(in srgb,var(--store-accent,#176e70) 19%,#7f9599);--ui-primary:color-mix(in srgb,var(--store-accent,#176e70) 28%,#edf9f6);
   --ui-primary-ink:#192e33;--ui-focus:#edc17b;--ui-danger:#ffb7a7;
   --ink:var(--ui-text);--muted:var(--ui-muted);--white:var(--ui-surface);--surface:var(--ui-surface);
@@ -24,9 +26,15 @@
  html:root body.counter-station.cs-shell :is(.cs-cart-state,.cs-cart-empty>span,footer,.ms-facts dt,#ms-notifications>p),
  html:root body.counter-station.cs-shell .weight-group .suffix-field>span:not(.sr-only){color:var(--ui-muted)!important}
  body.cs-shell .register-lines:focus-visible{outline:3px solid var(--ui-focus);outline-offset:3px}
+ body.cs-shell :is(.money-field,.register-line-total,.receipt-total,.cs-cart-shortcut>strong){font-variant-numeric:tabular-nums}
+ html:root body.counter-station.cs-shell .toast{
+  left:auto;right:clamp(12px,2vw,24px);bottom:clamp(12px,2vw,24px);transform:none;
+  width:max-content;max-width:min(390px,calc(100vw - 24px));padding:12px 16px;
+  background:var(--ui-primary);color:var(--ui-primary-ink);font-size:15px;line-height:1.5;pointer-events:none;
+ }
  body.cs-shell dialog {
   color:var(--ui-text)!important;background:var(--ui-bg)!important;border-color:var(--ui-border)!important;
-  border-radius:14px;box-shadow:0 24px 80px #102c3740;font-family:inherit!important;
+  border-radius:14px;box-shadow:0 24px 80px #102c3740;font-family:inherit!important;overscroll-behavior:contain;
   --staff-ink:var(--ui-text);--staff-muted:var(--ui-muted);--staff-line:var(--ui-border);--staff-teal:var(--ui-primary);
  }
  body.cs-shell dialog::backdrop{background:#132e3b91;backdrop-filter:blur(3px)}

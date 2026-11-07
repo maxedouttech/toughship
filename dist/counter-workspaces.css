@@ -15,7 +15,8 @@
  body.cs-shell dialog .cw-workspace-head>[class$="-actions"]{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;min-width:0}
  body.cs-shell .cs-tools #cs-tools-content .cs-tool-button:has(.cw-tool-copy){display:grid;grid-template-columns:25px minmax(0,1fr);align-content:center;gap:3px 10px;min-height:86px;padding:14px 16px;text-align:left;border-radius:13px}
  body.cs-shell .cs-tools #cs-tools-content .cs-tool-button:has(.cw-tool-copy)>.ss-icon{grid-column:1;grid-row:1 / span 2;align-self:center}
- body.cs-shell .cs-tools #cs-tools-content .cw-tool-copy{grid-column:2;font-size:12px;font-weight:500;line-height:1.45;color:var(--cs-menu-muted,var(--ui-muted));white-space:normal;letter-spacing:0}
+ body.cs-shell .cs-tools #cs-tools-content .cw-tool-copy{grid-column:2;font-size:14px;font-weight:400;line-height:1.45;color:var(--cs-menu-muted,var(--ui-muted));white-space:normal;letter-spacing:0}
+ html[data-counter-large=true] body.cs-shell .cs-tools #cs-tools-content .cw-tool-copy{font-size:16px!important}
  body.cs-shell #reports-hub-dialog .rh-home-calendar{font-size:14px;color:var(--ui-muted);line-height:1.5;margin:10px 0 18px}
  body.cs-shell #reports-hub-dialog .rh-home-totals{margin:18px 0}
  body.cs-shell #reports-hub-dialog .rh-choice{--ui-surface:var(--ui-raised);display:grid;grid-template-columns:44px minmax(0,1fr);gap:5px 12px;min-height:126px;border-radius:15px;padding:20px;text-align:left;align-content:center;box-shadow:0 3px 0 #173e3510}
