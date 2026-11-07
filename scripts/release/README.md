@@ -90,6 +90,12 @@ This is not acceptance of physical devices, real-store networking or accounts.
 Signed cluster-update validation
 -------------------------------
 
+`node scripts/release/sign-release.mjs ARCHIVE FINAL_AUDIT AUDIT_SHA256 PRIVATE_KEY
+KEY_ID MANIFEST_OUT --same-schema-code-only-rollback` signs the exact independently
+audited archive and matches every extracted file against the archive's checksums.
+Use a protected Ed25519 key on the release workstation. Provision the printed
+public trust entry independently of the archive.
+
 `node scripts/release/verify-signed-release.mjs MANIFEST PUBLISHER_TRUST ARCHIVE
 EXTRACTED_FOLDER` verifies an exact detached Ed25519 manifest, explicitly
 provisioned publisher public-key fingerprints, archive and extracted files. It

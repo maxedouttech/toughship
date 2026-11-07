@@ -46,8 +46,16 @@ async page=>{
     await control('register-square-start').click();
     await page.getByText('Square Terminal payment: $7.97',{exact:true}).waitFor({state:'visible'});
     check(await page.getByText('PAID',{exact:true}).isVisible(),'A verified Square payment opens a paid ShipSimple receipt');
-    check(await page.getByText('Use the Square Dashboard to refund this card payment.',{exact:true}).isVisible(),'Card receipts direct refunds to Square');
-    check(!await page.getByText('Return or refund items',{exact:true}).isVisible(),'The cash refund controls are unavailable for a Square sale');
+    await page.getByText('Return or refund items',{exact:true}).click();
+    check(!await page.getByRole('button',{name:'Record cash refund',exact:true}).isVisible(),'A Square receipt offers a card refund, never a cash refund');
+    await page.getByLabel(/Sample service — quantity to return/).fill('1');
+    await control('register-refund-reason').fill('Test refund');
+    await page.getByRole('button',{name:'Refund original card',exact:true}).click();
+    await page.getByText('Card refund needs a check',{exact:true}).waitFor();
+    check(await page.getByText('Square is still checking the $7.97 refund.',{exact:true}).isVisible(),'Pending card refund shows its original amount');
+    await page.getByRole('button',{name:'Check card refund',exact:true}).click();
+    await page.getByText('Card refund confirmed',{exact:true}).waitFor();
+    check(await page.getByText('Square confirmed $7.97 to the original card.',{exact:true}).isVisible(),'The confirmed refund does not instruct staff to return cash');
     check(errors.length===0&&outside.length===0,'No uncaught errors or browser requests outside the fixture');
     return {passed:true,checks};
   }catch(error){return {passed:false,checks,error:error.message+' '+(await control('register-message').textContent({timeout:1000}).catch(()=>'')),errors,outside};}

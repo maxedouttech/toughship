@@ -30,7 +30,7 @@ const register=await createRegisterStore({memory:true,business:()=>store.read().
 await register.configure({requestId:randomUUID(),expectedRevision:0,acceptChecks:true,taxRules:Object.fromEntries(['products','packing','postage','services'].map(key=>[key,{exempt:true}]))});
 
 const checkouts=new Map();
-let creates=0,cancels=0,verified=0;
+let creates=0,cancels=0,verified=0,refunds=0,refund;
 const provider=async(input,init={})=>{
   const url=new URL(input),method=init.method||'GET',path=url.pathname;
   assert.equal(url.origin,'https://connect.squareup.com');
@@ -47,8 +47,19 @@ const provider=async(input,init={})=>{
   if(method==='GET'&&path==='/v2/payments/FixturePayment2'){
     verified++;
     const checkout=checkouts.get('FixtureCheckout2');
-    const payment={id:'FixturePayment2',reference_id:checkout.reference_id,terminal_checkout_id:checkout.id,device_details:{device_id:deviceId},location_id:locationId,source_type:'CARD',status:'COMPLETED',amount_money:checkout.amount_money,total_money:checkout.amount_money};
+    const payment={id:'FixturePayment2',reference_id:checkout.reference_id,terminal_checkout_id:checkout.id,device_details:{device_id:deviceId},location_id:locationId,source_type:'CARD',status:'COMPLETED',amount_money:checkout.amount_money,total_money:checkout.amount_money,version_token:'FixtureVersion'};
     return Response.json({payment});
+  }
+  if(method==='POST'&&path==='/v2/refunds'){
+    const body=JSON.parse(init.body);
+    assert.equal(body.payment_id,'FixturePayment2');
+    assert.deepEqual(body.amount_money,{amount:797,currency:'USD'});
+    refunds++;
+    refund={id:'FixtureRefund',payment_id:body.payment_id,location_id:locationId,amount_money:body.amount_money,reason:body.reason,status:'PENDING'};
+    return Response.json({refund});
+  }
+  if(method==='GET'&&path==='/v2/refunds/FixtureRefund'){
+    return Response.json({refund:{...refund,status:'COMPLETED'}});
   }
   const checkoutId=/^\/v2\/terminals\/checkouts\/([^/]+)(\/cancel)?$/.exec(path)?.[1];
   const saved=checkouts.get(checkoutId);
@@ -87,8 +98,10 @@ try{
   assert.equal(output.passed,true,output.error);
   assert.equal(creates,2);
   assert.equal(cancels,1);
-  assert.equal(verified,1);
+  assert.equal(verified,2);
+  assert.equal(refunds,1);
   assert.equal(Object.keys(register.snapshot().sales).length,1);
+  assert.equal(Object.values(register.snapshot().refunds)[0]?.squareRefundId,'FixtureRefund');
   assert.deepEqual(store.read(),originalStore);
   const controlledChecks=['The original provider request survives a lost browser response without another charge','A confirmed cancellation and verified payment produce exactly one local sale','Protected store settings remain unchanged during checkout'];
   const checks=[...output.checks,...controlledChecks];

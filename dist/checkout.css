@@ -21,3 +21,4 @@
 .cancellation-check-panel .tracking-list{display:grid;gap:10px;line-height:1.6;padding-left:24px}
 .cancellation-check-panel button{min-height:52px}
 @media(max-width:650px){#checkout-dialog.cancellation-status-view{--cc-gutter:18px}}
+#history-postage-follow-up[aria-pressed="true"]{border-color:var(--accent,#17636a);outline:2px solid var(--accent,#17636a);outline-offset:2px}

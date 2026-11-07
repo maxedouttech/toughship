@@ -47,3 +47,4 @@ html[data-counter-theme=dark] #returns-dialog,html[data-counter-theme=dark] .rd-
  body.cs-shell #returns-dialog .rd-current-employee{font-size:16px;line-height:1.45;margin:10px 0 0;font-weight:750;color:var(--ui-text);overflow-wrap:anywhere}
  html[data-counter-large=true] body.cs-shell #returns-dialog :is(.rd-subtitle,.rd-current-employee){font-size:18px}
 }
+#returns-dialog .rd-scan-form[hidden]{display:none}

@@ -5,6 +5,18 @@ const deny=r=>{assert.ok([401,409].includes(r.status),JSON.stringify(r));assert.
 async function fixture(t){const f=await trackingOutputFixture(t);f.control.durableTracking=true;const original=await f.jobs.get(f.job.id),register=hash(await f.registerSnapshot()),job=hash(original);return {...f,original,async input(){const r=await f.ok(local(f.job.id));return {requestId:randomUUID(),expectedObservationCount:r.observationCount,sourceBinding:r.sourceBinding};},async preserve(){const current=await f.jobs.get(f.job.id);delete current.trackingHistory;current.updatedAt=original.updatedAt;assert.equal(hash(current),job);assert.equal(hash(await f.registerSnapshot()),register);assert.equal(f.network.buyCount(),f.baseline.buys);assert.equal(f.effects.prints,f.baseline.prints);assert.equal(f.effects.outside,0);}};}
 
 test('actual main saved tracking opens locally; deliberate counter check saves both boxes and original receipt without owner',async t=>{const f=await fixture(t),empty=await f.ok(local(f.job.id));assert.equal(empty.observationCount,0);assert.equal(f.control.trackingCalls.length,0);const input=await f.input(),saved=await f.call(trackingPath(f.job.id),input);assert.equal(saved.status,200,JSON.stringify(saved));assert.equal(saved.body.observation.boxes.length,2);assert.equal(saved.body.observation.actor.staffId,f.people[0].id);assert.equal(f.control.trackingCalls.length,3);assert.equal((await f.ok('/api/session')).manager.unlocked,false);const exact=await f.ok(local(f.job.id)+'/requests/'+input.requestId);assert.deepEqual(exact.receipt,saved.body.observation);const replay=await f.ok(trackingPath(f.job.id),input);assert.equal(replay.recovered,true);assert.equal(f.control.trackingCalls.length,3);assert.equal((await f.ok('/api/shipments/tracking-issues?view=all_saved_checks')).shipments.length,1);await f.preserve();});
+test('only an owner may opt in to automatic live tracking, and the memory app cannot poll even if enabled',async t=>{
+ const f=await fixture(t),route='/api/shipping-assistance',change={expectedRevision:1,verifyDeliveryAddress:false,tracking:true,automaticTracking:true};
+ assert.equal((await f.call(route,change)).status,401);
+ await f.unlock();
+ assert.equal((await f.ok(route)).automaticTracking,false);
+ const rejected=await f.call(route,{...change,tracking:false});
+ assert.equal(rejected.body.code,'AUTOMATIC_TRACKING_CONNECTION_REQUIRED');
+ assert.equal((await f.ok(route,change)).automaticTracking,true);
+ f.clock.value+=2*60*60_000;await f.api.backgroundTick();
+ assert.equal(f.control.trackingCalls.length,0);
+ assert.equal((await f.jobs.get(f.job.id)).trackingHistory,undefined);
+});
 
 test('actual main empty object compatibility is transient and cached/coalesced without any original record/index/history change',async t=>{const f=await trackingOutputFixture(t),before=hash(await f.jobs.get(f.job.id)),held=f.gate('provider'),one=f.call(trackingPath(f.job.id),{});await held.entered.promise;const entered=f.entry(),two=f.call(trackingPath(f.job.id),{});await entered;held.release.resolve();const[a,b]=await Promise.all([one,two]);assert.equal(a.status,200);assert.equal(a.trackingStorage,'transient');assert.deepEqual(a,b);assert.equal(f.network.calls.slice(f.baseline.calls).filter(row=>row.method==='GET').length,1);assert.equal(hash(await f.jobs.get(f.job.id)),before);assert.equal((await f.ok(local(f.job.id))).observationCount,0);assert.equal((await f.ok('/api/shipments/tracking-issues?view=all_saved_checks')).shipments.length,0);await f.preserve();});
 

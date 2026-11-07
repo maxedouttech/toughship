@@ -20,6 +20,14 @@ Keep a copy away from the store or on a removable drive stored elsewhere and dis
 
 The existing extra-copy folder still checks the exact local file bytes. It is separate from an owner confirmation about where that copy is physically kept. UNC destinations remain unsupported by the existing folder setup; a mapped drive or synced folder is not evidence of remote readback.
 
+## Copy the latest backup to an offsite folder
+
+In **Back up store records → Keep a copy away from the store**, have the setup person enter the HTTPS WebDAV folder, username and an app password for a dedicated folder. Use an offsite provider or server with a public HTTPS address that supports reading files and conditionally creating a new file. This connection belongs to the Windows profile that runs the active store. Keep its app password separate from the backup password.
+
+Choose **Copy latest backup and check it** after creating a backup. The transfer runs in the background. You can close the backup screen and keep working. ShipSimple authenticates the original local encrypted file, uploads that file with a create-only condition, and downloads it again to check the size and SHA-256. If the upload reply was lost, the same filename is checked before another upload. Existing conflicting files are preserved. Reopen the offsite section to see the verification result.
+
+The verification date tells you when the destination returned the exact encrypted bytes. The store owner still needs to retrieve the file using their provider access and practice opening it on a spare Windows PC. Offsite copy runs on request. Daily local backup remains separate, and disconnecting leaves existing copies with the provider. A previously verified copy stays recorded when you create a newer local backup, and the screen identifies it as the previous backup.
+
 ## Choose the right source before restoring
 
 Check every register and continuity replica first. If any can operate, join or promote that authoritative store rather than restoring an independent store copy. Cold restore is for owner-reviewed unavailability of the source store. Keep other PCs unavailable until they can rejoin the same authoritative hub.
@@ -63,7 +71,7 @@ The SHA-256 identifies the encrypted file and checks a copy. Opening the file wi
 - Recovery-test evidence: 100 immutable records and 256 KiB. The program refuses an over-capacity append and keeps existing evidence. It does not silently delete old results.
 - Source checks are private, short-lived owner-session proofs, limited to eight live checks and 15 minutes. A changed owner lease or employee generation requires a fresh check.
 - Daily automatic backup still requires ShipSimple to run under the configured Windows user. No new Windows service or app-closed scheduled task is installed by this feature.
-- No cloud/offsite provider is connected and no remote upload/download verification is claimed.
+- Commission the actual offsite provider, independent access and replacement-PC retrieval. Test fixtures use simulated remote responses.
 - The kit is the latest **verified saved backup**, not a capture of newer unsaved typing or a purchase hold that prevented a fresh backup.
 
 Before relying on disaster recovery, perform a real empty-Windows-PC/different-user test with all original devices unavailable. Reconcile the store's expected records, measure the agreed recovery point/time targets, verify actual copy/password custody, and test the real store's partition/witness/authority behavior and each register's hardware. Synthetic independent-cipher tests and owner-entered checkboxes do not replace that acceptance.

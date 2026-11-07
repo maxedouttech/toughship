@@ -16,7 +16,36 @@ export function initShippingAssistance({api,getContext,refreshContext}){
   function schedule(){if(applying)return;if(!active()){reset();return;}if(fingerprint()===lastKey)return;reset();timer=setTimeout(check,1500);}
   for(const id of Object.values(fields)){const input=$(id);input?.addEventListener('input',schedule);input?.addEventListener('change',schedule);input?.addEventListener('blur',()=>{if(!pending&&active()){clearTimeout(timer);timer=setTimeout(check,250);}});}
   $('confirm-reset')?.addEventListener('click',()=>{accepted.clear();reset();});document.addEventListener('shipsimple:state',()=>{if(!active())reset();else if(!lastKey)schedule();});
-  const section=el('section',undefined,'counter-manager-section');section.append(el('h3','Address checks & tracking'),el('p','Optional EasyPost services. Address checks send the street, city, state, postal code and country; contact names and phone numbers are not included. Provider fees may apply.','field-hint'));const form=el('form'),verifyLabel=el('label',undefined,'checkbox-label'),verify=el('input');verify.type='checkbox';verify.id='enable-delivery-check';verifyLabel.append(verify,el('span','Check delivery addresses automatically after typing'));const trackingLabel=el('label',undefined,'checkbox-label'),tracking=el('input');tracking.type='checkbox';tracking.id='enable-tracking-check';trackingLabel.append(tracking,el('span','Allow staff to check carrier tracking from saved shipments'));const save=el('button','Save address & tracking options','secondary-button');save.type='submit';const result=el('p',undefined,'field-hint');result.setAttribute('role','status');form.append(verifyLabel,trackingLabel,save,result);section.append(form);$('manager-lock')?.before(section);const reflect=()=>{const s=getContext().state?.shippingAssistance;verify.checked=!!s?.verifyDeliveryAddress;tracking.checked=!!s?.tracking;};document.addEventListener('shipsimple:state',reflect);reflect();form.addEventListener('submit',async event=>{event.preventDefault();save.disabled=true;try{await api('/api/shipping-assistance',{expectedRevision:getContext().state?.shippingAssistance?.revision||0,verifyDeliveryAddress:verify.checked,tracking:tracking.checked});await refreshContext({invalidateQuotes:false});result.textContent='Address and tracking options saved.';schedule();}catch(error){result.textContent=error.message;}finally{save.disabled=false;}});
+  const section=el('section',undefined,'counter-manager-section'),form=el('form');
+  section.append(el('h3','Address checks & tracking'),el('p','Optional EasyPost services. Address checks send street, city, state, ZIP code and country. Provider fees may apply.','field-hint'));
+  function checkbox(id,label){
+    const wrapper=el('label',undefined,'checkbox-label'),input=el('input');
+    input.type='checkbox';input.id=id;wrapper.append(input,el('span',label));form.append(wrapper);return input;
+  }
+  const verify=checkbox('enable-delivery-check','Check delivery addresses automatically after typing');
+  const tracking=checkbox('enable-tracking-check','Let staff check tracking from saved shipments');
+  const automatic=checkbox('enable-automatic-tracking','Check recent shipments automatically');
+  const automaticHelp=el('p',undefined,'field-hint');automaticHelp.id='automatic-tracking-help';automatic.setAttribute('aria-describedby',automaticHelp.id);
+  const save=el('button','Save address & tracking options','secondary-button'),result=el('p',undefined,'field-hint');
+  save.type='submit';result.setAttribute('role','status');form.append(automaticHelp,save,result);section.append(form);$('manager-lock')?.before(section);
+  const state=()=>getContext().state?.shippingAssistance;
+  function availability(){
+    const live=state()?.providerConnected&&state()?.environment==='production';
+    automatic.disabled=!tracking.checked||!live;
+    automaticHelp.textContent=live
+      ? (tracking.checked?'ShipSimple checks recent EasyPost shipments while the main store PC is running. Find alerts in Shipment history → Tracking to review.':'Allow staff tracking first to turn on automatic checks.')
+      : 'Connect a live EasyPost account to use automatic tracking.';
+  }
+  function reflect(){const s=state();verify.checked=!!s?.verifyDeliveryAddress;tracking.checked=!!s?.tracking;automatic.checked=!!s?.automaticTracking;availability();}
+  tracking.addEventListener('change',()=>{if(!tracking.checked)automatic.checked=false;availability();});
+  document.addEventListener('shipsimple:state',reflect);reflect();
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();save.disabled=true;
+    try{
+      await api('/api/shipping-assistance',{expectedRevision:state()?.revision||0,verifyDeliveryAddress:verify.checked,tracking:tracking.checked,automaticTracking:!automatic.disabled&&automatic.checked});
+      await refreshContext({invalidateQuotes:false});result.textContent='Address and tracking options saved.';schedule();
+    }catch(error){result.textContent=error.message;}finally{save.disabled=false;}
+  });
   installed={api,getContext};return {check};
 }
 

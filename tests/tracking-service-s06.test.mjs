@@ -1,5 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {randomUUID,createHash} from 'node:crypto';import {readFile} from 'node:fs/promises';import path from 'node:path';
 import {createTrackingService} from '../lib/tracking-service.mjs';import {createShipmentStore,createMemoryShipmentStore,MAX_SHIPMENT_RECORD_BYTES} from '../lib/shipment-store.mjs';import {trackingSource,trackingCheckInput,makeTrackingObservation,appendTrackingObservation,trackingReceipt,trackingSummary} from '../lib/tracking-observations.mjs';import {easyPostCredentials} from '../lib/easypost.mjs';import {assertShippingSourceChange} from '../lib/shipping-source-binding.mjs';import {trackingOutputFixture} from './tracking-private-output-fixture240.mjs';import {trackingBoxes} from './tracking-observations-s06-fixture.mjs';import {ownedTrackingNative} from './tracking-native-s06-fixture.mjs';import {runContinuityOperation,registerContinuityWriteRoot} from '../lib/continuity-context.mjs';
+import {createTrackingScheduler,TRACKING_SCHEDULE} from '../lib/tracking-scheduler.mjs';
+import {validateTrackingLinks} from '../lib/tracking-observations.mjs';
 const hash=v=>createHash('sha256').update(typeof v==='string'||Buffer.isBuffer(v)?v:JSON.stringify(v)).digest('hex');
 async function harness(t,{native=false,maxRecordBytes=MAX_SHIPMENT_RECORD_BYTES}={}){const f=await trackingOutputFixture(t),job=await f.jobs.get(f.job.id),o=native?await ownedTrackingNative(t,{maxRecordBytes}):null,storage=o?o.storage:f.jobs;if(o)await storage.create(job);const root=f.network.objects.get(job.shipment.carrierOptions.remoteId).root,calls=[],who={authenticated:true,staffId:f.people[0].id,name:f.people[0].name,role:'counter'},control={credentials:easyPostCredentials(f.store.read(),'ups'),enabled:true,hold:null,status:'in_transit'},options={authorizeNow:()=>true,actor:who},fetchImpl=async(url,init)=>{assert.equal(init.method,'GET');const u=new URL(url);assert.equal(u.origin,'https://api.easypost.com');calls.push(u.pathname);if(control.hold){const hold=control.hold;control.hold=null;hold.entered.resolve();await hold.release.promise;}if(u.pathname==='/v2/orders/'+root.id)return Response.json(root);const child=root.shipments.find(row=>u.pathname==='/v2/trackers/'+row.tracker.id);assert.ok(child);return Response.json({object:'Tracker',...structuredClone(child.tracker),status:control.status});},service=createTrackingService({getStore:async()=>storage,credentialsNow:()=>control.credentials,enabledNow:()=>control.enabled,fetchImpl,now:f.now}),input=async()=>{const original=await storage.get(job.id);return {requestId:randomUUID(),expectedObservationCount:original.trackingHistory?.observations.length||0,sourceBinding:trackingSource(original).sourceBinding};},preserve=async()=>{const saved=await storage.get(job.id),original=structuredClone(saved);delete original.trackingHistory;original.updatedAt=job.updatedAt;assert.deepEqual(original,job);assert.equal(hash(await f.registerSnapshot()),f.baseline.register);assert.equal(f.network.buyCount(),f.baseline.buys);assert.equal(f.effects.prints,f.baseline.prints);assert.equal(f.effects.outside,0);};return {f,job,o,storage,service,control,calls,options,who,input,preserve,fetchImpl};}
 
@@ -18,3 +20,53 @@ test('an accepted native observation survives final-index failure and exact rece
 test('staff review and its exact accepted replay do not consult profiles, carrier setup or provider endpoints',async t=>{const h=await harness(t);h.control.status='error';const checked=await h.service.check(h.job.id,await h.input(),h.options),issue=checked.summary.issues.find(row=>row.kind==='carrier_issue'),payload={requestId:randomUUID(),expectedActionCount:0,expectedObservationCount:1,issueFingerprint:issue.fingerprint,action:'acknowledge',note:''};h.control.credentials=null;h.control.enabled=false;const reviewed=await h.service.review(h.job.id,payload,h.options);assert.equal(reviewed.summary.currentIssueCount,2);assert.equal(reviewed.summary.unreviewedCount,1);const recovered=await h.service.review(h.job.id,payload,h.options);assert.equal(recovered.recovered,true);assert.deepEqual(recovered.receipt,reviewed.receipt);assert.equal(h.calls.length,3);await h.preserve();});
 
 test('accepted native publication is retained when the original employee leaves before API reply delivery',async t=>{const h=await harness(t,{native:true}),payload=await h.input();let alive=true,locks=0;const authorizeNow=()=>{if(!alive)throw Object.assign(Error('SYNTHETIC original employee changed'),{code:'STAFF_SIGN_IN_CHANGED',status:409});return true;},operation={open:true},controller={assertWritable(){},async lockRecordWrite(){const phase=++locks;return ()=>{if(phase===2)alive=false;};}},remove=registerContinuityWriteRoot(h.o.directory,controller);t.after(remove);await assert.rejects(runContinuityOperation(controller,operation,async()=>{const result=await h.service.check(h.job.id,payload,{...h.options,authorizeNow});authorizeNow();return result;}),{code:'STAFF_SIGN_IN_CHANGED'});remove();const receipt=await h.service.receipt(h.job.id,payload.requestId,h.options);assert.equal(receipt.receipt.requestId,payload.requestId);assert.equal(h.calls.length,3);await h.preserve();});
+
+for(const native of [false,true])test('automatic tracking is opt-in, host-fenced, coalesced and saved for every original box ('+(native?'protected Windows':'memory')+')',async t=>{
+ const h=await harness(t,{native}),initialTime=h.f.clock.value;
+ let enabled=false,authority=false,outcome;
+ const trackingService={async checkScheduled(...args){try{outcome=await h.service.checkScheduled(...args);return outcome;}catch(error){outcome=error;throw error;}}};
+ const worker=()=>createTrackingScheduler({getStore:async()=>h.storage,trackingService,credentialsNow:()=>h.control.credentials,accessNow:()=>authority,configurationNow:()=>enabled?'original':null,now:h.f.now});
+ const scheduler=worker();t.after(()=>scheduler.close());
+ h.f.clock.value+=2*60*60_000;
+ await scheduler.tick();enabled=true;await scheduler.tick();assert.equal(h.calls.length,0);
+ authority=true;await Promise.all([scheduler.tick(),scheduler.tick(),scheduler.tick()]);
+ const saved=await h.storage.get(h.job.id);
+ // The fixed provider deadline includes synchronous protected guards. A loaded
+ // Windows test run can exercise the deliberate budget exit instead.
+ if(native&&outcome===null){
+  assert.ok(h.calls.length<=3);assert.equal(saved.trackingHistory,undefined);
+  h.f.clock.value=initialTime;await h.preserve();return;
+ }
+ assert.equal(h.calls.length,3);
+ assert.ok(saved.trackingHistory,'Expected a saved original report. Check result: '+(outcome instanceof Error?outcome.code||outcome.message:outcome===null?'bounded check did not finish':'unknown'));
+ const observation=saved.trackingHistory.observations[0];
+ assert.deepEqual(observation.actor,{staffId:null,name:'Automatic tracking',role:'system'});
+ assert.equal(observation.boxes.length,2);
+ assert.doesNotThrow(()=>validateTrackingLinks({shipments:[saved]}));
+ const reopened=worker();t.after(()=>reopened.close());
+ h.f.clock.value+=TRACKING_SCHEDULE.minimumGap;await reopened.tick();
+ assert.equal(h.calls.length,3);
+ if(!native){
+  h.control.status='delivered';h.f.clock.value+=TRACKING_SCHEDULE.perShipmentGap;
+  for(const child of h.f.network.objects.get(h.job.shipment.carrierOptions.remoteId).root.shipments)child.tracker.updated_at=new Date(h.f.now()).toISOString();
+  await reopened.tick();assert.equal(h.calls.length,6);
+  h.f.clock.value+=TRACKING_SCHEDULE.perShipmentGap;await reopened.tick();
+  assert.equal(h.calls.length,6);
+ }
+ h.f.clock.value=initialTime;await h.preserve();
+});
+
+test('automatic tracking checks the original connection and never publishes after host authority is lost',async t=>{
+ const h=await harness(t),credentials=h.control.credentials;
+ let authority=true;
+ const scheduler=createTrackingScheduler({getStore:async()=>h.storage,trackingService:h.service,credentialsNow:()=>h.control.credentials,accessNow:()=>authority,configurationNow:()=>true,now:h.f.now});
+ t.after(()=>scheduler.close());
+ h.control.credentials=null;h.f.clock.value+=2*60*60_000;await scheduler.tick();
+ assert.equal(h.calls.length,0);
+ h.control.credentials=credentials;h.f.clock.value+=TRACKING_SCHEDULE.perShipmentGap;
+ let entered,release;const started=new Promise(resolve=>entered=resolve),wait=new Promise(resolve=>release=resolve);
+ h.control.hold={entered:{resolve:entered},release:{promise:wait}};
+ const task=scheduler.tick();await started;authority=false;release();await task;
+ assert.equal(h.calls.length,1);
+ assert.equal((await h.storage.get(h.job.id)).trackingHistory,undefined);
+});

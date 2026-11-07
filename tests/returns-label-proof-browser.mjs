@@ -13,6 +13,22 @@ async page=>{
  ok(await page.locator('.il-label-pages canvas').count()===2,'Actual return label importer renders both original Code128 PDF pages');ok(await page.locator('.il-label-pages canvas').evaluateAll(nodes=>nodes.every(n=>n.width===812&&n.height===1218)),'Imported Code128 pages keep exact203dpi4x6bitmapgeometry');
  for(let i=0;i<2;i++){const downloadPromise=page.waitForEvent('download');await page.evaluate(index=>{const canvas=document.querySelectorAll('.il-label-pages canvas')[index],a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='sample-raster-'+index+'.png';a.click();},i);const download=await downloadPromise;await download.saveAs('output/playwright/returns-label-proof-native-raster-'+(i+1)+'.png');}
  const before=await page.evaluate(async()=>await(await fetch('/api/qa-label-proof/status')).json());ok(before.prints===0,'Importing and rendering real barcode pixels never auto-prints');await page.locator('#il-print').click();await page.waitForFunction(()=>document.getElementById('imported-labels-dialog').getAttribute('aria-busy')==='false');const after=await page.evaluate(async()=>await(await fetch('/api/qa-label-proof/status')).json());ok(after.prints===2,'One explicit imported-label print queues bothpages through actualAPI and fakeWindows boundary');ok(await page.locator('#il-print').isDisabled(),'A second full-label-group copy stays blocked until physicalqueuecheck');
+ stage='match printed pages';
+ const [first,second]=fixture.labelTrackingNumbers;
+ await page.locator('#il-match-page-1').fill(first);
+ await page.locator('#il-match-page-2').fill(first);
+ await page.locator('#il-use-matches').click();
+ ok(await page.locator('#il-match-page-2').getAttribute('aria-invalid')==='true','The same number cannot be entered for two label pages');
+ await page.locator('#il-match-page-2').fill(second);
+ await page.locator('#il-use-matches').click();
+ await page.locator('#imported-labels-dialog').waitFor({state:'hidden'});
+ ok((await page.locator('#rd-boxes li').first().innerText()).includes(first)&&(await page.locator('#rd-boxes li').nth(1).innerText()).includes('Page 2'),'Each reviewed page returns to its own box and tracking number');
+ await page.locator('#rd-label-checked').check();
+ await page.locator('#rd-save').click();
+ await page.locator('#rc-add-printing').click();
+ ok(await page.locator('#rc-print-quantity').inputValue()==='2','The same return suggests its two labels for reviewed printing fees');
+ const final=await page.evaluate(async()=>await(await fetch('/api/qa-label-proof/status')).json());
+ ok(final.prints===2&&final.records[0].attempts===1,'Matching and receiving the two pages never prints or retries the existing job');
  const count=await page.evaluate(()=>window.__labelProofNativePrints);if(count!==3)throw Error('Expected three explicitly selected receipt surfaces');controlledChecks.push('Three actual receipt selections reach the controlled browser print boundary without native printing');
  ok(errors.length===0&&blocked.length===0,'Receipt views have no browser exception or outbound request');const result={passed:checks.length,checks,controlledPassed:controlledChecks.length,controlledChecks,receipts,errors,blocked,memoryOnly:true,physicalPrinting:false};page.context().__labelProofResult=result;return result;
  }catch(error){await page.screenshot({path:'output/playwright/returns-label-proof-failure.png'});throw Error(stage+': '+error.message);}

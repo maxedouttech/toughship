@@ -2,7 +2,9 @@
 
 ShipSimple runs locally on Windows 11. Shared registers use one store record while each keeps its own printer and cash drawer. Check the version-specific validation report for tested behavior and remaining real-store acceptance.
 
-Version 2.43.0 adds Square Terminal payments and a separate Square Sandbox sample. See [Square Terminal setup](docs/Square-Terminal.md) and [version-specific validation](docs/Validation-Report-2.43.0.md).
+The 2.44.0 preview adds card refunds from saved receipts, owner recovery of interrupted card payments from another register, and Square Terminal payments for linked mailbox and invoice charges. **Reports → Close the day** brings together drawer differences, Square deposits and carrier bills. The bookkeeper export can include carrier invoice adjustments and recorded product costs. See [Square Terminal setup](docs/Square-Terminal.md).
+
+Version 2.43.0 introduced Square Terminal payments and a separate Square Sandbox sample. See [version-specific validation](docs/Validation-Report-2.43.0.md).
 
 Version 2.42.2 adds an EasyPost test inside Shipping settings. Try a sample box, review rates with the store markup, and send a clearly marked 4 × 6 test label to this register’s Zebra. See the [feature guide](docs/Counter-Features-2.42.2.md) and [version-specific validation](docs/Validation-Report-2.42.2.md).
 
@@ -85,7 +87,7 @@ For automatic takeover when the main PC stops, use [automatic store backup setup
 | --- | --- | --- |
 | New shipment | Separate parties, unequal boxes, packing, own-account comparison, carrier/speed/price filters, pricing rules and paid-linked labels | Supported parcel/mailing and packaging paths only; carrier eligibility and live acceptance remain necessary. |
 | International shipping | Per-box itemized goods before rates, checked values/weights/HS codes/origin, explicit export statement, recipient-paid duties and original carrier documents | No guessed classification/exemption or extra insurance purchase. Missing required forms retain a review hold. |
-| Register | Products/services, cash/change, enabled checks, split cash/check, audited discounts, saved receipts, draft recovery and stock | Square Terminal handles one full card payment when paired. Square Dashboard handles card refunds. |
+| Register | Products/services, cash/change, enabled checks, split cash/check, audited discounts, saved receipts, draft recovery and stock | A paired Square Terminal handles one full card payment. Refund selected quantities to the original card from its receipt. |
 | Customers & invoices | Consented profiles, frozen taxes, partial payments, statements, refund reconciliation and tracked-stock issue/void recovery | An invoice is not postage payment. Stock deducts at issue once, not at every installment. |
 | Print/copy/scan prices | Owner-approved per-page prices, copies, tax and paid/no-charge work records | Uses existing store equipment; does not operate a copier/scanner or send faxes. |
 | Staff & owner tools | Employee PIN sign-in/roles, time clock/breaks/corrections, till shifts/counts/cash movements, readiness and reports | Time records are not payroll calculations. Each register keeps its own drawer and Square Terminal pairing. |

@@ -14,6 +14,9 @@ import {createBackupService,applyPendingRestore} from '../lib/backups.mjs';
 import {createAppServer} from '../server.mjs';
 import {createApi} from '../lib/api.mjs';
 import {createSecurity,hashPin} from '../lib/security.mjs';
+import {createImportedLabelsStore} from '../lib/imported-labels-store.mjs';
+import {importedLabelFingerprint,normalizeImportedLabel} from '../lib/imported-labels.mjs';
+import {importedLabelInput,syntheticLabelPdf} from './imported-labels-fixtures.mjs';
 
 const UPS='1Z999AA10123456784',UPS2='1Z999AA10123456785',PIN='824691',NOW=Date.UTC(2026,9,29,18);
 const receive=(changes={})=>({requestKey:randomUUID(),retailer:'amazon',carrier:'ups',trackingNumbers:[UPS],packageCount:1,customerName:'Synthetic return customer',note:'Synthetic boxed return',staff:'QA',returnLabelConfirmed:true,...changes});
@@ -55,6 +58,24 @@ test('duplicates across ordinary prepaid packages and return packages are blocke
 test('multiple-box returns keep one distinct label per counted package and keep ordinary handoff checks',async()=>{
  const ops=await memory(),record=await ops.saveReturn(receive({packageCount:2,trackingNumbers:[UPS,UPS2]}));await assert.rejects(ops.handover(record.id,{staff:'QA',confirmed:true,actualBoxCount:1}),{code:'HANDOVER_COUNT_MISMATCH'});const sent=await ops.handover(record.id,{staff:'QA',confirmed:true,actualBoxCount:2});assert.equal(sent.status,'handed_over');assert.equal(sent.handover.carrierAcceptanceVerified,false);assert.deepEqual(sent.trackingNumbers,[UPS,UPS2]);
 });
+test('reviewed page matches are saved once against the protected original and cannot silently change with a return edit',async()=>{
+ const ops=await memory(),original={id:randomUUID(),originalSha256:'a'.repeat(64),pageCount:2};
+ const document={id:original.id,sha256:original.originalSha256,pages:[{pageNumber:1,trackingNumber:UPS2},{pageNumber:2,trackingNumber:UPS}]};
+ const payload=receive({packageCount:2,trackingNumbers:[UPS,UPS2],labelDocument:document}),access={labelDocumentOriginal:original};
+ await assert.rejects(ops.saveReturn(payload),{code:'RETURN_LABEL_DOCUMENT_CHANGED'});
+ await assert.rejects(ops.saveReturn(payload,{labelDocumentOriginal:{...original,pageCount:1}}),{code:'RETURN_LABEL_DOCUMENT_CHANGED'});
+ await assert.rejects(ops.saveReturn({...payload,trackingNumbers:[UPS]},access));
+ const record=await ops.saveReturn(payload,access);
+ assert.deepEqual(record.returnDetails.labelDocument,document);
+ assert.equal((await ops.saveReturn(payload,access)).id,record.id);
+ const changed={...document,pages:[{pageNumber:1,trackingNumber:UPS},{pageNumber:2,trackingNumber:UPS2}]};
+ await assert.rejects(ops.saveReturn({...payload,id:record.id,requestKey:randomUUID(),labelDocument:changed},access),{code:'RETURN_LABEL_DOCUMENT_CHANGED'});
+ const saved=await ops.saveReturn({...payload,id:record.id,requestKey:randomUUID(),labelDocument:undefined,note:'Reviewed note'});
+ assert.deepEqual(saved.returnDetails.labelDocument,document);
+ assert.equal(ops.read().intakes.length,1);
+ assert.equal(ops.read().audit.length,2);
+ assert.doesNotThrow(()=>validateOperationsSnapshot(ops.read()));
+});
 test('omitting return metadata during a confirmed edit preserves it; unconfirmed edits cannot silently change a return',async()=>{
  const ops=await memory(),record=await ops.saveReturn(receive()),edit={id:record.id,type:'dropoff',requestKey:randomUUID(),packageCount:1,carrier:'ups',trackingNumbers:[UPS],customerName:record.customerName,note:'Edited local note',staff:'QA'};await assert.rejects(ops.saveIntake(edit),{code:'RETURN_LABEL_CHECK_REQUIRED'});assert.equal(ops.get(record.id).note,'Synthetic boxed return');const saved=await ops.saveIntake({...edit,returnLabelConfirmed:true});assert.deepEqual(saved.returnDetails,record.returnDetails);assert.equal(saved.note,edit.note);assert.equal(ops.read().intakes[0].returnRequests.length,2);
  await assert.rejects(ops.saveIntake({...edit,requestKey:randomUUID(),returnLabelConfirmed:true,returnDetails:null}),{code:'INVALID_RETURN_DETAILS'});
@@ -80,8 +101,31 @@ test('return schema corruption is rejected during snapshot restore validation wi
 test('return custody and retry receipts survive encrypted disk reopen without plaintext customer details',async t=>{
  const root=await folder(t),directory=path.join(root,'Data'),secure=cipher(),ops=await createOperationsStore({directory,cipher:secure,restrictPermissions:false}),payload=receive(),record=await ops.saveReturn(payload),bytes=await readFile(path.join(directory,'state.protected.json'),'utf8');assert.ok(!bytes.includes(payload.customerName));assert.ok(!bytes.includes(UPS));const reopened=await createOperationsStore({directory,cipher:secure,restrictPermissions:false});assert.deepEqual(reopened.get(record.id).returnDetails,record.returnDetails);assert.equal((await reopened.saveReturn(payload)).id,record.id);assert.equal(reopened.read().audit.length,1);
 });
-test('portable encrypted backup restores return records and replay protection with a different Windows cipher',async t=>{
- const root=await folder(t),directory=path.join(root,'Store'),secure=cipher(),store=await createStore({directory,cipher:secure,restrictPermissions:false}),ops=await createOperationsStore({directory:path.join(directory,'operations'),cipher:secure,restrictPermissions:false}),payload=receive(),record=await ops.saveReturn(payload),backup=await createBackupService({store,cipher:secure,restrictPermissions:false,now:()=>NOW}),passphrase='Synthetic returns recovery phrase';await store.update(data=>{data.settings.businessName='Synthetic returns backup';});await backup.setup({folder:path.join(root,'Backups'),passphrase,automatic:false});const metadata=await backup.create(),{bytes}=await backup.download(metadata.id),portable=bytes.toString('utf8');assert.equal(metadata.counts.hasOperations,true);assert.ok(!portable.includes(UPS));const target=path.join(root,'Restored'),other=cipher(),targetStore=await createStore({directory:target,cipher:other,restrictPermissions:false}),recovery=await createBackupService({store:targetStore,cipher:other,restrictPermissions:false,now:()=>NOW+100});const inspection=await recovery.inspect({backup:portable,passphrase});await recovery.stageRestore({backup:portable,passphrase,confirmed:true,inspectionDigest:inspection.inspectionDigest});await applyPendingRestore({directory:target,cipher:other,restrictPermissions:false,now:()=>NOW+200});const restored=await createOperationsStore({directory:path.join(target,'operations'),cipher:other,restrictPermissions:false});assert.deepEqual(restored.get(record.id).returnDetails,record.returnDetails);assert.equal((await restored.saveReturn(payload)).id,record.id);assert.equal(restored.read().audit.length,1);
+test('portable encrypted backup restores the original matched pages, return and replay protection with a different Windows cipher',async t=>{
+ const root=await folder(t),directory=path.join(root,'Store'),secure=cipher();
+ const store=await createStore({directory,cipher:secure,restrictPermissions:false});
+ const ops=await createOperationsStore({directory:path.join(directory,'operations'),cipher:secure,restrictPermissions:false});
+ const labels=await createImportedLabelsStore({directory:path.join(directory,'imported-labels'),cipher:secure,restrictPermissions:false});
+ const input=normalizeImportedLabel(importedLabelInput({pages:2,original:syntheticLabelPdf({pages:2})}),{dpi:203}),at=new Date(NOW).toISOString();
+ const label=await labels.create({id:randomUUID(),version:1,...input,fingerprint:importedLabelFingerprint(input),createdAt:at,updatedAt:at,actorName:'Synthetic label staff',attempts:[]});
+ const labelDocument={id:label.id,sha256:label.originalSha256,pages:[{pageNumber:1,trackingNumber:UPS},{pageNumber:2,trackingNumber:UPS2}]};
+ const payload=receive({packageCount:2,trackingNumbers:[UPS,UPS2],labelDocument}),record=await ops.saveReturn(payload,{labelDocumentOriginal:labels.returnEvidence(label.id)});
+ const backup=await createBackupService({store,cipher:secure,restrictPermissions:false,now:()=>NOW}),passphrase='Synthetic returns recovery phrase';
+ await store.update(data=>{data.settings.businessName='Synthetic returns backup';});
+ await backup.setup({folder:path.join(root,'Backups'),passphrase,automatic:false});
+ const metadata=await backup.create(),{bytes}=await backup.download(metadata.id),portable=bytes.toString('utf8');
+ assert.equal(metadata.counts.hasOperations,true);assert.ok(!portable.includes(UPS));
+ const target=path.join(root,'Restored'),other=cipher(),targetStore=await createStore({directory:target,cipher:other,restrictPermissions:false});
+ const recovery=await createBackupService({store:targetStore,cipher:other,restrictPermissions:false,now:()=>NOW+100});
+ const inspection=await recovery.inspect({backup:portable,passphrase});
+ await recovery.stageRestore({backup:portable,passphrase,confirmed:true,inspectionDigest:inspection.inspectionDigest});
+ await applyPendingRestore({directory:target,cipher:other,restrictPermissions:false,now:()=>NOW+200});
+ const restored=await createOperationsStore({directory:path.join(target,'operations'),cipher:other,restrictPermissions:false});
+ const originals=await createImportedLabelsStore({directory:path.join(target,'imported-labels'),cipher:other,restrictPermissions:false});
+ assert.deepEqual(restored.get(record.id).returnDetails,record.returnDetails);
+ assert.deepEqual(originals.get(label.id),label);
+ assert.equal((await restored.saveReturn(payload,{labelDocumentOriginal:originals.returnEvidence(label.id)})).id,record.id);
+ assert.equal(restored.read().audit.length,1);
 });
 
 async function app(t){

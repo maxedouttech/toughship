@@ -37,7 +37,7 @@ export function createSavedTrackingPanel(job,{api,getContext}={}){
  function render(){
   if(!active())return;body.replaceChildren(el('p','Saved carrier reports only. These do not change package pickup, store custody, customer payment or postage cancellation.','tracking-explainer'));
   if(!summary){const open=button('Open saved report',()=>run('saved'),true);open.disabled=busy;body.append(open);return;}
-  if(summary.latest)body.append(el('p','Last saved check: '+when(summary.latest.observedAt),'tracking-last-check'));
+  if(summary.latest)body.append(el('p',(summary.latest.actor?.staffId===null?'Last automatic check: ':'Last saved check: ')+when(summary.latest.observedAt),'tracking-last-check'));
   else body.append(el('p','No carrier check has been saved for this shipment.','tracking-last-check'));
   if(summary.allBoxesDelivered)body.append(el('p','The latest matched report says every original box was delivered. Store pickup and custody records stay separate.','tracking-notice'));
   const boxes=el('div',undefined,'tracking-boxes');for(const box of summary.boxes||[]){

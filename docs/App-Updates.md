@@ -21,3 +21,9 @@ If a screen belongs to an older release, ShipSimple explains the mismatch and re
 The normal standalone updater still refuses shared/continuity stores. It is not a substitute for the commissioned cluster supervisor. Windows startup and shortcuts must be migrated by that supervisor using the exact retained old and new app roots; the app does not rewrite them on its own in this release.
 
 Software verification uses disposable folders, synthetic keys and three local test registers. Real publisher custody, Windows supervisor/startup commissioning, independent-PC interrupted update/rollback and physical printer/drawer acceptance remain required before using coordinated installation in a store.
+
+## Prepare and check a signed update
+
+The release operator can sign the independently audited Windows archive with `scripts/release/sign-release.mjs`. The tool requires the final audit's expected SHA-256, the exact audited archive, the retained extraction from that audit, a protected Ed25519 private key and confirmation that the supported store schema permits code-only rollback. It verifies the archive and the extraction before writing a detached manifest. It refuses to overwrite an existing manifest.
+
+Use the printed public trust entry to provision a trusted publisher through a separate channel. Check its fingerprint on each PC. The release operator can verify the signed manifest, archive and extracted files with `scripts/release/verify-signed-release.mjs`. That check reads release files only. The detached signature is separate from Windows Authenticode and from the Windows process supervisor, authority pause and resume, and all-register work protection required for installation.

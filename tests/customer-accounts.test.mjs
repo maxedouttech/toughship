@@ -24,8 +24,8 @@ async function fixture({unitPriceCents=100,productTax='10',trackStock=false,inve
   const customer=await accounts.saveCustomer(customerInput());
   const invoice=async(extra={})=>{const input={requestId:randomUUID(),staff:'QA',customerId:customer.id,items:[{catalogItemId:itemId,quantity:1},{serviceId:'print-bw',pages:3,copies:2}],dueDate:'2026-11-28',note:'Synthetic invoice',...extra},preview=await accounts.previewInvoice(input);return accounts.createInvoice({...input,expectedOptionsFingerprint:preview.optionsFingerprint});};
   const payment=(id,grossCents)=>accounts.prepareInvoicePayment(id,{requestId:randomUUID(),staff:'QA',grossCents});
-  const cartFor=async charge=>{let cart=await register.createCart({requestId:randomUUID()});return register.addSource(cart.id,{requestId:randomUUID(),expectedRevision:cart.revision,sourceType:'customer-accounts',sourceId:charge.id,amountCents:1,sourceTax:{taxCents:0}});};
-  const payCart=cart=>register.pay(cart.id,{requestId:randomUUID(),expectedRevision:cart.revision,tenderType:'cash',tenderedCents:cart.totalCents});
+  const cartFor=async (charge,session)=>{let cart=await register.createCart({requestId:randomUUID()},session);return register.addSource(cart.id,{requestId:randomUUID(),expectedRevision:cart.revision,sourceType:'customer-accounts',sourceId:charge.id,amountCents:1,sourceTax:{taxCents:0}},session);};
+  const payCart=(cart,session)=>register.pay(cart.id,{requestId:randomUUID(),expectedRevision:cart.revision,tenderType:'cash',tenderedCents:cart.totalCents},session);
   const pay=async charge=>payCart(await cartFor(charge));
   return {accounts,register,storage,customer,invoice,payment,cartFor,payCart,pay,advance:ms=>clock+=ms,now:()=>clock};
 }
@@ -128,6 +128,25 @@ test('lost payment callback is recovered authoritatively and cannot make another
 });
 test('two already-open installment carts cannot overcollect an invoice',async()=>{
   const f=await fixture(),invoice=await f.invoice(),a=await f.payment(invoice.id,200),b=await f.payment(invoice.id,100),cartA=await f.cartFor(a),cartB=await f.cartFor(b);const results=await Promise.allSettled([f.payCart(cartA),f.payCart(cartB)]);assert.equal(results.filter(row=>row.status==='fulfilled').length,1);assert.equal(Object.keys(f.register.read().sales).length,1);assert.equal((await f.accounts.invoiceDetail(invoice.id)).invoice.balanceCents,72);
+});
+
+test('a pending Square installment holds the invoice across registers until its exact receipt is saved',async()=>{
+  const f=await fixture({inventory:true}),invoice=await f.invoice();
+  const charge=await f.payment(invoice.id,100),other=await f.payment(invoice.id,200);
+  const secondary={stationId:randomUUID(),stationName:'Packing register'};
+  const cart=await f.cartFor(charge),otherCart=await f.cartFor(other,secondary);
+  const binding={connectionId:randomUUID(),deviceId:'Terminal',locationId:'Location'};
+  const pending=await f.register.reserveSquare(cart.id,{requestId:randomUUID(),expectedRevision:cart.revision},undefined,{binding});
+  await f.register.claimSquareDispatch(cart.id,pending.id);
+  assert.equal(f.register.squareInvoicePending(invoice.id),true);
+  await assert.rejects(f.payCart(otherCart,secondary),{code:'REGISTER_SOURCE_PAYMENT_PENDING'});
+  await assert.rejects(f.register.reserveSquare(otherCart.id,{requestId:randomUUID(),expectedRevision:otherCart.revision},secondary,{binding:{...binding,deviceId:'OtherTerminal'}}),{code:'REGISTER_SOURCE_PAYMENT_PENDING'});
+  assert.equal((await f.accounts.invoiceDetail(invoice.id)).invoice.paidCents,0);
+  const saved=await f.register.reconcileSquare(cart.id,pending.id,{status:'paid',checkoutId:'ExactCheckout',payment:{id:'ExactPayment',status:'COMPLETED',amountCents:100,locationId:binding.locationId}});
+  assert.equal(saved.receipt.lines[0].sourceId,charge.id);
+  assert.equal(f.register.squareInvoicePending(invoice.id),false);
+  assert.equal((await f.accounts.invoiceDetail(invoice.id)).invoice.paidCents,100);
+  await assert.rejects(f.payCart(otherCart,secondary),{code:'ACCOUNT_PAYMENT_CHANGED'});
 });
 test('correcting an invoice amount replaces its older source in the same cart without losing unrelated work',async()=>{
   const f=await fixture(),invoice=await f.invoice(),old=await f.payment(invoice.id,100),corrected=await f.payment(invoice.id,200);let cart=await f.cartFor(old);cart=await f.register.addService(cart.id,{requestId:randomUUID(),expectedRevision:cart.revision,name:'Other counter work',amountCents:13,taxCategory:'services'});cart=await f.register.addSource(cart.id,{requestId:randomUUID(),expectedRevision:cart.revision,sourceType:'customer-accounts',sourceId:corrected.id,sourceInvoiceId:randomUUID()});assert.equal(cart.lines.filter(row=>row.sourceInvoiceId===invoice.id).length,1);assert.equal(cart.lines.find(row=>row.sourceType==='customer-accounts').sourceId,corrected.id);assert.ok(cart.lines.some(row=>row.name==='Other counter work'));assert.equal(cart.totalCents,214);await f.payCart(cart);assert.equal((await f.accounts.invoiceDetail(invoice.id)).invoice.balanceCents,72);assert.equal(Object.keys(f.register.read().sales).length,1);

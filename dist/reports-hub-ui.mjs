@@ -20,7 +20,7 @@ export function matchReportItem(catalog,query){
 }
 const dates=(today,preset)=>{if(preset==='month')return {from:today.slice(0,8)+'01',to:today};if(preset==='week'){const date=new Date(today+'T12:00:00Z');date.setUTCDate(date.getUTCDate()-((date.getUTCDay()+6)%7));return {from:date.toISOString().slice(0,10),to:today};}return {from:today,to:today};};
 
-export function initReportHub({api,getContext,onUnlock,openShipping,openBookkeeping,openMailbox}={}){
+export function initReportHub({api,getContext,onUnlock,openShipping,openBookkeeping,openMailbox,openCloseout}={}){
  const sheet=el('link');sheet.rel='stylesheet';sheet.href='./reports-hub-ui.css';document.head.append(sheet);
  const dialog=el('dialog',undefined,'rh-dialog');dialog.id='reports-hub-dialog';dialog.setAttribute('aria-labelledby','rh-title');
  const head=el('header',undefined,'rh-head'),title=el('h2','Reports');title.id='rh-title';title.tabIndex=-1;const close=button('Close',()=>dialog.close(),'rh-close');close.id='rh-close';head.append(title,close);
@@ -50,6 +50,7 @@ export function initReportHub({api,getContext,onUnlock,openShipping,openBookkeep
  function renderHome(today){view='home';report=null;comparisonIdentity=null;body.replaceChildren();title.textContent='Reports';body.append(el('h3','What would you like to see?','rh-main-title'),el('p',(meta?.businessName||'Your store')+' · Sales, stock and item history.','rh-copy'));
   if(today?.summary){const strip=el('section',undefined,'rh-totals rh-home-totals');strip.setAttribute('aria-label','Today’s totals');strip.append(total('Today’s sales after refunds',today.summary.netSalesCents),total('Today’s tax after refunds',today.summary.netTaxCents),total('Payments collected after refunds',today.summary.netCollectedCents));body.append(strip);}body.append(el('p','Report dates follow your store’s calendar ('+(meta?.timeZone||'store time zone')+').','rh-home-calendar'));
   body.append(el('p','Today is still in progress. Compare completed days to see two full calendar periods.','rh-copy'),button('Compare completed days',showComparison,'rh-back','chart'));
+  if(openCloseout){const choice=button('Close the day',()=>{dialog.close();openCloseout();},'rh-back','register');choice.id='rh-close-the-day';choice.title='Owner: check drawer counts, Square deposits and carrier bills';body.append(choice);}
   const grid=el('div',undefined,'rh-choices');for(const [label,copy,picture,kind]of [['Sales summary','Sales, refunds, tax, daily totals and payment types.','chart','overview'],['Retail item sales','See which products sold and open any item’s history.','barcode','items'],['One item’s history','Choose a product to see its sales and refunds.','history','item'],['Stock & reorder','See current quantities and products running low.','packing','stock'],['Stock history','See stock added, sold, returned or adjusted.','document','movements'],['Other business reports','Shipping costs, bookkeeping and mailbox tools.','tools','other']]){const choice=button(label,()=>kind==='other'?renderOther():show(kind),'rh-choice',picture);choice.append(el('small',copy));choice.dataset.reportKind=kind;choice.id='rh-choice-'+kind;grid.append(choice);}body.append(grid);
  }
  function total(label,cents){const part=el('div',undefined,'rh-total');part.append(el('span',label),el('strong',money(cents)));return part;}

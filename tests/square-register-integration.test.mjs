@@ -20,18 +20,18 @@ const setup='/api/square-terminal/',reg='/api/register/';
 const locationId='QA_SQUARE_LOCATION',deviceId='QA_SQUARE_DEVICE',accessToken='qa-only-square-credential';
 const taxRules=Object.fromEntries(['products','packing','postage','services'].map(key=>[key,{exempt:true}]));
 
-async function fixture(t,{paired=true}={}){
+async function fixture(t,{paired=true,appRegister=false}={}){
  const store=createMemoryStore(paired?{squareTerminal:{id:randomUUID(),accessToken,locationId,locationName:'Example',devices:{[PRIMARY_STATION_ID]:{deviceId,name:'Front Square Terminal'}}}}:{});
  const security=createSecurity({store}),register=await createRegisterStore({memory:true});
  await security.setupManager('824691');
  await register.configure({requestId:randomUUID(),expectedRevision:0,acceptChecks:true,taxRules});
  const itemId=randomUUID();
  await register.saveCatalog({requestId:randomUUID(),expectedRevision:0,items:[{id:itemId,name:'Sample box',category:'products',unitPriceCents:797,trackStock:true,stockQuantity:1,active:true}]});
- const calls=[],checkouts=new Map(),options={loseReply:false,approved:false,timedOut:false,wrongTotal:false};
+ const calls=[],checkouts=new Map(),refunds=new Map(),options={loseReply:false,approved:false,timedOut:false,wrongTotal:false,refundStatus:'PENDING'};
  const provider=async(input,init={})=>{
   const url=new URL(input),method=init.method||'GET',sandbox=url.hostname==='connect.squareupsandbox.com',path=url.pathname;
   assert.ok(sandbox||url.hostname==='connect.squareup.com');
-  assert.equal(init.headers.Authorization,'Bearer '+accessToken);
+  assert.equal(init.headers.Authorization,'Bearer '+(options.expectedToken??accessToken));
   calls.push({path,method,sandbox});
   if(path==='/v2/locations')return Response.json({locations:[{id:locationId,name:'Example',status:'ACTIVE',currency:'USD',country:'US',capabilities:['CREDIT_CARD_PROCESSING']}]});
   if(path.startsWith('/v2/devices/codes')){
@@ -42,23 +42,43 @@ async function fixture(t,{paired=true}={}){
    const {idempotency_key,checkout}=JSON.parse(init.body);
    assert.equal(idempotency_key,checkout.reference_id);
    assert.equal(checkout.device_options.device_id,sandbox?SQUARE_TERMINAL_SANDBOX_DEVICE_ID:deviceId);
-   assert.equal(checkout.amount_money.amount,sandbox?100:797);
+   assert.equal(checkout.amount_money.amount,sandbox?100:(options.expectedCheckoutTotal??797));
    const saved={...checkout,id:'Checkout'+(checkouts.size+1),location_id:locationId,status:'PENDING'};
    checkouts.set(saved.id,saved);
    if(options.loseReply){options.loseReply=false;throw Error('Simulated lost response after the checkout was sent');}
    return Response.json({checkout:saved});
   }
   if(path==='/v2/terminals/checkouts/search')return Response.json({checkouts:[...checkouts.values()]});
+  if(path==='/v2/refunds'&&method==='POST'){
+   const body=JSON.parse(init.body),existing=refunds.get(body.idempotency_key);
+   if(existing)return Response.json({refund:existing});
+   assert.match(body.payment_version_token,/^PaymentVersion\d+$/);
+   if(options.versionChanged){options.versionChanged=false;return Response.json({errors:[{code:'VERSION_MISMATCH'}]},{status:409});}
+   if(options.loseRefundBefore){options.loseRefundBefore=false;throw Error('Simulated failure before reaching Square');}
+   const refund={id:'Refund'+(refunds.size+1),location_id:locationId,payment_id:body.payment_id,
+    amount_money:body.amount_money,reason:body.reason,status:options.refundStatus};
+   refunds.set(body.idempotency_key,refund);
+   if(options.loseRefundReply){options.loseRefundReply=false;throw Error('Simulated lost refund reply');}
+   return Response.json({refund});
+  }
+  if(path.startsWith('/v2/refunds/')){
+   const id=path.split('/').at(-1),refund=[...refunds.values()].find(row=>row.id===id);
+   assert.ok(refund);return Response.json({refund});
+  }
   if(path.startsWith('/v2/payments/')){
    const id=path.split('/').at(-1),checkout=checkouts.get(id.replace('Payment',''));
    const money=options.wrongTotal?{amount:1,currency:'USD'}:checkout.amount_money;
-   return Response.json({payment:{id,reference_id:checkout.reference_id,terminal_checkout_id:checkout.id,location_id:locationId,status:'COMPLETED',source_type:'CARD',amount_money:money,total_money:money}});
+   const related=[...refunds.values()].filter(row=>row.payment_id===id);
+   const refunded=related.filter(row=>row.status==='COMPLETED').reduce((n,row)=>n+row.amount_money.amount,0);
+   const net={currency:'USD',amount:money.amount-refunded};
+   return Response.json({payment:{id,reference_id:checkout.reference_id,terminal_checkout_id:checkout.id,location_id:locationId,status:'COMPLETED',source_type:'CARD',amount_money:net,total_money:net,
+    refund_ids:related.map(row=>row.id),refunded_money:{currency:'USD',amount:refunded},version_token:'PaymentVersion'+related.length}});
   }
   const checkout=checkouts.get(path.split('/')[4]);assert.ok(checkout);
   if(path.endsWith('/cancel'))return Response.json({checkout:{...checkout,status:'CANCELED',cancel_reason:'SELLER_CANCELED'}});
   return Response.json({checkout:{...checkout,...(options.approved?{status:'COMPLETED',payment_ids:['Payment'+checkout.id]}:options.timedOut?{status:'CANCELED',cancel_reason:'TIMED_OUT'}:{})}});
  };
- const api=createApi({store,security,registerStore:register,fetchImpl:provider,paymentLedger:fixturePaymentLedger});
+ const api=createApi({store,security,registerStore:appRegister?undefined:register,fetchImpl:provider,paymentLedger:fixturePaymentLedger});
  const server=await createAppServer({store,security,apiHandler:api});server.listen(0,'127.0.0.1');await once(server,'listening');
  t.after(async()=>{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await server.closeResources();});
  const origin='http://127.0.0.1:'+server.address().port;
@@ -71,8 +91,108 @@ async function fixture(t,{paired=true}={}){
  async function ok(...args){const result=await call(...args);assert.equal(result.status,200,JSON.stringify(result.json));return result.json;}
  async function openCart(){const cart=await ok(reg+'carts',{requestId:randomUUID()});return ok(reg+'carts/'+cart.id+'/lines',{requestId:randomUUID(),expectedRevision:cart.revision,itemId,quantity:1});}
  await ok('/api/session');
- return {call,ok,openCart,store,register,options,calls,checkouts,itemId};
+ return {call,ok,openCart,store,register,options,calls,checkouts,refunds,itemId};
 }
+
+test('Square pays the saved mailbox charge once and blocks a competing cash payment or waiver while waiting',async t=>{
+ const f=await fixture(t,{appRegister:true});await f.ok('/api/unlock',{pin:'824691'});
+ await f.ok(reg+'settings',{requestId:randomUUID(),expectedRevision:0,acceptChecks:true,taxRules});
+ const mail='/api/mail-services/';
+ const {mailbox}=await f.ok(mail+'mailboxes',{number:'101',size:'Small',active:true,staff:'Fixture owner'});
+ const {ratePlan}=await f.ok(mail+'rate-plans',{name:'Sample monthly',size:'Small',periodUnit:'months',periodCount:1,amountCents:797,enabled:true,staff:'Fixture owner'});
+ const {lease,charge}=await f.ok(mail+'leases',{requestId:randomUUID(),mailboxId:mailbox.id,ratePlanId:ratePlan.id,startDate:new Date().toISOString().slice(0,10),customer:{name:'Sample Renter',phone:'2095550101'},staff:'Fixture owner'});
+ async function cartForCharge(){
+  const cart=await f.ok(reg+'carts',{requestId:randomUUID()});
+  return f.ok(reg+'carts/'+cart.id+'/source',{requestId:randomUUID(),expectedRevision:cart.revision,sourceType:'mail-services',sourceId:charge.id});
+ }
+ const cart=await cartForCharge(),duplicate=await cartForCharge(),square=reg+'carts/'+cart.id+'/square/';
+ const started=await f.ok(square+'start',{requestId:randomUUID(),expectedRevision:cart.revision,expectedTotalCents:cart.totalCents});
+ const waiver=await f.call(mail+'charges/'+charge.id+'/waive',{reason:'Attempt while card is pending',staff:'Fixture owner'});
+ assert.equal(waiver.status,409,JSON.stringify(waiver.json));assert.equal(waiver.json.code,'REGISTER_SOURCE_PAYMENT_PENDING');
+ const second=await f.call(reg+'carts/'+duplicate.id+'/pay',{requestId:randomUUID(),expectedRevision:duplicate.revision,tenderType:'cash',tenderedCents:duplicate.totalCents});
+ assert.equal(second.status,409,JSON.stringify(second.json));assert.equal(second.json.code,'REGISTER_SOURCE_PAYMENT_PENDING');
+ f.options.approved=true;
+ const result=await f.ok(square+'status',{attemptId:started.squarePayment.id});
+ assert.equal(result.receipt.lines[0].sourceId,charge.id);
+ const paid=await f.ok(mail+'charges/'+charge.id+'/confirm-payment',{saleId:result.receipt.id,staff:'Fixture owner'});
+ assert.equal(paid.charge.status,'paid');
+ assert.equal((await f.ok(mail+'leases/'+lease.id)).lease.status,'active');
+});
+
+test('Square refunds retain the original request across a lost reply, restore stock once, and stay out of drawer cash',async t=>{
+ const f=await fixture(t);await f.ok('/api/unlock',{pin:'824691'});
+ await f.register.saveCatalog({requestId:randomUUID(),expectedRevision:1,items:[{id:f.itemId,name:'Sample box',category:'products',unitPriceCents:398,trackStock:true,stockQuantity:2,active:true}]});
+ const checkout=await f.ok(reg+'carts',{requestId:randomUUID()});
+ const cart=await f.ok(reg+'carts/'+checkout.id+'/lines',{requestId:randomUUID(),expectedRevision:checkout.revision,itemId:f.itemId,quantity:2});
+ // The fixture verifies the original provider request against this cart's two-item total.
+ f.options.expectedCheckoutTotal=796;
+ f.options.approved=true;
+ const square=reg+'carts/'+cart.id+'/square/';
+ const started=await f.ok(square+'start',{requestId:randomUUID(),expectedRevision:cart.revision,expectedTotalCents:796});
+ const {receipt}=await f.ok(square+'status',{attemptId:started.squarePayment.id});
+ const route=reg+'sales/'+receipt.id+'/refunds';
+ const input={requestId:randomUUID(),lines:[{lineId:receipt.lines[0].id,quantity:1}],method:'card',reason:'Returned item',restock:true};
+ f.options.loseRefundReply=true;
+ const lost=await f.ok(route,input);
+ assert.equal(lost.status,'review');
+ assert.equal((await f.ok(route)).status,'review');
+ assert.equal(f.register.catalog().items[0].stockQuantity,0);
+ assert.equal((await f.call(route,{...input,requestId:randomUUID()})).status,409);
+ assert.equal((await f.ok(route,{method:'card',action:'check'})).status,'pending');
+ const first=[...f.refunds.values()][0];first.status='COMPLETED';
+ const done=await f.ok(route,{method:'card',action:'check'});
+ assert.equal(done.refund.squareRefundId,first.id);
+ assert.equal(done.refund.totalCents,398);
+ assert.equal(f.register.catalog().items[0].stockQuantity,1);
+ assert.equal((await f.ok(route,input)).refund.id,done.refund.id);
+ const mismatch={...input,requestId:randomUUID()};
+ f.options.versionChanged=true;
+ assert.equal((await f.ok(route,mismatch)).status,'failed');
+ assert.equal((await f.ok(route,mismatch)).status,'failed','Do not redispatch a rejected original request');
+ assert.equal(f.refunds.size,1);
+ f.options.refundStatus='COMPLETED';
+ f.options.loseRefundBefore=true;
+ const nextInput={...input,requestId:randomUUID()};
+ assert.equal((await f.ok(route,nextInput)).status,'review');
+ const checking=await f.ok(route,{method:'card',action:'check'});
+ assert.equal(checking.status,'review');
+ assert.equal(checking.canResume,true);
+ assert.equal(f.calls.filter(row=>row.path==='/v2/refunds'&&row.method==='POST').length,3,'Check never initiates a refund');
+ const next=await f.ok(route,{method:'card',action:'resume'});
+ assert.equal(next.refund.totalCents,398);
+ assert.equal(f.register.catalog().items[0].stockQuantity,2);
+ assert.equal(f.calls.filter(row=>row.path==='/v2/refunds'&&row.method==='POST').length,4);
+ assert.equal(f.refunds.size,2);
+ const report=await f.ok(reg+'reports');
+ assert.equal(report.totals.cardRefundedCents,796);
+ assert.equal(report.totals.checkRefundedCents,0);
+ assert.equal(report.totals.expectedCashCents,0);
+});
+
+test('An owner can recover the original Square sale from another register without creating a checkout',async t=>{
+ const f=await fixture(t);
+ const remote={stationId:SECONDARY_STATION_ID,stationName:'Packing counter',sharedStore:true,
+  counterActor:{kind:'staff',staffId:randomUUID(),name:'Alex',role:'cashier'}};
+ const opened=await f.register.createCart({requestId:randomUUID()},remote);
+ const cart=await f.register.addItem(opened.id,{requestId:randomUUID(),expectedRevision:opened.revision,itemId:f.itemId,quantity:1},remote);
+ const row=await f.register.reserveSquare(cart.id,{requestId:randomUUID(),expectedRevision:cart.revision},remote,{binding:{connectionId:f.store.read().squareTerminal.id,locationId,deviceId}});
+ await f.register.claimSquareDispatch(cart.id,row.id,remote);
+ f.checkouts.set('OriginalCheckout',{id:'OriginalCheckout',reference_id:row.id,location_id:locationId,device_options:{device_id:deviceId},amount_money:{currency:'USD',amount:797},status:'PENDING'});
+ f.options.approved=true;
+ const input={cartId:cart.id,attemptId:row.id};
+ assert.equal((await f.call(setup+'recover',input)).status,401);
+ await f.ok('/api/unlock',{pin:'824691'});
+ f.options.expectedToken='qa-only-square-replacement';
+ const connection=await f.ok(setup+'locations',{mode:'production',accessToken:f.options.expectedToken});
+ await f.ok(setup+'setup',{setupId:connection.setupId,locationId});
+ assert.equal(f.store.read().squareTerminal.id,row.connectionId);
+ assert.equal((await f.call(setup+'recover',{...input,attemptId:randomUUID()})).status,409);
+ const result=await f.ok(setup+'recover',input);
+ assert.equal(result.receipt.stationId,SECONDARY_STATION_ID);
+ assert.equal(result.receipt.actor.name,'Alex');
+ assert.equal((await f.ok(setup+'recover',input)).receipt.id,result.receipt.id);
+ assert.equal(f.calls.filter(row=>row.path==='/v2/terminals/checkouts'&&row.method==='POST').length,0);
+});
 
 test('Square setup keeps the sandbox and credentials out of the store, and pairs a live terminal to this register',async t=>{
  const f=await fixture(t,{paired:false});

@@ -132,9 +132,17 @@ function createHistoryDialog(){
   historyDialog=document.createElement('dialog');historyDialog.id='history-dialog';historyDialog.className='history-dialog';historyDialog.setAttribute('aria-labelledby','history-title');
   historyDialog.append(template(`<div class="dialog-heading"><div><p class="eyebrow">SAVED STORE RECORDS</p><h2 id="history-title">Shipment history</h2></div><button class="close-button" type="button" id="history-close" aria-label="Close shipment history">Close</button></div><p class="dialog-intro">Open a saved shipment to check its status, print the original label again, or review required documents. Reprinting never buys another label.</p><p id="history-message" role="status"></p><div id="shipment-history-list"></div><button type="button" id="refresh-history" class="secondary-button full-width">Refresh saved status</button>`));
   document.body.append(historyDialog);$('history-close').addEventListener('click',()=>{jobLoadSequence++;historyDialog.close();});historyDialog.addEventListener('cancel',()=>{jobLoadSequence++;});historyDialog.addEventListener('close',()=>{historySequence++;$('shipment-history-list').replaceChildren();});$('refresh-history').addEventListener('click',()=>loadHistory());
-  const trackingIssues=node('button','Tracking to review','secondary-button');trackingIssues.id='history-tracking-issues';trackingIssues.type='button';trackingIssues.addEventListener('click',()=>{historyDialog.close();if(!openTrackingIssues({openShipment:openTrackingAlert,backToShipments:openHistory}))announce('Sign in with your employee PIN before opening tracking.');});$('history-message').before(trackingIssues);
+  const followUp=node('div',undefined,'history-search-actions');
+  const trackingIssues=node('button','Tracking to review','secondary-button');trackingIssues.id='history-tracking-issues';trackingIssues.type='button';trackingIssues.addEventListener('click',()=>{historyDialog.close();if(!openTrackingIssues({openShipment:openTrackingAlert,backToShipments:openHistory}))announce('Sign in with your employee PIN before opening tracking.');});
+  const postageFollowUp=node('button','Postage cancellations','secondary-button');postageFollowUp.id='history-postage-follow-up';postageFollowUp.type='button';postageFollowUp.setAttribute('aria-pressed','false');
+  postageFollowUp.addEventListener('click',()=>{
+    const enabled=$('history-status').value==='postage_cancellations';
+    $('history-search').reset();$('history-status').value=enabled?'':'postage_cancellations';void loadHistory();
+  });
+  followUp.append(trackingIssues,postageFollowUp);$('history-message').before(followUp);
   const search=node('form',undefined,'history-search');search.id='history-search';search.append(template(`<label>Find a shipment<input id="history-ticket" type="search" maxlength="160" autocomplete="off" placeholder="Customer, phone, tracking or receipt number"></label><details class="history-filters"><summary>Narrow by date, carrier or status</summary><div class="history-filter-grid"><label>First date<input id="history-from" type="date"></label><label>Last date<input id="history-to" type="date"></label><label>Carrier<select id="history-carrier"><option value="">All carriers</option><option value="fedex">FedEx</option><option value="ups">UPS</option><option value="usps">USPS</option><option value="dhl">DHL Express</option></select></label><label>Shipment status<select id="history-status"><option value="">All saved shipments</option>${Object.entries(STATUS).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label></div><p class="checkout-small">Dates use the store’s time zone. Searching does not contact a carrier.</p></details><div class="history-search-actions"><button type="submit" id="history-find" class="primary-button">Find shipments</button><button type="button" id="history-clear" class="secondary-button">Clear search</button></div>`));$('history-message').before(search);search.addEventListener('submit',event=>{event.preventDefault();loadHistory();});$('history-clear').addEventListener('click',()=>{search.reset();loadHistory();});
   const pages=node('nav',undefined,'history-page-actions');pages.setAttribute('aria-label','Shipment search pages');pages.append(template('<button type="button" id="history-previous" class="secondary-button" disabled>Previous shipments</button><span id="history-page-count" role="status"></span><button type="button" id="history-next" class="secondary-button" disabled>More shipments</button>'));$('refresh-history').before(pages);$('history-previous').addEventListener('click',()=>loadHistory({offset:Math.max(0,historyOffset-25)}));$('history-next').addEventListener('click',()=>loadHistory({offset:historyOffset+25}));
+  $('history-status').add(new Option('Postage cancellations','postage_cancellations'),1);
   search.addEventListener('input',()=>{historySequence++;historyOffset=0;$('shipment-history-list').replaceChildren();$('history-page-count').textContent='';$('history-message').textContent='Search changed. Choose Find shipments.';for(const id of ['history-next','history-previous'])$(id).disabled=true;for(const id of ['history-find','refresh-history'])$(id).disabled=false;});
   for(const eventName of ['shipsimple:state','shipsimple:staff'])document.addEventListener(eventName,()=>{if(context().state?.staff?.signInRequired){historySequence++;search.reset();$('shipment-history-list').replaceChildren();if(historyDialog.open)historyDialog.close();}});
 }
@@ -212,6 +220,8 @@ async function purchaseLabel(){
 async function openHistory(){if(!historyDialog.open)historyDialog.showModal();await loadHistory();}
 async function loadHistory({offset=0}={}){
   const own=++historySequence;historyOffset=offset;
+  const postageFollowUp=$('history-status').value==='postage_cancellations';
+  $('history-postage-follow-up').setAttribute('aria-pressed',String(postageFollowUp));
   $('history-message').textContent='Finding saved shipments…';$('shipment-history-list').replaceChildren();
   for(const id of ['refresh-history','history-find','history-previous','history-next'])$(id).disabled=true;
   $('history-page-count').textContent='';
@@ -221,7 +231,7 @@ async function loadHistory({offset=0}={}){
     const data=await api('/api/shipments?'+params,undefined,'GET');
     if(own!==historySequence||!historyDialog.open)return;
     const total=data.totalMatches??data.shipments.length;
-    $('history-message').textContent=data.shipping?.hold?'Purchases are on hold. Open the affected shipment and have a manager check the carrier account.':total?`${total} saved shipment${total===1?'':'s'} found.`:'No shipments match. Check the spelling or clear the search.';
+    $('history-message').textContent=data.shipping?.hold?'Purchases are on hold. Open the affected shipment and have a manager check the carrier account.':postageFollowUp?(total?'Open a shipment to review its cancellation. Check the carrier bill for any credit.':'No saved postage cancellations match.'):(total?`${total} saved shipment${total===1?'':'s'} found.`:'No shipments match. Check the spelling or clear the search.');
     for(const saved of data.shipments){
       const card=node('article',undefined,'history-job'),info=node('div');
       info.append(node('strong',`${NAMES[saved.carrier]||'Carrier'} · ${saved.serviceName||'Shipment'}`));
