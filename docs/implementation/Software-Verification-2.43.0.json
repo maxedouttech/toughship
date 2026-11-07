@@ -1,0 +1,48 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "2.43.0",
+  "recordedAtUtc": "2026-11-07T18:24:58.8850661Z",
+  "sourceCommit": "8599f1bcdae61bbdc6384c9f3c32717dbd633b42",
+  "scope": "Square Terminal settings, test isolation, register checkout, restart recovery, shipping payment proof and reporting.",
+  "priorReleaseResultsReused": false,
+  "componentCheckpointOnly": true,
+  "runtimeIdentity": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "node": {
+    "counts": {
+      "tests": 3972,
+      "pass": 3972,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "proofSha256": "949d20ea76f07826e92a267d0fc848d0f6b07cf28e149be5f213adad8f57aad4"
+  },
+  "browser": {
+    "assertions": 42.0,
+    "main": 39.0,
+    "controlled": 3.0,
+    "suites": [
+      {
+        "name": "Square Terminal checkout, recovery and cancellation",
+        "checks": 14,
+        "main": 11,
+        "controlled": 3,
+        "proofSha256": "c353ae007a5058adecc7b00884e9d465193efe538d27cdc4bedf8a31b80f7f90"
+      },
+      {
+        "name": "Regular shipping checkout regression",
+        "checks": 28,
+        "main": 28,
+        "controlled": 0,
+        "proofSha256": "f162585fc7547445897f8e15ef1c349c0426ec1b8931ca5adc41108c148b1a94"
+      }
+    ]
+  },
+  "noRealSquareAccountAcceptance": true,
+  "noPhysicalTerminalAcceptance": true
+}
