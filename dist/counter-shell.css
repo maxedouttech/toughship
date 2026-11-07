@@ -256,6 +256,9 @@ html:root body.counter-station.cs-shell .cs-primary-nav>.station-nav-button .cw-
  html:root body.counter-station.cs-shell.fast-counter .counter-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) minmax(320px,.8fr);gap:24px;align-items:start}
  html:root body.counter-station.cs-shell.fast-counter #station-addresses{grid-column:1/-1;grid-row:1;min-width:0}
  html:root body.counter-station.cs-shell.fast-counter #station-boxes{grid-column:1;grid-row:2;padding:22px;min-width:0}
+ /* The package card has its own narrow column even on a wide monitor. Give
+    weight and dimensions separate rows so numeric entry keeps its full width. */
+ html:root body.counter-station.cs-shell.fast-counter #station-boxes .package-box .measurements{grid-template-columns:minmax(0,1fr);gap:18px}
  html:root body.counter-station.cs-shell.fast-counter :is(.carriers-panel,#automatic-results){grid-column:2;grid-row:2;padding:22px;min-width:0}
  html:root body.counter-station.cs-shell.fast-counter .quote-sidebar{grid-column:3;grid-row:2;position:static;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;min-width:0}
  html:root body.counter-station.cs-shell.fast-counter .station-addresses .shipping-people{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-bottom:0}

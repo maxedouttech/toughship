@@ -23,8 +23,8 @@ function arrangeShippingCounter(){
   const field=document.getElementById(id),label=field?.closest('label'),text=[...(label?.childNodes||[])].find(node=>node.nodeType===Node.TEXT_NODE&&node.textContent.trim());
   if(!text)continue;const caption=el('span','Apartment / suite (optional)','cs-unit-caption');text.before(caption);text.remove();label.querySelector(':scope>.optional-label')?.remove();
  }
- const country=document.getElementById('country'),postal=document.getElementById('destination'),region=document.getElementById('destinationState');
- const addressPlaceholders=()=>{if(postal)postal.placeholder=country?.value==='US'?'ZIP':'Postal';if(region)region.placeholder=country?.value==='US'?'CA':country?.value==='CA'?'ON':'';};
+ const country=document.getElementById('country'),postal=document.getElementById('destination'),region=document.getElementById('destinationState'),regionLabel=document.getElementById('destination-region-label');
+ const addressPlaceholders=()=>{if(postal)postal.placeholder=country?.value==='US'?'ZIP':'Postal';if(region)region.placeholder=country?.value==='US'?'CA':country?.value==='CA'?'ON':'';if(regionLabel)regionLabel.textContent=country?.value==='US'?'State':country?.value==='CA'?'Province':'Region';};
  addressPlaceholders();country?.addEventListener('change',addressPlaceholders);
  const connection=document.querySelector('.station-connection'),intro=document.querySelector('main>.intro');if(connection&&intro)intro.append(connection);
 }

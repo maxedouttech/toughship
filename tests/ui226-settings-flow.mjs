@@ -19,10 +19,17 @@ async page=>{
   ok(expected.length>=40&&new Set(discovered).size===expected.length&&expected.every(id=>discovered.includes(id)),'Every existing available setting remains reachable in one of the six topics');
   ok(focused,'Opening a topic places keyboard focus on its clear heading');
   ok(!records.some(record=>record.id==='counter-shortcuts'),'Retired duplicate counter shortcuts no longer create an empty Settings destination');
+  ok(!records.some(record=>record.id==='browser-helper')&&await page.locator('.counter-connection-details').evaluate(node=>node.isConnected&&node.hidden&&[...node.children].every(child=>child.tagName==='SUMMARY')),'The empty legacy helper disclosure stays attached without creating a dead-end settings task');
   await searchTask('rate-mode','Where shipping prices come from');
   ok(await page.locator('#mode-select').isVisible()&&await page.locator('#mode-select option').evaluateAll(options=>options.length===2&&options.some(option=>option.value==='manual')&&options.some(option=>option.value==='automatic')),'The shipping-price method destination exposes the original working manual and connected-price choices');
   await searchTask('carrier-shortcuts','Carrier website tools');
   ok(await page.locator('#copy-package').evaluate(button=>button.querySelectorAll('svg.ss-icon').length===1&&!button.textContent.includes('⧉')&&parseFloat(getComputedStyle(button).borderRadius)>=8),'The package-copy action has one clear icon and a rounded button');
+  const helper=page.locator('#browser-helper-button');
+  ok(await helper.count()===1&&await helper.isVisible()&&await helper.isEnabled()&&await helper.evaluate(button=>button.closest('.settings-task-panel')?.id==='settings-panel-carrier-shortcuts'),'The original Browser helper action stays reachable once under Carrier website tools');
+  await helper.click();await page.locator('#browser-helper-dialog').waitFor();
+  ok(await page.locator('#helper-prepare').isVisible()&&await page.locator('#helper-refresh').isVisible()&&await page.locator('#browser-helper-close').isVisible(),'The original Browser helper action opens its real shipment preparation and captured-price controls');
+  await page.locator('#browser-helper-close').click();await page.locator('#browser-helper-dialog').waitFor({state:'hidden'});
+  ok(await page.locator('#settings-panel-carrier-shortcuts').isVisible()&&await helper.isVisible(),'Closing the Browser helper returns to the same carrier tools without losing the settings view');
   await searchTask('delivery-checks','Address checks tracking');
   ok(await page.locator('#settings-panel-delivery-checks form').evaluate(form=>{const labels=form.querySelectorAll('.checkbox-label'),last=labels[labels.length-1],save=form.querySelector('button[type=submit]');return last&&save&&save.getBoundingClientRect().top-last.getBoundingClientRect().bottom>=12;}),'The address-check save action has clear space below its checkbox choices');
   await home();

@@ -40,3 +40,10 @@ html[data-counter-theme=dark] #returns-dialog,html[data-counter-theme=dark] .rd-
 }
 
 @media screen{html[data-counter-large=true] body.cs-shell #returns-dialog .rd-field{font-size:19px}html[data-counter-large=true] body.cs-shell #returns-dialog :is(.rd-muted,.rd-history-results span){font-size:18px}html[data-counter-large=true] body.cs-shell #returns-dialog :is(.rd-button,.rd-head-actions .rd-button,.rd-boxes .rd-button,.rd-field input,.rd-field select,.rd-body form>input){font-size:20px;min-height:56px}}
+
+@media screen{
+ body.cs-shell #returns-dialog .rd-heading-copy{min-width:0;flex:1}
+ body.cs-shell #returns-dialog .rd-subtitle{font-size:17px;line-height:1.6;margin:8px 0 0;color:var(--ui-muted)}
+ body.cs-shell #returns-dialog .rd-current-employee{font-size:16px;line-height:1.45;margin:10px 0 0;font-weight:750;color:var(--ui-text);overflow-wrap:anywhere}
+ html[data-counter-large=true] body.cs-shell #returns-dialog :is(.rd-subtitle,.rd-current-employee){font-size:18px}
+}

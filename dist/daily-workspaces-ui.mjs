@@ -12,7 +12,7 @@ const refused=new Set(['WORKSPACE_LAYOUT_CHANGED','WORKSPACE_LAYOUT_REQUEST_CONF
 export function initDailyWorkspaces({api,getContext}={}){
  const sheet=node('link');sheet.rel='stylesheet';sheet.href=new URL('./daily-workspaces.css',import.meta.url).href;document.head.append(sheet);
  const dialog=node('dialog',undefined,'dw-dialog');dialog.id='daily-workspaces-dialog';dialog.setAttribute('aria-labelledby','dw-title');
- const header=node('header',undefined,'dw-heading'),words=node('div'),title=node('h2','Counter workspace');title.id='dw-title';title.tabIndex=-1;words.append(node('p','MAKE THE COUNTER FAMILIAR','dw-kicker'),title,node('p','Put the most useful shortcuts first. All tools stays available.'));
+ const header=node('header',undefined,'dw-heading'),words=node('div'),title=node('h2','Counter workspace');title.id='dw-title';title.tabIndex=-1;words.append(node('p','MAKE THE COUNTER FAMILIAR','dw-kicker'),title,node('p','Put the most useful shortcuts first. All tools stay available.'));
  const close=node('button','Close','secondary-button');close.type='button';close.id='dw-close';header.append(words,close);
  const message=node('p','','dw-message');message.id='dw-message';message.setAttribute('role','status');
  const body=node('div',undefined,'dw-body'),footer=node('footer',undefined,'dw-footer'),save=node('button','Save workspace choices','primary-button'),check=node('button','Check original save','secondary-button'),latest=node('button','Show latest choices','secondary-button');body.id='dw-body';

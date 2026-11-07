@@ -92,6 +92,25 @@ async page=>{
   result.contrast.push({scope,...value,...contrast});
   const weak=contrast.rows.filter(row=>row.ratio+.01<row.minimum);if(weak.length)finding(contextLabel,'text-or-icon-contrast',{controls:weak});
   ok(true,contextLabel+' was opened, measured and inspected without saving business changes.');
+  if(scope==='customer-accounts'&&value.width===620){
+   const layout=await host.evaluate(root=>{
+    const rect=n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,width:r.width,height:r.height};};
+    const tabs=[...root.querySelectorAll(':scope>.ca-tabs>.ca-tab')].filter(n=>n.getClientRects().length).map(rect),search=root.querySelector('.ca-search'),label=search.querySelector('label'),input=label.querySelector('input');
+    return {tabs,search:rect(search),label:rect(label),input:rect(input)};
+   });
+   (result.workspaceGeometry??=[]).push({scope,...value,...layout});
+   ok(layout.tabs.length===4&&Math.abs(layout.tabs[0].top-layout.tabs[1].top)<=2&&Math.abs(layout.tabs[2].top-layout.tabs[3].top)<=2&&layout.tabs[2].top>layout.tabs[0].top&&Math.max(...layout.tabs.map(tab=>tab.height))-Math.min(...layout.tabs.map(tab=>tab.height))<=2,'Customer choices form two balanced rows with equally tall click areas in the narrow large-text view.');
+   ok(Math.abs(layout.label.left-layout.search.left)<=2&&layout.label.width>=layout.search.width-2&&layout.input.width>=layout.search.width-2,'The narrow customer search label and input use the full available form width.');
+  }
+  if(scope==='incoming-packages'&&value.width===620){
+   const actions=await host.locator('.ms-content>.ms-toolbar').evaluate(toolbar=>[...toolbar.querySelectorAll(':scope>.ms-button')].map(n=>{const r=n.getBoundingClientRect();return {text:n.textContent,top:r.top,bottom:r.bottom};}));
+   (result.workspaceGeometry??=[]).push({scope,...value,actions});
+   ok(actions.length===2&&actions[1].top-actions[0].bottom>=12,'Collect several packages and Receive a package have a clear gap in the narrow large-text view.');
+  }
+  if(scope==='owner-mailbox-setup'&&value.width===620){
+   const tabs=await host.locator(':scope>.ms-tabs>.ms-tab:visible').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {top:r.top,height:r.height};}));
+   ok(tabs.length===4&&Math.abs(tabs[0].top-tabs[1].top)<=2&&Math.abs(tabs[2].top-tabs[3].top)<=2&&tabs[2].top>tabs[0].top&&Math.max(...tabs.map(tab=>tab.height))-Math.min(...tabs.map(tab=>tab.height))<=2,'Mailbox setup uses two balanced rows of full-height tabs in the narrow large-text view.');
+  }
   if(capture)await screenshot(scope,value);
  }
  async function closeDialog(id,closeSelector){
@@ -138,6 +157,17 @@ async page=>{
   // These existing settings first reveal a launcher panel; use its actual control.
   if(['packing-prices','backups','shipping-prices'].includes(id)&&await visible('#settings-panel-'+id+' button')){await page.locator('#settings-panel-'+id+' button').first().click();await idle();}
  }
+ async function inspectReturnsIdentity(){
+  ok(await page.locator('#rd-current-employee').isVisible()&&await page.locator('#rd-current-employee').textContent()==='Signed in: '+f.people[0].name,'The returns header names the employee currently handling the return.');
+  await page.locator('#rd-label').click();const scan='SYNTHETIC unsaved tracking';await page.locator('#rd-scan').fill(scan);
+  for(const person of [f.people[1],f.people[0]]){
+   await page.locator('#rd-switch').click();await page.locator('#staff-entry-person').waitFor();await page.locator('#staff-entry-person').selectOption(person.id);await page.locator('#staff-entry-pin').fill(person.pin);await page.locator('#staff-entry-submit').click();await page.locator('#staff-entry-dialog').waitFor({state:'hidden'});await idle();
+   if(!await visible('#returns-dialog'))await openTool('station-returns');
+   await page.locator('#rd-scan').waitFor();await page.waitForFunction(name=>document.getElementById('rd-current-employee')?.textContent==='Signed in: '+name,person.name);
+   ok(await page.locator('#rd-current-employee').isVisible()&&await page.locator('#rd-scan').inputValue()===scan,'Switching to '+person.name+' refreshes the returns header and keeps the unfinished tracking entry without receiving a package.');
+  }
+  await page.locator('#rd-scan').fill('');await page.locator('#rd-back').click();await page.locator('#rd-label').waitFor();
+ }
  async function recover(scope,error){
   finding(scope,'navigation-failed',{message:error.message});await screenshot('navigation-failure-'+result.findings.length,{width:page.viewportSize().width,theme:'current'}).catch(()=>{});
   // Reload only the owned synthetic page; do not programmatically bypass any modal's leave handler.
@@ -165,6 +195,8 @@ async page=>{
     ok(shippingGroup.fullWidth,'Sender and recipient use the full counter width above packages and rates at '+value.width+'px.');
     const pairedNames=await page.evaluate(()=>{const sender=document.getElementById('counter-sender-name').getBoundingClientRect(),recipient=document.getElementById('counter-recipient-name').getBoundingClientRect();return {senderTop:sender.top,recipientTop:recipient.top};});
     ok(Math.abs(pairedNames.senderTop-pairedNames.recipientTop)<=2,'Sender and recipient name fields start on the same clear row at '+value.width+'px.');
+    const town=await page.evaluate(()=>{const sender=document.getElementById('counter-sender-city').getBoundingClientRect(),recipient=document.getElementById('destinationCity').getBoundingClientRect(),region=document.getElementById('destinationState');return {senderTop:sender.top,recipientTop:recipient.top,regionLabel:document.getElementById('destination-region-label')?.textContent,regionAccessibleName:region.getAttribute('aria-label')};});
+    ok(Math.abs(town.senderTop-town.recipientTop)<=3&&town.regionLabel==='State'&&town.regionAccessibleName==='Destination state, province or region','US sender and recipient town fields align and the recipient region has a clear State label at '+value.width+'px.');
     const pairedStreets=await page.evaluate(()=>{const sender=document.getElementById('counter-sender-street').getBoundingClientRect(),recipient=document.getElementById('destinationStreet').getBoundingClientRect(),captions=[...document.querySelectorAll('.cs-unit-caption')].map(node=>({text:node.textContent,field:node.closest('label')?.querySelector('input')?.id})),canvas=document.createElement('canvas'),context=canvas.getContext('2d'),placeholders=['destination','destinationState'].map(id=>{const input=document.getElementById(id),css=getComputedStyle(input);context.font=css.font;const textWidth=context.measureText(input.placeholder).width,available=input.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight);return {id,text:input.placeholder,textWidth,available,fits:textWidth<=available+1};});return {senderTop:sender.top,recipientTop:recipient.top,difference:Math.abs(sender.top-recipient.top),captions,placeholders,placeholdersFit:placeholders.every(field=>field.fits)};});
     (result.shippingAddressGeometry??=[]).push({width:value.width,theme:value.theme,large:value.large,...pairedStreets});
     ok(pairedStreets.difference<=3&&pairedStreets.captions.length===2&&new Set(pairedStreets.captions.map(caption=>caption.text)).size===1&&['counter-sender-street2','destinationStreet2'].every(id=>pairedStreets.captions.some(caption=>caption.field===id))&&pairedStreets.placeholdersFit,'Paired street fields align and postal/state prompts fit without clipping at '+value.width+'px.');
@@ -227,6 +259,7 @@ async page=>{
   for(const [trigger,id,knownClose,scope]of tools){
    try{
     await variant(variants[0]);await openTool(trigger);await page.locator('#'+id).waitFor();const close=await resolvedClose(id,knownClose);
+    if(scope==='returns')await inspectReturnsIdentity();
     for(const value of variants){await variant(value);await inspect(scope,'#'+id,close,value,{capture:value.width===1366||value.width===620});}
     await closeDialog(id,close);
    }catch(error){await recover(scope,error);}
