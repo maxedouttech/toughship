@@ -1,13 +1,15 @@
-SHIPSIMPLE 2.42.0 — WINDOWS QUICK START
+SHIPSIMPLE 2.42.1 — WINDOWS QUICK START
 
 1. Put ShipSimple on the PC
-   Extract the whole ShipSimple-Windows-2.42.0.zip into a permanent folder.
+   Extract the whole ShipSimple-Windows-2.42.1.zip into a permanent folder.
    Open Start ShipSimple.cmd from that folder. Use the same Windows account
    each day. Keep the complete folder; do not run from inside the ZIP.
 
 2. Choose the right setup
    FIRST PC FOR A NEW STORE: choose “Set up our first register”. Enter the
    store details and shipping return address, then choose the owner PIN.
+   You can add a PNG or JPG logo and check its preview. Choose
+   “Save store & continue” to save the details, PIN and selected logo.
    Add each employee's name and personal PIN. When those PINs are saved,
    choose “Continue to sign in”; do not add the same employees again.
    Sign in with an employee PIN to continue to Prices & tax.
@@ -23,9 +25,10 @@ SHIPSIMPLE 2.42.0 — WINDOWS QUICK START
    Check Prices & tax, packing prices and the chosen shipping method.
    Use carrier websites, or connect an approved automatic shipping account.
    Save changes in each task. “Done — back to setup” returns to the guide.
-   “Finish later” keeps completed steps; unfinished fields need to be saved.
-   Reopen Setup guide
-   from All tools. Skipped equipment tests still need to be done.
+   After the store details and owner PIN are saved, “Finish later” keeps
+   completed steps. Save each form before leaving it. Reopen Setup guide
+   from All tools when you’re ready. Check any remaining equipment tests.
+   Set up backups separately under Store settings > Reports & backups.
 
 4. Check this register's equipment before serving customers
    Open All tools > Printers & equipment. Choose this PC's actual Windows

@@ -1,0 +1,116 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "2.42.1",
+  "recordedAtUtc": "2026-11-07T16:37:55.4199442Z",
+  "sourceCommit": "2e9415f5785e5c08bbb0e77d371d38d8e6520210",
+  "scope": "Current executable software, counter polish, setup and multi-register workflows",
+  "priorReleaseResultsReused": false,
+  "componentCheckpointOnly": true,
+  "runtimeIdentity": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "node": {
+    "counts": {
+      "tests": 3944,
+      "pass": 3944,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "proofSha256": "2a947fe19a19ce5d0f72552d305678db7dedb395ed052a9b519e1dd21950a3f7"
+  },
+  "browser": {
+    "assertions": 709.0,
+    "main": 669,
+    "controlled": 40,
+    "suites": [
+      {
+        "name": "Counter and Settings layout",
+        "checks": 225,
+        "main": 225,
+        "controlled": 0,
+        "proofSha256": "0bbc0ed9218c22f01af9d93631925884810772993bcfd9e99ed7dfc44d767080"
+      },
+      {
+        "name": "Register items and payment layout",
+        "checks": 236,
+        "main": 236,
+        "controlled": 0,
+        "proofSha256": "2351dfb2e0f42f0fcd0068809647d47f95a48f773154f8dfa32bc8541d36a001"
+      },
+      {
+        "name": "Cash drawer and calculator",
+        "checks": 32,
+        "main": 14,
+        "controlled": 18,
+        "proofSha256": "e1250924b09f076ad200f206896e970caf07ce34759bb53df67c59bbc48e0b3c"
+      },
+      {
+        "name": "Address entry and suggestions",
+        "checks": 42,
+        "main": 38,
+        "controlled": 4,
+        "proofSha256": "778c4c33cf09f45a5bdad69fa45193735d955817465f4ef9caf4b008e4fc175f"
+      },
+      {
+        "name": "Shipping checkout",
+        "checks": 28,
+        "main": 28,
+        "controlled": 0,
+        "proofSha256": "769bdb73f99b8464360783beb2b4d516f80186a510d748477f88a9930b155d78"
+      },
+      {
+        "name": "Protected multi-register pickup recovery",
+        "checks": 29,
+        "main": 14,
+        "controlled": 15,
+        "proofSha256": "f927b6dd7af34e982ef1dd7140cbc26f78e6ee3e9fa68bc60326a6638b7d75be"
+      },
+      {
+        "name": "Package board loading and retry",
+        "checks": 44,
+        "main": 44,
+        "controlled": 0,
+        "proofSha256": "1ef2a60e7189a8ce9fca82813230c6a3f0cc62c10861935c7bb9870db6c33c0d"
+      },
+      {
+        "name": "Employee permissions and bookkeeper reports",
+        "checks": 26,
+        "main": 23,
+        "controlled": 3,
+        "proofSha256": "095901c9ce413fac89f45eb5cf6c48876c74b8fa83548353162ec9eee815d19d"
+      },
+      {
+        "name": "USB scale with simulated readings",
+        "checks": 47,
+        "main": 47,
+        "controlled": 0,
+        "proofSha256": "b161f72c848196c052b13fa242db2bdc6be3fbc1d91a0e2b7c1cbcd04055124e"
+      }
+    ]
+  },
+  "separateWalkthroughs": [
+    {
+      "name": "Setup guide",
+      "checks": 111,
+      "summarySha256": "f43da3432a77be7355afaa3cbcdaabe6f466f16372224a770ed6fc3e0361b1e1"
+    },
+    {
+      "name": "Returns with employee PINs",
+      "checks": 37,
+      "summarySha256": "fcbf788d4f238a535ef73e053110a110a7c77673b1178f466bcbca874735ff9d"
+    },
+    {
+      "name": "Branding and postage after waiting for Settings to close",
+      "checks": 45,
+      "summarySha256": "87b3fc40bcb49229d387495eefc9318516fba96abf83c84c189967d667b24d12"
+    }
+  ],
+  "wholeReleaseQualified": false,
+  "realStoreTouched": false,
+  "physicalHardwareAcceptance": false,
+  "liveCarrierOrPaymentAcceptance": false
+}

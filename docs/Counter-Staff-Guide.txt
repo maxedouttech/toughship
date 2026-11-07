@@ -1,10 +1,11 @@
-SHIPSIMPLE 2.42.0 — STAFF GUIDE
+SHIPSIMPLE 2.42.1 — STAFF GUIDE
 
 START YOUR SHIFT
 Choose your name and enter your personal PIN. Check the name at the top.
 Use Time clock separately to clock in, take a break or clock out.
-In Register, an authorized supervisor uses Start cash drawer shift and enters
-the cash already in this drawer. Signing in does not start a drawer shift.
+If Register asks for a starting cash count, an authorized supervisor chooses
+Enter starting cash and counts the cash already in this drawer. Signing in
+and starting a drawer shift are separate actions.
 Only use tools allowed by your role. Ask the owner or supervisor when a tool
 needs approval; do not borrow another employee's PIN.
 Your owner may choose Standard, Shipping, Retail or Mailboxes shortcuts.
@@ -25,6 +26,8 @@ If the result is uncertain, check the original sale before taking payment again.
 
 SHIP A PACKAGE
 Keep the sender's return address separate from the recipient's address.
+Enter the ZIP or postal code for suggestions. Choose the destination country
+first for international delivery. Enter moves through the text fields.
 Check apartment/unit, ZIP, service, every packed box's weight and measurements.
 Choosing a saved box size does not supply its weight. Check the final price.
 Take the linked payment before buying labels. With automatic shipping, use
@@ -46,6 +49,7 @@ Check each package's carrier and tracking, then Receive packages and give
 the store receipt. For a QR/return code, follow the network named in the
 customer's instructions; ShipSimple cannot redeem every partner-only code.
 Use Printing & packing charges > Take payment for linked store fees.
+If saved charges do not load, choose Try loading charges again on that return.
 A store receipt is not a carrier scan or a retailer's refund confirmation.
 For a refund of a store sale, find the original in Saved sales and use the
 permitted refund action. Do not create an unrelated negative sale.
@@ -68,6 +72,7 @@ Use Carrier pickup to record outgoing packages handed to the carrier.
 Recording a handover does not prove that the carrier has scanned a package.
 Choose the carrier and whole package groups, then Review pickup.
 Scan each box instead opens a checklist with customer names and box numbers.
+If you are typing the number, choose Type the printed number once per checklist.
 Check every box. Only after the driver takes them, confirm collection and
 choose Record carrier pickup. For an unclear result, use Check saved pickup.
 Do not start another pickup while its result is unclear.

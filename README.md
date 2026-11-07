@@ -1,8 +1,8 @@
-# ShipSimple 2.42.0 — Windows pack-and-ship counter
+# ShipSimple 2.42.1 — Windows pack-and-ship counter
 
 ShipSimple runs locally on Windows 11. Shared registers use one store record while each keeps its own printer and cash drawer. Check the version-specific validation report for tested behavior and remaining real-store acceptance.
 
-Version 2.42.0 reorganizes the register around a large sale list, with separate areas for finding items and taking payment. Settings has distinct task icons, purposeful ordering and direct topic switching. Store setup groups related details and names the next step; the counter header and older tools share calmer spacing. The earlier forgotten owner-PIN recovery fix is retained. See the [current feature guide](docs/Counter-Features-2.42.0.md), [UI review](docs/implementation/UI-Review-2.42.0.md) and [version-specific validation](docs/Validation-Report-2.42.0.md) for the verification status and store-acceptance boundaries. Independent archive audit and extracted first-launch acceptance are recorded separately before distribution.
+Version 2.42.1 adds optional logo upload during first-store setup, puts ZIP and postal codes before street entry, and makes navigation, scale controls, and dark and large-text views easier to read. Pickup checklists and receipts stay visible during updates from other registers. Returns, inventory, mailbox search, and bookkeeper reports have clearer recovery and search paths. See the [feature guide](docs/Counter-Features-2.42.1.md) and [version-specific validation](docs/Validation-Report-2.42.1.md).
 
 Customer cards now open their original account history. Carrier pickups offer a saved checklist for scanning every box before a deliberate handover. Reports compare completed days across the store or one register, with matching spreadsheet downloads. These tools preserve unfinished sales and keep each register's drawer and printer separate.
 
@@ -68,9 +68,9 @@ Version 2.5 removes the wizard navigation, starts valid automatic pricing after 
 
 ## Start on Windows
 
-1. Extract the complete **ShipSimple-Windows-2.42.0.zip** into a permanent folder.
+1. Extract the complete **ShipSimple-Windows-2.42.1.zip** into a permanent folder.
 2. Double-click **Start ShipSimple.cmd** using the store's usual Windows account. The supplied runtime starts the local app; staff do not need to install Node or use a terminal.
-3. On a new PC, follow the illustrated setup guide. Choose **Set up our first register**, or **This PC joins an existing store** when the store already has a main PC. Finish the store contact/origin, access, pricing, approved tax treatment and backups before the first sale. Reopen **Setup guide** from More tools to continue later.
+3. On a new PC, follow the illustrated setup guide. Choose **Set up our first register**, or **This PC joins an existing store** when the store already has a main PC. On the first register, save the store details and owner PIN, then add employees and sign in. Review prices and approved tax choices. Backups are under Store settings. Reopen **Setup guide** from **All tools** to continue later.
 4. For automatic labels, complete [EasyPost setup](docs/EasyPost-Setup.md) and physically accept the store's Zebra ZD421 before serving customers.
 
 Use [Windows quick start](docs/Windows-Quick-Start.txt) for installation and upgrade steps, and [the staff guide](docs/Counter-Staff-Guide.txt) for daily use. The app opens at `http://127.0.0.1:4173/` on each PC. Internet access is needed for online carrier services and optional address assistance. Sharing starts only after the owner configures the main PC and pairs the second PC.
@@ -97,7 +97,7 @@ All store prices and charges use integer cents. Changes to quote-relevant shipme
 
 ## Protect records and recover safely
 
-Protected records remain under `%LOCALAPPDATA%\ShipSimple` for the current Windows user. Keep encrypted portable backups off this PC and retain their passphrase separately. Optional daily backup runs only while the service runs. Register history, staff/time, invoices, mail custody/forwarding, return charge links, imported labels and settings participate in verified staged recovery. Keep the current manual scale and Zebra; no new hardware is required. Optional box barcodes supply dimensions only.
+Protected records remain under `%LOCALAPPDATA%\ShipSimple` for the current Windows user. Keep encrypted portable backups off this PC and retain their passphrase separately. Optional daily backup runs only while the service runs. Register history, staff/time, invoices, mail custody/forwarding, return charge links, imported labels and settings participate in verified staged recovery. Enter weights by hand or use a compatible [USB scale](docs/Mettler-USB-Scale.md). Optional box barcodes supply dimensions only.
 
 Before upgrading, finish or reconcile active sales/shipments, create a backup, retain the previous app folder and extract the new release into its own permanent folder. Restart Windows, then launch the new version under the same Windows account. Do not delete protected data to clear a stopped purchase or printing hold.
 
@@ -105,7 +105,7 @@ If payment, postage purchase or printing is interrupted, reopen the saved sale/s
 
 ## Setup and acceptance limits
 
-The connection requires EasyPost terms/fees and store-owned carrier eligibility. Automatic labels require tested **203 DPI ZPL, 4 × 6 Zebra ZD421** output. Physical USB/Bluetooth behavior, negotiated rates, actual postage/refunds, international paperwork and barcode readability need store acceptance. Automatic extra declared-value/insurance purchase remains unavailable. See the [current feature guide](docs/Counter-Features-2.13.0.md).
+The connection requires EasyPost terms/fees and store-owned carrier eligibility. Automatic labels use a tested **4 × 6 Zebra ZD421** setup and a supported carrier format. The default ZPL path uses 203 DPI. See [UPS 300 DPI setup](docs/UPS-300-DPI.md) for the supported 300 DPI path. Physical USB/Bluetooth behavior, negotiated rates, actual postage/refunds, international paperwork and barcode readability need store acceptance. Automatic extra declared-value/insurance purchase remains unavailable.
 
 No live card processor, customer notification delivery, unattended kiosk, scale driver, broad printer support or multi-store sync is connected. The hosted link previews layout and manual calculations; it cannot use protected Windows records, production provider keys, carrier logins or local printing APIs.
 
@@ -115,7 +115,7 @@ Original financial events are retained. Authenticated sharded checkpoints speed 
 
 Source use requires Node 22 or newer: `npm test` runs checks and `npm start` starts the app. Windows needs no separate package installation; PDF.js and its licenses are bundled locally. Isolated fixtures do not establish live account, payment, message or physical printer acceptance. Never put production keys or customer data in source, test fixtures, screenshots or chat.
 
-Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.42.0.md).
+Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.42.1.md).
 
 ## Connected Windows registers
 
