@@ -1,0 +1,54 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "2.42.2",
+  "recordedAtUtc": "2026-11-07T17:15:43.7863477Z",
+  "sourceCommit": "e9ddcfcb9db582451ff564fe3f4da30c88d417da",
+  "scope": "EasyPost test rates, percentage markup, test labels and Windows Zebra print jobs. Settings and live checkout regression checks.",
+  "priorReleaseResultsReused": false,
+  "componentCheckpointOnly": true,
+  "runtimeIdentity": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "node": {
+    "counts": {
+      "tests": 3958,
+      "pass": 3958,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "proofSha256": "76f0360d241541d54665ecd06c6587dbdddf95d8f9dc6ccd0b7f379682f491f8"
+  },
+  "browser": {
+    "assertions": 264.0,
+    "main": 261.0,
+    "controlled": 3.0,
+    "suites": [
+      {
+        "name": "EasyPost sample rates and Zebra test label",
+        "checks": 9,
+        "main": 6,
+        "controlled": 3,
+        "proofSha256": "a0ce1f52a0b20b848200325bbde5a7eb7f4d3873c12cef4b5cbdf1ac8a29012b"
+      },
+      {
+        "name": "Counter and Settings layout",
+        "checks": 227,
+        "main": 227,
+        "controlled": 0,
+        "proofSha256": "81326208368810e5da0aa2a6f54675d82cd34fefc4b44299b7a4c27273549353"
+      },
+      {
+        "name": "Live checkout with controlled carriers",
+        "checks": 28,
+        "main": 28,
+        "controlled": 0,
+        "proofSha256": "22584b70a340547ae1f7eb7df4c69c36ae948ce856d0f3ce882059e139b05822"
+      }
+    ]
+  },
+  "noPhysicalPrinterAcceptance": true
+}
