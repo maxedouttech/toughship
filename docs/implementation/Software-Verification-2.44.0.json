@@ -1,0 +1,48 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "2.44.0",
+  "recordedAtUtc": "2026-11-07T20:23:56.9869930Z",
+  "sourceCommit": "767e50e61c38a968cd650736647afda2954a6fc8",
+  "scope": "Square payments and refunds, owner closeout, shipping follow-up, offsite backup, signed update preparation and linked billing.",
+  "priorReleaseResultsReused": false,
+  "componentCheckpointOnly": true,
+  "runtimeIdentity": {
+    "version": "v24.22.1",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "node": {
+    "counts": {
+      "tests": 3993,
+      "pass": 3993,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "proofSha256": "a1c6db0958fdbea6fe5d58db6d1bba0dd65a4abfef33461244bdb10da36ffc90"
+  },
+  "browser": {
+    "assertions": 43.0,
+    "main": 40.0,
+    "controlled": 3.0,
+    "suites": [
+      {
+        "name": "Square checkout, recovery and card refund",
+        "checks": 15,
+        "main": 12,
+        "controlled": 3,
+        "proofSha256": "bf8e8285a79ac1ae8591381acde01332fdadb3955e359bbb2619c5fbfa7a4bd7"
+      },
+      {
+        "name": "Regular shipping checkout",
+        "checks": 28,
+        "main": 28,
+        "controlled": 0,
+        "proofSha256": "e33351b17904740725053ce6e59c76f7e96c2abbef5b93efbac0742c3c37a163"
+      }
+    ]
+  },
+  "noRealSquareAccountAcceptance": true,
+  "noPhysicalTerminalAcceptance": true
+}
