@@ -448,7 +448,7 @@ html[data-counter-theme=dark] .register-dialog .register-discount-editor{backgro
   #register-dialog[data-register-view=sale] .register-drawer-status{flex:none;margin:0}
   #register-dialog[data-register-view=sale] .register-sale-items{display:flex;flex-direction:column;min-height:0;overflow:hidden}
   #register-dialog[data-register-view=sale] .register-sale-items>.register-sale-heading,#register-dialog[data-register-view=sale] .register-list-help{flex:none}
-  #register-dialog[data-register-view=sale] .register-lines{flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+  #register-dialog[data-register-view=sale] .register-lines{flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;align-content:start}
   #register-dialog[data-register-view=sale] .register-lines:has(.register-cart-empty){overflow:auto}
   #register-dialog[data-register-view=sale] .register-checkout{min-height:0;overflow:auto;overscroll-behavior:contain}
 

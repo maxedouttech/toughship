@@ -30,6 +30,7 @@ This review focuses on a person learning computers while serving customers. A su
 | Store setup | Store address, contacts and PIN fields read as one long form. Step status was ambiguous. Finish later implied it saved unfinished fields. | Group related fields; label current/saved/optional steps; name the next destination; retain the explicit unfinished-field choice. |
 | Joining a store | Joining another register looked like another general setup button. | Give joining a store a distinct explanation of shared records and this register's own equipment. |
 | Register | A viewport-based cap could reduce the cart list to 110 pixels. Scanning confirmation could retain an old total. | Redesign the sale workspace around the item list, reachable scrolling and current totals; remove the historical total from scan feedback. |
+| Small register sales | A tall sale-list grid stretched one or two item rows and separated their name, price and quantity controls. | Pack item rows at the start of the list while keeping the full list height available for longer sales. |
 | Switching employee | Hidden register updates could clamp a saved scroll position to zero. | Restore a visible row and its offset only when the register is open; keep typed payment fields and the existing sale binding. |
 
 ## Verification boundary
