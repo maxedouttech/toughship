@@ -2,9 +2,9 @@
 
 ShipSimple runs locally on Windows 11. Shared registers use one store record while each keeps its own printer and cash drawer. Check the version-specific validation report for tested behavior and remaining real-store acceptance.
 
-The 2.44.0 preview adds card refunds from saved receipts, owner recovery of interrupted card payments from another register, and Square Terminal payments for linked mailbox and invoice charges. **Reports → Close the day** brings together drawer differences, Square deposits and carrier bills. The bookkeeper export can include carrier invoice adjustments and recorded product costs. See [Square Terminal setup](docs/Square-Terminal.md).
+The 2.44.0 preview adds card refunds from saved receipts, owner recovery of interrupted card payments from another register, and Square Terminal payments for linked mailbox and invoice charges. **Reports → Close the day** brings together drawer differences, Square deposits and carrier bills. The bookkeeper export can include carrier invoice adjustments and recorded product costs. See the [2.44.0 feature guide](docs/Counter-Features-2.44.0.md) and [Square Terminal setup](docs/Square-Terminal.md).
 
-Version 2.43.0 introduced Square Terminal payments and a separate Square Sandbox sample. See [version-specific validation](docs/Validation-Report-2.43.0.md).
+Version 2.43.0 introduced Square Terminal payments and a separate Square Sandbox sample.
 
 Version 2.42.2 adds an EasyPost test inside Shipping settings. Try a sample box, review rates with the store markup, and send a clearly marked 4 × 6 test label to this register’s Zebra. See the [feature guide](docs/Counter-Features-2.42.2.md) and [version-specific validation](docs/Validation-Report-2.42.2.md).
 
