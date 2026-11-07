@@ -9,16 +9,33 @@ const money=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD
 const quantity=value=>new Intl.NumberFormat('en-US',{maximumFractionDigits:3}).format(Number(value)||0);
 const move=(node,parent)=>{if(node&&parent&&node.parentElement!==parent)parent.append(node);};
 
-/** Group the existing shipping price and its existing payment actions once.
- * No quote, amount, form control or payment handler is recreated here. */
+/** Keep the same form controls and payment handlers in a shorter shipping layout. */
 function arrangeShippingCounter(){
- const payment=document.getElementById('station-payment'),price=document.querySelector('.quote-sidebar>.price-panel');
- if(!payment||!price||payment.dataset.shippingReview==='true')return;
+ const rail=document.querySelector('.quote-sidebar'),price=rail?.querySelector(':scope>.price-panel');
+ const payment=document.getElementById('station-payment'),addresses=document.getElementById('station-addresses'),boxes=document.getElementById('station-boxes');
+ const manual=document.querySelector('.carriers-panel'),automatic=document.getElementById('automatic-results'),intro=document.querySelector('main>.intro');
+ if(!payment||!price||!addresses||!boxes||!manual||!automatic||!intro||payment.dataset.shippingReview==='true')return;
  payment.dataset.shippingReview='true';payment.classList.add('cs-shipment-review');
  payment.prepend(price);payment.setAttribute('aria-labelledby','price-title');
  const title=document.getElementById('price-title');if(title)title.textContent='Shipping & packing';
  const subtitle=price.querySelector('.receipt-subtitle');if(subtitle)subtitle.textContent='Markup and selected packing included. Before sales tax.';
- const packageTitle=document.querySelector('#station-boxes>.people-package-title');if(packageTitle)packageTitle.textContent='Package details';
+ const packageTitle=el('h2','Boxes','cs-box-title');packageTitle.id='cs-box-title';boxes.prepend(packageTitle);
+ boxes.setAttribute('aria-labelledby',packageTitle.id);
+ const pricing=el('div',undefined,'cs-shipping-pricing');
+ rail.before(pricing);
+ pricing.append(manual,automatic,rail);
+ const countryField=addresses.querySelector('.fast-delivery-country');
+ const optionalContact=addresses.querySelector('.counter-contact-extras');
+ const saveContact=addresses.querySelector('.customer-save-row');
+ if(countryField&&optionalContact&&saveContact){
+  const extras=el('div',undefined,'cs-address-extras');
+  countryField.before(extras);
+  extras.append(countryField,optionalContact,saveContact);
+ }
+ const addressHint=addresses.querySelector('.fast-entry-key-hint');
+ if(addressHint){addressHint.textContent='Enter the ZIP or postal code first for address suggestions.';addresses.append(addressHint);}
+ const checkoutHint=document.getElementById('station-checkout-empty');
+ if(checkoutHint)checkoutHint.textContent='Choose a shipping price to see the total.';
  for(const id of ['counter-sender-street2','destinationStreet2']){
   const field=document.getElementById(id),label=field?.closest('label'),text=[...(label?.childNodes||[])].find(node=>node.nodeType===Node.TEXT_NODE&&node.textContent.trim());
   if(!text)continue;const caption=el('span','Apartment / suite (optional)','cs-unit-caption');text.before(caption);text.remove();label.querySelector(':scope>.optional-label')?.remove();
@@ -26,7 +43,27 @@ function arrangeShippingCounter(){
  const country=document.getElementById('country'),postal=document.getElementById('destination'),region=document.getElementById('destinationState'),regionLabel=document.getElementById('destination-region-label');
  const addressPlaceholders=()=>{if(postal)postal.placeholder=country?.value==='US'?'ZIP':'Postal';if(region)region.placeholder=country?.value==='US'?'CA':country?.value==='CA'?'ON':'';if(regionLabel)regionLabel.textContent=country?.value==='US'?'State':country?.value==='CA'?'Province':'Region';};
  addressPlaceholders();country?.addEventListener('change',addressPlaceholders);
- const connection=document.querySelector('.station-connection'),intro=document.querySelector('main>.intro');if(connection&&intro)intro.append(connection);
+ const sectionLinks=el('nav',undefined,'cs-shipping-links');
+ sectionLinks.setAttribute('aria-label','Jump to a shipment section');
+ const sectionTargets=[
+  ['Addresses',()=>addresses.querySelector('.people-heading h3')],
+  ['Boxes',()=>packageTitle],
+  ['Prices & payment',()=>document.getElementById(automatic.hidden?'carriers-title':'rates-title')],
+ ];
+ for(const [index,[label,getTarget]] of sectionTargets.entries()){
+  const button=el('button',undefined,'cs-shipping-link');
+  button.type='button';
+  const step=el('span',String(index+1),'cs-shipping-step');step.setAttribute('aria-hidden','true');
+  button.append(step,el('span',label));
+  button.addEventListener('click',()=>{
+   const target=getTarget();
+   if(!target?.getClientRects().length)return;
+   target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});
+  });
+  sectionLinks.append(button);
+ }
+ intro.append(sectionLinks);
+ const connection=document.querySelector('.station-connection');if(connection)intro.append(connection);
 }
 
 /** Keep the live tool buttons as direct children: the counter shares their access checks. */

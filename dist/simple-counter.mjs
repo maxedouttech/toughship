@@ -71,7 +71,7 @@ function refresh(){
   if(manualPackagingNote)manualPackagingNote.hidden=automatic||COUNTER_PROFILE.activeCarriers.some(manualCarrierAllowed);
   const valid=getCarrierComparisonQuotes().filter(q=>isCounterCarrierActive(q.carrier)&&manualCarrierAllowed(q.carrier)&&q.valid),amounts=valid.map(q=>q.customerTotalCents).filter(Number.isSafeInteger);lowest.hidden=!!selection||automatic||!amounts.length;if(!lowest.hidden){lowest.querySelector('strong').textContent=formatMoney(Math.min(...amounts));}
   $('price-empty').classList.toggle('simple-has-prices',!lowest.hidden);$('price-empty').querySelector('strong').textContent='Choose a shipping option';$('price-empty').querySelector('p').textContent='Your customer total will appear here, with markup and packing included.';
-  const provider=ctx.state?.easypost;status.dataset.mode=automatic?(provider?.environment==='sandbox'?'test':'live'):'manual';
+  const provider=ctx.state?.easypost;status.dataset.mode=automatic?(provider?.environment==='sandbox'?'test':'live'):'manual';status.dataset.connection=ctx.state?'ready':'unavailable';
   const connectedNames=COUNTER_PROFILE.activeCarriers.filter(id=>provider?.carrierAccounts?.[id]).map(id=>({fedex:'FedEx',ups:'UPS',usps:'USPS',dhl:'DHL Express'}[id])).join(' & ');
   status.querySelector('strong').textContent=!ctx.state?(location.hostname==='127.0.0.1'?'Store connection unavailable':'Windows setup required'):automatic?(provider?.environment==='sandbox'?'Test connection — no customer charges':`Automatic ${connectedNames||'carrier'} shipping`):'Carrier website prices';
   status.querySelector('span').textContent=!ctx.state?(location.hostname==='127.0.0.1'?'Choose Try connection again. Your saved records stay on this PC.':'Web preview. Open the Windows app for saved records and printing.'):automatic?'Prices use the store’s connected accounts. Payment is required before labels.':'Look up the price on the carrier website, then enter it below.';
@@ -186,7 +186,9 @@ function initEntryShortcuts(){
     if(event.repeat)return;
     const fields=[...addressIds.map(id=>$(id)),...[...document.querySelectorAll('#package-boxes > .package-box')].flatMap(row=>['weightLb','weightOz','length','width','height','declaredValue'].map(name=>row.querySelector(row.id==='box-1'?'#'+name:'[data-box-field="'+name+'"]')))];
     const visible=fields.filter(field=>field&&!field.disabled&&!field.closest('details:not([open])')&&field.getClientRects().length),index=visible.indexOf(input),next=visible[index+1];
-    if(next)next.focus();else $('station-find-prices')?.focus();
+    if(next)next.focus();
+    else if(!$('station-find-prices')?.hidden)$('station-find-prices')?.focus();
+    else $('carriers-title')?.focus();
   });
   refreshBoxShortcuts();
 }
