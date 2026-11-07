@@ -14,6 +14,7 @@ async page=>{
  try{
   await page.setViewportSize({width:1180,height:768});await page.goto(f.origin+'/');await page.locator('#staff-entry-dialog').waitFor();ok(await page.locator('#staff-entry-dialog').isVisible(),'Employee PIN is still required before opening the roomier register');await sign(0);await page.locator('#station-register').click();await page.locator('#register-dialog').waitFor();await idle();
   ok((await page.locator('#register-session-context').innerText()).includes(f.people[0].name),'The register clearly names the signed-in employee');
+  ok((await page.locator('#register-drawer-status').innerText()).includes('A starting cash count is optional here.'),'An optional starting count is presented as a choice rather than blocking cash sales');
   await page.locator('#register-open-drawer-count').click();await idle();await page.locator('#register-till-opening').fill('50.00');await page.getByRole('button',{name:'Start cash drawer shift',exact:true}).click();await idle();await page.getByRole('button',{name:'Back to sale',exact:true}).click();await idle();
   ok((await page.locator('#register-drawer-status').innerText()).includes('Cash drawer is ready'),'The separate cash-drawer starting count still opens the register correctly');
   ok(await page.locator('.register-product').count()===36&&(await page.locator('.register-product-results').innerText()).includes('39'),'The realistic39-product catalog loads its first36 products without truncating the catalog count');

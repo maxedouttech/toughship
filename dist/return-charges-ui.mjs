@@ -8,7 +8,7 @@ function styles(){if(document.getElementById('return-charge-styles'))return;cons
 
 export function mountReturnCharges(container,{record,api,getContext,openRegister,getStaff=()=>'',draft=null}={}){
  styles();const section=el('section',undefined,'rc-panel');section.id='return-charge-panel';container.append(section);
- let alive=true,busy=false,options=null,status=null,editing=false,printSelected=false,packingSelected=false,printingQuantity=record.packageCount,printingPrice='',laborPrice='',items=new Map(),request=null,uncertain=false,needsReview=false,addMore=false,newCharge=false,notice='',removeRegisterClose=null,fieldIssue=null,focusAfter=null,expiryTimer=null;
+ let alive=true,busy=false,options=null,status=null,loadFailed=false,editing=false,printSelected=false,packingSelected=false,printingQuantity=record.packageCount,printingPrice='',laborPrice='',items=new Map(),request=null,uncertain=false,needsReview=false,addMore=false,newCharge=false,notice='',removeRegisterClose=null,fieldIssue=null,focusAfter=null,expiryTimer=null;
  if(draft){({editing,printSelected,packingSelected,printingQuantity,printingPrice,laborPrice,request,uncertain,needsReview,addMore,newCharge}=draft);items=new Map(draft.items);if(request)uncertain=true;}
  const viewer=()=>getContext()?.state?.staff?.current?.id||getContext()?.state?.staff?.current?.name||'counter',initialViewer=viewer();
  const deadline=()=>{const state=getContext()?.state,staff=state?.staff;if(Number.isFinite(staff?.current?.expiresAt))return staff.current.expiresAt;if(staff?.enabled&&staff.ownerUnlocked&&Number.isFinite(state?.manager?.expiresAt))return state.manager.expiresAt;return Infinity;};
@@ -21,6 +21,10 @@ export function mountReturnCharges(container,{record,api,getContext,openRegister
  function showIssue(error){clearIssue();const input=section.querySelector(error.returnChargeField);if(!input){notice=error.message;render();return;}fieldIssue={input,invalid:input.getAttribute('aria-invalid'),described:input.getAttribute('aria-describedby')};const hint=el('p',error.message,'rc-warning');hint.id='rc-field-error';hint.setAttribute('role','alert');input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby',[fieldIssue.described,'rc-field-error'].filter(Boolean).join(' '));(input.closest('.rc-field,.rc-item')||input).after(hint);focusAfter=input;}
  async function run(fn){if(busy)return;clearIssue();lock(true);notice='';try{await fn();}catch(error){if(current()){if(error.returnChargeField)showIssue(error);else{notice=error.message||'This charge could not be confirmed. Check the saved sale before adding it again.';render();}}}finally{lock(false);if(focusAfter?.isConnected){focusAfter.focus({preventScroll:true});(focusAfter.closest('.rc-field,.rc-item')||focusAfter).scrollIntoView({block:'nearest'});focusAfter=null;}}}
  async function refresh(){const [a,b]=await Promise.all([call('/options',undefined,'GET'),call('/'+record.id,undefined,'GET')]);if(!current())return;options=a;status=b;for(const id of items.keys())if(!a.items.some(item=>item.id===id))items.delete(id);if(b.pendingRequest){request=b.pendingRequest;uncertain=true;}if(!editing){printingPrice=a.settings.printingUnitPriceCents===null?'':(a.settings.printingUnitPriceCents/100).toFixed(2);laborPrice=a.settings.packingLaborCents===null?'':(a.settings.packingLaborCents/100).toFixed(2);}render();}
+ async function loadSavedCharges(){
+  loadFailed=false;render();
+  try{await refresh();}catch{if(current()){loadFailed=true;render();}}
+ }
  function resetRequest(){request=null;notice='';}
  function changed(){resetRequest();drawTotals();}
  function amounts(){
@@ -33,7 +37,13 @@ export function mountReturnCharges(container,{record,api,getContext,openRegister
  function pick(type){editing=true;if(type==='printing')printSelected=true;else packingSelected=true;render();section.querySelector(type==='printing'?'#rc-print-price':'#rc-packing-work')?.focus();}
  function render(){if(!alive||!section.isConnected)return;section.replaceChildren();const head=el('div',undefined,'rc-heading');head.append(icon('register',29),el('h3','Printing & packing charges'));section.append(head);
   if(notice){const p=el('p',notice,'rc-warning');p.id='rc-message';p.setAttribute('role','alert');section.append(p);}
-  if(!getContext()?.state){section.append(el('p','Open the Windows app to add return fees to the register.','rc-muted'));return;}if(!options||!status){section.append(el('p','Loading the return’s saved charges…','rc-muted'));return;}
+  if(!getContext()?.state){section.append(el('p','Open the Windows app to add return fees to the register.','rc-muted'));return;}
+  if(loadFailed){
+   const explanation=el('p','The return is saved. Its printing and packing charges could not be loaded.','rc-warning');explanation.setAttribute('role','alert');
+   const retry=button('Try loading charges again',()=>run(loadSavedCharges),true);retry.id='rc-load-again';
+   section.append(explanation,retry);return;
+  }
+  if(!options||!status){const loading=el('p','Loading the return’s saved charges…','rc-muted');loading.setAttribute('role','status');section.append(loading);return;}
   if(uncertain){section.append(el('p','Check the saved fees before entering them again. This uses the original request, so a successful add is reused.','rc-warning'));const retry=button('Check saved fees',()=>run(addFees),true);retry.id='rc-retry';section.append(retry);if(needsReview&&status.cartId)section.append(button('Review the unfinished sale',()=>run(pay)));return;}
   if(!editing&&status.cartId){const labels={paid:'Paid',unpaid:'Added to the sale',other_register:'This sale is at another register',needs_review:'Check the saved receipt',preparing:'Check the saved charge'};section.append(el('strong',labels[status.status]||'Saved return sale','rc-state'));for(const line of status.charges||[]){const row=el('div',undefined,'rc-total-row');row.append(el('span',line.name),el('strong',money(line.amountCents)));section.append(row);}if(status.cart){for(const[label,value]of [['Tax',status.cart.taxCents],['Sale total',status.cart.totalCents]]){const row=el('div',undefined,'rc-total-row');row.append(el('span',label),el('strong',money(value)));section.append(row);}}
    if(status.status==='needs_review')section.append(el('p','Some fees were changed, removed or refunded. Open the saved receipt before collecting any more money.','rc-warning'));
@@ -55,7 +65,7 @@ export function mountReturnCharges(container,{record,api,getContext,openRegister
  async function pay(){if(!status?.cartId||!openRegister)return;removeRegisterClose?.();await openRegister({cartId:status.cartId,returnTo:'returns',returnLabel:'Back to return',onPaid:async()=>{if(current())await refresh();}});const modal=document.getElementById('register-dialog');if(!modal?.open)return;const returned=()=>{if(modal.open)return;modal.removeEventListener('close',returned);removeRegisterClose=null;if(current())refresh().then(()=>section.querySelector('#rc-pay')?.focus({preventScroll:true})).catch(error=>{if(current()){notice=error.message;render();}});};modal.addEventListener('close',returned);removeRegisterClose=()=>modal.removeEventListener('close',returned);}
  section.addEventListener('input',()=>{if(fieldIssue)clearIssue();});section.addEventListener('change',()=>{if(fieldIssue)clearIssue();});
  for(const name of ['shipsimple:state','shipsimple:staff'])document.addEventListener(name,accessChanged);
- if(current()){accessChanged();refresh().catch(error=>{if(current()){notice=error.message;render();}});}else render();
+ if(current()){accessChanged();void loadSavedCharges();}else render();
  return {destroy(){alive=false;clearTimeout(expiryTimer);for(const name of ['shipsimple:state','shipsimple:staff'])document.removeEventListener(name,accessChanged);removeRegisterClose?.();section.remove();},refresh,snapshot:()=>structuredClone({editing,printSelected,packingSelected,printingQuantity,printingPrice,laborPrice,items:[...items],request,uncertain,needsReview,addMore,newCharge}),hasDraft:()=>editing&&(printSelected||packingSelected||items.size>0)&&!uncertain,isBusy:()=>busy};
 }
 

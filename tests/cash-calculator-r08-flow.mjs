@@ -21,7 +21,8 @@ async page=>{
  try{
   await sign(f.people[0]);await page.locator('#station-register').click();await idle();await page.locator('[data-item-id="'+f.items[0].id+'"]').click();await idle();
   result.cartId=await page.evaluate(async()=>(await import('/register-ui.mjs')).getActiveRegisterCartId());const unfinished=await call('/api/register/carts/'+result.cartId);result.originalCart=JSON.stringify(unfinished);
-  await showDrawer();await page.locator('#register-till-opening').fill('50.00');await page.getByRole('button',{name:'Start cash drawer shift',exact:true}).click();await idle();const drawer=await call('/api/register/till');result.shiftId=drawer.current.id;
+  ok(await page.locator('#register-pay-cash').isDisabled()&&await page.locator('#register-cash-received').isDisabled()&&await page.locator('#register-exact-cash').isDisabled(),'A required count blocks entering cash while the drawer is closed.');
+  await page.getByRole('button',{name:'Enter starting cash',exact:true}).click();await idle();await page.locator('#register-till-opening').fill('50.00');await page.getByRole('button',{name:'Start cash drawer shift',exact:true}).click();await idle();const drawer=await call('/api/register/till');result.shiftId=drawer.current.id;
   await expandCount();ok(!await page.locator('#register-cash-calculator').evaluate(n=>n.open),'Bills & coins starts collapsed and the manual count remains available');
   await count().fill('12.34');await note().fill('SYNTHETIC keep this closing note');await expandCalculator();const postsBeforeCalculator=result.posts.length;ok(await page.locator('#register-cash-calculator input').count()===13,'Thirteen clearly labelled bill and coin quantities are available');
   ok(await page.getByLabel('Number of $1.00 bills',{exact:true}).count()===1&&await page.getByLabel('Number of $1.00 coins',{exact:true}).count()===1,'The one-dollar bill and coin have distinct clear labels');
