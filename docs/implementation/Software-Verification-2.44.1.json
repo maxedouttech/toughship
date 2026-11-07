@@ -40,5 +40,24 @@
       "phase": "changed-source",
       "name": "Backup and update targeted regression"
     }
-  ]
+  ],
+  "executableSourceCommit": "cbee0c740ec9aa6e40c91aecc2ab0ad1a50136e3",
+  "node": {
+    "counts": {
+      "tests": 3994,
+      "pass": 3994,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "proofSha256": "4ba19509bf005fec60f5ba70abc02a17aef1137ef8213a36c162613f621c20b9"
+  },
+  "browser": {
+    "assertions": 43,
+    "passed": 43,
+    "main": 40,
+    "controlled": 3,
+    "squareProofSha256": "ef9ce6fc51e7610ba9f5f0c99e2989683f6a77b2f2b24f7cf34a53e7c1e0a5a6",
+    "shippingProofSha256": "72c9d02f50d294f7d377d7b1af3a09ead79824565b4ec0d01552524890eb4102"
+  }
 }
