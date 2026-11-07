@@ -523,3 +523,21 @@ html[data-counter-theme=dark] .register-dialog .register-discount-editor{backgro
  #register-dialog .register-scan-panel[data-waiting=false] .register-scanner-options[open]{grid-column:1/-1;grid-row:3}
  @media(max-width:620px){#register-dialog .register-scan-panel[data-waiting=false]{grid-template-columns:minmax(0,1fr)}#register-dialog .register-scan-panel[data-waiting=false] .register-scanner-options{grid-column:1;grid-row:3}}
 }
+
+@media screen {
+ #register-dialog .register-square-terminal {
+  display:grid;
+  gap:8px;
+  margin-top:16px;
+  padding:14px;
+  border:1px solid var(--ui-border);
+  border-radius:12px;
+  background:var(--ui-soft);
+  color:var(--ui-text);
+ }
+ #register-dialog .register-square-terminal :is(h4,p) {margin:0;overflow-wrap:anywhere}
+ #register-dialog .register-square-terminal h4 {font-size:17px;line-height:1.35}
+ #register-dialog .register-square-status {font-weight:750;line-height:1.45}
+ #register-dialog .register-square-actions {display:flex;flex-wrap:wrap;gap:8px}
+ #register-dialog .register-square-terminal button {min-height:44px;margin:0;white-space:normal}
+}

@@ -30,7 +30,8 @@ export function initReadiness({api,getContext,actions={},now=Date.now}={}){
   function render(data){
     if(data?.version!==1||!Array.isArray(data.items)||!data.summary)throw Error('Invalid readiness response');
     const summary=el('section',undefined,'readiness-summary');summary.setAttribute('aria-label','Store summary');
-    const cash=el('div'),labels=el('div');cash.append(el('h3','Local register'),el('strong',data.summary.cashRegister==='ready'?'Ready to record payment':'Finish required setup'),el('p',(data.summary.paymentMethods?.includes('check')?'Cash and checks are enabled. ':'Cash payments are enabled; checks are off. ')+'Cards are not connected and cannot be recorded as paid.'));
+    const cash=el('div'),labels=el('div'),methods=data.summary.paymentMethods||[];
+    cash.append(el('h3','Local register'),el('strong',data.summary.cashRegister==='ready'?'Ready to record payment':'Finish required setup'),el('p',methods.includes('check')?'Cash and checks are enabled.':'Cash payments are enabled.'),el('p',methods.includes('card')?'Square Terminal is paired to this register. Check a payment on the physical terminal during the store trial.':'Pair this register’s Square Terminal in Store settings to accept card payments.'));
     const shipping={configured:'Live setup saved',test:'Test connection only',review:'Review saved work first',not_ready:'Setup still needed'}[data.summary.automaticShipping]||'Setup still needed';labels.append(el('h3','Automatic shipping labels'),el('strong',shipping),el('p','Confirm live carrier rates and a printed label with a test shipment before serving customers.'));summary.append(cash,labels);content.append(summary);
     const count=Number.isSafeInteger(data.summary.attentionCount)?data.summary.attentionCount:0;
     const subtitle=el('h3',count?`${count} ${count===1?'item needs':'items need'} attention`:'Saved checks look good');subtitle.className='readiness-list-title';content.append(subtitle);

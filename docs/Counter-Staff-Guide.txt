@@ -1,4 +1,4 @@
-SHIPSIMPLE 2.42.2 — STAFF GUIDE
+SHIPSIMPLE 2.43.0 — STAFF GUIDE
 
 START YOUR SHIFT
 Choose your name and enter your personal PIN. Check the name at the top.
@@ -20,7 +20,9 @@ Scroll inside This sale to review every item. Changing a quantity keeps
 your place in the list. The total is shown in Take payment.
 For cash, enter the amount received, check the change, then choose
 Finish cash sale. Pressing Enter in the cash field does not finish the sale.
-Card payments are not connected. Never type card numbers here.
+For a card payment, choose Square Terminal if this register is paired. The
+customer taps or inserts their card on the Terminal. Wait for the saved receipt.
+If payment is still waiting, reopen the sale and choose Check payment.
 If scans were waiting, use Check saved scans and review them before paying.
 If the result is uncertain, check the original sale before taking payment again.
 

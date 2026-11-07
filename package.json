@@ -1,9 +1,9 @@
 {
   "name": "shipsimple-counter",
-  "version": "2.42.2",
+  "version": "2.43.0",
   "private": true,
   "type": "module",
-  "description": "A local Windows pack-and-ship counter with a cash/check register, paid-linked labels, receiving and mailbox rentals.",
+  "description": "A local Windows pack-and-ship counter with a register with cash, checks, and Square Terminal, paid-linked labels, receiving and mailbox rentals.",
   "scripts": {"start": "node server.mjs", "test": "node scripts/test-safety/launch.mjs --test tests/*.test.mjs", "test:browser:server":"node scripts/test-safety/launch.mjs tests/browser-server.mjs"},
   "engines": {"node": ">=22"}
 }

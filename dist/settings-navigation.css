@@ -106,6 +106,34 @@
  .easypost-test :is(.easypost-test-status,.field-error):not(:empty){margin:12px 0}
  .easypost-test :is(.easypost-test-status,.field-error):empty{margin:0}
  .easypost-test #easypost-test-reset{margin-top:10px}
+ .square-terminal-banner{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:16px;padding:clamp(15px,3vw,24px);border:1px solid var(--settings-card-line);border-radius:12px;background:var(--settings-welcome)}
+ .square-terminal-art{display:grid;place-items:center;width:57px;height:57px;border:1px solid var(--settings-card-line);border-radius:11px;background:var(--settings-card);color:var(--ui-primary,var(--green))}
+ .square-terminal-settings h4{margin:0 0 7px;font-size:clamp(19px,2.4vw,25px);line-height:1.25}
+ .square-terminal-banner p{margin:0;line-height:1.45}
+ .square-terminal-banner .square-terminal-eyebrow{margin-bottom:5px;color:var(--ui-primary,var(--green));font-size:.79rem;font-weight:800;letter-spacing:.09em}
+ .square-terminal-settings :is(#square-terminal-saved,#square-terminal-connect,#square-terminal-device){margin:20px 0 0}
+ .square-terminal-settings :is(.square-terminal-status,.field-error):empty{margin:0}
+ .square-terminal-settings :is(.square-terminal-status,.field-error):not(:empty){margin:14px 0}
+ .square-terminal-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 14px;border-block:1px solid var(--settings-card-line)}
+ .square-terminal-summary>div{padding:11px 13px;min-width:0}
+ .square-terminal-summary>div+div{border-inline-start:1px solid var(--settings-card-line)}
+ .square-terminal-summary dt{color:var(--ui-muted,var(--muted));font-size:.84em;font-weight:650}
+ .square-terminal-summary dd{margin:3px 0 0;font-weight:750;overflow-wrap:anywhere}
+ .square-terminal-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+ .square-terminal-settings :is(input,select){display:block;width:min(100%,35rem);margin-top:5px}
+ .square-terminal-settings form[data-mode=sandbox]{padding:14px;border:2px dashed var(--settings-card-line);border-radius:10px;background:var(--settings-welcome)}
+ .square-terminal-settings #square-terminal-device{padding-top:16px;border-top:1px solid var(--settings-card-line)}
+ .square-terminal-pairing:not([hidden]){display:grid;gap:5px;width:fit-content;max-width:100%;padding:12px 15px;border:1px solid var(--settings-card-line);border-radius:10px;background:var(--settings-welcome)}
+ .square-terminal-pairing strong{font:800 clamp(1.35rem,5vw,2rem)/1.3 ui-monospace,Consolas,monospace;letter-spacing:.15em;overflow-wrap:anywhere}
+ .square-terminal-pairing span:last-child{color:var(--ui-muted,var(--muted));font-size:.88em}
+ .square-terminal-confirm{padding:10px 14px;border:1px solid var(--settings-card-line);border-radius:10px;background:var(--settings-welcome)}
+ .square-terminal-confirm p{margin:0}
+ @media(max-width:530px){
+  .square-terminal-banner{grid-template-columns:minmax(0,1fr)}
+  .square-terminal-art{display:none}
+  .square-terminal-summary{grid-template-columns:minmax(0,1fr)}
+  .square-terminal-summary>div+div{border-inline-start:0;border-top:1px solid var(--settings-card-line)}
+ }
  @media(max-width:620px){
   .easypost-test-art{display:none}
   #manager-dialog.settings-hub .easypost-test-rate{grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px}
