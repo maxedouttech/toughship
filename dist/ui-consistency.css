@@ -107,6 +107,21 @@
  body.cs-shell dialog[data-counter-workspace] :is(.ca-tabs,.cu-tabs,.ip-tabs,.mf-tabs,.il-tabs,.cb-tabs) {gap:10px;flex-wrap:wrap}
  body.cs-shell dialog[data-counter-workspace] :is(.ca-actions,.cu-actions,.ci-actions,.ae-actions,.nt-actions,.so-actions,.cb-actions,.ct-actions,.ip-actions,.mf-actions,.il-actions,.pricing-actions) {gap:12px;flex-wrap:wrap}
  body.cs-shell dialog[data-counter-workspace] :is(.ca-actions,.cu-actions,.ci-actions,.ae-actions,.nt-actions,.so-actions,.cb-actions,.ct-actions,.ip-actions,.mf-actions,.il-actions,.pricing-actions)>button {margin:0}
+ /* Older tools use the same text-and-icon action geometry. Product tiles,
+    quantity controls, the PIN keypad and the register keep their own layouts. */
+ body.cs-shell dialog[data-counter-workspace] :is(.primary-button,.secondary-button,.cu-button,.ip-button,.mf-button,.il-button,.ci-button,.ae-button,.cb-button):has(>.ss-icon) {
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:11px 16px;box-sizing:border-box;
+ }
+ body.cs-shell dialog[data-counter-workspace] :is(.primary-button,.secondary-button,.cu-button,.ip-button,.mf-button,.il-button,.ci-button,.ae-button,.cb-button)>.ss-icon {flex:none;margin:0}
+ body.cs-shell dialog[data-counter-workspace] :is(.cu-tabs,.ip-tabs,.mf-tabs,.il-tabs,.cb-tabs) {
+  padding:8px;border:1px solid var(--ui-border);border-radius:13px;align-items:stretch;
+ }
+ body.cs-shell dialog[data-counter-workspace] :is(.cu-tabs,.ip-tabs,.mf-tabs,.il-tabs,.cb-tabs)>button {
+  margin:0;padding:11px 16px;box-sizing:border-box;text-align:center;
+ }
+ body.cs-shell dialog[data-counter-workspace] :is(.cu-tabs,.ip-tabs,.mf-tabs,.il-tabs,.cb-tabs)>button:is([aria-selected=true],[aria-pressed=true],.active) {
+  box-shadow:inset 0 -3px 0 var(--ui-primary);font-weight:750;
+ }
  body.cs-shell dialog[data-counter-workspace] :is(.ca-panel,.cu-panel,.ci-panel,.ae-panel,.nt-panel,.so-panel,.cb-panel,.ct-panel,.ip-panel,.mf-panel,.il-panel,.pricing-rule,.backup-status,.backup-safe-test) {
   border-radius:14px;border-color:var(--ui-border);background:var(--ui-surface);color:var(--ui-text);
  }

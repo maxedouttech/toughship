@@ -51,7 +51,7 @@ function setStep(index,{focus=false}={}){
   const automatic=!!getContext().state&&getContext().automatic;
   document.querySelector('.carriers-panel').hidden=automatic;$('automatic-results').hidden=!automatic;payment.hidden=false;
   stepNav.hidden=true;back.hidden=true;next.hidden=true;
-  $('station-step-title').textContent='Ship a package';$('station-step-description').textContent='Enter the addresses and packed box. Choose a price, then check out.';$('station-step-count').hidden=true;
+  $('station-step-title').textContent='Ship a package';$('station-step-description').textContent='Enter the addresses and boxes, choose a shipping price, then take payment.';$('station-step-count').hidden=true;
   $('package-title').textContent='Shipment details';$('package-title').nextElementSibling.textContent='Check the customer, delivery address and every packed box.';
   if(focus){const target=[addresses,boxes,automatic?$('automatic-results'):document.querySelector('.carriers-panel'),payment][index];target?.scrollIntoView({block:'nearest'});}
 }
@@ -109,7 +109,7 @@ function buildShell(){
   const fallback=node('div',undefined,'station-rate-fallback');fallback.id='station-rate-fallback';fallback.hidden=true;const retry=node('button','Try prices again','secondary-button');retry.type='button';retry.addEventListener('click',()=>$('package-form').requestSubmit());const websites=node('button','Use carrier websites instead','secondary-button');websites.id='station-use-websites';websites.type='button';websites.addEventListener('click',()=>{$('mode-select').value='manual';$('mode-select').dispatchEvent(new Event('change',{bubbles:true}));setStep(2);announce('Enter a final carrier website cost for every box. Store markup is added once.');});fallback.append(retry,websites);$('rate-options').after(fallback);new MutationObserver(()=>{if(fallback.hidden!==$('rates-error').hidden)fallback.hidden=$('rates-error').hidden;retry.disabled=$('automatic-results').getAttribute('aria-busy')==='true';}).observe($('automatic-results'),{subtree:true,attributes:true,attributeFilter:['hidden','aria-busy']});
   document.addEventListener('submit',event=>{if(event.target!==form)return;if(!checkAddresses()||!checkBoxes()){event.preventDefault();event.stopImmediatePropagation();return;}setStep(2);},true);
   form.addEventListener('input',event=>{const input=event.target;if(input.matches('input,select')){input.removeAttribute('aria-invalid');const error=$(input.id+'-error');if(error)error.textContent='';}refresh();});
-  document.querySelector('.price-panel h2').textContent='Customer total';document.querySelector('.receipt-subtitle').textContent='Markup and selected packing are included.';
+  document.querySelector('.price-panel h2').textContent='Shipping & packing';document.querySelector('.receipt-subtitle').textContent='Markup and selected packing included. Before sales tax.';
   const preview=document.querySelector('.preview-notice');if(preview&&location.hostname!=='127.0.0.1')preview.textContent='Web preview · Automatic prices, saved shipments and Zebra printing need the local Windows app and one-time store setup.';
 }
 export function initSimpleCounter(){

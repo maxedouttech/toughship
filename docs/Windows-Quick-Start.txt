@@ -1,7 +1,7 @@
-SHIPSIMPLE 2.41.3 — WINDOWS QUICK START
+SHIPSIMPLE 2.42.0 — WINDOWS QUICK START
 
 1. Put ShipSimple on the PC
-   Extract the whole ShipSimple-Windows-2.41.3.zip into a permanent folder.
+   Extract the whole ShipSimple-Windows-2.42.0.zip into a permanent folder.
    Open Start ShipSimple.cmd from that folder. Use the same Windows account
    each day. Keep the complete folder; do not run from inside the ZIP.
 
@@ -23,7 +23,8 @@ SHIPSIMPLE 2.41.3 — WINDOWS QUICK START
    Check Prices & tax, packing prices and the chosen shipping method.
    Use carrier websites, or connect an approved automatic shipping account.
    Save changes in each task. “Done — back to setup” returns to the guide.
-   “Save & finish later” keeps completed setup progress; reopen Setup guide
+   “Finish later” keeps completed steps; unfinished fields need to be saved.
+   Reopen Setup guide
    from All tools. Skipped equipment tests still need to be done.
 
 4. Check this register's equipment before serving customers

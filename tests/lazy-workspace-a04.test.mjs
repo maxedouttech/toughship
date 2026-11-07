@@ -26,6 +26,13 @@ test('new navigation, Escape or another modal cancels a held module without chan
 test('stale finalizers cannot clear another pending action on the same existing button',async()=>{
  const f=fixture(),first=f.create(),nextGate=deferred(),second=f.create({module:'./second-tool.mjs',importModule:()=>nextGate.promise}),old=first.open(),next=second.open();f.gate.resolve({});assert.equal(await old,false);assert.equal(f.doc.activeElement.getAttribute('aria-busy'),'true');nextGate.resolve({});assert.equal(await next,'opened');assert.equal(f.doc.activeElement.getAttribute('aria-busy'),null);assert.equal(f.opens.length,1);
 });
+
+test('changing a settings topic cancels an opening that is still loading',async()=>{
+ const f=fixture(),pending=f.create().open(),topic={closest:selector=>selector==='#settings-topic-select'?topic:null};
+ f.doc.fire('change',{target:topic});
+ assert.equal(f.doc.activeElement.getAttribute('aria-busy'),null);
+ f.gate.resolve({});assert.equal(await pending,false);assert.equal(f.opens.length,0);assert.equal(f.counts().inits,0);
+});
 test('repeated same-workspace actions share one load while only the newest original options open',async()=>{
  const f=fixture(),tool=f.create(),first=tool.open({recordId:'SYNTHETIC-old'}),second=tool.open({recordId:'SYNTHETIC-new'});f.gate.resolve({});assert.equal(await first,false);assert.equal(await second,'opened');assert.deepEqual(f.counts(),{loads:1,inits:1});assert.deepEqual(f.opens,[{recordId:'SYNTHETIC-new'}]);
 });

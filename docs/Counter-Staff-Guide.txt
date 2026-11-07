@@ -1,4 +1,4 @@
-SHIPSIMPLE 2.41.3 — STAFF GUIDE
+SHIPSIMPLE 2.42.0 — STAFF GUIDE
 
 START YOUR SHIFT
 Choose your name and enter your personal PIN. Check the name at the top.
@@ -14,6 +14,9 @@ Changing the layout does not change your employee, sale, drawer or permissions.
 SELL AN ITEM
 Open Register. Scan a barcode or type an item name; a scanner that sends Enter
 adds a matching item. Check the item, quantity, price and tax in This sale.
+On a desktop, Items, This sale and Take payment have their own areas.
+Scroll inside This sale to review every item. Changing a quantity keeps
+your place in the list. The total is shown in Take payment.
 For cash, enter the amount received, check the change, then choose
 Finish cash sale. Pressing Enter in the cash field does not finish the sale.
 Card payments are not connected. Never type card numbers here.

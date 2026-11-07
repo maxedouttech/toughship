@@ -149,7 +149,25 @@ async page=>{
   await page.locator('#staff-entry-person').selectOption(f.people[0].id);await page.locator('#staff-entry-pin').fill(f.people[0].pin);await page.locator('#staff-entry-submit').click();await page.locator('#staff-entry-dialog').waitFor({state:'hidden'});
   ok(true,'The real protected PIN screen signs a synthetic employee in.');
   for(const value of variants){
-   await variant(value);await inspect('shipping-counter','main',null,value,{capture:true});
+   await variant(value);await inspect('counter-header','#counter-shell-topbar',null,value);
+   const headerTargets=await page.locator('#counter-shell-topbar').evaluate(root=>{
+    const controls=[...root.querySelectorAll('button,summary')].filter(n=>{const r=n.getBoundingClientRect();return r.width&&r.height&&getComputedStyle(n).visibility!=='hidden'&&(!n.closest('details:not([open])')||n.tagName==='SUMMARY');});
+    const rect=n=>{const r=n.getBoundingClientRect();return {id:n.id,width:r.width,height:r.height,left:r.left,right:r.right,top:r.top,bottom:r.bottom};},rows=controls.map(rect);
+    return {small:rows.filter(r=>r.width<44||r.height<44),overlap:rows.flatMap((a,i)=>rows.slice(i+1).filter(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1).map(b=>[a.id,b.id]))};
+   });
+   ok(!headerTargets.small.length&&!headerTargets.overlap.length,'Header controls have separate, comfortably sized click areas at '+value.width+'px.');
+   const shippingGroup=await page.locator('.counter-layout').evaluate(root=>{
+    const address=document.getElementById('station-addresses').getBoundingClientRect(),layout=root.getBoundingClientRect(),payment=document.getElementById('station-payment'),price=document.querySelector('.price-panel');
+    return {fullWidth:Math.abs(address.left-layout.left)<=2&&Math.abs(address.right-layout.right)<=2,oneReview:document.querySelectorAll('.price-panel').length===1&&price.parentElement===payment&&payment.dataset.shippingReview==='true',label:document.getElementById('price-title').textContent,subtitle:price.querySelector('.receipt-subtitle').textContent};
+   });
+   ok(shippingGroup.oneReview&&shippingGroup.label==='Shipping & packing'&&shippingGroup.subtitle.includes('Before sales tax'),'Shipping has one clearly labeled price-and-payment card at '+value.width+'px.');
+   if(value.width>=1024){
+    ok(shippingGroup.fullWidth,'Sender and recipient use the full counter width above packages and rates at '+value.width+'px.');
+    const pairedNames=await page.evaluate(()=>{const sender=document.getElementById('counter-sender-name').getBoundingClientRect(),recipient=document.getElementById('counter-recipient-name').getBoundingClientRect();return {senderTop:sender.top,recipientTop:recipient.top};});
+    ok(Math.abs(pairedNames.senderTop-pairedNames.recipientTop)<=2,'Sender and recipient name fields start on the same clear row at '+value.width+'px.');
+   }
+   ok(await page.locator('#counter-cart-panel').isHidden()&&await page.locator('#cs-cart-shortcut').isVisible(),'An empty register sale stays out of the shipping form while its header shortcut remains available at '+value.width+'px.');
+   await inspect('shipping-counter','main',null,value,{capture:true});
    await more();await inspect('more-tools','#cs-tools-content',null,value,{capture:value.width===1366||value.width===620});await page.locator('#fast-more-summary').click();
   }
   await variant(variants[0]);await managerHome();

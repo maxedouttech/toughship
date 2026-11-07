@@ -8,7 +8,7 @@ export const SETUP_GUIDE_STEPS=Object.freeze([
   caption:'Set up the first PC here, or connect this PC to a store that is already set up.'
  },
  {
-  id:'store',label:'Your store',title:'Where do your packages start?',
+  id:'store',label:'Your store',title:'Your store name and address',
   copy:'Enter the store’s return address and a contact person, then choose an owner PIN to protect setup.',
   art:'./setup-art/store.svg',
   alt:'A storefront and address pin beside a shield and key.',
@@ -20,7 +20,7 @@ export const SETUP_GUIDE_STEPS=Object.freeze([
   art:'./setup-art/prices.svg',
   alt:'A parcel and price adjustment lead to a register and receipt.',
   caption:'Example: 20% markup adds $2 to a $10 carrier cost before fees and tax; it is not a 20% profit margin.',
-  actionLabel:'Set register tax & payments',action:'register'
+  actionLabel:'Set up tax and payment choices',action:'register'
  },
  {
   id:'shipping',label:'Shipping',title:'How will you get shipping prices?',

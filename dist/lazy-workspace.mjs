@@ -9,6 +9,7 @@ function coordinator(doc){
  const state={pending:null,sequence:0,buttons:new WeakMap()};
  const cancel=()=>{const current=state.pending;state.pending=null;current?.finish();};
  doc.addEventListener('click',event=>{if(event.target?.closest?.(navigation))cancel();},true);
+ doc.addEventListener('change',event=>{if(event.target?.closest?.('#settings-topic-select'))cancel();},true);
  doc.addEventListener('keydown',event=>{if(event.key==='Escape')cancel();},true);
  doc.addEventListener('beforetoggle',event=>{if(event.newState==='open'&&state.pending&&event.target?.id!==state.pending.dialogId)cancel();},true);
  for(const type of ['shipsimple:state','shipsimple:manager','shipsimple:staff','shipsimple:staff-entry'])doc.addEventListener(type,event=>{if(state.pending&&!state.pending.current(event))cancel();},true);

@@ -299,7 +299,7 @@ html[data-counter-theme=dark] .register-dialog .register-discount-editor{backgro
 /* A roomy register: browse on the left, review and pay at full cart width. */
 @media screen{
  body.cs-shell #register-dialog{--register-product-bg:var(--ui-raised);--register-product-edge:var(--ui-border);--register-product-hover:var(--ui-soft);--register-picture-bg:var(--ui-soft);width:min(1740px,calc(100vw - 28px));max-width:1740px;max-height:calc(100dvh - 24px);margin:auto;border-radius:20px}
- #register-dialog>.dialog-heading{padding:10px 22px;gap:16px;align-items:center}
+ #register-dialog>.dialog-heading{padding:12px 22px;gap:16px;align-items:center}
  #register-dialog h2{font-size:25px;line-height:1.25}
  #register-dialog .register-session-context{gap:16px}
  #register-dialog .register-session-cell{padding-left:16px;font-size:15px;max-width:200px}
@@ -321,7 +321,7 @@ html[data-counter-theme=dark] .register-dialog .register-discount-editor{backgro
  #register-dialog .register-welcome-art>.ss-icon:last-child{width:27px;height:27px}
  #register-dialog .register-sale-navigation{display:flex;gap:8px;align-items:center}
  #register-dialog .register-sale-navigation>button{min-height:46px;padding:10px 14px;font-size:15px}
- #register-dialog .register-workspace{grid-template-columns:minmax(0,1.3fr) minmax(430px,1fr);gap:24px;align-items:start}
+ #register-dialog .register-workspace{grid-template-columns:minmax(0,1.12fr) minmax(480px,1fr);gap:24px;align-items:start}
  #register-dialog .register-surface{padding:22px;border-radius:16px}
  #register-dialog .register-add-items>h3{font-size:24px;margin:0 0 16px}
  #register-dialog .register-barcode{gap:12px}
@@ -377,6 +377,119 @@ html[data-counter-theme=dark] .register-dialog .register-discount-editor{backgro
  @media(max-width:430px){#register-dialog .register-session-context{gap:12px}#register-dialog .register-session-cell{font-size:14px}#register-dialog .register-session-total>strong{font-size:25px}#register-dialog .register-products{grid-template-columns:minmax(0,1fr)}#register-dialog .register-product{grid-template-columns:40px minmax(0,1fr)}#register-dialog .register-cash-entry{grid-template-columns:minmax(0,1fr)}#register-dialog .register-cash-entry>button{width:100%;min-height:46px}#register-dialog .register-cart .register-grand{flex-wrap:wrap}#register-dialog .register-cash input{font-size:23px}#register-dialog .register-totals{grid-template-columns:minmax(0,1fr)}#register-dialog .register-cart .register-totals>div:not(.register-grand){font-size:16px}}
 }
 
+/* Keep the counter's supporting actions orderly without crowding the sale. */
+@media screen {
+ #register-dialog :is(.register-sale-navigation,.register-staff-actions,.register-category-shortcuts,.register-line-tools,.register-discount-actions,.register-cash-entry,.register-barcode)>button{margin:0}
+ #register-dialog :is(.register-sale-navigation,.register-staff-actions)>button,#register-dialog #register-pay-cash{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+ #register-dialog :is(.register-sale-navigation,.register-staff-actions)>button>.ss-icon,#register-dialog #register-pay-cash>.ss-icon{margin:0;flex:none}
+ #register-dialog .register-service-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,.42fr);align-items:end;gap:16px;margin:12px 0 16px}
+ #register-dialog .register-service-form>label{margin:0;min-width:0;line-height:1.4}
+ #register-dialog .register-service-form>button{grid-column:1/-1;justify-self:start;margin:0;min-height:50px;padding:12px 20px}
+ #register-dialog .register-receipt-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));align-items:end;gap:14px;margin-top:24px;padding-top:20px;border-top:1px solid var(--ui-border)}
+ #register-dialog .register-receipt-actions>label{min-width:0;margin:0;line-height:1.4}
+ #register-dialog .register-receipt-actions>button{min-height:52px;margin:0;padding:12px 18px}
+ #register-dialog .register-receipt-actions>.field-hint{grid-column:1/-1;margin:0}
+ #register-dialog[data-register-view=receipt] .register-receipt-header{display:grid;gap:7px}
+ #register-dialog[data-register-view=receipt] .register-receipt-header>p{margin:0;line-height:1.5}
+ #register-dialog[data-register-view=receipt] .register-receipt-header>.register-status-pill{justify-self:start;margin-top:4px}
+ @media(min-width:851px) and (min-height:900px){#register-dialog .register-lines{max-height:clamp(180px,calc(100dvh - 680px),360px)}}
+ @media(max-width:620px){#register-dialog .register-service-form{grid-template-columns:minmax(0,1fr)}#register-dialog .register-service-form>button{width:100%;justify-self:stretch}}
+}
+
+/* The sale has its own tall list; checkout never competes for list height. */
+@media screen {
+ #register-dialog .register-sale-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:12px 0}
+ #register-dialog .register-sale-toolbar>.register-save-note{display:flex;max-width:430px;font-size:14px;line-height:1.4;color:var(--ui-muted)}
+ #register-dialog .register-cart{display:contents}
+ #register-dialog .register-sale-items{min-width:0;border-top:4px solid var(--ui-primary);padding:18px}
+ #register-dialog .register-sale-items .register-sale-heading{margin:0 0 12px;gap:10px}
+ #register-dialog .register-sale-items .register-sale-heading>h3{font-size:23px}
+ #register-dialog .register-list-help{margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--ui-muted)}
+ #register-dialog .register-lines{min-height:280px;max-height:420px;padding:0 8px 0 0;border-block:1px solid var(--ui-border);scrollbar-width:auto}
+ #register-dialog .register-lines:has(.register-cart-empty){min-height:0;border-bottom:0}
+ #register-dialog .register-cart-empty{align-content:center;gap:10px;min-height:220px}
+ #register-dialog .register-cart-empty>.ss-icon{margin:0}
+ #register-dialog .register-sale-items .register-discount-editor{max-height:65%;overflow:auto;flex:none}
+ #register-dialog .register-checkout{min-width:0;padding:16px;background:var(--ui-surface);border-top:4px solid var(--ui-primary)}
+ #register-dialog .register-checkout>h3{margin:0 0 12px;font-size:23px}
+ #register-dialog .register-checkout>.register-totals{margin:0;grid-template-columns:minmax(0,1fr)}
+ #register-dialog .register-checkout .register-totals>div:not(.register-grand){font-size:16px;line-height:1.4}
+ #register-dialog .register-checkout .register-grand{padding:12px 14px;font-size:17px;gap:10px}
+ #register-dialog .register-checkout .register-grand dd{font-size:31px}
+ #register-dialog .register-checkout .register-cash{margin-top:14px;padding-top:14px}
+ #register-dialog .register-checkout .register-cash>h4{display:none}
+ #register-dialog .register-checkout .register-cash-entry{grid-template-columns:minmax(0,1fr);gap:8px}
+ #register-dialog .register-checkout .register-cash-entry>button{width:100%;min-height:44px;padding:9px 12px;font-size:15px}
+ #register-dialog .register-checkout .register-cash input{min-height:52px;height:52px;font-size:24px}
+ #register-dialog .register-checkout .register-change{font-size:16px}
+ #register-dialog .register-checkout #register-pay-cash{min-height:54px;padding:12px;font-size:18px}
+ #register-dialog .register-checkout .register-card-unavailable{font-size:12px;line-height:1.4}
+ @media(min-width:1000px){
+  #register-dialog[open][data-register-view=sale]{display:flex;flex-direction:column;height:calc(100dvh - 24px);overflow:hidden}
+  #register-dialog[data-register-view=sale]>.dialog-heading{flex:none}
+  #register-dialog[data-register-view=sale]>#register-content{flex:1;min-height:0;overflow:hidden;padding:10px 20px 12px}
+  #register-dialog[data-register-view=sale] .register-sale-workspace{display:flex;flex-direction:column;height:100%;min-height:0;gap:12px}
+  #register-dialog[data-register-view=sale] .register-sale-toolbar{flex:none;margin:0}
+  #register-dialog[data-register-view=sale] .register-workspace{flex:1;min-height:0;grid-template-columns:minmax(270px,1fr) minmax(290px,1.12fr) minmax(270px,.85fr);gap:18px;align-items:stretch}
+  #register-dialog[data-register-view=sale] .register-add-column{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding:0 2px 2px 0}
+  #register-dialog[data-register-view=sale] .register-add-items{padding:18px;min-width:0;flex:none;display:block;min-height:0}
+  #register-dialog[data-register-view=sale] .register-add-items>h3{font-size:23px;margin-bottom:12px}
+  #register-dialog[data-register-view=sale] .register-barcode{flex-wrap:wrap;gap:8px}
+  #register-dialog[data-register-view=sale] .register-barcode>label{flex-basis:100%}
+  #register-dialog[data-register-view=sale] .register-barcode>button{min-height:44px;width:100%}
+  #register-dialog[data-register-view=sale] .register-category-shortcuts{gap:7px;margin-top:12px}
+  #register-dialog[data-register-view=sale] .register-category-choice{font-size:14px;padding:8px 10px}
+  #register-dialog[data-register-view=sale] .register-favorites-edit{margin-left:0;min-height:44px;font-size:14px}
+  #register-dialog[data-register-view=sale] .register-products{flex:none;min-height:0;max-height:none;overflow:visible;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));align-content:start}
+  #register-dialog[data-register-view=sale] .register-product{min-height:98px;padding:14px;grid-template-columns:36px minmax(0,1fr);gap:10px}
+  #register-dialog[data-register-view=sale] .register-product-picture{width:36px;height:40px}
+  #register-dialog[data-register-view=sale] .register-product-copy>strong{font-size:17px}
+  #register-dialog[data-register-view=sale] .register-add-column>.register-surface+.register-surface{margin:0}
+  #register-dialog[data-register-view=sale] .register-drawer-status{flex:none;margin:0}
+  #register-dialog[data-register-view=sale] .register-sale-items{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  #register-dialog[data-register-view=sale] .register-sale-items>.register-sale-heading,#register-dialog[data-register-view=sale] .register-list-help{flex:none}
+  #register-dialog[data-register-view=sale] .register-lines{flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+  #register-dialog[data-register-view=sale] .register-lines:has(.register-cart-empty){overflow:auto}
+  #register-dialog[data-register-view=sale] .register-checkout{min-height:0;overflow:auto;overscroll-behavior:contain}
+
+ }
+ @media(max-width:999px){
+  #register-dialog .register-workspace{grid-template-columns:minmax(0,1fr);gap:18px}
+  #register-dialog .register-sale-toolbar{flex-wrap:wrap}
+  #register-dialog .register-sale-navigation{margin-left:auto;flex-wrap:wrap}
+  #register-dialog .register-sale-items{scroll-margin-top:230px}
+ }
+}
+
+/* Sale rows keep the name, price and everyday controls together. */
+@media screen {
+ #register-dialog .register-sale-items .register-line{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'name name' 'unit total' 'tools tools';gap:5px 10px;padding:10px 0}
+ #register-dialog .register-sale-items .register-line>div:first-child{display:contents}
+ #register-dialog .register-sale-items .register-line>div:first-child>strong{grid-area:name;font-size:17px;line-height:1.35;margin:0}
+ #register-dialog .register-sale-items .register-line>div:first-child>small:first-of-type{grid-area:unit;white-space:normal;font-size:14px;line-height:1.35;margin:0}
+ #register-dialog .register-sale-items .register-line>div:first-child>.register-line-tools{grid-area:tools;display:flex;align-items:center;flex-wrap:nowrap;gap:8px;margin:3px 0 0;min-width:0}
+ #register-dialog .register-sale-items .register-line-total{grid-area:total;align-self:center;justify-self:end;font-size:19px;line-height:1.35;white-space:nowrap}
+ #register-dialog .register-sale-items .register-line>div:first-child>.register-discount-note,#register-dialog .register-sale-items .register-line>div:first-child>small:not(:first-of-type){grid-area:auto;grid-column:1/-1;grid-row:4;font-size:14px;line-height:1.4;margin:0}
+ #register-dialog .register-sale-items .register-line>div:first-child>button{grid-area:tools;justify-self:start}
+ #register-dialog .register-sale-items .register-line-tools>button{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:42px;min-height:44px;margin:0;padding:8px}
+ #register-dialog .register-sale-items .register-line-tools>.register-remove,#register-dialog .register-sale-items .register-line-tools>.register-line-discount{width:44px;min-width:44px;padding:8px;border:1px solid var(--ui-border);border-radius:8px}
+ #register-dialog .register-sale-items .register-line-tools>button>.ss-icon{margin:0;flex:none}
+ #register-dialog .register-sale-items .register-line-tools>span{min-width:22px;text-align:center;font-size:17px}
+ html[data-counter-large=true] #register-dialog .register-sale-items .register-line>div:first-child>strong{font-size:20px}
+ @media(min-width:1000px){
+  #register-dialog[data-register-view=sale]>.dialog-heading{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'title actions close' 'session session session';align-items:center;gap:8px 14px;padding:10px 20px}
+  #register-dialog[data-register-view=sale]>.dialog-heading>h2{grid-area:title;order:initial;min-width:0;margin:0;flex:none}
+  #register-dialog[data-register-view=sale]>.dialog-heading>.register-staff-actions{grid-area:actions;order:initial;margin:0;flex:none}
+  #register-dialog[data-register-view=sale]>.dialog-heading>.close-button{grid-area:close;order:initial;margin:0}
+  #register-dialog[data-register-view=sale] .register-session-context{grid-area:session;order:initial;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;min-width:0;margin:0}
+  #register-dialog[data-register-view=sale] .register-session-cell{display:grid;gap:3px;padding-left:14px;border-left:1px solid var(--ui-border);font-size:15px;line-height:1.3;max-width:none;min-width:0;flex:none}
+  #register-dialog[data-register-view=sale] .register-session-cell:first-child{padding-left:0;border-left:0}
+  #register-dialog[data-register-view=sale] .register-session-cell>span{font-size:11px;line-height:1.3}
+  #register-dialog[data-register-view=sale] .register-session-cell>strong{font-size:16px;line-height:1.3}
+  #register-dialog[data-register-view=sale] .register-session-total>strong{font-size:21px;line-height:1.1}
+ }
+}
+
 /* Favorites are local shortcuts, not a second price list or stock source. */
 @media screen {
  #register-dialog .register-favorites-edit{margin-left:auto;min-height:44px;padding:9px 13px;font-size:15px}
@@ -394,7 +507,7 @@ html[data-counter-theme=dark] .register-dialog .register-discount-editor{backgro
  #register-dialog .register-scan-status{margin:0;font-size:16px;font-weight:750;line-height:1.5}
  #register-dialog .register-scan-confirmation{margin:4px 0;font-size:14px;color:var(--ui-text)}
  #register-dialog .register-scanner-options{margin-top:5px;font-size:14px}
- #register-dialog .register-scanner-options summary{font-size:14px;min-height:32px;padding:5px 0}
+ #register-dialog .register-scanner-options summary{font-size:13px;min-height:44px;padding:12px 0}
  #register-dialog .register-scan-warning{font-weight:650;margin:10px 0;line-height:1.5}
  #register-dialog .register-scan-list{padding:0;list-style:none;margin:10px 0;max-height:250px;overflow:auto}
  #register-dialog .register-scan-list li{display:flex;align-items:center;flex-wrap:wrap;gap:10px;border-top:1px solid var(--ui-border);padding:10px 0}
@@ -403,8 +516,10 @@ html[data-counter-theme=dark] .register-dialog .register-discount-editor{backgro
  #register-dialog .register-scan-list button{min-height:44px;white-space:normal}
  #register-dialog .register-lines:has(.register-cart-empty){max-height:none;overflow:visible;scrollbar-gutter:auto}
  #register-dialog .register-scan-panel[data-waiting=false]{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:8px 12px}
+ #register-dialog .register-scan-panel[data-waiting=false] .register-scan-status{grid-column:1;grid-row:1;font-size:14px}
+ #register-dialog .register-scan-panel[data-waiting=false] .register-scan-detail{grid-column:1/-1;grid-row:2}
  #register-dialog .register-scan-panel[data-waiting=false] .register-scan-detail:empty{display:none}
- #register-dialog .register-scan-panel[data-waiting=false] .register-scanner-options{margin:0}
- #register-dialog .register-scan-panel[data-waiting=false] .register-scanner-options[open],#register-dialog .register-scan-panel[data-waiting=false] .register-scan-detail:not(:empty){grid-column:1/-1}
- @media(max-width:620px){#register-dialog .register-scan-panel[data-waiting=false]{grid-template-columns:minmax(0,1fr)}}
+ #register-dialog .register-scan-panel[data-waiting=false] .register-scanner-options{grid-column:2;grid-row:1;margin:0}
+ #register-dialog .register-scan-panel[data-waiting=false] .register-scanner-options[open]{grid-column:1/-1;grid-row:3}
+ @media(max-width:620px){#register-dialog .register-scan-panel[data-waiting=false]{grid-template-columns:minmax(0,1fr)}#register-dialog .register-scan-panel[data-waiting=false] .register-scanner-options{grid-column:1;grid-row:3}}
 }

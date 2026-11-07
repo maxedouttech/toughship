@@ -9,6 +9,19 @@ const money=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD
 const quantity=value=>new Intl.NumberFormat('en-US',{maximumFractionDigits:3}).format(Number(value)||0);
 const move=(node,parent)=>{if(node&&parent&&node.parentElement!==parent)parent.append(node);};
 
+/** Group the existing shipping price and its existing payment actions once.
+ * No quote, amount, form control or payment handler is recreated here. */
+function arrangeShippingCounter(){
+ const payment=document.getElementById('station-payment'),price=document.querySelector('.quote-sidebar>.price-panel');
+ if(!payment||!price||payment.dataset.shippingReview==='true')return;
+ payment.dataset.shippingReview='true';payment.classList.add('cs-shipment-review');
+ payment.prepend(price);payment.setAttribute('aria-labelledby','price-title');
+ const title=document.getElementById('price-title');if(title)title.textContent='Shipping & packing';
+ const subtitle=price.querySelector('.receipt-subtitle');if(subtitle)subtitle.textContent='Markup and selected packing included. Before sales tax.';
+ const packageTitle=document.querySelector('#station-boxes>.people-package-title');if(packageTitle)packageTitle.textContent='Package details';
+ const connection=document.querySelector('.station-connection'),intro=document.querySelector('main>.intro');if(connection&&intro)intro.append(connection);
+}
+
 /** Keep the live tool buttons as direct children: the counter shares their access checks. */
 function refineTools(nav,staffProxy){
  const more=nav?.querySelector('#fast-more-tools'),summary=more?.querySelector('summary'),content=more?.querySelector('.fast-more-content');if(!content||!summary)return {organize(){},disconnect(){}};
@@ -62,19 +75,20 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
   tools.organize(ids);for(const button of buttons)button.classList.remove('cs-package-task','cs-package-task-first');primary.append(...buttons);layoutKey=key;renderKey='';primary.dataset.workspace=key;primary.style.setProperty('--workspace-actions',String(buttons.length));workspaceLabel.textContent=preset.name+' workspace';primary.setAttribute('aria-label',preset.name+' shortcuts');
  }
  const main=document.querySelector('main');if(main)main.before(header);else document.body.prepend(header);
+ arrangeShippingCounter();
  const showTask=button=>{for(const task of primary.querySelectorAll('.station-nav-button')){const current=task===button;task.classList.toggle('is-current',current);if(current)task.setAttribute('aria-current','location');else task.removeAttribute('aria-current');}};
  const taskClicked=event=>{const button=event.target.closest('.station-nav-button');if(button?.parentElement===primary&&!button.disabled)showTask(button);};
  const taskClosed=()=>queueMicrotask(()=>{if(!document.querySelector('dialog[open]')){applyNavigation();showTask(primary.querySelector('.station-nav-button:not([hidden]):not([data-staff-hidden=true])'));}});
  primary.addEventListener('click',taskClicked);document.addEventListener('close',taskClosed,true);showTask(document.getElementById('station-new-shipment'));
- const cartPanel=el('section',undefined,'cs-cart-panel');cartPanel.id='counter-cart-panel';cartPanel.setAttribute('aria-labelledby','cs-cart-title');
- const cartHead=el('div',undefined,'cs-cart-heading'),cartTitle=el('h2','Current sale');cartTitle.id='cs-cart-title';const cartState=el('p','Choose or start a sale.','cs-cart-state');cartState.id='cs-cart-state';const titleBlock=el('div');titleBlock.append(cartTitle,cartState);cartHead.append(icon('cart',28),titleBlock);
+ const cartPanel=el('section',undefined,'cs-cart-panel');cartPanel.id='counter-cart-panel';cartPanel.hidden=true;cartPanel.setAttribute('aria-labelledby','cs-cart-title');
+ const cartHead=el('div',undefined,'cs-cart-heading'),cartTitle=el('h2','Register sale');cartTitle.id='cs-cart-title';const cartState=el('p','Choose or start a sale.','cs-cart-state');cartState.id='cs-cart-state';const titleBlock=el('div');titleBlock.append(cartTitle,cartState);cartHead.append(icon('cart',28),titleBlock);
  const toggle=el('button','Show items','cs-cart-toggle');toggle.type='button';toggle.id='cs-cart-toggle';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','cs-cart-body');cartHead.append(toggle);
  const cartBody=el('div',undefined,'cs-cart-body');cartBody.id='cs-cart-body';const list=el('ul',undefined,'cs-cart-lines');list.id='cs-cart-lines';
  const summary=el('dl',undefined,'cs-cart-summary');const rows={};for(const[label,key]of [['Items','subtotalCents'],['Tax','taxCents'],['Total','totalCents']]){const row=el('div'),dt=el('dt',label),dd=el('dd',money(0));row.append(dt,dd);summary.append(row);rows[key]=dd;}
  const message=el('p','','cs-cart-message');message.id='cs-cart-message';message.setAttribute('role','status');
  const open=el('button','Open register','cs-cart-open primary-button');open.type='button';open.id='cs-cart-open';
  const saved=el('button','Find an unfinished sale','cs-cart-saved');saved.type='button';saved.id='cs-cart-saved';
- cartBody.append(list,summary,message,open,saved);cartPanel.append(cartHead,cartBody);const rail=document.querySelector('.quote-sidebar');if(rail)rail.prepend(cartPanel);else main?.prepend(cartPanel);
+ cartBody.append(list,summary,message,open,saved);cartPanel.append(cartHead,cartBody);const rail=document.querySelector('.quote-sidebar');if(rail)rail.append(cartPanel);else main?.prepend(cartPanel);
  let selectedId=null,cart=null,status='empty',sequence=0,loading=false,viewer='',expiryTimer=null,expanded=false,lastRead=0,stopped=false,renderKey='';
  const state=()=>getContext?.()?.state;
  function ownerNow(s){return s?.manager?.unlocked===true&&(!Number.isFinite(s.manager.expiresAt)||s.manager.expiresAt>Date.now())&&s.staff?.ownerUnlocked!==false;}
@@ -101,6 +115,9 @@ export function initCounterShell({api,getContext,getActiveCartId,openRegister}={
   const key=JSON.stringify({can,status,checking:loading&&!cart,station:s?.station,practice:!!s?.practice,offline:document.body.dataset.hubOffline,staffDisabled:!staffButton||staffButton.disabled||staffButton.hidden,count,lineCount:lines.length,attention:lines.some(line=>line.unavailable||line.discountInvalid),lines:lines.slice(0,40).map(({id,name,quantity,unitPriceCents,unitDiscountCents,subtotalCents,unavailable,discountInvalid})=>({id,name,quantity,unitPriceCents,unitDiscountCents,subtotalCents,unavailable,discountInvalid})),totals:cart?[cart.subtotalCents,cart.taxCents,cart.totalCents,cart.needsReview,cart.reviewRequired,cart.taxConfigured]:null});if(key===renderKey)return;renderKey=key;
   list.replaceChildren();cartPanel.dataset.empty=String(!lines.length);
   const needsReview=!!cart&&(cart.needsReview===true||cart.reviewRequired===true||cart.taxConfigured===false||lines.some(line=>line.unavailable||line.discountInvalid));
+  // The header always opens the register. A second empty sale card adds no
+  // useful task; active work and warnings still have their own real totals.
+  cartPanel.hidden=!can||!lines.length&&!needsReview&&!['error','moved'].includes(status);
   for(const line of lines.slice(0,40)){const row=el('li'),picture=icon(lineIcon(line),25),text=el('div',undefined,'cs-cart-item'),name=el('strong',line.name||'Saved item'),detail=el('span',quantity(line.quantity)+' × '+money(line.unitPriceCents)+(line.unitDiscountCents>0?' · discount included':''));text.append(name,detail);if(line.unavailable||line.discountInvalid)text.append(el('small','Review this item in the register','cs-cart-line-warning'));row.append(picture,text,el('strong',money(line.subtotalCents),'cs-cart-line-total'));list.append(row);}
   if(!lines.length){const empty=el('li',undefined,'cs-cart-empty');empty.append(icon('cart',42),el('strong',!s?'Your register cart appears here':!can?'Sign in to see the current sale':status==='moved'?'This sale is at another register':status==='paid'?'Payment saved':'No sale selected'),el('span',!s?'Open the Windows app to add items and take payment.':!can?'Saved items stay in the store.':status==='moved'?'Open unfinished sales to continue it here.':status==='paid'?'Start a new sale for the next customer.':'Add boxes, stamps, retail items or service charges.'));list.append(empty);}
   if(lines.length>40)list.append(el('li',`${lines.length-40} more lines in the register.`, 'cs-cart-more'));
