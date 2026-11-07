@@ -33,3 +33,7 @@
 /* Feed the shared button skin its own mailbox colors, including important rules. */
 .ms-dialog #mw-wall .mw-door{--ui-surface:var(--mw-tile);--ui-text:var(--mw-ink);--ui-border:var(--mw-edge);--ui-soft:var(--ui-surface);--ui-primary:var(--mw-edge)}
 .ms-dialog #mw-wall .mw-door:hover:not(:disabled){--ui-surface:var(--mw-hover)}
+
+.ms-dialog .mw-match-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:8px 0 12px}
+.ms-dialog .mw-match-tools .mw-match-count{flex:1 1 230px;margin:0}
+.ms-dialog .mw-match-tools .ms-button{margin:0;min-height:44px}
