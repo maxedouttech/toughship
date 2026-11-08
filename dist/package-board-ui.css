@@ -234,10 +234,20 @@
 }
 html[data-counter-large=true] #package-board-dialog{font-size:21px}
 html[data-counter-large=true] #package-board-dialog :is(.pkg-button,input:not([type=checkbox]),select){font-size:20px;min-height:56px}
+@page pickup-letter{size:letter;margin:.5in}
+@page pickup-4x6{size:4in 6in;margin:.2in}
 @media print{
+ html[data-receipt-format="letter"] body.pkg-printing{page:pickup-letter}
+ html[data-receipt-format="4x6"] body.pkg-printing{page:pickup-4x6}
  body.pkg-printing>*:not(#package-board-print){display:none!important}
- body.pkg-printing #package-board-print{display:block!important;color:#000;background:#fff;border:0;border-radius:0;max-width:100%;padding:0;font:12px/1.45 'Segoe UI',sans-serif}
- body.pkg-printing #package-board-print h2{font-size:20px}body.pkg-printing #package-board-print h3{font-size:17px}
- body.pkg-printing .pkg-receipt-group{break-inside:avoid}body.pkg-printing .pkg-tracking{overflow-wrap:anywhere}
- body.pkg-printing .pkg-receipt-note{font-size:11px}body.pkg-printing .receipt-logo{max-width:100%;max-height:24mm}
+ body.pkg-printing #package-board-print{display:block!important;color:#171b1e;background:#fff;border:0;border-radius:0;max-width:100%;padding:0;font:10.5pt/1.38 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+ #package-board-print h3{font-size:10pt;margin:0}
+ #package-board-print h2{font-size:20pt;line-height:1.15;letter-spacing:-.03em;margin:1pt 0 8pt;padding-bottom:7pt;border-bottom:1.5pt solid #242a2e}
+ #package-board-print p{margin:3pt 0}
+ #package-board-print .pkg-receipt-group{padding:5pt 0;border-bottom:.55pt solid #9ba3aa;break-inside:avoid}
+ #package-board-print .pkg-tracking{font-family:Consolas,"Courier New",monospace;font-variant-numeric:tabular-nums}
+ #package-board-print .pkg-receipt-note{margin-top:9pt;font-size:8.5pt}
+ #package-board-print .receipt-logo{width:auto;height:auto;max-width:35mm;max-height:16mm;filter:grayscale(1)}
+ html:is([data-receipt-format="4x6"],[data-receipt-format="80mm"],[data-receipt-format="58mm"]) body.pkg-printing #package-board-print{font-size:9pt}
+ html:is([data-receipt-format="4x6"],[data-receipt-format="80mm"],[data-receipt-format="58mm"]) #package-board-print h2{font-size:15pt}
 }

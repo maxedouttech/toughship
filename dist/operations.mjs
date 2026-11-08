@@ -2,13 +2,17 @@ import {recordScope} from './record-scope-copy.mjs';
 import {parseScaleReading} from './scale-reading-core.mjs';
 import {packageCount,packageField} from './packages-ui.mjs';
 import {RECEIPT_PAPER_OPTIONS,savedReceiptPaper,saveReceiptPaper,prepareReceiptPaper,clearReceiptPaper} from './receipt-paper.mjs';
+import {createReceiptLogo,waitForReceiptLogo} from './receipt-branding-ui.mjs';
+import {privateViewIdentity,privateViewAllowed} from './private-view-scope.mjs';
 import {api,getContext,openManager} from './connected.mjs';
 import {announce} from './app.mjs';
 import {formatMoney,parseMoneyToCents} from './quote-core.mjs';
+import {icon} from './counter-icons.mjs';
 
 const CARRIERS={dhl:'DHL Express',fedex:'FedEx',ups:'UPS',usps:'USPS'};
 const STATUS={needs_packing:'Needs packing',ready:'Ready for a price',paid:'Payment noted by staff',labeled:'Labels ready',handed_over:'Handed to carrier · staff recorded',cancelled:'Cancelled'};
-const returnStatus=record=>record.returnDetails?({labeled:'Waiting for carrier pickup',handed_over:'Carrier pickup recorded',cancelled:'Receive record cancelled'}[record.status]||STATUS[record.status]):STATUS[record.status];
+const PREPAID_STATUS={labeled:'Waiting for carrier pickup',handed_over:'Carrier handoff recorded',cancelled:'Drop-off cancelled'};
+const boxCountLabel=count=>count===1?'1 box':`${count} boxes`;
 const $=id=>document.getElementById(id);
 let dialog,body,message,staffName='',summary={staff:[]},activeIntake=null,activeRevision=0,busy=false,currentView='today',initialized=false,viewGeneration=0,recordForView=null,previousManager=false;
 let intakeSession=null,suspendedTask=null,suspending=false,leavePanel=null,pendingLeave=null,lastIntakeField=null;
@@ -20,7 +24,16 @@ function formError(form,error){let existing=form.querySelector('.ops-form-error'
 function clearError(form){form.querySelector('.ops-form-error')?.remove();}
 function formValues(form){const data=Object.fromEntries(new FormData(form));return data;}
 function signedStaffName(){const current=getContext().state?.staff?.current;return current?.id&&current.name&&(!Number.isFinite(current.expiresAt)||current.expiresAt>Date.now())?String(current.name).trim().slice(0,40):'';}
-function refreshStaffIdentity(){const input=$('ops-staff');if(!input)return;const name=signedStaffName(),prior=input.dataset.signedStaffName;if(name){input.value=name;input.dataset.signedStaffName=name;input.readOnly=true;input.tabIndex=-1;}else{if(prior){input.value='';staffName='';}delete input.dataset.signedStaffName;input.readOnly=false;input.tabIndex=0;}input.closest('label').firstChild.textContent=name?'Handled by':'Your initials or name';input.closest('.ops-identity').querySelector('small').textContent=name?'Your signed-in name is recorded automatically.':'Enter this once so we know who received or handed over the packages.';}
+function refreshStaffIdentity(){
+  const input=$('ops-staff');if(!input)return;
+  const name=signedStaffName(),prior=input.dataset.signedStaffName,identity=input.closest('.ops-identity');
+  if(name){input.value=name;input.dataset.signedStaffName=name;}else if(prior){input.value='';staffName='';delete input.dataset.signedStaffName;}
+  input.readOnly=!!name;input.tabIndex=name?-1:0;
+  input.closest('label').hidden=!!name;
+  identity.querySelector('small').hidden=!!name;
+  const chip=identity.querySelector('.ops-staff-chip');chip.hidden=!name;chip.querySelector('strong').textContent=name;
+  identity.dataset.staffMode=name?'signed':'manual';
+}
 function staff(){const signed=signedStaffName();if(signed)return signed;const value=$('ops-staff')?.value.trim()||staffName;if(!value){$('ops-staff')?.focus();throw new Error('First, enter your initials or name at the top. Then try Save again.');}staffName=value;return value;}
 function usesEmployeePins(){const value=getContext().state?.staff;return value?.identityRequired===true||value?.enabled===true||!!signedStaffName();}
 function intakeDraftRecord(record){if(!record)return null;const keys=['id','type','customerName','customerPhone','packageCount','carrier','ticketNumber','contents','packedBy','needBy','protectionNotes','signatureNotes','addressApproved','packingApproved','trackingNumbers','note'];return Object.fromEntries(keys.filter(key=>Object.hasOwn(record,key)).map(key=>[key,structuredClone(record[key])]));}
@@ -32,7 +45,7 @@ async function resumeTask(){if(!suspendedTask||busy||dialog?.open||!signedStaffN
 function manager(){const value=getContext().state?.manager;return value?.unlocked===true&&Number.isFinite(value.expiresAt)&&value.expiresAt>Date.now();}
 function today(){const zone=getContext().state?.settings.origin?.timeZone||'America/Los_Angeles',parts=new Intl.DateTimeFormat('en-US',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()),get=key=>parts.find(p=>p.type===key).value;return `${get('year')}-${get('month')}-${get('day')}`;}
 function time(value){return new Date(value).toLocaleString();}
-function show(title){viewGeneration++;recordForView=null;refreshStaffIdentity();$('operations-title').textContent=title;message.textContent='';if(!dialog.open)dialog.showModal();}
+function show(title){viewGeneration++;recordForView=null;refreshStaffIdentity();dialog.dataset.opsView=currentView;$('operations-title').textContent=title;message.textContent='';if(!dialog.open)dialog.showModal();}
 async function run(form,action){if(busy)return;busy=true;dialog.setAttribute('aria-busy','true');clearError(form);const buttons=new Map([...dialog.querySelectorAll('button')].map(button=>[button,button.disabled]));for(const button of buttons.keys())button.disabled=true;try{await action();}catch(error){formError(form,error);}finally{busy=false;dialog.removeAttribute('aria-busy');for(const [button,disabled]of buttons)if(button.isConnected)button.disabled=disabled;}}
 async function loadSummary(){summary=await api('/api/operations',undefined,'GET');const list=$('ops-staff-options');list.replaceChildren();for(const person of summary.staff)list.append(new Option(person.name,person.name));return summary;}
 function updateActive(){activeRevision++;const banner=$('ops-active-intake');if(!banner)return;banner.replaceChildren();banner.hidden=!activeIntake;if(activeIntake){banner.append(node('span',`Shipping for: ${activeIntake.customerName} · ${activeIntake.packageCount} box${activeIntake.packageCount===1?'':'es'}`),button('View customer',()=>openRecord(activeIntake.id),'text-button'),button('Stop using this customer',()=>{activeIntake=null;updateActive();announce('Customer unselected. Their saved package record is still in Today’s packages.');},'text-button'));}}
@@ -41,7 +54,9 @@ export function initOperations(){
   if(initialized||!getContext().state)return;initialized=true;
   dialog=node('dialog',undefined,'ops-dialog');dialog.id='operations-dialog';dialog.setAttribute('aria-labelledby','operations-title');
   const header=node('div',undefined,'dialog-heading'),titles=node('div');titles.append(node('p','SAVED STORE RECORDS','eyebrow'));const title=node('h2','Today’s packages');title.id='operations-title';titles.append(title);header.append(titles,button('Close',()=>leaveIntake(()=>dialog.close()),'secondary-button ops-close'));header.lastChild.setAttribute('aria-label','Close counter work');const employeeActions=node('div',undefined,'ops-employee-actions');for(const [label,target,id]of [['Switch employee','staff-switch','ops-switch-employee'],['Lock','staff-lock','ops-lock']]){const control=button(label,()=>{if(!busy)$(target)?.click();});control.id=id;employeeActions.append(control);}header.insertBefore(employeeActions,header.lastChild);dialog.append(header);
-  const identity=node('div',undefined,'ops-identity'),staffField=field('Your initials or name','staff',{value:staffName,max:40,placeholder:'e.g. MW'});staffField.input.setAttribute('list','ops-staff-options');staffField.input.autocomplete='off';staffField.input.addEventListener('input',()=>staffName=staffField.input.value.trim());const list=node('datalist');list.id='ops-staff-options';identity.append(staffField.wrapper,list,node('small','Enter this once so we know who received or handed over the packages.'));dialog.append(identity);
+  const identity=node('div',undefined,'ops-identity'),staffField=field('Your initials or name','staff',{value:staffName,max:40,placeholder:'e.g. MW'});staffField.input.setAttribute('list','ops-staff-options');staffField.input.autocomplete='off';staffField.input.addEventListener('input',()=>staffName=staffField.input.value.trim());const list=node('datalist');list.id='ops-staff-options';
+  const chip=node('div',undefined,'ops-staff-chip');chip.hidden=true;chip.append(icon('customers',18),node('span','Handled by'),node('strong'));
+  identity.append(chip,staffField.wrapper,list,node('small','Enter this once so we know who received or handed over the packages.'));dialog.append(identity);
   message=node('p',undefined,'ops-message');message.setAttribute('role','status');body=node('div',undefined,'ops-body');dialog.append(message,body);dialog.addEventListener('close',()=>{viewGeneration++;recordForView=null;intakeSession=null;lastIntakeField=null;pendingLeave=null;leavePanel.hidden=true;body.replaceChildren();if(suspending)suspending=false;else suspendedTask=null;});document.body.append(dialog);
   leavePanel=node('section',undefined,'ops-leave');leavePanel.id='ops-intake-leave';leavePanel.hidden=true;leavePanel.setAttribute('aria-labelledby','ops-intake-leave-title');const leaveTitle=node('h3','Keep these unfinished details?');leaveTitle.id='ops-intake-leave-title';const keep=button('Keep entering details',()=>{leavePanel.hidden=true;pendingLeave=null;if(intakeSession?.form)intakeSession.form.inert=false;lastIntakeField?.focus();},'primary-button'),discard=button('Leave without saving',()=>{const action=pendingLeave;pendingLeave=null;leavePanel.hidden=true;if(intakeSession?.form)intakeSession.form.inert=false;intakeSession=null;action?.();});keep.id='ops-keep-intake';discard.id='ops-discard-intake';leavePanel.append(leaveTitle,node('p','These changes have not been saved. Keep working, or leave without saving them.'),keep,discard);dialog.append(leavePanel);dialog.addEventListener('cancel',event=>{event.preventDefault();leaveIntake(()=>dialog.close());});body.addEventListener('focusin',event=>{if(currentView==='intake'&&event.target.matches('input,select,textarea'))lastIntakeField=event.target;});document.addEventListener('shipsimple:suspend-task',event=>{if(event.detail?.dialogId==='operations-dialog')suspendTask();});document.addEventListener('shipsimple:resume-task',event=>{if(event.detail?.dialogId==='operations-dialog')resumeTask().catch(error=>{message.textContent=error.message;});});
   refreshStaffIdentity();for(const event of ['shipsimple:state','shipsimple:staff'])document.addEventListener(event,refreshStaffIdentity);
@@ -59,15 +74,48 @@ function ensure(){if(!initialized)initOperations();if(!initialized){announce('Co
 export async function openToday(){if(!ensure())return;currentView='today';show('Today’s packages');renderList(false);}
 export async function openFind(){if(!ensure())return;currentView='find';show('Find a shipment');renderList(true);}
 async function renderList(find=false){
-  body.replaceChildren();body.append(node('p',find?'For a finished shipment, use Saved labels & receipts. Search below for a customer or prepaid package record.':'Choose Add customer for a shipment you will sell. Choose Receive prepaid package when the customer already has a shipping label.','ops-directions'));const actions=node('div',undefined,'ops-actions'),history=button('Saved labels & receipts',()=>{dialog.close();$('shipment-history')?.click();},find?'primary-button':'text-button');if(find)actions.append(history,button('Back to today',openToday,'secondary-button'));else actions.append(button('Add customer',()=>openIntake(), 'primary-button'),button('Receive prepaid package',()=>openIntake({type:'dropoff'})),history);body.append(actions);
-  const filters=node('form',undefined,'ops-filter'),date=field('Date','date',{type:'date',value:today()}),carrier=field('Carrier','carrier',{options:[['','All carriers'],...Object.entries(CARRIERS)]}),query=field('Name, phone, tracking or receipt reference','query',{max:120,placeholder:'Type a name or scan a barcode'}),closed=check('Include closed records for this date','includeClosed');
+  body.replaceChildren();
+  const actions=node('div',undefined,'ops-list-actions'),history=button('Saved labels & receipts',()=>{dialog.close();$('shipment-history')?.click();},'secondary-button');
+  if(find){
+    body.append(node('p','Find a package by name, tracking number or receipt reference.','ops-list-intro'));
+    actions.append(button('Back to today',openToday,'text-button'),history);
+  }else{
+    const start=node('div',undefined,'ops-start-tasks');
+    for(const [label,description,symbol,action]of [
+      ['Add customer','Start a new shipment at the counter.','sender',()=>openIntake()],
+      ['Receive prepaid package','Check in boxes that already have a shipping label.','parcel',()=>openIntake({type:'dropoff'})]
+    ]){
+      const task=button('',action,'secondary-button ops-start-task'),copy=node('span',undefined,'ops-start-copy');
+      task.setAttribute('aria-label',label);copy.append(node('strong',label),node('small',description));
+      task.append(icon(symbol,26),copy,icon('next',19));start.append(task);
+    }
+    body.append(start);actions.append(history);
+  }
+  body.append(actions);
+  const filters=node('form',undefined,'ops-filter ops-list-filter'),date=field('Date','date',{type:'date',value:today()}),carrier=field('Carrier','carrier',{options:[['','All carriers'],...Object.entries(CARRIERS)]}),query=field('Name, phone, tracking or receipt reference','query',{max:120,placeholder:'Type a name or scan a barcode'}),closed=check('Include closed records for this date','includeClosed');
   if(!find)filters.append(date.wrapper,carrier.wrapper,closed.wrapper);else filters.append(query.wrapper);const search=node('button',find?'Find records':'Refresh list','secondary-button');search.type='submit';filters.append(search);body.append(filters);
-  let listSequence=0;const generation=viewGeneration;const result=node('div',undefined,'ops-records');result.id='ops-records';body.append(result);if(!find)body.append(node('p','Packages stay here until handed to the carrier or cancelled, including packages from earlier days.','field-hint'));
+  let listSequence=0;const generation=viewGeneration;const result=node('div',undefined,'ops-records');result.id='ops-records';body.append(result);if(!find)body.append(node('p','Packages from earlier days stay here until you record a handoff or cancel the record.','field-hint'));
   const settings=node('details',undefined,'ops-more'),toolsSummary=node('summary','More tools');settings.append(toolsSummary,button('Claims & follow-ups',()=>renderClaims(),'text-button'),button(usesEmployeePins()?'Packing stock':'Packing stock & staff names',()=>renderSettings(),'text-button'),button('Enter a scale reading',()=>renderScale(),'text-button'));body.append(settings);
-  async function refresh(){const sequence=++listSequence;result.replaceChildren(node('p','Loading saved packages…'));try{await loadSummary();const data=await api('/api/operations/search',{date:find?'':date.input.value,carrier:find?'':carrier.input.value,query:find?query.input.value:'',includeClosed:find?true:closed.input.checked});if(generation!==viewGeneration||sequence!==listSequence||!dialog.open)return;result.replaceChildren();if(!data.records.length)result.append(node('p',find?'No matching package record. Try Saved labels & receipts if you bought or saved a label.':'No open packages. Click Add customer or Receive prepaid package to start.','ops-empty'));for(const record of data.records)result.append(recordCard(record));if(data.total>data.records.length)result.append(node('p',`Showing ${data.records.length} of ${data.total}. Search a name, tracking number or ticket to narrow results.`));message.textContent=`${summary.openCount} open record${summary.openCount===1?'':'s'} · ${summary.openClaims} open problem${summary.openClaims===1?'':'s'}`;}catch(error){if(generation===viewGeneration&&sequence===listSequence&&dialog.open)result.replaceChildren(node('p',error.message,'field-error'));}}
-  filters.addEventListener('submit',event=>{event.preventDefault();refresh();});if(!find)await refresh();else{result.append(node('p','This searches customer and prepaid package records saved for this store. For labels and receipts, use Saved labels & receipts above.','field-hint'));query.input.focus();}
+  async function refresh(){const sequence=++listSequence;result.replaceChildren(node('p','Loading saved packages…'));try{await loadSummary();const data=await api('/api/operations/search',{date:find?'':date.input.value,carrier:find?'':carrier.input.value,query:find?query.input.value:'',includeClosed:find?true:closed.input.checked});if(generation!==viewGeneration||sequence!==listSequence||!dialog.open)return;result.replaceChildren();if(!data.records.length)result.append(node('p',find?'No matching package records.':'No package records match these filters.','ops-empty'));for(const record of data.records)result.append(recordCard(record));if(data.total>data.records.length)result.append(node('p',`Showing ${data.records.length} of ${data.total}. Search a name, tracking number or ticket to narrow results.`));message.textContent=`${summary.openCount} open package${summary.openCount===1?'':'s'}${summary.openClaims?' · '+summary.openClaims+' to follow up':''}`;}catch(error){if(generation===viewGeneration&&sequence===listSequence&&dialog.open)result.replaceChildren(node('p',error.message,'field-error'));}}
+  filters.addEventListener('submit',event=>{event.preventDefault();refresh();});if(!find)await refresh();else query.input.focus();
 }
-function recordCard(record){const card=node('article',undefined,'ops-record'),info=node('div');info.append(node('strong',record.customerName||'Prepaid package'),node('span',`${record.packageCount} box${record.packageCount===1?'':'es'} · ${CARRIERS[record.carrier]||'Carrier to choose'} · ${returnStatus(record)}`),node('small',`${time(record.createdAt)}${record.ticketNumber?' · Reference '+record.ticketNumber:''}`));if(record.claims.some(c=>c.status!=='resolved'))info.append(node('small','Problem / claim needs follow-up','ops-attention'));card.append(info,button('View package',()=>openRecord(record.id)));return card;}
+function packageTitle(record){
+  if(record.customerName)return record.customerName;
+  if(record.type==='dropoff')return (CARRIERS[record.carrier]||'Prepaid')+' drop-off';
+  return 'Customer package';
+}
+function statusBadge(record){
+  const prepaid=record.type==='dropoff'?PREPAID_STATUS[record.status]:null;
+  const badge=node('span',prepaid||STATUS[record.status]||'Package saved','ops-status-badge');
+  badge.dataset.status=record.status;return badge;
+}
+function recordCard(record){
+  const card=node('article',undefined,'ops-record'),info=node('div',undefined,'ops-card-info'),top=node('div',undefined,'ops-card-top');
+  top.append(node('strong',packageTitle(record)),statusBadge(record));
+  info.append(top,node('span',`${boxCountLabel(record.packageCount)} · ${CARRIERS[record.carrier]||'Carrier to choose'}`),node('small',`${time(record.createdAt)}${record.ticketNumber?' · Reference '+record.ticketNumber:''}`));
+  if(record.claims.some(c=>c.status!=='resolved'))info.append(node('small','Problem or claim needs follow-up','ops-attention'));
+  card.append(icon('parcel',23),info,button('View package',()=>openRecord(record.id)));return card;
+}
 export function openIntake({type='shipment',record=null,draft=null}={}){
   if(!ensure())return;currentView='intake';show(record?'Edit customer package':type==='dropoff'?'Receive prepaid package':'Add customer');body.replaceChildren(node('p',type==='dropoff'?'Count the boxes. Enter or scan the tracking number from each box’s existing label. Then click Save received packages.':'Enter who brought the packages and how many boxes they have. Then click Save & start shipping to enter the delivery address and get prices.','ops-directions'));
   const form=node('form',undefined,'ops-intake'),source=record||{},requestKey=draft?.requestKey||crypto.randomUUID(),current=getContext().shipment;
@@ -83,16 +131,78 @@ export async function openRecord(key,{staff:callerStaff}={}){
   currentView='record';show('Saved package');const generation=viewGeneration;body.replaceChildren(node('p','Opening saved package…'));try{const {record}=await api(`/api/operations/intakes/${key}`,undefined,'GET');if(generation!==viewGeneration||!dialog.open)return;renderRecord(record);}catch(error){if(generation===viewGeneration&&dialog.open)body.replaceChildren(node('p',error.message,'field-error'));}
 }
 function renderRecord(record){
-  if(!dialog.open||currentView!=='record')return;recordForView=record;
+  if(!dialog.open||currentView!=='record')return;
+  const focusSummary=recordForView?.id!==record.id||recordForView?.status!==record.status;
+  recordForView=record;
   if(activeIntake?.id===record.id){activeIntake=['handed_over','cancelled'].includes(record.status)?null:record;updateActive();}
-  body.replaceChildren();$('operations-title').textContent=record.type==='dropoff'?'Prepaid package':'Customer package';const heading=node('div',undefined,'ops-record-heading');heading.append(node('h3',record.customerName||'Prepaid customer'),node('p',`${record.packageCount} box${record.packageCount===1?'':'es'} · ${CARRIERS[record.carrier]||'Carrier to choose'} · ${returnStatus(record)}`));if(record.customerPhone)heading.append(node('p',record.customerPhone));if(record.ticketNumber)heading.append(node('p',`Receipt or reference: ${record.ticketNumber}`));if(record.contents)heading.append(node('p',`Contents: ${record.contents}`));if(record.needBy)heading.append(node('p',`Requested delivery: ${record.needBy} · carrier commitment must be checked`));if(record.type==='shipment'){heading.append(node('p',`Packed by: ${record.packedBy==='store'?'Store':'Customer'} · address ${record.addressApproved?'approved by customer':'approval not recorded'} · packing ${record.packingApproved?'approved':'approval not recorded'}`));for(const key of ['protectionNotes','signatureNotes','note'])if(record[key])heading.append(node('p',record[key]));}for(const [i,t]of record.trackingNumbers.entries())heading.append(node('p',`Box ${i+1} tracking: ${t}`,'ops-tracking'));if(record.returnDetails)heading.append(node('p',`Retail return: ${{amazon:'Amazon',walmart:'Walmart',target:'Target',other:'Other retailer'}[record.returnDetails.retailer]||'Retailer'} · prepaid shipping label`),node('p','This store record does not confirm a retailer refund.'));if(record.returnDetails&&record.note)heading.append(node('p','Staff note: '+record.note));if(record.receivedBy?.name)heading.append(node('p','Received by: '+record.receivedBy.name));body.append(heading);
-  const actions=node('div',undefined,'ops-actions');actions.append(button('Back to today',openToday,'text-button'));if(!['handed_over','cancelled'].includes(record.status)){actions.append(button('Edit details',()=>{if(record.returnDetails){dialog.close();document.dispatchEvent(new CustomEvent('shipsimple:return-edit',{detail:{record}}));}else openIntake({type:record.type,record});}));if(record.type==='shipment')actions.append(button('Ship for this customer',()=>{activeIntake=record;updateActive();dialog.close();document.dispatchEvent(new CustomEvent('shipsimple:sender-intake',{detail:{name:record.customerName,phone:record.customerPhone}}));announce('Customer selected. Complete their shipment next. Its box count must match this record.');},'primary-button'));}if(record.type==='dropoff'){const paper=field('Receipt paper','custodyPaper',{value:savedReceiptPaper(getContext().state?.station?.id),options:RECEIPT_PAPER_OPTIONS});actions.append(paper.wrapper,button('Print drop-off receipt',()=>printCustody(record,paper.input.value)));}if(record.returnDetails)actions.append(button('Printing & packing charges',()=>{dialog.close();document.dispatchEvent(new CustomEvent('shipsimple:return-fees',{detail:{record}}));}));body.append(actions);
-  if(record.handover)body.append(node('p',`Handoff recorded by ${record.handover.staff} at ${time(record.handover.at)}: ${record.handover.actualBoxCount} physical boxes. Carrier acceptance was not independently verified.`,'notice'));
-  if(!['handed_over','cancelled'].includes(record.status)){if(record.returnDetails)renderReturnOptions(record);else renderStatus(record);}
-  if(record.status==='labeled')renderHandover(record);
+  const prepaid=record.type==='dropoff',editable=!['handed_over','cancelled'].includes(record.status);
+  body.replaceChildren();$('operations-title').textContent=prepaid?'Prepaid package':'Customer package';
+  const heading=node('header',undefined,'ops-record-heading'),headline=node('div',undefined,'ops-record-headline'),title=node('h3',packageTitle(record));
+  title.tabIndex=-1;headline.append(icon(prepaid?'parcel':'sender',27),title,statusBadge(record));heading.append(headline);
+  const facts=node('dl',undefined,'ops-record-facts');
+  for(const [label,value]of [
+    ['Boxes',boxCountLabel(record.packageCount)],['Carrier',CARRIERS[record.carrier]||'Choose later'],
+    [prepaid?'Received at the store':'Created',time(record.createdAt)],['Received by',record.receivedBy?.name],
+    ['Customer phone',record.customerPhone],['Receipt or reference',record.ticketNumber]
+  ]){
+    if(!value)continue;
+    const fact=node('div');fact.append(node('dt',label),node('dd',value));facts.append(fact);
+  }
+  heading.append(facts);
+  if(record.contents)heading.append(node('p',`Contents: ${record.contents}`));
+  if(record.needBy)heading.append(node('p',`Requested delivery: ${record.needBy}. Check the carrier commitment.`));
+  if(!prepaid){
+    heading.append(node('p',`Packed by: ${record.packedBy==='store'?'Store':'Customer'} · address ${record.addressApproved?'approved by customer':'approval not recorded'} · packing ${record.packingApproved?'approved':'approval not recorded'}`));
+    for(const key of ['protectionNotes','signatureNotes','note'])if(record[key])heading.append(node('p',record[key]));
+  }else if(record.note)heading.append(node('p','Staff note: '+record.note));
+  if(record.returnDetails){
+    const retailer={amazon:'Amazon',walmart:'Walmart',target:'Target',other:'Other retailer'}[record.returnDetails.retailer]||'Retailer';
+    heading.append(node('p',`Retail return · ${retailer}`,'ops-return-retailer'),node('p','Check the retailer for refund status.','field-hint'));
+  }
+  body.append(heading);
+  const actions=node('div',undefined,'ops-record-actions'),tools=node('div',undefined,'ops-record-tools');
+  tools.append(button('Back to today',openToday,'text-button'));
+  if(editable){
+    tools.append(button('Edit details',()=>{if(record.returnDetails){dialog.close();document.dispatchEvent(new CustomEvent('shipsimple:return-edit',{detail:{record}}));}else openIntake({type:record.type,record});}));
+    if(!prepaid)tools.append(button('Ship for this customer',()=>{activeIntake=record;updateActive();dialog.close();document.dispatchEvent(new CustomEvent('shipsimple:sender-intake',{detail:{name:record.customerName,phone:record.customerPhone}}));announce('Customer selected. Complete their shipment next. Its box count must match this record.');},'primary-button'));
+  }
+  if(record.returnDetails)tools.append(button('Printing & packing charges',()=>{dialog.close();document.dispatchEvent(new CustomEvent('shipsimple:return-fees',{detail:{record}}));}));
+  actions.append(tools);
+  if(prepaid){
+    const receiptTools=node('div',undefined,'ops-receipt-tools');
+    const paper=field('Receipt paper','custodyPaper',{value:savedReceiptPaper(getContext().state?.station?.id),options:RECEIPT_PAPER_OPTIONS});
+    receiptTools.append(paper.wrapper,button('Print drop-off receipt',()=>printCustody(record,paper.input.value)));
+    actions.append(receiptTools);
+  }
+  body.append(actions);
+  const work=node('div',undefined,'ops-record-work');
+  if(record.trackingNumbers.length){
+    const tracking=node('section',undefined,'ops-record-tracking'),trackingTitle=node('h3','Box tracking'),list=node('ol',undefined,'ops-tracking-list');
+    trackingTitle.prepend(icon('barcode',22));trackingTitle.id='ops-box-tracking-title';tracking.setAttribute('aria-labelledby',trackingTitle.id);
+    for(const [index,number]of record.trackingNumbers.entries()){
+      const item=node('li');
+      item.append(node('span',`Box ${index+1}`),node('bdi',number,'ops-tracking'));
+      list.append(item);
+    }
+    tracking.append(trackingTitle,list);work.append(tracking);
+  }
+  if(record.status==='labeled')renderHandover(record,work);
+  if(work.children.length)body.append(work);
+  if(record.handover){
+    const saved=node('section',undefined,'ops-handover-saved'),savedTitle=node('h3','Carrier handoff recorded');
+    savedTitle.prepend(icon('check',22));saved.append(savedTitle,node('p',`${boxCountLabel(record.handover.actualBoxCount)} handed over by ${record.handover.staff} on ${time(record.handover.at)}.`),node('p','Check the carrier’s tracking for acceptance.','field-hint'));body.append(saved);
+  }
+  if(editable){
+    if(record.returnDetails)renderReturnOptions(record);
+    else if(prepaid){
+      const options=node('details',undefined,'ops-record-options');options.append(node('summary','Change or cancel this drop-off record'));
+      renderStatus(record,options);body.append(options);
+    }else renderStatus(record);
+  }
   const details=node('details',undefined,'ops-more');details.append(node('summary','Problems, saved shipment & history'));
   if(record.type==='shipment')renderLink(record,details);renderClaim(record,details);if(manager()&&record.type==='shipment')renderReconciliation(record,details);else if(record.type==='shipment')details.append(node('p','Ask the manager to review carrier bills, refunds or saved photos.','field-hint'));
   const history=node('details');history.append(node('summary','Staff history'));for(const event of [...record.events].reverse())history.append(node('p',`${time(event.at)} · ${event.staff} · ${event.action.replaceAll('_',' ')}`));details.append(history);body.append(details);
+  if(focusSummary){dialog.scrollTop=0;title.focus({preventScroll:true});}
 }
 function renderReturnOptions(record){
   const details=node('details',undefined,'ops-more');details.id='ops-return-options';details.append(node('summary','Cancel this received return'));
@@ -100,13 +210,26 @@ function renderReturnOptions(record){
   const submit=node('button','Cancel return record','secondary-button');submit.id='ops-return-cancel';submit.type='submit';form.append(node('p','Use this only to correct a return received here by mistake. The original tracking numbers and staff history are kept.','field-hint'),confirmed.wrapper,submit);details.append(form);body.append(details);
   form.addEventListener('submit',event=>{event.preventDefault();run(form,async()=>{const result=await api(`/api/operations/intakes/${record.id}/status`,{staff:staff(),status:'cancelled',confirmed:confirmed.input.checked});renderRecord(result.record);});});
 }
-function renderStatus(record){
+function renderStatus(record,container=body){
   const form=node('form',undefined,'ops-inline-form'),status=field('What has been finished?','status',{value:'',required:true,options:[['','Choose a step to record'],['needs_packing','Boxes still need packing'],['ready','Boxes are ready for a price'],['paid','Payment noted by staff'],['labeled','Every box has its shipping label'],['cancelled','Cancel this package record']]}),confirmed=check('','confirmed'),hint=node('p','Choose a step above, then click Save progress.','field-hint');
-  form.append(node('h3','Update package progress'),status.wrapper,confirmed.wrapper,hint);const submit=node('button','Save progress','secondary-button');submit.type='submit';form.append(submit);body.append(form);
+  form.append(node('h3','Update package progress'),status.wrapper,confirmed.wrapper,hint);const submit=node('button','Save progress','secondary-button');submit.type='submit';form.append(submit);container.append(form);
   const update=()=>{confirmed.input.checked=false;const value=status.input.value;confirmed.wrapper.hidden=!['paid','labeled','cancelled'].includes(value);confirmed.input.required=['paid','labeled','cancelled'].includes(value);confirmed.wrapper.querySelector('span').textContent=value==='paid'?'I checked the customer’s payment record.':value==='labeled'?`I checked that all ${record.packageCount} box${record.packageCount===1?' has':'es have'} the correct physical shipping label.`:'I want to close this package record without a carrier handoff.';hint.textContent=value==='paid'?'This saves your staff note. It does not collect payment or verify a register receipt.':value==='labeled'?'Check each physical box before saving. A saved label file alone is not enough.':value==='cancelled'?'This closes the local record. It does not cancel postage or refund the customer.':'Choose the step you have completed, then click Save progress.';submit.textContent=value==='cancelled'?'Cancel package record':'Save progress';};
   status.input.addEventListener('change',update);update();form.addEventListener('submit',event=>{event.preventDefault();run(form,async()=>{const result=await api(`/api/operations/intakes/${record.id}/status`,{staff:staff(),status:status.input.value,confirmed:confirmed.input.checked});renderRecord(result.record);});});
 }
-function renderHandover(record){const form=node('form',undefined,'ops-handover'),heading=node('h3',`Hand ${record.packageCount} box${record.packageCount===1?'':'es'} to ${CARRIERS[record.carrier]}`),actual=field('How many boxes did you hand over?','actualBoxCount',{type:'number',required:true}),confirmed=check('I handed every counted box to the carrier / authorized carrier handoff','confirmed');actual.input.min='1';actual.input.max='20';confirmed.input.id='ops-handoverConfirmed';form.append(heading,node('p',`Count every box for this customer. There should be ${record.packageCount}. Record this only after the carrier or its authorized handoff location has received all of them.`,'field-hint'),actual.wrapper,confirmed.wrapper,node('p','This saves your handoff record. The carrier’s own scan confirms its acceptance.','field-hint'));const submit=node('button','Record carrier handoff','primary-button');submit.type='submit';form.append(submit);const link=node('a',record.carrier==='usps'?'USPS end-of-day SCAN form help (opens website)':'Open shipping company website (new tab)','developer-link');link.href={usps:'https://www.usps.com/c360/images/ClickNShip/Click-N-Ship%20-%20SCAN%20Forms.pdf',ups:'https://www.ups.com/us/en/home',fedex:'https://www.fedex.com/en-us/home.html',dhl:'https://mydhl.express.dhl/us/en/home.html'}[record.carrier];link.target='_blank';link.rel='noopener noreferrer';form.append(link);body.append(form);form.addEventListener('submit',event=>{event.preventDefault();run(form,async()=>{const result=await api(`/api/operations/intakes/${record.id}/handover`,{staff:staff(),actualBoxCount:Number(actual.input.value),confirmed:confirmed.input.checked});renderRecord(result.record);});});}
+function renderHandover(record,container){
+  const carrier=CARRIERS[record.carrier]||'the carrier',form=node('form',undefined,'ops-handover'),heading=node('h3','Carrier handoff');
+  heading.prepend(icon('truck',22));
+  const actual=field('Boxes handed over','actualBoxCount',{type:'number',required:true});
+  const confirmed=check(`I handed every counted box to ${carrier} or its authorized drop-off location.`,'confirmed');
+  actual.input.min='1';actual.input.max='20';confirmed.input.id='ops-handoverConfirmed';
+  const count=record.packageCount===1?'this box':`all ${record.packageCount} boxes`;
+  form.append(heading,node('p',`Count ${count}. Save the handoff after ${carrier} receives ${record.packageCount===1?'it':'them'}.`,'field-hint'),actual.wrapper,confirmed.wrapper);
+  const submit=node('button','Record carrier handoff','primary-button');submit.type='submit';form.append(submit,node('p','Check the carrier’s tracking for acceptance.','field-hint'));
+  const link=node('a',record.carrier==='usps'?'USPS SCAN form help ↗':`Open ${carrier} website ↗`,'developer-link');
+  link.href={usps:'https://www.usps.com/c360/images/ClickNShip/Click-N-Ship%20-%20SCAN%20Forms.pdf',ups:'https://www.ups.com/us/en/home',fedex:'https://www.fedex.com/en-us/home.html',dhl:'https://mydhl.express.dhl/us/en/home.html'}[record.carrier];link.target='_blank';link.rel='noopener noreferrer';
+  form.append(link);container.append(form);
+  form.addEventListener('submit',event=>{event.preventDefault();run(form,async()=>{const result=await api(`/api/operations/intakes/${record.id}/handover`,{staff:staff(),actualBoxCount:Number(actual.input.value),confirmed:confirmed.input.checked});renderRecord(result.record);});});
+}
 function renderLink(record,container){const details=node('details');details.append(node('summary',record.shipmentId?'Saved shipment connected':'Connect a saved shipment'));if(record.shipmentId){details.append(node('p','This customer record is connected to the saved shipment. Find its label and receipt in Saved labels & receipts.'));container.append(details);return;}const form=node('form'),search=field('Receipt reference on the saved shipment','ticketQuery',{max:80}),result=node('div'),find=node('button','Find saved labels','secondary-button');find.type='submit';form.append(search.wrapper,find,result);details.append(form);container.append(details);form.addEventListener('submit',event=>{event.preventDefault();run(form,async()=>{if(!search.input.value.trim())throw new Error('Enter the receipt reference to find its shipment.');const data=await api('/api/shipments?ticket='+encodeURIComponent(search.input.value.trim()),undefined,'GET');result.replaceChildren();if(!data.shipments.length)result.append(node('p','No saved shipments match this ticket.'));for(const job of data.shipments){const label=`${CARRIERS[job.carrier]||'Carrier'} · ${job.serviceName||'Shipment'} · ${job.packageCount||1} box(es) · ${time(job.createdAt)}`;result.append(button(label,()=>run(form,async()=>{const data=await api(`/api/operations/intakes/${record.id}/link`,{shipmentId:job.id,staff:staff()});renderRecord(data.record);}), 'text-button'));}});});}
 function renderClaim(record,container){
   const area=node('section',undefined,'ops-claims');area.append(node('h3','Problems & claims'));for(const claim of record.claims){const row=node('article',undefined,'ops-claim');row.append(node('strong',`${claim.status==='resolved'?'Resolved':claim.status==='waiting'?'Waiting':'Open problem'}${claim.followUpDate?' · follow up '+claim.followUpDate:''}`),node('p',claim.note),node('small',`${claim.carrierReference?'Carrier case '+claim.carrierReference+' · ':''}${claim.photoCount} photo(s) saved to ${recordScope(getContext()?.state).place}`));if(manager())for(const photo of claim.photos||[]){const a=node('a','View saved evidence photo ↗');a.href=`/api/operations/intakes/${record.id}/claims/${claim.id}/photos/${photo.id}`;a.target='_blank';a.rel='noopener noreferrer';a.dataset.opsManager='true';row.append(a);}row.append(button('Update this claim',()=>editClaim(claim),'text-button'));area.append(row);}
@@ -137,14 +260,69 @@ function renderScale(){
  reading.input.focus();
 }
 let custodyPrinting=false;
+function custodyReceipt(record,businessName,logo){
+ const cancelled=record.status==='cancelled';
+ const receipt=node('section',undefined,'ops-custody-receipt');receipt.id='ops-custody-receipt';
+ const header=node('header',undefined,'ops-custody-header');
+ if(logo&&!logo.hidden)header.append(logo);
+ const title=node('div');
+ title.append(node('p',businessName,'ops-custody-store'),node('h1',cancelled?'Cancelled drop-off record':'Package drop-off receipt'));
+ header.append(title);receipt.append(header);
+ if(cancelled)receipt.append(node('p','CANCELLED — This receive record was cancelled. Do not use this copy as an active drop-off receipt.','ops-custody-cancelled'));
+ const meta=node('div',undefined,'ops-custody-meta');
+ const retailer=record.returnDetails&&({amazon:'Amazon',walmart:'Walmart',target:'Target',other:'Other retailer'}[record.returnDetails.retailer]||'Retailer');
+ for(const [label,value] of [
+  ['Received at the store',time(record.createdAt)],
+  ['Received by',record.receivedBy?.name],
+  ['Customer',record.customerName],
+  ['Carrier on supplied label',CARRIERS[record.carrier]],
+  ['Packages',`${record.packageCount} physical box${record.packageCount===1?'':'es'}`],
+  ['Retail return',retailer]
+ ]){
+  if(!value)continue;
+  const fact=node('p');fact.append(node('strong',label+': '),document.createTextNode(value));meta.append(fact);
+ }
+ receipt.append(meta);
+ const table=node('table',undefined,'ops-custody-tracking-table'),thead=node('thead'),referenceRow=node('tr'),reference=node('th');
+ const columns=node('colgroup');columns.append(node('col',undefined,'ops-custody-box-col'),node('col'));
+ reference.colSpan=2;
+ reference.append(node('span',businessName,'ops-custody-running-store'),
+  node('span',`${cancelled?'CANCELLED — ':''}Drop-off reference: ${record.id}`,'ops-custody-running-reference'));
+ referenceRow.append(reference);
+ const labels=node('tr'),boxLabel=node('th','Box'),trackingLabel=node('th','Tracking number');
+ boxLabel.scope=trackingLabel.scope='col';labels.append(boxLabel,trackingLabel);thead.append(referenceRow,labels);
+ const trackingBody=node('tbody');
+ for(const [index,tracking] of record.trackingNumbers.entries()){
+  const row=node('tr'),box=node('th',String(index+1));box.scope='row';
+  row.append(box,node('td',tracking,'ops-custody-code'));trackingBody.append(row);
+ }
+ table.append(columns,thead,trackingBody);receipt.append(table);
+ const notes=node('div',undefined,'ops-custody-notes');
+ notes.append(node('p','This receipt records that the store received the listed packages. It does not confirm carrier acceptance, postage validity, delivery date or insurance coverage.'));
+ if(retailer)notes.append(node('p','The retailer decides return eligibility and refund status. This receipt does not confirm a refund.'));
+ receipt.append(notes);return receipt;
+}
+
 export async function printCustody(record,paper='letter'){
  if(custodyPrinting)return;custodyPrinting=true;let cleanup;
- const viewer=()=>{const state=getContext().state;return [state?.station?.id,state?.staff?.current?.id||'counter'].join('|');},startedViewer=viewer();
+ const viewer=()=>{const state=getContext().state;return state&&privateViewIdentity({...state,manager:{}});},startedViewer=viewer();
+ const checkViewer=()=>{
+  const state=getContext().state;
+  if(!startedViewer||!privateViewAllowed(state,{capability:'counter'})||document.body.dataset.staffEntryRequired==='true'||document.body.dataset.hubOffline==='true'||viewer()!==startedViewer)throw Error('Sign in and reopen the saved return before printing its receipt.');
+  return state;
+ };
  try{
-  const current=await api(`/api/operations/intakes/${encodeURIComponent(record.id)}`,undefined,'GET'),state=getContext().state;
-  if(!state||state.staff?.signInRequired||state.staff?.current&&Number.isFinite(state.staff.current.expiresAt)&&state.staff.current.expiresAt<=Date.now()||document.body.dataset.hubOffline==='true'||viewer()!==startedViewer)throw Error('Sign in and reopen the saved return before printing its receipt.');
-  if(current.record?.id!==record.id||current.record.type!=='dropoff')throw Error('Open the current received-package record before printing.');
-  record=current.record;
-const existing=$('ops-custody-receipt');existing?.remove();const receipt=node('section',undefined,'ops-custody-receipt');receipt.id='ops-custody-receipt';receipt.append(node('h1',getContext().state.settings.businessName||'Shipping counter'),node('h2',record.status==='cancelled'?'Cancelled drop-off record':'Package drop-off receipt'),node('p',`Received at the store: ${time(record.createdAt)}`),node('p',`Carrier on supplied label: ${CARRIERS[record.carrier]}`),node('p',`${record.packageCount} physical box${record.packageCount===1?'':'es'}`));if(record.receivedBy?.name)receipt.append(node('p','Received by: '+record.receivedBy.name));if(record.returnDetails)receipt.append(node('p',`Retail return: ${{amazon:'Amazon',walmart:'Walmart',target:'Target',other:'Other retailer'}[record.returnDetails.retailer]||'Retailer'}`),node('p','The retailer decides return eligibility and refund status. This receipt does not confirm a refund.'));if(record.customerName)receipt.append(node('p',`Customer: ${record.customerName}`));const trackingTable=node('table',undefined,'ops-custody-tracking-table'),trackingHead=node('thead'),headingRow=node('tr'),headingCell=node('th');headingCell.append(node('p',getContext().state.settings.businessName||'Shipping counter','ops-custody-running-store'),node('p',`${record.status==='cancelled'?'CANCELLED — ':''}Drop-off reference: ${record.id}`,'ops-custody-running-reference'));headingRow.append(headingCell);trackingHead.append(headingRow);const trackingBody=node('tbody');for(const [i,t]of record.trackingNumbers.entries()){const row=node('tr'),cell=node('td');cell.append(node('p',`Box ${i+1}: ${t}`));row.append(cell);trackingBody.append(row);}trackingTable.append(trackingHead,trackingBody);receipt.append(trackingTable);receipt.append(node('p','This receipt records that the store received the listed packages. It does not confirm carrier acceptance, postage validity, delivery date or insurance coverage.'));if(record.status==='cancelled')receipt.prepend(node('p','CANCELLED — This receive record was cancelled. Do not use this copy as an active drop-off receipt.','ops-custody-cancelled'));document.body.append(receipt);saveReceiptPaper(state.station?.id,paper);prepareReceiptPaper(paper);document.documentElement.dataset.opsCustodyPaper=paper;document.body.classList.add('ops-print-custody');cleanup=()=>{clearReceiptPaper();document.body.classList.remove('ops-print-custody');delete document.documentElement.dataset.opsCustodyPaper;receipt.remove();window.removeEventListener('afterprint',cleanup);};window.addEventListener('afterprint',cleanup);window.print();
+  checkViewer();
+  const branding=await api('/api/receipt-branding',undefined,'GET',{timeoutMs:3500}).catch(()=>null);
+  const logo=createReceiptLogo(branding?.logo);await waitForReceiptLogo(logo);
+  checkViewer();
+  const {record:current}=await api(`/api/operations/intakes/${encodeURIComponent(record.id)}`,undefined,'GET'),state=checkViewer();
+  if(current?.id!==record.id||current.type!=='dropoff')throw Error('Open the current received-package record before printing.');
+  const receipt=custodyReceipt(current,state.settings.businessName||'Shipping counter',logo);
+  $('ops-custody-receipt')?.remove();document.body.append(receipt);
+  saveReceiptPaper(state.station?.id,paper);prepareReceiptPaper(paper);
+  document.documentElement.dataset.opsCustodyPaper=paper;document.body.classList.add('ops-print-custody');
+  cleanup=()=>{clearReceiptPaper();document.body.classList.remove('ops-print-custody');delete document.documentElement.dataset.opsCustodyPaper;receipt.remove();window.removeEventListener('afterprint',cleanup);};
+  window.addEventListener('afterprint',cleanup);window.print();
  }catch(error){cleanup?.();announce(error.message||'The receipt could not be checked. Open the saved return and try again.');}finally{custodyPrinting=false;}
 }

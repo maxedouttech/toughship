@@ -8,6 +8,10 @@ body.cs-shell #postage-prices-dialog #postage-prices-close{flex:none;white-space
 body.cs-shell #postage-prices-dialog>.pp-body{flex:1 1 auto;min-height:0;padding:0 26px 26px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 body.cs-shell #postage-prices-dialog>.pp-body:focus-visible{outline:3px solid var(--ui-focus,#a46c22);outline-offset:-3px}
 body.cs-shell #postage-prices-dialog .pp-body>a{color:var(--green,#176e70);font-weight:750;font-size:15px}
+.pp-update-row{display:flex;flex-wrap:wrap;align-items:start;gap:10px 14px;margin-bottom:12px}
+.pp-update-row .pp-status{flex:1 1 350px;min-width:0;margin:0}
+.pp-update-row .pp-update{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;max-width:100%;white-space:normal}
+.pp-update-row .pp-update[hidden]{display:none}
 @media(max-width:700px){body.cs-shell #postage-prices-dialog>header{padding:18px 15px 14px}body.cs-shell #postage-prices-dialog>.pp-body{padding:0 15px 18px}}
 
 /* Broad rows and readable notes make the price reference easy to scan. */
