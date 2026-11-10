@@ -24,6 +24,7 @@ const shapes={
  register:'<path class="ss-icon-wash" d="M5 3h13v7H5ZM3 14h18v7H3Z"/><path d="M5 3h13v7H5ZM3 14l2-4h13l3 4v7H3Zm0 3h18M10 20h4M8 6h7m-8 6h.1m4 0h.1m4 0h.1"/>',
  receipt:'<path class="ss-icon-wash" d="M5 2 8 4l4-2 4 2 3-2v20l-3-2-4 2-4-2-3 2Z"/><path d="M5 2 8 4l4-2 4 2 3-2v20l-3-2-4 2-4-2-3 2ZM8 8h8m-8 4h8m-8 4h4"/>',
  cash:'<rect class="ss-icon-wash" x="2" y="6" width="20" height="13" rx="2"/><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M5 3h14M2 10a4 4 0 0 0 4-4m12 0a4 4 0 0 0 4 4M2 15a4 4 0 0 1 4 4m12 0a4 4 0 0 1 4-4"/><circle cx="12" cy="12.5" r="3"/>',
+ card:'<rect class="ss-icon-wash" x="2" y="5" width="20" height="14" rx="3"/><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 9h20M6 15h4m4 0h4"/>',
  printer:'<path class="ss-icon-wash" d="M2 9h20v9H2Z"/><path d="M6 8V2h12v6M6 18H2V9h20v9h-4M6 14h12v8H6Zm3 3h6M5 11h.1"/>',
  label:'<path class="ss-icon-wash" d="M3 3h10l9 9-10 10-9-9Z"/><path d="M3 3h10l9 9-10 10-9-9Z"/><circle cx="7.5" cy="7.5" r="1.3"/><path d="m10 13 4-4m-1 7 4-4"/>',
  barcode:'<rect class="ss-icon-wash" x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8V4h4m12 0h4v4M2 16v4h4m12 0h4v-4M6 8v8m3-8v8m3-8v8m2-8v8m4-8v8"/>',

@@ -1,11 +1,12 @@
 import {registerOnlyCopy} from './record-scope-copy.mjs';
 import {RECEIPT_PAPER_OPTIONS,savedReceiptPaper,saveReceiptPaper,installReceiptPaperStyles,prepareReceiptPaper,clearReceiptPaper} from './receipt-paper.mjs';
 import {icon} from './counter-icons.mjs';
+import {captureCounterReplyScope,counterReplyScopeCurrent} from './counter-session-core.mjs';
 const el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(css)n.className=css;return n;};
 const button=(text,action,primary=false)=>{const n=el('button',text,'dc-button'+(primary?' dc-primary':''));n.type='button';n.addEventListener('click',action);return n;};
 const STORAGE='shipsimple-device-checks-v1';
 /** Guided human checks. Opening this window never operates equipment. */
-export function initDeviceCheck({getContext,openPrinterSetup,openDrawer}={}){
+export function initDeviceCheck({getContext,openPrinterSetup,openDrawer,openCardSetup}={}){
  const css=el('link');css.rel='stylesheet';css.href='./device-check-ui.css';document.head.append(css);
  const dialog=el('dialog',undefined,'dc-dialog');dialog.id='device-check-dialog';dialog.setAttribute('aria-labelledby','device-check-title');
  const header=el('header',undefined,'dc-heading'),heading=el('div'),title=el('h2','Printers & equipment');title.id='device-check-title';title.tabIndex=-1;
@@ -22,11 +23,43 @@ export function initDeviceCheck({getContext,openPrinterSetup,openDrawer}={}){
  function lastCheck(kind){const at=remembered(kind);return at?'Last confirmed on this PC: '+new Date(at).toLocaleString():'No check confirmed on this PC yet.';}
  function passed(kind,text){if(!access()||station().id!==shownStation)return;remember(kind);show('home');status(text);}
  function choice(name,kind,picture,copy,label){const card=el('section',undefined,'dc-card'),h=el('h3');h.append(icon(picture,32),document.createTextNode(name));const last=el('p',lastCheck(kind),'dc-last-check');last.dataset.check=kind;card.append(h,el('p',copy,'dc-help'));if(kind==='zebra'){const selected=el('p',getContext()?.state?.shipping?.printerName||'No label printer chosen yet.','dc-device-name');selected.id='dc-zebra-name';card.append(selected);}else card.append(last);const start=button(label,()=>kind==='scale'?document.dispatchEvent(new CustomEvent('shipsimple:test-usb-scale')):show(kind),true);start.id='dc-test-'+kind;card.append(start);body.append(card);}
+ function cardReaders(){
+  const card=el('section',undefined,'dc-card'),heading=el('h3');
+  heading.append(icon('card',32),document.createTextNode('Card readers'));
+  card.append(heading,el('p','Set up the reader for this register. Have the owner PIN ready.','dc-help'));
+  for(const [id,label] of [['square-terminal','Square Terminal'],['stripe-terminal','Stripe Terminal']]){
+   const setup=button(label,async()=>{
+    if(!access())return;
+    const scope=captureCounterReplyScope(getContext()?.state),trial=returnToTrial;
+    const sameEmployee=()=>access()&&counterReplyScopeCurrent(scope,getContext()?.state,'staff');
+    const isCurrent=()=>dialog.open&&setup.isConnected&&sameEmployee();
+    const back=()=>{
+     if(dialog.open||!sameEmployee())return;
+     open({returnTo:trial?'store-trial':undefined});
+     document.getElementById(setup.id)?.focus();
+    };
+    const choices=card.querySelectorAll('button');
+    for(const choice of choices)choice.disabled=true;
+    try{
+     if(await openCardSetup(id,{isCurrent,back})){
+      if(isCurrent())dialog.close();
+     }else if(isCurrent())status('Card reader setup could not open. Try again.',true);
+    }catch{
+     if(isCurrent())status('Card reader setup could not open. Try again.',true);
+    }finally{
+     for(const choice of choices)choice.disabled=false;
+    }
+   },true);
+   setup.id='dc-'+id;
+   card.append(setup);
+  }
+  body.append(card);
+ }
  function steps(part,lines){const list=el('ol',undefined,'dc-steps');for(const line of lines)list.append(el('li',line));part.append(list);}
  function panel(titleText,picture){const section=el('section',undefined,'dc-step'),h=el('h3');h.append(icon(picture,34),document.createTextNode(titleText));const back=button('Back to equipment',()=>show('home'));back.id='dc-back';section.append(back,h);body.append(section);return section;}
  function help(part,text){part.querySelector('.dc-trouble')?.remove();const p=el('p',text,'dc-trouble');p.setAttribute('role','status');part.append(p);}
  function show(next='home'){
-  view=next;if(view!=='receipt')receiptAttempt=false;body.replaceChildren();status('');shownStation=station().id;stationLabel.textContent=station().name;body.dataset.view=view;intro.textContent='Choose what you want to test. Use the equipment beside this PC.';
+  view=next;if(view!=='receipt')receiptAttempt=false;body.replaceChildren();status('');shownStation=station().id;stationLabel.textContent=station().name;body.dataset.view=view;intro.textContent='Choose what to set up or test on this register.';
   if(!getContext()?.state){body.append(el('p','Open ShipSimple on the Windows PC to use these checks.','dc-help'));return;}
   if(!access()){body.append(el('p','Sign in with your name and PIN first.','dc-help'));return;}
   if(view==='home'){
@@ -35,6 +68,7 @@ export function initDeviceCheck({getContext,openPrinterSetup,openDrawer}={}){
    choice('Receipt printer','receipt','receipt','Print a short sample and check the paper.','Test receipt printer');
    choice('Cash drawer','drawer','cash','Check the drawer by hand, then count cash if needed.','Check cash drawer');
    choice('Package scale','scale','scale','Read a live USB weight and compare it with this scale’s display. No shipment weight changes.','Test USB scale');
+   if(openCardSetup&&!getContext().state.practice)cardReaders();
    body.append(el('p','These are checks you do yourself. Test again after changing equipment.','dc-footnote'));
    const scale=el('details',undefined,'dc-scale');scale.append(el('summary','Other scales or manual weight entry'),el('p','For a scale without supported USB HIDPOS readings, type the weight shown on its display. A scale that types like a keyboard can fill the reading box after you click it.'),button('Enter a weight manually',()=>{if(!access())return;dialog.close();import('./operations.mjs').then(m=>m.openScaleReading());}));body.append(scale);
   }else if(view==='scanner'){

@@ -269,7 +269,7 @@ async function closeManager({discard=false}={}){
   if(managerBusy){announce('Finishing the settings change. Please wait a moment.');return;}
   if(!discard&&managerDrafts.size&&(state?.manager?.unlocked||!state?.manager?.configured)){managerLeave.hidden=false;managerLeave.scrollIntoView({block:'nearest'});keepManagerDraft.focus();return;}
   managerBusy=true;$('manager-close').disabled=$('manager-lock').disabled=true;$('manager-error').textContent='';
-  try{const returningToGuide=managerDialog.dataset.setupGuideTask==='true'&&!!document.querySelector('#setup-guide-dialog[open]');if(state?.manager.unlocked&&!returningToGuide){const locked=await api('/api/lock',{});if(locked.manager?.unlocked)throw new Error('Manager access is still unlocked.');state=locked;}managerDrafts.clear();managerLeave.hidden=true;renderManager();managerDialog.close();}
+  try{const returningToGuide=managerDialog.dataset.setupGuideTask==='true'&&!!document.querySelector('#setup-guide-dialog[open]');if(state?.manager.unlocked&&!returningToGuide){const locked=await api('/api/lock',{});if(locked.manager?.unlocked)throw new Error('Manager access is still unlocked.');state=locked;}managerDrafts.clear();managerLeave.hidden=true;renderManager();managerDialog.close(managerDialog.dataset.returnToEquipment==='true'?'equipment':'');}
   catch{$('manager-error').textContent='Manager access could not be locked. Keep this window open and retry Lock settings & return to counter.';}
   finally{document.querySelectorAll('#manager-dialog input[type=password]').forEach(input=>input.value='');managerBusy=false;$('manager-close').disabled=$('manager-lock').disabled=false;document.dispatchEvent(new CustomEvent('shipsimple:manager'));}
 }

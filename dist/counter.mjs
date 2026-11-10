@@ -267,7 +267,7 @@ function leaveSettingsFor(action){const manager=$('manager-dialog');if(manager?.
 const continuitySetup=node('button','Keep the store running','secondary-button');continuitySetup.id='manager-continuity';continuitySetup.type='button';continuitySetup.dataset.counterIcon='backup';continuitySetup.addEventListener('click',()=>leaveSettingsFor(()=>openContinuity({setup:true})));$('manager-lock')?.before(continuitySetup);
 const billingSetup=node('button','Carrier bills','secondary-button');billingSetup.id='manager-carrier-billing';billingSetup.type='button';billingSetup.dataset.counterIcon='document';billingSetup.addEventListener('click',()=>leaveSettingsFor(openCarrierBilling));$('manager-lock')?.before(billingSetup);
 document.addEventListener('shipsimple:carrier-billing-open',()=>leaveSettingsFor(openCarrierBilling));
-deviceTools=initDeviceCheck({api,getContext,openPrinterSetup:()=>networkTools.openPrinterSetup(),openDrawer:()=>openRegister({till:true})});
+deviceTools=initDeviceCheck({api,getContext,openPrinterSetup:()=>networkTools.openPrinterSetup(),openDrawer:()=>openRegister({till:true}),openCardSetup:openEquipmentCardSetup});
 const deviceSetup=node('button','Printers & equipment','secondary-button');deviceSetup.id='manager-device-check';deviceSetup.type='button';deviceSetup.addEventListener('click',()=>deviceTools.open());$('manager-lock')?.before(deviceSetup);
 const deviceNav=node('button','Printers & equipment','station-nav-button');deviceNav.id='station-devices';deviceNav.type='button';deviceNav.dataset.counterIcon='printer';deviceNav.addEventListener('click',()=>deviceTools.open());document.querySelector('#fast-more-tools .fast-more-content')?.append(deviceNav);
 function reflectDevices(){const state=context().state;deviceNav.disabled=!state||state.staff?.signInRequired===true||document.body.dataset.hubOffline==='true';}reflectDevices();document.addEventListener('shipsimple:state',reflectDevices);
@@ -364,6 +364,22 @@ const settingsHub=initSettingsNavigation({getContext,requestSignIn:({label,proce
 reflectStaffAccess();
 initCounterHints();
 async function guidedSettings(id){const manager=$('manager-dialog');if(manager.open)manager.close();await openManager();settingsHub?.select(id);}
+async function openEquipmentCardSetup(id,{isCurrent,back}){
+ const manager=$('manager-dialog');
+ manager.dataset.returnToEquipment='true';
+ manager.returnValue='';
+ await openManager({isCurrent});
+ if(!isCurrent()||!manager.open){
+  delete manager.dataset.returnToEquipment;
+  return false;
+ }
+ settingsHub.select(id,{afterUnlock:true});
+ manager.addEventListener('close',()=>{
+  delete manager.dataset.returnToEquipment;
+  if(!manager.open&&manager.returnValue==='equipment')back();
+ },{once:true});
+ return true;
+}
 const managerReturn=['#manager-close','#manager-lock'];for(const selector of managerReturn){document.querySelector(selector)?.addEventListener('click',event=>{const manager=$('manager-dialog');if(manager.dataset.setupGuideTask==='true'&&setupGuide?.dialog.open){event.preventDefault();event.stopImmediatePropagation();if(setupGuide.isTaskBusy()){announce('Finishing this setup step. Please wait a moment.');return;}closeManager();}},true);}
 $('manager-dialog')?.addEventListener('cancel',event=>{if($('manager-dialog').dataset.setupGuideTask==='true'&&setupGuide?.dialog.open){event.preventDefault();event.stopImmediatePropagation();if(setupGuide.isTaskBusy()){announce('Finishing this setup step. Please wait a moment.');return;}closeManager();}},true);
 setupGuide=initSetupGuide({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),onExit:()=>{if($('manager-dialog')?.open)$('manager-dialog').close();},actions:{
