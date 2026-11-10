@@ -1,0 +1,27 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "2.44.2",
+  "recordedAtUtc": "2026-11-10T00:53:18.0052272Z",
+  "scope": "Audited Windows preview and isolated Stripe test-profile verification",
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 4008,
+      "pass": 4008,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "proofSha256": "91ffdb68e71eea212db76e45412cb7cf993937ed312e3a3869beb1e8d513f239"
+  },
+  "browser": {
+    "assertions": 51,
+    "passed": 51,
+    "main": 48,
+    "controlled": 3,
+    "squareProofSha256": "1cb7a49ea2d20072b170ab9dae148bf67f8aed91f5e409c3ac1fab99efad0681",
+    "shippingProofSha256": "0c15a124af8e447302943c00d22a27df9a6dc85b877ed1a31b6e399c0c843f96"
+  }
+}

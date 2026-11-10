@@ -1,10 +1,12 @@
-SHIPSIMPLE 2.44.1 — WINDOWS QUICK START
+SHIPSIMPLE 2.44.2 — WINDOWS QUICK START
 
-   This Square Terminal preview is intended for a separate test Windows profile
-   or spare register. Test Square Sandbox first. See docs/Square-Terminal.md.
+   This preview adds Stripe Terminal. To try Stripe without a real charge,
+   open the separate demo with Start ShipSimple Stripe Demo.cmd, then use
+   Store settings > Items & payments > Stripe Terminal > Try a test payment.
+   Use a Stripe test key and a US Terminal location in that sandbox.
 
 1. Put ShipSimple on the PC
-   Extract the whole ShipSimple-Windows-2.44.1.zip into a permanent folder.
+   Extract the whole ShipSimple-Windows-2.44.2.zip into a permanent folder.
    Open Start ShipSimple.cmd from that folder. Use the same Windows account
    each day. Keep the complete folder; do not run from inside the ZIP.
 

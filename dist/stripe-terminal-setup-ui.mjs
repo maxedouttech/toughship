@@ -14,14 +14,14 @@ export function initStripeTerminalSetup({api,getState,manager,anchor,refresh}){
   section.innerHTML=`
     <header class="square-terminal-banner">
       <span class="square-terminal-art" aria-hidden="true"></span>
-      <div><h4>Take card payments at this register</h4>
-      <p>Connect Stripe, then choose the reader next to this register.</p></div>
+      <div><h4 id="stripe-terminal-heading">Take card payments at this register</h4>
+      <p id="stripe-terminal-intro">Connect Stripe, then choose the reader next to this register.</p></div>
     </header>
     <p id="stripe-terminal-status" class="square-terminal-status" role="status"></p>
     <p id="stripe-terminal-error" class="field-error" role="alert"></p>
     <button id="stripe-terminal-reload" class="secondary-button" type="button" hidden>Check setup again</button>
     <div id="stripe-terminal-saved" hidden>
-      <dl class="square-terminal-summary">
+      <dl id="stripe-terminal-summary" class="square-terminal-summary">
         <div><dt>Stripe location</dt><dd id="stripe-terminal-location-name"></dd></div>
         <div><dt>This register</dt><dd id="stripe-terminal-register-name"></dd></div>
         <div><dt>Card reader</dt><dd id="stripe-terminal-device-name"></dd></div>
@@ -89,13 +89,19 @@ export function initStripeTerminalSetup({api,getState,manager,anchor,refresh}){
   function render(){
     const connection=model?.connection,device=model?.device,ready=!!model&&!mode;
     const sandbox=mode==='sandbox',choosingReader=!readerForm.hidden;
+    const testOnly=model?.testOnly===true;
+    part('heading').textContent=testOnly?'Stripe Terminal · Test mode':'Take card payments at this register';
+    part('intro').textContent=testOnly?'Run a simulated $1.00 payment with a Stripe test key. No card or reader is needed.':'Connect Stripe, then choose the reader next to this register.';
     part('saved').hidden=!ready;
+    part('summary').hidden=testOnly;
     part('location-name').textContent=connection?.locationName||'Connect Stripe';
     part('register-name').textContent=model?.station?.name||'This register';
     part('device-name').textContent=device?.name||(connection?'Choose a reader':'Connect Stripe first');
     part('device').hidden=!ready||!connection;
     part('connect-button').textContent=connection?'Change Stripe connection':'Connect Stripe';
+    part('connect-button').hidden=testOnly;
     part('connect-button').className=connection?'secondary-button':'primary-button';
+    part('test').className=testOnly?'primary-button':'secondary-button';
     part('find').hidden=choosingReader||confirmRemoval;
     part('find').textContent=device?'Choose a different reader':'Find Stripe readers';
     part('remove').hidden=!device||choosingReader||confirmRemoval;
@@ -183,6 +189,7 @@ export function initStripeTerminalSetup({api,getState,manager,anchor,refresh}){
   }
 
   function begin(nextMode){
+    if(model?.testOnly&&nextMode!=='sandbox')return;
     clearDraft();
     mode=nextMode;
     setMessage('');
