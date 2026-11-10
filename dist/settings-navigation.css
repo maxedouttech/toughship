@@ -219,3 +219,31 @@
   #manager-dialog.settings-hub .settings-task-choice>.ss-icon{width:25px;height:25px}
  }
 }
+
+@media screen{
+ #manager-dialog.settings-hub #settings-card-shipping,
+ #manager-dialog.settings-hub[data-settings-group=shipping] .settings-group-view{--settings-tone:var(--work-shipping,#875419)}
+ #manager-dialog.settings-hub #settings-card-items,
+ #manager-dialog.settings-hub[data-settings-group=items] .settings-group-view{--settings-tone:var(--work-sales,var(--ui-primary))}
+ #manager-dialog.settings-hub #settings-card-mailboxes,
+ #manager-dialog.settings-hub[data-settings-group=mailboxes] .settings-group-view{--settings-tone:var(--work-customers,#67498f)}
+ #manager-dialog.settings-hub #settings-card-staff,
+ #manager-dialog.settings-hub[data-settings-group=staff] .settings-group-view{--settings-tone:var(--work-equipment,#28648f)}
+ #manager-dialog.settings-hub #settings-card-records,
+ #manager-dialog.settings-hub[data-settings-group=records] .settings-group-view{--settings-tone:var(--work-settings,#4f608e)}
+
+ #manager-dialog.settings-hub .settings-overview-card{
+  background:linear-gradient(120deg,color-mix(in srgb,var(--settings-tone,var(--ui-primary)) 7%,var(--settings-card)),var(--settings-card) 72%);
+ }
+ #manager-dialog.settings-hub .settings-overview-card>.ss-icon{
+  background:color-mix(in srgb,var(--settings-tone,var(--ui-primary)) 16%,var(--settings-card));
+  color:var(--settings-tone,var(--ui-primary));
+ }
+ #manager-dialog.settings-hub .settings-group-view .settings-task-choice>.ss-icon{
+  color:var(--settings-tone,var(--ui-primary));
+ }
+ #manager-dialog.settings-hub :is(.settings-overview-card,.settings-group-view .settings-task-choice):hover:not(:disabled){
+  background:color-mix(in srgb,var(--settings-tone,var(--ui-primary)) 10%,var(--settings-card))!important;
+  border-color:var(--settings-tone,var(--ui-primary))!important;
+ }
+}

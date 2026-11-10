@@ -460,3 +460,54 @@ html:root body.counter-station.cs-shell .cs-primary-nav>.station-nav-button .cw-
   html:root body.counter-station.cs-shell.fast-counter .station-step-navigation button{gap:4px;padding-inline:5px;font-size:13px}
  }
 }
+
+/* Color helps staff recognize the same type of work in both menus. */
+@media screen{
+ body.cs-shell{
+  --work-shipping:#875419;
+  --work-returns:#9a4744;
+  --work-customers:#67498f;
+  --work-equipment:#28648f;
+  --work-settings:#4f608e;
+  --work-sales:var(--ui-primary,#176e70);
+ }
+ html[data-counter-theme=dark] body.cs-shell{
+  --work-shipping:#efbd77;
+  --work-returns:#f3a79e;
+  --work-customers:#cbb5f2;
+  --work-equipment:#a1cef4;
+  --work-settings:#b6c8f4;
+ }
+ .cs-primary-nav>#station-new-shipment,
+ #cs-tools-content :is(#cs-tools-services,[aria-describedby~="cs-tools-services"]){--work-color:var(--work-shipping)}
+ .cs-primary-nav>#station-returns{--work-color:var(--work-returns)}
+ .cs-primary-nav>#station-register,
+ #cs-tools-content :is(#cs-tools-daily,[aria-describedby~="cs-tools-daily"]){--work-color:var(--work-sales)}
+ #cs-tools-content :is(#cs-tools-mail,[aria-describedby~="cs-tools-mail"]){--work-color:var(--work-customers)}
+ #cs-tools-content :is(#cs-tools-support,[aria-describedby~="cs-tools-support"]){--work-color:var(--work-equipment)}
+ #cs-tools-content :is(#cs-tools-settings,[aria-describedby~="cs-tools-settings"]){--work-color:var(--work-settings)}
+
+ html:root body.counter-station.cs-shell .station-navigation.cs-tools #cs-tools-content .cs-tool-button>.ss-icon{
+  color:var(--work-color,var(--cs-menu-icon));
+  background:color-mix(in srgb,var(--work-color,var(--cs-menu-icon)) 14%,var(--cs-menu-surface));
+ }
+ body.counter-station.cs-shell .cs-tools .cs-tools-group-title::before{
+  content:"";display:inline-block;width:7px;height:7px;margin-inline-end:8px;border-radius:50%;
+  background:var(--work-color,var(--cs-menu-icon));vertical-align:.12em;
+ }
+ html:root body.counter-station.cs-shell .cs-tools #cs-tools-content .cs-tool-button:hover:not(:disabled){
+  background:color-mix(in srgb,var(--work-color,var(--cs-menu-icon)) 8%,var(--cs-menu-surface))!important;
+  border-color:var(--work-color,var(--cs-menu-icon))!important;
+ }
+ html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button>.ss-icon{
+  color:var(--work-color,var(--ui-primary));
+ }
+ html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button:is(.is-current,:hover:not(:disabled)){
+  background:color-mix(in srgb,var(--work-color,var(--ui-primary)) 13%,var(--ui-surface));
+  border-color:var(--work-color,var(--ui-primary));
+  color:var(--ui-text);
+ }
+ body.cs-shell :is(button.primary-button,button.ca-primary,button.me-primary,button.dc-primary):not(:disabled){
+  background-image:linear-gradient(155deg,color-mix(in srgb,var(--ui-primary-ink,#fff) 9%,transparent),transparent 75%)!important;
+ }
+}
