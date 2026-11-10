@@ -201,6 +201,9 @@
   background:var(--ui-primary)!important;color:var(--ui-primary-ink)!important;border-color:var(--ui-primary)!important;
   --ui-action-icon:currentColor;
  }
+ html body.counter-station.cs-shell[data-store-accent] :is(button.primary-button,button.cs-cart-open):not(:disabled) {
+  background-image:var(--work-primary-glow,none)!important;
+ }
  html body.counter-station.cs-shell[data-store-accent] :is(.primary-button,.cs-cart-open):hover:not(:disabled) {filter:brightness(.94)}
  html body.counter-station.cs-shell[data-store-accent] :is(.secondary-button,.setup-button,.packing-quantity button) {
   background:var(--ui-surface)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;
@@ -227,9 +230,9 @@
  html body.counter-station.cs-shell[data-store-accent] #manager-dialog.settings-hub :is(.settings-welcome,.settings-trail,.settings-find,#manager-message,.settings-task-panel>:is(section,form,details,div,nav)) {
   background:var(--ui-raised)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;
  }
- html body.counter-station.cs-shell[data-store-accent] #manager-dialog.settings-hub :is(.settings-overview-card,.settings-quick-button,.settings-task-choice) {background:var(--ui-surface)!important;border-color:var(--ui-border)!important}
- html body.counter-station.cs-shell[data-store-accent] #manager-dialog.settings-hub :is(.settings-overview-card,.settings-quick-button,.settings-task-choice):hover:not(:disabled) {background:var(--ui-soft)!important;border-color:var(--ui-primary)!important}
- html body.counter-station.cs-shell[data-store-accent] #manager-dialog.settings-hub :is(.ss-icon,.settings-task-choice>.ss-icon,.settings-overview-card>.ss-icon) {color:var(--ui-action-icon,var(--ui-primary))!important}
+ html body.counter-station.cs-shell[data-store-accent] #manager-dialog.settings-hub :is(.settings-overview-card,.settings-quick-button,.settings-task-choice) {background:var(--settings-choice-surface,var(--ui-surface))!important;border-color:var(--ui-border)!important}
+ html body.counter-station.cs-shell[data-store-accent] #manager-dialog.settings-hub :is(.settings-overview-card,.settings-quick-button,.settings-task-choice):hover:not(:disabled) {background:color-mix(in srgb,var(--settings-tone,var(--ui-primary)) 10%,var(--ui-surface))!important;border-color:var(--settings-tone,var(--ui-primary))!important}
+ html body.counter-station.cs-shell[data-store-accent] #manager-dialog.settings-hub :is(.ss-icon,.settings-task-choice>.ss-icon,.settings-overview-card>.ss-icon) {color:var(--settings-tone,var(--ui-action-icon,var(--ui-primary)))!important}
  html body.counter-station.cs-shell[data-store-accent] .ss-icon {color:var(--ui-action-icon,var(--ui-primary))}
  html body.counter-station.cs-shell[data-store-accent] :is(.text-button,.markup-button) {color:var(--ui-primary)}
  html body.counter-station.cs-shell[data-store-accent] #staff-entry-dialog :is(.sg-entry-picture,.sg-entry-intro,.sg-entry-welcome) {background:var(--ui-soft)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important}

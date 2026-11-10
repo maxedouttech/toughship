@@ -221,6 +221,8 @@
 }
 
 @media screen{
+ #manager-dialog.settings-hub #settings-card-store,
+ #manager-dialog.settings-hub[data-settings-group=store] .settings-group-view{--settings-tone:var(--work-returns,#9a4744)}
  #manager-dialog.settings-hub #settings-card-shipping,
  #manager-dialog.settings-hub[data-settings-group=shipping] .settings-group-view{--settings-tone:var(--work-shipping,#875419)}
  #manager-dialog.settings-hub #settings-card-items,
@@ -233,7 +235,8 @@
  #manager-dialog.settings-hub[data-settings-group=records] .settings-group-view{--settings-tone:var(--work-settings,#4f608e)}
 
  #manager-dialog.settings-hub .settings-overview-card{
-  background:linear-gradient(120deg,color-mix(in srgb,var(--settings-tone,var(--ui-primary)) 7%,var(--settings-card)),var(--settings-card) 72%);
+  --settings-choice-surface:linear-gradient(120deg,color-mix(in srgb,var(--settings-tone,var(--ui-primary)) 7%,var(--settings-card)),var(--settings-card) 72%);
+  background:var(--settings-choice-surface);
  }
  #manager-dialog.settings-hub .settings-overview-card>.ss-icon{
   background:color-mix(in srgb,var(--settings-tone,var(--ui-primary)) 16%,var(--settings-card));

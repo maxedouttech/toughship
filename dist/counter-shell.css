@@ -470,6 +470,7 @@ html:root body.counter-station.cs-shell .cs-primary-nav>.station-nav-button .cw-
   --work-equipment:#28648f;
   --work-settings:#4f608e;
   --work-sales:var(--ui-primary,#176e70);
+  --work-primary-glow:linear-gradient(155deg,color-mix(in srgb,var(--ui-primary-ink,#fff) 9%,transparent),transparent 75%);
  }
  html[data-counter-theme=dark] body.cs-shell{
   --work-shipping:#efbd77;
@@ -508,6 +509,6 @@ html:root body.counter-station.cs-shell .cs-primary-nav>.station-nav-button .cw-
   color:var(--ui-text);
  }
  body.cs-shell :is(button.primary-button,button.ca-primary,button.me-primary,button.dc-primary):not(:disabled){
-  background-image:linear-gradient(155deg,color-mix(in srgb,var(--ui-primary-ink,#fff) 9%,transparent),transparent 75%)!important;
+  background-image:var(--work-primary-glow)!important;
  }
 }
