@@ -3,3 +3,133 @@
 .staff-permission-home h2{margin-top:0}
 
 .action-approval-dialog{width:min(680px,calc(100vw - 40px))}.action-approval-dialog .staff-actions{margin:0}.action-approval-dialog .staff-body{gap:16px}
+
+#staff-dialog .staff-access-policy,
+#staff-dialog .staff-access-editor,
+#staff-dialog .staff-access-person-form{
+  --access-ink:var(--ui-text,var(--staff-ink));
+  --access-muted:var(--ui-muted,var(--staff-muted));
+  --access-primary:var(--ui-primary,var(--staff-teal));
+  --access-line:var(--ui-border,var(--staff-line));
+  --access-soft:var(--ui-soft,#f5f8f8);
+  --access-raised:var(--ui-raised,#e9f3f1);
+  --access-paper:var(--ui-surface,#fff);
+}
+
+.staff-access-overview,
+.staff-access-amounts{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+
+.staff-access-note{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  padding:16px;
+  border:1px solid var(--access-line);
+  border-radius:12px;
+  background:var(--access-soft);
+}
+.staff-access-note>.ss-icon{flex:none;margin-top:2px;color:var(--access-primary)}
+.staff-access-note strong,.staff-access-role strong{display:block;color:var(--access-ink)}
+.staff-access-note p,.staff-access-role p{
+  margin:4px 0 0;
+  color:var(--access-muted);
+  font-size:.89em;
+  line-height:1.5;
+}
+
+.staff-access-disclosure{
+  margin-top:12px;
+  border:1px solid var(--access-line);
+  border-radius:12px;
+  background:var(--access-paper);
+}
+.staff-access-disclosure>summary{
+  padding:12px 15px;
+  min-height:48px;
+  border-radius:11px;
+  color:var(--access-primary);
+  font-weight:750;
+  cursor:pointer;
+}
+.staff-access-disclosure>summary:hover{background:var(--access-soft)}
+.staff-access-disclosure>summary:focus-visible{outline:3px solid var(--access-primary);outline-offset:2px}
+.staff-access-disclosure[open]>summary{border-radius:11px 11px 0 0;background:var(--access-soft)}
+
+.staff-access-roles,.staff-access-groups{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  padding:14px;
+}
+.staff-access-role,.staff-access-group{
+  min-width:0;
+  margin:0;
+  padding:12px;
+  border:1px solid var(--access-line);
+  border-radius:10px;
+}
+.staff-access-role ul{
+  margin:8px 0 0;
+  padding-inline-start:20px;
+  color:var(--access-ink);
+  font-size:.84em;
+  line-height:1.5;
+}
+
+.staff-access-limits{display:grid;gap:12px;padding:14px}
+.staff-access-limits .staff-help{margin:0}
+.staff-access-limits>.staff-button{justify-self:start}
+.staff-access-policy>.staff-help:last-child{margin:14px 0 0}
+.staff-access-caution{
+  margin:0;
+  padding:10px 12px;
+  border-inline-start:4px solid var(--access-primary);
+  background:var(--access-soft);
+  color:var(--access-ink);
+  font-size:.89em;
+}
+
+.staff-access-badges,.staff-access-granted,.staff-access-selection{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px 10px;
+  min-width:0;
+}
+.staff-access-badge,.staff-access-granted li{
+  padding:3px 9px;
+  border-radius:8px;
+  background:var(--ui-soft,#e9f3f1);
+  color:var(--ui-text,#173941);
+  font-size:.84em;
+  overflow-wrap:anywhere;
+}
+.staff-access-selection h4{margin:0;font-size:1em}
+.staff-access-selection .staff-access-badge{background:var(--access-raised);font-weight:700}
+.staff-access-granted{margin:8px 0 0;padding:0;list-style:none}
+.staff-access-editor{
+  min-width:0;
+  padding:15px;
+  border:1px solid var(--access-line);
+  border-radius:12px;
+  background:var(--access-paper);
+}
+.staff-access-group legend{padding-inline:5px;color:var(--access-primary);font-size:.85em;font-weight:800}
+.staff-access-group .staff-check{align-items:flex-start;gap:8px;padding-block:7px;font-size:.91em;line-height:1.4}
+.staff-access-group .staff-check input{width:21px;height:21px;margin:2px 0 0}
+#staff-dialog .staff-check small{display:block;margin-top:3px;color:var(--ui-muted,var(--staff-muted));font-size:.84em;font-weight:500}
+.staff-access-role-field small{display:block;margin-top:3px;color:var(--access-muted);font-size:.84em}
+.staff-access-editor .staff-access-disclosure>.staff-button{margin:0 14px 14px}
+.staff-access-person-form>.staff-help,.staff-access-person-form .staff-access-person-actions{margin:0}
+
+@media(max-width:940px){
+  .staff-access-roles,.staff-access-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .staff-access-overview,.staff-access-roles,.staff-access-groups,.staff-access-amounts{grid-template-columns:minmax(0,1fr)}
+  .staff-access-editor{padding:12px}
+}

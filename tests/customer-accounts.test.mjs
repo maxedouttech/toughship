@@ -192,6 +192,42 @@ test('customer data stays encrypted on disk and a failed write preserves the pri
 test('plaintext capacity fails clearly before changing the in-memory customer records',async()=>{
   const storage=await createCustomerAccountsStore({memory:true}),before=storage.snapshot();const events=Array.from({length:25000},()=>({id:randomUUID(),action:'customer_saved_with_consent',staff:'QA',recordId:null,at:0,note:'x'.repeat(500)}));await assert.rejects(storage.update(state=>{state.audit=events;}),error=>error.code==='ACCOUNT_STORAGE_FULL'&&/Existing records were kept/.test(error.message));assert.deepEqual(storage.snapshot(),before);
 });
+test('customer archive checks the employee again after protecting the new record', async t => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'ShipSimple-accounts-archive-'));
+  t.after(async () => {
+    assert.equal(path.dirname(path.resolve(directory)), path.resolve(tmpdir()));
+    assert.ok(path.basename(directory).startsWith('ShipSimple-accounts-archive-'));
+    await rm(directory, {recursive: true, force: true});
+  });
+  const secure = cipher();
+  const encryptStarted = Promise.withResolvers(), continueEncrypt = Promise.withResolvers();
+  let pause = false, revoked = false;
+  const controlled = {...secure, async encrypt(value) {
+    if (pause) {
+      encryptStarted.resolve();
+      await continueEncrypt.promise;
+    }
+    return secure.encrypt(value);
+  }};
+  const storage = await createCustomerAccountsStore({directory, cipher: controlled, restrictPermissions: false});
+  const accounts = createCustomerAccounts(storage);
+  const customer = await accounts.saveCustomer(customerInput());
+  const filename = path.join(directory, 'state.protected.json');
+  const before = await readFile(filename, 'utf8');
+  const authorizeNow = () => {
+    if (revoked) throw Object.assign(new Error('The employee’s permission changed.'), {code: 'STAFF_PERMISSION_DENIED'});
+  };
+  pause = true;
+  const pending = assert.rejects(accounts.archiveCustomer(customer.id, {
+    requestId: randomUUID(), expectedRevision: customer.revision, staff: 'QA', reason: 'Synthetic consent withdrawal',
+  }, {authorizeNow}), {code: 'STAFF_PERMISSION_DENIED'});
+  await encryptStarted.promise;
+  revoked = true;
+  continueEncrypt.resolve();
+  await pending;
+  assert.equal(await readFile(filename, 'utf8'), before);
+  assert.deepEqual(accounts.snapshot().customers, [customer]);
+});
 test('protected envelope cannot exceed portable16MiB capacity and previous disk data is retained',async t=>{
   const directory=await mkdtemp(path.join(tmpdir(),'ShipSimple-accounts-capacity-'));t.after(()=>{assert.equal(path.dirname(path.resolve(directory)),path.resolve(tmpdir()));assert.ok(path.basename(directory).startsWith('ShipSimple-accounts-'));return rm(directory,{recursive:true,force:true});});const secure=cipher();let inflate=false;const storage=await createCustomerAccountsStore({directory,cipher:{...secure,async encrypt(value){return inflate?'X'.repeat(MAX_CUSTOMER_ACCOUNTS_PROTECTED_BYTES):secure.encrypt(value);}},restrictPermissions:false}),accounts=createCustomerAccounts(storage);await accounts.saveCustomer(customerInput());const file=path.join(directory,'state.protected.json'),before=await readFile(file,'utf8');inflate=true;await assert.rejects(accounts.saveCustomer(customerInput({name:'Too large after encryption'})),error=>error.code==='ACCOUNT_STORAGE_FULL');assert.equal(await readFile(file,'utf8'),before);assert.equal(storage.snapshot().customers.length,1);
 });

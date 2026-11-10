@@ -1,5 +1,6 @@
 import {icon} from './counter-icons.mjs';
 import {privateViewAllowed, privateViewCurrent, privateViewIdentity} from './private-view-scope.mjs';
+import {hasDelegatedPermission} from './staff-policy-core.mjs';
 import {formatMoney} from './quote-core.mjs';
 
 const el = (tag, text, className) => {
@@ -62,7 +63,10 @@ export function initStoreDayCloseout({api, getContext, openBookkeeping, onUnlock
     const current = getContext?.()?.state;
     return current && staffOverride ? {...current, staff: staffOverride} : current;
   };
-  const owns = () => privateViewCurrent(state(), binding ?? null, ownerOptions);
+  const owner = () => privateViewAllowed(state(), ownerOptions);
+  const reports = () => hasDelegatedPermission(state()?.staff, 'reports');
+  const allowed = () => owner() || reports();
+  const current = () => allowed() && privateViewCurrent(state(), binding ?? null, owner() ? ownerOptions : {capability: 'reports'});
 
   function clear() {
     request++;
@@ -76,14 +80,16 @@ export function initStoreDayCloseout({api, getContext, openBookkeeping, onUnlock
   function checkAccess() {
     if (!dialog.open) return;
     clearTimeout(expiry);
-    if (!owns()) {
+    if (!current()) {
       clear();
       if (state()?.staff?.signInRequired) {
         status.textContent = 'Sign in as an employee, then open Close the day again.';
-      } else if (!privateViewAllowed(state(), {capability: 'cost_view'})) {
-        status.textContent = 'This employee cannot see the closeout. Ask the owner or switch to an authorized employee.';
+      } else if (allowed()) {
+        status.textContent = 'Access changed. Open Close the day again to see the saved totals.';
+      } else if (state()?.staff?.permissionPolicy) {
+        status.textContent = 'Ask the owner to turn on Reports for your employee account.';
       } else {
-        status.textContent = 'Use the owner PIN to see drawer counts, Square deposits, and carrier bills.';
+        status.textContent = 'Unlock as owner, or give an employee Reports access in Staff & time clock.';
         if (onUnlock) main.append(button('Unlock closeout', onUnlock, true));
       }
       return;
@@ -117,7 +123,8 @@ export function initStoreDayCloseout({api, getContext, openBookkeeping, onUnlock
     if (data.cashCounts.length) drawers.append(details('Show separate cash counts', data.cashCounts.map(row =>
       `${row.register} · ${row.from} to ${row.to} · Counted ${money(row.countedCents)} · Expected ${money(row.expectedCents)} · Difference ${money(row.differenceCents)}`)));
 
-    const square = card('Square payments & deposits', 'register', 'Compare this day’s ShipSimple receipts with deposits Square reports for the connected location.');
+    const localOnly = data.square.status === 'local';
+    const square = card(localOnly ? 'Square payments' : 'Square payments & deposits', 'register', localOnly ? 'Square payment totals saved in ShipSimple for this date.' : 'Compare this day’s ShipSimple receipts with deposits Square reports for the connected location.');
     square.append(amounts([['Card payments saved', data.card.paymentsCents], ['Card refunds saved', data.card.refundsCents]]));
     if (data.card.pendingPayments || data.card.pendingRefunds) {
       const pending = [];
@@ -126,7 +133,7 @@ export function initStoreDayCloseout({api, getContext, openBookkeeping, onUnlock
       square.append(el('p', `Still to check: ${pending.join(' and ')}.`, 'sdc-attention'));
     }
     if (data.square.status === 'disconnected') square.append(el('p', 'Connect a live Square location in Store settings to check deposits.', 'sdc-empty'));
-    else square.append(button(data.square.status === 'checked' ? 'Check Square again' : 'Check Square deposits', () => load(data.day, true), true));
+    else if (!localOnly) square.append(button(data.square.status === 'checked' ? 'Check Square again' : 'Check Square deposits', () => load(data.day, true), true));
     if (data.square.warning) square.append(el('p', data.square.warning, 'sdc-attention'));
     if (data.square.status === 'checked') {
       square.append(el('p', 'Square deposits can include sales from other dates or systems. The check uses up to 15 days of deposit records after the selected day began. Confirm bank clearance separately.', 'sdc-copy'));
@@ -151,17 +158,10 @@ export function initStoreDayCloseout({api, getContext, openBookkeeping, onUnlock
       return `${row.receipt} · ${type} ${amount}${match ? ' · ' + match : ''}${deposit}`;
     })));
 
-    const carrier = card('Carrier invoices', 'truck', 'Reviewed imports with an invoice date that matches the selected day.');
-    if (data.carrier.count) {
-      carrier.append(amounts([['Charges', data.carrier.chargeCents], ['Tax', data.carrier.taxCents], ['Credits', data.carrier.creditCents], ['Net billed', data.carrier.netCents]]));
-      carrier.append(el('p', data.carrier.count + ' saved invoices · ' + data.carrier.unmatchedLines + ' lines without a shipment match.', 'sdc-copy'));
-    } else carrier.append(el('p', 'No reviewed carrier invoices dated this day.', 'sdc-empty'));
-    carrier.append(button('Open carrier bills', () => { clear(); dialog.close(); document.dispatchEvent(new CustomEvent('shipsimple:carrier-billing-open')); }));
-
     const grid = el('div', undefined, 'sdc-grid');
     grid.append(drawers, square);
     if (data.stripe?.paymentCount || data.stripe?.pendingPayments) {
-      const stripe = card('Stripe payments', 'register', 'Review refunds and deposits in Stripe Dashboard.');
+      const stripe = card('Stripe payments', 'register', localOnly ? 'Stripe payment totals saved in ShipSimple for this date.' : 'Review refunds and deposits in Stripe Dashboard.');
       stripe.append(amounts([['Recorded Stripe sales', data.stripe.paymentsCents]]));
       if (data.stripe.pendingPayments) {
         const count = data.stripe.pendingPayments;
@@ -169,27 +169,35 @@ export function initStoreDayCloseout({api, getContext, openBookkeeping, onUnlock
       }
       grid.append(stripe);
     }
-    grid.append(carrier);
+    if (data.carrier) {
+      const carrier = card('Carrier invoices', 'truck', 'Reviewed imports with an invoice date that matches the selected day.');
+      if (data.carrier.count) {
+        carrier.append(amounts([['Charges', data.carrier.chargeCents], ['Tax', data.carrier.taxCents], ['Credits', data.carrier.creditCents], ['Net billed', data.carrier.netCents]]));
+        carrier.append(el('p', data.carrier.count + ' saved invoices · ' + data.carrier.unmatchedLines + ' lines without a shipment match.', 'sdc-copy'));
+      } else carrier.append(el('p', 'No reviewed carrier invoices dated this day.', 'sdc-empty'));
+      carrier.append(button('Open carrier bills', () => { clear(); dialog.close(); document.dispatchEvent(new CustomEvent('shipsimple:carrier-billing-open')); }));
+      grid.append(carrier);
+    }
     main.append(tools, grid);
-    if (openBookkeeping) main.append(button('Open bookkeeper export', () => { clear(); dialog.close(); openBookkeeping(data.day); }));
+    if (!localOnly && openBookkeeping) main.append(button('Open bookkeeper export', () => { clear(); dialog.close(); openBookkeeping(data.day); }));
   }
 
   async function load(day, square = false) {
     if (dialog.getAttribute('aria-busy') === 'true') return;
     const token = ++request;
-    if (!owns()) { checkAccess(); return; }
+    if (!current()) { checkAccess(); return; }
     dialog.setAttribute('aria-busy', 'true');
     status.textContent = square ? 'Checking Square deposits…' : 'Opening closeout…';
     const params = new URLSearchParams(day ? {day} : {});
     if (square) params.set('square', '1');
     try {
       const data = await api('/api/store-day-closeout?' + params, undefined, 'GET');
-      if (dialog.open && request === token && owns()) {
+      if (dialog.open && request === token && current()) {
         render(data);
         status.textContent = data.day === data.today ? 'Today is still in progress. Review saved amounts as work finishes.' : 'Showing saved amounts for ' + data.day + '.';
       }
     } catch (error) {
-      if (dialog.open && request === token && owns()) status.textContent = error.message || 'Closeout did not load. Open it again to retry.';
+      if (dialog.open && request === token && current()) status.textContent = error.message || 'Closeout did not load. Open it again to retry.';
     } finally {
       if (request === token) dialog.removeAttribute('aria-busy');
     }
@@ -206,7 +214,7 @@ export function initStoreDayCloseout({api, getContext, openBookkeeping, onUnlock
     binding = privateViewIdentity(state());
     if (!dialog.open) dialog.showModal();
     title.focus();
-    if (!privateViewAllowed(state(), ownerOptions)) { checkAccess(); return; }
+    if (!allowed()) { checkAccess(); return; }
     checkAccess();
     return load();
   }};

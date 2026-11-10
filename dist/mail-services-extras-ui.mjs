@@ -1,6 +1,7 @@
 import {mailEmailStatus} from './mail-email-status.mjs';
 import {watchSharedList} from './shared-refresh.mjs';
 import {icon} from './counter-icons.mjs';
+import {hasDelegatedPermission} from './staff-policy-core.mjs';
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(cls)node.className=cls;return node;};
 const button=(text,action,cls='me-button',picture)=>{const node=el('button',text,cls);node.type='button';if(picture)node.prepend(icon(picture,20));if(action)node.addEventListener('click',action);return node;};
 const money=value=>Number.isSafeInteger(value)?new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(value/100):'Price needs review';
@@ -70,6 +71,7 @@ export function initMailServicesExtras({api,getContext,openNewShipment,openMailb
   let busy=false,view='renewals',generation=0,currentId=null,managerTimer=null,activeId=null,linking=false,dirty=false,pendingLeave=null,lastEdited=null,renewalDays=30,forwardingOptions={};
   try{const saved=sessionStorage.getItem(ACTIVE_KEY);if(UUID.test(saved||''))activeId=saved;}catch{}
   const manager=()=>{const state=getContext()?.state?.manager;return state?.unlocked===true&&(!Number.isFinite(state.expiresAt)||state.expiresAt>Date.now());};
+  const canCancelDraft=()=>{const staff=getContext()?.state?.staff;return hasDelegatedPermission(staff,'customer_admin')&&staff.permissions.includes('counter');};
   const call=(path,payload,method='POST')=>api('/api/mail-services-extras'+path,payload,method);
   function message(text,error=false){status.textContent=text||'';status.classList.toggle('me-error',error);status.setAttribute('role',error?'alert':'status');}
   function clearDraft(){dirty=false;pendingLeave=null;lastEdited=null;leavePanel.hidden=true;}
@@ -313,22 +315,25 @@ export function initMailServicesExtras({api,getContext,openNewShipment,openMailb
       checks.append(confirmations,el('p','Keep packages in store custody until the real handoff happens. Payment and printed labels alone do not release them.','me-small'),save);
       append(checks);
     }
-    if(manager()){
+    const draftOnly=draft.status==='draft'&&!draft.link;
+    if(manager()||draftOnly&&canCancelDraft()){
       const section=el('details',undefined,'me-panel me-owner'),fields=el('div',undefined,'me-detail-controls');
-      section.append(el('summary','Manager: cancel this forwarding request'));
+      section.dataset.forwardingDraft=String(draftOnly);
+      section.append(el('summary',draftOnly?'Cancel this forwarding draft':'Cancel this forwarding request'));
       const reason=field('Reason','cancel-reason',{required:true,max:500});
       fields.append(reason.wrap,button('Cancel request — keep packages in custody',()=>run(async()=>{
+        if(!manager()&&!(draftOnly&&canCancelDraft()))throw Error('Ask the owner for permission to cancel this forwarding request.');
         if(!reason.input.reportValidity())return;
         await call('/forwarding/'+id+'/cancel',{reason:reason.input.value.trim()});
         if(activeId===id)clearActive();
         await showDetail(id);
-      })),el('p','This does not void postage or refund the paid receipt.','me-small'));
+      })),el('p',draftOnly?'The packages stay at the store. You can start a new forwarding request later.':'Any postage or customer refund must be handled separately.','me-small'));
       section.append(fields);
       append(section);
     }
   }
   function scheduleOwner(){clearTimeout(managerTimer);const expires=getContext()?.state?.manager?.expiresAt;if(dialog.open&&manager()&&Number.isFinite(expires))managerTimer=setTimeout(()=>{if(!dialog.open)return;if(manager())scheduleOwner();else clearOwnerFields();},Math.max(1,expires-Date.now()+5));}
-  function clearOwnerFields(){document.getElementById('me-exports')?.remove();let removed=false;for(const section of body.querySelectorAll('.me-owner')){if(section.contains(lastEdited))clearDraft();for(const input of section.querySelectorAll('input,textarea'))input.value='';section.remove();removed=true;}if(removed)message('Owner access ended. Cancellation controls are hidden. The packages remain in store custody.');}
+  function clearOwnerFields(){document.getElementById('me-exports')?.remove();let removed=false;for(const section of body.querySelectorAll('.me-owner')){if(section.dataset.forwardingDraft==='true'&&canCancelDraft())continue;if(section.contains(lastEdited))clearDraft();for(const input of section.querySelectorAll('input,textarea'))input.value='';section.remove();removed=true;}if(removed)message('Access to cancel this request ended. The packages stay at the store.');}
   function sharedChanged(){if(!dialog.open)return;sharedNotice.hidden=false;sharedCopy.textContent=dirty?'Store records have changed. Your unfinished details are kept.':'Store records have changed. Show the latest details before continuing.';}
   async function refreshShared(){const id=currentId,tab=view,options=forwardingOptions;await run(()=>id?showDetail(id):tab==='renewals'?showRenewals():showForwarding(options));}
   async function open(options={}){if(busy)return;if(dialog.open&&dirty){leave(()=>open(options));return;}resetView();if(!dialog.open)dialog.showModal();title.focus();if(!getContext()?.state){begin('renewals');append(el('p','Open the installed Windows app to use local mailbox records.','me-note'));return;}await run(()=>options.tab==='forwarding'||options.leaseId||options.forwardingId?showForwarding(options):showRenewals());scheduleOwner();}

@@ -1,5 +1,6 @@
 import {privateViewIdentity,privateViewAllowed} from './private-view-scope.mjs';
-import {STAFF_ROLE_LABELS,STAFF_PRESETS,STAFF_CAPABILITIES} from './staff-policy-core.mjs';
+import {STAFF_ROLE_LABELS,staffPermissions} from './staff-policy-core.mjs';
+import {ensureStaffPolicyStyles,staffPermissionBadge,staffPermissionEditor,staffPermissionGuide,staffPermissionOverview} from './staff-policy-ui.mjs';
 import {icon} from './counter-icons.mjs';
 import {breakElapsedMs,formatBreakDuration} from './staff-break-clock.mjs';
 // Employee PIN setup and a separate time clock. Server checks authorize actions; names alone are not proof.
@@ -89,7 +90,7 @@ export function initStaff({api,getContext,refreshContext,onSetup,onStoreSetup=on
   function scheduleOwner(){clearTimeout(ownerTimer);const until=getContext()?.state?.manager?.expiresAt;if(dialog.open&&owner()&&Number.isFinite(until))ownerTimer=setTimeout(()=>{if(!dialog.open)return;if(owner())scheduleOwner();else ownerExpired();},Math.max(1,until-Date.now()+5));}
   function schedule(){scheduleOwner();clearTimeout(staffTimer);const staffUntil=state?.current?.expiresAt;if(Number.isFinite(staffUntil))staffTimer=setTimeout(()=>{stopBreakTimer();load().then(async()=>{if(!state?.current){ownerExpired();if(dialog.open&&view==='clock'){generation++;body.replaceChildren(el('p','Staff sign-in ended. Choose your name and enter your PIN again. Your recorded shift is still running until you clock out.','staff-status'),button('Sign in again',()=>run(async()=>{await load();showSignIn();}),'staff-button staff-primary'));}if(typeof refreshContext==='function')await refreshContext();}}).catch(()=>{notice('The sign-in check could not finish. Refresh the counter before continuing.');});},Math.max(0,staffUntil-Date.now()));}
   async function load(){if(!local())return;const protect=isPrivate(),epoch=privacyGeneration,key=identity();state=await call('/state',undefined,'GET');clockSample={asOf:state.asOf,receivedAt:performance.now()};if(!state.current?.shift?.onBreak)stopBreakTimer();schedule();publish();if(protect)assertPrivate(epoch,key);return state;}
-  function begin(next){viewIdentity=identity();viewEmployee=employee();generation++;clearDraft();stopBreakTimer();view=next;dialog.dataset.ownerSettings=String(['admin','report','correction'].includes(next));clearError();body.replaceChildren();title.textContent=['admin','report','correction'].includes(next)?'Staff setup & time records':'Time clock';titleWrap.querySelector('.staff-intro').textContent=next==='clock'?'Your status is shown below. Press the button for what you are doing next.':['admin','report','correction'].includes(next)?'Owner tools for staff names and recorded time.':'Use your own name and PIN to open your time clock.';return generation;}
+  function begin(next){viewIdentity=identity();viewEmployee=employee();generation++;clearDraft();stopBreakTimer();view=next;dialog.dataset.ownerSettings=String(['admin','report','correction'].includes(next));clearError();body.replaceChildren();title.textContent=['admin','report','correction'].includes(next)?'Staff setup & time records':'Time clock';titleWrap.querySelector('.staff-intro').textContent=next==='clock'?'Your status is shown below. Press the button for what you are doing next.':['admin','report','correction'].includes(next)?'Manage employee PINs, permissions and time records.':'Use your own name and PIN to open your time clock.';return generation;}
   function localOnly(){begin('preview');body.append(el('p','Staff sign-in and time records are available in the installed Windows app. This hosted preview does not read or save employee records.','staff-status'));}
   async function changed(message){await load();if(typeof refreshContext==='function')await refreshContext();if(dialog.open){if(state.current)await showClock();else showSignIn();}notice(state?.maintenanceRequired?'Counter paused. Open Store setup for an owner capacity review.':message);}
   function showSignIn(){
@@ -134,9 +135,114 @@ export function initStaff({api,getContext,refreshContext,onSetup,onStoreSetup=on
     const navigation=el('div',undefined,'staff-actions');navigation.append(button('Back to counter',()=>{clearPrivate();dialog.close();}),button('Switch employee',()=>run(async()=>{pendingClock=null;try{await beforeEmployeeChange();}catch{}await call('/sign-out',{});await changed('Choose the next person. Changing person does not clock anyone out.');})));section.append(navigation,el('p','Changing person or closing this window does not clock you out.','staff-help'));body.append(section);
     const history=el('details',undefined,'staff-time-history'),summary=el('summary','Your time records');history.append(summary);let loaded=false;history.addEventListener('toggle',()=>{if(!history.open||loaded||busy)return;run(async()=>{const time=await call('/time',undefined,'GET');if(token!==generation||!dialog.open||state?.current?.id!==personId||time.person?.id!==personId)return;const list=panel('Your recent time','Recorded time only; this is not a pay calculation.');for(const shift of time.shifts||[]){const row=el('article',undefined,'staff-time-row');row.append(el('strong',when(shift.startedAt,state.timeZone)),el('span',shift.endedAt===null?'Still running':'Out '+when(shift.endedAt,state.timeZone)),el('span',hours(shift.workedMs)+' worked · '+hours(shift.breakMs)+' recorded breaks'));if(shift.corrections?.length)row.append(el('small','Owner-corrected record; original history retained.'));list.append(row);}if(!time.shifts?.length)list.append(el('p','No time records yet.','staff-help'));history.append(list);loaded=true;});});body.append(history);if(owner())body.append(employeeTools());
   }
-  async function showAdmin(){const token=begin('admin');if(!owner()){ownerExpired();return;}const result=await call('/admin',undefined,'GET');if(token!==generation||!dialog.open||!owner())return;admin=result;if(admin.capacity?.maintenanceRequired){showMaintenance();return;}const settings=panel('Owner: employee PINs','Add each employee’s name and PIN, then turn on required sign-in below. Employees sign in before using the counter. Clocking in and out is a separate time record.'),form=el('form',undefined,'staff-form'),enabled=check('Require staff sign-in before counter work','enabled',admin.settings.enabled),delay=field('Lock staff sign-in after idle minutes (0 = off)','idle',{type:'number',value:String(admin.settings.autoLockMinutes),required:true}),save=el('button','Save staff settings','staff-button staff-primary');delay.input.min='0';delay.input.max='480';delay.input.step='1';save.type='submit';form.append(enabled.wrap,delay.wrap,el('p','An automatic lock signs the person out of the counter. It never invents a clock-out time.','staff-help'),save);form.addEventListener('submit',event=>{event.preventDefault();if(!form.reportValidity())return;run(async()=>{if(!owner())return ownerExpired();await call('/settings',{requestId:requestId(),expectedRevision:admin.settings.revision,enabled:enabled.input.checked,autoLockMinutes:Number(delay.input.value)});await load();if(typeof refreshContext==='function')await refreshContext({invalidateQuotes:false});await showAdmin();notice('Staff settings saved.');});});settings.append(form);body.append(settings);body.append(permissionPolicyPanel());
-    const people=panel('People'),tools=el('div',undefined,'staff-actions');tools.append(button('Add a person',()=>personEditor(),'staff-button staff-primary'),button('Time records & export',()=>run(()=>showReport())));people.append(tools);for(const person of admin.people){const row=el('article',undefined,'staff-person-row');row.append(el('strong',person.name),el('span',STAFF_ROLE_LABELS[person.role]+(person.active?'':' · inactive')),button('Edit',()=>personEditor(person)));people.append(row);}body.append(people);if(admin.openShifts?.length){const open=panel('Shifts still running','Review forgotten clock-outs here. The app does not stop a shift automatically.');for(const shift of admin.openShifts){const row=el('article',undefined,'staff-time-row');row.append(el('strong',shift.staffName),el('span',when(shift.startedAt,state.timeZone)),button('Review / correct',()=>correctionEditor(shift)));open.append(row);}body.append(open);}body.append(button('Back to time clock',()=>run(async()=>{await load();if(state.current)await showClock();else showSignIn();})));offerPrivateRecovery();}
-  function permissionPolicyPanel(){const section=panel('Employee permissions',admin.settings.permissionPolicy?'Choose each person’s job and allowed tasks. Owner settings remain separate.':'Existing Counter and Supervisor access stays unchanged until you enable these job presets. Enabling signs employees out once; unfinished sales stay saved.');const review=el('details');review.append(el('summary',admin.settings.permissionPolicy?'Approval limits':'Set up job presets'));review.append(el('p','Counter: everyday work and reviewed refunds/discounts. Shift lead: counter, reports and cash. Inventory manager: stock orders and receiving. Bookkeeper: sales reports and their exports. Receiving only: count approved deliveries. Private costs are a separate permission.'));const refund=field('Refunds above this amount need another employee ($)','staff-refund-limit',{value:((admin.settings.permissionPolicy?.refundApprovalAboveCents||0)/100).toFixed(2),required:true}),discount=field('Discount savings above this amount need another employee ($)','staff-discount-limit',{value:((admin.settings.permissionPolicy?.discountApprovalAboveCents||0)/100).toFixed(2),required:true}),confirm=check('I reviewed these jobs and approval limits.','staff-policy-confirm'),save=button(admin.settings.permissionPolicy?'Save approval limits':'Enable employee permissions',()=>run(async()=>{if(!owner())return ownerExpired();const cents=input=>{if(!/^\d{1,7}(?:\.\d{1,2})?$/.test(input.value.trim()))throw Error('Enter a dollar amount such as 25.00.');return Math.round(Number(input.value)*100);};if(!confirm.input.checked)throw Error('Review the job presets and check the confirmation first.');await call('/permissions',{requestId:requestId(),expectedRevision:admin.settings.revision,enabled:true,confirmed:true,refundApprovalAboveCents:cents(refund.input),discountApprovalAboveCents:cents(discount.input)});await load();await refreshContext?.({invalidateQuotes:false});await showAdmin();notice('Permissions saved. Sign in again with your employee PIN. Unfinished sales stay saved.');}),'staff-button staff-primary');save.id='staff-policy-save';review.append(refund.wrap,discount.wrap,confirm.wrap,save);section.append(review);return section;}
+  async function showAdmin(){
+    const token=begin('admin');
+    if(!owner())return ownerExpired();
+    const result=await call('/admin',undefined,'GET');
+    if(token!==generation||!dialog.open||!owner())return;
+    admin=result;
+    if(admin.capacity?.maintenanceRequired)return showMaintenance();
+    ensureStaffPolicyStyles();
+    const policy=admin.settings.permissionPolicy;
+    const settings=panel('Sign-in and automatic lock','Employees choose their name and enter their PIN to use the counter. Clocking in and out is separate.');
+    const form=el('form',undefined,'staff-form');
+    const enabled=check('Require employee sign-in','enabled',admin.settings.enabled);
+    const delay=field('Lock after this many idle minutes (0 keeps it off)','idle',{type:'number',value:String(admin.settings.autoLockMinutes),required:true});
+    const save=el('button','Save staff settings','staff-button staff-primary');
+    delay.input.min='0';delay.input.max='480';delay.input.step='1';save.type='submit';
+    if(policy){
+      enabled.input.disabled=true;
+      enabled.wrap.lastElementChild.append(el('small','Job permissions require employee sign-in.'));
+    }
+    form.append(enabled.wrap,delay.wrap,el('p','An automatic lock secures the counter and keeps the employee’s shift running.','staff-help'),save);
+    form.addEventListener('submit',event=>{
+      event.preventDefault();if(!form.reportValidity())return;
+      run(async()=>{
+        if(!owner())return ownerExpired();
+        await call('/settings',{requestId:requestId(),expectedRevision:admin.settings.revision,enabled:enabled.input.checked,autoLockMinutes:Number(delay.input.value)});
+        await load();await refreshContext?.({invalidateQuotes:false});await showAdmin();notice('Sign-in settings saved.');
+      });
+    });
+    settings.append(form);
+    const people=panel('People',policy?'Choose Edit to change someone’s PIN, job or allowed tasks.':'Add each person who will use the counter and give them their own PIN.');
+    const tools=el('div',undefined,'staff-actions');
+    tools.append(button('Add a person',()=>personEditor(),'staff-button staff-primary'),button('Time records & export',()=>run(()=>showReport())));
+    people.append(tools);
+    for(const person of admin.people){
+      const row=el('article',undefined,'staff-person-row');
+      const edit=button('Edit',()=>personEditor(person));
+      edit.setAttribute('aria-label','Edit '+person.name);
+      row.append(el('strong',person.name),staffPermissionBadge(person,policy),edit);
+      people.append(row);
+    }
+    for(const control of people.querySelectorAll('button'))control.dataset.staffLeaves='true';
+    body.append(people,permissionPolicyPanel(),settings);
+    if(admin.openShifts?.length){
+      const open=panel('Shifts still running','Review and correct forgotten clock-outs here.');
+      for(const shift of admin.openShifts){
+        const row=el('article',undefined,'staff-time-row');
+        const edit=button('Review / correct',()=>correctionEditor(shift));
+        edit.dataset.staffLeaves='true';
+        row.append(el('strong',shift.staffName),el('span',when(shift.startedAt,state.timeZone)),edit);
+        open.append(row);
+      }
+      body.append(open);
+    }
+    body.append(button('Back to time clock',()=>run(async()=>{await load();if(state.current)await showClock();else showSignIn();})));
+    offerPrivateRecovery();
+  }
+  async function returnToEmployeeSignIn(){
+    // The server confirmed an access change that intentionally ends this employee’s session.
+    clearPrivate();
+    view='closed';
+    dialog.close();
+    await load();
+    await refreshContext?.({invalidateQuotes:false});
+  }
+  function permissionPolicyPanel(){
+    const policy=admin.settings.permissionPolicy;
+    const section=panel('Employee permissions',policy?'Choose a job for each person, then adjust individual tasks as needed.':'Enable job permissions when you’re ready to give each person their own access. Review the job defaults first.');
+    section.classList.add('staff-access-policy');
+    section.append(staffPermissionOverview(policy),staffPermissionGuide());
+    if(!admin.settings.enabled){
+      section.append(el('p','First turn on employee sign-in below and save it. Then return here to enable job permissions.','staff-help'));
+      return section;
+    }
+    const review=el('details',undefined,'staff-access-disclosure');
+    review.append(el('summary',policy?'Approval limits':'Set up job permissions'));
+    const form=el('div',undefined,'staff-access-limits');
+    const amounts=el('div',undefined,'staff-access-amounts');
+    const refund=field('Refund amount limit ($)','staff-refund-limit',{value:((policy?.refundApprovalAboveCents||0)/100).toFixed(2),required:true});
+    const discount=field('Discount savings limit ($)','staff-discount-limit',{value:((policy?.discountApprovalAboveCents||0)/100).toFixed(2),required:true});
+    refund.input.inputMode=discount.input.inputMode='decimal';
+    amounts.append(refund.wrap,discount.wrap);
+    const confirm=check(policy?'I reviewed these approval limits.':'I reviewed the job defaults and approval limits.','staff-policy-confirm');
+    const save=button(policy?'Save approval limits':'Enable employee permissions',()=>run(async()=>{
+      if(!owner())return ownerExpired();
+      const cents=input=>{
+        if(!/^\d{1,7}(?:\.\d{1,2})?$/.test(input.value.trim())||Number(input.value)>1000000)throw Error('Enter a dollar amount from $0.00 to $1,000,000.00.');
+        return Math.round(Number(input.value)*100);
+      };
+      if(!confirm.input.checked)throw Error('Check the box to confirm you reviewed the permissions.');
+      const refundApprovalAboveCents=cents(refund.input),discountApprovalAboveCents=cents(discount.input);
+      if(policy?.refundApprovalAboveCents===refundApprovalAboveCents&&policy?.discountApprovalAboveCents===discountApprovalAboveCents){
+        notice('These approval limits are already saved.');return;
+      }
+      const endsCurrentSignIn=!!employee();
+      await call('/permissions',{requestId:requestId(),expectedRevision:admin.settings.revision,enabled:true,confirmed:true,refundApprovalAboveCents,discountApprovalAboveCents});
+      if(endsCurrentSignIn)return returnToEmployeeSignIn();
+      await load();await refreshContext?.({invalidateQuotes:false});await showAdmin();notice('Permissions saved. Sign in again with your employee PIN. Unfinished sales stay saved.');
+    }),'staff-button staff-primary');
+    save.id='staff-policy-save';
+    form.append(el('p','Above each limit, a different employee with approval access enters their own PIN. At $0.00 every refund or discount above zero needs approval.','staff-help'),amounts);
+    if(!admin.people.some(person=>person.active&&staffPermissions(person,true).includes('approve_actions'))){
+      form.append(el('p',policy?'No active employee can approve these actions. Edit a person and give them approval access.':'Your current team has no job with approval access. After enabling, edit an employee and choose Shift lead or give them approval access.','staff-access-caution'));
+    }
+    form.append(el('p','Saving new limits signs employees out once. Unfinished sales stay saved.','staff-help'),confirm.wrap,save);
+    review.append(form);
+    section.append(review);
+    return section;
+  }
   async function showGuidedReady(){
     begin('admin');if(!owner())return ownerExpired();
     title.textContent='Employee PINs saved';titleWrap.querySelector('.staff-intro').textContent='Next, sign in with your employee PIN. Then we’ll open Prices & tax.';
@@ -167,13 +273,60 @@ export function initStaff({api,getContext,refreshContext,onSetup,onStoreSetup=on
     }catch(error){if(error.status===401||error.status===403){try{await refreshContext?.({invalidateQuotes:false});}catch{}ownerExpired();}throw error;}
   }
   function personEditor(person={}){
-    begin('admin');if(!owner())return ownerExpired();const guided=guidedSetup&&!person.id,section=panel(person.id?'Edit '+person.name:guided?'Add your employee PIN':'Add a person'),form=el('form',undefined,'staff-form'),name=field(guided?'Your name':'Name shown to staff','name',{value:person.name||'',required:true,max:80}),role=field('Role','role',{value:person.role||'counter',options:admin?.settings?.permissionPolicy?Object.entries(STAFF_ROLE_LABELS):[['counter','Counter staff'],['supervisor','Supervisor']]}),active=check('This person can sign in','active',person.active!==false),pin=field(person.id?'New PIN (leave blank to keep current PIN)':guided?'Employee PIN — at least six digits':'PIN — at least six digits','new-pin',{type:'password',required:!person.id,max:128}),save=el('button',guided?'Save employee & continue':'Save person','staff-button staff-primary');
+    begin('admin');if(!owner())return ownerExpired();
+    const guided=guidedSetup&&!person.id,policy=admin?.settings?.permissionPolicy;
+    const section=panel(person.id?'Edit '+person.name:guided?'Add your employee PIN':'Add a person');
+    const form=el('form',undefined,'staff-form');
+    const name=field(guided?'Your name':'Name shown to staff','name',{value:person.name||'',required:true,max:80});
+    const role=field('Job','role',{value:person.role||'counter',options:policy?Object.entries(STAFF_ROLE_LABELS):[['counter','Counter staff'],['supervisor','Supervisor']]});
+    const active=check('This person can sign in','active',person.active!==false);
+    const pin=field(person.id?'New PIN (leave blank to keep current PIN)':'Employee PIN (at least six digits)','new-pin',{type:'password',required:!person.id,max:128});
+    const save=el('button',guided?'Save employee & continue':'Save person','staff-button staff-primary');
     pin.input.inputMode='numeric';pin.input.autocomplete='new-password';save.id='staff-person-save';save.type='button';
-    const choices=el('details');choices.append(el('summary','Change what this person can do'));const permissionInputs=new Map();for(const[key,label]of Object.entries(STAFF_CAPABILITIES)){const choice=check(label,'staff-permission-'+key,(person.permissions||STAFF_PRESETS[person.role||'counter']).includes(key));permissionInputs.set(key,choice.input);choices.append(choice.wrap);}role.input.addEventListener('change',()=>{for(const[key,input]of permissionInputs)input.checked=STAFF_PRESETS[role.input.value].includes(key);});
-    if(guided){title.textContent='Who will use this register?';titleWrap.querySelector('.staff-intro').textContent='Add yourself first. You can add more employees later in Settings.';form.append(name.wrap,pin.wrap,el('p','Choose a personal PIN for signing in. Your owner PIN stays separate. After saving, sign in once to continue to Prices & tax.','staff-help'),save);}
-    else form.append(name.wrap,role.wrap,active.wrap,pin.wrap,el('p',admin?.settings?.permissionPolicy?'Choose this person’s job. Open the task list to make exceptions. Changing their job, tasks, activation or PIN signs their existing sessions out; unfinished sales stay saved.':'Counter staff handle everyday work. Supervisors have additional business permissions, but any required owner unlock still applies. Changing role, activation or PIN signs this person’s existing counter sessions out.','staff-help'),save);
-    form.addEventListener('submit',event=>event.preventDefault());if(admin?.settings?.permissionPolicy&&!guided)form.insertBefore(choices,save);save.addEventListener('click',event=>{event.preventDefault();if(!form.reportValidity())return;run(async()=>{if(!owner())return ownerExpired();try{await call('/people',{requestId:requestId(),...(person.id?{id:person.id}:{}),name:name.input.value.trim(),role:role.input.value,active:active.input.checked,...(admin?.settings?.permissionPolicy?{permissions:[...permissionInputs].filter(([,input])=>input.checked).map(([key])=>key)}:{}),...(pin.input.value?{pin:pin.input.value}:{})});pin.input.value='';await load();if(typeof refreshContext==='function')await refreshContext({invalidateQuotes:false});if(guided){await showGuidedReady();await finishGuidedSetup();}else{await showAdmin();notice('Person saved.');}}finally{pin.input.value='';}});});
-    section.append(form);if(!guided)section.append(button('Back to staff setup',()=>run(showAdmin)));body.append(section);
+    const choices=policy&&!guided?staffPermissionEditor({person,role:role.input,policy,check,button}):null;
+    if(guided){
+      title.textContent='Who will use this register?';
+      titleWrap.querySelector('.staff-intro').textContent='Add yourself first. You can add more employees later in Settings.';
+      form.append(name.wrap,pin.wrap,el('p','Choose a personal PIN for signing in. Keep using the separate owner PIN for store settings. After saving, sign in to continue to Prices & tax.','staff-help'),save);
+    }else{
+      form.classList.add('staff-access-person-form');
+      const identityFields=el('div',undefined,'staff-access-amounts');
+      const roleField=el('div',undefined,'staff-access-role-field');
+      roleField.append(role.wrap);
+      if(choices){
+        const hint=el('small','Changing the job loads its default tasks.');
+        hint.id='staff-job-hint';
+        role.input.setAttribute('aria-describedby',hint.id);
+        roleField.append(hint);
+      }
+      identityFields.append(name.wrap,roleField);
+      form.append(identityFields);
+      if(choices)form.append(choices.panel);
+      else form.append(el('p','Counter staff handle everyday work. Supervisors can do more. Enable job permissions in Staff setup to choose individual tasks.','staff-help'));
+      form.append(pin.wrap,active.wrap,el('p','If you change access or a PIN, this person signs in again. Their unfinished sales stay saved.','staff-help'));
+      const actions=el('div',undefined,'staff-actions staff-access-person-actions');
+      actions.append(save,button('Back to staff setup',()=>run(showAdmin)));
+      form.append(actions);
+    }
+    form.addEventListener('submit',event=>event.preventDefault());
+    save.addEventListener('click',event=>{
+      event.preventDefault();if(!form.reportValidity())return;
+      run(async()=>{
+        if(!owner())return ownerExpired();
+        try{
+          const permissions=choices?.values();
+          const original=staffPermissions(person,policy);
+          const accessChanged=permissions&&(!person.id||person.role!==role.input.value||permissions.length!==original.length||permissions.some(key=>!original.includes(key)));
+          const endsCurrentSignIn=person.id===employee()&&(accessChanged||person.role!==role.input.value||person.active!==active.input.checked||!!pin.input.value);
+          await call('/people',{requestId:requestId(),...(person.id?{id:person.id}:{}),name:name.input.value.trim(),role:role.input.value,active:active.input.checked,...(accessChanged?{permissions}:{}),...(pin.input.value?{pin:pin.input.value}:{})});
+          pin.input.value='';
+          if(endsCurrentSignIn)return returnToEmployeeSignIn();
+          await load();await refreshContext?.({invalidateQuotes:false});
+          if(guided){await showGuidedReady();await finishGuidedSetup();}else{await showAdmin();notice('Person saved.');}
+        }finally{pin.input.value='';}
+      });
+    });
+    section.append(form);body.append(section);
   }
   const day=timestamp=>new Date(timestamp).toISOString().slice(0,10);
   async function showReport(from=day(Date.now()-6*86400000),to=day(Date.now())){const token=begin('report');if(!owner())return ownerExpired();const report=await call('/report?from='+encodeURIComponent(from)+'&to='+encodeURIComponent(to),undefined,'GET');if(token!==generation||!dialog.open||!owner())return;const section=panel('Time records','Includes whole shifts STARTING on these dates in '+report.timeZone+'. Overnight shifts belong to their start date. This is a time log, not payroll.'),form=el('form',undefined,'staff-filter'),first=field('Shift start date: from','from',{type:'date',value:from,required:true}),last=field('Through','through',{type:'date',value:to,required:true}),find=el('button','Show time records','staff-button');find.type='submit';form.append(first.wrap,last.wrap,find);form.addEventListener('submit',event=>{event.preventDefault();if(form.reportValidity())run(()=>showReport(first.input.value,last.input.value));});section.append(form,el('p',hours(report.totals.workedMs)+' worked · '+hours(report.totals.breakMs)+' recorded breaks','staff-clock-status'));const actions=el('div',undefined,'staff-actions');actions.append(button('Export these time records',()=>run(async()=>{const token=generation;if(!owner())return ownerExpired();const value=await call('/export?from='+encodeURIComponent(from)+'&to='+encodeURIComponent(to),undefined,'GET');if(token!==generation||!owner()||!dialog.open)return;const url=URL.createObjectURL(new Blob([value.csvText],{type:'text/csv;charset=utf-8'})),link=el('a');link.href=url;link.download=value.filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('Time CSV downloaded. Review it before using it for payroll.');})),...(state?.maintenanceRequired?[]:[button('Add a missed shift',()=>correctionEditor())]));section.append(actions);for(const shift of report.shifts){const row=el('article',undefined,'staff-time-row');row.append(el('strong',shift.staffName),el('span',when(shift.startedAt,report.timeZone)+' → '+when(shift.endedAt,report.timeZone)),el('span',hours(shift.workedMs)+' worked'+(shift.reviewNeeded?' · over 24 hours: review needed':'')),...(state?.maintenanceRequired?[]:[button('Review / correct',()=>correctionEditor(shift))]));section.append(row);}body.append(section,button('Back to staff setup',()=>run(showAdmin)));}
@@ -183,7 +336,7 @@ export function initStaff({api,getContext,refreshContext,onSetup,onStoreSetup=on
   async function refresh(){if(!local())return null;await load();if(dialog.open&&!busy){if(['admin','report','correction'].includes(view)){if(!owner())ownerExpired();}else if(state.current)await showClock();else showSignIn();}return state;}
   async function open(){if(!dialog.open)finishClosedView();if(busy)return;if(dialog.open){if(isPrivate())maskPrivate();clearPrivate();}if(!dialog.open)dialog.showModal();title.focus();notice('');if(!local())return localOnly();await run(async()=>{await load();if(state.current)await showClock();else showSignIn();});}
   async function openManager({setupGuide=false}={}){if(!dialog.open)finishClosedView();if(busy)return;view='owner-opening';viewIdentity=identity();viewEmployee=employee();clearInterval(privacyTimer);privacyTimer=setInterval(()=>{if(dialog.open&&isPrivate()&&(!owner()||viewIdentity!==identity()))maskPrivate();},500);guidedSetup=setupGuide===true&&dialog.dataset.setupGuideTask==='true'&&!!document.querySelector('#setup-guide-dialog[open]');if(!dialog.open)dialog.showModal();title.focus();notice('');if(!local())return localOnly();if(!owner()){maskPrivate();return;}await run(async()=>{await load();if(guidedSetup){if(!owner())return ownerExpired();if(state.people?.length)await showGuidedReady();else personEditor();}else await showAdmin();});}
-  dialog.addEventListener('click',event=>{const target=event.target.closest('button');if(!target||!dialog.contains(target)||leavePanel.contains(target)||busy)return;const text=target.textContent.trim();if(dirty&&(target===close||/^Back to /.test(text))){event.preventDefault();event.stopImmediatePropagation();leave(()=>{if(target.isConnected)target.click();});}else if(view==='correction'&&/^(Add a break|Remove break)$/.test(text)){dirty=true;lastEdited=target;}},true);
+  dialog.addEventListener('click',event=>{const target=event.target.closest('button');if(!target||!dialog.contains(target)||leavePanel.contains(target)||busy)return;const text=target.textContent.trim();if(dirty&&(target===close||target.dataset.staffLeaves==='true'||/^Back to /.test(text))){event.preventDefault();event.stopImmediatePropagation();leave(()=>{if(target.isConnected)target.click();});}else if(view==='correction'&&/^(Add a break|Remove break)$/.test(text)){dirty=true;lastEdited=target;}},true);
   for(const name of ['input','change'])body.addEventListener(name,event=>{if(!busy&&owner()&&['admin','correction'].includes(view)&&event.target.matches('input,select,textarea')){dirty=true;lastEdited=event.target;}});
   dialog.addEventListener('cancel',event=>{if(busy){event.preventDefault();return;}if(dirty){event.preventDefault();leave(()=>{clearPrivate();dialog.close();});}else clearPrivate();});dialog.addEventListener('close',finishClosedView);
   for(const event of ['shipsimple:manager','shipsimple:state'])document.addEventListener(event,()=>{

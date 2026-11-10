@@ -20,9 +20,79 @@ async page=>{
   await page.locator('#rh-item-search').fill(f.items[0].barcode);await page.locator('#rh-view').click();await page.locator('#rh-download:enabled').waitFor();
   ok((await page.locator('#rh-results').innerText()).includes(itemOptions.items.find(item=>item.barcode===f.items[0].barcode).name),'The Bookkeeper can find a product by barcode and open its report without sales access');
   await page.locator('#rh-close').click();
+  await page.locator('#staff-reports-shortcut').click();
+  await page.locator('#rh-close-the-day').click();
+  const closeout=page.locator('#store-day-closeout-dialog');
+  await closeout.getByRole('heading',{name:'Cash drawers',exact:true}).waitFor();
+  ok(await closeout.getByRole('heading',{name:'Cash drawers',exact:true}).isVisible()&&
+    await closeout.getByRole('button',{name:/unlock|square|bookkeeper/i}).count()===0,
+    'Bookkeeper opens local closeout with their employee PIN and no owner or provider controls');
+  await closeout.getByRole('button',{name:'Close',exact:true}).click();
   await lock(page);await sign(page,f.people[4]);await page.waitForFunction(()=>!document.querySelector('#staff-receiving-shortcut')?.hidden);await page.locator('#staff-receiving-shortcut').click();await page.locator('#ip-dialog').waitFor();await page.waitForFunction(()=>document.querySelector('#ip-dialog').getAttribute('aria-busy')!=='true');ok(await page.getByRole('button',{name:'New stock order',exact:true}).count()===0&&await page.getByRole('button',{name:'Make reorder draft',exact:true}).count()===0,'Receiving-only view has approved deliveries and no ordering dead ends');const delivery=await api(page,'/api/inventory-purchasing/orders/'+f.orderId);ok(!JSON.stringify(delivery).includes('unitCostCents')&&delivery.capabilities.canReceive&&!delivery.capabilities.canDraft,'Receiver gets approved counts with no private cost fields');ok(await page.locator('#station-register').isHidden(),'Receiver cannot open the register shortcut');
   const thirdContext=await page.context().browser().newContext({ignoreHTTPSErrors:true});contexts.push(thirdContext);const third=await thirdContext.newPage();await prepare(third);await third.goto(f.nodes[2].origin+'/');await sign(third,f.people[1]);let lateCart=await api(third,'/api/register/carts',{requestId:crypto.randomUUID()});lateCart=await api(third,'/api/register/carts/'+lateCart.id+'/lines',{requestId:crypto.randomUUID(),expectedRevision:lateCart.revision,itemId:f.items[1].id,quantity:1});let release,accepted,delivered;const deliverySettled=new Promise(r=>delivered=r),held=new Promise(r=>release=r),acceptedReply=new Promise(r=>accepted=r);await third.route('**/api/register/approvals',async route=>{const response=await route.fetch();accepted(response.status());await held;try{await route.fulfill({response});}finally{delivered();}});await third.evaluate(async cart=>{const {requestActionApproval}=await import('/action-approval-ui.mjs'),{api,getContext}=await import('/connected.mjs');window.__r07Late=requestActionApproval({api,getContext,action:'discount',sourceId:cart.id,lineId:cart.lines[0].id,actionPayload:{requestId:crypto.randomUUID(),expectedRevision:cart.revision,unitDiscountCents:50,reason:'Synthetic late reply'}}).then(id=>window.__r07LateGrant=id,e=>window.__r07LateError=e.message);},lateCart);await third.locator('#action-approval-person').selectOption(f.people[0].id);await third.locator('#action-approval-pin').fill(f.people[0].pin);await third.locator('#action-approval-save').click();ok(await acceptedReply===200,'Controlled approval response is held only after its canonical grant is saved');await api(third,'/api/staff/sign-in',{staffId:f.people[2].id,pin:f.people[2].pin});await third.evaluate(async()=>await(await import('/connected.mjs')).refreshConnectedState({invalidateQuotes:false}));await third.waitForFunction(()=>!!window.__r07LateError);release();await deliverySettled;await third.unroute('**/api/register/approvals');await third.waitForTimeout(100);ok(!await third.evaluate(()=>!!window.__r07LateGrant)&&await third.locator('#action-approval-dialog').count()===0,'Employee change clears the approval PIN and discards a late accepted callback');ok((await api(third,'/api/register/carts/'+lateCart.id)).lines[0].discount===undefined,'A late approval callback cannot apply a discount under the next employee');
-  await page.setViewportSize({width:1024,height:768});ok(await page.locator('#ip-dialog').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Receiving screen fits the supported counter width');await page.screenshot({path:'output/playwright/staff-permissions-r07.png'});ok(errors.length===0,'Role migration, approval, employee switch and register handover have no uncaught errors');await lock(page);await sign(page,f.people[0]);await api(page,'/api/unlock',{pin:f.ownerPin});await page.evaluate(async()=>{await(await import('/connected.mjs')).refreshConnectedState({invalidateQuotes:false});for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();document.getElementById('manager-staff').click();});await page.locator('#staff-dialog').getByText('Approval limits',{exact:true}).click();await page.locator('#staff-policy-save').waitFor();ok(await page.locator('#staff-dialog').getByText('Employee permissions',{exact:true}).isVisible(),'Owner staff setup contains one clear permissions and threshold section');await page.locator('#staff-dialog .staff-person-row button').first().click();ok(await page.locator('#staff-role option').count()===6,'Employee editor includes the six readable current and legacy job labels');const beforePeople=await api(page,'/api/staff/admin');await page.locator('#staff-new-pin').fill('123456');await page.locator('#staff-new-pin').press('Enter');const afterPeople=await api(page,'/api/staff/admin');ok(JSON.stringify(beforePeople.people)===JSON.stringify(afterPeople.people)&&await page.locator('#staff-person-save').isVisible(),'Scanner Enter in employee PIN editing cannot change a role or credential');await page.locator('#staff-new-pin').fill('');await page.screenshot({path:'output/playwright/staff-permissions-r07-editor.png'});ok(external.length===0,'No external account, printer, drawer or carrier was used');
+  await page.setViewportSize({width:1024,height:768});
+  ok(await page.locator('#ip-dialog').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Receiving screen fits the supported counter width');
+  await page.screenshot({path:'output/playwright/staff-permissions-r07.png'});
+  await lock(page);await sign(page,f.people[5]);
+  await page.locator('#staff-stock-orders-shortcut').click();
+  const stockOrders=page.locator('#ip-dialog');
+  await stockOrders.getByRole('button',{name:'New stock order',exact:true}).waitFor();
+  ok(await page.locator('#station-register').isHidden()&&await stockOrders.getByRole('button',{name:'New stock order',exact:true}).isVisible(),
+    'Inventory manager opens stock orders without counter access');
+  await page.locator('#ip-close').click();
+  await page.locator('#staff-stock-count-shortcut').click();
+  await page.locator('#stocktake-dialog').getByRole('heading',{name:'Count stock',exact:true}).waitFor();
+  ok(await page.locator('#stocktake-dialog').isVisible(),'Inventory manager opens Count stock from the main navigation');
+  await page.locator('#st-close').click();
+  await lock(page);await sign(page,f.people[0]);await api(page,'/api/unlock',{pin:f.ownerPin});
+  await page.evaluate(async()=>{
+    await(await import('/connected.mjs')).refreshConnectedState({invalidateQuotes:false});
+    for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+    document.getElementById('manager-staff').click();
+  });
+  const staffDialog=page.locator('#staff-dialog');
+  await staffDialog.getByText('Approval limits',{exact:true}).click();
+  await page.locator('#staff-policy-save').waitFor();
+  ok(await staffDialog.getByText('Employee permissions',{exact:true}).isVisible(),
+    'Owner staff setup contains one clear permissions and threshold section');
+  await staffDialog.getByText('See what each job can do',{exact:true}).click();
+  ok(await staffDialog.locator('.staff-access-roles').getByText('Inventory manager',{exact:true}).isVisible(),
+    'Job guide explains the roles before the owner edits anyone');
+  await staffDialog.getByRole('button',{name:'Edit '+f.people[1].name,exact:true}).click();
+  ok(await page.locator('#staff-role option').count()===6,'Employee editor includes the six readable current and legacy job labels');
+  const beforePeople=await api(page,'/api/staff/admin');
+  await page.locator('#staff-new-pin').fill('123456');
+  await page.locator('#staff-new-pin').press('Enter');
+  const afterPeople=await api(page,'/api/staff/admin');
+  ok(JSON.stringify(beforePeople.people)===JSON.stringify(afterPeople.people)&&await page.locator('#staff-person-save').isVisible(),
+    'Scanner Enter in employee PIN editing cannot change a role or credential');
+  await page.locator('#staff-new-pin').fill('');
+  await staffDialog.getByText('Change allowed tasks',{exact:true}).click();
+  const printerPermission=staffDialog.locator('#staff-staff-permission-printer_test');
+  const customerPermission=staffDialog.locator('#staff-staff-permission-customer_admin');
+  const accessBadge=staffDialog.locator('.staff-access-selection .staff-access-badge');
+  ok(!await printerPermission.isChecked()&&!await customerPermission.isChecked()&&await accessBadge.innerText()==='Job defaults',
+    'Extra counter permissions start off and the editor shows job defaults');
+  await printerPermission.check();
+  await customerPermission.check();
+  ok(await accessBadge.innerText()==='Custom access','Editing the extra permissions shows custom access immediately');
+  await staffDialog.getByRole('button',{name:'Use job defaults',exact:true}).click();
+  ok(!await printerPermission.isChecked()&&!await customerPermission.isChecked()&&await accessBadge.innerText()==='Job defaults',
+    'Use job defaults resets the pending changes');
+  await printerPermission.check();
+  await customerPermission.check();
+  ok(await staffDialog.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Employee permission controls fit the supported counter width');
+  await page.screenshot({path:'output/playwright/staff-permissions-r07-editor.png'});
+  await page.locator('#staff-person-save').click();
+  await staffDialog.getByRole('button',{name:'Edit '+f.people[1].name,exact:true}).waitFor();
+  await lock(second);await sign(second,f.people[1]);
+  const newGrants=await api(second,'/api/staff/state');
+  ok(!newGrants.ownerUnlocked&&newGrants.permissions.includes('printer_test')&&newGrants.permissions.includes('customer_admin'),
+    'The owner’s changes take effect on a paired register when the employee enters their own PIN');
+  ok((await api(second,'/api/register/carts/'+saleId)).lines[0].discount.approvalId===grant,
+    'Changing another employee’s access preserves the original unfinished sale and approval');
+  ok(errors.length===0,'Role changes, closeout, approval and register handover have no uncaught errors');
+  ok(external.length===0,'No external account, printer, drawer or carrier was used');
   return page.context().__permissionsR07Result={passed:checks.length,checks,controlledChecks:checks.filter(label=>['Controlled approval response is held only after its canonical grant is saved','Employee change clears the approval PIN and discards a late accepted callback','A late approval callback cannot apply a discount under the next employee'].includes(label)),errors,external,actualFullApp:true,actualTls:true};
  }catch(error){page.context().__permissionsR07Result={passed:checks.length,checks,errors,external,failed:1,error:error.message};await page.screenshot({path:'output/playwright/staff-permissions-r07-failure.png'}).catch(()=>{});throw error;}finally{for(const context of contexts)await context.close();}
 }

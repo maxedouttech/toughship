@@ -1,9 +1,181 @@
+import {STAFF_CAPABILITIES,STAFF_PRESETS,STAFF_ROLE_LABELS,staffPermissions} from './staff-policy-core.mjs';
+import {icon} from './counter-icons.mjs';
+
+const taskGroups=[
+  ['Counter work',['counter','discounts','refunds','customer_admin','printer_test']],
+  ['Stock and deliveries',['catalog','inventory_receive','stock_count']],
+  ['Money and oversight',['cash_management','reports','cost_view','approve_actions']]
+];
+const taskNotes={
+  customer_admin:'Counter access required. Forwarding must still be a draft.',
+  printer_test:'Uses this register’s saved, verified printer. The owner manages setup.',
+  reports:'Square deposits and carrier bills use the owner PIN.',
+  cost_view:'Shows purchase costs and margins.',
+  approve_actions:'Use your own PIN for another employee’s action above the limit.'
+};
+const roleDescriptions={
+  counter:'Run the counter and handle routine discounts and refunds.',
+  supervisor:'Lead the counter, manage cash and help with stock.',
+  shift_lead:'Run the counter, manage cash and approve exceptions.',
+  inventory_manager:'Prepare orders, receive deliveries and count stock.',
+  bookkeeper:'View and export sales reports.',
+  receiving:'Count deliveries against approved orders.'
+};
+const el=(tag,content,css)=>{
+  const node=document.createElement(tag);
+  if(content!==undefined)node.textContent=content;
+  if(css)node.className=css;
+  return node;
+};
+const preset=role=>STAFF_PRESETS[role]||[];
+const matchesPreset=(role,permissions)=>permissions.length===preset(role).length&&permissions.every(key=>preset(role).includes(key));
+
+export function ensureStaffPolicyStyles(){
+  if(document.getElementById('staff-policy-visibility'))return;
+  const style=el('link');
+  style.rel='stylesheet';
+  style.id='staff-policy-visibility';
+  style.href=new URL('./staff-policy-ui.css',import.meta.url).href;
+  document.head.append(style);
+}
+
+export function staffPermissionOverview(policy){
+  const overview=el('div',undefined,'staff-access-overview');
+  const notes=[
+    ['customers','Employee PIN',policy?'Staff sign in with their own PIN. Their allowed tasks are ready to use. Staff with approval access use their own PIN to approve another person’s action.':'Staff use their own PIN to sign in. With job permissions enabled, staff can use their allowed tasks and designated staff can approve exceptions.'],
+    ['lock','Owner PIN','Use the owner PIN for employee access, prices and tax, account connections, and backup or restore.']
+  ];
+  for(const [glyph,title,copy] of notes){
+    const item=el('div',undefined,'staff-access-note');
+    const detail=el('div');
+    detail.append(el('strong',title),el('p',copy));
+    item.append(icon(glyph,22),detail);
+    overview.append(item);
+  }
+  return overview;
+}
+
+export function staffPermissionGuide(){
+  const guide=el('details',undefined,'staff-access-disclosure');
+  const cards=el('div',undefined,'staff-access-roles');
+  for(const [role,label] of Object.entries(STAFF_ROLE_LABELS)){
+    const card=el('article',undefined,'staff-access-role');
+    const tasks=el('ul');
+    for(const key of preset(role))tasks.append(el('li',STAFF_CAPABILITIES[key]));
+    card.append(el('strong',label),el('p',roleDescriptions[role]),tasks);
+    cards.append(card);
+  }
+  guide.append(el('summary','See what each job can do'),cards);
+  return guide;
+}
+
+export function staffPermissionBadge(person,policy){
+  const info=el('div',undefined,'staff-access-badges');
+  info.append(el('span',STAFF_ROLE_LABELS[person.role],'staff-access-badge'));
+  if(policy&&!matchesPreset(person.role,staffPermissions(person,policy)))info.append(el('span','Custom access','staff-access-badge'));
+  if(!person.active)info.append(el('span','Sign-in disabled','staff-access-badge'));
+  return info;
+}
+
+export function staffPermissionEditor({person,role,policy,check,button}){
+  const panel=el('section',undefined,'staff-access-editor');
+  const heading=el('h4','What this person can do');
+  const overview=el('div',undefined,'staff-access-selection');
+  const badge=el('span',undefined,'staff-access-badge');
+  const granted=el('ul',undefined,'staff-access-granted');
+  const choices=el('details',undefined,'staff-access-disclosure');
+  const groups=el('div',undefined,'staff-access-groups');
+  const inputs=new Map();
+  const current=staffPermissions({role:role.value,permissions:person.permissions},policy);
+  const other=Object.keys(STAFF_CAPABILITIES).filter(key=>!taskGroups.some(([,keys])=>keys.includes(key)));
+  for(const [title,keys] of [...taskGroups,['Other tasks',other]]){
+    const group=el('fieldset',undefined,'staff-access-group');
+    group.append(el('legend',title));
+    for(const key of keys){
+      if(!Object.hasOwn(STAFF_CAPABILITIES,key))continue;
+      const choice=check(STAFF_CAPABILITIES[key],'staff-permission-'+key,current.includes(key));
+      if(taskNotes[key]){
+        const note=el('small',taskNotes[key]);
+        note.id='staff-access-note-'+key;
+        choice.input.setAttribute('aria-label',STAFF_CAPABILITIES[key]);
+        choice.input.setAttribute('aria-describedby',note.id);
+        choice.wrap.lastElementChild.append(note);
+      }
+      inputs.set(key,choice.input);
+      group.append(choice.wrap);
+    }
+    if(group.childElementCount>1)groups.append(group);
+  }
+  const values=()=>[...inputs].filter(([,input])=>input.checked).map(([key])=>key);
+  const reset=button('Use job defaults',()=>{
+    setDefaults();
+    role.dispatchEvent(new Event('input',{bubbles:true}));
+    choices.querySelector('summary').focus();
+  });
+  function update(){
+    const enabled=values();
+    const defaults=matchesPreset(role.value,enabled);
+    badge.textContent=defaults?'Job defaults':'Custom access';
+    reset.disabled=defaults;
+    const available=enabled.filter(key=>key!=='customer_admin'||enabled.includes('counter'));
+    granted.replaceChildren(...(available.length?available.map(key=>el('li',STAFF_CAPABILITIES[key])):[el('li','Time clock only')]));
+  }
+  function setDefaults(){
+    for(const [key,input] of inputs)input.checked=preset(role.value).includes(key);
+    update();
+  }
+  role.addEventListener('change',setDefaults);
+  groups.addEventListener('change',update);
+  overview.append(heading,badge);
+  choices.append(el('summary','Change allowed tasks'),groups,reset);
+  panel.append(overview,granted,choices);
+  update();
+  return {panel,values};
+}
+
 const gates={counter:['#station-new-shipment','#station-register','#station-history','#station-mail-services','#station-mailboxes','#station-mail-receive','#station-mail-collect','#station-mail-renew','#station-customers','#station-returns','#package','.quote-sidebar','#station-status','.intro','.workflow'],reports:['#station-reports'],stock_count:['#station-stocktake'],owner:['#station-inventory']};
-export function reflectStaffPolicy(state){const staff=state?.staff,active=!!staff?.permissionPolicy&&!!staff.current,grants=staff?.permissions||[];for(const[permission,selectors]of Object.entries(gates))for(const selector of selectors)for(const node of document.querySelectorAll(selector))node.dataset.staffHidden=String(active&&!grants.includes(permission));
- const tools=document.getElementById('station-utilities');if(tools)tools.dataset.staffHidden=String(active&&!grants.includes('counter')&&!grants.includes('inventory_receive'));
- for(const node of document.querySelectorAll('#cu-dialog .cu-tabs button'))node.dataset.staffHidden=String(active&&node.id!=='cu-stock-orders'&&!grants.includes('counter'));
- let shortcut=document.getElementById('staff-receiving-shortcut');if(!shortcut&&document.getElementById('station-reports')){shortcut=document.createElement('button');shortcut.id='staff-receiving-shortcut';shortcut.className='station-nav-button';shortcut.type='button';shortcut.textContent='Receive a delivery';shortcut.addEventListener('click',()=>document.getElementById('cu-stock-orders')?.click());(document.querySelector('.cs-primary-nav')||document.getElementById('station-reports').parentElement).append(shortcut);}if(shortcut)shortcut.hidden=!active||!grants.includes('inventory_receive');
- let reports=document.getElementById('staff-reports-shortcut');if(!reports){reports=document.createElement('button');reports.id='staff-reports-shortcut';reports.className='station-nav-button';reports.type='button';reports.textContent='Sales reports';reports.addEventListener('click',()=>document.getElementById('station-reports')?.click());document.querySelector('.cs-primary-nav')?.append(reports);}reports.hidden=!active||grants.includes('counter')||!grants.includes('reports');
- let home=document.getElementById('staff-permission-home');if(!home){home=document.createElement('section');home.id='staff-permission-home';home.className='staff-permission-home';document.querySelector('main')?.prepend(home);}home.hidden=!active||grants.includes('counter');if(!home.hidden){const title=document.createElement('h2');title.textContent='Welcome, '+staff.current.name;const help=document.createElement('p');help.textContent=grants.includes('inventory_receive')?'Choose Receive a delivery above to count an approved order. Your counts are saved to the shared store.':grants.includes('reports')?'Choose Sales reports above to view or download the store’s sales reports.':'Your job permissions are set by the owner. Use Time clock or ask the owner if you need another task.';home.replaceChildren(title,help);}
- if(!document.getElementById('staff-policy-visibility')){const style=document.createElement('link');style.rel='stylesheet';style.id='staff-policy-visibility';style.href=new URL('./staff-policy-ui.css',import.meta.url).href;document.head.append(style);}
+function addTaskShortcut({id,label,target,glyph,visible}){
+  let shortcut=document.getElementById(id);
+  if(!shortcut){
+    const action=document.getElementById(target);
+    const nav=document.querySelector('.cs-primary-nav')||document.getElementById('station-reports')?.parentElement;
+    if(!action||!nav)return;
+    shortcut=el('button',undefined,'station-nav-button');
+    shortcut.id=id;
+    shortcut.type='button';
+    shortcut.append(icon(glyph,20),label);
+    shortcut.addEventListener('click',()=>document.getElementById(target)?.click());
+    nav.append(shortcut);
+  }
+  shortcut.hidden=!visible;
+}
+
+export function reflectStaffPolicy(state){
+  const staff=state?.staff,active=!!staff?.permissionPolicy&&!!staff.current,grants=staff?.permissions||[];
+  const jobOnly=active&&!grants.includes('counter');
+  for(const [permission,selectors] of Object.entries(gates)){
+    for(const node of document.querySelectorAll(selectors.join(','))){
+      node.dataset.staffHidden=String(active&&!grants.includes(permission));
+    }
+  }
+  const tools=document.getElementById('station-utilities');
+  if(tools)tools.dataset.staffHidden=String(jobOnly);
+  for(const node of document.querySelectorAll('#cu-dialog .cu-tabs button'))node.dataset.staffHidden=String(jobOnly&&node.id!=='cu-stock-orders');
+  addTaskShortcut({id:'staff-receiving-shortcut',label:'Receive a delivery',target:'cu-stock-orders',glyph:'parcel',visible:active&&grants.includes('inventory_receive')&&!(jobOnly&&grants.includes('catalog'))});
+  addTaskShortcut({id:'staff-stock-orders-shortcut',label:'Stock orders',target:'cu-stock-orders',glyph:'stock',visible:jobOnly&&grants.includes('catalog')});
+  addTaskShortcut({id:'staff-reports-shortcut',label:'Sales reports',target:'station-reports',glyph:'chart',visible:jobOnly&&grants.includes('reports')});
+  addTaskShortcut({id:'staff-stock-count-shortcut',label:'Count stock',target:'station-stocktake',glyph:'stock',visible:jobOnly&&grants.includes('stock_count')});
+  addTaskShortcut({id:'staff-printer-test-shortcut',label:'Check equipment',target:'station-devices',glyph:'printer',visible:jobOnly&&grants.includes('printer_test')});
+  let home=document.getElementById('staff-permission-home');
+  if(!home){
+    home=el('section',undefined,'staff-permission-home');
+    home.id='staff-permission-home';
+    document.querySelector('main')?.prepend(home);
+  }
+  home.hidden=!jobOnly;
+  if(jobOnly){
+    const hasTask=grants.some(key=>['catalog','inventory_receive','stock_count','reports','printer_test'].includes(key));
+    home.replaceChildren(el('h2','Welcome, '+staff.current.name),el('p',hasTask?'Choose a task above. You can open your time clock from your name at the top.':'Use your time clock from your name at the top, or ask the owner if you need access to another task.'));
+  }
+  ensureStaffPolicyStyles();
 }

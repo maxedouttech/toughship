@@ -13,9 +13,9 @@ import {settings} from './easypost-fixture.mjs';
 const QUEUE=Object.freeze({name:'Synthetic setup Zebra',driverName:'ZDesigner ZD421-203dpi ZPL',portName:'SYNTHETIC-USB',model:'ZD421',isZebra:true,dpi:203,status:'ready'});
 const request=body=>({requestId:randomUUID(),...body});
 
-async function fixture(t){
+async function fixture(t,{beforeList=()=>{}}={}){
   const store=createMemoryStore(),staffStore=await createStaffStore({memory:true}),register=await createRegisterStore({memory:true}),security=createSecurity({store}),calls={lists:0,prints:0,outside:0};
-  const printer={async listPrinters(){calls.lists++;return [structuredClone(QUEUE)];},async printZpl(){calls.prints++;throw Error('Physical printing is forbidden in this authorization regression.');},async printRaw(){calls.prints++;throw Error('Physical printing is forbidden in this authorization regression.');}};
+  const printer={async listPrinters(){calls.lists++;await beforeList();return [structuredClone(QUEUE)];},async printZpl(){calls.prints++;throw Error('Physical printing is forbidden in this authorization regression.');},async printRaw(){calls.prints++;throw Error('Physical printing is forbidden in this authorization regression.');}};
   const api=createApi({store,security,staffStore,registerStore:register,printer,requireStaffIdentity:true,postageReferenceAutoRefresh:false,localAddressDirectory:null,fetchImpl:async()=>{calls.outside++;throw Error('Outside requests are forbidden in this authorization regression.');}});
   const server=await createAppServer({store,security,apiHandler:api});server.listen(0,'127.0.0.1');await once(server,'listening');const port=server.address().port;
   assert.ok(![4173,4174,4175].includes(port),'The regression must never use a store port.');
@@ -65,4 +65,40 @@ test('the printer-inventory setup exception is read-only and does not permit mut
   const mutation=await f.call('/api/printers',request({confirmed:true}));assert.equal(mutation.status,409);assert.equal(mutation.body.code,'STAFF_SETUP_REQUIRED');
   const sale=await f.call('/api/register/carts',request({}));assert.equal(sale.status,409);assert.equal(sale.body.code,'STAFF_SETUP_REQUIRED');
   assert.deepEqual(f.register.read(),catalogBefore);assert.deepEqual(f.staffStore.read(),staffBefore);assert.deepEqual(f.calls,{lists:0,prints:0,outside:0});
+});
+
+test('a delegated Zebra sample cannot use a different employee’s sign-in after the queue check starts',{timeout:15000},async t=>{
+  let started,release;
+  const listing=new Promise(resolve=>{started=resolve;}),held=new Promise(resolve=>{release=resolve;});
+  const f=await fixture(t,{beforeList:async()=>{started();await held;}});
+  const ok=async(route,payload)=>{
+    const reply=await f.call(route,payload);
+    assert.equal(reply.status,200,JSON.stringify(reply.body));
+    return reply.body;
+  };
+  await f.ownerSetup();
+  const create=(name,pin)=>ok('/api/staff/people',request({name,role:'counter',active:true,pin}));
+  const original=await create('Original clerk','246810'),replacement=await create('Replacement clerk','135790');
+  await ok('/api/staff/settings',request({expectedRevision:0,enabled:true,autoLockMinutes:0}));
+  const signIn=(person,pin)=>ok('/api/staff/sign-in',{staffId:person.id,pin});
+  await signIn(original,'246810');
+  await ok('/api/unlock',{pin:'824691'});
+  const admin=await ok('/api/staff/admin');
+  await ok('/api/staff/permissions',request({expectedRevision:admin.settings.revision,enabled:true,confirmed:true,refundApprovalAboveCents:0,discountApprovalAboveCents:0}));
+  await signIn(original,'246810');
+  await ok('/api/unlock',{pin:'824691'});
+  for(const person of [replacement,original])await ok('/api/staff/people',request({id:person.id,name:person.name,role:person.role,active:true,permissions:['counter','printer_test']}));
+  await ok('/api/lock',{});
+  await signIn(original,'246810');
+  const settings={printerName:QUEUE.name,dpi:203,widthInches:4,heightInches:6,verifiedAt:'2026-10-27T20:00:00.000Z'};
+  await f.store.update(data=>{data.shipping=settings;});
+  const sample=f.call('/api/printer/sample',request({confirmed:true}));
+  try{
+    await Promise.race([listing,sample.then(reply=>{throw Error(JSON.stringify(reply));})]);
+    await signIn(replacement,'135790');
+  }finally{release();}
+  const rejected=await sample;
+  assert.ok([401,409].includes(rejected.status),JSON.stringify(rejected.body));
+  assert.deepEqual(f.calls,{lists:1,prints:0,outside:0});
+  assert.deepEqual(f.store.read().shipping,settings);
 });

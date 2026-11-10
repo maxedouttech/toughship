@@ -53,6 +53,62 @@ test('custody/authorization changes and staff expiry during source checks fail b
 test('a completed mail handoff with a lost extras save recovers without another release or fresh paid claim',async()=>{let fail=false;const rawExtras=await createMailServicesExtrasStore({memory:true}),wrapped={...rawExtras,update(mutator){return rawExtras.update(async state=>{const result=await mutator(state);if(fail&&state.forwarding.some(row=>row.status==='forwarded')){fail=false;throw Error('Synthetic lost extras save');}return result;});}},f=await fixture({extraStore:wrapped}),draft=await f.draft(),job=await f.purchase(draft);await f.request('/forwarding/'+draft.id+'/link',{shipmentId:job.id});const input={requestId:randomUUID(),allBoxesConfirmed:true,handedToCarrier:true};fail=true;await assert.rejects(f.request('/forwarding/'+draft.id+'/handoff',input),/lost extras save/);assert.equal(rawExtras.snapshot().forwarding[0].status,'linked');assert.equal(f.service.publicState().receivedCount,0);const events=f.service.snapshot().audit.length;const recovered=await f.request('/forwarding/'+draft.id);assert.equal(recovered.body.forwarding.status,'forwarded');assert.equal(f.service.snapshot().audit.length,events);});
 test('pure backup cross-validator verifies original register/box/custody links and permits historical refunds only',async()=>{const f=await fixture(),draft=await f.draft(),job=await f.purchase(draft);await f.request('/forwarding/'+draft.id+'/link',{shipmentId:job.id});const bundle=()=>({extras:f.extras.snapshot(),mailServices:f.service.snapshot(),shipments:f.jobs,registerState:f.register.read()});assert.equal(validateMailServicesExtrasLinks(bundle()),true);await f.request('/forwarding/'+draft.id+'/handoff',{requestId:randomUUID(),allBoxesConfirmed:true,handedToCarrier:true});assert.equal(validateMailServicesExtrasLinks(bundle()),true);const lost=bundle();lost.extras.forwarding[0].status='linked';delete lost.extras.forwarding[0].handoff;assert.equal(validateMailServicesExtrasLinks(lost),true);const sale=f.register.sale(job.saleId);await f.register.refund(job.saleId,{requestId:randomUUID(),lines:[{lineId:sale.lines[0].id,quantity:1}],reason:'Synthetic historical refund after handoff'});assert.equal(validateMailServicesExtrasLinks(bundle()),true);for(const mutate of [b=>b.extras=undefined,b=>b.shipments=new Map(),b=>b.registerState.sales={},b=>b.extras.forwarding[0].link.saleId=randomUUID(),b=>b.mailServices.packages.pop()]){const bad=bundle();mutate(bad);assert.throws(()=>validateMailServicesExtrasLinks(bad),e=>e.code==='MAIL_EXTRAS_LINK_INVALID');}});
 test('owner cancellation preserves custody and cannot undo a completed physical handoff',async()=>{const f=await fixture(),draft=await f.draft(),cancel=await f.request('/forwarding/'+draft.id+'/cancel',{reason:'Customer cancelled written instruction'});assert.equal(cancel.body.forwarding.status,'cancelled');assert.equal(f.service.publicState().receivedCount,2);assert.equal((await f.request('/forwarding/'+draft.id+'/prefill',{})).status,409);});
+test('delegated forwarding cancellation cannot touch an existing paid shipment link', async () => {
+  const f = await fixture();
+  const draft = await f.draft();
+  const job = await f.purchase(draft);
+  const route = '/forwarding/' + draft.id;
+  assert.equal((await f.request(route + '/link', {shipmentId: job.id})).status, 200);
+  const custody = f.service.snapshot();
+  const linked = f.extras.snapshot();
+  const delegate = {
+    ...f.session,
+    managerUnlocked: false,
+    delegatedTaskAssertNow: () => ({delegated: true, staff: 'Signed-in staff'}),
+  };
+  const input = {requestId: randomUUID(), reason: 'Customer requested cancellation'};
+  const refusal = await f.request(route + '/cancel', input, {user: delegate});
+  assert.equal(refusal.status, 403);
+  assert.equal(refusal.body.code, 'FORWARDING_OWNER_REQUIRED');
+  assert.deepEqual(f.extras.snapshot(), linked);
+  assert.deepEqual(f.service.snapshot(), custody);
+  assert.equal(f.register.sale(job.saleId).id, job.saleId);
+  const cancelled = await f.request(route + '/cancel', input);
+  assert.equal(cancelled.body.forwarding.status, 'cancelled');
+  assert.equal(cancelled.body.forwarding.link.saleId, job.saleId);
+});
+test('a pending shipment link cannot reopen a forwarding draft cancelled on another register', async () => {
+  let entered, release, hold = false;
+  const waiting = new Promise(resolve => { entered = resolve; });
+  const resume = new Promise(resolve => { release = resolve; });
+  const f = await fixture({permissionCheck: async () => {
+    if (hold) {
+      entered();
+      await resume;
+    }
+    return {authenticated: true, name: 'Linking employee'};
+  }});
+  const draft = await f.draft();
+  const job = await f.purchase(draft);
+  const route = '/forwarding/' + draft.id;
+  hold = true;
+  const pending = f.request(route + '/link', {shipmentId: job.id});
+  await waiting;
+  try {
+    const user = {...f.session, managerUnlocked: false, delegatedTaskAssertNow: () => ({delegated: true, staff: 'Other employee'})};
+    const cancelled = await f.request(route + '/cancel', {reason: 'Customer cancelled forwarding'}, {user});
+    assert.equal(cancelled.body.forwarding.status, 'cancelled');
+  } finally {
+    release();
+  }
+  const linked = await pending;
+  assert.equal(linked.body.code, 'FORWARDING_CLOSED');
+  const saved = f.extras.snapshot().forwarding.find(row => row.id === draft.id);
+  assert.equal(saved.status, 'cancelled');
+  assert.equal(saved.link, draft.link);
+  assert.equal(f.service.publicState().receivedCount, 2);
+  assert.equal(f.register.sale(job.saleId).id, job.saleId);
+});
 test('protected extras persistence retains original notes and refuses tampered false-sent state',async t=>{const directory=await mkdtemp(path.join(tmpdir(),'shipsimple-mail-extras-'));t.after(async()=>{assert.ok(path.basename(directory).startsWith('shipsimple-mail-extras-'));await rm(directory,{recursive:true,force:true});});const key=randomBytes(32),cipher={id:'explicit-extras-test',encrypt:async text=>{const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',key,iv);return Buffer.concat([iv,c.update(text),c.final(),c.getAuthTag()]).toString('base64');},decrypt:async value=>{const b=Buffer.from(value,'base64'),c=createDecipheriv('aes-256-gcm',key,b.subarray(0,12));c.setAuthTag(b.subarray(-16));return Buffer.concat([c.update(b.subarray(12,-16)),c.final()]).toString('utf8');}};const raw=await createMailServicesExtrasStore({directory,cipher,restrictPermissions:false}),f=await fixture({extraStore:raw});await f.request('/reminder-notes',{requestId:randomUUID(),leaseId:f.leaseId,endDate:'2026-11-01',method:'other',outcome:'note',note:'PRIVATE SYNTHETIC REMINDER',followUpDate:''});const filename=path.join(directory,'state.protected.json'),bytes=await readFile(filename,'utf8');assert.equal(bytes.includes('PRIVATE SYNTHETIC'),false);const reopened=await createMailServicesExtrasStore({directory,cipher,restrictPermissions:false});assert.equal(reopened.snapshot().reminderNotes.length,1);const envelope=JSON.parse(bytes),snapshot=JSON.parse(await cipher.decrypt(envelope.ciphertext));snapshot.reminderNotes[0].sentAt=NOW;envelope.ciphertext=await cipher.encrypt(JSON.stringify(snapshot));await writeFile(filename,JSON.stringify(envelope));await assert.rejects(createMailServicesExtrasStore({directory,cipher,restrictPermissions:false}),e=>e.code==='MAIL_EXTRAS_STORAGE_UNAVAILABLE');});
 test('queued postage, storage and rental refunds during awaited authorization cannot release any parcel',async()=>{for(const kind of ['postage','storage','rental']){let gated=false,enteredResolve,releaseResolve;const entered=new Promise(resolve=>enteredResolve=resolve),release=new Promise(resolve=>releaseResolve=resolve),f=await fixture({storageCents:kind==='storage'?200:0,monthCents:kind==='rental'?3000:0,permissionCheck:async()=>{if(gated){enteredResolve();await release;}return {authenticated:true,name:'Verified synthetic staff'};}});let storageSale;if(kind==='storage')for(const parcel of f.parcels){const {charge}=await f.service.preparePickup(parcel.id,{staff:'QA'});const sale=await f.payCharge(charge);storageSale??=sale;}const draft=await f.draft(),job=await f.purchase(draft);await f.request('/forwarding/'+draft.id+'/link',{shipmentId:job.id});gated=true;const pending=f.request('/forwarding/'+draft.id+'/handoff',{requestId:randomUUID(),allBoxesConfirmed:true,handedToCarrier:true});await entered;const saleId=kind==='postage'?job.saleId:kind==='storage'?storageSale.id:f.service.snapshot().charges.find(charge=>charge.kind==='rental').saleId,sale=f.register.sale(saleId);await f.register.refund(saleId,{requestId:randomUUID(),lines:[{lineId:sale.lines[0].id,quantity:1}],reason:'Synthetic queued '+kind+' refund'});releaseResolve();let rejected=false;try{const result=await pending;rejected=result.status>=400;}catch(error){rejected=error.status>=400;}assert.equal(rejected,true,kind);assert.equal(f.service.publicState().receivedCount,2,kind);assert.equal(f.service.snapshot().audit.some(event=>event.action==='package_forwarded'),false,kind);}});
 test('synchronous final money guard catches postage refunded after an earlier async proof returned',async()=>{let refundAfterRead=false;const f=await fixture({sourceCheck:async(args,{jobs,register,store})=>{const job=jobs.get(args.shipmentId),result=await verifyForwardingPayment({job,origin:args.origin,settings:store.read().settings,register});if(refundAfterRead){refundAfterRead=false;const sale=register.sale(job.saleId);await register.refund(job.saleId,{requestId:randomUUID(),lines:[{lineId:sale.lines[0].id,quantity:1}],reason:'Synthetic refund after proof read'});}return result;}}),draft=await f.draft(),job=await f.purchase(draft);await f.request('/forwarding/'+draft.id+'/link',{shipmentId:job.id});refundAfterRead=true;await assert.rejects(f.request('/forwarding/'+draft.id+'/handoff',{requestId:randomUUID(),allBoxesConfirmed:true,handedToCarrier:true}),e=>e.status===409);assert.equal(f.service.publicState().receivedCount,2);assert.equal(JSON.stringify(f.extras.snapshot()).includes('assertPaymentsCurrent'),false);});

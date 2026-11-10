@@ -69,7 +69,7 @@ const DEFINITIONS=[
  ['#manager-customer-import','customer-import','Import or export customers','mailboxes','Use a spreadsheet to move customer contacts.','csv spreadsheet addressbook contact'],
  ['#manager-notifications','customer-email','Customer email','mailboxes','Set up customer messages and email.','notification smtp message'],
  ['#remove-selected-customer','remove-customer','Remove a saved customer','mailboxes','Review the selected saved customer before removing it.','delete forget contact privacy',true,'form'],
- ['#manager-staff','staff-setup','Staff names, PINs & hours','staff','Add staff, choose access and review time records.','time clock sign in password pin permissions employees'],
+ ['#manager-staff','staff-setup','Staff PINs & permissions','staff','Add employees, choose what they can do, and review their hours.','staff names time clock sign in password pin permissions employees roles approvals'],
  ['#manager-store-network','two-registers','Add or rename registers','staff','Connect more PCs to the shared store. Each keeps its own drawer and Zebra.','network wifi hub pc pair computer two multi registers station'],
  ['#manager-continuity','store-continuity','Keep the store running','staff','Set up a backup register and a separate third PC so the store can continue if the main PC stops.','automatic backup failover spare standby third device continuity restart outage main offline',true],
  ['#manager-device-check','device-check','Printers & equipment','staff','Set up card readers and check the equipment at this register.','hardware equipment devices device scanner barcode zebra receipt printer drawer test scale weight usb connect terminal'],
