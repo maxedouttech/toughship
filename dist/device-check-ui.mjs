@@ -26,16 +26,17 @@ export function initDeviceCheck({api,getContext,openPrinterSetup,openDrawer,open
  function cardReaders(){
   const card=el('section',undefined,'dc-card'),heading=el('h3');
   heading.append(icon('card',32),document.createTextNode('Card readers'));
-  card.append(heading,el('p','Set up the reader for this register. Have the owner PIN ready.','dc-help'));
-  for(const [id,label] of [['square-terminal','Square Terminal'],['stripe-terminal','Stripe Terminal']]){
+  const testOnly=getContext()?.state?.register?.stripeTerminal?.testOnly===true;
+  card.append(heading,el('p',testOnly?'Use Stripe test mode to try a simulated payment. Have the owner PIN ready.':'Choose your payment provider. Have the owner PIN ready to set up this register’s reader.','dc-help'));
+  for(const [id,label] of [['square-terminal','Square Terminal'],['stripe-terminal',testOnly?'Stripe test payment':'Stripe Terminal']]){
    const setup=button(label,async()=>{
     if(!access())return;
-    const scope=captureCounterReplyScope(getContext()?.state),trial=returnToTrial;
+    const scope=captureCounterReplyScope(getContext()?.state),trial=returnToTrial,fromRegister=view==='card';
     const sameEmployee=()=>access()&&counterReplyScopeCurrent(scope,getContext()?.state,'staff');
     const isCurrent=()=>dialog.open&&setup.isConnected&&sameEmployee();
     const back=()=>{
      if(dialog.open||!sameEmployee())return;
-     open({returnTo:trial?'store-trial':undefined});
+     open({returnTo:fromRegister?'register':trial?'store-trial':undefined});
      document.getElementById(setup.id)?.focus();
     };
     const choices=card.querySelectorAll('button');
@@ -90,7 +91,10 @@ export function initDeviceCheck({api,getContext,openPrinterSetup,openDrawer,open
   view=next;if(view!=='receipt')receiptAttempt=false;body.replaceChildren();status('');shownStation=station().id;shownEmployee=captureCounterReplyScope(getContext()?.state);shownZebra=zebraView();stationLabel.textContent=station().name;body.dataset.view=view;intro.textContent='Choose what to set up or test on this register.';
   if(!getContext()?.state){body.append(el('p','Open ShipSimple on the Windows PC to use these checks.','dc-help'));return;}
   if(!access()){body.append(el('p','Sign in with your name and PIN first.','dc-help'));return;}
-  if(view==='home'){
+  if(view==='card'){
+   intro.textContent='Card payments use the reader assigned to this register.';
+   if(openCardSetup&&!getContext().state.practice)cardReaders();
+  }else if(view==='home'){
    choice('Barcode scanner','scanner','barcode','Scan a product and check its number.','Test scanner');
    choice('Shipping label printer','zebra','printer','Choose or test this PC’s Zebra for 4 × 6 labels.','Check label printer');
    choice('Receipt printer','receipt','receipt','Print a short sample and check the paper.','Test receipt printer');
@@ -120,7 +124,7 @@ export function initDeviceCheck({api,getContext,openPrinterSetup,openDrawer,open
   dialog.scrollTop=0;
  }
  function printReceipt(paper='letter'){saveReceiptPaper(station().id,paper);prepareReceiptPaper(paper);print.replaceChildren(el('h2','ShipSimple printer test'),el('p',station().name),el('strong','TEST — NO SALE'),el('p','Can you read this receipt clearly?'),el('p','0123456789 · $12.34'),el('p',new Date().toLocaleString()));print.hidden=false;document.documentElement.classList.add('device-check-print');try{window.print();status('Check the paper, then choose whether it printed clearly.');}finally{document.documentElement.classList.remove('device-check-print');clearReceiptPaper();print.hidden=true;}}
- function open(options={}){returnToTrial=options.returnTo==='store-trial'&&document.getElementById('store-trial-dialog')?.open===true;close.textContent=returnToTrial?'Back to checklist':'Back to counter';receiptAttempt=false;print.replaceChildren();print.hidden=true;document.documentElement.classList.remove('device-check-print');show();if(!dialog.open)dialog.showModal();title.focus({preventScroll:true});}
+ function open(options={}){returnToTrial=options.returnTo==='store-trial'&&document.getElementById('store-trial-dialog')?.open===true;const fromRegister=options.returnTo==='register'&&document.getElementById('register-dialog')?.open===true;close.textContent=fromRegister?'Back to register':returnToTrial?'Back to checklist':'Back to counter';receiptAttempt=false;print.replaceChildren();print.hidden=true;document.documentElement.classList.remove('device-check-print');show(fromRegister?'card':'home');if(!dialog.open)dialog.showModal();title.focus({preventScroll:true});}
  function finish(){const returning=returnToTrial&&document.getElementById('store-trial-dialog')?.open===true;dialog.close();returnToTrial=false;if(!returning&&document.getElementById('manager-dialog')?.open)document.getElementById('manager-close')?.click();}
  dialog.addEventListener('cancel',event=>{event.preventDefault();finish();});dialog.addEventListener('close',()=>{if(dialog.open)return;receiptAttempt=false;body.replaceChildren();print.replaceChildren();print.hidden=true;document.documentElement.classList.remove('device-check-print');});
  document.addEventListener('shipsimple:state',()=>{

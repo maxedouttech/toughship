@@ -18,13 +18,19 @@ async page=>{
     await control('staff-entry-submit').click();
     await control('staff-entry-dialog').waitFor({state:'hidden'});
     await control('station-register').click();
+    await control('register-square-start').waitFor({state:'visible'});
+    check(await control('register-square-start').isDisabled(),'The card option is visible on an empty sale and cannot send a payment');
     await page.getByText('Add a service or one-time charge',{exact:true}).click();
     await control('register-service-name').fill('Sample service');
     await control('register-service-price').fill('7.97');
     await page.getByRole('button',{name:'Add charge',exact:true}).click();
     await control('register-square-start').waitFor({state:'visible'});
+    check(await control('register-square-terminal').getByRole('heading',{name:'Card payment',exact:true}).isVisible()&&
+      await control('register-square-start').isEnabled()&&
+      await control('register-card-setup').count()===0,'A paired reader is ready in the visible Card payment section');
     check((await control('register-square-terminal').innerText()).includes('$7.97 to Front Terminal'),'The exact total and paired terminal are shown');
     check(await control('register-pay-cash').isVisible(),'Cash remains available when no card payment is pending');
+    check(await page.getByText('Customer is paying by check',{exact:true}).isVisible(),'Check remains available when it is enabled for the store');
     await page.route('**/square/start',async route=>{
       await route.fetch();
       await route.abort();

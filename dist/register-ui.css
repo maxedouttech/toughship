@@ -419,7 +419,9 @@ html[data-counter-theme=dark] .register-dialog .register-discount-editor{backgro
  #register-dialog .register-checkout .register-cash{margin-top:14px;padding-top:14px}
  #register-dialog .register-checkout .register-cash>h4{display:none}
  #register-dialog .register-checkout .register-cash-entry{grid-template-columns:minmax(0,1fr);gap:8px}
- #register-dialog .register-checkout .register-cash-entry>button{width:100%;min-height:44px;padding:9px 12px;font-size:15px}
+ #register-dialog .register-cash-help{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ #register-dialog .register-cash-help .register-change{margin:0;min-width:0;overflow-wrap:anywhere}
+ #register-dialog .register-cash-help>button{flex:none;min-height:44px;padding:9px 12px;font-size:15px}
  #register-dialog .register-checkout .register-cash input{min-height:52px;height:52px;font-size:24px}
  #register-dialog .register-checkout .register-change{font-size:16px}
  #register-dialog .register-checkout #register-pay-cash{min-height:54px;padding:12px;font-size:18px}
@@ -536,7 +538,22 @@ html[data-counter-theme=dark] .register-dialog .register-discount-editor{backgro
   color:var(--ui-text);
  }
  #register-dialog .register-square-terminal :is(h4,p) {margin:0;overflow-wrap:anywhere}
- #register-dialog .register-square-terminal h4 {font-size:17px;line-height:1.35}
+ #register-dialog .register-square-terminal h4 {display:flex;align-items:center;gap:8px;font-size:17px;line-height:1.35}
+ #register-dialog .register-square-terminal h4 svg {flex:none}
+ #register-dialog .register-card-missing {display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:10px;padding:8px 10px}
+ #register-dialog .register-card-copy {flex:1 1 132px;min-width:0}
+ #register-dialog .register-checkout .register-card-copy .register-card-unavailable {margin:2px 0 0;padding:0;border:0;background:transparent;font-size:14px;line-height:1.35}
+ #register-dialog #register-card-setup {max-width:100%;padding:7px 10px;font-size:14px}
+ @media(min-width:1000px){
+  #register-dialog .register-card-missing {flex-wrap:nowrap}
+  #register-dialog .register-card-copy {flex-basis:0}
+ }
+ @media(min-width:1000px) and (max-width:1120px){
+  html[data-counter-large=true] #register-dialog .register-card-missing h4 svg {display:none}
+  html[data-counter-large=true] #register-dialog .register-card-missing {padding-block:6px}
+  html[data-counter-large=true] #register-dialog .register-checkout:has(.register-card-missing) .register-cash {margin-top:9px;padding-top:9px}
+  html[data-counter-large=true] #register-dialog .register-checkout:has(.register-card-missing) #register-pay-cash {margin-top:5px}
+ }
  #register-dialog .register-square-status {font-weight:750;line-height:1.45}
  #register-dialog .register-square-actions {display:flex;flex-wrap:wrap;gap:8px}
  #register-dialog .register-square-terminal button {min-height:44px;margin:0;white-space:normal}

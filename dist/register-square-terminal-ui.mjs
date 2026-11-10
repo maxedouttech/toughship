@@ -1,4 +1,5 @@
 import {formatMoney} from './quote-core.mjs';
+import {icon} from './counter-icons.mjs';
 
 export const CARD_TERMINALS=Object.freeze({
   square:{name:'Square Terminal',brand:'Square',field:'squarePayment',state:'squareTerminal',key:'shipsimple-square-start-v1'},
@@ -51,18 +52,19 @@ function button(id,text,action,className,focus=id){
   return control;
 }
 
-export function renderCardTerminal({provider,payment,uncertain,amountCents,deviceName,showProvider,canStart,onStart,onCheck,onCancel}){
+export function renderCardTerminal({provider,payment,uncertain,amountCents,deviceName,showProvider,hasItems,canStart,onStart,onCheck,onCancel}){
   const {name,brand}=CARD_TERMINALS[provider],prefix='register-'+provider;
   const box=el('section',null,'register-square-terminal');
   box.id=prefix+'-terminal';
   box.setAttribute('aria-labelledby',prefix+'-title');
-  const title=el('h4',payment||uncertain?name+' payment':showProvider?name:'Card payment');
+  const title=el('h4',payment||uncertain?name+' payment':showProvider?brand+' card payment':'Card payment');
   title.id=prefix+'-title';
+  title.prepend(icon('card',22));
   box.append(title);
   const terminal=deviceName||'the '+name;
   if(!payment&&!uncertain){
     const stripeAmountAllowed=provider!=='stripe'||amountCents>=50&&amountCents<=99_999_999;
-    const description=stripeAmountAllowed?`Send ${formatMoney(amountCents)} to ${terminal}.`:'Stripe accepts totals from $0.50 to $999,999.99.';
+    const description=!hasItems?'Add an item to take a card payment.':stripeAmountAllowed?`Send ${formatMoney(amountCents)} to ${terminal}.`:'Stripe accepts totals from $0.50 to $999,999.99.';
     box.append(el('p',description,'field-hint'));
     const start=button(prefix+'-start',showProvider?'Pay with '+brand:'Pay by card',onStart,'secondary-button full-width');
     start.disabled=!canStart||!stripeAmountAllowed;

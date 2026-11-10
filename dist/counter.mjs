@@ -268,6 +268,10 @@ const continuitySetup=node('button','Keep the store running','secondary-button')
 const billingSetup=node('button','Carrier bills','secondary-button');billingSetup.id='manager-carrier-billing';billingSetup.type='button';billingSetup.dataset.counterIcon='document';billingSetup.addEventListener('click',()=>leaveSettingsFor(openCarrierBilling));$('manager-lock')?.before(billingSetup);
 document.addEventListener('shipsimple:carrier-billing-open',()=>leaveSettingsFor(openCarrierBilling));
 deviceTools=initDeviceCheck({api,getContext,openPrinterSetup:()=>networkTools.openPrinterSetup(),openDrawer:()=>openRegister({till:true}),openCardSetup:openEquipmentCardSetup});
+document.addEventListener('shipsimple:register-card-setup',event=>{
+  deviceTools.open({returnTo:'register'});
+  if(event.detail?.stripeTest&&getContext().state?.register?.stripeTerminal?.testOnly===true)$('dc-stripe-terminal')?.click();
+});
 const deviceSetup=node('button','Printers & equipment','secondary-button');deviceSetup.id='manager-device-check';deviceSetup.type='button';deviceSetup.addEventListener('click',()=>deviceTools.open());$('manager-lock')?.before(deviceSetup);
 const deviceNav=node('button','Printers & equipment','station-nav-button');deviceNav.id='station-devices';deviceNav.type='button';deviceNav.dataset.counterIcon='printer';deviceNav.addEventListener('click',()=>deviceTools.open());document.querySelector('#fast-more-tools .fast-more-content')?.append(deviceNav);
 function reflectDevices(){const state=context().state;deviceNav.disabled=!state||state.staff?.signInRequired===true||document.body.dataset.hubOffline==='true';}reflectDevices();document.addEventListener('shipsimple:state',reflectDevices);
