@@ -159,7 +159,17 @@ export function initStoreDayCloseout({api, getContext, openBookkeeping, onUnlock
     carrier.append(button('Open carrier bills', () => { clear(); dialog.close(); document.dispatchEvent(new CustomEvent('shipsimple:carrier-billing-open')); }));
 
     const grid = el('div', undefined, 'sdc-grid');
-    grid.append(drawers, square, carrier);
+    grid.append(drawers, square);
+    if (data.stripe?.paymentCount || data.stripe?.pendingPayments) {
+      const stripe = card('Stripe payments', 'register', 'Review refunds and deposits in Stripe Dashboard.');
+      stripe.append(amounts([['Recorded Stripe sales', data.stripe.paymentsCents]]));
+      if (data.stripe.pendingPayments) {
+        const count = data.stripe.pendingPayments;
+        stripe.append(el('p', `Still to check in Unfinished sales: ${count} ${count === 1 ? 'payment' : 'payments'}.`, 'sdc-attention'));
+      }
+      grid.append(stripe);
+    }
+    grid.append(carrier);
     main.append(tools, grid);
     if (openBookkeeping) main.append(button('Open bookkeeper export', () => { clear(); dialog.close(); openBookkeeping(data.day); }));
   }

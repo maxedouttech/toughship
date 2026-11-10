@@ -37,6 +37,23 @@ test('quick shipping reuses its exact unfinished cart without requesting a full 
  const f=await readerCheckoutFixture();f.register.read=()=>{throw Error('A full financial projection must not be requested');};const first=await f.begin(),again=await f.begin();assert.equal(first.cart.id,again.cart.id);assert.equal(again.cart.totalCents,12000);assert.equal(Object.keys(f.register.snapshot().carts).length,1);assert.equal(Object.keys(f.register.snapshot().sales).length,0);
 });
 
+test('quick shipping opens the existing Stripe payment without offering a second tender', async () => {
+ const f = await readerCheckoutFixture();
+ const original = await f.begin();
+ await f.register.reserveStripe(original.cart.id, own({
+  expectedRevision: original.cart.revision, expectedTotalCents: original.cart.totalCents,
+ }), f.session, {
+  binding: {connectionId: randomUUID(), deviceId: 'tmr_FixtureA', locationId: 'tml_FixtureA'},
+ });
+ const view = await f.begin();
+ assert.equal(view.cart.id, original.cart.id);
+ assert.equal(view.phase, 'review');
+ assert.equal(view.cashReady, false);
+ assert.match(view.message, /original Stripe payment/);
+ await assert.rejects(f.fast.execute(command(f.job, original), f.session), {code: 'FAST_CHECKOUT_NOT_READY'});
+ assert.equal(Object.keys(f.register.snapshot().sales).length, 0);
+});
+
 test('an empty quick-checkout cart search rechecks original employee after its final asynchronous source wait',async()=>{
  const f=await readerCheckoutFixture(),original=f.register.financialSnapshot.bind(f.register);let arrived,release;const started=new Promise(resolve=>arrived=resolve),held=new Promise(resolve=>release=resolve);f.register.financialSnapshot=async options=>{const reader=await original(options);return {...reader,async *scan(...args){yield* reader.scan(...args);arrived();await held;}};};const pending=f.begin();await started;f.signOut();release();await assert.rejects(pending,{code:'STAFF_SIGN_IN_CHANGED'});assert.deepEqual(f.register.snapshot().carts,{});assert.deepEqual(f.register.snapshot().sales,{});
 });

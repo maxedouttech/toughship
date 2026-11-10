@@ -3,7 +3,7 @@
   "version": "2.44.1",
   "private": true,
   "type": "module",
-  "description": "A local Windows pack-and-ship counter with a register with cash, checks, and Square Terminal, paid-linked labels, receiving and mailbox rentals.",
+  "description": "A local Windows pack-and-ship counter with a register with cash, checks, Stripe Terminal, and Square Terminal, paid-linked labels, receiving and mailbox rentals.",
   "scripts": {"start": "node server.mjs", "test": "node scripts/test-safety/launch.mjs --test tests/*.test.mjs", "test:browser:server":"node scripts/test-safety/launch.mjs tests/browser-server.mjs"},
   "engines": {"node": ">=22"}
 }

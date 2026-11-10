@@ -1,28 +1,39 @@
 import {formatMoney} from './quote-core.mjs';
 
-const START_KEY='shipsimple-square-start-v1';
+export const CARD_TERMINALS=Object.freeze({
+  square:{name:'Square Terminal',brand:'Square',field:'squarePayment',state:'squareTerminal',key:'shipsimple-square-start-v1'},
+  stripe:{name:'Stripe Terminal',brand:'Stripe',field:'stripePayment',state:'stripeTerminal',key:'shipsimple-stripe-start-v1'}
+});
 const UUID=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const CLOSED=new Set(['canceled','cancelled']);
 const WAITING=new Set(['starting','pending','in_progress','cancel_requested']);
 
-export function readSquareStart(){
-  try{
-    const value=JSON.parse(sessionStorage.getItem(START_KEY)||'null');
-    if(UUID.test(value?.cartId||'')&&UUID.test(value?.requestId||'')&&Number.isSafeInteger(value?.expectedRevision)&&value.expectedRevision>=0)return value;
-  }catch{}
+export function readCardStart(){
+  for(const [provider,terminal] of Object.entries(CARD_TERMINALS)){
+    try{
+      const value=JSON.parse(sessionStorage.getItem(terminal.key)||'null');
+      if(UUID.test(value?.cartId||'')&&UUID.test(value?.requestId||'')&&Number.isSafeInteger(value?.expectedRevision)&&value.expectedRevision>=0)return {...value,provider};
+    }catch{}
+  }
   return null;
 }
 
-export function saveSquareStart(value){
-  try{if(value)sessionStorage.setItem(START_KEY,JSON.stringify(value));else sessionStorage.removeItem(START_KEY);}catch{}
+export function saveCardStart(value,provider){
+  const key=CARD_TERMINALS[provider].key;
+  try{if(value)sessionStorage.setItem(key,JSON.stringify(value));else sessionStorage.removeItem(key);}catch{}
 }
 
-export function activeSquarePayment(cart){
-  const payment=cart?.squarePayment;
-  return cart?.status==='open'&&payment?.id&&!CLOSED.has(payment.status)?payment:null;
+export function activeCardPayment(cart){
+  if(cart?.status!=='open')return null;
+  for(const [provider,{field}] of Object.entries(CARD_TERMINALS)){
+    const payment=cart[field];
+    if(payment?.id&&!CLOSED.has(payment.status))return {provider,payment};
+  }
+  return null;
 }
 
-export const squarePaymentWaiting=payment=>WAITING.has(payment?.status);
+export const cardPaymentWaiting=payment=>WAITING.has(payment?.status);
+export const cardPaymentCanceled=payment=>CLOSED.has(payment?.status);
 
 function el(tag,text,className){
   const node=document.createElement(tag);
@@ -31,52 +42,64 @@ function el(tag,text,className){
   return node;
 }
 
-function button(id,text,action,className){
+function button(id,text,action,className,focus=id){
   const control=el('button',text,className);
   control.id=id;
   control.type='button';
-  control.dataset.registerFocus=id==='register-square-check'?'register-square-start':id;
+  control.dataset.registerFocus=focus;
   control.addEventListener('click',action);
   return control;
 }
 
-export function renderSquareTerminal({payment,uncertain,amountCents,deviceName,canStart,onStart,onCheck,onCancel}){
+export function renderCardTerminal({provider,payment,uncertain,amountCents,deviceName,showProvider,canStart,onStart,onCheck,onCancel}){
+  const {name,brand}=CARD_TERMINALS[provider],prefix='register-'+provider;
   const box=el('section',null,'register-square-terminal');
-  box.id='register-square-terminal';
-  box.setAttribute('aria-labelledby','register-square-title');
-  const title=el('h4',payment||uncertain?'Square Terminal payment':'Card payment');
-  title.id='register-square-title';
+  box.id=prefix+'-terminal';
+  box.setAttribute('aria-labelledby',prefix+'-title');
+  const title=el('h4',payment||uncertain?name+' payment':showProvider?name:'Card payment');
+  title.id=prefix+'-title';
   box.append(title);
-  const terminal=deviceName||'the Square Terminal';
+  const terminal=deviceName||'the '+name;
   if(!payment&&!uncertain){
-    box.append(el('p',`Send ${formatMoney(amountCents)} to ${terminal}.`,'field-hint'));
-    const start=button('register-square-start','Pay by card',onStart,'secondary-button full-width');
-    start.disabled=!canStart;
+    const stripeAmountAllowed=provider!=='stripe'||amountCents>=50&&amountCents<=99_999_999;
+    const description=stripeAmountAllowed?`Send ${formatMoney(amountCents)} to ${terminal}.`:'Stripe accepts totals from $0.50 to $999,999.99.';
+    box.append(el('p',description,'field-hint'));
+    const start=button(prefix+'-start',showProvider?'Pay with '+brand:'Pay by card',onStart,'secondary-button full-width');
+    start.disabled=!canStart||!stripeAmountAllowed;
     box.append(start);
     return box;
   }
 
   const status=el('p',null,'register-square-status');
-  status.id='register-square-status';
+  status.id=prefix+'-status';
   status.setAttribute('role','status');
   const detail=el('p',null,'field-hint');
   if(uncertain&&!payment){
     status.textContent='The request needs a check';
-    detail.textContent='Check the original request. If it hasn’t reached Square, this sends the same amount to the terminal.';
+    detail.textContent=`Check the original request. If it hasn’t reached ${brand}, this sends the same amount to the reader.`;
   }else if(payment.status==='cancel_requested'){
-    status.textContent='Waiting for Square to confirm cancellation';
-    detail.textContent='The sale stays locked until Square confirms the result.';
-  }else if(squarePaymentWaiting(payment)){
-    status.textContent=payment.status==='starting'?'Sending payment to Square':'Waiting for the customer';
-    detail.textContent=`Ask the customer to follow the prompts on ${terminal}. The sale stays locked until Square confirms the result.`;
+    status.textContent=`Waiting for ${brand} to confirm cancellation`;
+    detail.textContent=`The sale stays locked until ${brand} confirms the result.`;
+  }else if(cardPaymentWaiting(payment)){
+    status.textContent=payment.status==='starting'?'Sending payment to '+brand:'Waiting for the customer';
+    detail.textContent=`Ask the customer to follow the prompts on ${terminal}. The sale stays locked until ${brand} confirms the result.`;
+  }else if(payment.reviewReason==='card_declined'){
+    status.textContent='Card declined';
+    detail.textContent='Cancel this card request before trying another card.';
+  }else if(payment.reviewReason==='customer_canceled'){
+    status.textContent='Customer canceled on the reader';
+    detail.textContent='Choose Cancel card request to unlock this sale.';
   }else{
     status.textContent='The payment needs a check';
-    detail.textContent='Check the payment before collecting money again. If it still needs review, ask a supervisor to check Square.';
+    detail.textContent=`Check the payment before collecting money again. If it still needs review, ask a supervisor to check ${brand}.`;
   }
   box.append(status,detail);
   const controls=el('div',null,'register-square-actions');
-  controls.append(button('register-square-check','Check payment',onCheck,'secondary-button'));
-  if(squarePaymentWaiting(payment)&&payment.status!=='cancel_requested')controls.append(button('register-square-cancel','Cancel card request',onCancel,'text-button'));
+  controls.append(button(prefix+'-check','Check payment',onCheck,'secondary-button',prefix+'-start'));
+  if(payment&&(cardPaymentWaiting(payment)&&payment.status!=='cancel_requested'||provider==='stripe'&&['review','cancel_requested'].includes(payment.status))){
+    const label=payment.status==='cancel_requested'?'Retry cancellation':'Cancel card request';
+    controls.append(button(prefix+'-cancel',label,onCancel,'text-button'));
+  }
   box.append(controls);
   return box;
 }

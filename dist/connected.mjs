@@ -18,6 +18,7 @@ import {deliveryAddressNeedsReview} from './shipping-assistance-ui.mjs';
 import {addressUnitReviewErrors} from './address-fields.mjs';
 import {initEasyPostTest,openEasyPostTestSetting} from './easypost-test-ui.mjs';
 import {initSquareTerminalSetup} from './square-terminal-setup-ui.mjs';
+import {initStripeTerminalSetup} from './stripe-terminal-setup-ui.mjs';
 
 const $=id=>document.getElementById(id);
 const NAMES={dhl:'DHL Express',fedex:'FedEx',ups:'UPS',usps:'USPS'};
@@ -90,6 +91,7 @@ providerSection.append(fragment(`<h3>Live shipping connection</h3><p class="fiel
 $('manager-lock').before(providerSection);
 initEasyPostTest({api,getState:()=>state,manager:managerDialog,anchor:$('manager-lock')});
 initSquareTerminalSetup({api,getState:()=>state,manager:managerDialog,anchor:$('manager-lock'),refresh:()=>refreshConnectedState({invalidateQuotes:false})});
+initStripeTerminalSetup({api,getState:()=>state,manager:managerDialog,anchor:$('manager-lock'),refresh:()=>refreshConnectedState({invalidateQuotes:false})});
 $('easypost-open-test').addEventListener('click',()=>openEasyPostTestSetting('easypost-test'));
 const optionalProvider=document.createElement('details');optionalProvider.className='provider-optional';optionalProvider.append(fragment(`<summary>More carriers — optional</summary><p class="field-hint">FedEx and UPS stay available. Add USPS or DHL only after their own directly billed accounts are approved. USPS automatic parcels and Certified Mail currently support one piece at a time. Plain untracked letter postage needs its dedicated mailing workflow.</p><div class="provider-account-grid"><label>USPS carrier account ID<input id="easypost-usps" maxlength="128" autocomplete="off" list="easypost-usps-accounts" placeholder="ca_…"><datalist id="easypost-usps-accounts"></datalist></label><label>DHL Express carrier account ID<input id="easypost-dhl" maxlength="128" autocomplete="off" list="easypost-dhl-accounts" placeholder="ca_…"><datalist id="easypost-dhl-accounts"></datalist></label></div><label class="checkbox-label"><input id="easypost-enable-usps" type="checkbox"><span>Enable this approved USPS account</span></label><label class="checkbox-label"><input id="easypost-enable-dhl" type="checkbox"><span>Enable this approved DHL Express account</span></label>`));$('easypost-form').querySelector('.provider-account-grid').after(optionalProvider);
 const providerFees=text('p','EasyPost and carrier fees are separate from the store markup. Confirm current plan charges and the store’s carrier resale eligibility before connecting. ','field-hint');const providerDocs=document.createElement('a');providerDocs.href='https://www.easypost.com/pricing';providerDocs.target='_blank';providerDocs.rel='noopener noreferrer';providerDocs.textContent='EasyPost pricing & plan details';providerFees.append(providerDocs);providerSection.append(providerFees);
