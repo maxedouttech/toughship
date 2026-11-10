@@ -32,15 +32,14 @@ export function initMailServicesExtras({api,getContext,openNewShipment,openMailb
   dialog.id='mail-services-extras-dialog';
   dialog.setAttribute('aria-labelledby','me-title');
   const chrome=el('div',undefined,'me-chrome'),head=el('header',undefined,'me-head');
-  const emblem=el('div',undefined,'me-emblem'),headCopy=el('div',undefined,'me-head-copy'),title=el('h2','Mailbox renewals & forwarding');
+  const headCopy=el('div',undefined,'me-head-copy'),title=el('h2','Mailbox renewals & forwarding');
   title.id='me-title';
   title.tabIndex=-1;
-  emblem.append(icon('mailbox',27));
   headCopy.append(title,el('p','Check renewals and forward packages held for mailbox customers.'));
-  head.append(emblem,headCopy,button('Close',()=>leave(()=>dialog.close()),'me-button','close'));
+  head.append(headCopy,button('Close',()=>leave(()=>dialog.close()),'me-button','close'));
   const nav=el('nav',undefined,'me-tabs');
   nav.setAttribute('aria-label','Mailbox tasks');
-  const renewals=button('Renewal follow-up',()=>leave(()=>run(()=>showRenewals())),'me-button','clock');
+  const renewals=button('Renewals',()=>leave(()=>run(()=>showRenewals())),'me-button','clock');
   const forwarding=button('Forwarding',()=>leave(()=>run(()=>showForwarding())),'me-button','truck');
   renewals.id='me-tab-renewals';
   forwarding.id='me-tab-forwarding';
