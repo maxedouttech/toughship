@@ -1,5 +1,37 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile,mkdtemp,mkdir,rm} from 'node:fs/promises';import os from 'node:os';import path from 'node:path';import {parseUspsReference,postageReferenceView,createPostageReferenceService,POSTAGE_REFERENCE_URL,POSTAGE_REFRESH_MS} from '../lib/postage-reference.mjs';
+import {createStripeDemoFetch} from '../scripts/stripe-demo/stripe-sandbox-transport.mjs';
 const html=await readFile(new URL('./fixtures/usps-reference223.html',import.meta.url),'utf8'),checkedAt=Date.parse('2026-10-30T20:00:00Z'),settings={configured:true,markupPercent:'20',flatFee:'0.00',origin:{timeZone:'America/Los_Angeles'}};
+test('Stripe demo refreshes the official USPS guide with a credential-free GET and still blocks live payment traffic',async t=>{
+ const calls=[],now=()=>checkedAt+POSTAGE_REFRESH_MS+1;
+ const transport=createStripeDemoFetch(async(url,options)=>{
+  calls.push({url,options});
+  return new Response(html,{headers:{'content-type':'text/html'}});
+ });
+ const service=await createPostageReferenceService({now,autoRefresh:false,bundled:parseUspsReference(html,{checkedAt}),fetchImpl:transport});
+ t.after(()=>service.close());
+ await service.refresh();
+ const guide=await service.view({settings});
+ assert.equal(guide.checkedAt,now());
+ assert.equal(guide.rows.length,38);
+ assert.equal(guide.message,null);
+ const request={method:'GET',redirect:'error',headers:{Authorization:'private-fixture',Cookie:'private-fixture'}};
+ await transport(POSTAGE_REFERENCE_URL,request);
+ for(const [url,options] of [
+  [POSTAGE_REFERENCE_URL,{...request,method:'POST'}],
+  [POSTAGE_REFERENCE_URL,{...request,redirect:'follow'}],
+  [POSTAGE_REFERENCE_URL,{...request,body:'private-fixture'}],
+  [POSTAGE_REFERENCE_URL+'?redirect=other',request],
+  ['https://api.stripe.com/v1/terminal/locations?limit=100',{...request,headers:{Authorization:'Bearer sk_live_FixtureOnlyKey','Stripe-Version':'2026-10-28.endive',Accept:'application/json'}}]
+ ])await assert.rejects(transport(url,options),{code:'STRIPE_DEMO_OUTBOUND_BLOCKED'});
+ assert.equal(calls.length,2);
+ for(const call of calls){
+  assert.equal(call.url,POSTAGE_REFERENCE_URL);
+  assert.deepEqual(call.options.headers,{accept:'text/html'});
+  assert.equal(call.options.method,'GET');
+  assert.equal(call.options.redirect,'error');
+  assert.equal(call.options.body,undefined);
+ }
+});
 test('official USPS sections produce separate current retail postage and extra-service fees in integer cents',()=>{const s=parseUspsReference(html,{checkedAt});assert.equal(s.effectiveDate,'2026-10-04');assert.equal(s.rows.length,38);for(const[id,cents]of [['letter-1',82],['letter-3.5',169],['flat-13',524],['postcard',65],['priority-small',1465],['express-envelope',3825],['certified',555],['return-electronic',291],['international-letter',175]])assert.equal(s.rows.find(r=>r.id===id).priceCents,cents);assert.equal(s.sourceUrl,POSTAGE_REFERENCE_URL);});
 test('guide uses the saved pricing rule once and never turns references or extra fees into purchasable quotes',()=>{const s=parseUspsReference(html,{checkedAt}),view=postageReferenceView(s,{settings,now:checkedAt});assert.equal(view.referenceOnly,true);assert.equal(view.stale,false);assert.equal(view.rows.find(r=>r.id==='letter-1').storePriceCents,98);assert.equal(view.rows.find(r=>r.id==='certified').storePriceCents,null);assert.ok(!view.quoteId);const priced=postageReferenceView(s,{settings:{...settings,flatFee:'2.00'},pricing:{revision:1,rules:[]},now:checkedAt});assert.equal(priced.rows.find(r=>r.id==='letter-1').storePriceCents,298);assert.equal(postageReferenceView(s,{settings,now:checkedAt+POSTAGE_REFRESH_MS+1}).stale,true);assert.throws(()=>postageReferenceView({...s,effectiveDate:'2027-01-01'},{settings,now:checkedAt}));});
 test('changed or incomplete USPS markup is refused rather than mixing tables or guessing prices',()=>{for(const source of [html.replace('Notice 123','Notice missing'),html.replace('$0.82','$82.00'),html.replace('<td>3.5</td>','<td>8</td>'),html.replace('Return Receipt<a','Unknown Receipt<a')]){if(source.includes('$82.00')){const s=parseUspsReference(source,{checkedAt});assert.equal(s.rows.find(r=>r.id==='letter-1').priceCents,8200);}else assert.throws(()=>parseUspsReference(source,{checkedAt}));}assert.throws(()=>parseUspsReference('x'.repeat(2*1024*1024+1)));});

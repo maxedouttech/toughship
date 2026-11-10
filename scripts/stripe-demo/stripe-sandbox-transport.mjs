@@ -1,4 +1,5 @@
 const STRIPE_ORIGIN='https://api.stripe.com';
+const USPS_NOTICE='https://pe.usps.com/text/dmm300/Notice123.htm';
 const TEST_AUTH=/^Bearer (?:sk|rk)_test_[A-Za-z0-9]{8,512}$/;
 const UUID='[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}';
 const READER_ID=/^tmr_[A-Za-z0-9]{1,124}$/;
@@ -12,7 +13,7 @@ const WRITE_FIELDS={
 };
 
 function denied(){
-  return Object.assign(new Error('This ShipSimple demo only sends approved Stripe test requests.'),{code:'STRIPE_DEMO_OUTBOUND_BLOCKED'});
+  return Object.assign(new Error('This ShipSimple demo only sends approved Stripe test and postage guide requests.'),{code:'STRIPE_DEMO_OUTBOUND_BLOCKED'});
 }
 
 function exactFields(form,keys){
@@ -82,5 +83,19 @@ export function createStripeSandboxFetch(outbound=globalThis.fetch){
     validateWrite(url,body,key);
     return outbound(url.href,{method,headers:{...outgoingHeaders,'Content-Type':'application/x-www-form-urlencoded','Idempotency-Key':key},
       body:new URLSearchParams(body),redirect:'error',signal});
+  };
+}
+
+export function createStripeDemoFetch(outbound=globalThis.fetch){
+  const stripe=createStripeSandboxFetch(outbound);
+  return async (input,options={})=>{
+    if(input!==USPS_NOTICE)return stripe(input,options);
+    if(options.method!=='GET'||options.redirect!=='error'||options.body!==undefined)throw denied();
+    return outbound(USPS_NOTICE,{
+      method:'GET',
+      headers:{accept:'text/html'},
+      redirect:'error',
+      signal:options.signal
+    });
   };
 }

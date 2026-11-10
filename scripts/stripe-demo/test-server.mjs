@@ -1,7 +1,7 @@
 import {once} from 'node:events';
 import {origin,port,readProfile,version} from './demo-profile-config.mjs';
 import {requireTestStorageScope,testChildEnvironment} from './ShipSimple/lib/test-storage-scope.mjs';
-import {createStripeSandboxFetch} from './stripe-sandbox-transport.mjs';
+import {createStripeDemoFetch} from './stripe-sandbox-transport.mjs';
 
 const scope=requireTestStorageScope();
 await readProfile();
@@ -12,7 +12,7 @@ const server=await createAppServer({
   ...storage,
   apiOptions:{...storage.apiOptions,stripeTestOnly:true,postageReferenceAutoRefresh:false},
   securityOptions:{cookieName:'shipsimple_stripe_demo_2442'},
-  fetchImpl:createStripeSandboxFetch()
+  fetchImpl:createStripeDemoFetch()
 });
 server.prependListener('request',(req,res)=>{
   if(req.method==='GET'&&req.url==='/api/health'){
