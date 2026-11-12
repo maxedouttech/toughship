@@ -1,0 +1,48 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "2.44.4",
+  "recordedAtUtc": "2026-11-12T01:03:10.8282370Z",
+  "scope": "Audited Windows preview and isolated mailbox forwarding and payment browser checks",
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 4035,
+      "pass": 4035,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "proofSha256": "d8c91448841af85d5e5033187a497a7fad1403304f3858f5976d5b30b7b7826a"
+  },
+  "browser": {
+    "assertions": 68.0,
+    "passed": 68.0,
+    "main": 67.0,
+    "controlled": 1.0,
+    "suites": [
+      {
+        "workflow": "Mailbox forwarding history, resume, and custody preservation",
+        "assertions": 21,
+        "main": 21,
+        "controlled": 0,
+        "proofSha256": "dcaef12aef70517792d45b7ce5e2976c1ff09a72c507fed8d59e0f16686b2a07"
+      },
+      {
+        "workflow": "Mailbox setup, rental, renewal, pickup and register integration",
+        "assertions": 38,
+        "main": 38,
+        "controlled": 0,
+        "proofSha256": "f0030f9844f365a255f52cd6124225d21f53af1d9d5b6eb8781b2c87efab569b"
+      },
+      {
+        "workflow": "Stripe demo register charge, receipt, refund and recovery",
+        "assertions": 9,
+        "main": 8,
+        "controlled": 1,
+        "proofSha256": "8a8703d32fc181566cb493113d44662d80e7ca5dcde74d216dc0d0f74e0faf2b"
+      }
+    ]
+  }
+}

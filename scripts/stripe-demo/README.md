@@ -1,8 +1,8 @@
 # ShipSimple Stripe test demo
 
-Use an audited ShipSimple 2.44.3 Windows archive. Extract its `ShipSimple` folder into a new folder named `Test Profile 2.44.3` and put these launcher files beside `ShipSimple`. Open **Start ShipSimple Stripe Demo.cmd**. The demo runs on this PC at **http://127.0.0.1:4186/** and uses a separate browser profile and protected store folder.
+Use the audited ShipSimple 2.44.4 Windows archive. The demo keeps its original `Test Profile 2.44.3` folder and runs on this PC at **http://127.0.0.1:4186/**. Open **Start ShipSimple Stripe Demo.cmd** from that folder. For a first-time demo, place the extracted `ShipSimple` app and these launcher files in a new folder with that name. When updating an existing demo, keep the profile folder, its marker, and its protected data in place.
 
-For a seeded demo, first run `ShipSimple\runtime\node.exe launch-test.mjs --server-only` and then `ShipSimple\runtime\node.exe seed-demo-profile.mjs` from the demo folder. Sign in as Jamie Demo with PIN 246810. The demo owner PIN is 482691.
+To seed an empty demo, first run `ShipSimple\runtime\node.exe launch-test.mjs --server-only` and then `ShipSimple\runtime\node.exe seed-demo-profile.mjs` from the demo folder. Sign in as Jamie Demo with PIN 246810. The demo owner PIN is 482691.
 
 For the full register practice, sign in as Jamie Demo, open **Register → Unfinished sales** and continue the sample Packing tape sale. Choose **Simulate card payment**, then open the receipt and **Return or refund items** to practice an original-card refund. These register exercises need no key or hardware. The demo reader keeps its synthetic history across a demo restart.
 

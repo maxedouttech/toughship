@@ -5,9 +5,10 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {assertOriginalDirectoryProof,directoryIdentity} from './ShipSimple/lib/directory-acl-proof.mjs';
 import {TEST_STORAGE_FORMAT,TEST_STORAGE_MODE,TEST_STORAGE_PREFIX,requireTestStorageScope} from './ShipSimple/lib/test-storage-scope.mjs';
 
-export const version='2.44.3',port=4186,origin='http://127.0.0.1:'+port;
+export const version='2.44.4',port=4186,origin='http://127.0.0.1:'+port;
 export const features='stripe-sandbox, stripe-register-fixture';
-export const profileFolder='Test Profile '+version;
+// The protected data and browser profile are bound to this original install path.
+export const profileFolder='Test Profile 2.44.3';
 export const home=path.dirname(fileURLToPath(import.meta.url));
 const preload=path.join(home,'demo-preload.mjs');
 const profileFile=path.join(home,'profile.json');
