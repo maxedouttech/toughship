@@ -4,6 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {classifyReturnTracking} from '../dist/return-labels-core.mjs';
 import {normalizeCarrierBarcode} from '../dist/carrier-barcode-core.mjs';
 import {createOperationsStore} from '../lib/operations.mjs';
+import {buildPackageBoard} from '../lib/package-board.mjs';
 const TRACK='123456789012',PAYLOAD='1002826010780003801700'+TRACK,UPS='1Z999AA10123456784';
 test('only the documented full FedEx FDX1D envelope extracts a tracking number',()=>{
  assert.equal(PAYLOAD.length,34);
@@ -28,4 +29,13 @@ test('the actual custody store normalizes full and human tracking to one return 
  const ops=await createOperationsStore({memory:true}),payload={requestKey:randomUUID(),retailer:'amazon',carrier:'fedex',trackingNumbers:[PAYLOAD],packageCount:1,customerName:'Synthetic scan customer',staff:'Synthetic Alex',returnLabelConfirmed:true};
  const first=await ops.saveReturn(payload),retry=await ops.saveReturn({...payload,trackingNumbers:[']C0'+TRACK+'\r\n']});assert.equal(retry.id,first.id);assert.deepEqual(first.trackingNumbers,[TRACK]);assert.equal(ops.read().intakes.length,1);assert.equal(ops.read().audit.length,1);
  await assert.rejects(ops.saveReturn({...payload,requestKey:randomUUID(),trackingNumbers:[TRACK]}),{code:'DUPLICATE_DROPOFF'});
+});
+test('saved returns and the package board find the exact box from a full scanner payload',async()=>{
+ const ops=await createOperationsStore({memory:true});
+ const row=await ops.saveReturn({requestKey:randomUUID(),retailer:'amazon',carrier:'fedex',trackingNumbers:[TRACK],packageCount:1,customerName:'Synthetic scan customer',staff:'Synthetic Alex',returnLabelConfirmed:true});
+ const lookups=[query=>ops.list({query,returnsOnly:true,includeClosed:true}).records.map(record=>record.id),query=>buildPackageBoard({query,operations:ops.read()}).records.map(record=>record.sourceId)];
+ for(const lookup of lookups){
+  for(const query of [PAYLOAD,']C0'+PAYLOAD,']C1'+TRACK,'1234-5678-9012','scan customer'])assert.deepEqual(lookup(query),[row.id],query);
+  for(const query of [']Q1'+PAYLOAD,'101'+PAYLOAD.slice(3),'1002826010780003801700123456789019'])assert.deepEqual(lookup(query),[],query);
+ }
 });

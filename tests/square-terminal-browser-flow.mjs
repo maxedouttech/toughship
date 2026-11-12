@@ -52,6 +52,10 @@ async page=>{
     await control('register-square-start').click();
     await page.getByText('Square Terminal payment: $7.97',{exact:true}).waitFor({state:'visible'});
     check(await page.getByText('PAID',{exact:true}).isVisible(),'A verified Square payment opens a paid ShipSimple receipt');
+    const cardReceipt=page.getByRole('link',{name:'Open Square card receipt',exact:true});
+    check(await page.getByText('Card: Visa ending in 4242',{exact:true}).isVisible()&&
+      await cardReceipt.getAttribute('href')==='https://squareup.com/receipt/preview/SampleCardReceipt'&&
+      await cardReceipt.getAttribute('rel')==='noopener noreferrer','The saved receipt shows masked card details and the verified customer receipt link');
     await page.getByText('Return or refund items',{exact:true}).click();
     check(!await page.getByRole('button',{name:'Record cash refund',exact:true}).isVisible(),'A Square receipt offers a card refund, never a cash refund');
     await page.getByLabel(/Sample service — quantity to return/).fill('1');
@@ -62,6 +66,31 @@ async page=>{
     await page.getByRole('button',{name:'Check card refund',exact:true}).click();
     await page.getByText('Card refund confirmed',{exact:true}).waitFor();
     check(await page.getByText('Square confirmed $7.97 to the original card.',{exact:true}).isVisible(),'The confirmed refund does not instruct staff to return cash');
+
+    await page.getByRole('button',{name:'View updated receipt',exact:true}).click();
+    await page.getByRole('button',{name:'New sale',exact:true}).click();
+    await page.getByText('Add a service or one-time charge',{exact:true}).click();
+    await control('register-service-name').fill('Held sale test');
+    await control('register-service-price').fill('7.97');
+    await page.getByRole('button',{name:'Add charge',exact:true}).click();
+    await control('register-square-start').click();
+    await control('register-square-status').filter({hasText:'The payment needs a check'}).waitFor();
+    check(!await control('register-pay-cash').isVisible(),'A timeout keeps the original sale held against a second payment');
+    page.once('dialog',dialog=>dialog.accept());
+    await control('register-square-leave-held').click();
+    await page.getByText('Ready for the next customer',{exact:true}).waitFor();
+    check(!await control('register-square-start').isVisible()&&
+      await page.getByText('Check the original payment in Unfinished sales',{exact:true}).isVisible(),
+      'Leaving a held sale opens a separate empty sale while reserving the card reader for the original payment');
+    await page.getByRole('button',{name:'Unfinished sales',exact:true}).click();
+    await page.locator('.register-draft-row').filter({hasText:'Held sale test'}).getByRole('button',{name:'Check card payment',exact:true}).click();
+    await control('register-square-terminal').getByText('Owner review',{exact:true}).click();
+    await control('register-square-recovery-payment').fill('FixturePayment3');
+    await control('register-square-recover').click();
+    await control('unlock-pin').fill('824691');
+    await control('unlock-form').getByRole('button',{name:'Unlock settings',exact:true}).click();
+    await page.getByText('Square Terminal payment: $7.97',{exact:true}).waitFor();
+    check(await page.getByText('PAID',{exact:true}).isVisible(),'Owner verification reopens the exact original sale as paid');
     check(errors.length===0&&outside.length===0,'No uncaught errors or browser requests outside the fixture');
     return {passed:true,checks};
   }catch(error){return {passed:false,checks,error:error.message+' '+(await control('register-message').textContent({timeout:1000}).catch(()=>'')),errors,outside};}

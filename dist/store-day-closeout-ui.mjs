@@ -160,13 +160,14 @@ export function initStoreDayCloseout({api, getContext, openBookkeeping, onUnlock
 
     const grid = el('div', undefined, 'sdc-grid');
     grid.append(drawers, square);
-    if (data.stripe?.paymentCount || data.stripe?.pendingPayments) {
-      const stripe = card('Stripe payments', 'register', localOnly ? 'Stripe payment totals saved in ShipSimple for this date.' : 'Review refunds and deposits in Stripe Dashboard.');
-      stripe.append(amounts([['Recorded Stripe sales', data.stripe.paymentsCents]]));
+    if (data.stripe?.paymentCount || data.stripe?.pendingPayments || data.stripe?.refundCount || data.stripe?.pendingRefunds) {
+      const stripe = card('Stripe payments', 'register', localOnly ? 'Stripe payment and refund totals saved in ShipSimple for this date.' : 'Compare these saved totals and deposits in Stripe Dashboard.');
+      stripe.append(amounts([['Recorded Stripe sales', data.stripe.paymentsCents],['Recorded Stripe refunds',data.stripe.refundsCents??0]]));
       if (data.stripe.pendingPayments) {
         const count = data.stripe.pendingPayments;
         stripe.append(el('p', `Still to check in Unfinished sales: ${count} ${count === 1 ? 'payment' : 'payments'}.`, 'sdc-attention'));
       }
+      if(data.stripe.pendingRefunds)stripe.append(el('p',`Still to check in Saved sales: ${data.stripe.pendingRefunds} ${data.stripe.pendingRefunds===1?'refund':'refunds'}.`,'sdc-attention'));
       grid.append(stripe);
     }
     if (data.carrier) {

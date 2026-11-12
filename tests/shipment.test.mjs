@@ -7,3 +7,10 @@ test('server uses the protected store origin and converts packed weight without 
 test('automatic requests require city/state, and reject options without comparable support',()=>{for(const bad of [{destinationCity:''},{destinationState:''},{addressType:'poBox'},{packaging:'carrier'},{signature:'unknown'},{declaredValue:'1.001'}])assert.throws(()=>normalizeShipment({...p,...bad},settings));});
 test('international goods require actual customs details and manufacture country',()=>{const intl={...p,country:'CA',destination:'M5V 2T6',destinationCity:'Toronto',destinationState:'ON',customsConfirmed:true,contents:'Cotton shirts',customsValue:'45.50',manufactureCountry:'VN'};assert.equal(normalizeShipment(intl,settings).contents.valueCents,4550);for(const bad of [{customsConfirmed:false},{contents:''},{customsValue:'0'},{manufactureCountry:''}])assert.throws(()=>normalizeShipment({...intl,...bad},settings));});
 test('invalid or unconfigured pricing never becomes a rate request',()=>{assert.throws(()=>normalizeShipment(p,{configured:false}));assert.throws(()=>validateSettings({...settings,markupPercent:'-1'}));assert.throws(()=>validateSettings({...settings,flatFee:'0.001'}));assert.throws(()=>validateSettings({...settings,origin:{...settings.origin,state:'California'}}));});
+test('store settings preserve an optional suite and still require a valid first address line',()=>{
+ const validate=streetLines=>validateSettings({...settings,origin:{...settings.origin,streetLines}}).origin.streetLines;
+ assert.deepEqual(validate(['123 Test St',' Suite 204 ']),['123 Test St','Suite 204']);
+ assert.deepEqual(validate(['123 Test St','']),['123 Test St']);
+ assert.throws(()=>validate(['','Suite 204']),error=>Boolean(error.errors?.originStreet));
+ assert.throws(()=>validate(['123 Test St','Suite <204>']),error=>Boolean(error.errors?.originStreetUnit));
+});

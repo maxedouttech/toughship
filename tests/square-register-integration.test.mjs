@@ -21,13 +21,23 @@ const locationId='QA_SQUARE_LOCATION',deviceId='QA_SQUARE_DEVICE',accessToken='q
 const taxRules=Object.fromEntries(['products','packing','postage','services'].map(key=>[key,{exempt:true}]));
 
 async function fixture(t,{paired=true,appRegister=false}={}){
+ let clockOffset=0;
+ const now=()=>Date.now()+clockOffset;
  const store=createMemoryStore(paired?{squareTerminal:{id:randomUUID(),accessToken,locationId,locationName:'Example',devices:{[PRIMARY_STATION_ID]:{deviceId,name:'Front Square Terminal'}}}}:{});
- const security=createSecurity({store}),register=await createRegisterStore({memory:true});
+ const security=createSecurity({store}),register=await createRegisterStore({memory:true,now});
  await security.setupManager('824691');
  await register.configure({requestId:randomUUID(),expectedRevision:0,acceptChecks:true,taxRules});
  const itemId=randomUUID();
  await register.saveCatalog({requestId:randomUUID(),expectedRevision:0,items:[{id:itemId,name:'Sample box',category:'products',unitPriceCents:797,trackStock:true,stockQuantity:1,active:true}]});
  const calls=[],checkouts=new Map(),refunds=new Map(),options={loseReply:false,approved:false,timedOut:false,wrongTotal:false,refundStatus:'PENDING'};
+ function paymentRecord(id,checkout){
+  const money=options.wrongTotal?{amount:1,currency:'USD'}:checkout.amount_money;
+  const related=[...refunds.values()].filter(row=>row.payment_id===id);
+  const refunded=related.filter(row=>row.status==='COMPLETED').reduce((n,row)=>n+row.amount_money.amount,0);
+  const net={currency:'USD',amount:money.amount-refunded};
+  return {id,reference_id:checkout.reference_id,terminal_checkout_id:checkout.id,location_id:locationId,status:options.recoveryPaymentStatus||'COMPLETED',source_type:'CARD',amount_money:net,total_money:net,
+   refund_ids:related.map(row=>row.id),refunded_money:{currency:'USD',amount:refunded},version_token:'PaymentVersion'+related.length};
+ }
  const provider=async(input,init={})=>{
   const url=new URL(input),method=init.method||'GET',sandbox=url.hostname==='connect.squareupsandbox.com',path=url.pathname;
   assert.ok(sandbox||url.hostname==='connect.squareup.com');
@@ -65,20 +75,24 @@ async function fixture(t,{paired=true,appRegister=false}={}){
    const id=path.split('/').at(-1),refund=[...refunds.values()].find(row=>row.id===id);
    assert.ok(refund);return Response.json({refund});
   }
+  if(path==='/v2/payments'){
+   assert.equal(url.searchParams.get('location_id'),locationId);
+   assert.ok(Number.isFinite(Date.parse(url.searchParams.get('begin_time'))));
+   const payments=options.recoveryPaymentStatus?[...checkouts.values()].map(checkout=>paymentRecord('Payment'+checkout.id,checkout)):[];
+   if(options.competingPayment&&payments.length)payments.push({...payments[0],id:'ConflictingPayment'});
+   return Response.json({payments});
+  }
   if(path.startsWith('/v2/payments/')){
    const id=path.split('/').at(-1),checkout=checkouts.get(id.replace('Payment',''));
-   const money=options.wrongTotal?{amount:1,currency:'USD'}:checkout.amount_money;
-   const related=[...refunds.values()].filter(row=>row.payment_id===id);
-   const refunded=related.filter(row=>row.status==='COMPLETED').reduce((n,row)=>n+row.amount_money.amount,0);
-   const net={currency:'USD',amount:money.amount-refunded};
-   return Response.json({payment:{id,reference_id:checkout.reference_id,terminal_checkout_id:checkout.id,location_id:locationId,status:'COMPLETED',source_type:'CARD',amount_money:net,total_money:net,
-    refund_ids:related.map(row=>row.id),refunded_money:{currency:'USD',amount:refunded},version_token:'PaymentVersion'+related.length}});
+   if(!checkout)return Response.json({errors:[{code:'NOT_FOUND'}]},{status:404});
+   if(options.onReadPayment)await options.onReadPayment();
+   return Response.json({payment:paymentRecord(id,checkout)});
   }
   const checkout=checkouts.get(path.split('/')[4]);assert.ok(checkout);
   if(path.endsWith('/cancel'))return Response.json({checkout:{...checkout,status:'CANCELED',cancel_reason:'SELLER_CANCELED'}});
-  return Response.json({checkout:{...checkout,...(options.approved?{status:'COMPLETED',payment_ids:['Payment'+checkout.id]}:options.timedOut?{status:'CANCELED',cancel_reason:'TIMED_OUT'}:{})}});
+  return Response.json({checkout:{...checkout,...(options.approved?{status:'COMPLETED',payment_ids:['Payment'+checkout.id]}:options.timedOut?{status:'CANCELED',cancel_reason:'TIMED_OUT',updated_at:options.timedOutAt}:{})}});
  };
- const api=createApi({store,security,registerStore:appRegister?undefined:register,fetchImpl:provider,paymentLedger:fixturePaymentLedger});
+ const api=createApi({store,security,registerStore:appRegister?undefined:register,fetchImpl:provider,now,paymentLedger:fixturePaymentLedger});
  const server=await createAppServer({store,security,apiHandler:api});server.listen(0,'127.0.0.1');await once(server,'listening');
  t.after(async()=>{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await server.closeResources();});
  const origin='http://127.0.0.1:'+server.address().port;
@@ -91,7 +105,7 @@ async function fixture(t,{paired=true,appRegister=false}={}){
  async function ok(...args){const result=await call(...args);assert.equal(result.status,200,JSON.stringify(result.json));return result.json;}
  async function openCart(){const cart=await ok(reg+'carts',{requestId:randomUUID()});return ok(reg+'carts/'+cart.id+'/lines',{requestId:randomUUID(),expectedRevision:cart.revision,itemId,quantity:1});}
  await ok('/api/session');
- return {call,ok,openCart,store,register,options,calls,checkouts,refunds,itemId};
+ return {call,ok,openCart,store,register,options,calls,checkouts,refunds,itemId,now,advance:ms=>{clockOffset+=ms;}};
 }
 
 test('Square pays the saved mailbox charge once and blocks a competing cash payment or waiver while waiting',async t=>{
@@ -251,6 +265,92 @@ test('Lost checkout replies, timeouts and a mismatched payment keep the exact ca
  await f.ok('/api/unlock',{pin:'824691'});
  const refund=await f.call(reg+'sales/'+saved.receipt.id+'/refunds',{requestId:randomUUID(),method:'cash',lines:[{lineId:saved.receipt.lines[0].id,quantity:1}],reason:'Sample refund'});
  assert.equal(refund.json.code,'REGISTER_SQUARE_REFUND_REQUIRED');
+});
+
+async function startTimedOutSquarePayment(f){
+ const cart=await f.openCart(),root=reg+'carts/'+cart.id;
+ const started=await f.ok(root+'/square/start',{requestId:randomUUID(),expectedRevision:cart.revision,expectedTotalCents:797});
+ const attemptId=started.squarePayment.id;
+ f.options.timedOut=true;
+ f.options.timedOutAt=new Date(f.now()).toISOString();
+ assert.equal((await f.ok(root+'/square/status',{attemptId})).squarePayment.status,'review');
+ return {cart,root,attemptId};
+}
+
+test('Square timeout with no matching payment stays held even after owner review',async t=>{
+ const f=await fixture(t),{cart,root,attemptId}=await startTimedOutSquarePayment(f);
+ const request={cartId:cart.id,attemptId};
+ assert.equal((await f.call(setup+'recover',request)).status,401);
+ await f.ok('/api/unlock',{pin:'824691'});
+ f.advance(180_000);
+ const result=await f.ok(setup+'recover',request);
+ assert.equal(result.squarePayment.status,'review');
+ assert.match(result.message,/has not confirmed/);
+ assert.equal(f.register.publicState().saleCount,0);
+ assert.equal((await f.call(root+'/pay',{requestId:randomUUID(),expectedRevision:result.cart.revision,tenderedCents:797})).json.code,'REGISTER_SQUARE_PAYMENT_ACTIVE');
+ assert.equal(f.checkouts.size,1);
+});
+
+test('Owner recovers a matching completed Square payment while its checkout still shows timeout',async t=>{
+ const f=await fixture(t),{cart,attemptId}=await startTimedOutSquarePayment(f);
+ await f.ok('/api/unlock',{pin:'824691'});
+ f.options.recoveryPaymentStatus='COMPLETED';
+ const request={cartId:cart.id,attemptId};
+ const unrelated=await f.ok(setup+'recover',{...request,paymentId:'UnrelatedPayment'});
+ assert.equal(unrelated.squarePayment.status,'review');
+ assert.equal(f.register.publicState().saleCount,0);
+ const result=await f.ok(setup+'recover',{...request,paymentId:'PaymentCheckout1'});
+ assert.equal(result.squarePayment.status,'paid');
+ assert.equal(result.receipt.payment.paymentId,'PaymentCheckout1');
+ assert.equal(result.receipt.totalCents,797);
+ assert.equal((await f.ok(setup+'recover',request)).receipt.id,result.receipt.id);
+ assert.equal(f.register.snapshot().carts[cart.id].squareRecoveryHistory.length,1);
+ assert.equal(f.register.snapshot().carts[cart.id].squareRecoveryHistory[0].providerStatus,'COMPLETED');
+ assert.equal(f.register.publicState().saleCount,1);
+ assert.equal(f.checkouts.size,1);
+});
+
+test('A stable Square timeout releases the hold only with a verified final failed payment',async t=>{
+ const f=await fixture(t),{cart,root,attemptId}=await startTimedOutSquarePayment(f);
+ await f.ok('/api/unlock',{pin:'824691'});
+ const request={cartId:cart.id,attemptId,paymentId:'PaymentCheckout1'};
+ f.options.recoveryPaymentStatus='FAILED';
+ assert.equal((await f.ok(setup+'recover',request)).squarePayment.status,'review');
+ f.advance(180_000);
+ f.options.competingPayment=true;
+ assert.equal((await f.ok(setup+'recover',request)).squarePayment.status,'review');
+ f.options.competingPayment=false;
+ const recovered=await f.ok(setup+'recover',request);
+ assert.equal(recovered.squarePayment.status,'canceled');
+ assert.equal(recovered.cart.squareRecoveryHistory,undefined);
+ const [entry]=f.register.snapshot().carts[cart.id].squareRecoveryHistory;
+ assert.equal(entry.attemptId,attemptId);
+ assert.equal(entry.checkoutId,'Checkout1');
+ assert.equal(entry.paymentId,'PaymentCheckout1');
+ assert.equal(entry.providerStatus,'FAILED');
+ assert.equal(entry.amountCents,797);
+ assert.equal(entry.stationId,PRIMARY_STATION_ID);
+ assert.equal(entry.actor.kind,'owner');
+ assert.equal(f.register.publicState().saleCount,0);
+ assert.equal(f.register.catalog().items[0].stockQuantity,1);
+ assert.equal((await f.ok(root+'/pay',{requestId:randomUUID(),expectedRevision:recovered.cart.revision,tenderedCents:797})).totalCents,797);
+ assert.deepEqual(f.register.snapshot().carts[cart.id].squareRecoveryHistory,[entry]);
+ assert.equal(f.checkouts.size,1);
+});
+
+test('Square owner lock during provider verification keeps the held sale intact',async t=>{
+ const f=await fixture(t),{cart,root,attemptId}=await startTimedOutSquarePayment(f);
+ await f.ok('/api/unlock',{pin:'824691'});
+ f.options.recoveryPaymentStatus='COMPLETED';
+ let entered,release;
+ const reading=new Promise(resolve=>{entered=resolve;}),paused=new Promise(resolve=>{release=resolve;});
+ f.options.onReadPayment=async()=>{entered();await paused;};
+ const pending=f.call(setup+'recover',{cartId:cart.id,attemptId,paymentId:'PaymentCheckout1'});
+ await reading;
+ try{await f.ok('/api/lock',{});}finally{release();}
+ assert.ok([401,403,409].includes((await pending).status));
+ assert.equal((await f.ok(root)).squarePayment.status,'review');
+ assert.equal(f.register.publicState().saleCount,0);
 });
 
 test('A protected register journal reopens the original Square hold and then commits one paid receipt',async t=>{

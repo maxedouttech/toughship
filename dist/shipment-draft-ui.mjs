@@ -16,7 +16,7 @@ export function initShipmentDraftUI({api,getContext=()=>({}),onAnnounce=()=>{},c
  const section=node('section',undefined,'shipment-draft-bar'),summary=node('div',undefined,'shipment-draft-summary'),status=node('span','', 'shipment-draft-status'),message=node('p','', 'shipment-draft-message'),actions=node('div',undefined,'shipment-draft-actions'),list=node('div',undefined,'shipment-draft-list');
  section.id='shipment-draft';section.setAttribute('aria-label','Unfinished shipment');status.id='shipment-draft-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');summary.append(icon('save',21),status);section.append(summary,message,actions,list);section.hidden=true;
  const anchor=document.querySelector('.intro');if(anchor)anchor.after(section);else document.querySelector('main')?.prepend(section);
- const suspended=new Map(),listeners=[],linkedInert=new Map();let person=null,client=null,generation=0,timer,task=null,applying=false,dirty=false,savedFingerprint='',drafts=[],messageText='',phase='idle',includeExpired=false,confirmDiscard=null,restored=false,destroyed=false,unsavedOffer=null,overwriteOffer=null,completion=null,savedShipmentId=null,linkedOffer=null;
+ const suspended=new Map(),listeners=[],linkedInert=new Map();let person=null,client=null,generation=0,timer,task=null,releaseEditor=null,applying=false,dirty=false,savedFingerprint='',drafts=[],messageText='',phase='idle',includeExpired=false,confirmDiscard=null,restored=false,destroyed=false,unsavedOffer=null,overwriteOffer=null,completion=null,savedShipmentId=null,linkedOffer=null;
  const listen=(target,event,handler,options)=>{target.addEventListener(event,handler,options);listeners.push(()=>target.removeEventListener(event,handler,options));};
  const context=()=>getContext()||{},liveKey=()=>person?.key||null,current=()=>client?.current(),isCurrent=(seq,key)=>!destroyed&&seq===generation&&key===liveKey();
  const capture=()=>validateShipmentDraftData({...getShipmentDraftInput(),...(savedShipmentId?{pendingSavedShipmentId:savedShipmentId}:{})});
@@ -26,15 +26,15 @@ export function initShipmentDraftUI({api,getContext=()=>({}),onAnnounce=()=>{},c
  function render(){
   if(linkedOffer){for(const el of document.querySelectorAll('#package-form,#customer-sender,.people-recipient'))if(!linkedInert.has(el)){linkedInert.set(el,el.inert);el.inert=true;}}else if(linkedInert.size){for(const[el,wasInert]of linkedInert)el.inert=wasInert;linkedInert.clear();}
   section.hidden=!person||phase==='idle'&&!dirty&&!drafts.length&&!restored&&!unsavedOffer&&!messageText;if(section.hidden)return;
-  section.dataset.state=phase;status.textContent=['saving','editing'].includes(phase)?'Saving…':phase==='saved'?'Draft saved':phase==='unavailable'?'Saved drafts unavailable':phase==='unsaved'||dirty?'Your latest typing is not saved yet':restored?'Shipment details restored':'Continue your shipment';
+  section.dataset.state=phase;status.textContent=releaseEditor?'Switching shipments…':['saving','editing'].includes(phase)?'Saving…':phase==='saved'?'Draft saved':phase==='unavailable'?'Saved drafts unavailable':phase==='unsaved'||dirty?'Your latest typing is not saved yet':restored?'Shipment details restored':'Continue your shipment';
   const guidance=restored?'Check the details, then get current prices. Earlier prices are reference only.'
     :phase==='saved'?'Moving registers? Sign in there with your PIN and choose Continue here.'
     :drafts.length?'Choose an unfinished shipment to pick up where you left off.'
     :'Your shipment details save as you type.';
-  message.textContent=messageText||guidance;message.hidden=!message.textContent;actions.replaceChildren();list.replaceChildren();
+  message.textContent=releaseEditor?'The form will reopen when the shipment loads.':messageText||guidance;message.hidden=!message.textContent;actions.replaceChildren();list.replaceChildren();
   if(confirmDiscard){message.textContent='Discard this unfinished shipment? Saved sales, postage and labels are kept.';actions.append(button('Keep draft',()=>{confirmDiscard=null;render();}),button('Discard draft',()=>void discard(confirmDiscard),{destructive:true}));return;}
   if(linkedOffer){message.textContent=linkedOffer.missing?'The original saved shipment could not be found. Review its typing only if you have checked Shipment history.':'This shipment already has a saved record. Open that record to continue with its payment and labels.';actions.append(button('Open saved shipment',()=>void run(openLinkedShipment),{primary:true}),button('Start a new shipment',startNewAfterLinked));if(linkedOffer.missing)actions.append(button('Review earlier typing',()=>void run(async()=>{const offer=linkedOffer,seq=generation,key=liveKey(),target=client;if(!target.current().draft){await target.list({includeExpired:true});if(!isCurrent(seq,key))return;await target.claim(offer.row,{confirmed:true,resumeExpired:offer.row.expired===true});if(!isCurrent(seq,key))return;}const {pendingSavedShipmentId:oldReference,...data}=offer.data;linkedOffer=null;savedShipmentId=null;apply(data);dirty=true;phase='unsaved';schedule();render();})));actions.append(button('Discard typing draft',()=>{confirmDiscard=linkedOffer.row||current()?.draft;render();},{destructive:true}));return;}
-  if(overwriteOffer){message.textContent='There are already shipment details on this screen. Save this work and switch to the other draft?';actions.append(button('Keep working here',()=>{overwriteOffer=null;render();}),button('Save & switch shipment',()=>{const offer=overwriteOffer;overwriteOffer=null;void run(async()=>{await saveNow();await continueDraft(offer,{allowReplace:true});});}));return;}
+  if(overwriteOffer){message.textContent='There are already shipment details on this screen. Save this work and switch to the other draft?';actions.append(button('Keep working here',()=>{overwriteOffer=null;render();}),button('Save & switch shipment',()=>{const offer=overwriteOffer;overwriteOffer=null;void run(()=>switchDraft(offer,{saveFirst:true}));}));return;}
   if(unsavedOffer){message.textContent='Your last typing on this register was not confirmed saved. It is still available while this app stays open.';actions.append(button('Continue latest typing',()=>void resumeMemory(),{primary:true}),button('Use saved draft instead',()=>{unsavedOffer=null;render();}));return;}
   if(current()?.pending&&!current()?.blocked){actions.append(button('Check draft save',()=>void run(resolvePending),{primary:true}));}
   else if(phase==='unsaved'||phase==='conflict')actions.append(button('Show latest draft',()=>void run(()=>loadDrafts({review:true})),{primary:true}));
@@ -42,7 +42,7 @@ export function initShipmentDraftUI({api,getContext=()=>({}),onAnnounce=()=>{},c
   if(restored&&!current()?.pending&&!current()?.blocked&&phase!=='conflict')actions.append(button('Check details & get current prices',()=>{restored=false;messageText='';reviewRecoveredShipment();render();},{primary:true}));
   if(current()?.draft)actions.append(button('Discard draft',()=>{confirmDiscard=current().draft;render();},{destructive:true}));
   const offered=drafts.filter(row=>row.id!==current()?.draft?.id);
-  for(const row of offered){const item=node('div',undefined,'shipment-draft-row'),description=node('div');item.dataset.draftId=row.id;let when;try{when=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(row.updatedAt));}catch{when='Earlier';}description.append(node('strong',row.expired?'Older unfinished shipment':'Unfinished shipment'),node('span',`${when} · ${row.stationName||'This store'}`));item.append(description,button(row.stationId&&row.stationId!==context().state?.station?.id?'Continue here':'Continue shipment',()=>void run(()=>continueDraft(row)),{primary:!current()?.draft}),button('Discard',()=>{confirmDiscard=row;render();},{destructive:true}));list.append(item);}
+  for(const row of offered){const item=node('div',undefined,'shipment-draft-row'),description=node('div');item.dataset.draftId=row.id;let when;try{when=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(row.updatedAt));}catch{when='Earlier';}description.append(node('strong',row.expired?'Older unfinished shipment':'Unfinished shipment'),node('span',`${when} · ${row.stationName||'This store'}`));item.append(description,button(row.stationId&&row.stationId!==context().state?.station?.id?'Continue here':'Continue shipment',()=>void run(()=>switchDraft(row)),{primary:!current()?.draft}),button('Discard',()=>{confirmDiscard=row;render();},{destructive:true}));list.append(item);}
   if(!includeExpired)actions.append(button('Older drafts',()=>void run(()=>loadDrafts({expired:true}))));
  }
  function failure(error,{typing=false}={}){
@@ -62,11 +62,11 @@ export function initShipmentDraftUI({api,getContext=()=>({}),onAnnounce=()=>{},c
   if(['complete','discard'].includes(action)){savedShipmentId=null;linkedOffer=null;dirty=false;restored=false;phase='idle';messageText='';suspended.delete(person.id);if(action==='discard'){applying=true;try{clearShipmentDraftInput();finishShipmentDraftRestore({recovered:false});}finally{applying=false;}}savedFingerprint=fingerprint(capture());render();return true;}
   const row=current()?.draft;if(row?.data){savedFingerprint=fingerprint(row.data);dirty=fingerprint(capture())!==savedFingerprint;}else dirty=hasShipmentDraftWork(capture());phase=dirty?'editing':'saved';messageText='';if(!dirty)suspended.delete(person.id);else schedule();render();return true;
  }
- async function saveNow(frozenTyping){
+ async function saveNow(){
   clearTimeout(timer);if(linkedOffer)return !dirty;if(!person||applying)return false;
   const seq=generation,key=liveKey(),target=client;
   if(target.current().pending){await resolvePending();if(!isCurrent(seq,key))return false;}
-  const data=frozenTyping||capture(),fp=fingerprint(data);if(fp===savedFingerprint&&!dirty)return true;if(!hasShipmentDraftWork(data)&&!target.current().draft){dirty=false;phase='idle';render();return true;}
+  const data=capture(),fp=fingerprint(data);if(fp===savedFingerprint&&!dirty)return true;if(!hasShipmentDraftWork(data)&&!target.current().draft){dirty=false;phase='idle';render();return true;}
   if(target.current().blocked)throw Object.assign(Error('Show the latest saved draft before continuing.'),{status:409});
   phase='saving';render();if(!target.current().epoch)await target.list();if(!isCurrent(seq,key))return false;
   if(!target.current().draft)await target.claim();if(!isCurrent(seq,key))return false;
@@ -82,6 +82,24 @@ export function initShipmentDraftUI({api,getContext=()=>({}),onAnnounce=()=>{},c
  function apply(data){applying=true;try{savedShipmentId=data.pendingSavedShipmentId||null;suspendShipmentDraftPrices();const warnings=applyShipmentDraftInput(data,{recovered:true});finishShipmentDraftRestore({recovered:true});restored=true;messageText=warnings.join(' ');return capture();}finally{applying=false;}}
  function startNewAfterLinked(){if(!linkedOffer)return;const row=linkedOffer.row||current()?.draft;if(row&&!drafts.some(item=>item.id===row.id)){const {data:privateData,...metadata}=row;drafts.unshift(metadata);}client.reset();savedShipmentId=null;linkedOffer=null;completion=null;applying=true;try{clearShipmentDraftInput();finishShipmentDraftRestore({recovered:false});}finally{applying=false;}savedFingerprint='';dirty=false;restored=false;phase='idle';messageText='Ready for a new shipment. The earlier saved shipment is kept.';render();}
  async function openLinkedShipment(){if(!linkedOffer)return false;const seq=generation,key=liveKey();if(typeof onOpenSavedShipment!=='function'){announce('Open Shipment history to continue the original saved shipment. This typing stays saved.');return false;}try{await onOpenSavedShipment(linkedOffer.data.pendingSavedShipmentId);if(!isCurrent(seq,key))return false;messageText='The original saved shipment was opened. Its payment and label status stay with that record.';return true;}catch(error){if(!isCurrent(seq,key))return false;if(error.status===404||/_NOT_FOUND$/.test(error.code||'')){linkedOffer.missing=true;render();return false;}throw error;}}
+ async function switchDraft(row,{saveFirst=false}={}){
+  const seq=generation,key=liveKey(),editor=[...document.querySelectorAll('.counter-layout,#counter-intake')];
+  const editable=editor.filter(element=>!element.inert);
+  for(const element of editable)element.inert=true;
+  const release=()=>{if(releaseEditor!==release)return;releaseEditor=null;for(const element of editable)element.inert=false;};
+  releaseEditor=release;
+  render();
+  let switched=false;
+  try{
+   if(saveFirst&&!await saveNow())return false;
+   if(!isCurrent(seq,key))return false;
+   switched=await continueDraft(row,{allowReplace:saveFirst});
+   return switched;
+  }finally{
+   release();
+   if(switched&&restored&&isCurrent(seq,key))document.querySelector('#counter-sender-name,#destinationStreet')?.focus({preventScroll:true});
+  }
+ }
  async function continueDraft(row,{allowReplace=false,memory=null}={}){
   if(!person||!restoreAllowed())return false;
   if(!allowReplace&&hasShipmentDraftWork(capture())){overwriteOffer=row;render();return false;}
@@ -89,7 +107,7 @@ export function initShipmentDraftUI({api,getContext=()=>({}),onAnnounce=()=>{},c
   if(prior&&prior.id!==row.id&&!drafts.some(item=>item.id===prior.id)){const {data:privateData,...metadata}=prior;drafts.unshift(metadata);}
   const data=memory||reply.draft.data;if(!data){phase='saved';messageText='This draft has no saved typing yet. Enter the shipment details below.';render();return true;}
   if(data.pendingSavedShipmentId){linkedOffer={data,row:reply.draft,missing:false};savedShipmentId=data.pendingSavedShipmentId;savedFingerprint=fingerprint(reply.draft.data);dirty=false;phase='saved';unsavedOffer=null;render();return true;}
-  const applied=apply(data);savedFingerprint=fingerprint(reply.draft.data);dirty=fingerprint(applied)!==savedFingerprint;phase=dirty?'unsaved':'saved';drafts=drafts.filter(item=>item.id!==row.id);unsavedOffer=null;if(dirty)schedule();document.querySelector('#counter-sender-name,#destinationStreet')?.focus({preventScroll:true});render();return true;
+  const applied=apply(data);savedFingerprint=fingerprint(reply.draft.data);dirty=fingerprint(applied)!==savedFingerprint;phase=dirty?'unsaved':'saved';drafts=drafts.filter(item=>item.id!==row.id);unsavedOffer=null;if(dirty)schedule();if(!releaseEditor)document.querySelector('#counter-sender-name,#destinationStreet')?.focus({preventScroll:true});render();return true;
  }
  async function resumeMemory(){
   const memory=unsavedOffer;if(!memory||!restoreAllowed())return;await run(async()=>{const seq=generation,key=liveKey(),target=client,listing=await loadDrafts();if(!isCurrent(seq,key))return false;const row=listing?.drafts?.find(item=>item.id===memory.draftId);if(row&&memory.revision!==null&&row.revision>memory.revision){unsavedOffer=null;announce('A newer version was saved elsewhere. Continue that saved shipment first. Your earlier typing stays in this app.');return false;}
@@ -98,9 +116,9 @@ export function initShipmentDraftUI({api,getContext=()=>({}),onAnnounce=()=>{},c
  async function discard(row){
   await run(async()=>{if(!row)return;const seq=generation,key=liveKey(),active=current()?.draft?.id===row.id,target=active?client:createWorkDraftClient({api,kind:'shipment',identity:liveKey});if(!active){await target.list({includeExpired:row.expired===true});if(!isCurrent(seq,key))return;await target.claim(row,{confirmed:true,resumeExpired:row.expired===true});}else if(target.current().pending)await resolvePending();if(!isCurrent(seq,key))return;await target.discard();if(!isCurrent(seq,key))return;confirmDiscard=null;drafts=drafts.filter(item=>item.id!==row.id);const wasLinked=linkedOffer?.row?.id===row.id;if(active||wasLinked){linkedOffer=null;savedShipmentId=null;suspended.delete(person.id);applying=true;try{clearShipmentDraftInput();finishShipmentDraftRestore({recovered:false});}finally{applying=false;}savedFingerprint='';dirty=false;restored=false;phase='idle';messageText='Draft discarded. Ready for a new shipment.';}else messageText='The older draft was discarded. Your current shipment stays here.';render();});
  }
- async function flush(){clearTimeout(timer);const seq=generation,key=liveKey(),data=person?capture():null;if(task)await task;if(!isCurrent(seq,key))return false;if(!person)return true;return run(()=>saveNow(data));}
+ async function flush(){clearTimeout(timer);const seq=generation,key=liveKey();if(task)await task;if(!isCurrent(seq,key))return false;if(!person)return true;return run(saveNow);}
  function switchPerson(next){
-  if(next?.key===person?.key)return;remember();generation++;clearTimeout(timer);client?.reset();task=null;person=next;drafts=[];savedFingerprint='';dirty=false;restored=false;confirmDiscard=null;overwriteOffer=null;unsavedOffer=null;includeExpired=false;phase='idle';messageText='';completion=null;savedShipmentId=null;linkedOffer=null;
+  if(next?.key===person?.key)return;remember();generation++;clearTimeout(timer);releaseEditor?.();client?.reset();task=null;person=next;drafts=[];savedFingerprint='';dirty=false;restored=false;confirmDiscard=null;overwriteOffer=null;unsavedOffer=null;includeExpired=false;phase='idle';messageText='';completion=null;savedShipmentId=null;linkedOffer=null;
   applying=true;try{suspendShipmentDraftPrices();clearShipmentDraftInput();finishShipmentDraftRestore({recovered:false});}finally{applying=false;}
   if(!person){client=null;render();return;}
   client=createWorkDraftClient({api,kind:'shipment',identity:liveKey});client.setFlushHandler(saveNow);unsavedOffer=suspended.get(person.id)||null;void run(()=>loadDrafts());render();
@@ -120,5 +138,5 @@ export function initShipmentDraftUI({api,getContext=()=>({}),onAnnounce=()=>{},c
  // Initial signed-in typing belongs to this employee. Do not erase it merely
  // because the module was attached after the rest of the counter initialized.
  const initial=identityOf(context().state?.staff);if(initial){person=initial;client=createWorkDraftClient({api,kind:'shipment',identity:liveKey});client.setFlushHandler(saveNow);void run(()=>loadDrafts());}else{applying=true;try{clearShipmentDraftInput();finishShipmentDraftRestore({recovered:false});}finally{applying=false;}}
- render();return {flush,refresh:()=>run(()=>loadDrafts()),status:()=>({phase,dirty,restored,draftId:current()?.draft?.id||null}),destroy(){destroyed=true;clearTimeout(timer);client?.reset();for(const stop of listeners)stop();for(const[el,wasInert]of linkedInert)el.inert=wasInert;linkedInert.clear();section.remove();suspended.clear();}};
+ render();return {flush,refresh:()=>run(()=>loadDrafts()),status:()=>({phase,dirty,restored,draftId:current()?.draft?.id||null}),destroy(){destroyed=true;clearTimeout(timer);releaseEditor?.();client?.reset();for(const stop of listeners)stop();for(const[el,wasInert]of linkedInert)el.inert=wasInert;linkedInert.clear();section.remove();suspended.clear();}};
 }

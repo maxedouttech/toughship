@@ -1,6 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createStripeTerminalClient, StripeTerminalError} from '../lib/stripe-terminal.mjs';
+import {createStripeSandboxFetch} from '../scripts/stripe-demo/stripe-sandbox-transport.mjs';
+import {createStripeRegisterFixture, demoStripeRegisterConfig} from '../scripts/stripe-demo/stripe-register-fixture.mjs';
 
 const TEST_KEY = 'rk_test_FixtureValue';
 const LIVE_KEY = 'sk_live_FixtureValue';
@@ -157,7 +159,8 @@ test('Stripe creates a simulated reader only in test mode, then verifies an exac
         assert.equal(params.get('amount'), '1850');
         assert.equal(params.get('currency'), 'usd');
         assert.equal(params.get('capture_method'), 'automatic');
-        assert.deepEqual(params.getAll('payment_method_types[]'), ['card_present']);
+        assert.deepEqual(params.getAll('allowed_payment_method_types[]'), ['card_present']);
+        assert.equal(params.has('payment_method_types[]'), false);
         assert.equal(params.get('metadata[shipsimple_reference]'), expected.referenceId);
         assert.equal(params.get('metadata[shipsimple_reader]'), expected.deviceId);
         assert.equal(params.get('metadata[shipsimple_location]'), expected.locationId);
@@ -194,9 +197,89 @@ test('Stripe creates a simulated reader only in test mode, then verifies an exac
   await client.processIntent(expected);
   assert.equal(calls.filter(call => call.url.pathname.endsWith('/process_payment_intent')).length, 1);
   assert.equal((await client.simulatePayment(expected)).action.status, 'succeeded');
-  assert.deepEqual(await client.verifyPayment(expected), {id, status: 'succeeded', ...binding, paymentId: id});
+  assert.deepEqual(await client.verifyPayment(expected), {
+    id, status: 'succeeded', ...binding, paymentId: id, cardPresentReceipt: {last4: '4242'},
+  });
   const keys = calls.filter(call => call.method === 'POST').map(call => call.key);
   assert.equal(new Set(keys).size, 4);
+});
+
+test('the Stripe demo sends the Endive-compatible sample and refuses the obsolete request and refund writes', async () => {
+  const attemptId = 'a0123456-7890-4123-8123-4567890abcde';
+  const sample = {...expected, amountCents: 100, referenceId: attemptId, idempotencyKey: attemptId};
+  const calls = [];
+  const sandboxFetch = createStripeSandboxFetch(async (url, options) => {
+    calls.push({url, options});
+    return Response.json(intentFixture({
+      amount: 100, metadata: {shipsimple_reference: attemptId, shipsimple_reader: expected.deviceId,
+        shipsimple_location: expected.locationId},
+    }));
+  });
+  const client = createStripeTerminalClient({environment: 'sandbox', accessToken: TEST_KEY, fetchImpl: sandboxFetch});
+  assert.equal((await client.createIntent(sample)).amountCents, 100);
+  const [{url, options}] = calls;
+  assert.equal(options.body.get('allowed_payment_method_types[]'), 'card_present');
+  const obsolete = new URLSearchParams(options.body);
+  obsolete.delete('allowed_payment_method_types[]');
+  obsolete.set('payment_method_types[]', 'card_present');
+  await assert.rejects(sandboxFetch(url, {...options, body: obsolete}), {code: 'STRIPE_DEMO_OUTBOUND_BLOCKED'});
+  await assert.rejects(client.createIntent({...sample, amountCents: 200}), {code: 'STRIPE_TERMINAL_CONNECTION'});
+  await assert.rejects(sandboxFetch('https://api.stripe.com/v1/refunds', options), {code: 'STRIPE_DEMO_OUTBOUND_BLOCKED'});
+  assert.equal(calls.length, 1);
+});
+
+test('the isolated demo reader pays and refunds a sale from its own history without provider requests', async () => {
+  const {accessToken, locationId, devices} = demoStripeRegisterConfig;
+  const deviceId = Object.values(devices)[0].deviceId;
+  let history;
+  const makeClient = () => createStripeTerminalClient({
+    environment: 'production', accessToken,
+    fetchImpl: createStripeRegisterFixture({
+      savedState: history,
+      save: async next => { history = structuredClone(next); },
+      fallback: () => assert.fail('The demo reader sent a real provider request'),
+    }),
+  });
+  let client = makeClient();
+  const referenceId = 'a0123456-7890-4123-8123-4567890abcde';
+  const expected = {deviceId, locationId, referenceId, idempotencyKey: referenceId, amountCents: 777};
+  const {id} = await client.createIntent(expected);
+  const original = {...expected, id};
+  await assert.rejects(client.processIntent(original), {code: 'STRIPE_TERMINAL_UNAVAILABLE'});
+  client = makeClient();
+  const paid = await client.verifyPayment(original, {allowRefunds: true});
+  assert.equal(paid.cardPresentReceipt.applicationName, 'VISA CREDIT');
+  assert.equal(paid.refundedCents, 0);
+  const attemptId = 'b0123456-7890-4123-8123-4567890abcde';
+  const refund = {paymentId: paid.paymentId, chargeId: paid.chargeId, amountCents: 777, attemptId, idempotencyKey: attemptId};
+  const refunded = await client.createRefund(refund);
+  assert.equal(refunded.status, 'succeeded');
+  assert.deepEqual(await client.createRefund(refund), refunded);
+  client = makeClient();
+  assert.deepEqual(await client.findRefund(refund), refunded);
+  assert.equal((await client.verifyPayment(original, {allowRefunds: true})).refundedCents, 777);
+  await assert.rejects(client.verifyPayment(original), {code: 'STRIPE_TERMINAL_PAYMENT_UNVERIFIED'});
+});
+
+test('the demo waiting-reader exercise cancels only its original payment', async () => {
+  const {accessToken, locationId, devices} = demoStripeRegisterConfig;
+  const deviceId = Object.values(devices)[0].deviceId;
+  const client = createStripeTerminalClient({
+    environment: 'production', accessToken,
+    fetchImpl: createStripeRegisterFixture({
+      save: async () => {},
+      fallback: () => assert.fail('The demo reader sent a real provider request'),
+    }),
+  });
+  const referenceId = 'c0123456-7890-4123-8123-4567890abcde';
+  const expected = {deviceId, locationId, referenceId, idempotencyKey: referenceId, amountCents: 778};
+  const {id} = await client.createIntent(expected);
+  const original = {...expected, id};
+  assert.equal((await client.processIntent(original)).action.status, 'in_progress');
+  const cancellation = {...original, idempotencyKey: referenceId + ':1'};
+  assert.equal((await client.cancelReaderAction(cancellation)).action, null);
+  assert.equal((await client.cancelIntent(cancellation)).status, 'canceled');
+  await assert.rejects(client.verifyPayment(original), {code: 'STRIPE_TERMINAL_PAYMENT_UNVERIFIED'});
 });
 
 test('Stripe rejects incorrect payment identity, wrong mode, non-exact or refunded payment proof', async () => {
@@ -219,6 +302,101 @@ test('Stripe rejects incorrect payment identity, wrong mode, non-exact or refund
       assert.ok(error.ambiguous);
       return true;
     });
+  }
+});
+
+test('refund review reads the original charge and strips unneeded Stripe receipt fields', async () => {
+  const hostedReceiptUrl = 'https://pay.stripe.com/receipts/payment/fixture-receipt';
+  const {client} = clientFixture(() => intentFixture({
+    status: 'succeeded', amount_received: expected.amountCents,
+    latest_charge: chargeFixture({
+      amount_refunded: 800, receipt_url: hostedReceiptUrl,
+      payment_method_details: {type: 'card_present', card_present: {
+        last4: '4242', brand: 'visa', fingerprint: 'provider-field-is-never-returned',
+        receipt: {
+          application_preferred_name: 'VISA CREDIT', dedicated_file_name: 'a0000000031010',
+          account_type: 'credit', application_cryptogram: 'unused-private-field',
+        },
+      }},
+    }),
+  }));
+  await assert.rejects(client.verifyPayment(expected), {code: 'STRIPE_TERMINAL_PAYMENT_UNVERIFIED'});
+  const {chargeId, refundedCents, cardPresentReceipt} = await client.verifyPayment(expected, {allowRefunds: true});
+  assert.equal(chargeId, 'ch_FixtureA');
+  assert.equal(refundedCents, 800);
+  assert.deepEqual(cardPresentReceipt, {
+    brand: 'visa', last4: '4242', applicationName: 'VISA CREDIT', aid: 'A0000000031010',
+    accountType: 'credit', hostedReceiptUrl,
+  });
+});
+
+const refundExpected = {
+  paymentId: expected.id, chargeId: 'ch_FixtureA', amountCents: 800,
+  attemptId: 'a0123456-7890-4123-8123-4567890abcde', idempotencyKey: 'stripe-refund-1', refundId: 're_FixtureA',
+};
+
+function refundFixture(overrides = {}) {
+  return {
+    object: 'refund', id: refundExpected.refundId, payment_intent: refundExpected.paymentId,
+    charge: refundExpected.chargeId, amount: refundExpected.amountCents, currency: 'usd',
+    status: 'pending', metadata: {shipsimple_refund: refundExpected.attemptId},
+    description: 'unneeded-private-details', ...overrides,
+  };
+}
+
+test('Stripe creates and reads a refund only for the exact original charge, amount and attempt', async () => {
+  const {client, calls} = clientFixture(({url, method, params, key}) => {
+    if (method === 'POST') {
+      assert.equal(url.pathname, '/v1/refunds');
+      assert.equal(key, 'shipsimple-refund-' + refundExpected.idempotencyKey);
+      assert.deepEqual(Object.fromEntries(params), {
+        charge: refundExpected.chargeId, amount: '800', 'metadata[shipsimple_refund]': refundExpected.attemptId,
+      });
+      return refundFixture();
+    }
+    assert.equal(url.pathname, '/v1/refunds/' + refundExpected.refundId);
+    return refundFixture({status: 'succeeded'});
+  });
+  const proof = {
+    id: refundExpected.refundId, paymentId: refundExpected.paymentId,
+    chargeId: refundExpected.chargeId, amountCents: refundExpected.amountCents,
+  };
+  assert.deepEqual(await client.createRefund(refundExpected), {...proof, status: 'pending'});
+  assert.deepEqual(await client.getRefund(refundExpected), {...proof, status: 'succeeded'});
+  assert.deepEqual(calls.map(call => call.method), ['POST', 'GET']);
+  for (const overrides of [
+    {payment_intent: 'pi_Other'}, {charge: 'ch_Other'}, {currency: 'cad'}, {amount: 799},
+    {metadata: {}}, {livemode: true}, {status: null}, {id: 're_Other'},
+  ]) {
+    const {client: mismatched} = clientFixture(() => refundFixture(overrides));
+    await assert.rejects(mismatched.getRefund(refundExpected),
+      error => error.code === 'STRIPE_TERMINAL_RESPONSE' && error.ambiguous);
+  }
+});
+
+test('Stripe refund lookup includes external refunds and checks all bounded pages before absence', async () => {
+  const external = refundFixture({id: 're_External', amount: 10, metadata: null});
+  const {client} = clientFixture(({url, method}) => {
+    assert.equal(method, 'GET');
+    assert.equal(url.pathname, '/v1/refunds');
+    assert.equal(url.searchParams.get('charge'), refundExpected.chargeId);
+    if (!url.searchParams.has('starting_after')) return listFixture([external], true);
+    assert.equal(url.searchParams.get('starting_after'), external.id);
+    return listFixture([refundFixture()]);
+  });
+  assert.deepEqual((await client.listRefunds(refundExpected)).map(({id, status, attemptId}) => [id, status, attemptId]), [
+    [external.id, 'pending', null], [refundExpected.refundId, 'pending', refundExpected.attemptId],
+  ]);
+  assert.equal((await client.findRefund(refundExpected)).id, refundExpected.refundId);
+  assert.equal(await client.findRefund({...refundExpected, attemptId: 'b0123456-7890-4123-8123-4567890abcde'}), null);
+  for (const fixture of [
+    () => listFixture([refundFixture({status: 'unknown'})]),
+    () => listFixture([refundFixture(), refundFixture({id: 're_Duplicate'})]),
+    () => listFixture([external], true),
+  ]) {
+    const {client: ambiguous} = clientFixture(fixture);
+    await assert.rejects(ambiguous.findRefund(refundExpected),
+      error => error.code === 'STRIPE_TERMINAL_RESPONSE' && error.ambiguous);
   }
 });
 

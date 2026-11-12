@@ -7,7 +7,7 @@ const LOCATION_ID=/^tml_[A-Za-z0-9]{1,124}$/;
 const INTENT_ID=/^pi_[A-Za-z0-9]{1,125}$/;
 const WRITE_FIELDS={
   reader:['registration_code','location','label'],
-  intent:['amount','currency','capture_method','payment_method_types[]','metadata[shipsimple_reference]','metadata[shipsimple_reader]','metadata[shipsimple_location]'],
+  intent:['amount','currency','capture_method','allowed_payment_method_types[]','metadata[shipsimple_reference]','metadata[shipsimple_reader]','metadata[shipsimple_location]'],
   process:['payment_intent','process_config[enable_customer_cancellation]','process_config[skip_tipping]'],
   present:['type']
 };
@@ -48,7 +48,7 @@ function validateWrite(url,body,key){
     prefix='shipsimple-create-intent-';
     exactFields(body,WRITE_FIELDS.intent);
     if(body.get('amount')!=='100'||body.get('currency')!=='usd'||body.get('capture_method')!=='automatic'||
-      body.get('payment_method_types[]')!=='card_present'||!READER_ID.test(body.get('metadata[shipsimple_reader]'))||
+      body.get('allowed_payment_method_types[]')!=='card_present'||!READER_ID.test(body.get('metadata[shipsimple_reader]'))||
       !LOCATION_ID.test(body.get('metadata[shipsimple_location]'))||
       !new RegExp('^'+UUID+'$').test(body.get('metadata[shipsimple_reference]'))||
       key!==prefix+body.get('metadata[shipsimple_reference]'))throw denied();

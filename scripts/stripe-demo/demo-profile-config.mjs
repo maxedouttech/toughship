@@ -5,7 +5,8 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {assertOriginalDirectoryProof,directoryIdentity} from './ShipSimple/lib/directory-acl-proof.mjs';
 import {TEST_STORAGE_FORMAT,TEST_STORAGE_MODE,TEST_STORAGE_PREFIX,requireTestStorageScope} from './ShipSimple/lib/test-storage-scope.mjs';
 
-export const version='2.44.2',port=4185,origin='http://127.0.0.1:'+port;
+export const version='2.44.3',port=4186,origin='http://127.0.0.1:'+port;
+export const features='stripe-sandbox, stripe-register-fixture';
 export const profileFolder='Test Profile '+version;
 export const home=path.dirname(fileURLToPath(import.meta.url));
 const preload=path.join(home,'demo-preload.mjs');
@@ -84,7 +85,7 @@ export async function verifyHealth(scope){
   let response;
   try{response=await fetch(origin+'/api/health',{redirect:'error',signal:AbortSignal.timeout(1000)});}catch{return null;}
   if(response.headers.get('x-shipsimple-test-profile')!==scope.nonce||
-    response.headers.get('x-shipsimple-test-features')!=='stripe-sandbox')throw Error('Port '+port+' is already in use by another app.');
+    response.headers.get('x-shipsimple-test-features')!==features)throw Error('Port '+port+' is already in use by another app.');
   const details=await response.json();
   if(!response.ok||details.app!=='shipsimple'||details.version!==version)throw Error('The Stripe demo is not running ShipSimple '+version+'.');
   return details;

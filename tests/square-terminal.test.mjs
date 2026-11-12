@@ -59,7 +59,10 @@ test('Square pairs a Terminal API device code to the exact requested location', 
 });
 
 test('Square submits the exact register total with the same request key and confirms the linked payment', async () => {
-  const {client, calls} = fixture([{checkout: pending}, {checkout: {...pending, status: 'COMPLETED', payment_ids: [paymentId]}}, {payment: {...paid, terminal_checkout_id: undefined, card_details: {card: {last_4: '1234'}}}}]);
+  const hostedReceiptUrl = 'https://squareup.com/receipt/preview/FixtureReceipt';
+  const payment = {...paid, terminal_checkout_id: undefined, receipt_url: hostedReceiptUrl,
+    card_details: {card: {card_brand: 'VISA', last_4: '1234', exp_month: 11, fingerprint: 'keep-private'}}};
+  const {client, calls} = fixture([{checkout: pending}, {checkout: {...pending, status: 'COMPLETED', payment_ids: [paymentId]}}, {payment}]);
   assert.deepEqual(await client.createCheckout({...expected, id: undefined, idempotencyKey: referenceId}), {id, status: 'PENDING', locationId, paymentIds: [], cancelReason: null});
   assert.equal(calls[0].url, 'https://connect.squareup.com/v2/terminals/checkouts');
   assert.equal(calls[0].body.idempotency_key, referenceId);
@@ -70,7 +73,8 @@ test('Square submits the exact register total with the same request key and conf
   const checkout = await client.getCheckout(expected);
   assert.deepEqual(checkout.paymentIds, [paymentId]);
   assert.equal(checkout.status, 'COMPLETED');
-  assert.deepEqual(await client.verifyPayment(paymentProof), {id: paymentId, status: 'COMPLETED', amountCents, locationId});
+  assert.deepEqual(await client.verifyPayment(paymentProof), {id: paymentId, status: 'COMPLETED', amountCents, locationId,
+    cardPresentReceipt:{brand:'visa',last4:'1234',hostedReceiptUrl}});
   assert.equal(calls[2].url, 'https://connect.squareup.com/v2/payments/' + paymentId);
 });
 
@@ -126,6 +130,28 @@ test('Square refuses to resolve duplicate, mismatched, truncated or expired chec
   await assert.rejects(client.findCheckout({...search, startedAt: '2026-01-01T00:00:00Z'}), {code: 'SQUARE_TERMINAL_SEARCH_UNCERTAIN', ambiguous: true});
   assert.equal(await client.findCheckout(search), null);
   assert.equal(calls.length, 6);
+});
+
+test('Square recovery searches the original location and checks the canonical payment across pages', async () => {
+  const startedAt=Date.parse('2026-11-07T17:00:00Z'), now=()=>startedAt+180_000;
+  const lookup={...expected,startedAt};
+  const failed={...paid,status:'FAILED',total_money:undefined};
+  const {client,calls}=fixture([
+    {payments:[{...paid,terminal_checkout_id:'Unrelated',reference_id:'Unrelated'}],cursor:'Page2'},
+    {payments:[failed]},
+    {payment:failed},
+    {payments:[failed,{...failed,id:'ConflictingPayment'}]},
+    {payment:{...failed,terminal_checkout_id:undefined}},
+  ],{now});
+  assert.deepEqual(await client.findRecoveryPayment(lookup),{paymentId,providerStatus:'FAILED',referenceId,checkoutId:id,locationId,amountCents});
+  const first=new URL(calls[0].url),second=new URL(calls[1].url);
+  assert.equal(first.pathname,'/v2/payments');
+  assert.equal(first.searchParams.get('location_id'),locationId);
+  assert.equal(first.searchParams.get('begin_time'),'2026-11-07T16:58:00.000Z');
+  assert.equal(second.searchParams.get('cursor'),'Page2');
+  assert.equal(calls[2].url,'https://connect.squareup.com/v2/payments/'+paymentId);
+  await assert.rejects(client.findRecoveryPayment(lookup),{code:'SQUARE_TERMINAL_RESPONSE',ambiguous:true});
+  await assert.rejects(client.getRecoveryPayment({...lookup,paymentId}),{code:'SQUARE_TERMINAL_RESPONSE',ambiguous:true});
 });
 
 test('Square Sandbox keeps sample payments separate and enforces the documented device and amount', async () => {

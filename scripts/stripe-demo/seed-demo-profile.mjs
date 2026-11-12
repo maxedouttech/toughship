@@ -33,7 +33,7 @@ const settings={
 };
 const initial=await api('/api/session');
 const firstGuide=await api('/api/setup-guide/status');
-assert.equal(initial.register.stripeTerminal.available,false,'The seed target already has Stripe configured.');
+assert.equal(initial.register.stripeTerminal.mode,'demo','Only the isolated simulated reader profile can be seeded.');
 assert.ok(!initial.station.shared,'Only the standalone test profile can be seeded.');
 let lead=initial.staff.people.find(person=>person.name===staff);
 if(!initial.manager.configured){
@@ -88,7 +88,9 @@ await section('Retail and reports',async()=>{
   assert.ok(sales.every(value=>value.sale?.id || value.receipt?.id || value.id),'Could not verify retail receipts');
   const expected=10000+sales.reduce((sum,value)=>sum+(value.sale?.totalCents??value.receipt?.totalCents??value.totalCents),0);
   if(Number.isInteger(expected))await api('/api/register/till/close',record({shiftId:shift.id,countedCashCents:expected}));
-  return {catalogItems:inventory.length,cashSales:sales.length};
+  let cardCart=await api('/api/register/carts',record({}));
+  cardCart=await api('/api/register/carts/'+cardCart.id+'/lines',record({expectedRevision:cardCart.revision,itemId:inventory[0].id,quantity:1}));
+  return {catalogItems:inventory.length,cashSales:sales.length,unpaidCardSample:cardCart.totalCents};
 });
 await section('Mailboxes',async()=>{
   await api('/api/mail-services/settings',{staff,storage:{initialCents:0,dailyCents:0,freeDays:3},signatureRequired:false,typedSignatureAllowed:false});

@@ -52,7 +52,23 @@ function button(id,text,action,className,focus=id){
   return control;
 }
 
-export function renderCardTerminal({provider,payment,uncertain,amountCents,deviceName,showProvider,hasItems,canStart,onStart,onCheck,onCancel}){
+export function renderSquareRecovery(onRecover,{idPrefix='register-square'}={}){
+  const details=el('details',null,'register-square-owner-review');
+  details.append(el('summary','Owner review'));
+  details.append(el('p','Verify the original payment in Square. If you have its payment ID, enter it below.','field-hint'));
+  const label=el('label','Square payment ID (optional)'),input=el('input');
+  input.type='text';
+  input.id=idPrefix+'-recovery-payment';
+  input.maxLength=192;
+  input.autocomplete='off';
+  input.spellcheck=false;
+  label.htmlFor=input.id;
+  label.append(input);
+  details.append(label,button(idPrefix+'-recover','Verify original payment',()=>onRecover(input.value.trim()||undefined),'secondary-button'));
+  return details;
+}
+
+export function renderCardTerminal({provider,payment,uncertain,amountCents,deviceName,showProvider,hasItems,canStart,onStart,onCheck,onCancel,onRecover,onHoldSale,demo=false}){
   const {name,brand}=CARD_TERMINALS[provider],prefix='register-'+provider;
   const box=el('section',null,'register-square-terminal');
   box.id=prefix+'-terminal';
@@ -63,10 +79,13 @@ export function renderCardTerminal({provider,payment,uncertain,amountCents,devic
   box.append(title);
   const terminal=deviceName||'the '+name;
   if(!payment&&!uncertain){
+    const simulated=provider==='stripe'&&demo===true;
     const stripeAmountAllowed=provider!=='stripe'||amountCents>=50&&amountCents<=99_999_999;
-    const description=!hasItems?'Add an item to take a card payment.':stripeAmountAllowed?`Send ${formatMoney(amountCents)} to ${terminal}.`:'Stripe accepts totals from $0.50 to $999,999.99.';
+    const description=!hasItems?'Add an item to take a card payment.':stripeAmountAllowed?
+      simulated?`Simulate a ${formatMoney(amountCents)} card payment on this demo register.`:`Send ${formatMoney(amountCents)} to ${terminal}.`:
+      'Stripe accepts totals from $0.50 to $999,999.99.';
     box.append(el('p',description,'field-hint'));
-    const start=button(prefix+'-start',showProvider?'Pay with '+brand:'Pay by card',onStart,'secondary-button full-width');
+    const start=button(prefix+'-start',simulated?'Simulate card payment':showProvider?'Pay with '+brand:'Pay by card',onStart,'secondary-button full-width');
     start.disabled=!canStart||!stripeAmountAllowed;
     box.append(start);
     return box;
@@ -93,7 +112,7 @@ export function renderCardTerminal({provider,payment,uncertain,amountCents,devic
     detail.textContent='Choose Cancel card request to unlock this sale.';
   }else{
     status.textContent='The payment needs a check';
-    detail.textContent=`Check the payment before collecting money again. If it still needs review, ask a supervisor to check ${brand}.`;
+    detail.textContent=`This sale stays on hold while ${brand} checks the original payment. Check that result before collecting money again.`;
   }
   box.append(status,detail);
   const controls=el('div',null,'register-square-actions');
@@ -103,5 +122,12 @@ export function renderCardTerminal({provider,payment,uncertain,amountCents,devic
     controls.append(button(prefix+'-cancel',label,onCancel,'text-button'));
   }
   box.append(controls);
+  if(payment?.status==='review'){
+    if(provider==='square'&&onRecover)box.append(renderSquareRecovery(onRecover));
+    if(onHoldSale){
+      box.append(el('p','This sale stays in Unfinished sales. Start a new sale only for a different customer.','field-hint'),
+        button(prefix+'-leave-held','Leave on hold and start a new sale',onHoldSale,'secondary-button'));
+    }
+  }
   return box;
 }

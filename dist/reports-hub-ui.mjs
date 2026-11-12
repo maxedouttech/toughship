@@ -15,7 +15,7 @@ const reportItemLabel=item=>item.name+(item.barcode?' · '+item.barcode:'')+(ite
 export function matchReportItem(catalog,query){
  const term=String(query||'').trim().toLocaleLowerCase('en-US');if(!term)return null;
  const exactLabel=catalog.filter(item=>reportItemLabel(item).toLocaleLowerCase('en-US')===term);if(exactLabel.length===1)return exactLabel[0];
- const exactBarcode=catalog.filter(item=>item.barcode&&String(item.barcode).toLocaleLowerCase('en-US')===term);if(exactBarcode.length===1)return exactBarcode[0];if(exactBarcode.length)return null;
+ const exactBarcode=catalog.filter(item=>[item.barcode,...(item.extraBarcodes||[])].some(code=>code&&String(code).toLocaleLowerCase('en-US')===term));if(exactBarcode.length===1)return exactBarcode[0];if(exactBarcode.length)return null;
  const exactName=catalog.filter(item=>item.name.toLocaleLowerCase('en-US')===term);return exactName.length===1?exactName[0]:null;
 }
 const dates=(today,preset)=>{if(preset==='month')return {from:today.slice(0,8)+'01',to:today};if(preset==='week'){const date=new Date(today+'T12:00:00Z');date.setUTCDate(date.getUTCDate()-((date.getUTCDay()+6)%7));return {from:date.toISOString().slice(0,10),to:today};}return {from:today,to:today};};
@@ -26,7 +26,7 @@ export function initReportHub({api,getContext,onUnlock,openShipping,openBookkeep
  const head=el('header',undefined,'rh-head'),title=el('h2','Reports');title.id='rh-title';title.tabIndex=-1;const close=button('Close',()=>dialog.close(),'rh-close');close.id='rh-close';head.append(title,close);
  const message=el('p',undefined,'rh-message');message.id='rh-message';message.setAttribute('role','status');message.hidden=true;
  const body=el('div',undefined,'rh-body');body.id='rh-body';dialog.append(head,message,body);document.body.append(dialog);
- let epoch=0,sequence=0,storeChange=0,busy=false,access=null,timer,report=null,meta=null,catalog=null,url=null,controller=null,view='home',viewBinding=null,filters={kind:'overview',from:'',to:'',stationId:'all',itemId:'',lowStockOnly:false,offset:0,limit:100},preset='today',comparisonIdentity=null,comparisonFilters={days:7,stationId:'all'};
+ let epoch=0,sequence=0,storeChange=0,busy=false,access=null,timer,report=null,meta=null,catalog=null,itemQuery=null,url=null,controller=null,view='home',viewBinding=null,filters={kind:'overview',from:'',to:'',stationId:'all',itemId:'',lowStockOnly:false,offset:0,limit:100},preset='today',comparisonIdentity=null,comparisonFilters={days:7,stationId:'all'};
  const context=()=>getContext?.()?.state;
  const sessionBinding=(state,staff=state?.staff)=>JSON.stringify([staff?.enabled,staff?.signInRequired,staff?.current?.id,staff?.current?.signInKey||staff?.current?.signedInAt,staff?.current?.role,staff?.current?.authVersion,staff?.permissionPolicy?.revision,staff?.permissions||[],state?.station?.id,state?.manager?.unlocked,state?.manager?.leaseId,staff?.ownerUnlocked]);
  const binding=()=>sessionBinding(context(),access||context()?.staff);
@@ -36,7 +36,7 @@ export function initReportHub({api,getContext,onUnlock,openShipping,openBookkeep
  function say(text,error=false){message.textContent=text||'';message.hidden=!text;message.classList.toggle('rh-error',error);message.setAttribute('role',error?'alert':'status');}
  function button(text,action,css='',picture){const node=el('button',undefined,'rh-button '+css);node.type='button';if(picture)node.append(icon(picture,22));node.append(el('span',text));node.addEventListener('click',action);return node;}
  function field(label,id,type='text'){const wrap=el('label',label,'rh-field'),input=el(type==='select'?'select':'input');input.id=id;if(type!=='select')input.type=type;wrap.append(input);return {wrap,input};}
- function clear(){epoch++;sequence++;controller?.abort();controller=null;busy=false;report=null;comparisonIdentity=null;viewBinding=null;catalog=null;meta=null;body.replaceChildren();if(url){URL.revokeObjectURL(url);url=null;}dialog.setAttribute('aria-busy','false');document.documentElement.classList.remove('reports-hub-print');}
+ function clear(){epoch++;sequence++;controller?.abort();controller=null;busy=false;report=null;comparisonIdentity=null;viewBinding=null;catalog=null;itemQuery=null;meta=null;body.replaceChildren();if(url){URL.revokeObjectURL(url);url=null;}dialog.setAttribute('aria-busy','false');document.documentElement.classList.remove('reports-hub-print');}
  function showAccessChanged(){const options={kind:filters.kind,itemId:filters.itemId||undefined};clearTimeout(timer);clear();view='changed';body.append(el('h3','Open reports again'),el('p','The sign-in or owner access changed. The earlier report and download are hidden.','rh-copy'),button('Open reports',()=>open(options),'rh-primary','chart'));say('Check the signed-in name, then open a fresh report. Your store records have not changed.');}
  function reflectAccess(){if(!dialog.open)return;if(!permitted()||document.body.dataset.staffEntryRequired==='true')showLocked();else if(viewBinding!==null&&(viewBinding!==binding()||comparisonIdentity!==null&&!privateViewCurrent(comparisonState(),comparisonIdentity,{capability:'reports'})))showAccessChanged();else arm();}
  function showLocked(){clear();view='locked';body.append(el('h3','Reports are locked'),el('p','Sign in as a supervisor, or unlock Store settings with the owner PIN. Your store records have not changed.','rh-copy'));if(onUnlock)body.append(button('Unlock reports',()=>{const options={itemId:filters.itemId||undefined,kind:filters.kind};dialog.close();onUnlock(options);},'rh-primary','lock'));say('Report amounts and downloads are hidden until access is unlocked.');}
@@ -56,8 +56,26 @@ export function initReportHub({api,getContext,onUnlock,openShipping,openBookkeep
  function total(label,cents){const part=el('div',undefined,'rh-total');part.append(el('span',label),el('strong',money(cents)));return part;}
  function back(){return button('Back to all reports',()=>run(async token=>{const initial=await call(new URLSearchParams({kind:'overview'}));if(current(token))renderHome(initial);}),'rh-back','back');}
  function renderOther(){view='other';report=null;title.textContent='Other business reports';body.replaceChildren(back(),el('h3','More reports for the store','rh-main-title'));const choices=[['Shipping sales & costs','See postage income, saved carrier costs and amounts that need review.',openShipping,'truck'],['Carrier bills','Owner: compare imported carrier invoice charges with saved shipments.',()=>document.dispatchEvent(new CustomEvent('shipsimple:carrier-billing-open')),'document'],['Bookkeeping exports','Prepare the existing records for your bookkeeper.',openBookkeeping,'document'],['Mailbox reports & tools','Open mailbox rentals, renewals and customer records.',openMailbox,'mailbox']];for(const[label,copy,action,picture]of choices){if(!action)continue;const b=button(label,()=>{dialog.close();action();},'rh-choice',picture);b.append(el('small',copy));body.append(b);}say('These open the store’s existing protected tools.');}
- function itemField(){const items=catalog||[],found=filters.itemId&&items.find(row=>row.id===filters.itemId),label=el('label','Find an item by name or barcode','rh-field rh-item-field'),input=el('input');input.id='rh-item-search';input.type='search';input.autocomplete='off';input.disabled=catalog===null;input.placeholder=catalog===null?'Choose View report to load item names':'Type an item name or scan its barcode';input.value=found?reportItemLabel(found):filters.itemId?'Saved item '+filters.itemId:'';input.setAttribute('list','rh-item-options');const options=el('datalist');options.id='rh-item-options';for(const item of items){const option=el('option');option.value=reportItemLabel(item);options.append(option);}label.append(input,options);input.addEventListener('input',()=>{const exact=matchReportItem(items,input.value);filters.itemId=exact?.id||'';changed(exact?'Selected: '+exact.name+'. Choose View report.':'Choose the item from the list, or scan its full barcode.');});return label;}
- function renderControls(){view='report';report=null;comparisonIdentity=null;title.textContent=KINDS[filters.kind];body.replaceChildren(back());const form=el('form',undefined,'rh-controls');form.id='rh-controls';const group=groupFor(filters.kind),kind=field('Report','rh-kind','select');for(const value of GROUPS[group])kind.input.append(new Option(KINDS[value],value));kind.input.value=filters.kind;kind.input.addEventListener('change',()=>{filters.kind=kind.input.value;filters.offset=0;show(filters.kind);});form.append(kind.wrap);
+ function itemField(){
+  const items=catalog||[],found=items.find(row=>row.id===filters.itemId),isStockHistory=filters.kind==='movements';
+  const label=el('label',isStockHistory?'Find an item by name or barcode (optional)':'Find an item by name or barcode','rh-field rh-item-field'),input=el('input');
+  input.id='rh-item-search';input.type='search';input.autocomplete='off';input.disabled=catalog===null;
+  input.placeholder=catalog===null?'Choose View report to load item names':'Type an item name or scan its barcode';
+  input.value=itemQuery??(found?reportItemLabel(found):filters.itemId?'Saved item '+filters.itemId:'');
+  input.setAttribute('list','rh-item-options');const options=el('datalist');options.id='rh-item-options';
+  for(const item of items){const option=el('option');option.value=reportItemLabel(item);options.append(option);}
+  label.append(input,options);
+  input.addEventListener('input',()=>{
+   itemQuery=input.value;
+   const exact=matchReportItem(items,itemQuery);
+   filters.itemId=exact?.id||'';filters.offset=0;
+   if(exact)changed('Selected '+exact.name+'. Choose View report.');
+   else if(isStockHistory&&!itemQuery.trim())changed('Choose View report to see stock history for all items.');
+   else changed('Choose an item from the list or scan its full barcode.');
+  });
+  return label;
+ }
+ function renderControls(){view='report';report=null;comparisonIdentity=null;title.textContent=KINDS[filters.kind];body.replaceChildren(back());const form=el('form',undefined,'rh-controls');form.id='rh-controls';const group=groupFor(filters.kind),kind=field('Report','rh-kind','select');for(const value of GROUPS[group])kind.input.append(new Option(KINDS[value],value));kind.input.value=filters.kind;kind.input.addEventListener('change',()=>show(kind.input.value));form.append(kind.wrap);
   const presets=el('div',undefined,'rh-presets');presets.setAttribute('aria-label','Report dates');for(const[id,label]of PRESETS){const select=button(label,()=>{preset=id;if(id==='custom'){presets.querySelectorAll('button').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.preset===id)));body.querySelector('#rh-from')?.focus();return;}Object.assign(filters,dates(meta.today,id),{offset:0});renderControls();loadReport();});select.dataset.preset=id;select.setAttribute('aria-pressed',String(preset===id));select.disabled=filters.kind==='stock';presets.append(select);}form.append(presets);
   const dateGrid=el('div',undefined,'rh-filter-grid'),from=field('From','rh-from','date'),to=field('Through','rh-to','date'),station=field('Register','rh-station','select');from.input.value=filters.from;to.input.value=filters.to;from.input.required=to.input.required=true;station.input.append(new Option('All registers','all'));for(const entry of meta.stations||[])if(entry.id!=='all')station.input.append(new Option(entry.name,entry.id));if(![...station.input.options].some(n=>n.value==='unassigned'))station.input.append(new Option('Before register setup','unassigned'));station.input.value=filters.kind==='stock'?'all':filters.stationId;for(const input of [from.input,to.input,station.input])input.disabled=filters.kind==='stock';
   for(const input of [from.input,to.input])input.addEventListener('change',()=>{filters.from=from.input.value;filters.to=to.input.value;filters.offset=0;preset='custom';presets.querySelectorAll('button').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.preset==='custom')));changed('Dates changed. Choose View report.');});station.input.addEventListener('change',()=>{filters.stationId=station.input.value;filters.offset=0;changed('Register changed. Choose View report.');});dateGrid.append(from.wrap,to.wrap,station.wrap);form.append(dateGrid);
@@ -83,8 +101,14 @@ export function initReportHub({api,getContext,onUnlock,openShipping,openBookkeep
  async function downloadComparison(){if(report?.kind!=='comparison')return;await run(async token=>{const shown=report,identity=comparisonIdentity,value=await comparisonCall({format:'csv',captureFingerprint:shown.captureFingerprint});if(!current(token)||report!==shown||identity!==comparisonIdentity)return;if(typeof value.csv!=='string'||new TextEncoder().encode(value.csv).length>32*1024*1024||!/^[A-Za-z0-9._-]+\.csv$/.test(value.filename||''))throw Error('The comparison spreadsheet could not be checked. View it again.');const live=await api('/api/session',undefined,'GET',{signal:controller?.signal});if(!current(token)||report!==shown||identity!==comparisonIdentity)return;if(!privateViewCurrent(live,identity,{capability:'reports'})){showAccessChanged();return;}if(url)URL.revokeObjectURL(url);const downloadUrl=URL.createObjectURL(new Blob([value.csv],{type:'text/csv;charset=utf-8'}));url=downloadUrl;const link=el('a');link.href=downloadUrl;link.download=value.filename;document.body.append(link);if(current(token)){link.click();say('Comparison downloaded.');}link.remove();setTimeout(()=>{URL.revokeObjectURL(downloadUrl);if(url===downloadUrl)url=null;},1000);});}
  function changed(message){report=null;body.querySelector('#rh-results')?.replaceChildren();toggleExports(false);say(message);}
  function toggleExports(ready){for(const id of ['rh-download','rh-print']){const node=document.getElementById(id);if(node&&dialog.contains(node)){if(node.hasAttribute('data-rh-disabled'))node.dataset.rhDisabled=String(!ready);node.disabled=busy||!ready;}}}
- async function show(kind,itemId){if(busy)return;filters={...filters,kind,offset:0,itemId:itemId??(ITEM_FILTERS.includes(kind)?filters.itemId:'')};if(kind!=='stock')filters.lowStockOnly=false;renderControls();dialog.scrollTop=0;await run(readReport);}
- async function loadReport(){if(filters.kind==='item'&&!filters.itemId&&catalog!==null){say('Choose a saved item from the list first.',true);body.querySelector('#rh-item-search')?.focus();return;}await run(readReport);}
+ async function show(kind,itemId){if(busy)return;if(kind!==filters.kind||itemId!==undefined)itemQuery=null;filters={...filters,kind,offset:0,itemId:itemId??(ITEM_FILTERS.includes(kind)?filters.itemId:'')};if(kind!=='stock')filters.lowStockOnly=false;renderControls();dialog.scrollTop=0;await run(readReport);}
+ function itemSelectionIssue(){
+  if(!ITEM_FILTERS.includes(filters.kind)||catalog===null||filters.itemId)return '';
+  if(itemQuery?.trim())return filters.kind==='movements'?'Choose an item from the list or clear the search to see all items.':'Choose an item from the list or scan its full barcode.';
+  if(filters.kind==='item')return catalog.length?'Choose an item, then choose View report.':'There are no active items to choose. You can open earlier item sales from Retail item sales.';
+  return '';
+ }
+ async function loadReport(){const issue=itemSelectionIssue();if(issue){say(issue,true);body.querySelector('#rh-item-search')?.focus();return;}await run(readReport);}
  async function readReport(token){
   if(catalog===null&&ITEM_FILTERS.includes(filters.kind)){
    const value=await call(new URLSearchParams({kind:'item-options'}));
@@ -93,7 +117,7 @@ export function initReportHub({api,getContext,onUnlock,openShipping,openBookkeep
    catalog=value.items;
    renderControls();
   }
-  if(filters.kind==='item'&&!filters.itemId){say(catalog?.length?'Choose one item, then View report.':'There are no active items to choose. You can open earlier item sales from Retail item sales.');return;}
+  const issue=itemSelectionIssue();if(issue){say(issue,true);return;}
   const snapshot=JSON.stringify(filters),change=storeChange,value=await call(parameters());
   if(!current(token)||snapshot!==JSON.stringify(filters))return;
   if(change!==storeChange){report=null;body.querySelector('#rh-results')?.replaceChildren();say('Store records changed while this report was opening. Choose View report again.');return;}

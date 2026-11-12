@@ -3,6 +3,7 @@ import {resolveCatalogIdentifier} from './catalog-identifiers-core.mjs';
 import {refundedQuantity,refundedTotalCents} from './refund-summary-core.mjs';
 import {requestActionApproval} from './action-approval-ui.mjs';
 import {RECEIPT_PAPER_OPTIONS,savedReceiptPaper,saveReceiptPaper,installReceiptPaperStyles,prepareReceiptPaper,clearReceiptPaper} from './receipt-paper.mjs';
+import {cardReceiptRows,normalizeCardPresentReceipt} from './card-receipt.mjs';
 import {RECEIPT_MESSAGES,DEFAULT_RECEIPT_MESSAGE} from './message-defaults.mjs';
 import {createReceiptLogo,waitForReceiptLogo} from './receipt-branding-ui.mjs';
 import {watchSharedList} from './shared-refresh.mjs';
@@ -280,17 +281,18 @@ function renderUnavailableCard(){
   const context=getContext().state,practice=!!context?.practice;
   const recovery=!!(context?.restoreReviewRequired||context?.rescueReviewRequired||context?.restorePending);
   const testOnly=state.stripeTerminal?.testOnly===true;
+  const held=state.cardPaymentInProgress===true;
   const box=el('section',undefined,'register-square-terminal register-card-missing');
   const heading=el('h4','Card payment');
   box.id='register-card-payment';
   heading.id='register-card-title';
   box.setAttribute('aria-labelledby',heading.id);
   heading.prepend(icon('card',22));
-  const text=practice?'Unavailable in Practice':recovery?'Store recovery in progress':testOnly?'Stripe test mode':'No reader';
+  const text=held?'Check the original payment in Unfinished sales':practice?'Unavailable in Practice':recovery?'Store recovery in progress':testOnly?'Stripe test mode':'No reader';
   const copy=el('div',undefined,'register-card-copy');
   copy.append(heading,el('p',text,'register-card-unavailable'));
   box.append(copy);
-  if(!practice&&!recovery){
+  if(!held&&!practice&&!recovery){
     const setup=action(testOnly?'Test':'Set up',()=>document.dispatchEvent(new CustomEvent('shipsimple:register-card-setup',{detail:{stripeTest:testOnly}})),'secondary-button',testOnly?'Open Stripe test setup':'Set up a card reader','card:setup');
     setup.id='register-card-setup';
     box.append(setup);
@@ -301,9 +303,10 @@ function refreshRegisterCardOptions(){
   const connected=getContext().state?.register;
   if(!dialog?.open||busy||currentView!=='sale'||!cart||!state||!connected||connected.station?.id!==state.station?.id||!registerStaffBinding())return;
   const terminals=Object.values(CARD_TERMINALS).map(({state:key})=>key);
-  if(terminals.every(key=>state[key]?.available===connected[key]?.available&&state[key]?.deviceName===connected[key]?.deviceName&&state[key]?.testOnly===connected[key]?.testOnly))return;
+  if(state.cardPaymentInProgress===connected.cardPaymentInProgress&&terminals.every(key=>state[key]?.available===connected[key]?.available&&state[key]?.deviceName===connected[key]?.deviceName&&state[key]?.testOnly===connected[key]?.testOnly))return;
   captureSaleEntry();
   for(const key of terminals)state[key]=connected[key];
+  state.cardPaymentInProgress=connected.cardPaymentInProgress;
   renderSale();
 }
 function cardPaymentKey(record){
@@ -331,6 +334,7 @@ async function applyCardResult(result,view){
   if(fresh?.id!==view.id)throw Error('The card payment needs a saved-sale check.');
   reconcileCardStart(fresh);
   if(!view.current()||fresh.revision<cart.revision)return;
+  if(activeCardPayment(cart)||activeCardPayment(fresh))state.cardPaymentInProgress=!!activeCardPayment(fresh);
   if(fresh.status==='paid'&&fresh.saleId){
     const value=result.receipt||fresh.receipt||await api(`/api/register/sales/${encodeURIComponent(fresh.saleId)}/receipt`,undefined,'GET');
     const saved=value.receipt||value;
@@ -341,6 +345,39 @@ async function applyCardResult(result,view){
   const changed=cart.revision!==fresh.revision||cardPaymentKey(cart)!==cardPaymentKey(fresh);
   cart=fresh;
   if(changed){renderSale();publishDisplay();}
+}
+async function leaveCardSaleHeld(view){
+  if(!view.current()||pendingPayment)return;
+  const fresh=await api(view.path,undefined,'GET');
+  if(!view.current())return;
+  await applyCardResult({cart:fresh},view);
+  if(!view.current()||!activeCardPayment(cart)||pendingCardStart)return;
+  await load();
+  if(!view.current())return;
+  pendingContext=null;paidCallback=null;paidCallbackContext=null;
+  await newCart();
+}
+async function recoverSquareSale(view,paymentId){
+  if(!view.current())return;
+  if(!isManager()){
+    const ownerDialog=$('manager-dialog');
+    const cleanup=()=>{document.removeEventListener('shipsimple:manager',ready);ownerDialog?.removeEventListener('close',cleanup);};
+    const ready=()=>{
+      if(!isManager())return;
+      cleanup();
+      if(ownerDialog?.open)ownerDialog.close();
+      if(view.current())void run(()=>recoverSquareSale(view,paymentId));
+    };
+    document.addEventListener('shipsimple:manager',ready);
+    ownerDialog?.addEventListener('close',cleanup);
+    try{await openManager({isCurrent:view.current});if(!ownerDialog?.open)cleanup();}catch(error){cleanup();throw error;}
+    return;
+  }
+  const active=activeCardPayment(cart);
+  if(active?.provider!=='square'||active.payment.status!=='review')return;
+  const result=await api('/api/square-terminal/recover',{cartId:view.id,attemptId:active.payment.id,...(paymentId?{paymentId}:{})});
+  await applyCardResult(result,view);
+  if(view.current()&&result.message)setTimeout(()=>{if(view.current())notice(result.message);},0);
 }
 async function beginCardPayment(view,provider){
   if(!view.current()||pendingPayment||!scanPaymentGuard())return;
@@ -533,7 +570,7 @@ function renderSale(previousContext){
     }else{const qty=el('div',undefined,'register-line-tools');qty.append(action('−',()=>run(()=>mutate(`lines/${encodeURIComponent(line.id)}`,{quantity:Math.max(0,line.quantity-1)})),'register-quantity','Decrease quantity for '+itemName(line),'line:'+line.id+':less'),el('span',String(line.quantity)),action('+',()=>run(()=>mutate(`lines/${encodeURIComponent(line.id)}`,{quantity:line.quantity+1})),'register-quantity','Increase quantity for '+itemName(line),'line:'+line.id+':more'),action('Remove',()=>run(()=>mutate(`lines/${encodeURIComponent(line.id)}`,{quantity:0})),'register-remove','Remove '+itemName(line),'line:'+line.id+':remove'));const removeItem=qty.querySelector('.register-remove');removeItem.textContent='';removeItem.append(icon('trash',19));removeItem.title='Remove '+itemName(line);details.append(qty);if(line.unitDiscountCents)details.append(el('small',`Discount: ${money(line.unitDiscountCents)} off each item · ${line.discount?.reason||''}`,'register-discount-note'));if(isDiscountableLine(line)){const discount=action(line.unitDiscountCents?'Change discount':'Discount',()=>openDiscount(line.id),'text-button register-line-discount','Discount '+itemName(line),'line:'+line.id+':discount');discount.dataset.discountLine=line.id;discount.textContent='';discount.append(icon('edit',19));discount.title=(line.unitDiscountCents?'Change discount for ':'Discount ')+itemName(line);qty.append(discount);}}row.dataset.cartLineId=line.id;lines.append(row);}
   const earlierList=cartListViews.get(cart.id),lineIds=(cart.lines||[]).map(line=>line.id),addedLine=earlierList&&lineIds.some(id=>!earlierList.lineIds.includes(id)),listRestore={scroll:earlierList?.scroll||0,anchor:earlierList?.anchor?{...earlierList.anchor}:null},listView={...listRestore,lineIds};cartListViews.set(cart.id,listView);lines.addEventListener('scroll',()=>{if(lines.isConnected&&lines.getClientRects().length&&cartListViews.get(lines.dataset.cartId)===listView){listView.scroll=lines.scrollTop;listView.anchor=cartListAnchor(lines);}},{passive:true});saleItems.append(listHelp,lines);const checkout=surface('Take payment');checkout.classList.add('register-checkout');right.append(checkout);checkout.append(summary(cart));
   const cardLocked=cardCartLocked(cart),activeCard=activeCardPayment(cart);
-  const terminalChoices=Object.keys(CARD_TERMINALS).filter(provider=>state[CARD_TERMINALS[provider].state]?.available===true);
+  const terminalChoices=Object.keys(CARD_TERMINALS).filter(provider=>!state.cardPaymentInProgress&&state[CARD_TERMINALS[provider].state]?.available===true);
   const hasItems=!!cart.lines?.length;
   const view=cardView();
   const cardPanel=provider=>renderCardTerminal({
@@ -542,12 +579,15 @@ function renderSale(previousContext){
     uncertain:cardLocked&&!activeCard,
     amountCents:cart.totalCents,
     deviceName:state[CARD_TERMINALS[provider].state]?.deviceName,
+    demo:state[CARD_TERMINALS[provider].state]?.mode==='demo',
     showProvider:terminalChoices.length>1,
     hasItems,
     canStart:hasItems&&!pendingPayment&&cart.status==='open'&&cart.totalCents>0&&view.binding!==null,
     onStart:()=>run(()=>beginCardPayment(view,provider)),
     onCheck:()=>run(()=>checkCardPayment(view)),
-    onCancel:()=>run(()=>cancelCardPayment(view))
+    onCancel:()=>run(()=>cancelCardPayment(view)),
+    onRecover:paymentId=>run(()=>recoverSquareSale(view,paymentId)),
+    onHoldSale:()=>run(()=>leaveCardSaleHeld(view))
   });
   if(cardLocked){
     left.inert=true;
@@ -604,22 +644,38 @@ function renderReceipt(record,previousContext){
     const reference=tender.method!=='card'&&tender.reference?' · '+tender.reference:'';
     box.append(el('p',`${label}: ${money(tender.amountCents)}${reference}`));
   }
+  if(stripeReceipt||squareReceipt){
+    const cardDetails=normalizeCardPresentReceipt(record.payment?.cardPresentReceipt,record.payment?.provider);
+    const rows=cardReceiptRows(record.payment);
+    if(rows.length){
+      const fields=el('p',undefined,'card-receipt-fields');
+      for(const [label,value] of rows){
+        if(fields.childNodes.length)fields.append(el('br'));
+        fields.append(document.createTextNode(`${label}: ${value}`));
+      }
+      box.append(fields);
+    }
+    const provider=stripeReceipt?'Stripe':'Square';
+    if(cardDetails?.hostedReceiptUrl){
+      const actions=el('div',undefined,'register-actions register-no-print');
+      const link=el('a',`Open ${provider} card receipt`,'secondary-button');
+      link.href=cardDetails.hostedReceiptUrl;
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+      actions.append(link);
+      box.append(actions);
+    }else if(!stripeReceipt||!cardDetails?.applicationName||!cardDetails?.aid){
+      box.append(el('p',`For a separate card receipt, ask the owner to open this payment in ${provider} Dashboard.`,'field-hint register-no-print'));
+    }
+  }
   if(record.changeCents)box.append(el('p',`Change given: ${money(record.changeCents)}`,'register-change'));const footer=business.receiptFooter??state.settings?.receiptFooter;if(footer)box.append(el('p',footer));
   const buttons=el('div',undefined,'register-actions register-receipt-actions register-no-print'),paperLabel=el('label','Receipt size'),paper=el('select');paper.id='register-receipt-paper';for(const[value,label]of RECEIPT_PAPER_OPTIONS)paper.append(new Option(label,value));paper.value=savedReceiptPaper(getContext().state?.station?.id);installReceiptPaperStyles();paperLabel.append(paper);paper.addEventListener('change',()=>saveReceiptPaper(getContext().state?.station?.id,paper.value));const printReceipt=action('Print receipt',()=>{dialog.dataset.paper=paper.value;saveReceiptPaper(getContext().state?.station?.id,paper.value);prepareReceiptPaper(paper.value);window.print();},'primary-button');printReceipt.id='register-print-receipt';printReceipt.disabled=true;buttons.append(paperLabel,printReceipt,action('New sale',()=>run(nextSale)));if(cart?.status==='open'&&cart.id!==record.cartId){const unpaidCartId=cart.id,backToSale=action('Back to sale',()=>run(async()=>{await load();const saved=await api('/api/register/carts/'+encodeURIComponent(unpaidCartId),undefined,'GET');cart=saved.cart||saved;if(cart.status==='paid'&&cart.saleId){const result=await api('/api/register/sales/'+encodeURIComponent(cart.saleId)+'/receipt',undefined,'GET');receipt=result.receipt||result;cart=null;renderReceipt(receipt,previousContext);}else{if(cart.status!=='open')throw new Error('This sale can no longer be continued. Open Unfinished sales to choose your current work.');renderSale(previousContext);}publishDisplay();}));backToSale.id='register-back-to-sale';buttons.append(backToSale);}if(pendingContext?.shipmentId){const shipmentId=pendingContext.shipmentId;buttons.append(action('Continue shipping labels',()=>run(async()=>{const {openSavedShipment}=await import('./checkout.mjs');dialog.close();await openSavedShipment(shipmentId);}),'primary-button'));}else buttons.append(action(pendingContext?.returnLabel||(pendingContext?.sourceType==='mail-services'?'Return to packages & mailboxes':pendingContext?.sourceType==='customer-accounts'?'Return to customers & invoices':'Close'),()=>dialog.close()));for(const group of new Map((record.lines||[]).filter(line=>line.shipping?.manual).map(line=>[line.shipping.manualId,line.shipping])).values()){const manualId=group.manualId,saleId=record.id||record.saleId,carrier={ups:'UPS',fedex:'FedEx',dhl:'DHL',usps:'USPS'}[group.carrier]||'carrier';const continueManual=action('Continue '+carrier+' website labels',()=>run(async()=>{const {openPaidManualShipment}=await import('./website-workflow.mjs');dialog.close();await openPaidManualShipment(saleId,manualId);}),'primary-button');continueManual.dataset.manualId=manualId;buttons.append(continueManual);}box.append(buttons,el('p',registerOnlyCopy('Receipt paper size')+' Choose this register’s printer in the print window.','register-no-print field-hint'));
   (async()=>{try{const fresh=await api('/api/register/sales/'+encodeURIComponent(record.id||record.saleId)+'/receipt',undefined,'GET');if(!header.isConnected||currentView!=='receipt')return;const image=createReceiptLogo((fresh.receipt||fresh).receiptLogo);if(image)header.prepend(image);await waitForReceiptLogo(image);}catch{if(header.isConnected)buttons.append(el('p','The logo could not be loaded. You can still print this saved receipt.','field-hint'));}finally{if(header.isConnected&&currentView==='receipt')printReceipt.disabled=false;}})();
   if(record.refunds?.length||record.refundSummary?.count){const history=el('section');history.append(el('h3','Refunds already recorded'));if(record.refundPage)history.append(el('p',`${record.refundSummary.count} saved refunds · ${money(refundedTotalCents(record))} returned in total`,'field-hint'));const append=rows=>{for(const saved of rows)history.append(el('p',`${money(saved.totalCents)} · ${new Date(saved.createdAt).toLocaleString()} · ${saved.reason||'Refund'}`));};append(record.refunds||[]);if(record.refundPage?.hasMore){let next=record.refundPage.nextOffset;const binding=registerStaffBinding(),more=action('Show more saved refunds',()=>run(async()=>{const response=await api(`/api/register/sales/${encodeURIComponent(record.id||record.saleId)}/receipt?refundOffset=${next}&refundHead=${encodeURIComponent(record.refundPage.sourceHead)}`,undefined,'GET');if(!history.isConnected||!paymentViewCurrent(binding))return;more.remove();append(response.refunds||[]);next=response.refundPage?.nextOffset;if(response.refundPage?.hasMore)history.append(more);}));history.append(more);}box.append(history);if(pendingRefund?.saleId===(record.id||record.saleId)&&record.refunds?.some(saved=>saved.requestId===pendingRefund.requestId))pendingRefund=null;}
   const refundable=(record.lines||[]).some(line=>line.quantity>refundedQuantity(record,line.id));
   if(hasFinancialPermission('refunds')&&!refundable)box.append(el('p','All item quantities on this receipt have already been refunded. The original sale and refund history are kept.','register-message'));
-  if(hasFinancialPermission('refunds')&&refundable&&stripeReceipt){
-    const refund=el('details',undefined,'register-no-print');
-    const stripePaymentId=record.payment.paymentId;
-    const stripeLink=el('a','Open Stripe Dashboard','secondary-button');
-    stripeLink.href=/^pi_[A-Za-z0-9]+$/.test(stripePaymentId||'')?'https://dashboard.stripe.com/payments/'+stripePaymentId:'https://dashboard.stripe.com/payments';
-    stripeLink.target='_blank';stripeLink.rel='noopener noreferrer';
-    refund.append(el('summary','Return or refund items'),el('p','Ask the owner to refund this card payment in Stripe Dashboard. Refunds made there need to be accounted for separately from this receipt.','field-hint'),stripeLink);
-    box.append(refund);
-  }
-  if(hasFinancialPermission('refunds')&&refundable&&!stripeReceipt){
+  const cardRefund=stripeReceipt||squareReceipt,refundProvider=stripeReceipt?'Stripe':'Square';
+  if(hasFinancialPermission('refunds')&&refundable){
     const refund=el('details',undefined,'register-no-print');refund.append(el('summary','Return or refund items'));
     const note=input('Reason for the refund','register-refund-reason',{max:300}),fields=[];
     for(const line of record.lines||[]){const returned=refundedQuantity(record,line.id),remaining=Math.max(0,line.quantity-returned);if(!remaining)continue;const item=input(`${itemName(line)} — quantity to return (${remaining} available)`,'refund-'+line.id,{type:'number',value:'0',max:5});item.field.min='0';item.field.max=String(remaining);item.field.step='1';refund.append(item.wrap);fields.push({id:line.id,input:item.field});}
@@ -628,8 +684,8 @@ function renderReceipt(record,previousContext){
     const binding=registerStaffBinding(),current=()=>box.isConnected&&currentView==='receipt'&&paymentViewCurrent(binding)&&hasFinancialPermission('refunds');
     const showCompleted=saved=>{
       if(manualSale?.saleId===saved.saleId){manualSale=null;if($('station-manual-register'))$('station-manual-register').textContent='Open register & take payment';}
-      currentView='refund-confirmation';const done=surface(squareReceipt?'Card refund confirmed':'Cash refund saved');
-      done.append(el('p',squareReceipt?`Square confirmed ${money(saved.totalCents)} to the original card.`:`Return ${money(saved.totalCents)} to the customer once.`,'register-change'),el('p',`Items: ${money(saved.subtotalCents)} · tax returned: ${money(saved.taxCents)}`),el('p',saved.reason||'Refund recorded'),action('View updated receipt',()=>run(async()=>{const updated=await api(`/api/register/sales/${encodeURIComponent(saved.saleId)}/receipt`,undefined,'GET');receipt=updated.receipt||updated;renderReceipt(receipt);}), 'primary-button'));
+      currentView='refund-confirmation';const done=surface(cardRefund?'Card refund confirmed':'Cash refund saved');
+      done.append(el('p',cardRefund?`${refundProvider} confirmed ${money(saved.totalCents)} to the original card.`:`Return ${money(saved.totalCents)} to the customer once.`,'register-change'),el('p',`Items: ${money(saved.subtotalCents)} · tax returned: ${money(saved.taxCents)}`),el('p',saved.reason||'Refund recorded'),action('View updated receipt',()=>run(async()=>{const updated=await api(`/api/register/sales/${encodeURIComponent(saved.saleId)}/receipt`,undefined,'GET');receipt=updated.receipt||updated;renderReceipt(receipt);}), 'primary-button'));
       showContent(done);
     };
     const pending=el('section',undefined,'register-message register-no-print');
@@ -639,17 +695,17 @@ function renderReceipt(record,previousContext){
       if(result.status==='completed'){showCompleted(result.refund);return;}
       const waiting=['pending','review'].includes(result.status);
       refund.hidden=waiting;pending.hidden=!waiting&&result.status!=='failed';pending.replaceChildren();
-      if(waiting)pending.append(el('strong','Card refund needs a check'),el('p',result.amountCents?`Square is still checking the ${money(result.amountCents)} refund.`:'Square is still checking the original refund.'),action('Check card refund',()=>run(async()=>renderPending(await api(path,{method:'card',action:'check'}))),'secondary-button'));
+      if(waiting)pending.append(el('strong','Card refund needs a check'),el('p',result.amountCents?`${refundProvider} is still checking the ${money(result.amountCents)} refund.`:refundProvider+' is still checking the original refund.'),action('Check card refund',()=>run(async()=>renderPending(await api(path,{method:'card',action:'check'}))),'secondary-button'));
       if(waiting&&result.canResume)pending.append(action('Resume original refund',()=>run(async()=>renderPending(await api(path,{method:'card',action:'resume'}))),'secondary-button'));
-      if(result.status==='failed')pending.append(el('p','Square did not confirm a refund. Review the original payment before trying again.'));
+      if(result.status==='failed')pending.append(el('p',refundProvider+' did not confirm a refund. Review the original payment before trying again.'));
     };
-    refund.append(note.wrap,restockLabel,el('p','Only return supplies to stock if they are physically back on the shelf and unused. Used packing stays deducted.','field-hint'),el('p',squareReceipt?'Square returns the selected amount to the original card. Check carrier postage separately.':'This records cash returned at the register. Check carrier postage separately.','field-hint'),action(squareReceipt?'Refund original card':'Record cash refund',()=>run(async()=>{
+    refund.append(note.wrap,restockLabel,el('p','Only return supplies to stock if they are physically back on the shelf and unused. Used packing stays deducted.','field-hint'),el('p',cardRefund?refundProvider+' returns the selected amount to the original card. Check carrier postage separately.':'This records cash returned at the register. Check carrier postage separately.','field-hint'),action(cardRefund?'Refund original card':'Record cash refund',()=>run(async()=>{
       const lines=fields.map(({id,input})=>({lineId:id,quantity:Number(input.value)})).filter(line=>line.quantity>0);if(!lines.length||!note.field.value.trim())throw new Error('Choose an available item quantity and enter the refund reason.');
-      const saved=await saveRefund(record,{lines,reason:note.field.value.trim(),restock:restock.checked,method:squareReceipt?'card':'cash'});
+      const saved=await saveRefund(record,{lines,reason:note.field.value.trim(),restock:restock.checked,method:cardRefund?'card':'cash'});
       if(!current())return;
-      if(squareReceipt&&saved.status)renderPending(saved);else showCompleted(saved);
+      if(cardRefund&&saved.status)renderPending(saved);else showCompleted(saved);
     }),'secondary-button full-width'));box.append(pending,refund);
-    if(squareReceipt){
+    if(cardRefund){
       refund.hidden=true;
       api(path,undefined,'GET').then(renderPending,error=>{if(current())notice(error.message,true);});
     }

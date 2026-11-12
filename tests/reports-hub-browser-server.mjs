@@ -15,7 +15,8 @@ const request=payload=>({requestId:randomUUID(),...payload}),digest=value=>creat
 const station={id:PRIMARY_STATION_ID,name:'Front counter'},otherStation={id:SECONDARY_STATION_ID,name:'Packing desk'},today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date()),monthStart=today.slice(0,8)+'01';
 let now=Date.parse(monthStart+'T18:00:00Z');
 const store=createMemoryStore({managerPinHash:await hashPin('824691'),settings:{configured:true,businessName:'SYNTHETIC report store',markupPercent:'20',flatFee:'0.00',pickupMethod:'dropoff',origin:{streetLines:['123 Synthetic Street'],city:'Modesto',state:'CA',postalCode:'95354',countryCode:'US',timeZone:'America/Los_Angeles',contact:{name:'Synthetic owner',phone:'2095550100'}}}}),shipmentStore=createMemoryShipmentStore(),register=await createRegisterStore({memory:true,now:()=>now,business:()=>store.read().settings});
-const access=registerStation=>({stationId:registerStation.id,stationName:registerStation.name,sharedStore:true,managerUnlocked:true,counterActor:{kind:'owner',name:'Synthetic owner'},counterPermissionCheck:async()=>({kind:'owner',authenticated:true,name:'Synthetic owner'})});
+const actor={kind:'owner',authenticated:true,name:'Synthetic owner'};
+const access=registerStation=>({stationId:registerStation.id,stationName:registerStation.name,sharedStore:true,managerUnlocked:true,counterActor:actor,counterPermissionCheck:async()=>actor});
 await register.configure(request({expectedRevision:0,acceptChecks:true,taxRules:{products:{percent:'8.75'},packing:{percent:'8.75'},services:{exempt:true},postage:{exempt:true}}}));
 for(const target of [station,otherStation])await register.openTill(request({openingCashCents:10000}),access(target));
 const itemId=randomUUID(),lowItemId=randomUUID(),stoppedId=randomUUID();
@@ -27,6 +28,12 @@ now=Date.parse(today+'T18:00:00Z');
 for(let i=0;i<103;i++){now++;await productSale(itemId,1,i%2?otherStation:station);}
 await register.refund(oldSale.id,request({lines:[{lineId:oldSale.lines[0].id,quantity:1}],method:'cash',reason:'SYNTHETIC partial return',restock:true}),access(otherStation));
 const current=register.catalog({manager:true});await register.saveCatalog(request({expectedRevision:current.revision,expectedCatalogFingerprint:current.fingerprint,items:current.items.map(item=>item.id===itemId?{...item,name:'Synthetic renamed tape'}:item.id===stoppedId?{...item,active:false}:item)}));
+const extraBarcode='00008888',stoppedExtraBarcode='00009999',stoppedExtraId=randomUUID();
+await register.saveIdentifiers(request({expectedIdentifierFingerprint:register.identifierSummary().fingerprint,confirmed:true,operations:[
+ {kind:'add',aliasId:randomUUID(),itemId,code:extraBarcode,unitsPerScan:6,aliasKind:'case'},
+ {kind:'add',aliasId:stoppedExtraId,itemId,code:stoppedExtraBarcode,unitsPerScan:1,aliasKind:'unit'}
+]}));
+await register.saveIdentifiers(request({expectedIdentifierFingerprint:register.identifierSummary().fingerprint,confirmed:true,operations:[{kind:'disable',aliasId:stoppedExtraId,itemId}]}));
 const originalRegisterHash=digest(register.read()),originalBusinessHash=digest(store.read().settings);let external=0,deviceCalls=0,reportRequests=0,mutations=0;
 const security=createSecurity({store}),originalSession=security.getSession.bind(security);security.getSession=(req,res)=>originalSession(req,res,{stationId:station.id,stationName:station.name,sharedStore:true});
 const deniedFetch=async()=>{external++;throw Error('External network forbidden in report UI fixture');},printer={listPrinters:async()=>[],printZpl:async()=>{deviceCalls++;throw Error('Physical printing forbidden');},createTestLabel:()=>{deviceCalls++;throw Error('Physical printing forbidden');}};
@@ -35,7 +42,7 @@ async function stop(){server.closeAllConnections();await new Promise(resolve=>se
 const handler=async(req,res,url,context)=>{
  if(req.method==='GET'&&['/api/store-network/connection','/api/store-network/changes'].includes(url.pathname)){const value=url.pathname.endsWith('/connection')?{mode:'hub',connected:true,memoryOnly:true}:{epoch:'synthetic-report-hub',revision:0,domains:[],memoryOnly:true};res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value));return true;}
  if(url.pathname.startsWith('/api/qa-report-hub/')){
-  const result={memoryOnly:true,realStoreTouched:false,external,deviceCalls,reportRequests,mutations,originalRegisterHash,registerHash:digest(register.read()),originalBusinessHash,businessHash:digest(store.read().settings),itemId,lowItemId,stoppedId,oldSaleId:oldSale.id,stoppedSaleId:stoppedSale.id,today,monthStart,station,otherStation};
+  const result={memoryOnly:true,realStoreTouched:false,external,deviceCalls,reportRequests,mutations,originalRegisterHash,registerHash:digest(register.read()),originalBusinessHash,businessHash:digest(store.read().settings),itemId,lowItemId,stoppedId,extraBarcode,stoppedExtraBarcode,oldSaleId:oldSale.id,stoppedSaleId:stoppedSale.id,today,monthStart,station,otherStation};
   if(url.pathname.endsWith('/shutdown')&&req.method==='POST')setTimeout(()=>stop().then(()=>process.exit(0)),30);res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(result));return true;
  }
  if(url.pathname==='/api/register/retail-reports')reportRequests++;

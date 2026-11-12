@@ -1,8 +1,8 @@
-# ShipSimple 2.44.2 — Windows pack-and-ship counter
+# ShipSimple 2.44.3 — Windows pack-and-ship counter
 
 ShipSimple runs locally on Windows 11. Shared registers use one store record while each keeps its own printer and cash drawer. Check the version-specific validation report for tested behavior and remaining real-store acceptance.
 
-The 2.44.0 preview adds card refunds from saved receipts, owner recovery of interrupted card payments from another register, and Square Terminal payments for linked mailbox and invoice charges. **Reports → Close the day** brings together drawer differences, Square deposits and carrier bills. The bookkeeper export can include carrier invoice adjustments and recorded product costs. See the [2.44.0 feature guide](docs/Counter-Features-2.44.0.md) and [Square Terminal setup](docs/Square-Terminal.md).
+The 2.44.3 preview adds Stripe Terminal refunds from saved receipts, masked card receipt details, and a way to start a separate sale while an uncertain card payment stays held for review. **Reports → Close the day** brings together drawer differences, saved card refunds, Square deposits and carrier bills. See the [2.44.3 feature guide](docs/Counter-Features-2.44.3.md) and [Square Terminal setup](docs/Square-Terminal.md).
 
 Version 2.43.0 introduced Square Terminal payments and a separate Square Sandbox sample.
 
@@ -72,7 +72,7 @@ Version 2.5 removes the wizard navigation, starts valid automatic pricing after 
 
 ## Start on Windows
 
-1. Extract the complete **ShipSimple-Windows-2.44.2.zip** into a permanent folder.
+1. Extract the complete **ShipSimple-Windows-2.44.3.zip** into a permanent folder.
 2. Double-click **Start ShipSimple.cmd** using the store's usual Windows account. The supplied runtime starts the local app; staff do not need to install Node or use a terminal.
 3. On a new PC, follow the illustrated setup guide. Choose **Set up our first register**, or **This PC joins an existing store** when the store already has a main PC. On the first register, save the store details and owner PIN, then add employees and sign in. Review prices and approved tax choices. Backups are under Store settings. Reopen **Setup guide** from **All tools** to continue later.
 4. For automatic labels, complete [EasyPost setup](docs/EasyPost-Setup.md) and physically accept the store's Zebra ZD421 before serving customers.
@@ -87,7 +87,7 @@ For automatic takeover when the main PC stops, use [automatic store backup setup
 | --- | --- | --- |
 | New shipment | Separate parties, unequal boxes, packing, own-account comparison, carrier/speed/price filters, pricing rules and paid-linked labels | Supported parcel/mailing and packaging paths only; carrier eligibility and live acceptance remain necessary. |
 | International shipping | Per-box itemized goods before rates, checked values/weights/HS codes/origin, explicit export statement, recipient-paid duties and original carrier documents | No guessed classification/exemption or extra insurance purchase. Missing required forms retain a review hold. |
-| Register | Products/services, cash/change, enabled checks, split cash/check, audited discounts, saved receipts, draft recovery and stock | An assigned Square Terminal or Stripe smart reader handles one full card payment. Square refunds are available from the receipt. Stripe refunds are handled in Stripe Dashboard. |
+| Register | Products/services, cash/change, enabled checks, split cash/check, audited discounts, saved receipts, draft recovery and stock | An assigned Square Terminal or Stripe smart reader handles one full card payment. Authorized staff can refund eligible items to the original card from the saved receipt. |
 | Customers & invoices | Consented profiles, frozen taxes, partial payments, statements, refund reconciliation and tracked-stock issue/void recovery | An invoice is not postage payment. Stock deducts at issue once, not at every installment. |
 | Print/copy/scan prices | Owner-approved per-page prices, copies, tax and paid/no-charge work records | Uses existing store equipment; does not operate a copier/scanner or send faxes. |
 | Staff & owner tools | Employee PIN sign-in/roles, time clock/breaks/corrections, till shifts/counts/cash movements, readiness and reports | Time records are not payroll calculations. Each register keeps its own drawer and Square Terminal pairing. |
@@ -121,7 +121,7 @@ Original financial events are retained. Authenticated sharded checkpoints speed 
 
 Source use requires Node 22 or newer: `npm test` runs checks and `npm start` starts the app. Windows needs no separate package installation; PDF.js and its licenses are bundled locally. Isolated fixtures do not establish live account, payment, message or physical printer acceptance. Never put production keys or customer data in source, test fixtures, screenshots or chat.
 
-Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.44.2.md).
+Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.44.3.md).
 
 ## Connected Windows registers
 

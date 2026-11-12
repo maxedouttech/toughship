@@ -22,5 +22,60 @@ async page=>{
   try{ok(await page.locator('#pkg-content[aria-busy="true"]').isVisible()&&await page.locator('#pkg-review-pickup,.pkg-package').count()===0,'Changing package tabs immediately removes the previous tab’s rows and pickup actions while loading.');}finally{releaseHistory();}
   await page.locator('#pkg-retry-list').waitFor();ok(await page.locator('#pkg-review-pickup,.pkg-package').count()===0,'A failed package read offers a retry without exposing old rows or actions.');
   await page.locator('#pkg-retry-list').click();await page.locator('.pkg-saved-pickups button').first().waitFor();ok(await page.locator('.pkg-package').count()===2,'Collected history keeps two original customer groups and one immutable pickup receipt');await page.locator('.pkg-saved-pickups button').first().click();await page.locator('#pkg-print-pickup').waitFor();ok((await page.locator('#pkg-receipt').innerText()).includes('Synthetic driver handover'),'Saved pickup receipt reopens with the original note');for(const width of [1366,620,320])for(const theme of ['light','dark']){await page.setViewportSize({width,height:950});await page.evaluate(theme=>document.documentElement.dataset.counterTheme=theme,theme);await page.waitForTimeout(60);ok(await page.locator('#package-board-dialog').evaluate(n=>n.scrollWidth<=n.clientWidth+2),`Pickup receipt fits ${width}px ${theme}`);}await page.screenshot({path:'output/playwright/package-board223-receipt-narrow.png'});await page.setViewportSize({width:1366,height:950});await page.evaluate(()=>document.documentElement.dataset.counterTheme='light');await page.locator('#pkg-close').click();if(!await page.locator('#station-packages').isVisible())await page.locator('#fast-more-summary').click();await page.locator('#station-packages').click();await page.locator('.pkg-package').waitFor();for(const width of [1366,620,320])for(const theme of ['light','dark'])for(const large of [false,true]){await page.setViewportSize({width,height:950});await page.evaluate(({theme,large})=>{document.documentElement.dataset.counterTheme=theme;document.documentElement.dataset.counterLarge=String(large);},{theme,large});ok(await page.locator('#package-board-dialog').evaluate(n=>n.scrollWidth<=n.clientWidth+2),`Package list fits ${width}px ${theme} ${large?'large':'standard'} text`);}await page.setViewportSize({width:1366,height:950});await page.evaluate(()=>{document.documentElement.dataset.counterTheme='light';document.documentElement.dataset.counterLarge='false';});await page.screenshot({path:'output/playwright/package-board223-store.png'});const end=await stats();ok(JSON.stringify(end.original)===JSON.stringify(end.preserved),'Unrelated cart, sales, drawers, shipment costs/labels, incoming mail and time clock are unchanged');ok(end.external===0&&end.counters.purchases===0&&end.counters.prints===0&&end.counters.testPrints===0,'No carrier purchase, physical printer, drawer or outside request occurred');ok(!result.errors.length&&!result.outside.length,'The full application package flow has no uncaught browser error or outside request');
+  const fixtureGroups=[];
+  for(let number=1;number<=51;number++){
+   const row=await call('/api/operations/intakes',{type:'dropoff',customerName:'Synthetic pickup group '+number,carrier:'ups',packageCount:1,trackingNumbers:['MULTIPAGE-'+number],staff:'Fixture'});
+   if(row.status!==200)throw Error(row.error||'Could not seed page '+number);
+   fixtureGroups.push(row.body.record.id);
+  }
+  await page.locator('#pkg-view-pickups').click();
+  if(!await page.locator('#pkg-choose-ups').isVisible())await page.locator('.pkg-carrier-choices').waitFor();
+  await page.locator('#pkg-choose-ups').click();
+  await page.getByRole('button',{name:'Next 50',exact:true}).waitFor();
+  const firstPageBox=page.locator('[data-select-intake]').first();
+  const firstId=await firstPageBox.getAttribute('data-select-intake');
+  await firstPageBox.check();
+  await page.getByRole('button',{name:'Next 50',exact:true}).click();
+  await page.getByRole('button',{name:'Previous 50',exact:true}).waitFor();
+  const secondPageBox=page.locator('[data-select-intake]').first();
+  const secondId=await secondPageBox.getAttribute('data-select-intake');
+  await secondPageBox.check();
+  ok(firstId!==secondId&&await page.locator('#pkg-review-pickup').innerText()==='Review pickup · 2 boxes','Staff can choose complete groups on both package pages');
+  await page.locator('#pkg-close').focus();
+  await call('/api/staff/sign-out',{});
+  await page.evaluate(async()=>await(await import('/connected.mjs')).refreshConnectedState({invalidateQuotes:false}));
+  await sign(0);
+  await page.getByRole('button',{name:'Previous 50',exact:true}).waitFor();
+  ok(await page.locator('[data-select-intake="'+secondId+'"]').isChecked()&&await page.locator('#pkg-review-pickup').innerText()==='Review pickup · 2 boxes','Switching employees keeps the current page and both selected groups');
+  await page.locator('#pkg-review-pickup').click();
+  await page.locator('#pkg-actual-count').waitFor();
+  const preview=(await stats()).responses.filter(row=>row.path==='/api/operations/pickups/preview'&&row.status===200).at(-1).data.review;
+  ok(preview.packageCount===2&&[firstId,secondId].every(id=>preview.records.some(row=>row.id===id)),'The shared store reviews exactly the two original groups from both pages');
+  const originalPickup=(await stats()).responses.find(row=>row.path==='/api/operations/pickups/commit'&&row.status===200).data.pickup;
+  for(const id of fixtureGroups.filter(id=>id!==firstId&&id!==secondId).slice(0,20)){
+   const choice={carrier:'ups',intakeIds:[id]};
+   const checked=await call('/api/operations/pickups/preview',choice);
+   if(checked.status!==200)throw Error(checked.error||'Could not preview the recent pickup fixture');
+   const saved=await call('/api/operations/pickups/commit',{...choice,requestId:crypto.randomUUID(),expectedFingerprint:checked.body.review.fingerprint,actualBoxCount:1,confirmed:true});
+   if(saved.status!==200)throw Error(saved.error||'Could not record the recent pickup fixture');
+  }
+  await page.getByRole('button',{name:'Back to the package list',exact:true}).click();
+  await page.locator('#pkg-view-history').click();
+  await page.locator('.pkg-saved-pickups button').last().waitFor();
+  const search=page.locator('#pkg-search');
+  await search.fill('BROWSER-RETURN-1');
+  await search.press('Enter');
+  const card=page.locator('.pkg-package').filter({hasText:'Synthetic Return'});
+  const openOldReceipt=card.getByRole('button',{name:'Open pickup receipt',exact:true});
+  await openOldReceipt.waitFor();
+  const history=(await stats()).responses.filter(row=>row.path==='/api/operations/packages'&&row.data.view==='history').at(-1).data;
+  ok(history.pickups.length===20&&!history.pickups.some(row=>row.id===originalPickup.id),'The older receipt is beyond the 20 recent pickup receipts');
+  await openOldReceipt.click();
+  await page.locator('#pkg-print-pickup').waitFor();
+  const olderReceipt=await page.locator('#pkg-receipt').innerText();
+  ok(olderReceipt.includes(originalPickup.id)&&olderReceipt.includes('Synthetic driver handover')&&olderReceipt.includes('BROWSER-SHIP-2'),'The collected package opens the original older batch receipt with both customer groups');
+  await page.getByRole('button',{name:'Back to collected packages',exact:true}).click();
+  await openOldReceipt.waitFor();
+  ok(await search.inputValue()==='BROWSER-RETURN-1','Returning from the older receipt preserves the collected-package search');
  }catch(error){result.failed++;result.error=error.stack;await page.screenshot({path:'output/playwright/package-board223-failure.png'}).catch(()=>{});}return result;
 }

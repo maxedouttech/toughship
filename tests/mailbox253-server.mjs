@@ -41,6 +41,9 @@ if(!empty){
  const closed=await rent('008','Synthetic former tenant');await mail.closeLease(closed.lease.id,request({reason:'Synthetic closed rental'}));
  const renewing=await rent('009','Synthetic renewal payment');await mail.renewLease(renewing.lease.id,request({ratePlanId:paid.id}));
  await rent('010','Synthetic package renter');
+ const retiredMedium=await mail.saveRatePlan(request({name:'Retired medium price',size:'Medium',periodUnit:'months',periodCount:1,amountCents:0,enabled:true}));
+ await rent('018','Synthetic renter with retired price',retiredMedium);
+ await mail.saveRatePlan(request({...retiredMedium,enabled:false}));
  const seven=await mail.saveRatePlan(request({name:'Synthetic seven-day plan',size:'Small',periodUnit:'days',periodCount:7,amountCents:0,enabled:true})),eight=await mail.saveRatePlan(request({name:'Synthetic eight-day plan',size:'Small',periodUnit:'days',periodCount:8,amountCents:0,enabled:true}));
  await rent('011','Synthetic due tomorrow',day);await rent('012','Synthetic due in seven days',seven);await rent('013','Synthetic due in eight days',eight);const soonPending=await rent('014','Synthetic upcoming payment needed',seven);await mail.renewLease(soonPending.lease.id,request({ratePlanId:paid.id}));
  for(let n=1;n<=2;n++)info.packages[n]=(await mail.receive(request({trackingNumber:'SYNTHETIC-WALL-PACKAGE-'+n,carrier:'ups',kind:'mailbox',mailboxId:info.boxes['010'],shelf:'Synthetic shelf A',authorizedPickup:[],authorizationConfirmed:true}))).id;

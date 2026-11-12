@@ -15,7 +15,7 @@ import {settings} from './easypost-fixture.mjs';
 import {fixturePaymentLedger} from './register-test-ledger.mjs';
 
 const qa=await createQaRunner(import.meta.url),session='square-terminal-cashier';
-const checkedSources=['dist/index.html','dist/connected.mjs','dist/register-ui.mjs','dist/register-ui.css','dist/register-square-terminal-ui.mjs','lib/api.mjs','lib/register-api.mjs','lib/register.mjs','lib/square-register-state.mjs','lib/square-terminal-api.mjs','lib/square-terminal.mjs'];
+const checkedSources=['dist/index.html','dist/connected.mjs','dist/card-receipt.mjs','dist/register-ui.mjs','dist/register-ui.css','dist/register-square-terminal-ui.mjs','lib/api.mjs','lib/register-api.mjs','lib/register.mjs','lib/square-register-state.mjs','lib/square-terminal-api.mjs','lib/square-terminal.mjs'];
 const sourceHashes=async()=>Object.fromEntries(await Promise.all(checkedSources.map(async file=>[file,createHash('sha256').update(await readFile(file)).digest('hex')])));
 const startupSources=await sourceHashes();
 const accessToken='synthetic-square-browser-token',locationId='FIXTURE_LOCATION',deviceId='FIXTURE_DEVICE';
@@ -47,8 +47,15 @@ const provider=async(input,init={})=>{
   if(method==='GET'&&path==='/v2/payments/FixturePayment2'){
     verified++;
     const checkout=checkouts.get('FixtureCheckout2');
-    const payment={id:'FixturePayment2',reference_id:checkout.reference_id,terminal_checkout_id:checkout.id,device_details:{device_id:deviceId},location_id:locationId,source_type:'CARD',status:'COMPLETED',amount_money:checkout.amount_money,total_money:checkout.amount_money,version_token:'FixtureVersion'};
+    const payment={id:'FixturePayment2',reference_id:checkout.reference_id,terminal_checkout_id:checkout.id,device_details:{device_id:deviceId},location_id:locationId,source_type:'CARD',status:'COMPLETED',amount_money:checkout.amount_money,total_money:checkout.amount_money,version_token:'FixtureVersion',receipt_url:'https://squareup.com/receipt/preview/SampleCardReceipt',card_details:{card:{card_brand:'VISA',last_4:'4242'}}};
     return Response.json({payment});
+  }
+  if(method==='GET'&&path==='/v2/payments/FixturePayment3'){
+    verified++;
+    const checkout=checkouts.get('FixtureCheckout3');
+    return Response.json({payment:{id:'FixturePayment3',reference_id:checkout.reference_id,terminal_checkout_id:checkout.id,
+      device_details:{device_id:deviceId},location_id:locationId,source_type:'CARD',status:'COMPLETED',
+      amount_money:checkout.amount_money,total_money:checkout.amount_money}});
   }
   if(method==='POST'&&path==='/v2/refunds'){
     const body=JSON.parse(init.body);
@@ -70,6 +77,7 @@ const provider=async(input,init={})=>{
   }else{
     assert.equal(method,'GET');
     if(saved.id==='FixtureCheckout2')Object.assign(saved,{status:'COMPLETED',payment_ids:['FixturePayment2']});
+    if(saved.id==='FixtureCheckout3')Object.assign(saved,{status:'CANCELED',cancel_reason:'TIMED_OUT'});
   }
   return Response.json({checkout:saved});
 };
@@ -95,15 +103,19 @@ try{
   const result=await cli(['run-code','--filename','tests/square-terminal-browser-flow.mjs']);
   assert.doesNotMatch(result.stdout,/### Error/);
   const output=JSON.parse(result.stdout.match(/### Result\s*\r?\n([^\r\n]+)/)[1]);
-  assert.equal(output.passed,true,output.error);
-  assert.equal(creates,2);
+  assert.equal(output.passed,true,`${output.error||''} Completed checks: ${output.checks.join(' | ')}`);
+  assert.equal(creates,3);
   assert.equal(cancels,1);
-  assert.equal(verified,2);
+  assert.equal(verified,4);
   assert.equal(refunds,1);
-  assert.equal(Object.keys(register.snapshot().sales).length,1);
+  assert.equal(Object.keys(register.snapshot().sales).length,2);
+  const recovery=Object.values(register.snapshot().carts).flatMap(cart=>cart.squareRecoveryHistory||[]);
+  assert.equal(recovery.length,1);
+  assert.equal(recovery[0].actor.name,'Sample Counter Staff');
+  assert.equal(recovery[0].providerStatus,'COMPLETED');
   assert.equal(Object.values(register.snapshot().refunds)[0]?.squareRefundId,'FixtureRefund');
   assert.deepEqual(store.read(),originalStore);
-  const controlledChecks=['The original provider request survives a lost browser response without another charge','A confirmed cancellation and verified payment produce exactly one local sale','Protected store settings remain unchanged during checkout'];
+  const controlledChecks=['The original provider request survives a lost browser response without another charge','A canceled checkout, a normal payment and a recovered payment produce exactly two local sales','Protected store settings remain unchanged during checkout'];
   const checks=[...output.checks,...controlledChecks];
   summary.browser={passed:checks.length,failed:0,checks,controlledChecks};
   summary.businessPreserved=true;

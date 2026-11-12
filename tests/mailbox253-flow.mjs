@@ -43,6 +43,18 @@ async page=>{
    await page.locator('#mw-grid').scrollIntoViewIfNeeded();await page.screenshot({path:'output/playwright/mailbox253-'+theme+'.png'});
   }
   ok(result.palettes.every(p=>{const color=n=>p.colors.find(c=>c.id===f.info.boxes[n]).face.match(/[0-9.]+/g).map(Number),g=color('001'),b=color('002'),a=color('011'),r=color('003'),x=color('007');return g[1]>g[0]&&g[1]>g[2]&&b[2]>b[0]&&b[2]>b[1]&&a[0]>a[1]&&a[1]>a[2]&&r[0]>r[1]&&r[0]>r[2]&&Math.max(...x)-Math.min(...x)<=25;}),'Both themes use green available, blue occupied, amber soon, red attention and neutral gray inactive');
+  await page.locator('#ms-new-lease').click();
+  const choices=await page.locator('#ms-lease-mailbox option').evaluateAll(options=>options.map(option=>option.value));
+  ok(choices.includes(f.info.boxes['001'])&&!choices.includes(f.info.boxes['017']),'The rental form offers available boxes with saved prices and skips unpriced sizes');
+  await back();
+  await page.locator('#ms-mailbox-view-list').click();
+  const unpriced=page.locator('#ms-mailbox-list article').filter({has:page.getByRole('heading',{name:'Mailbox 017',exact:true})});
+  await unpriced.waitFor();
+  ok((await unpriced.innerText()).includes('Rental price needed')&&!await unpriced.getByRole('button',{name:'Rent this mailbox',exact:true}).count(),'The mailbox list explains why an unpriced mailbox cannot be rented yet');
+  await page.locator('#ms-mailbox-view-wall').click();await wall().waitFor();
+  await door('018').click();await page.locator('#ms-rental-next').waitFor();
+  ok((await page.locator('#ms-content').innerText()).includes('Rental price needed to renew')&&!await page.getByRole('button',{name:'Renew rental',exact:true}).count()&&!(await page.locator('#ms-rental-next').innerText()).includes('Future renewal plan'),'An active rental with a retired price stays visible and directs staff to the owner');
+  await back();
   await door('001').click();await page.locator('#ms-lease-mailbox').waitFor();ok(await page.locator('#ms-lease-mailbox').inputValue()===f.info.boxes['001'],'Choosing an available mailbox opens that exact rental form without saving');await back();
   await door('002').click();await page.getByRole('button',{name:'Back to mailboxes',exact:true}).waitFor();ok((await page.locator('#ms-dialog').innerText()).includes('Synthetic current renter'),'Choosing an occupied mailbox opens its existing customer rental');await back();
   await page.setViewportSize({width:620,height:900});await page.evaluate(()=>document.documentElement.dataset.counterLarge='true');ok(await page.locator('#ms-dialog').evaluate(n=>n.scrollWidth<=n.clientWidth+1),'The mailbox legend and map keep a narrow large-text window inside the dialog');

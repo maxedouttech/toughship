@@ -1,0 +1,55 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "2.44.3",
+  "recordedAtUtc": "2026-11-12T00:43:24.7569450Z",
+  "scope": "Windows preview with isolated register, shipping, and card-payment validation",
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 4030,
+      "pass": 4030,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "proofSha256": "6fe6dd413004e5a154ec3d502afdc709b66391826288767497a0e5221401d399"
+  },
+  "browser": {
+    "assertions": 114.0,
+    "passed": 114.0,
+    "main": 100.0,
+    "controlled": 14.0,
+    "suites": [
+      {
+        "workflow": "square",
+        "assertions": 22,
+        "main": 19,
+        "controlled": 3,
+        "proofSha256": "0ad0ab33a49e3a6d9adf79f98c7e7ac50661bad614d1cc7bc95533d6f4a545cf"
+      },
+      {
+        "workflow": "shipping",
+        "assertions": 36,
+        "main": 36,
+        "controlled": 0,
+        "proofSha256": "251674c27c5709d62261b78141dc40d35d0888579d0156e2c099a5037391d30d"
+      },
+      {
+        "workflow": "stripe",
+        "assertions": 9,
+        "main": 8,
+        "controlled": 1,
+        "proofSha256": "09b7d16d1728ca19749569094eb4132a5276be19a7a634427f3883f2ed96b3d3"
+      },
+      {
+        "workflow": "draft",
+        "assertions": 47,
+        "main": 37,
+        "controlled": 10,
+        "proofSha256": "ff5af33442b4bfc326732baf3ab334d4e8c7e171134b3722cafdba392a3e4fc8"
+      }
+    ]
+  }
+}
