@@ -6,6 +6,7 @@ import {createMemoryStore} from '../lib/store.mjs';
 import {createMemoryShipmentStore} from '../lib/shipment-store.mjs';
 import {createMailServicesStore} from '../lib/mail-services-store.mjs';
 import {createMailServices} from '../lib/mail-services.mjs';
+import {createMailServicesExtrasStore} from '../lib/mail-services-extras-store.mjs';
 import {createRegisterStore} from '../lib/register-store.mjs';
 import {createSecurity,hashPin} from '../lib/security.mjs';
 import {createApi} from '../lib/api.mjs';
@@ -13,8 +14,10 @@ import {createAppServer} from '../server.mjs';
 import {createStaffStore} from '../lib/staff-store.mjs';
 import {createStaffService} from '../lib/staff.mjs';
 
-const empty=process.argv.includes('--empty'),noPrices=process.argv.includes('--no-prices'),digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex'),request=extra=>({requestId:randomUUID(),staff:'Synthetic owner',...extra});
-const sourceFiles=['dist/mailbox-wall-ui.mjs','dist/mailbox-wall-ui.css','dist/mail-services-ui.mjs','dist/mail-services-ui.css','lib/mailbox-wall.mjs','lib/mail-services.mjs','lib/mail-services-api.mjs','lib/register.mjs','lib/api.mjs','server.mjs','windows/launcher.mjs','package.json'];const hashes=async()=>Object.fromEntries(await Promise.all(sourceFiles.map(async file=>[file,createHash('sha256').update(await readFile(file)).digest('hex')])));const sourceHashes=await hashes();
+const empty=process.argv.includes('--empty'),noPrices=process.argv.includes('--no-prices'),forwarding=process.argv.includes('--forwarding'),digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex'),request=extra=>({requestId:randomUUID(),staff:'Synthetic owner',...extra});
+const sourceFiles=['dist/mailbox-wall-ui.mjs','dist/mailbox-wall-ui.css','dist/mail-services-ui.mjs','dist/mail-services-ui.css','lib/mailbox-wall.mjs','lib/mail-services.mjs','lib/mail-services-api.mjs','lib/register.mjs','lib/api.mjs','server.mjs','windows/launcher.mjs','package.json'];
+if(forwarding)sourceFiles.push('dist/mail-services-extras-ui.mjs','dist/mail-services-extras-ui.css','lib/mail-services-extras.mjs','lib/mail-services-extras-api.mjs','lib/mail-services-extras-store.mjs');
+const hashes=async()=>Object.fromEntries(await Promise.all(sourceFiles.map(async file=>[file,createHash('sha256').update(await readFile(file)).digest('hex')])));const sourceHashes=await hashes();
 const timeZone='America/Los_Angeles',parts=new Intl.DateTimeFormat('en-US',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()),today=['year','month','day'].map(type=>parts.find(p=>p.type===type).value).join('-'),shift=days=>new Date(Date.parse(today+'T12:00:00Z')+days*86400000).toISOString().slice(0,10);
 const store=createMemoryStore({managerPinHash:await hashPin('824691'),settings:{configured:true,businessName:'Synthetic mailbox store',markupPercent:'20',flatFee:'0.00',pickupMethod:'dropoff',origin:{streetLines:['123 Synthetic Street'],city:'Modesto',state:'CA',postalCode:'95354',countryCode:'US',timeZone,contact:{name:'Synthetic owner',phone:'2095550100'}}}}),raw=await createMailServicesStore({memory:true}),shipmentStore=createMemoryShipmentStore(),security=createSecurity({store});
 let mail;
@@ -22,6 +25,12 @@ const register=await createRegisterStore({memory:true,business:()=>store.read().
 mail=createMailServices(raw,{timeZone:()=>timeZone,validatePaidSource:payload=>register.verifyPaidSource(payload)});
 await register.configure(request({expectedRevision:0,taxRules:Object.fromEntries(['products','packing','postage','services'].map(k=>[k,{exempt:true}]))}));
 const staffStore=await createStaffStore({memory:true}),staff=createStaffService(staffStore,{identityRequired:true}),people=[];for(const[name,pin,role]of [['Synthetic Counter Alex','246810','supervisor'],['Synthetic Counter Blair','135790','counter']])people.push({...await staff.savePerson({managerUnlocked:true},{requestId:randomUUID(),name,pin,role,active:true}),pin});await staff.configure({managerUnlocked:true},{requestId:randomUUID(),expectedRevision:0,enabled:true,autoLockMinutes:30});
+if(forwarding){
+ const owner={managerUnlocked:true};
+ await staff.configurePermissions(owner,{requestId:randomUUID(),expectedRevision:1,enabled:true,confirmed:true,refundApprovalAboveCents:0,discountApprovalAboveCents:0});
+ const {id,name,role}=people[0];
+ await staff.savePerson(owner,{requestId:randomUUID(),id,name,role,active:true,permissions:['counter','customer_admin']});
+}
 const info={boxes:{},leases:{},packages:{},today,empty,noPrices};
 if(!empty){
  await mail.saveSettings(request({storage:{initialCents:0,dailyCents:0,freeDays:0},signatureRequired:false}));
@@ -49,15 +58,32 @@ if(!empty){
  for(let n=1;n<=2;n++)info.packages[n]=(await mail.receive(request({trackingNumber:'SYNTHETIC-WALL-PACKAGE-'+n,carrier:'ups',kind:'mailbox',mailboxId:info.boxes['010'],shelf:'Synthetic shelf A',authorizedPickup:[],authorizationConfirmed:true}))).id;
 }
 if(noPrices)for(const plan of mail.snapshot().ratePlans)await mail.saveRatePlan(request({...plan,enabled:false}));
+let extras;
+if(forwarding){
+ extras=await createMailServicesExtrasStore({memory:true});
+ const {seedForwardingHistory}=await import('./mailbox-forwarding-history-seed.mjs');
+ info.forwarding=await seedForwardingHistory({store,mail,extras,shift});
+}
 const businessFacts=()=>{const state=raw.snapshot();return {packages:state.packages,mailboxes:state.mailboxes,leases:state.leases,ratePlans:state.ratePlans,charges:state.charges,notifications:state.notifications};},originalMailHash=digest(businessFacts()),originalRegisterHash=digest(register.read()),originalSettingsHash=digest(store.read().settings);
+const originalForwarding=extras?digest(extras.snapshot()):null;
+const forwardingExceptExpired=state=>digest({...state,forwarding:state.forwarding.filter(row=>row.id!==info.forwarding.expired.id)});
+const originalOtherForwarding=extras?forwardingExceptExpired(extras.snapshot()):null;
 let external=0,deviceCalls=0,mutations=0,wallWrites=0,server;
 const deniedFetch=async()=>{external++;throw Error('External network forbidden in mailbox-wall QA');},printer={listPrinters:async()=>[],printZpl:async()=>{deviceCalls++;throw Error('Printing forbidden in mailbox-wall QA');},createTestLabel:()=>{deviceCalls++;throw Error('Printing forbidden in mailbox-wall QA');}};
-const api=createApi({requireStaffIdentity:true,staffStore,store,security,registerStore:register,mailServicesStore:raw,shipmentStore,fetchImpl:deniedFetch,printer});
+const api=createApi({requireStaffIdentity:true,staffStore,store,security,registerStore:register,mailServicesStore:raw,mailExtrasStore:extras,shipmentStore,fetchImpl:deniedFetch,printer});
 async function stop(){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await api.close();}
 const handler=async(req,res,url,context)=>{
  if(req.method==='GET'&&['/api/store-network/connection','/api/store-network/changes'].includes(url.pathname)){const value=url.pathname.endsWith('/connection')?{mode:'hub',connected:true,memoryOnly:true}:{epoch:'synthetic-mailbox-wall-hub',revision:0,domains:[],memoryOnly:true};res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value));return true;}
  if(url.pathname.startsWith('/api/mailbox253/')){
   const value={memoryOnly:true,realStoreTouched:false,actualFullApp:true,empty,noPrices,info,startupSources:sourceHashes,currentSources:await hashes(),original:{mail:originalMailHash,register:originalRegisterHash,settings:originalSettingsHash},preserved:{mail:digest(businessFacts()),register:digest(register.read()),settings:digest(store.read().settings)},originalMailHash,mailHash:digest(businessFacts()),originalRegisterHash,registerHash:digest(register.read()),originalSettingsHash,settingsHash:digest(store.read().settings),external,deviceCalls,mutations,wallWrites,mail:raw.snapshot()};
+  if(extras){
+   const snapshot=extras.snapshot();
+   value.original.forwarding=originalForwarding;
+   value.preserved.forwarding=digest(snapshot);
+   value.forwarding=snapshot.forwarding;
+   value.original.otherForwarding=originalOtherForwarding;
+   value.preserved.otherForwarding=forwardingExceptExpired(snapshot);
+  }
   if(url.pathname.endsWith('/shutdown')&&req.method==='POST')setTimeout(()=>stop().then(()=>process.exit(0)),30);
   res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value));return true;
  }

@@ -213,11 +213,20 @@
     align-items:start;
     gap:16px;
   }
-  .me-saved{display:grid;gap:10px}
+  .me-saved,.me-forwarding-filters,.me-forwarding-results,.me-existing-forwarding{display:grid;gap:10px;min-width:0}
   .me-saved>h3{margin:0}
-  .me-saved .me-row{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}
+  .me-forwarding-search-row,.me-existing-package{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px 12px}
+  .me-forwarding-filters{padding-bottom:12px;border-bottom:1px solid var(--me-line)}
+  .me-forwarding-filters>.me-field{max-width:16rem}
+  .me-forwarding-pager{display:flex;flex-wrap:wrap;gap:8px}
+  .me-forwarding-pager:empty,.me-saved>p:empty{display:none}
+  .me-saved .me-row{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px}
   .me-saved .me-row h4{margin-bottom:6px}
-  .me-saved .me-row .me-button{justify-self:start}
+  .me-saved .me-row .me-button{justify-self:end}
+  .me-existing-package{align-items:center;padding:9px 10px;background:var(--me-soft);border-radius:9px}
+  .me-existing-package>strong{overflow-wrap:anywhere}
+  .me-existing-forwarding>p{margin:0}
+  .me-existing-forwarding>.me-button{justify-self:start}
   .me-form,.me-step,.me-detail-controls {
     display:grid;
     gap:14px;
@@ -320,8 +329,6 @@
   .me-active p{margin:3px 0 0;color:var(--ui-muted,#50656a)}
   @media (max-width:760px){
     .me-forwarding-layout{grid-template-columns:minmax(0,1fr)}
-    .me-saved .me-row{grid-template-columns:minmax(0,1fr) auto}
-    .me-saved .me-row .me-button{justify-self:end}
     .me-tabs{width:100%}
   }
   @media (max-width:570px){
@@ -332,7 +339,7 @@
     .me-head-copy p{grid-column:1/-1;grid-row:2;margin:0;font-size:.82rem}
     .me-summary{gap:7px}
     .me-summary>div{padding:10px 8px;font-size:.82rem}
-    .me-row,.me-detail-facts,.me-grid,.me-saved .me-row{grid-template-columns:minmax(0,1fr)}
+    .me-row,.me-detail-facts,.me-grid,.me-saved .me-row,.me-forwarding-search-row,.me-existing-package{grid-template-columns:minmax(0,1fr)}
     .me-row-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
     .me-saved .me-row .me-button{justify-self:stretch}
     .me-section-head>.me-field{width:100%}

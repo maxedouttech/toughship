@@ -42,6 +42,119 @@ test('renewal worklist uses local dates and current/pending amount basis without
 test('manual follow-up notes are immutable/idempotent, bind the due period and never claim sent',async()=>{const f=await fixture(),input={requestId:randomUUID(),leaseId:f.leaseId,endDate:'2026-11-01',method:'phone',outcome:'left_message',note:'Synthetic manual call, no account contacted',followUpDate:'2026-10-30'},a=await f.request('/reminder-notes',input),b=await f.request('/reminder-notes',input);assert.equal(a.status,200);assert.deepEqual(a.body,b.body);assert.equal(a.body.note.automaticallySent,false);assert.equal(a.body.note.staff,'Signed-in staff');assert.equal((await f.request('/reminder-notes',{...input,note:'Changed'})).status,409);assert.equal((await f.request('/reminder-notes',{...input,requestId:randomUUID(),endDate:'2026-12-01'})).body.code,'RENEWAL_DATE_CHANGED');assert.equal((await f.request('/renewals')).body.rows[0].lastContact.note,input.note);assert.equal(f.service.snapshot().notifications.some(row=>row.sentAt),false);});
 test('customer CSV excludes identity references and prevents spreadsheet formula execution; export needs owner access',async()=>{const f=await fixture();await f.raw.update(state=>{state.leases[0].customer.name='=FORMULA';state.leases[0].customer.phone='+12095550101';});const exported=await f.request('/customers/export');assert.equal(exported.status,200);assert.equal(exported.body.rowCount,1);assert.ok(exported.body.csvText.includes("'=FORMULA"));assert.ok(exported.body.csvText.includes("'+12095550101"));assert.equal(exported.body.csvText.includes('SYNTHETIC-FORM'),false);assert.equal(exported.body.csvText.includes('primaryExpiry'),false);await assert.rejects(f.request('/customers/export',undefined,{user:{managerUnlocked:false}}),e=>e.status===401);});
 test('forwarding readiness rejects pickup-only delegates, expired rental/documents and unapproved requests',async()=>{const f=await fixture(),options=await f.request('/leases/'+f.leaseId+'/forwarding');assert.equal(options.body.ready,true);assert.equal(options.body.recipients.includes('Pickup Delegate'),false);const rejected=await f.request('/forwarding',f.draftInput({destination:{...f.draftInput().destination,name:'Pickup Delegate'}}));assert.equal(rejected.body.code,'FORWARDING_RECIPIENT_NOT_AUTHORIZED');assert.equal((await f.request('/forwarding',f.draftInput({customerApproved:false}))).body.code,'FORWARDING_APPROVAL_REQUIRED');f.setClock(Date.parse('2026-11-02T20:00:00Z'));assert.equal((await f.request('/leases/'+f.leaseId+'/forwarding')).body.ready,false);});
+test('forwarding history reaches older requests by page, name, mailbox, references and tracking without changing their records',async()=>{
+  const f=await fixture(),[parcel]=f.parcels;
+  const original=await f.draft({packageIds:[parcel.id],destination:{...f.draftInput().destination,name:'Synthetic Occupant'}});
+  await f.extras.update(state=>{
+    for(let index=0;index<105;index++){
+      const at=original.createdAt+1+Math.floor(index/2);
+      state.forwarding.push({...original,id:randomUUID(),status:'cancelled',createdAt:at,updatedAt:at,cancelled:{at,staff:'Synthetic staff',reason:'Synthetic past request'}});
+    }
+  });
+  const history=async options=>{
+    const response=await f.request('/forwarding?'+new URLSearchParams(options));
+    assert.equal(response.status,200,response.body.error);
+    return response.body;
+  };
+  const saved=f.extras.snapshot(),custody=f.service.snapshot(),payments=f.register.read();
+  const recent=await history({limit:'100'}),older=await history({limit:'100',offset:'100'});
+  assert.equal(recent.forwarding.length,100);
+  assert.equal(recent.total,106);
+  assert.equal(recent.hasMore,true);
+  assert.equal(older.hasMore,false);
+  assert.equal(older.forwarding.at(-1).id,original.id);
+  assert.equal(new Set([...recent.forwarding,...older.forwarding].map(row=>row.id)).size,106);
+  assert.deepEqual((await history({limit:'100'})).forwarding.map(row=>row.id),recent.forwarding.map(row=>row.id));
+  const legacy=(await f.request('/forwarding')).body;
+  assert.deepEqual(Object.keys(legacy),['forwarding']);
+  assert.equal(legacy.forwarding.length,106);
+  assert.equal(legacy.forwarding[0].mailboxNumber,undefined);
+  for(const q of ['  SYNTHETIC   tenant ', 'occupant', '101', 'Mailbox 101', 'syntheticincoming0', 'instruction dated october27', original.id, original.id.slice(0,8), parcel.id]){
+    const result=await history({status:'open',q});
+    assert.deepEqual(result.forwarding.map(row=>row.id),[original.id],q);
+    assert.equal(result.forwarding[0].mailboxNumber,'101');
+    assert.equal(result.forwarding[0].customerName,'Synthetic Tenant');
+    assert.equal(result.forwarding[0].recipient,'Synthetic Occupant');
+    assert.equal(result.forwarding[0].destination,undefined);
+    assert.equal(result.forwarding[0].approvalReference,undefined);
+  }
+  assert.equal((await history({status:'open',packageId:parcel.id,leaseId:f.leaseId})).forwarding[0].id,original.id);
+  assert.equal((await history({status:'open',packageId:randomUUID()})).total,0);
+  assert.equal((await history({status:'open',leaseId:randomUUID()})).total,0);
+  assert.equal((await history({status:'cancelled'})).total,105);
+  assert.equal((await history({q:'another customer'})).total,0);
+  const reopened=await f.request('/forwarding/'+original.id);
+  assert.equal(reopened.status,200);
+  assert.deepEqual(reopened.body.forwarding,original);
+  assert.equal(reopened.body.review.ready,true);
+  assert.deepEqual(f.extras.snapshot(),saved);
+  assert.deepEqual(f.service.snapshot(),custody);
+  assert.deepEqual(f.register.read(),payments);
+});
+
+test('forwarding history locates current and original mailbox numbers after a renumber',async()=>{
+  const f=await fixture(),draft=await f.draft();
+  await f.raw.update(state=>{state.mailboxes[0].number='203-A';});
+  for(const number of ['101','203-a']){
+    const result=await f.request('/forwarding?q='+number);
+    assert.equal(result.status,200,result.body.error);
+    assert.equal(result.body.forwarding[0].id,draft.id);
+    assert.equal(result.body.forwarding[0].mailboxNumber,'101');
+  }
+});
+
+test('forwarding history recognizes a full supported carrier scan and linked shipment references',async()=>{
+  const f=await fixture(),trackingNumber='123456789012';
+  await f.raw.update(state=>{
+    state.packages[0].carrier='fedex';
+    state.packages[0].trackingNumber=trackingNumber;
+  });
+  const draft=await f.draft(),job=await f.purchase(draft);
+  assert.equal((await f.request('/forwarding/'+draft.id+'/link',{shipmentId:job.id})).status,200);
+  for(const q of [']C01002826010780003801700'+trackingNumber,'synthetic outgoing 0',job.id,job.receiptNumber]){
+    const result=await f.request('/forwarding?'+new URLSearchParams({q,status:'linked'}));
+    assert.equal(result.status,200,result.body.error);
+    assert.equal(result.body.total,1,q);
+    assert.equal(result.body.forwarding[0].id,draft.id);
+    assert.equal(result.body.forwarding[0].shipmentId,job.id);
+  }
+  const done=await f.request('/forwarding/'+draft.id+'/handoff',{requestId:randomUUID(),allBoxesConfirmed:true,handedToCarrier:true});
+  assert.equal(done.status,200,done.body.error);
+  assert.equal((await f.request('/forwarding?status=open')).body.total,0);
+  assert.equal((await f.request('/forwarding?status=forwarded&q='+trackingNumber)).body.forwarding[0].id,draft.id);
+});
+
+test('forwarding readiness and concurrent create conflicts point to the original request',async()=>{
+  const f=await fixture(),[parcel,other]=f.parcels;
+  const firstInput=f.draftInput({packageIds:[parcel.id]}),secondInput=f.draftInput({packageIds:[parcel.id]});
+  const [first,second]=await Promise.all([f.request('/forwarding',firstInput),f.request('/forwarding',secondInput)]);
+  const success=[first,second].find(row=>row.status===200),conflict=[first,second].find(row=>row.status===409);
+  const original=success.body.forwarding;
+  assert.equal(conflict.body.code,'FORWARDING_ALREADY_PREPARED');
+  assert.equal(conflict.body.fields.forwardingId,original.id);
+  const ready=(await f.request('/leases/'+f.leaseId+'/forwarding')).body;
+  assert.equal(ready.packages.find(row=>row.id===parcel.id).openForwardingId,original.id);
+  assert.equal(ready.packages.find(row=>row.id===other.id).openForwardingId,undefined);
+  await f.draft({packageIds:[other.id]});
+  const multi=await f.request('/forwarding',f.draftInput());
+  assert.equal(multi.body.code,'FORWARDING_ALREADY_PREPARED');
+  assert.equal(multi.body.fields,undefined);
+  assert.equal(f.extras.snapshot().forwarding.length,2);
+  assert.equal(f.service.publicState().receivedCount,2);
+});
+
+test('forwarding history refuses malformed filters and suppresses a private reply after staff access changes',async()=>{
+  let revokeOnRead=false,revoked=false;
+  const original=await createMailServicesExtrasStore({memory:true});
+  const f=await fixture({extraStore:{...original,read(){if(revokeOnRead)revoked=true;return original.read();}}});
+  await f.draft();
+  for(const query of ['limit=101','limit=-1','offset=5001','offset=0.5','status=lost','leaseId=invalid','packageId=invalid','q=%3Cscript%3E','q='+('a'.repeat(151))]){
+    assert.equal((await f.request('/forwarding?'+query)).status,400,query);
+  }
+  revokeOnRead=true;
+  const user={...f.session,privateOutputAssertNow(){if(revoked)throw Object.assign(Error('Employee changed'),{status:401});}};
+  await assert.rejects(f.request('/forwarding?limit=1',undefined,{user}),{status:401});
+});
 test('approved forwarding saves reviewed parties with PMB return, but no weights/prices/payment/custody changes',async()=>{const f=await fixture(),input=f.draftInput(),a=await f.request('/forwarding',input),b=await f.request('/forwarding',input);assert.equal(a.status,200);assert.deepEqual(a.body,b.body);assert.equal(a.body.prefill.sender.name,'Synthetic Tenant');assert.deepEqual(a.body.prefill.sender.address.streetLines,['123 Synthetic Street','PMB 101']);assert.deepEqual(a.body.prefill.origin,ORIGIN);assert.equal(a.body.prefill.packages,undefined);assert.equal(a.body.prefill.weight,undefined);assert.equal(a.body.prefill.price,undefined);assert.equal(a.body.forwarding.link,undefined);assert.equal(f.service.snapshot().packages.every(row=>row.status==='received'),true);assert.equal(Object.keys(f.register.read().sales).length,0);assert.equal((await f.request('/forwarding',f.draftInput())).body.code,'FORWARDING_ALREADY_PREPARED');});
 test('pre-quote forwarding guard accepts exact ZIP+4/residential refinement and rejects a changed street or apartment',async()=>{const f=await fixture(),draft=await f.draft(),raw={sender:draft.sender,recipientContact:{name:draft.destination.name,phone:draft.destination.phone,email:draft.destination.email,company:''},destinationStreet:'900 Synthetic Avenue',destinationStreet2:'Apt 2',destinationCity:'Sacramento',destinationState:'CA',destination:'95814-1234',country:'US'};assert.equal((await f.request('/forwarding/'+draft.id+'/check-details',{shipment:raw})).body.ready,true);for(const patch of [{destinationStreet:'900 Different Avenue'},{destinationStreet2:'Apt 3'},{destination:'95815-1234'}])assert.equal((await f.request('/forwarding/'+draft.id+'/check-details',{shipment:{...raw,...patch}})).body.code,'FORWARDING_SHIPMENT_MISMATCH');const job=await f.purchase(draft,{patchShipment:{destination:{...draft.destination.address,postalCode:'95814-1234',residential:false,contact:{name:draft.destination.name,phone:draft.destination.phone,email:draft.destination.email,company:''}}}});assert.equal((await f.request('/forwarding/'+draft.id+'/link',{shipmentId:job.id})).status,200);});
 test('only exact fresh paid source for all boxes can be linked; label purchase does not release incoming custody',async()=>{const f=await fixture(),draft=await f.draft(),job=await f.purchase(draft),linked=await f.request('/forwarding/'+draft.id+'/link',{shipmentId:job.id});assert.equal(linked.status,200,linked.body.error);assert.equal(linked.body.forwarding.link.packageCount,2);assert.equal(linked.body.forwarding.link.packages[1].weight.pounds,2);assert.equal(f.service.snapshot().packages.every(row=>row.status==='received'),true);assert.equal((await f.request('/forwarding/'+draft.id+'/link',{shipmentId:job.id})).status,200);assert.equal(f.extras.snapshot().forwarding.length,1);});
