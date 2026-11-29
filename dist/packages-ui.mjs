@@ -1,5 +1,7 @@
 import {formatMoney,parseMoneyToCents} from './quote-core.mjs';
 import {calculateBoxDimWeight} from './dim-weight-core.mjs';
+import {renderPackingBenchSlipHtml} from './packing-slip-core.mjs';
+import {getPackingSelection} from './packing-state.mjs';
 // Shared DOM access only: quoting modules consume the same ordered box list.
 const $=id=>document.getElementById(id);
 const FIELDS=['weightLb','weightOz','length','width','height','declaredValue'];
@@ -15,10 +17,24 @@ const firstDim=node('div',undefined,'box-dim-summary');firstDim.id='box-1-dim';f
 const group=node('div',undefined,'package-boxes');group.id='package-boxes';first.before(group);group.append(first);
 const controls=node('div',undefined,'package-box-controls'),add=node('button','+ Add another box','secondary-button');add.id='add-package-box';add.type='button';
 const same=node('button','+ Add same-size box','secondary-button');same.id='add-same-size-box';same.type='button';same.disabled=true;same.setAttribute('aria-describedby','same-size-box-hint');
+const benchSlip=node('button','Print packing slip','secondary-button');benchSlip.id='print-packing-bench-slip';benchSlip.type='button';benchSlip.title='Print a 4 × 6 packing-bench work ticket for the back table';
 const summary=node('span','1 box · one recipient','box-count');summary.id='package-count';summary.setAttribute('role','status');
 const hint=node('p','Each box needs its own packed weight and outside size. All boxes use the same recipient, ship date and service.','field-hint');
 const sameHint=node('span','Same size copies Box 1 measurements only. Weigh each new box.','field-hint');sameHint.id='same-size-box-hint';hint.append(document.createTextNode(' '),sameHint);
-const error=node('p',undefined,'field-error');error.id='packages-error';error.setAttribute('role','alert');controls.append(add,same,summary);group.after(controls,hint,error);
+const error=node('p',undefined,'field-error');error.id='packages-error';error.setAttribute('role','alert');controls.append(add,same,benchSlip,summary);group.after(controls,hint,error);
+benchSlip.addEventListener('click',()=>{
+  const packing=getPackingSelection?.()||{packingLines:[]};
+  const html=renderPackingBenchSlipHtml({
+    businessName:$('business-name-badge')?.textContent?.trim()||document.title.split('—')[0].trim()||'ShipSimple',
+    recipient:{name:$('counter-recipient-name')?.value?.trim()||'',city:$('destinationCity')?.value?.trim()||'',state:$('destinationState')?.value?.trim()||'',postalCode:$('destination')?.value?.trim()||'',country:$('country')?.value||''},
+    packages:getPackageInputs(),
+    packingLines:packing.packingLines||[],
+  });
+  const win=window.open('','shipsimple-packing-slip','width=440,height=640');
+  if(!win)return;
+  win.document.open();win.document.write(html);win.document.close();
+  win.focus();setTimeout(()=>{try{win.print();}catch{}},150);
+});
 
 export function getPackageInputs(){return [Object.fromEntries(FIELDS.map(key=>[key,$(key).value.trim()])),...extra.map(box=>Object.fromEntries(FIELDS.map(key=>[key,box.inputs[key].value.trim()])))];}
 export function packageCount(){return extra.length+1;}

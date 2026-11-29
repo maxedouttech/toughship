@@ -12,6 +12,7 @@ import {initOwnerSecurity,isPublicOwnerRecoveryDialog} from './owner-security-ui
 import {initCounterWorkspaces} from './counter-workspaces.mjs';
 import {initFindAnything} from './find-anything-ui.mjs';
 import {initCounterGuidance} from './counter-guidance.mjs';
+import {initShiftKpiBar} from './shift-kpi-bar.mjs';
 import {initStoreTrial} from './store-trial-ui.mjs';
 import {initModalOrder} from './modal-order.mjs';
 import {initUsbScale} from './usb-scale-ui.mjs';
@@ -423,5 +424,6 @@ document.querySelector('#help-dialog')?.addEventListener('click',event=>{const b
 initCounterWorkspaces();
 initFindAnything({api,getContext,openReceipt:id=>openRegister({saleId:id}),openShipment:openSavedShipment,openOperation:openPackageRecord,openMail:options=>mailServices.open(options),openCustomer:options=>customers.open(options)});
 initCounterGuidance({getContext,openSavedShipments:openHistory,openDevices:()=>deviceTools.open()});
+initShiftKpiBar({getContext,openRegister,openCustomerAccounts:options=>customers.open(options),openShipments:openHistory});
 
 const storeTrial=initStoreTrial({getContext,actions:{devices:()=>deviceTools.open({returnTo:'store-trial'}),practice:()=>document.getElementById('open-practice')?.click(),register:async()=>{await openManager();settingsHub?.select('items');},shipping:async()=>{await openManager();document.getElementById('shipping-setup')?.scrollIntoView({block:'start'});},returns:()=>returnsDesk.open(),network:()=>networkTools.open(),backups:openBackups,till:()=>openRegister({till:true})}});

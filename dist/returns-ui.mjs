@@ -1,6 +1,7 @@
 import {RECEIPT_PAPER_OPTIONS,savedReceiptPaper,saveReceiptPaper} from './receipt-paper.mjs';
 import {icon} from './counter-icons.mjs';
 import {classifyReturnTracking} from './return-labels-core.mjs';
+import {groupBatchDropoffs,renderConsolidatedDropoffReceiptHtml,MAX_BATCH_DROPOFF_BOXES} from './batch-dropoff-core.mjs';
 import {mountReturnCharges} from './return-charges-ui.mjs';
 import {privateViewIdentity,privateViewCurrent} from './private-view-scope.mjs';
 
@@ -36,7 +37,7 @@ export function initReturns({api,getContext,openImportedLabel,openRecord,printRe
  function setBusy(value){busy=value;dialog.setAttribute('aria-busy',String(value));for(const n of dialog.querySelectorAll('button,input,select')){if(value){if(!n.hasAttribute('data-rd-disabled'))n.dataset.rdDisabled=String(n.disabled);n.disabled=true;}else if(n.hasAttribute('data-rd-disabled')){n.disabled=n.dataset.rdDisabled==='true';delete n.dataset.rdDisabled;}}}
  async function run(action){if(busy)return;clearFieldError();setBusy(true);say('');try{await action();}catch(error){if(error.returnField)showFieldError(error.message,error.returnField);else say(error.message||'This return could not be confirmed. Check saved returns before receiving it again.',true);}finally{setBusy(false);focusError();}}
  function heading(text){chargePanel?.destroy();chargePanel=null;clearFieldError();view=text;body.replaceChildren();lastEdited=null;guard.hidden=true;say('');refreshIdentity();dialog.scrollTop=0;title.focus({preventScroll:true});}
- function home(){reset();heading('home');body.append(el('p','What did the customer bring?','rd-intro'));const choices=el('div',undefined,'rd-choices');for(const[id,name,copy,picture,action]of [['rd-label','A shipping label','Scan each box. Record it once. Give a receipt.','barcode',labelView],['rd-qr','A QR code or return code','Check which approved drop-off system handles it.','label',qrView],['rd-start-return','No return started yet','Help the customer get return instructions first.','parcel',startView]]){const card=btn('',id,()=>leave(action));card.replaceChildren(icon(picture,46),el('strong',name),el('span',copy));choices.append(card);}body.append(choices,el('p','A store receipt records custody of the packages. The carrier scans acceptance; the retailer decides the customer’s refund.','rd-muted'),btn('Find a saved return','rd-history',history));if(!local())body.prepend(el('p','Web preview: use the Windows app to save returns and print on the store’s Zebra.','rd-note'));}
+ function home(){reset();heading('home');body.append(el('p','What did the customer bring?','rd-intro'));const choices=el('div',undefined,'rd-choices');for(const[id,name,copy,picture,action]of [['rd-label','A shipping label','Scan each box. Record it once. Give a receipt.','barcode',labelView],['rd-batch','Batch drop-off (mixed carriers)','Rapid-scan UPS, FedEx, USPS & DHL boxes together for one receipt.','parcel',batchView],['rd-qr','A QR code or return code','Check which approved drop-off system handles it.','label',qrView],['rd-start-return','No return started yet','Help the customer get return instructions first.','parcel',startView]]){const card=btn('',id,()=>leave(action));card.replaceChildren(icon(picture,46),el('strong',name),el('span',copy));choices.append(card);}body.append(choices,el('p','A store receipt records custody of the packages. The carrier scans acceptance; the retailer decides the customer’s refund.','rd-muted'),btn('Find a saved return','rd-history',history));if(!local())body.prepend(el('p','Web preview: use the Windows app to save returns and print on the store’s Zebra.','rd-note'));}
  function back(){return btn('Back','rd-back',()=>leave(home));}
  function matchLabelFile(){
   if(!local()){say('Open the Windows app to print an existing label.');return;}
@@ -87,6 +88,112 @@ export function initReturns({api,getContext,openImportedLabel,openRecord,printRe
   chargePanel=mountReturnCharges(body,{record,api,getContext,openRegister,getStaff:()=>signedName()||staffName,draft:feeDraft});feeDraft=null;
   for(const t of record.trackingNumbers)body.append(el('p',t,'rd-tracking'));body.append(el('p',editId?'The existing return record is updated. This does not receive another package, confirm carrier acceptance or issue a retailer refund.':'Saved once in the shared package records. This is a store custody record; it does not confirm carrier acceptance or a retailer refund.','rd-note'));
   body.append(btn('View package & carrier handoff','rd-record',()=>{const id=record.id,staff=signedName()||staffName;leave(()=>{dialog.close();openRecord?.(id,{staff});});}),btn('Back to returns','rd-home',()=>leave(home)));}
+ function batchView(){
+  heading('batch');
+  let batchItems=[],batchCarrierHint='',batchCustomer='',batchNote='',batchConfirmed=false,batchKeys=new Map();
+  body.append(back(),el('h3','Quick batch drop-off (mixed carriers)'),el('p',`Scan up to ${MAX_BATCH_DROPOFF_BOXES} prepaid drop-off boxes across UPS, FedEx, USPS, and DHL. Each carrier saves to the shared board and prints on one customer receipt.`,'rd-intro'));
+  const scanForm=el('form',undefined,'rd-scan-form');
+  const scanLabel=el('label','Scan tracking barcode','rd-field'),scan=el('input');
+  scan.id='rd-batch-scan';scan.maxLength=150;scan.autocomplete='off';scan.spellcheck=false;scan.placeholder='Scan UPS, FedEx, USPS, or DHL barcode…';
+  scanLabel.append(scan);
+  const carrierPick=select('rd-batch-carrier','Carrier (auto-detects)',[['','Auto-detect carrier'],...Object.entries(CARRIERS)],batchCarrierHint,v=>{batchCarrierHint=v;});
+  const addBtn=btn('Add box','rd-batch-add',()=>addBatchScan(),true);
+  scanForm.append(scanLabel,carrierPick,addBtn);
+  scanForm.addEventListener('submit',e=>{e.preventDefault();addBatchScan();});
+  body.append(scanForm);
+  const list=el('ol',undefined,'rd-boxes');list.id='rd-batch-boxes';
+  const countLine=el('p','No boxes scanned yet','rd-count');countLine.id='rd-batch-count';
+  body.append(list,countLine);
+  const extra=el('details',undefined,'rd-extra');
+  extra.append(el('summary','Customer name or note (optional)'),text('rd-batch-customer','Customer name',batchCustomer,70,v=>{batchCustomer=v;dirty=true;}),text('rd-batch-note','Staff note',batchNote,1000,v=>{batchNote=v;dirty=true;}));
+  body.append(extra);
+  const identity=signedName();if(!identity)body.append(text('rd-batch-staff','Your initials or name',staffName,40,v=>staffName=v));else body.append(el('p','Receiving as '+identity,'rd-muted'));
+  const check=el('label',undefined,'rd-check'),checked=el('input');checked.type='checkbox';checked.id='rd-batch-checked';checked.checked=batchConfirmed;checked.addEventListener('change',()=>{batchConfirmed=checked.checked;});
+  check.append(checked,el('span','I checked every physical box: each prepaid label is attached and matches its carrier and tracking number.'));
+  body.append(check);
+  const saveBtn=btn('Receive all boxes & print receipt','rd-batch-save',()=>run(saveBatch),true);
+  saveBtn.disabled=!access();
+  body.append(saveBtn);
+
+  function drawBatch(){
+    list.replaceChildren();
+    const counts={};
+    for(const[i,item]of batchItems.entries()){
+      counts[item.carrier]=(counts[item.carrier]||0)+1;
+      const li=el('li');
+      li.append(el('strong',`#${i+1} · ${CARRIERS[item.carrier]||item.carrier.toUpperCase()}`),el('span',item.trackingNumber));
+      const rem=btn('Remove',null,()=>{batchItems.splice(i,1);batchConfirmed=false;checked.checked=false;dirty=batchItems.length>0;drawBatch();scan.focus();});
+      li.append(rem);list.append(li);
+    }
+    const breakdown=Object.entries(counts).map(([k,v])=>`${v} ${CARRIERS[k]}`).join(' · ');
+    countLine.textContent=batchItems.length?`${batchItems.length} box${batchItems.length===1?'':'es'} ready (${breakdown})`:'No boxes scanned yet';
+  }
+  function addBatchScan(){
+    clearFieldError();say('');
+    const result=classifyReturnTracking(scan.value);
+    if(result.kind!=='tracking'){showFieldError(result.message,'rd-batch-scan');return;}
+    if(batchItems.some(x=>x.trackingNumber.replace(/[ -]/g,'')===result.normalized.replace(/[ -]/g,''))){showFieldError('That tracking number is already in this batch.','rd-batch-scan');scan.select();return;}
+    if(batchItems.length>=MAX_BATCH_DROPOFF_BOXES){showFieldError(`Batch drop-off accepts up to ${MAX_BATCH_DROPOFF_BOXES} boxes at a time.`,'rd-batch-scan');return;}
+    const chosen=batchCarrierHint||((result.candidates||[]).length===1?result.candidates[0]:'');
+    if(!chosen){showFieldError('This tracking number could match multiple carriers. Pick the carrier printed on the label, then click Add box.','rd-batch-carrier');return;}
+    if(result.candidates?.length&&!result.candidates.includes(chosen)){showFieldError(`This tracking format does not match ${CARRIERS[chosen]}. Check the label.`,'rd-batch-scan');return;}
+    batchItems.push({carrier:chosen,trackingNumber:result.normalized});
+    scan.value='';batchCarrierHint='';document.getElementById('rd-batch-carrier').value='';
+    batchConfirmed=false;checked.checked=false;dirty=true;drawBatch();scan.focus();
+  }
+  async function saveBatch(){
+    if(!access())throw Error('Connect to the store and sign in before receiving packages.');
+    if(scan.value.trim())invalid('Add or clear the tracking number in the scan box first.','rd-batch-scan');
+    if(!batchItems.length)invalid('Scan at least one prepaid box first.','rd-batch-scan');
+    if(!batchConfirmed)invalid('Check every physical box and tick the confirmation box first.','rd-batch-checked');
+    const who=(signedName()||staffName).trim();
+    if(!who)invalid('Enter your initials or name.','rd-batch-staff');
+    const groups=groupBatchDropoffs(batchItems);
+    const savedRecords=[];
+    for(const group of groups){
+      const key=batchKeys.get(group.carrier)||crypto.randomUUID();
+      batchKeys.set(group.carrier,key);
+      const res=await api('/api/operations/returns',{
+        requestKey:key,
+        retailer:'other',
+        carrier:group.carrier,
+        trackingNumbers:group.trackingNumbers,
+        packageCount:group.packageCount,
+        customerName:batchCustomer.trim(),
+        note:batchNote.trim(),
+        staff:who,
+        returnLabelConfirmed:true,
+      });
+      if(!res?.record?.id)throw Error(`Could not confirm saved ${group.carrierLabel} drop-off group.`);
+      savedRecords.push(res.record);
+    }
+    dirty=false;batchItems=[];batchKeys.clear();
+    document.dispatchEvent(new CustomEvent('shipsimple:operations-changed'));
+    batchReceivedView(savedRecords,{customerName:batchCustomer.trim(),note:batchNote.trim(),staffName:who});
+  }
+  function batchReceivedView(savedRecords,{customerName,note,staffName:who}){
+    heading('batch-received');
+    const total=savedRecords.reduce((n,r)=>n+r.packageCount,0);
+    body.append(icon('receipt',48),el('h3',`${total} drop-off box${total===1?'':'es'} received`),el('p',savedRecords.map(r=>`${CARRIERS[r.carrier]}: ${r.packageCount}`).join(' · '),'rd-intro'));
+    const actions=el('section',undefined,'rd-receipt-actions');
+    const paper=select('rd-batch-paper','Receipt paper',RECEIPT_PAPER_OPTIONS,receiptPaper,v=>{receiptPaper=v;saveReceiptPaper(getContext()?.state?.station?.id,v);});
+    const printConsolidated=btn('Print consolidated drop-off receipt','rd-batch-print',()=>{
+      const settings=getContext()?.state?.settings||{};
+      const addr=settings.origin?[...(settings.origin.streetLines||[]),[settings.origin.city,settings.origin.state,settings.origin.postalCode].filter(Boolean).join(', ')].filter(Boolean).join(' · '):'';
+      const html=renderConsolidatedDropoffReceiptHtml({businessName:settings.businessName||'ShipSimple',businessAddress:addr,receivedAt:Date.now(),staffName:who,customerName,note,records:savedRecords,paper:document.getElementById('rd-batch-paper')?.value||receiptPaper});
+      const win=window.open('','shipsimple-batch-receipt','width=480,height=720');
+      if(!win){say('Allow pop-ups to print the consolidated drop-off receipt.',true);return;}
+      win.document.open();win.document.write(html);win.document.close();
+      win.focus();setTimeout(()=>{try{win.print();}catch{}},150);
+    },true);
+    actions.append(paper,printConsolidated,btn('Start another batch','rd-batch-again',()=>leave(batchView)),btn('Back to returns','rd-home',()=>leave(home)));
+    body.append(actions);
+    for(const r of savedRecords){
+      body.append(el('strong',`${CARRIERS[r.carrier]} (${r.packageCount})`),...r.trackingNumbers.map(t=>el('p',t,'rd-tracking')));
+    }
+  }
+  drawBatch();queueMicrotask(()=>scan.focus());
+ }
  function qrView(){let networkLookup=0;heading('qr');body.append(back(),el('h3','Read the drop-off name under the code'),el('p','The QR code only works through the approved system named in the customer’s return instructions. Choose that name below.','rd-intro'));body.append(select('rd-network','What does the return instruction say?',[['','Choose the name shown'],['ups-store','The UPS Store / UPS'],['fedex','FedEx'],['happyreturns','Happy Returns'],['usps','USPS Label Broker'],['other','Amazon / another location / not sure']],'',network));const area=el('section',undefined,'rd-network');area.id='rd-network-info';body.append(area,btn('I now have a shipping label','rd-have-label',labelView));network('');
   async function network(value){const lookup=++networkLookup;area.replaceChildren();if(!value){area.append(el('p','No package is received or code redeemed from this screen.','rd-muted'));return;}if(value==='fedex'){const identity=()=>JSON.stringify([getContext()?.state?.staff?.current?.id,getContext()?.state?.staff?.current?.signInKey,getContext()?.state?.station?.id]),who=identity(),epoch=generation;const current=()=>dialog.open&&area.isConnected&&networkLookup===lookup&&generation===epoch&&identity()===who;area.append(el('p','Checking this store’s saved QR program…'));let saved=null;try{const fresh=await api('/api/carrier-programs/shortcuts',undefined,'GET');if(!current())return;saved=fresh.shortcuts?.fedex;}catch{if(!current())return;}area.replaceChildren();if(saved?.qr)area.append(el('p','Owner-recorded QR approval for this store. Confirm the customer’s return instructions name this program.'),el('p','Recorded returns system: '+(saved.qrSystem||'Check the owner’s program record')),link(saved.qr.label,saved.qr.url));else area.append(el('p',saved?.qrStatus==='needs_review'?'The store address changed. Ask the owner to review its QR approval.':saved?.qrStatus==='not_approved'?'This store has recorded that this QR program is not approved. Follow the location in the customer’s instructions.':'QR approval is unknown here. Use the system and link in this store’s approval email.'));area.append(el('h3','FedEx QR returns'),el('p','Use this store’s approved returns system. If it uses RetailShip, open the link in its approval email. A FASCnet login alone does not confirm QR-return approval.'),link('Open FASCnet shipping tools','https://fascnet.com/application/about_fasc/shipping_automations.php'),el('p','After the approved tool prints the label, attach it and use A shipping label here.'));}else if(value==='usps'){area.append(el('h3','Download the prepaid USPS label'),el('p','USPS Label Broker can retrieve an existing label with the Label ID and sender ZIP code. Enter those directly on the official USPS page.'),link('Open USPS Label Broker','https://tools.usps.com/label-broker.htm'),el('p','Download the label, use Print an existing label, then attach and scan it here.'),btn('Print an existing label','rd-broker-print',()=>{confirmed=false;openImportedLabel?.({returnTo:'returns'});}));}else if(value==='ups-store'){area.append(el('h3','Use the location selected for this return'),el('p','A code for The UPS Store does not automatically work at an independent UPS drop-off or Access Point. Use your approved UPS returns system if this store is authorized; otherwise help the customer find the location named in the instructions.'),link('Open UPS return instructions','https://www.ups.com/us/en/support/shipping-support/print-shipping-labels/how-to-write-address/how-to-return-a-package'));}else if(value==='happyreturns'){area.append(el('h3','Happy Returns needs an approved Return Bar'),el('p','An enrolled location uses the Happy Returns provider app. ShipSimple cannot redeem that code or confirm a refund. Follow the location in the customer’s instructions.'),link('Find a Happy Returns location','https://locations.happyreturns.com/'));}else{area.append(el('h3','Check the customer’s return instructions'),el('p','Amazon and other retailers may name a particular store or return network. Follow that location or ask the customer to check for a printable shipping-label option. Do not accept an unsupported QR code as a paid shipping label.'));}area.append(el('p','Not received yet. No shipping label or refund has been created here.','rd-note'));}
  }

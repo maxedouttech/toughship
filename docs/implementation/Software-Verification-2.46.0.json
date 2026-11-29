@@ -1,0 +1,27 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "2.46.0",
+  "recordedAtUtc": "2026-11-29T23:35:00.0000000Z",
+  "scope": "Local preview build with preflight integrity verification and targeted Phase 1-4 Node regression verification",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 18,
+      "pass": 18,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "note": "New audit/Phase 3/Phase 4 feature tests plus regression verification across mailbox ID report, returns, accounting export, customer accounts, and register suites."
+  },
+  "browser": {
+    "assertions": 0,
+    "passed": 0,
+    "main": 0,
+    "controlled": 0,
+    "suites": []
+  }
+}

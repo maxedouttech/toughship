@@ -1,6 +1,8 @@
-# ShipSimple 2.45.0 — Windows pack-and-ship counter
+# ShipSimple 2.46.0 — Windows pack-and-ship counter
 
 ShipSimple runs locally on Windows 11. Shared registers use one store record while each keeps its own printer and cash drawer. Check the version-specific validation report for tested behavior and remaining real-store acceptance.
+
+Version 2.46.0 adds multi-carrier batch drop-off intake with consolidated customer receipts, persistent QuickBooks & Xero GL account mappings, printable 4 × 6 packing-bench work slips, USPS CMRA quarterly compliance roster export, customer A/R overdue reminder letters, a live shift KPI summary bar, and a deployment preflight & hardware commissioning pack (`scripts/release/preflight-check.mjs`, `scripts/release/build-local-release.ps1`, and [Deployment-Readiness-Checklist.md](docs/Deployment-Readiness-Checklist.md)). See the [2.46.0 feature guide](docs/Counter-Features-2.46.0.md) and [validation report](docs/Validation-Report-2.46.0.md).
 
 Version 2.45.0 adds multi-shipment checkout carts, QuickBooks Online/Desktop & Xero balanced daily journal exports, an encrypted Electronic Notary Public Logbook, owner recorded-cost Gross Margin (COGS) reporting, Customer A/R Aging, live DIM-weight & surcharge alerts, Shredding/Notary/Packing calculators, Quick Cash & inline cart quantity editing, barcode carrier auto-detection on mail intake, OAuth2 token caching, and critical security & reliability fixes. See the [2.45.0 feature guide](docs/Counter-Features-2.45.0.md) and [validation report](docs/Validation-Report-2.45.0.md).
 
