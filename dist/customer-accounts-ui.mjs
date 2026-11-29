@@ -109,8 +109,29 @@ export function initCustomerAccounts({api,getContext,openRegister}={}){
     balance.append(node('span','Remaining to pay'),node('strong',money(invoice.balanceCents)));
     card.append(copy,balance,button('Open invoice',()=>run(()=>showInvoice(invoice.id)),'ca-button ca-primary'));return card;
   }
+  function renderAgingSummary(aging){
+    if(!aging)return;
+    const section=panel('Accounts Receivable (A/R) aging',`Open balances as of ${aging.asOf} · ${aging.openInvoiceCount} open invoice${aging.openInvoiceCount===1?'':'s'}${aging.overdueCount?` (${aging.overdueCount} past due)`:''}.`);
+    section.id='ca-ar-aging';
+    const grid=node('div',undefined,'ca-aging-grid');
+    for(const [label,cents,overdue] of [
+      ['Current',aging.currentCents,false],
+      ['1–30 days past due',aging.days1To30Cents,aging.days1To30Cents>0],
+      ['31–60 days past due',aging.days31To60Cents,aging.days31To60Cents>0],
+      ['61–90 days past due',aging.days61To90Cents,aging.days61To90Cents>0],
+      ['90+ days past due',aging.days90PlusCents,aging.days90PlusCents>0],
+      ['Total open A/R',aging.totalOpenCents,false],
+    ]){
+      const card=node('div',undefined,'ca-aging-card'+(overdue?' is-overdue':''));
+      card.append(node('span',label),node('strong',money(cents)));
+      grid.append(card);
+    }
+    section.append(grid);
+    content.append(section);
+  }
   async function showInvoices(query=''){
     const sequence=begin('invoices','invoices'),response=await call(query?'?query='+encodeURIComponent(query):'',undefined,'GET');if(!same(sequence))return;state=response;
+    renderAgingSummary(response.aging);
     finder('Find an invoice',button('+ Create an invoice',()=>invoiceForm(),'ca-button ca-primary'),searchBox('Invoice number or customer name','invoice-search',showInvoices,query));
     records(query?'Matching invoices':'Saved invoices',response.invoices||[],invoiceCard,query?'No matching invoices. Try the invoice number or customer name.':'No invoices saved yet. Choose Create an invoice to get started.');
   }

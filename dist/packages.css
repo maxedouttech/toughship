@@ -22,4 +22,12 @@
  @media(max-width:650px){body.cs-shell .package-box{padding:18px}body.cs-shell .package-box .measurements{gap:18px}body.cs-shell .extra-box-grid{gap:16px}}
 }
 
-@media screen{html[data-counter-large=true] body.cs-shell .package-box .box-legend{font-size:20px}html[data-counter-large=true] body.cs-shell :is(.box-count,.box-summary-list,.tracking-list,.helper-box-progress,.all-boxes-price,.group-price-label,.box-price-confirmation label){font-size:18px}html[data-counter-large=true] body.cs-shell .box-tools .text-button{font-size:20px;min-height:56px}}
+@media screen{
+ body.cs-shell .box-dim-summary{display:grid;gap:4px;margin-top:10px;padding:10px 12px;border:1px solid var(--ui-border);border-radius:10px;background:var(--ui-soft);font-size:13px;line-height:1.45;color:var(--ui-text)}
+ body.cs-shell .box-dim-metrics{font-weight:650;font-variant-numeric:tabular-nums}
+ body.cs-shell .box-dim-note{display:block;font-size:13px;color:var(--ui-muted)}
+ body.cs-shell .box-dim-note.is-warn{color:#8a4f08;font-weight:650}
+ body.cs-shell .box-dim-note.is-high{color:var(--ui-danger,#a23e31);font-weight:700}
+ html[data-counter-theme=dark] body.cs-shell .box-dim-note.is-warn{color:#f3cb85}
+ html[data-counter-large=true] body.cs-shell .package-box .box-legend{font-size:20px}html[data-counter-large=true] body.cs-shell :is(.box-count,.box-summary-list,.tracking-list,.helper-box-progress,.all-boxes-price,.group-price-label,.box-price-confirmation label,.box-dim-summary,.box-dim-note){font-size:18px}html[data-counter-large=true] body.cs-shell .box-tools .text-button{font-size:20px;min-height:56px}
+}

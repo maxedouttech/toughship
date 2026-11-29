@@ -1,0 +1,31 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "2.45.0",
+  "recordedAtUtc": "2026-11-29T23:09:00.0000000Z",
+  "scope": "Local preview build with targeted Node verification across Phases 1-3 affected suites (not a full audited release run)",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 1027,
+      "pass": 1027,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "suites": [
+      "Phases 1-2 regression batches (80 test files): 792/792 passed",
+      "Phase 3 regression batches (19 test files): 222/222 passed",
+      "New feature & fix tests (audit-fixes-and-features + phase3-features): 13/13 passed"
+    ]
+  },
+  "browser": {
+    "assertions": 0,
+    "passed": 0,
+    "main": 0,
+    "controlled": 0,
+    "suites": []
+  }
+}

@@ -168,6 +168,14 @@
   .ca-form:has(#ca-customer-name),.ca-price-row {grid-template-columns:minmax(0,1fr)}
   .ca-leave .ca-button {width:100%;margin-right:0}
  }
+ .ca-aging-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:12px}
+ .ca-aging-card {padding:12px 14px;border:1px solid var(--ca-border);border-radius:10px;background:var(--ca-soft);display:grid;gap:4px}
+ .ca-aging-card>span {font-size:13px;font-weight:700;color:var(--ca-muted)}
+ .ca-aging-card>strong {font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ca-text)}
+ .ca-aging-card.is-overdue {border-color:#c87b56;background:#fff4ee}
+ .ca-aging-card.is-overdue>strong {color:#9b391a}
+ html[data-counter-theme=dark] .ca-aging-card.is-overdue {background:#43271e;border-color:#b57555}
+ html[data-counter-theme=dark] .ca-aging-card.is-overdue>strong {color:#ffd4bd}
 }
 
 .ca-print-sheet {display:none}

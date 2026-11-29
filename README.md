@@ -1,6 +1,8 @@
-# ShipSimple 2.44.4 — Windows pack-and-ship counter
+# ShipSimple 2.45.0 — Windows pack-and-ship counter
 
 ShipSimple runs locally on Windows 11. Shared registers use one store record while each keeps its own printer and cash drawer. Check the version-specific validation report for tested behavior and remaining real-store acceptance.
+
+Version 2.45.0 adds multi-shipment checkout carts, QuickBooks Online/Desktop & Xero balanced daily journal exports, an encrypted Electronic Notary Public Logbook, owner recorded-cost Gross Margin (COGS) reporting, Customer A/R Aging, live DIM-weight & surcharge alerts, Shredding/Notary/Packing calculators, Quick Cash & inline cart quantity editing, barcode carrier auto-detection on mail intake, OAuth2 token caching, and critical security & reliability fixes. See the [2.45.0 feature guide](docs/Counter-Features-2.45.0.md) and [validation report](docs/Validation-Report-2.45.0.md).
 
 The 2.44.4 preview adds search and paging to **Mailbox renewals & forwarding → Forwarding**. Staff can reopen an older request from the results or from its held package. See the [2.44.4 feature guide](docs/Counter-Features-2.44.4.md) and [Square Terminal setup](docs/Square-Terminal.md).
 

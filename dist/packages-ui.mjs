@@ -1,4 +1,5 @@
 import {formatMoney,parseMoneyToCents} from './quote-core.mjs';
+import {calculateBoxDimWeight} from './dim-weight-core.mjs';
 // Shared DOM access only: quoting modules consume the same ordered box list.
 const $=id=>document.getElementById(id);
 const FIELDS=['weightLb','weightOz','length','width','height','declaredValue'];
@@ -10,6 +11,7 @@ const first=node('fieldset',undefined,'package-box');first.id='box-1';
 first.append(node('legend','Box 1','box-legend'));
 const measurements=document.querySelector('.measurements');measurements.before(first);first.append(measurements);
 const declared=$('declaredValue').closest('label');declared.classList.add('box-value');declared.childNodes[0].textContent='Declared value for this box (USD) ';first.append(declared);
+const firstDim=node('div',undefined,'box-dim-summary');firstDim.id='box-1-dim';firstDim.setAttribute('role','status');firstDim.hidden=true;first.append(firstDim);
 const group=node('div',undefined,'package-boxes');group.id='package-boxes';first.before(group);group.append(first);
 const controls=node('div',undefined,'package-box-controls'),add=node('button','+ Add another box','secondary-button');add.id='add-package-box';add.type='button';
 const same=node('button','+ Add same-size box','secondary-button');same.id='add-same-size-box';same.type='button';same.disabled=true;same.setAttribute('aria-describedby','same-size-box-hint');
@@ -24,18 +26,32 @@ export function packageLabel(count=packageCount()){return `${count} box${count==
 export function packageDetailsLines(packages=getPackageInputs()){return packages.map((box,index)=>`Box ${index+1}: ${box.weightLb||0} lb ${box.weightOz||0} oz · ${box.length} × ${box.width} × ${box.height} inches${box.declaredValue?` · declared value ${formatMoney(parseMoneyToCents(box.declaredValue))}`:''}`);}
 export function packageField(path){const match=/^packages\.(\d+)\.(\w+)$/.exec(path);return match?(Number(match[1])===0?$(match[2]):extra[Number(match[1])-1]?.inputs[match[2]]):$(path);}
 export function showPackageErrors(errors={}){error.textContent=errors.packages||'';for(const box of extra)for(const[key,input]of Object.entries(box.inputs)){const message=errors[`packages.${extra.indexOf(box)+1}.${key}`]||'';box.errors[key].textContent=message;input.setAttribute('aria-invalid',String(Boolean(message)));}for(const key of FIELDS){const message=errors[`packages.0.${key}`];if(message){$(key+'-error').textContent=message;$(key).setAttribute('aria-invalid','true');}}}
+function renderBoxDim(container,box){
+  if(!container)return;
+  const info=calculateBoxDimWeight(box);
+  if(!info){container.hidden=true;container.replaceChildren();return;}
+  container.hidden=false;container.replaceChildren();
+  const line=node('span',`DIM weight: ${info.upsFedexDimLb} lb (UPS/FedEx)${info.uspsDimLb?` · ${info.uspsDimLb} lb (USPS)`:''} · L+girth: ${info.lengthPlusGirth}"${info.actualLb>0?` · Billable: ${info.billableUpsFedexLb} lb`:''}`,'box-dim-metrics');
+  container.append(line);
+  for(const w of info.warnings)container.append(node('small',w.text,'box-dim-note is-'+w.level));
+}
+function refreshDimSummaries(){
+  const all=getPackageInputs();
+  renderBoxDim(firstDim,all[0]);
+  extra.forEach((box,index)=>renderBoxDim(box.dim,all[index+1]));
+}
 const canCopySize=()=>['length','width','height'].every(name=>$(name).value.trim()&&Number.isFinite(Number($(name).value))&&Number($(name).value)>0&&Number($(name).value)<=1000);
-function refreshSame(){same.disabled=add.disabled||!canCopySize();}
+function refreshSame(){same.disabled=add.disabled||!canCopySize();refreshDimSummaries();}
 function changed(){summary.textContent=`${packageLabel()} · one recipient`;add.disabled=packageCount()>=20;refreshSame();document.dispatchEvent(new CustomEvent('shipsimple:boxes-changed'));}
 function addBox({copySize=false}={}){
   if(packageCount()>=20)return;
   const key=nextKey++,row=node('fieldset',undefined,'package-box'),legend=node('legend',`Box ${packageCount()+1}`,'box-legend');row.id=`box-${key}`;row.append(legend);
   const tools=node('div',undefined,'box-tools'),copy=node('button','Use Box 1 size','text-button'),remove=node('button','Remove box','text-button');copy.type=remove.type='button';tools.append(copy,remove);row.append(tools);
-  const copiedMeasurements=measurements.cloneNode(true),copiedValue=declared.cloneNode(true),inputs={},errors={};row.append(copiedMeasurements,copiedValue);
+  const copiedMeasurements=measurements.cloneNode(true),copiedValue=declared.cloneNode(true),dim=node('div',undefined,'box-dim-summary'),inputs={},errors={};dim.id=`box-${key}-dim`;dim.setAttribute('role','status');dim.hidden=true;row.append(copiedMeasurements,copiedValue,dim);
   for(const name of FIELDS){
     const owner=name==='declaredValue'?copiedValue:copiedMeasurements,input=owner.querySelector(`#${name}`),message=owner.querySelector(`#${name}-error`);input.id=`box-${key}-${name}`;input.name=input.id;input.dataset.boxField=name;input.value='';input.removeAttribute('aria-invalid');message.id=input.id+'-error';message.textContent='';input.setAttribute('aria-describedby',message.id);inputs[name]=input;errors[name]=message;
   }
-  const box={row,legend,inputs,errors};extra.push(box);group.append(row);
+  const box={row,legend,inputs,errors,dim};extra.push(box);group.append(row);
   copy.addEventListener('click',()=>{for(const name of ['length','width','height'])inputs[name].value=$(name).value;changed();document.dispatchEvent(new CustomEvent('shipsimple:box-size-copied'));inputs.weightLb.focus();});
   remove.addEventListener('click',()=>{const index=extra.indexOf(box);extra.splice(index,1);row.remove();extra.forEach((item,index)=>item.legend.textContent=`Box ${index+2}`);changed();add.focus();});
   if(copySize)for(const name of ['length','width','height'])inputs[name].value=$(name).value;

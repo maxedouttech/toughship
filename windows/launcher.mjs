@@ -72,7 +72,7 @@ export async function launch({openBrowser = true} = {}) {
     child.on('error', () => {startError = 'Windows could not start ShipSimple. Extract the complete download to a normal folder and try again.';});
     child.on('message', value => {if (value?.type === 'shipsimple-start-error' && typeof value.message === 'string') startError = value.message.slice(0, 700);});
     child.on('exit', () => {exited = true;});
-    const deadline = Date.now() + 20000;
+    const deadline = Date.now() + 45000;
     let ready = false;
     while (Date.now() < deadline) {
       if (await probeServer({timeoutMs: 700}) === 'ready') {ready = true; break;}
@@ -81,7 +81,7 @@ export async function launch({openBrowser = true} = {}) {
     }
     if (child.connected) child.disconnect();
     child.unref();
-    if (!ready) throw new Error(startError || 'ShipSimple could not open within 20 seconds. Try opening it again. If this continues, ask the person who set it up to check Windows secure storage and port 4173.');
+    if (!ready) throw new Error(startError || 'ShipSimple could not open within 45 seconds. Wait a moment and try opening it again. If this continues, ask the person who set it up to check Windows secure storage and port 4173.');
   }
   if (openBrowser) {
     const browser = spawn(process.platform === 'win32' ? 'explorer.exe' : 'xdg-open', [address], {windowsHide: true, detached: true, stdio: 'ignore'});

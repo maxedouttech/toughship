@@ -9,7 +9,7 @@ import {copyText,announce} from './app.mjs';
 import {getPackingSelection} from './packing-state.mjs';
 import {WEBSITE_CARRIERS} from './website-carriers.mjs';
 import {displayServiceName} from './service-label.mjs';
-import {openRegister,closeRegister} from './register-ui.mjs';
+import {openRegister,closeRegister,getActiveRegisterCartId} from './register-ui.mjs';
 import {createFastCashCheckout} from './fast-checkout-ui.mjs';
 import {getContentsScreeningInput} from './customs-entry.mjs';
 import {downloadLocalFile} from './local-file-download.mjs';
@@ -199,8 +199,11 @@ function createCheckoutDialog(){
   step.replaceChildren(document.createTextNode('2 '),node('strong','Take payment in the ShipSimple register'),node('span','The register saves the paid sale before this screen can buy labels. Shipping and packing below are before any register tax or other items.'));
   payment.querySelector('.receipt-reference').hidden=true;payment.querySelector('.paid-confirmation').hidden=true;$('paid-in-silver').disabled=true;$('payment-reference').disabled=true;
   const collect=node('button','Open register & take payment','primary-button full-width');collect.id='checkout-open-register';collect.type='button';
-  const status=node('p','Payment has not been recorded.','notice');status.id='checkout-register-payment';status.setAttribute('role','status');$('buy-label').before(collect,status);
-  collect.addEventListener('click',async()=>{if(busy||stale||!job)return;if(paidSaleId){await openRegister({saleId:paidSaleId});return;}const packing=getPackingSelection();await openRegister({quoteId:job.quoteId,shipmentId:job.id,packingLines:packing.packingLines,packingCatalogRevision:packing.catalogRevision,onPaid:sale=>{paidSaleId=sale.id||sale.saleId;$('checkout-register-payment').textContent=`Paid register receipt ${sale.receiptNumber||paidSaleId}. Return here to buy and print the labels.`;$('checkout-open-register').textContent='View paid register receipt';$('buy-label').disabled=stale||busy;}});});
+  const combine=node('button','Add to current open sale (combine shipments)','secondary-button full-width');combine.id='checkout-combine-register';combine.type='button';combine.hidden=true;
+  const status=node('p','Payment has not been recorded.','notice');status.id='checkout-register-payment';status.setAttribute('role','status');$('buy-label').before(collect,combine,status);
+  const onShippingPaid=sale=>{paidSaleId=sale.id||sale.saleId;$('checkout-register-payment').textContent=`Paid register receipt ${sale.receiptNumber||paidSaleId}. Return here to buy and print the labels.`;$('checkout-open-register').textContent='View paid register receipt';combine.hidden=true;$('buy-label').disabled=stale||busy;};
+  collect.addEventListener('click',async()=>{if(busy||stale||!job)return;if(paidSaleId){await openRegister({saleId:paidSaleId});return;}const packing=getPackingSelection();await openRegister({quoteId:job.quoteId,shipmentId:job.id,packingLines:packing.packingLines,packingCatalogRevision:packing.catalogRevision,onPaid:onShippingPaid});});
+  combine.addEventListener('click',async()=>{if(busy||stale||!job||paidSaleId)return;const activeCartId=getActiveRegisterCartId();if(!activeCartId){combine.hidden=true;return;}const packing=getPackingSelection();await openRegister({cartId:activeCartId,addShipment:{quoteId:job.quoteId,shipmentId:job.id,packingLines:packing.packingLines,packingCatalogRevision:packing.catalogRevision,keepOtherShipments:true},onPaid:onShippingPaid});});
   payment.querySelector('.checkout-small').textContent='Buy label & print charges the store’s shipping account only after the server confirms the linked register sale is paid. Check the printed label for every box.';
   $('buy-label').addEventListener('click',purchaseLabel);
   $('checkout-copy-price').addEventListener('click',async()=>{try{const q=await api('/api/quote',{id:quote.id});await copyText(q.copyAmount,'Shipping price copied. Take payment in the register before buying the label.');}catch(error){setError(errorMessage(error));stale=true;$('buy-label').disabled=true;}});
@@ -279,7 +282,7 @@ async function prepareLabel(event){
     for(const key of ['name','company','phone','email'])if($('counter-recipient-'+key))$('counter-recipient-'+key).value=$('recipient-'+key).value.trim();
     if(fastCashActive){$('label-details-form').hidden=false;$('checkout-payment').hidden=true;await fastCash.open(job);return;}
     dialog.classList.add('payment-stage');$('label-details-form').hidden=true;$('checkout-payment').hidden=false;$('checkout-pay-total').textContent=formatMoney(job.customerTotalCents);paidSaleId=null;$('checkout-register-payment').textContent='Payment has not been recorded.';$('checkout-open-register').textContent='Open register & take payment';
-    const payment=await api(`/api/register/shipping/${encodeURIComponent(job.id)}/payment`,undefined,'GET');if(payment.paid===true){paidSaleId=payment.saleId;$('checkout-register-payment').textContent=`Paid register receipt ${payment.receiptNumber}. Original shipping payment is saved.`;$('checkout-open-register').textContent='View paid register receipt';}
+    const payment=await api(`/api/register/shipping/${encodeURIComponent(job.id)}/payment`,undefined,'GET');if(payment.paid===true){paidSaleId=payment.saleId;$('checkout-register-payment').textContent=`Paid register receipt ${payment.receiptNumber}. Original shipping payment is saved.`;$('checkout-open-register').textContent='View paid register receipt';$('checkout-combine-register').hidden=true;}else{$('checkout-combine-register').hidden=!getActiveRegisterCartId();}
     $('checkout-open-register').focus();announce('Shipment details checked. Use the register to take payment before buying postage.');
   }catch(error){
     if(fastCashActive){fastCash.reset();fastCashActive=false;dialog.classList.remove('fast-checkout-mode');$('label-details-form').hidden=false;$('checkout-payment').hidden=true;$('shipment-result').hidden=true;$('checkout-title').textContent='Check shipping details';}

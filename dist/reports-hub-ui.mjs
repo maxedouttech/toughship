@@ -55,7 +55,50 @@ export function initReportHub({api,getContext,onUnlock,openShipping,openBookkeep
  }
  function total(label,cents){const part=el('div',undefined,'rh-total');part.append(el('span',label),el('strong',money(cents)));return part;}
  function back(){return button('Back to all reports',()=>run(async token=>{const initial=await call(new URLSearchParams({kind:'overview'}));if(current(token))renderHome(initial);}),'rh-back','back');}
- function renderOther(){view='other';report=null;title.textContent='Other business reports';body.replaceChildren(back(),el('h3','More reports for the store','rh-main-title'));const choices=[['Shipping sales & costs','See postage income, saved carrier costs and amounts that need review.',openShipping,'truck'],['Carrier bills','Owner: compare imported carrier invoice charges with saved shipments.',()=>document.dispatchEvent(new CustomEvent('shipsimple:carrier-billing-open')),'document'],['Bookkeeping exports','Prepare the existing records for your bookkeeper.',openBookkeeping,'document'],['Mailbox reports & tools','Open mailbox rentals, renewals and customer records.',openMailbox,'mailbox']];for(const[label,copy,action,picture]of choices){if(!action)continue;const b=button(label,()=>{dialog.close();action();},'rh-choice',picture);b.append(el('small',copy));body.append(b);}say('These open the store’s existing protected tools.');}
+ function renderOther(){view='other';report=null;title.textContent='Other business reports';body.replaceChildren(back(),el('h3','More reports for the store','rh-main-title'));const marginAction=()=>showMargin();const marginBtn=button('Gross margin & COGS (owner)',marginAction,'rh-choice','chart');marginBtn.id='rh-choice-margin';marginBtn.append(el('small','Recorded catalog cost of goods sold, gross profit and margin % by item.'));body.append(marginBtn);const choices=[['Shipping sales & costs','See postage income, saved carrier costs and amounts that need review.',openShipping,'truck'],['Carrier bills','Owner: compare imported carrier invoice charges with saved shipments.',()=>document.dispatchEvent(new CustomEvent('shipsimple:carrier-billing-open')),'document'],['Bookkeeping exports','Prepare the existing records for your bookkeeper.',openBookkeeping,'document'],['Mailbox reports & tools','Open mailbox rentals, renewals and customer records.',openMailbox,'mailbox']];for(const[label,copy,action,picture]of choices){if(!action)continue;const b=button(label,()=>{dialog.close();action();},'rh-choice',picture);b.append(el('small',copy));body.append(b);}say('These open the store’s existing protected tools.');}
+ async function showMargin(){
+  if(busy||!permitted())return;
+  view='margin';report=null;title.textContent='Gross margin & COGS';
+  body.replaceChildren(back());
+  const fromVal=filters.from||meta?.today||'',toVal=filters.to||meta?.today||'';
+  const form=el('form',undefined,'rh-controls');form.id='rh-margin-controls';
+  const grid=el('div',undefined,'rh-filter-grid'),fromF=field('From','rh-margin-from','date'),toF=field('Through','rh-margin-to','date');
+  fromF.input.value=fromVal;toF.input.value=toVal;fromF.input.required=toF.input.required=true;
+  grid.append(fromF.wrap,toF.wrap);form.append(grid);
+  const actions=el('div',undefined,'rh-actions');
+  const viewBtn=button('View gross margin',()=>{},'rh-primary','chart');viewBtn.type='submit';viewBtn.id='rh-margin-view';
+  const csvBtn=button('Download margin CSV',()=>run(async token=>{
+    const params=new URLSearchParams({from:fromF.input.value,to:toF.input.value,format:'csv'});
+    const value=await api('/api/reports/margin?'+params,undefined,'GET',{signal:controller?.signal});
+    if(!current(token))return;
+    if(url)URL.revokeObjectURL(url);
+    url=URL.createObjectURL(new Blob([value.csv],{type:'text/csv;charset=utf-8'}));
+    const link=el('a');link.href=url;link.download=value.filename;document.body.append(link);link.click();link.remove();
+    say('Gross margin CSV downloaded.');
+  }),'','download');csvBtn.id='rh-margin-download';csvBtn.disabled=true;
+  actions.append(viewBtn,csvBtn);form.append(actions);
+  const result=el('section');result.id='rh-results';
+  const loadMargin=()=>run(async token=>{
+    const params=new URLSearchParams({from:fromF.input.value,to:toF.input.value});
+    const data=await api('/api/reports/margin?'+params,undefined,'GET',{signal:controller?.signal});
+    if(!current(token))return;
+    report=data;csvBtn.disabled=false;
+    result.replaceChildren();
+    result.append(el('h3','Recorded-cost gross margin','rh-result-title'),el('p',`${data.filters.from} through ${data.filters.to} · ${data.timeZone}`,'rh-result-scope'));
+    const s=data.summary,strip=el('div',undefined,'rh-totals');
+    strip.append(total('Known-cost revenue',s.knownCostRevenueCents),total('Recorded COGS',s.knownCogsCents),total('Known gross profit',s.knownGrossProfitCents));
+    const pctCard=el('div',undefined,'rh-total');pctCard.append(el('span','Gross margin %'),el('strong',s.knownMarginBasisPoints===null?'Not comparable':(s.knownMarginBasisPoints/100).toFixed(2)+'%'));strip.append(pctCard);
+    result.append(strip);
+    if(s.unknownCostRevenueCents)result.append(el('p',`Excluded from margin %: ${money(s.unknownCostRevenueCents)} revenue (${number(s.unknownUnits)} units) had no recorded catalog cost at sale time (e.g. postage, services, or blank cost).`,'rh-copy'));
+    if(!data.rows?.length){result.append(el('div','No sales or refunds found for these dates.','rh-empty'));}
+    else{result.append(table(['Item','Category','Net units','Net revenue','Recorded COGS','Gross profit','Margin %'],data.rows.map(r=>[r.name,r.category,number(r.netUnits),money(r.netRevenueCents),r.knownUnits||r.knownCogsCents?money(r.knownCogsCents):'Unknown',r.knownUnits||r.knownCogsCents?money(r.knownGrossProfitCents):'Unknown',r.knownMarginBasisPoints===null?'—':(r.knownMarginBasisPoints/100).toFixed(2)+'%'])));}
+    const details=el('details',undefined,'rh-details');details.append(el('summary','How recorded-cost margin is calculated'));for(const note of data.notices||[])details.append(el('p',note));result.append(details);
+    say('Gross margin report ready.');
+  });
+  form.addEventListener('submit',event=>{event.preventDefault();if(form.reportValidity())loadMargin();});
+  body.append(form,result);
+  await loadMargin();
+ }
  function itemField(){
   const items=catalog||[],found=items.find(row=>row.id===filters.itemId),isStockHistory=filters.kind==='movements';
   const label=el('label',isStockHistory?'Find an item by name or barcode (optional)':'Find an item by name or barcode','rh-field rh-item-field'),input=el('input');

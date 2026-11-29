@@ -1,4 +1,7 @@
 // Optional local counter tools. The server owns printable bytes and catalog changes.
+import {calculateShreddingCents,calculateNotaryCents,calculatePackingTierEstimate,PACKING_TIERS} from './ancillary-calc-core.mjs';
+import {calculateBoxDimWeight} from './dim-weight-core.mjs';
+import {parseMoneyToCents} from './quote-core.mjs';
 const el=(tag,text,css)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(css)node.className=css;return node;};
 const money=value=>Number.isSafeInteger(value)?new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(value/100):'Not set';
 const PRESETS=[{id:'fragile',title:'FRAGILE',note:'HANDLE WITH CARE'},{id:'liquid',title:'LIQUID',note:'KEEP UPRIGHT'},{id:'perishable',title:'PERISHABLE',note:'TIME SENSITIVE'},{id:'this-side-up',title:'THIS SIDE UP',note:'KEEP UPRIGHT'},{id:'custom',title:'',note:''}];
@@ -7,7 +10,7 @@ export function initCounterUtilities({api,getContext,openRegister,openInventory}
   const link=el('link');link.rel='stylesheet';link.href=new URL('./counter-utilities-ui.css',import.meta.url).href;document.head.append(link);
   const dialog=el('dialog',undefined,'cu-dialog');dialog.id='cu-dialog';dialog.setAttribute('aria-labelledby','cu-title');
   const head=el('header',undefined,'cu-heading'),copy=el('div');copy.append(el('p','OPTIONAL COUNTER TOOLS','cu-kicker'));const heading=el('h2','Labels & tools');heading.id='cu-title';heading.tabIndex=-1;copy.append(heading,el('p','Print a handling label. Find retail products in Items & stock.','cu-subtitle'));const close=button('Close');close.id='cu-close';head.append(copy,close);
-  const tabs=el('nav',undefined,'cu-tabs');tabs.setAttribute('aria-label','Counter tools');const labelsTab=button('Handling labels',()=>showLabels(),'cu-tab'),catalogTab=button('Items & stock',()=>{if(busy)return;if(typeof openInventory==='function'){dialog.close();clearPrivate();openInventory({tab:'import'});}else showCatalog();},'cu-tab');labelsTab.id='cu-labels-tab';catalogTab.id='cu-catalog-tab';tabs.append(labelsTab,catalogTab);
+  const tabs=el('nav',undefined,'cu-tabs');tabs.setAttribute('aria-label','Counter tools');tabs.setAttribute('role','tablist');const labelsTab=button('Handling labels',()=>showLabels(),'cu-tab'),calcTab=button('Shred, notary & pack',()=>showCalculators(),'cu-tab'),catalogTab=button('Items & stock',()=>{if(busy)return;if(typeof openInventory==='function'){dialog.close();clearPrivate();openInventory({tab:'import'});}else showCatalog();},'cu-tab');labelsTab.id='cu-labels-tab';calcTab.id='cu-calc-tab';catalogTab.id='cu-catalog-tab';for(const tab of [labelsTab,calcTab,catalogTab])tab.setAttribute('role','tab');tabs.append(labelsTab,calcTab,catalogTab);
   const alert=el('p',undefined,'cu-error');alert.id='cu-error';alert.hidden=true;alert.tabIndex=-1;alert.setAttribute('role','alert');const notice=el('p',undefined,'cu-status');notice.id='cu-status';notice.hidden=true;notice.setAttribute('role','status');const content=el('div',undefined,'cu-content');content.id='cu-content';const printSheet=el('article',undefined,'cu-print-sheet');printSheet.id='cu-print-sheet';printSheet.hidden=true;dialog.append(head,tabs,alert,notice,content,printSheet);document.body.append(dialog);
   let retailBinding=null,retailSizeId='4x6',retailPreviewTimer=null,retailMode='barcode',retailShowBarcode=true;
   const retailSizeKey='shipsimple.retail-label-size.v1';
@@ -27,7 +30,7 @@ export function initCounterUtilities({api,getContext,openRegister,openInventory}
   function lock(value){busy=value;dialog.setAttribute('aria-busy',String(value));if(value){buttonStates=new Map([...dialog.querySelectorAll('button,#cu-retail-label-size,#cu-retail-label-quantity,#cu-stock-size-confirmed,#cu-retail-label-style,#cu-retail-include-barcode')].map(node=>[node,node.disabled]));for(const node of buttonStates.keys())node.disabled=true;}else{for(const[node,disabled]of buttonStates)if(node.isConnected)node.disabled=disabled;buttonStates.clear();if(retailBinding){const print=document.getElementById('cu-print-zebra');if(print)print.disabled=preview?.used===true||preview?.printReady!==true||document.getElementById('cu-stock-size-confirmed')?.checked!==true;}else if(preview?.used)document.getElementById('cu-print-zebra')?.setAttribute('disabled','');}}
   async function run(action){if(busy)return;clearError();lock(true);try{await action();}catch(e){error(e);}finally{lock(false);}}
   async function call(path,payload,method='POST'){if(!local())throw Error('Open the installed Windows app to use these local tools.');return api('/api/counter-utilities'+path,payload,method);}
-  function activeTab(){for(const[node,on]of [[labelsTab,view==='labels'],[catalogTab,view==='catalog']]){node.classList.toggle('is-current',on);if(on)node.setAttribute('aria-current','page');else node.removeAttribute('aria-current');}}
+  function activeTab(){for(const[node,on]of [[labelsTab,view==='labels'],[calcTab,view==='calculators'],[catalogTab,view==='catalog']]){node.classList.toggle('is-current',on);node.setAttribute('aria-selected',String(on));if(on)node.setAttribute('aria-current','page');else node.removeAttribute('aria-current');}}
   function localOnly(){content.replaceChildren(el('p','These tools run in the Windows app. This web preview does not read products, save imports or print to the store’s Zebra.','cu-note'));clearError();status('');}
   function clearCatalog(){catalogGeneration++;if(csvInput)csvInput.value='';if(csvFile)csvFile.value='';csvDraft=null;csvReview?.replaceChildren();csvInput=null;csvFile=null;csvReview=null;}
   function hideManagerCatalog(){clearTimeout(managerTimer);managerTimer=null;if(state)state.manager=false;clearCatalog();if(dialog.open&&view==='catalog')showCatalog();}
@@ -41,6 +44,180 @@ export function initCounterUtilities({api,getContext,openRegister,openInventory}
   async function prepareRetailPreview(){resetPreview();const seq=previewSequence,result=await call('/labels/preview',labelValue());if(seq!==previewSequence||view!=='labels'||!dialog.open||!retailBinding)return;preview=result;labelPrintRequest=crypto.randomUUID();updateRetailPicture();renderPrintActions();status('');}
   function scheduleRetailPreview(delay=300){clearTimeout(retailPreviewTimer);resetPreview();const problem=document.getElementById('cu-retail-quantity-error');try{retailQuantity();if(problem){problem.hidden=true;problem.textContent='';}}catch(e){if(problem){problem.textContent=e.message;problem.hidden=false;}return;}const refresh=()=>{if(!dialog.open||!retailBinding)return;if(busy){retailPreviewTimer=setTimeout(refresh,100);return;}run(prepareRetailPreview);};retailPreviewTimer=setTimeout(refresh,delay);}
   function printerMessage(parent){const printer=state?.printer||{};const note=el('p',printer.held?'Direct printing is paused while a shipping purchase needs attention.':printer.printReady?`Zebra ready in ShipSimple: ${printer.name} · ${printer.dpi} DPI. Check each physical label.`:'Direct printing needs the configured 4 × 6 Zebra and its completed physical printer test. You can print text-only labels using the browser.','cu-note');parent.append(note);}
+  function showCalculators(){
+    dialog.dataset.ownerSettings='false';retailBinding=null;dialog.classList.remove('cu-retail');tabs.hidden=false;
+    clearCatalog();view='calculators';activeTab();clearError();status('');content.replaceChildren();inputs=null;resetPreview();
+    const copyNote=(text,label)=>{if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>status(label+' copied to clipboard.'),()=>status(text));else status(text);};
+    const sendToRegister=(description,cents)=>{if(typeof openRegister==='function'){dialog.close();clearPrivate();openRegister({newSale:false});}copyNote(`${description} — ${money(cents)}`,'Service charge');};
+
+    const shredPanel=el('section',undefined,'cu-panel cu-calc-panel');
+    shredPanel.append(el('h3','Secure document shredding'),el('p','Weigh documents on the counter scale and calculate per-pound shredding charges.','cu-panel-copy'));
+    const shredGrid=el('div',undefined,'cu-calc-grid');
+    const shredLb=field('Weight (lb)','shred-lb',{type:'number'}),shredRate=field('Rate per lb ($)','shred-rate',{type:'text'}),shredMin=field('Minimum charge ($)','shred-min',{type:'text'});
+    shredLb.input.step='0.1';shredLb.input.min='0';shredLb.input.value='10';shredRate.input.value='1.50';shredMin.input.value='5.00';
+    shredGrid.append(shredLb.label,shredRate.label,shredMin.label);
+    const shredResult=el('div',undefined,'cu-calc-result');shredResult.setAttribute('role','status');
+    const shredActions=el('div',undefined,'cu-actions');
+    const bankerBtn=button('Banker box (30 lb)',()=>{shredLb.input.value='30';updateShred();});
+    const shredCopy=button('Copy charge',()=>{const r=currentShred();if(r)copyNote(`${r.description}: ${money(r.totalCents)}`,'Shredding charge');});
+    const shredReg=button('Open register & copy',()=>{const r=currentShred();if(r)sendToRegister(r.description,r.totalCents);},'cu-button cu-primary');
+    shredActions.append(bankerBtn,shredCopy,shredReg);
+    const currentShred=()=>calculateShreddingCents({pounds:Number(shredLb.input.value),rateCentsPerLb:parseMoneyToCents(shredRate.input.value.trim())??0,minimumCents:parseMoneyToCents(shredMin.input.value.trim())??0});
+    const updateShred=()=>{const r=currentShred();shredResult.replaceChildren();if(!r){shredResult.append(el('span','Enter a positive weight and price per pound.'));shredCopy.disabled=shredReg.disabled=true;return;}shredCopy.disabled=shredReg.disabled=false;shredResult.append(el('strong',money(r.totalCents)),el('span',`${r.description} · ${money(r.rateCentsPerLb)}/lb${r.minimumApplied?' (minimum applied)':''}`));};
+    for(const inp of [shredLb.input,shredRate.input,shredMin.input])inp.addEventListener('input',updateShred);
+    shredPanel.append(shredGrid,shredResult,shredActions);updateShred();
+
+    const notaryPanel=el('section',undefined,'cu-panel cu-calc-panel');
+    notaryPanel.append(el('h3','Notary public fee calculator'),el('p','Calculate per-act notary fees plus any optional witness or travel charge.','cu-panel-copy'));
+    const notaryGrid=el('div',undefined,'cu-calc-grid');
+    const notaryActs=field('Number of notarized acts','notary-acts',{type:'number'}),notaryFee=field('Fee per act ($)','notary-fee',{type:'text'}),notaryExtra=field('Witness / extra fee ($)','notary-extra',{type:'text'});
+    notaryActs.input.min='1';notaryActs.input.step='1';notaryActs.input.value='1';notaryFee.input.value='15.00';notaryExtra.input.value='0.00';
+    notaryGrid.append(notaryActs.label,notaryFee.label,notaryExtra.label);
+    const notaryResult=el('div',undefined,'cu-calc-result');notaryResult.setAttribute('role','status');
+    const notaryActions=el('div',undefined,'cu-actions');
+    const notaryCopy=button('Copy notary fee',()=>{const r=currentNotary();if(r)copyNote(`${r.description}: ${money(r.totalCents)}`,'Notary fee');});
+    const notaryReg=button('Open register & copy',()=>{const r=currentNotary();if(r)sendToRegister(r.description,r.totalCents);},'cu-button cu-primary');
+    notaryActions.append(notaryCopy,notaryReg);
+    const currentNotary=()=>calculateNotaryCents({acts:Number.parseInt(notaryActs.input.value,10),feePerActCents:parseMoneyToCents(notaryFee.input.value.trim())??0,extraFeeCents:parseMoneyToCents(notaryExtra.input.value.trim())??0});
+    const updateNotary=()=>{const r=currentNotary();notaryResult.replaceChildren();if(!r){notaryResult.append(el('span','Enter at least 1 act and valid USD amounts.'));notaryCopy.disabled=notaryReg.disabled=true;return;}notaryCopy.disabled=notaryReg.disabled=false;notaryResult.append(el('strong',money(r.totalCents)),el('span',`${r.description} · ${money(r.feePerActCents)}/act`));};
+    for(const inp of [notaryActs.input,notaryFee.input,notaryExtra.input])inp.addEventListener('input',updateNotary);
+    notaryPanel.append(notaryGrid,notaryResult,notaryActions);updateNotary();
+
+    const packPanel=el('section',undefined,'cu-panel cu-calc-panel');
+    packPanel.append(el('h3','Custom box & packing estimator'),el('p','Estimate packing materials + labor by united inches (L + W + H) and preview carrier DIM weight.','cu-panel-copy'));
+    const packGrid=el('div',undefined,'cu-calc-grid cu-calc-grid-4');
+    const pL=field('Length (in)','pack-l',{type:'number'}),pW=field('Width (in)','pack-w',{type:'number'}),pH=field('Height (in)','pack-h',{type:'number'}),pTier=field('Packing level','pack-tier',{options:PACKING_TIERS.map(t=>[t.id,t.label])});
+    pL.input.value='16';pW.input.value='12';pH.input.value='12';
+    packGrid.append(pL.label,pW.label,pH.label,pTier.label);
+    const packResult=el('div',undefined,'cu-calc-result');packResult.setAttribute('role','status');
+    const packActions=el('div',undefined,'cu-actions');
+    const packCopy=button('Copy packing quote',()=>{const r=currentPack();if(r)copyNote(`${r.description}: ${money(r.totalCents)}`,'Packing estimate');});
+    const packReg=button('Open register & copy',()=>{const r=currentPack();if(r)sendToRegister(r.description,r.totalCents);},'cu-button cu-primary');
+    packActions.append(packCopy,packReg);
+    const currentPack=()=>calculatePackingTierEstimate({length:Number(pL.input.value),width:Number(pW.input.value),height:Number(pH.input.value),tierId:pTier.input.value});
+    const updatePack=()=>{const r=currentPack(),dim=calculateBoxDimWeight({length:Number(pL.input.value),width:Number(pW.input.value),height:Number(pH.input.value)});packResult.replaceChildren();if(!r){packResult.append(el('span','Enter positive box dimensions in inches.'));packCopy.disabled=packReg.disabled=true;return;}packCopy.disabled=packReg.disabled=false;packResult.append(el('strong',money(r.totalCents)),el('span',`${r.description} · ${r.unitedInches} united in${dim?` · UPS/FedEx DIM ${dim.upsFedexDimLb} lb`:''}`));};
+    for(const inp of [pL.input,pW.input,pH.input,pTier.input])inp.addEventListener('input',updatePack);
+    pTier.input.addEventListener('change',updatePack);
+    packPanel.append(packGrid,packResult,packActions);updatePack();
+
+    const notaryLogPanel=el('section',undefined,'cu-panel cu-notary-log-panel');
+    notaryLogPanel.id='cu-notary-log-panel';
+    notaryLogPanel.append(el('h3','Electronic Notary Public Logbook'),el('p','Encrypted, sequentially numbered notary journal stored locally on this PC. Record only the last 4 characters of an ID—never full license or Social Security numbers.','cu-panel-copy'));
+    if(!local()){
+      notaryLogPanel.append(el('p','Open the installed Windows app to save or search electronic notary journal entries.','cu-note'));
+    }else{
+      const nlForm=el('form',undefined,'cu-form cu-notary-form');nlForm.noValidate=true;
+      const nlGrid1=el('div',undefined,'cu-calc-grid');
+      const nlAct=field('Notarial act','nl-act',{options:[['acknowledgment','Acknowledgment'],['jurat','Jurat'],['oath_affirmation','Oath / Affirmation'],['copy_certification','Copy Certification'],['signature_witnessing','Signature Witnessing']]});
+      const nlDoc=field('Document title','nl-doc',{max:160,required:true});nlDoc.input.placeholder='e.g. Power of Attorney';
+      const nlDocDate=field('Document date (optional)','nl-doc-date',{type:'date'});
+      nlGrid1.append(nlAct.label,nlDoc.label,nlDocDate.label);
+
+      const nlGrid2=el('div',undefined,'cu-calc-grid');
+      const nlSigner=field('Signer full name','nl-signer',{max:120,required:true});
+      const nlAddr=field('Signer address (optional)','nl-addr',{max:200});
+      const nlIdMethod=field('Identification method','nl-id-method',{options:[['government_id','Government-issued photo ID'],['personal_knowledge','Personal knowledge'],['credible_witness','Credible witness']]});
+      nlGrid2.append(nlSigner.label,nlAddr.label,nlIdMethod.label);
+
+      const nlGrid3=el('div',undefined,'cu-calc-grid cu-calc-grid-4');
+      const nlIdType=field('ID type','nl-id-type',{max:60});nlIdType.input.placeholder="Driver's License / Passport";
+      const nlIdLast4=field('ID last 4 only','nl-id-last4',{max:4});nlIdLast4.input.placeholder='4 chars max';
+      const nlIdExp=field('ID expiration (optional)','nl-id-exp',{type:'date'});
+      const nlThumb=check('Thumbprint captured on paper / pad','nl-thumb');
+      nlGrid3.append(nlIdType.label,nlIdLast4.label,nlIdExp.label,nlThumb.label);
+
+      const nlGrid4=el('div',undefined,'cu-calc-grid');
+      const nlNotary=field('Notary name','nl-notary',{max:100,required:true});nlNotary.input.value=getContext()?.state?.staff?.current?.name||'';
+      const nlComm=field('Commission # (optional)','nl-comm',{max:40});
+      const nlNote=field('Notes (optional)','nl-note',{max:300});
+      nlGrid4.append(nlNotary.label,nlComm.label,nlNote.label);
+
+      const nlSummaryLine=el('p','','cu-help');
+      const syncNlFee=()=>{const r=currentNotary();nlSummaryLine.textContent=r?`Will record ${r.acts} act(s) and fee ${money(r.totalCents)} from the Notary fee calculator above.`:'Set valid acts and fee in the Notary fee calculator above.';};
+      for(const inp of [notaryActs.input,notaryFee.input,notaryExtra.input])inp.addEventListener('input',syncNlFee);
+      syncNlFee();
+
+      const nlActions=el('div',undefined,'cu-actions');
+      const nlSave=button('Save notary journal entry',null,'cu-button cu-primary');nlSave.type='submit';nlSave.id='cu-nl-save';
+      const nlExport=button('Export journal (.csv)',()=>run(async()=>{
+        const exp=await api('/api/notary-log/export',undefined,'GET');
+        download(exp.csvText,exp.filename);
+        status(`Exported ${exp.rowCount} notary log entries (${exp.chainValid?'chain verified':'chain warning'}).`);
+      }));nlExport.id='cu-nl-export';
+      nlActions.append(nlSave,nlExport);
+
+      nlForm.append(nlGrid1,nlGrid2,nlGrid3,nlGrid4,nlSummaryLine,nlActions);
+
+      const nlSearchWrap=el('div',undefined,'cu-notary-search');
+      const nlSearch=field('Search saved notary entries','nl-search',{type:'search',max:100});nlSearch.input.placeholder='Signer, document, notary, or entry #';
+      const nlStats=el('p','','cu-help');nlStats.id='cu-nl-stats';nlStats.setAttribute('role','status');
+      const nlList=el('div',undefined,'cu-table-scroll');nlList.id='cu-nl-list';
+      nlSearchWrap.append(nlSearch.label,nlStats,nlList);
+
+      const loadNotaryLog=async(query='')=>{
+        try{
+          const params=new URLSearchParams({limit:'50'});
+          if(query.trim())params.set('query',query.trim());
+          const data=await api('/api/notary-log?'+params,undefined,'GET');
+          if(view!=='calculators'||!dialog.open)return;
+          nlStats.textContent=`${data.summary.totalEntries} entries · ${data.summary.totalActs} acts · ${money(data.summary.totalFeeCents)} recorded · ${data.summary.chainValid?'Tamper-evident chain verified':'Chain check failed'}`;
+          nlList.replaceChildren();
+          if(!data.entries.length){nlList.append(el('p','No notary entries recorded yet.','cu-note'));return;}
+          const table=el('table',undefined,'cu-table');
+          const thead=el('thead'),tr=el('tr');
+          for(const h of ['#','Date','Signer','Document','Act','ID','Fee','Notary'])tr.append(el('th',h));
+          thead.append(tr);
+          const tbody=el('tbody');
+          for(const e of data.entries){
+            const row=el('tr');
+            const idText=e.idMethod==='government_id'?[e.idType,e.idLast4?'•••'+e.idLast4:''].filter(Boolean).join(' '):e.idMethod.replace('_',' ');
+            for(const val of [e.entryNumber,new Date(e.performedAt).toLocaleDateString(),e.signerName,e.documentTitle,e.actType.replace('_',' '),idText,money(e.feeCents),e.notaryName])row.append(el('td',val));
+            tbody.append(row);
+          }
+          table.append(thead,tbody);
+          nlList.append(table);
+        }catch(e){
+          nlStats.textContent=e?.message||'Could not load notary logbook.';
+        }
+      };
+
+      nlForm.addEventListener('submit',event=>{
+        event.preventDefault();
+        const calc=currentNotary();
+        if(!calc){error(Error('Set valid acts and fee in the Notary fee calculator above first.'));return;}
+        run(async()=>{
+          const saved=await api('/api/notary-log/entries',{
+            requestId:crypto.randomUUID(),
+            actType:nlAct.input.value,
+            documentTitle:nlDoc.input.value.trim(),
+            documentDate:nlDocDate.input.value,
+            signerName:nlSigner.input.value.trim(),
+            signerAddress:nlAddr.input.value.trim(),
+            idMethod:nlIdMethod.input.value,
+            idType:nlIdType.input.value.trim(),
+            idLast4:nlIdLast4.input.value.trim(),
+            idExpiry:nlIdExp.input.value,
+            thumbprintTaken:nlThumb.input.checked,
+            actsCount:calc.acts,
+            feeCents:calc.totalCents,
+            notaryName:nlNotary.input.value.trim(),
+            commissionNumber:nlComm.input.value.trim(),
+            note:nlNote.input.value.trim(),
+          });
+          nlDoc.input.value='';nlDocDate.input.value='';nlSigner.input.value='';nlAddr.input.value='';nlIdLast4.input.value='';nlIdExp.input.value='';nlThumb.input.checked=false;nlNote.input.value='';
+          status(`Saved Notary Logbook entry #${saved.entry.entryNumber} for ${saved.entry.signerName}.`);
+          await loadNotaryLog(nlSearch.input.value);
+        });
+      });
+
+      let nlSearchTimer=null;
+      nlSearch.input.addEventListener('input',()=>{clearTimeout(nlSearchTimer);nlSearchTimer=setTimeout(()=>loadNotaryLog(nlSearch.input.value),220);});
+      notaryLogPanel.append(nlForm,nlSearchWrap);
+      void loadNotaryLog();
+    }
+
+    content.append(shredPanel,notaryPanel,notaryLogPanel,packPanel);
+  }
   function showLabels(){dialog.dataset.ownerSettings='false';retailBinding=null;retailMode='barcode';retailShowBarcode=true;dialog.classList.remove('cu-retail');tabs.hidden=false;copy.querySelector('.cu-kicker').textContent='OPTIONAL COUNTER TOOLS';copy.querySelector('.cu-subtitle').textContent='Print a handling label. Find retail products in Items & stock.';close.textContent='Close';heading.textContent='Labels & tools';clearCatalog();view='labels';activeTab();clearError();content.replaceChildren();inputs=null;resetPreview();if(!local()){localOnly();return;}
     const intro=el('section',undefined,'cu-panel');intro.append(el('h3','Make a handling label'),el('p','These are package-handling notes. They do not buy postage, create tracking or replace a shipping label.','cu-panel-copy'));printerMessage(intro);
     const form=el('form',undefined,'cu-form');form.noValidate=true;const preset=field('Label type','preset',{options:PRESETS.map(item=>[item.id,item.id==='custom'?'Custom note':item.title])}),title=field('Big heading','label-title',{max:40,required:true}),note=field('Note — optional','label-note',{type:'textarea',max:137}),barcode=field('Store barcode — optional','label-barcode',{max:24});barcode.label.append(el('span','Up to 24 letters or numbers with spaces, dots, hyphens or underscores. This is not carrier tracking.','cu-help'));note.label.append(el('span','Up to three lines, 45 characters per line. Use English letters, numbers and simple punctuation.','cu-help'));inputs={preset,title,note,barcode};title.input.value=PRESETS[0].title;note.input.value=PRESETS[0].note;
