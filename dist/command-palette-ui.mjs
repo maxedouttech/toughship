@@ -16,6 +16,9 @@ export function initCommandPalette({
   openClaims,
   openBoxFitter,
   openQuoteSheet,
+  openCustomsInvoice,
+  openAnalytics,
+  openPickupAlerts,
   openRegister,
   openBackups,
   announce
@@ -49,12 +52,15 @@ export function initCommandPalette({
     { id: 'return', group: 'Shipping', label: 'Receive prepaid return / QR code', keywords: 'amazon return qr label', shortcut: '', iconName: 'returns', run: clickId('station-returns') },
     { id: 'pickup', group: 'Shipping', label: 'Carrier pickup checklist', keywords: 'driver handover scan pickup', shortcut: '', iconName: 'truck', run: clickId('station-pickups') },
     { id: 'claims', group: 'Shipping', label: 'Carrier Claims Manager (damage / loss)', keywords: 'claim damaged lost insurance reimbursement deadline', shortcut: 'Alt+5', iconName: 'shield', run: () => openClaims?.() },
+    { id: 'customs-invoice', group: 'Shipping', label: 'Commercial Invoice & HS Tariff Helper', keywords: 'international customs hs tariff schedule b duty invoice export', shortcut: '', iconName: 'document', run: () => openCustomsInvoice?.() },
     { id: 'address-confirm', group: 'Shipping', label: 'Send delivery address to customer display', keywords: 'verify signature monitor confirm address', shortcut: '', iconName: 'check', run: clickId('send-address-confirm') },
     { id: 'history', group: 'Shipping', label: 'Saved shipments & label reprints', keywords: 'history reprint void tracking', shortcut: '', iconName: 'history', run: clickId('station-history') },
     { id: 'register', group: 'Register & Customers', label: 'Open Register POS', keywords: 'pos checkout pay cash card cart', shortcut: 'Alt+3', iconName: 'register', run: () => openRegister?.() || clickId('station-register')() },
     { id: 'customers', group: 'Register & Customers', label: 'Customer accounts & A/R billing', keywords: 'customers invoice aging account house', shortcut: '', iconName: 'customers', run: clickId('station-customers') },
     { id: 'mailboxes', group: 'Register & Customers', label: 'Mailboxes & incoming packages', keywords: 'cmra mailbox hold pickup mail', shortcut: '', iconName: 'mailbox', run: clickId('station-mail-services') },
+    { id: 'pickup-alerts', group: 'Register & Customers', label: 'Customer Pickup & Hold Alert Center', keywords: 'sms email notify alert arrival hold overdue mailbox', shortcut: '', iconName: 'mailbox', run: () => openPickupAlerts?.() },
     { id: 'display', group: 'Register & Customers', label: 'Open Customer Display monitor window', keywords: 'second screen pole display monitor', shortcut: '', iconName: 'desktop', run: () => { window.open('./customer-display.html', 'shipsimple-customer-display'); } },
+    { id: 'analytics', group: 'Management', label: 'Store Analytics Dashboard (Revenue & Peak Hours)', keywords: 'analytics dashboard chart trend carrier share heatmap peak hours', shortcut: 'Alt+6', iconName: 'chart', run: () => openAnalytics?.() },
     { id: 'reports', group: 'Management', label: 'Reports Hub & Drop-off Commissions', keywords: 'sales cogs margin commissions access point hal', shortcut: '', iconName: 'chart', run: clickId('station-reports') },
     { id: 'backups', group: 'Management', label: 'Back up store records (USB / cloud)', keywords: 'backup restore usb onedrive encrypted', shortcut: '', iconName: 'backup', run: () => openBackups?.() },
     { id: 'utilities', group: 'Management', label: 'Notary logbook & counter calculators', keywords: 'notary shred fax copy packing calculator', shortcut: '', iconName: 'tools', run: clickId('station-utilities') },
@@ -216,7 +222,7 @@ export function initCommandPalette({
     }
     if (e.altKey && !e.ctrlKey && !e.metaKey) {
       const k = e.key.toLowerCase();
-      const shortcutMap = { '1': 'ship', '2': 'hub', '3': 'register', '4': 'dropoff', '5': 'claims', 'b': 'box-fitter' };
+      const shortcutMap = { '1': 'ship', '2': 'hub', '3': 'register', '4': 'dropoff', '5': 'claims', '6': 'analytics', 'b': 'box-fitter' };
       const targetId = shortcutMap[k];
       if (targetId) {
         e.preventDefault();

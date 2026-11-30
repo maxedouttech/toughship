@@ -19,6 +19,9 @@ import {initClaimsUI} from './claims-ui.mjs';
 import {initCommandPalette} from './command-palette-ui.mjs';
 import {initBoxFitterUI} from './box-fitter-ui.mjs';
 import {initQuoteSheetUI} from './quote-sheet-ui.mjs';
+import {initCustomsInvoiceUI} from './customs-invoice-ui.mjs';
+import {initStoreAnalyticsUI} from './store-analytics-ui.mjs';
+import {initPickupAlertsUI} from './mailbox-notify-ui.mjs';
 import {initStoreTrial} from './store-trial-ui.mjs';
 import {initModalOrder} from './modal-order.mjs';
 import {initUsbScale} from './usb-scale-ui.mjs';
@@ -433,8 +436,12 @@ initFindAnything({api,getContext,openReceipt:id=>openRegister({saleId:id}),openS
 const claimsManager=initClaimsUI({api,getContext,announce});
 const boxFitter=initBoxFitterUI({getContext,announce});
 const quoteSheet=initQuoteSheetUI({getContext,announce});
+const customsInvoice=initCustomsInvoiceUI({getContext,announce});
+const storeAnalytics=initStoreAnalyticsUI({api,getContext,onUnlock:()=>openManager(),announce});
+const pickupAlerts=initPickupAlertsUI({api,getContext,announce});
+document.addEventListener('shipsimple:analytics-open',()=>void storeAnalytics.open());
 const shipmentHub=initShipmentHubUI({api,getContext,openNewShipment:()=>{document.getElementById('station-new-shipment')?.click();document.getElementById('counter-sender-name')?.focus({preventScroll:true});},openIntake:openPackageRecord,openMail:options=>mailServices.open(options),openShipment:openSavedShipment,openRegister,openCarrierPickup:options=>packageBoard.open({view:'pickups',...(options||{})}),openDropoffs:()=>document.getElementById('station-dropoffs')?.click(),openClaims:options=>claimsManager.open(options),announce});
-initCommandPalette({getContext,openShipmentHub:options=>shipmentHub.open(options),openClaims:options=>claimsManager.open(options),openBoxFitter:()=>boxFitter.open(),openQuoteSheet:()=>quoteSheet.open(),openRegister,openBackups,announce});
+initCommandPalette({getContext,openShipmentHub:options=>shipmentHub.open(options),openClaims:options=>claimsManager.open(options),openBoxFitter:()=>boxFitter.open(),openQuoteSheet:()=>quoteSheet.open(),openCustomsInvoice:()=>customsInvoice.open(),openAnalytics:()=>storeAnalytics.open(),openPickupAlerts:()=>pickupAlerts.open(),openRegister,openBackups,announce});
 initCounterGuidance({getContext,openSavedShipments:openHistory,openDevices:()=>deviceTools.open()});
 initShiftKpiBar({getContext,openRegister,openCustomerAccounts:options=>customers.open(options),openShipments:()=>shipmentHub.open({stageGroup:'action_needed'})});
 

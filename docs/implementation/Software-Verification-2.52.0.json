@@ -1,0 +1,27 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "2.52.0",
+  "recordedAtUtc": "2026-11-30T04:51:00.0000000Z",
+  "scope": "International HS Tariff Code Helper & Printable Commercial Invoice, Live Store Analytics & Peak Hours SVG Dashboard, and Customer Pickup & Hold Alert Center",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 29,
+      "pass": 29,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "note": "analytics-customs-252, retail-power-251, production-readiness-250, shipment-hub, ui-design-pass, practice, and phase4-features suites."
+  },
+  "browser": {
+    "assertions": 0,
+    "passed": 0,
+    "main": 0,
+    "controlled": 0,
+    "suites": []
+  }
+}

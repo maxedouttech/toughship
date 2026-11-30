@@ -1,6 +1,11 @@
-# ShipSimple 2.51.0 — Windows pack-and-ship counter
+# ShipSimple 2.52.0 — Windows pack-and-ship counter
 
 ShipSimple runs locally on Windows 11. Shared registers use one store record while each keeps its own printer and cash drawer. Check the version-specific validation report for tested behavior and remaining real-store acceptance.
+
+Version 2.52.0 adds three major **International Shipping, Analytics & Customer Communication** upgrades:
+1. **International HS Tariff Code Helper & Printable Commercial Invoice** (`dist/hs-tariff-core.mjs`, `dist/customs-invoice-ui.mjs`, `dist/customs-invoice-ui.css`): 40+ offline 6-digit Harmonized System / Schedule B codes with instant keyword lookup, lithium-battery & restricted-item cautions, destination country de minimis duty previews (CA, MX, UK, EU, AU, JP), multi-line customs editor, and a clean print-isolated Commercial Invoice with shipper declaration & signature block.
+2. **Live Store Analytics & Peak Hours Dashboard** (`lib/store-analytics.mjs`, `GET /api/reports/analytics`, `dist/store-analytics-ui.mjs`, `dist/store-analytics-ui.css`): owner dashboard (`7d / 14d / 30d / 90d`) featuring a pure-SVG daily net revenue trend chart, UPS/FedEx/USPS/DHL carrier package share bars, 7 AM–7 PM counter peak-hours heatmap for staff scheduling, top revenue categories, and CSV export (`Reports Hub` or `Alt+6`).
+3. **Customer Pickup & Hold Alert Center** (`dist/mailbox-notify-core.mjs`, `dist/mailbox-notify-ui.mjs`): pulls waiting mailbox & shelf holds with age-aware SMS/email templates (*New arrival*, *7-day reminder*, *14+ day final notice*), 1-click Copy SMS, `mailto:` email drafts, and a single-click Daily Hold Digest. See the [2.52.0 feature guide](docs/Counter-Features-2.52.0.md) and [validation report](docs/Validation-Report-2.52.0.md).
 
 Version 2.51.0 adds four everyday **Retail Counter Power Tools**:
 1. **Carrier Claims Manager** (`lib/claims.mjs`, `lib/claims-api.mjs`, `dist/claims-ui.mjs`, `dist/claims-ui.css`): encrypted-at-rest damage/loss/missing-contents/late-guarantee claims tracker with automatic carrier filing deadline calculation (UPS, FedEx, USPS, DHL), carrier claim #, payout & customer reimbursement KPIs, full audit activity log, 1-click **File carrier claim** prefill from Shipment Hub, and formula-safe CSV export.
