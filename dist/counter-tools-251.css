@@ -1,0 +1,324 @@
+@media screen {
+  .box-fitter-launch {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px !important;
+    padding: 7px 13px !important;
+    margin: 6px 0 10px;
+    font-size: 13.5px !important;
+    border-radius: 10px !important;
+  }
+  .quote-sheet-launch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 6px;
+  }
+
+  #box-fitter-dialog {
+    width: min(760px, calc(100vw - 28px));
+    max-height: calc(100dvh - 36px);
+    padding: 22px 24px;
+    border: 1px solid var(--ui-border);
+    border-radius: 18px;
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    overflow: auto;
+  }
+  #box-fitter-dialog::backdrop,
+  #quote-sheet-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.54);
+    backdrop-filter: blur(4px);
+  }
+  #box-fitter-dialog .bf-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  #box-fitter-dialog .bf-dims-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #box-fitter-dialog .bf-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 650;
+  }
+  #box-fitter-dialog .bf-field input,
+  #box-fitter-dialog .bf-field select {
+    margin: 0;
+    min-height: 44px;
+  }
+  #box-fitter-dialog .bf-req-line {
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--ui-soft);
+    color: var(--ui-text);
+    font-size: 13.5px;
+    font-weight: 650;
+  }
+  #box-fitter-dialog .bf-results {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #box-fitter-dialog .bf-card {
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-bg);
+  }
+  #box-fitter-dialog .bf-card.is-best {
+    border-color: color-mix(in srgb, var(--ui-primary) 55%, var(--ui-border));
+    background: color-mix(in srgb, var(--ui-primary) 6%, var(--ui-surface));
+  }
+  #box-fitter-dialog .bf-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  #box-fitter-dialog .bf-badges {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  #box-fitter-dialog .bf-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: var(--ui-soft);
+    color: var(--ui-muted);
+    text-transform: uppercase;
+  }
+  #box-fitter-dialog .bf-badge-best {
+    background: var(--ui-primary);
+    color: #fff;
+  }
+  #box-fitter-dialog .bf-badge-store {
+    background: color-mix(in srgb, #15803d 14%, var(--ui-surface));
+    color: #15803d;
+  }
+  #box-fitter-dialog .bf-sub {
+    display: block;
+    font-size: 12px;
+    color: var(--ui-muted);
+    margin-top: 2px;
+  }
+  #box-fitter-dialog .bf-use-btn {
+    min-height: 40px !important;
+    padding: 7px 14px !important;
+    white-space: nowrap;
+  }
+  #box-fitter-dialog .bf-dim-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  #box-fitter-dialog .bf-dim-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+  }
+  #box-fitter-dialog .bf-dim-pill.is-warn {
+    background: color-mix(in srgb, #b45309 13%, var(--ui-surface));
+    border-color: color-mix(in srgb, #b45309 36%, var(--ui-border));
+    color: #b45309;
+  }
+  #box-fitter-dialog .bf-warn {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: #b45309;
+  }
+  #box-fitter-dialog .bf-warn-danger {
+    color: #b91c1c;
+  }
+
+  #quote-sheet-dialog {
+    width: min(760px, calc(100vw - 28px));
+    max-height: calc(100dvh - 36px);
+    padding: 0;
+    border: 1px solid var(--ui-border);
+    border-radius: 16px;
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    overflow: hidden;
+  }
+  #quote-sheet-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  #quote-sheet-dialog .qs-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--ui-border);
+    background: var(--ui-soft);
+  }
+  #quote-sheet-dialog .qs-bar h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  #quote-sheet-dialog .qs-actions {
+    display: flex;
+    gap: 8px;
+  }
+  #quote-sheet-dialog .qs-sheet {
+    padding: 24px;
+    overflow: auto;
+    background: #fff;
+    color: #0f172a;
+  }
+  #quote-sheet-dialog .qs-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid #0f172a;
+    margin-bottom: 18px;
+  }
+  #quote-sheet-dialog .qs-store {
+    margin: 0 0 4px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0d7c66;
+  }
+  #quote-sheet-dialog .qs-head h3 {
+    margin: 0 0 4px;
+    font-size: 22px;
+  }
+  #quote-sheet-dialog .qs-meta {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+  }
+  #quote-sheet-dialog .qs-date {
+    text-align: right;
+    font-size: 13px;
+    color: #475569;
+  }
+  #quote-sheet-dialog .qs-date strong {
+    display: block;
+    font-size: 16px;
+    color: #0f172a;
+  }
+  #quote-sheet-dialog .qs-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0 0 18px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+  }
+  #quote-sheet-dialog .qs-summary dt {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+  #quote-sheet-dialog .qs-summary dd {
+    margin: 2px 0 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  #quote-sheet-dialog .qs-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14.5px;
+    margin-bottom: 18px;
+  }
+  #quote-sheet-dialog .qs-table th,
+  #quote-sheet-dialog .qs-table td {
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    text-align: left;
+  }
+  #quote-sheet-dialog .qs-table th {
+    background: #f1f5f9;
+    font-size: 12px;
+    text-transform: uppercase;
+  }
+  #quote-sheet-dialog .qs-table tr.is-selected td {
+    background: #ecfdf5;
+    font-weight: 700;
+  }
+  #quote-sheet-dialog .qs-price {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+  #quote-sheet-dialog .qs-footnote {
+    margin: 0;
+    font-size: 12px;
+    color: #475569;
+  }
+  #quote-sheet-dialog .qs-empty {
+    padding: 24px;
+    text-align: center;
+    color: #475569;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+  }
+  @media (max-width: 680px) {
+    #box-fitter-dialog .bf-dims-grid { grid-template-columns: 1fr 1fr; }
+    #quote-sheet-dialog .qs-summary { grid-template-columns: 1fr; }
+  }
+}
+
+@media print {
+  #box-fitter-dialog,
+  .box-fitter-launch,
+  .quote-sheet-launch {
+    display: none !important;
+  }
+  body:not([data-printing-quote="true"]) #quote-sheet-dialog {
+    display: none !important;
+  }
+  body[data-printing-quote="true"] > *:not(#quote-sheet-dialog) {
+    display: none !important;
+  }
+  body[data-printing-quote="true"] #quote-sheet-dialog {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+  body[data-printing-quote="true"] #quote-sheet-dialog .no-print {
+    display: none !important;
+  }
+  body[data-printing-quote="true"] #quote-sheet-dialog .qs-sheet {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+}

@@ -39,6 +39,7 @@ export function initShipmentHubUI({
   openRegister,
   openCarrierPickup,
   openDropoffs,
+  openClaims,
   announce
 } = {}) {
   if (instance) return instance;
@@ -890,6 +891,22 @@ export function initShipmentHubUI({
         btn('Batch drop-off', () => {
           dialog.close();
           openDropoffs();
+        })
+      );
+    }
+    if (openClaims && (row.pieces?.[0]?.trackingNumber || row.shipmentId)) {
+      secActions.append(
+        btn('File carrier claim', () => {
+          dialog.close();
+          openClaims({
+            prefill: {
+              carrier: row.carrier || 'ups',
+              trackingNumber: row.pieces?.[0]?.trackingNumber || '',
+              customerName: row.customerName || '',
+              shipmentId: row.shipmentId || undefined,
+              claimAmountCents: Number.isSafeInteger(row.priceCents) ? row.priceCents : 0
+            }
+          });
         })
       );
     }

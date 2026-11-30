@@ -63,7 +63,7 @@ function refineTools(nav,staffProxy){
  const chevron=el('span',undefined,'cs-tools-chevron');chevron.setAttribute('aria-hidden','true');summary.replaceChildren(icon('tools',20),el('span','All tools'),chevron);
  const groups=[
   ['cs-tools-settings','Settings & help',['settings-button','help-button']],
-  ['cs-tools-services','Shipping & returns',['station-new-shipment','station-returns','station-history','station-packages','station-pickups','station-postage-prices','station-dropoffs','station-utilities']],
+  ['cs-tools-services','Shipping & returns',['station-new-shipment','station-returns','station-history','station-packages','station-pickups','station-postage-prices','station-dropoffs','station-claims','station-utilities']],
   ['cs-tools-mail','Customers & mailboxes',['station-customers','station-mailboxes','station-mail-services','station-mail-receive','station-mail-collect','station-mail-renew']],
   ['cs-tools-daily','Register & stock',['station-register','station-inventory','station-stocktake']],
   ['cs-tools-support','Store management',['cs-mobile-staff','station-reports','station-devices','station-setup-guide']]

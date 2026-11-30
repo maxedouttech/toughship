@@ -1,0 +1,318 @@
+@media screen {
+  #claims-dialog {
+    width: min(1320px, calc(100vw - 28px));
+    height: min(880px, calc(100dvh - 28px));
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 1px solid var(--ui-border);
+    border-radius: 18px;
+    background: var(--ui-bg);
+    color: var(--ui-text);
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+    overflow: hidden;
+  }
+  #claims-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  #claims-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(4px);
+  }
+  #claims-dialog .clm-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--ui-border);
+    background: var(--ui-surface);
+  }
+  #claims-dialog .clm-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  #claims-dialog .clm-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--ui-primary) 14%, var(--ui-surface));
+    color: var(--ui-primary);
+  }
+  #claims-dialog .clm-header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+  }
+  #claims-dialog .clm-subtitle {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--ui-muted);
+  }
+  #claims-dialog .clm-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #claims-dialog .clm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 8px 14px;
+    border-radius: 11px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  #claims-dialog .clm-btn.clm-primary {
+    background: var(--ui-primary);
+    border-color: var(--ui-primary);
+    color: #fff;
+  }
+  #claims-dialog .clm-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 22px 20px;
+    overflow: hidden;
+  }
+  #claims-dialog .clm-status {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--ui-primary) 12%, var(--ui-surface));
+    color: var(--ui-text);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  #claims-dialog .clm-status.is-error {
+    background: color-mix(in srgb, #dc2626 14%, var(--ui-surface));
+    color: #b91c1c;
+  }
+  #claims-dialog .clm-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #claims-dialog .clm-kpi {
+    padding: 13px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  #claims-dialog .clm-kpi-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ui-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  #claims-dialog .clm-kpi-val {
+    font-size: 24px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  #claims-dialog .clm-kpi-danger .clm-kpi-val { color: #b91c1c; }
+  #claims-dialog .clm-kpi-good .clm-kpi-val { color: #15803d; }
+  #claims-dialog .clm-kpi-sub {
+    font-size: 12px;
+    color: var(--ui-muted);
+  }
+  #claims-dialog .clm-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.7fr) minmax(0, 0.6fr);
+    gap: 10px;
+  }
+  #claims-dialog .clm-filters input,
+  #claims-dialog .clm-filters select {
+    min-height: 44px;
+    margin: 0;
+  }
+  #claims-dialog .clm-workspace {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    gap: 14px;
+  }
+  #claims-dialog .clm-list-pane,
+  #claims-dialog .clm-detail-pane {
+    min-height: 0;
+    overflow: auto;
+    border: 1px solid var(--ui-border);
+    border-radius: 14px;
+    background: var(--ui-surface);
+  }
+  #claims-dialog .clm-detail-pane {
+    padding: 18px;
+  }
+  #claims-dialog .clm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  #claims-dialog .clm-table th {
+    position: sticky;
+    top: 0;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: var(--ui-soft);
+    color: var(--ui-muted);
+    border-bottom: 1px solid var(--ui-border);
+  }
+  #claims-dialog .clm-row {
+    cursor: pointer;
+  }
+  #claims-dialog .clm-row td {
+    padding: 10px 12px;
+    border-bottom: 1px solid color-mix(in srgb, var(--ui-border) 65%, transparent);
+    vertical-align: top;
+  }
+  #claims-dialog .clm-row.is-selected td {
+    background: color-mix(in srgb, var(--ui-primary) 9%, var(--ui-surface));
+  }
+  #claims-dialog .clm-pill {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: var(--ui-soft);
+    color: var(--ui-text);
+  }
+  #claims-dialog .clm-st-reimbursed_customer,
+  #claims-dialog .clm-st-paid_to_store,
+  #claims-dialog .clm-st-approved {
+    background: color-mix(in srgb, #15803d 14%, var(--ui-surface));
+    color: #15803d;
+  }
+  #claims-dialog .clm-st-denied {
+    background: color-mix(in srgb, #dc2626 14%, var(--ui-surface));
+    color: #b91c1c;
+  }
+  #claims-dialog .clm-carrier {
+    display: inline-block;
+    font-weight: 750;
+    font-size: 12px;
+    margin-inline-end: 6px;
+  }
+  #claims-dialog .clm-code {
+    display: block;
+    font-size: 12px;
+    color: var(--ui-muted);
+    word-break: break-all;
+  }
+  #claims-dialog .clm-sub {
+    display: block;
+    font-size: 12px;
+    color: var(--ui-muted);
+    margin-top: 2px;
+  }
+  #claims-dialog .clm-urgent {
+    color: #b91c1c;
+    font-weight: 800;
+  }
+  #claims-dialog .clm-empty,
+  #claims-dialog .clm-detail-empty {
+    padding: 40px 24px;
+    text-align: center;
+    color: var(--ui-muted);
+  }
+  #claims-dialog .clm-form {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  #claims-dialog .clm-form h3,
+  #claims-dialog .clm-det-head h3 {
+    margin: 0 0 4px;
+    font-size: 18px;
+  }
+  #claims-dialog .clm-det-kicker {
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--ui-primary);
+    text-transform: uppercase;
+  }
+  #claims-dialog .clm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 650;
+  }
+  #claims-dialog .clm-field input,
+  #claims-dialog .clm-field select,
+  #claims-dialog .clm-field textarea {
+    margin: 0;
+  }
+  #claims-dialog .clm-grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  #claims-dialog .clm-form-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  #claims-dialog .clm-history {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ui-border);
+  }
+  #claims-dialog .clm-history h4 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ui-muted);
+  }
+  #claims-dialog .clm-history ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #claims-dialog .clm-history li strong {
+    display: block;
+    font-size: 12px;
+    color: var(--ui-muted);
+  }
+  #claims-dialog .clm-history li p {
+    margin: 2px 0 0;
+    font-size: 13px;
+  }
+  @media (max-width: 1050px) {
+    #claims-dialog .clm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #claims-dialog .clm-workspace { grid-template-columns: 1fr; }
+    #claims-dialog .clm-body { overflow: auto; }
+  }
+}
+
+@media print {
+  #claims-dialog {
+    display: none !important;
+  }
+}

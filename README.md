@@ -1,6 +1,12 @@
-# ShipSimple 2.50.0 — Windows pack-and-ship counter
+# ShipSimple 2.51.0 — Windows pack-and-ship counter
 
 ShipSimple runs locally on Windows 11. Shared registers use one store record while each keeps its own printer and cash drawer. Check the version-specific validation report for tested behavior and remaining real-store acceptance.
+
+Version 2.51.0 adds four everyday **Retail Counter Power Tools**:
+1. **Carrier Claims Manager** (`lib/claims.mjs`, `lib/claims-api.mjs`, `dist/claims-ui.mjs`, `dist/claims-ui.css`): encrypted-at-rest damage/loss/missing-contents/late-guarantee claims tracker with automatic carrier filing deadline calculation (UPS, FedEx, USPS, DHL), carrier claim #, payout & customer reimbursement KPIs, full audit activity log, 1-click **File carrier claim** prefill from Shipment Hub, and formula-safe CSV export.
+2. **Quick Command Palette (`Ctrl+K` / `F2`) & Counter Shortcuts** (`dist/command-palette-ui.mjs`, `dist/command-palette-ui.css`): instant fuzzy-search launcher for every counter workflow plus fast `Alt+1..5` / `Alt+B` keyboard shortcuts.
+3. **Smart Box Fitter & DIM Weight Optimizer** (`dist/box-fitter-core.mjs`, `dist/box-fitter-ui.mjs`): matches item dimensions + fragility padding (`0"`, `1"`, `2"` carrier fragile standard, `3"` double-box) against store box stock and standard shipping boxes with live UPS/FedEx (`÷139`) & USPS (`÷166`) DIM weight calculations, Additional Handling / Oversize surcharge warnings, and 1-click box apply.
+4. **Customer Shipping Quote Sheet** (`dist/quote-sheet-ui.mjs`, `dist/counter-tools-251.css`): printable and copyable customer-facing multi-carrier estimate sheet showing only customer prices (never wholesale cost or markup). See the [2.51.0 feature guide](docs/Counter-Features-2.51.0.md) and [validation report](docs/Validation-Report-2.51.0.md).
 
 Version 2.50.0 delivers three major **Production-Readiness Pillars**:
 1. **Native Windows Tray Launcher & Signed-Ready Installer Pack** (`windows/ShipSimple.exe`, `windows/native-tray/ShipSimpleTray.cs`, `scripts/release/build-native-tray.ps1`, `windows/installer/ShipSimple.iss`, `scripts/release/sign-windows-release.ps1`): zero-console native Windows System Tray app with single-instance protection, live `/api/health` status, Edge/Chrome standalone `--app` launch, Start-with-Windows toggle, quick links to Counter / Shipment Hub / Customer Display / Store Data Folder, plus production Inno Setup 6 installer and Authenticode / Microsoft Azure Trusted Signing scripts.

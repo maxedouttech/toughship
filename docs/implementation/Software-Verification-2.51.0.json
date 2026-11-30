@@ -1,0 +1,27 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "2.51.0",
+  "recordedAtUtc": "2026-11-30T04:43:00.0000000Z",
+  "scope": "Retail Counter Power Tools: encrypted Carrier Claims Manager, Ctrl+K Quick Command Palette & keyboard shortcuts, Smart Box Fitter & DIM Weight Optimizer, and Customer Shipping Quote Sheet",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 26,
+      "pass": 26,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "note": "retail-power-251, production-readiness-250, shipment-hub, ui-design-pass, practice, and phase4-features suites."
+  },
+  "browser": {
+    "assertions": 0,
+    "passed": 0,
+    "main": 0,
+    "controlled": 0,
+    "suites": []
+  }
+}
