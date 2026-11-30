@@ -813,6 +813,387 @@
    gap:5px;padding-inline:7px;font-size:13px;
   }
  }
+ /* 10. Precision Spacing, Select Arrows, Input Centering & Layout Consistency */
+ /* 10a. Crisp right-aligned custom select chevron & centered single-line input text */
+ html:root body.counter-station.cs-shell[data-store-accent] select:not([multiple]):not([size]):not([type=hidden]),
+ html:root body.counter-station.cs-shell select:not([multiple]):not([size]):not([type=hidden]) {
+  display:inline-block!important;
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  background-color:var(--ui-surface)!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234f616b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;
+  background-position:right 12px center!important;
+  background-size:16px 16px!important;
+  padding:9px 38px 9px 13px!important;
+  line-height:1.4!important;
+ }
+ html:root body.counter-station.cs-shell select:not([multiple]):not([size])::picker-icon {
+  display:none!important;
+ }
+ html[data-counter-theme=dark] body.counter-station.cs-shell[data-store-accent] select:not([multiple]):not([size]):not([type=hidden]),
+ html[data-counter-theme=dark] body.counter-station.cs-shell select:not([multiple]):not([size]):not([type=hidden]) {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23b5c9cf' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+ }
+ html:root body.counter-station.cs-shell input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]) {
+  padding-top:0!important;
+  padding-bottom:0!important;
+  line-height:normal!important;
+ }
+ html:root body.counter-station.cs-shell :is(.usd-symbol,.money-field-prefix,.rc-dollar,.register-discount-prefix) {
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  margin-top:0!important;
+  line-height:1!important;
+ }
+
+ /* 10b. Consistent optional labels & framed inline disclosures */
+ html:root body.counter-station.cs-shell :is(.optional-label,.extra-details summary>span,.counter-contact-extras summary>span) {
+  font-size:12.5px!important;
+  font-weight:500!important;
+  color:var(--ui-muted)!important;
+  vertical-align:baseline;
+ }
+ html:root body.counter-station.cs-shell :is(.counter-contact-extras>summary,.extra-details>summary,.simple-rate-details>summary,.register-scanner-options>summary,.register-more-tools>summary,.register-add-column details>summary) {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:44px;
+  padding:8px 12px!important;
+  border-radius:9px;
+  font-size:14px!important;
+  font-weight:650;
+  color:var(--ui-primary);
+  line-height:1.35;
+ }
+ html:root body.counter-station.cs-shell :is(.counter-contact-extras>summary,.extra-details>summary,.simple-rate-details>summary,.register-scanner-options>summary,.register-more-tools>summary,.register-add-column details>summary):hover {
+  background:color-mix(in srgb,var(--ui-primary) 9%,transparent);
+ }
+ html:root body.counter-station.cs-shell.fast-counter .fast-store-origin>summary {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  padding:8px 14px!important;
+  border:1px solid var(--ui-border);
+  border-radius:10px;
+  background:var(--ui-surface);
+  color:var(--ui-text);
+  font-size:14px!important;
+  font-weight:650;
+  box-shadow:var(--ss-shadow-xs);
+ }
+ html:root body.counter-station.cs-shell.fast-counter .fast-store-origin>summary:hover {
+  border-color:var(--ui-primary);
+  background:var(--ui-raised);
+ }
+ html:root body.counter-station.cs-shell :is(.packaging-choice>summary,.packing-section>summary) {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:46px;
+  padding:10px 14px!important;
+  border:1px solid var(--ui-border);
+  border-radius:11px;
+  background:var(--ui-soft);
+  color:var(--ui-text);
+  font-size:15px!important;
+  font-weight:700;
+ }
+ html:root body.counter-station.cs-shell :is(.packaging-choice>summary,.packing-section>summary):hover {
+  border-color:color-mix(in srgb,var(--ui-primary) 45%,var(--ui-border));
+  background:var(--ui-raised);
+ }
+ html:root body.counter-station.cs-shell .packing-section {
+  border:0!important;
+  padding:0!important;
+  margin-top:14px!important;
+  background:transparent!important;
+ }
+ html:root body.counter-station.cs-shell .packing-section[open]>summary {
+  margin-bottom:12px;
+ }
+
+ /* 10c. Topbar Segmented Primary Nav Dock, Cart Chip & All Tools Popover */
+ @media(min-width:1051px) {
+  html:root body.counter-station.cs-shell .cs-toolbar {
+   align-items:center;
+  }
+  html:root body.counter-station.cs-shell .cs-primary-nav,
+  html:root body.counter-station.cs-shell .cs-primary-nav[data-workspace] {
+   display:inline-flex;
+   flex:0 1 auto;
+   width:auto;
+   align-items:center;
+   gap:4px;
+   padding:4px;
+   border:1px solid var(--ui-border);
+   border-radius:13px;
+   background:color-mix(in srgb,var(--ui-border) 26%,var(--ui-surface));
+  }
+  html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button {
+   width:auto;
+   min-width:128px;
+   min-height:44px;
+   padding:8px 16px;
+   border-radius:9px;
+   white-space:nowrap;
+  }
+  html:root body.counter-station.cs-shell .cs-find-open {
+   margin-left:auto;
+  }
+ }
+ html:root body.counter-station.cs-shell .cs-cart-shortcut {
+  gap:2px 10px;
+  padding:7px 14px;
+  align-items:center;
+ }
+ html:root body.counter-station.cs-shell .cs-cart-shortcut>span:not(.cs-cart-badge) {
+  white-space:nowrap;
+ }
+ html:root body.counter-station.cs-shell .station-navigation.cs-tools .fast-more-content {
+  width:min(680px,calc(var(--cs-viewport-width,100vw) - 28px));
+  padding:14px 16px;
+  gap:6px 8px;
+ }
+ html:root body.counter-station.cs-shell .cs-tools #cs-tools-content .cs-tool-button:has(.cw-tool-copy) {
+  min-height:58px!important;
+  padding:9px 12px!important;
+  gap:2px 10px!important;
+ }
+ html:root body.counter-station.cs-shell .cs-tools .cs-tools-group-title:not(:first-child) {
+  margin-top:4px;
+  padding-top:8px;
+ }
+
+ /* 10d. Step 1 Addresses: Equal Card Heights & Balanced Footer */
+ html:root body.counter-station.cs-shell.fast-counter .station-addresses .shipping-people {
+  align-items:stretch!important;
+ }
+ html:root body.counter-station.cs-shell.fast-counter .people-card {
+  display:flex;
+  flex-direction:column;
+ }
+ html:root body.counter-station.cs-shell.fast-counter .cs-address-lookup {
+  margin:0 0 12px!important;
+ }
+ html:root body.counter-station.cs-shell.fast-counter .cs-address-extras {
+  align-items:end;
+  gap:8px 14px;
+  margin-top:4px;
+ }
+ html:root body.counter-station.cs-shell.fast-counter #station-addresses {
+  align-items:center;
+ }
+
+ /* 10e. Step 2 Boxes: Full Width, Seamless lb/oz Suffixes, Row Alignment & Uniform Controls */
+ html:root body.counter-station.cs-shell.fast-counter #station-boxes {
+  max-width:none!important;
+  padding:22px;
+ }
+ html:root body.counter-station.cs-shell.fast-counter #station-boxes .package-box {
+  padding:18px 20px;
+ }
+ html:root body.counter-station.cs-shell.fast-counter #station-boxes .package-box .measurements {
+  align-items:start;
+  gap:16px 24px;
+  margin:10px 0 16px;
+ }
+ html:root body.counter-station.cs-shell.fast-counter .weight-group .suffix-field {
+  grid-template-columns:minmax(0,1fr) 38px!important;
+  grid-template-rows:auto 44px!important;
+  gap:4px 0!important;
+  margin-top:0!important;
+ }
+ html:root body.counter-station.cs-shell.fast-counter .weight-group .suffix-field>.sr-only {
+  font-size:13.5px!important;
+  line-height:1.35!important;
+  font-weight:600!important;
+  color:var(--ui-muted)!important;
+  margin:0!important;
+ }
+ html:root body.counter-station.cs-shell.fast-counter #station-boxes .dimension-fields label>span:first-child {
+  font-size:13.5px!important;
+  line-height:1.35!important;
+  font-weight:600!important;
+  color:var(--ui-muted)!important;
+  margin:0 0 4px!important;
+ }
+ html:root body.counter-station.cs-shell.fast-counter .weight-group .suffix-field input {
+  height:44px!important;
+  min-height:44px!important;
+  margin-top:0!important;
+  padding:0 8px 0 12px!important;
+  border-radius:10px 0 0 10px!important;
+  border-right:0!important;
+ }
+ html:root body.counter-station.cs-shell.fast-counter .weight-group .suffix-field>span:not(.sr-only) {
+  width:38px!important;
+  height:44px!important;
+  min-height:44px!important;
+  margin-top:0!important;
+  padding:0 8px 0 2px!important;
+  border:1px solid var(--ui-border)!important;
+  border-left:0!important;
+  border-radius:0 10px 10px 0!important;
+  background:var(--ui-soft)!important;
+  font-size:14px!important;
+  font-weight:600!important;
+  box-sizing:border-box;
+ }
+ html:root body.counter-station.cs-shell.fast-counter #station-boxes .dimension-fields input {
+  height:44px!important;
+  min-height:44px!important;
+  margin-top:0!important;
+  padding:0 10px!important;
+ }
+ html:root body.counter-station.cs-shell.fast-counter #station-boxes .times {
+  margin-top:32px!important;
+  align-self:start;
+  text-align:center;
+ }
+ html:root body.counter-station.cs-shell.fast-counter #station-boxes .package-box-controls,
+ html:root body.counter-station.cs-shell.fast-counter #station-boxes .usb-scale-actions {
+  gap:10px;
+ }
+ html:root body.counter-station.cs-shell.fast-counter #station-boxes #add-package-box {
+  padding-inline:14px;
+ }
+ html:root body.counter-station.cs-shell.fast-counter #station-boxes .csf-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:stretch;
+ }
+ html:root body.counter-station.cs-shell.fast-counter #station-boxes .csf-actions>button,
+ html:root body.counter-station.cs-shell.fast-counter #station-boxes #contents-review-history {
+  font-size:14px!important;
+  min-height:44px!important;
+  padding:8px 14px!important;
+ }
+ html:root body.counter-station.cs-shell.fast-counter #station-boxes #contents-review-history {
+  margin-top:10px!important;
+ }
+
+ /* 10f. Employee Sign-In Dialog Spacing */
+ html:root body.counter-station.cs-shell #staff-entry-dialog .sg-entry-owner-tools {
+  gap:8px;
+  margin-top:14px;
+  margin-bottom:14px;
+  padding-top:12px;
+ }
+ html:root body.counter-station.cs-shell #staff-entry-dialog :is(#staff-entry-resume-setup,#staff-entry-store-settings,#staff-entry-owner) {
+  min-height:44px;
+  padding:8px 12px!important;
+  border:1px solid var(--ui-border)!important;
+  border-radius:9px!important;
+  background:var(--ui-soft)!important;
+  color:var(--ui-text)!important;
+  text-decoration:none!important;
+ }
+ html:root body.counter-station.cs-shell #staff-entry-dialog :is(#staff-entry-resume-setup,#staff-entry-store-settings,#staff-entry-owner):hover:not(:disabled) {
+  border-color:var(--ui-primary)!important;
+  background:var(--ui-raised)!important;
+ }
+ html:root body.counter-station.cs-shell #staff-entry-dialog #staff-entry-owner {
+  margin-top:14px;
+ }
+
+ /* 10g. Register POS: Roomy Catalog Column, Inline Barcode & 2-Column Tiles Above Fold */
+ @media(min-width:1000px) {
+  html:root body.counter-station.cs-shell #register-dialog[data-register-view=sale] .register-workspace {
+   grid-template-columns:minmax(390px,1.4fr) minmax(295px,1fr) minmax(275px,.86fr)!important;
+   gap:16px!important;
+  }
+  html:root body.counter-station.cs-shell #register-dialog[data-register-view=sale] .register-barcode {
+   flex-wrap:nowrap!important;
+   align-items:end!important;
+   gap:8px!important;
+  }
+  html:root body.counter-station.cs-shell #register-dialog[data-register-view=sale] .register-barcode>label {
+   flex:1 1 auto!important;
+   min-width:0!important;
+  }
+  html:root body.counter-station.cs-shell #register-dialog[data-register-view=sale] .register-barcode>button {
+   width:auto!important;
+   min-width:104px!important;
+   flex:none!important;
+   min-height:46px!important;
+   height:46px;
+  }
+  html:root body.counter-station.cs-shell #register-dialog[data-register-view=sale] .register-barcode input {
+   min-height:46px!important;
+   height:46px!important;
+  }
+  html:root body.counter-station.cs-shell #register-dialog[data-register-view=sale] .register-drawer-status {
+   padding:10px 14px!important;
+   gap:10px!important;
+  }
+  html:root body.counter-station.cs-shell #register-dialog[data-register-view=sale] .register-category-shortcuts {
+   gap:6px!important;
+   margin-top:10px!important;
+  }
+  html:root body.counter-station.cs-shell #register-dialog[data-register-view=sale] :is(.register-category-choice,.register-favorites-edit) {
+   font-size:13.5px!important;
+   padding:7px 11px!important;
+   min-height:44px!important;
+  }
+  html:root body.counter-station.cs-shell #register-dialog[data-register-view=sale] .register-add-items {
+   padding:14px 16px!important;
+  }
+  html:root body.counter-station.cs-shell #register-dialog[data-register-view=sale] .register-add-items>h3 {
+   font-size:20px!important;
+   margin-bottom:8px!important;
+  }
+  html:root body.counter-station.cs-shell #register-dialog[data-register-view=sale] .register-scan-panel {
+   margin:8px 0!important;
+   padding:6px 10px!important;
+  }
+  html:root body.counter-station.cs-shell #register-dialog[data-register-view=sale] .register-products {
+   grid-template-columns:repeat(auto-fill,minmax(168px,1fr))!important;
+   gap:8px!important;
+   margin-top:10px!important;
+  }
+  html:root body.counter-station.cs-shell #register-dialog[data-register-view=sale] .register-product {
+   min-height:66px!important;
+   padding:9px 11px!important;
+  }
+ }
+ html:root body.counter-station.cs-shell #register-dialog .register-checkout .register-totals>div:not(.register-grand) {
+  padding:7px 2px!important;
+  border-bottom:1px solid color-mix(in srgb,var(--ui-border) 55%,transparent);
+ }
+
+ /* 10h. Mailboxes, Customers & Store Settings Polish */
+ html:root body.counter-station.cs-shell #ms-dialog .ms-summary>div {
+  display:flex;
+  align-items:center;
+  gap:10px;
+ }
+ html:root body.counter-station.cs-shell #ca-dialog .ca-actions {
+  gap:10px;
+ }
+ html:root body.counter-station.cs-shell #manager-dialog.settings-hub>#unlock-form {
+  margin:28px auto!important;
+  width:min(460px,calc(100% - 32px))!important;
+  padding:28px!important;
+  border:1px solid var(--ui-border);
+  border-radius:16px;
+  background:var(--ui-surface);
+  box-shadow:var(--ss-shadow-sm);
+ }
+ html:root body.counter-station.cs-shell[data-store-accent] #manager-dialog.settings-hub .settings-overview-card,
+ html:root body.counter-station.cs-shell #manager-dialog.settings-hub .settings-overview-card {
+  --settings-choice-surface:var(--ui-surface);
+  background:var(--ui-surface)!important;
+  border-color:var(--ui-border)!important;
+ }
+ html:root body.counter-station.cs-shell #manager-dialog.settings-hub .settings-trail #settings-location::before {
+  content:'/';
+  margin-inline-end:10px;
+  color:var(--ui-border);
+  font-weight:700;
+ }
  @media(prefers-reduced-motion:no-preference) {
   html:root body.counter-station.cs-shell :is(button,.shift-kpi-pill,.rate-option,.carrier-card,.register-product,.settings-overview-card,.settings-task-choice,.rh-choice,.cs-tool-button,input,select,textarea,summary) {
    transition:background-color .14s ease,border-color .14s ease,box-shadow .16s ease,color .14s ease,transform .14s ease,filter .14s ease;
