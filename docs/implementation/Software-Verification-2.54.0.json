@@ -9,8 +9,8 @@
   "includesStoreRolloutApproval": false,
   "node": {
     "counts": {
-      "tests": 35,
-      "pass": 35,
+      "tests": 36,
+      "pass": 36,
       "fail": 0,
       "cancelled": 0,
       "skipped": 0

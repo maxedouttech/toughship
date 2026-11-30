@@ -68,3 +68,36 @@ test('Upgraded Packing Bench Work Slip and Batch Drop-Off Receipt include profes
   assert.ok(dropoff.includes('1Z999AA10123456784'));
   assert.ok(dropoff.includes('class="badge"'));
 });
+
+test('Printable document sheet styles are NOT trapped inside @media screen and hide dialog ::backdrop when printing', () => {
+  const checks = [
+    { file: 'dist/shipment-hub-ui.css', marker: '.nx-ms-head', dialog: '#nx-manifest-dialog' },
+    { file: 'dist/counter-tools-251.css', marker: '.qs-head', dialog: '#quote-sheet-dialog' },
+    { file: 'dist/customs-invoice-ui.css', marker: '.ci-inv-head', dialog: '#customs-invoice-dialog' },
+    { file: 'dist/freight-crating-ui.css', marker: '.fc-doc-head', dialog: '#freight-crating-dialog' },
+    { file: 'dist/z-report-ui.css', marker: '.zr-doc-head', dialog: '#z-report-dialog' }
+  ];
+
+  for (const { file, marker, dialog } of checks) {
+    const css = readFileSync(path.join(root, file), 'utf8');
+    // Extract everything inside @media screen { ... } using brace depth tracking
+    const screenIdx = css.indexOf('@media screen');
+    assert.ok(screenIdx >= 0, `${file} should have a @media screen block`);
+    const openBrace = css.indexOf('{', screenIdx);
+    let depth = 0;
+    let closeBrace = -1;
+    for (let i = openBrace; i < css.length; i++) {
+      if (css[i] === '{') depth++;
+      else if (css[i] === '}') {
+        depth--;
+        if (depth === 0) { closeBrace = i; break; }
+      }
+    }
+    assert.ok(closeBrace > openBrace, `${file} should have balanced @media screen block`);
+    const screenBlock = css.slice(openBrace + 1, closeBrace);
+    const outsideScreen = css.slice(closeBrace + 1);
+    assert.equal(screenBlock.includes(marker), false, `${file}: ${marker} must NOT be trapped inside @media screen`);
+    assert.equal(outsideScreen.includes(marker), true, `${file}: ${marker} must be styled outside @media screen so it applies to print`);
+    assert.ok(css.includes(`${dialog}::backdrop`), `${file}: ${dialog} must hide ::backdrop in @media print`);
+  }
+});

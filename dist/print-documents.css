@@ -231,7 +231,43 @@
     background: #f8fafc !important;
   }
 
-  /* 6. Dedicated Letter Page Setup for 2.50-2.53 Printout Sheets */
+  /* 6. Mailbox Custody Receipts & Contents Review Instructions */
+  body.ms-printing > .ms-dialog > .ms-print-sheet {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+    color: #0f172a !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+  body.ms-printing .ms-print-sheet h2 {
+    font-size: 18pt !important;
+    font-weight: 850 !important;
+    letter-spacing: -0.02em;
+    border-bottom: 2pt solid #0f172a;
+    padding-bottom: 6pt;
+    margin-bottom: 10pt !important;
+  }
+  body.ms-printing .ms-print-warning {
+    border: 1.5pt solid #0f172a !important;
+    border-radius: 4pt;
+    background: #f8fafc !important;
+    padding: 8pt 10pt !important;
+  }
+  body.ms-printing .ms-print-sheet .ms-facts > div {
+    border-bottom: 0.5pt solid #cbd5e1 !important;
+    padding: 6pt 0 !important;
+  }
+  body.crv-printing > #contents-review-print {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+    color: #0f172a !important;
+  }
+  body.crv-printing #contents-review-print h1 {
+    font-size: 18pt !important;
+    border-bottom: 2pt solid #0f172a;
+    padding-bottom: 6pt;
+    margin-bottom: 10pt;
+  }
+
+  /* 7. Dedicated Letter Page Setup for 2.50-2.54 Printout Sheets */
   @page shipsimpleDocument {
     size: letter portrait;
     margin: 0.45in;

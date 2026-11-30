@@ -148,36 +148,45 @@
     font-size: 12.5px;
     font-weight: 650;
   }
-  #customs-invoice-dialog .ci-inv-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding-bottom: 12px;
-    border-bottom: 2px solid #0f172a;
-    margin-bottom: 14px;
-  }
-  #customs-invoice-dialog .ci-inv-store { margin: 0 0 3px; font-size: 12px; font-weight: 800; color: #0d7c66; text-transform: uppercase; letter-spacing: 0.08em; }
-  #customs-invoice-dialog .ci-inv-head h3 { margin: 0; font-size: 21px; }
-  #customs-invoice-dialog .ci-inv-copy-note { margin: 4px 0 0; font-size: 11.5px; font-weight: 600; color: #475569; }
-  #customs-invoice-dialog .ci-inv-meta { text-align: right; font-size: 12.5px; color: #334155; }
-  #customs-invoice-dialog .ci-party-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-  #customs-invoice-dialog .ci-party-box { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; }
-  #customs-invoice-dialog .ci-party-box h4 { margin: 0 0 5px; font-size: 11px; letter-spacing: 0.06em; color: #64748b; }
-  #customs-invoice-dialog .ci-inv-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 16px; }
-  #customs-invoice-dialog .ci-inv-table th,
-  #customs-invoice-dialog .ci-inv-table td { padding: 7px 8px; border: 1px solid #cbd5e1; text-align: left; }
-  #customs-invoice-dialog .ci-inv-table th { background: #f1f5f9; font-size: 11px; text-transform: uppercase; }
-  #customs-invoice-dialog .ci-inv-table tfoot td { background: #f8fafc; font-weight: 800; }
-  #customs-invoice-dialog .ci-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-  #customs-invoice-dialog .ci-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  #customs-invoice-dialog .ci-decl { font-size: 12px; color: #334155; border-top: 1px solid #cbd5e1; padding-top: 12px; }
-  #customs-invoice-dialog .ci-sig-row { display: grid; grid-template-columns: 1.3fr 1fr 0.7fr; gap: 10px; margin-top: 18px; }
   @media (max-width: 1080px) {
     #customs-invoice-dialog .ci-workspace { grid-template-columns: 1fr; overflow: auto; }
     #customs-invoice-dialog .ci-opt-grid,
     #customs-invoice-dialog .ci-line-grid { grid-template-columns: 1fr 1fr; }
   }
 }
+
+/* Shared screen + print styling for International Commercial Invoice */
+#customs-invoice-dialog .ci-sheet {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #0f172a;
+  line-height: 1.42;
+}
+#customs-invoice-dialog .ci-inv-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #0f172a;
+  margin-bottom: 14px;
+}
+#customs-invoice-dialog .ci-inv-store { margin: 0 0 3px; font-size: 12px; font-weight: 800; color: #0d7c66; text-transform: uppercase; letter-spacing: 0.08em; }
+#customs-invoice-dialog .ci-inv-head h3 { margin: 0; font-size: 21px; font-weight: 850; letter-spacing: -0.01em; }
+#customs-invoice-dialog .ci-inv-copy-note { margin: 4px 0 0; font-size: 11.5px; font-weight: 600; color: #475569; }
+#customs-invoice-dialog .ci-inv-meta { text-align: right; font-size: 12px; color: #334155; flex-shrink: 0; }
+#customs-invoice-dialog .ci-party-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+#customs-invoice-dialog .ci-party-box { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; font-size: 12.5px; }
+#customs-invoice-dialog .ci-party-box h4 { margin: 0 0 5px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.07em; color: #64748b; }
+#customs-invoice-dialog .ci-inv-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 16px; }
+#customs-invoice-dialog .ci-inv-table th,
+#customs-invoice-dialog .ci-inv-table td { padding: 7px 8px; border: 1px solid #cbd5e1; text-align: left; }
+#customs-invoice-dialog .ci-inv-table th { background: #f1f5f9; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+#customs-invoice-dialog .ci-inv-table tfoot td { background: #f1f5f9; border-top: 2px solid #0f172a; font-weight: 800; }
+#customs-invoice-dialog .ci-mono { font-family: Consolas, ui-monospace, SFMono-Regular, Menlo, monospace; }
+#customs-invoice-dialog .ci-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#customs-invoice-dialog .ci-decl { font-size: 12px; color: #1e293b; border: 1px solid #94a3b8; border-radius: 8px; background: #f8fafc; padding: 12px; }
+#customs-invoice-dialog .ci-decl p { margin: 0; }
+#customs-invoice-dialog .ci-sig-row { display: grid; grid-template-columns: 1.3fr 1fr 0.7fr; gap: 10px; margin-top: 18px; font-weight: 600; }
 
 @media print {
   body:not([data-printing-invoice="true"]) #customs-invoice-dialog {
@@ -189,13 +198,22 @@
   body[data-printing-invoice="true"] #customs-invoice-dialog {
     display: block !important;
     position: static !important;
+    inset: auto !important;
     width: 100% !important;
     height: auto !important;
     max-width: none !important;
     max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
     border: none !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
+    overflow: visible !important;
     background: #fff !important;
+  }
+  body[data-printing-invoice="true"] #customs-invoice-dialog::backdrop {
+    display: none !important;
+    background: transparent !important;
   }
   body[data-printing-invoice="true"] #customs-invoice-dialog .no-print {
     display: none !important;
@@ -203,6 +221,7 @@
   body[data-printing-invoice="true"] #customs-invoice-dialog .ci-workspace {
     display: block !important;
     padding: 0 !important;
+    overflow: visible !important;
   }
   body[data-printing-invoice="true"] #customs-invoice-dialog .ci-preview-pane {
     border: none !important;
