@@ -1,0 +1,27 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "2.48.0",
+  "recordedAtUtc": "2026-11-30T02:08:00.0000000Z",
+  "scope": "Local release build with Shipment Hub unified fulfillment command center, preflight integrity verification, and Node regression checks",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "note": "Shipment Hub aggregator, CSV export, UI design pass WCAG/CSP checks, and Phase 4 regression tests."
+  },
+  "browser": {
+    "assertions": 0,
+    "passed": 0,
+    "main": 0,
+    "controlled": 0,
+    "suites": []
+  }
+}

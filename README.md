@@ -1,6 +1,8 @@
-# ShipSimple 2.47.0 — Windows pack-and-ship counter
+# ShipSimple 2.48.0 — Windows pack-and-ship counter
 
 ShipSimple runs locally on Windows 11. Shared registers use one store record while each keeps its own printer and cash drawer. Check the version-specific validation report for tested behavior and remaining real-store acceptance.
+
+Version 2.48.0 introduces **Shipment Hub** — an EasyPost Nexus-inspired unified fulfillment command center (`GET /api/operations/shipment-hub`, `dist/shipment-hub-ui.mjs`) that brings every outbound shipment, prepaid return, carrier drop-off, customer hold, and unpaid shipping cart into one scannable master-detail workspace with live pipeline KPI cards (*Needs Action*, *Ready for Carrier* with per-carrier box counts, *Customer Holds*, *Completed Today*), carrier/stage/type filters, instant tracking search, 5-step visual fulfillment timelines, 1-click inline box check-in, copyable tracking numbers, and formula-safe CSV export. See the [2.48.0 feature guide](docs/Counter-Features-2.48.0.md) and [validation report](docs/Validation-Report-2.48.0.md).
 
 Version 2.47.0 delivers a full modern UI/UX design pass across the counter shell, typography, elevation tokens, tactile buttons, segmented pill tabs, streamlined topbar & shift KPI bar, crisp geometric 24 × 24 icon set (`62` icons + refreshed `mark.svg` brand mark), refined shipping & register cards, and a high-contrast obsidian-slate dark mode across all 5 store brand accents (`default`, `blue`, `forest`, `plum`, `clay`) while keeping print stylesheets (`@media print`), accessibility (`>=44px` targets), and large-text mode untouched. See the [2.47.0 feature guide](docs/Counter-Features-2.47.0.md) and [validation report](docs/Validation-Report-2.47.0.md).
 

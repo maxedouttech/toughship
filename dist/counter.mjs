@@ -13,6 +13,7 @@ import {initCounterWorkspaces} from './counter-workspaces.mjs';
 import {initFindAnything} from './find-anything-ui.mjs';
 import {initCounterGuidance} from './counter-guidance.mjs';
 import {initShiftKpiBar} from './shift-kpi-bar.mjs';
+import {initShipmentHubUI} from './shipment-hub-ui.mjs';
 import {initStoreTrial} from './store-trial-ui.mjs';
 import {initModalOrder} from './modal-order.mjs';
 import {initUsbScale} from './usb-scale-ui.mjs';
@@ -423,7 +424,8 @@ document.querySelector('#help-dialog')?.addEventListener('click',event=>{const b
 
 initCounterWorkspaces();
 initFindAnything({api,getContext,openReceipt:id=>openRegister({saleId:id}),openShipment:openSavedShipment,openOperation:openPackageRecord,openMail:options=>mailServices.open(options),openCustomer:options=>customers.open(options)});
+const shipmentHub=initShipmentHubUI({api,getContext,openNewShipment:()=>{document.getElementById('station-new-shipment')?.click();document.getElementById('counter-sender-name')?.focus({preventScroll:true});},openIntake:openPackageRecord,openMail:options=>mailServices.open(options),openShipment:openSavedShipment,openRegister,openCarrierPickup:options=>packageBoard.open({view:'pickups',...(options||{})}),openDropoffs:()=>document.getElementById('station-dropoffs')?.click(),announce});
 initCounterGuidance({getContext,openSavedShipments:openHistory,openDevices:()=>deviceTools.open()});
-initShiftKpiBar({getContext,openRegister,openCustomerAccounts:options=>customers.open(options),openShipments:openHistory});
+initShiftKpiBar({getContext,openRegister,openCustomerAccounts:options=>customers.open(options),openShipments:()=>shipmentHub.open({stageGroup:'action_needed'})});
 
 const storeTrial=initStoreTrial({getContext,actions:{devices:()=>deviceTools.open({returnTo:'store-trial'}),practice:()=>document.getElementById('open-practice')?.click(),register:async()=>{await openManager();settingsHub?.select('items');},shipping:async()=>{await openManager();document.getElementById('shipping-setup')?.scrollIntoView({block:'start'});},returns:()=>returnsDesk.open(),network:()=>networkTools.open(),backups:openBackups,till:()=>openRegister({till:true})}});
