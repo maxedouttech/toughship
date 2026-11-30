@@ -4,9 +4,22 @@
  html:has(body.cs-shell dialog:modal){overflow:hidden}
  body.counter-station.cs-shell {
   --ui-primary:var(--store-accent,#176e70);
-  --ui-bg:color-mix(in srgb,var(--store-accent,#176e70) 4%,#f7f7f3);--ui-surface:color-mix(in srgb,var(--store-accent,#176e70) 1%,#fff);--ui-soft:color-mix(in srgb,var(--store-accent,#176e70) 7%,#f9faf7);--ui-raised:color-mix(in srgb,var(--store-accent,#176e70) 11%,#fff);
-  --ui-text:color-mix(in srgb,var(--store-accent,#176e70) 18%,#24333c);--ui-muted:color-mix(in srgb,var(--store-accent,#176e70) 15%,#53636b);--ui-border:color-mix(in srgb,var(--store-accent,#176e70) 22%,#dce2df);
-  --ui-primary-ink:#ffffff;--ui-focus:#a46c22;--ui-danger:#a23e31;
+  --ui-bg:color-mix(in srgb,var(--store-accent,#176e70) 3.5%,#f3f5f7);
+  --ui-surface:color-mix(in srgb,var(--store-accent,#176e70) 1%,#ffffff);
+  --ui-soft:color-mix(in srgb,var(--store-accent,#176e70) 5.5%,#f7f9fa);
+  --ui-raised:color-mix(in srgb,var(--store-accent,#176e70) 9.5%,#ffffff);
+  --ui-text:color-mix(in srgb,var(--store-accent,#176e70) 14%,#16232b);
+  --ui-muted:color-mix(in srgb,var(--store-accent,#176e70) 12%,#4f616b);
+  --ui-border:color-mix(in srgb,var(--store-accent,#176e70) 15%,#d7dfe4);
+  --ui-primary-ink:#ffffff;--ui-focus:#b8741e;--ui-danger:#b42318;
+  --ss-font-sans:'Segoe UI Variable Text','Aptos','Segoe UI',system-ui,-apple-system,sans-serif;
+  --ss-font-display:'Segoe UI Variable Display','Aptos Display','Segoe UI',system-ui,sans-serif;
+  --ss-radius-sm:10px;--ss-radius-md:14px;--ss-radius-lg:18px;--ss-radius-pill:999px;
+  --ss-shadow-xs:0 1px 2px rgba(15,28,36,.05);
+  --ss-shadow-sm:0 1px 2px rgba(15,28,36,.04),0 4px 12px rgba(15,28,36,.05);
+  --ss-shadow-md:0 2px 6px rgba(15,28,36,.05),0 12px 28px rgba(15,28,36,.08);
+  --ss-shadow-lg:0 16px 48px rgba(12,24,32,.18),0 2px 8px rgba(12,24,32,.08);
+  --ss-ring:0 0 0 3px color-mix(in srgb,var(--ui-primary) 18%,transparent);
   --ink:var(--ui-text);--muted:var(--ui-muted);--white:var(--ui-surface);--surface:var(--ui-surface);
   --line:var(--ui-border);--border:var(--ui-border);--green:var(--ui-primary);--green-dark:var(--store-accent-deep,#115657);
   --accent:var(--ui-primary);--teal:var(--ui-primary);--paper:var(--ui-bg);
@@ -16,9 +29,19 @@
   --counter-surface:var(--ui-bg);--counter-card:var(--ui-surface);--counter-tint:var(--ui-soft);--counter-accent:var(--ui-primary);
  }
  html[data-counter-theme=dark] body.counter-station.cs-shell {
-  --ui-bg:color-mix(in srgb,var(--store-accent,#176e70) 12%,#182329);--ui-surface:color-mix(in srgb,var(--store-accent,#176e70) 17%,#25343a);--ui-soft:color-mix(in srgb,var(--store-accent,#176e70) 19%,#2b3a41);--ui-raised:color-mix(in srgb,var(--store-accent,#176e70) 25%,#34474d);
-  --ui-text:#eef5f4;--ui-muted:#c1d1d2;--ui-border:color-mix(in srgb,var(--store-accent,#176e70) 19%,#7f9599);--ui-primary:color-mix(in srgb,var(--store-accent,#176e70) 28%,#edf9f6);
-  --ui-primary-ink:#192e33;--ui-focus:#edc17b;--ui-danger:#ffb7a7;
+  --ui-bg:color-mix(in srgb,var(--store-accent,#176e70) 10%,#10191e);
+  --ui-surface:color-mix(in srgb,var(--store-accent,#176e70) 14%,#18252c);
+  --ui-soft:color-mix(in srgb,var(--store-accent,#176e70) 18%,#1e2e36);
+  --ui-raised:color-mix(in srgb,var(--store-accent,#176e70) 24%,#253841);
+  --ui-text:#eef5f6;--ui-muted:#b5c9cf;
+  --ui-border:color-mix(in srgb,var(--store-accent,#176e70) 18%,#39505a);
+  --ui-primary:color-mix(in srgb,var(--store-accent,#176e70) 26%,#e8f8f5);
+  --ui-primary-ink:#0f2127;--ui-focus:#f0c47a;--ui-danger:#fda4af;
+  --ss-shadow-xs:0 1px 2px rgba(0,0,0,.22);
+  --ss-shadow-sm:0 2px 8px rgba(0,0,0,.26),0 6px 18px rgba(0,0,0,.18);
+  --ss-shadow-md:0 6px 20px rgba(0,0,0,.32),0 14px 34px rgba(0,0,0,.26);
+  --ss-shadow-lg:0 24px 64px rgba(0,0,0,.52),0 4px 14px rgba(0,0,0,.32);
+  --ss-ring:0 0 0 3px color-mix(in srgb,var(--ui-primary) 28%,transparent);
   --ink:var(--ui-text);--muted:var(--ui-muted);--white:var(--ui-surface);--surface:var(--ui-surface);
   --line:var(--ui-border);--border:var(--ui-border);--green:var(--ui-primary);--accent:var(--ui-primary);
  }
@@ -241,4 +264,564 @@
  html body.counter-station.cs-shell[data-store-accent] #postage-prices-dialog :is(.pp-card,.pp-price,.pp-row) {background:var(--ui-surface)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important}
  html body.counter-station.cs-shell[data-store-accent] :is(.counter-number-pad,.counter-number-pad output) {background:var(--ui-surface)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important}
  html body.counter-station.cs-shell[data-store-accent] dialog button:is(.danger-button,.register-danger,.ms-danger,.ca-danger,.staff-danger,.ri-danger) {color:var(--ui-danger)!important;border-color:var(--ui-danger)!important}
+}
+
+
+/* ==========================================================================
+   ShipSimple Modern Counter UI Design Pass (Screen-Only)
+   Clean elevation, calmer typography, crisp buttons, segmented tabs,
+   streamlined topbar/KPI strip, and uncluttered counter & register cards.
+   Printed receipts, 4x6 packing slips, and ZPL labels are untouched.
+   ========================================================================== */
+@media screen {
+ /* 1. Typography & Smooth Rendering */
+ html:root body.counter-station.cs-shell {
+  font-family:var(--ss-font-sans);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+ }
+ html:root body.counter-station.cs-shell :is(h1,h2,h3,.brand,.si-brand-words>strong) {
+  font-family:var(--ss-font-display);
+  letter-spacing:-.022em;
+ }
+ html:root body.counter-station.cs-shell :is(.money-field,.register-line-total,.register-grand dd,.register-product small,.rate-price>strong,.total-line>strong,.simple-lowest-price strong,.shift-kpi-value,.cs-cart-shortcut>strong,.cs-cart-line-total,.box-dim-metrics,.checkout-pay-total strong,.rh-card strong) {
+  font-variant-numeric:tabular-nums;
+ }
+
+ /* 2. Tactile Button Hierarchy & Smooth Micro-Interactions */
+ html:root body.counter-station.cs-shell :is(.primary-button,.cs-cart-open),
+ html:root body.counter-station.cs-shell dialog button:is(.primary-button,.register-primary,.ms-primary,.ca-primary,.staff-primary,.ri-primary,.ip-primary,.mf-primary,.rh-primary,.rc-primary,.sg-primary,.sg-entry-primary,.dc-primary,.sn-primary,.cu-primary,.il-primary,.ld-primary,.cb-primary,.bk-primary,.nt-primary,.np-primary,.cl-primary,.ci-primary,.cp-primary,.returns-primary,.rt-primary,.pkg-primary,.rd-primary,.st-primary,.psl-primary,.sh-primary,.crv-primary,.ct-primary,.me-primary,.mi-primary,.readiness-primary) {
+  border-radius:var(--ss-radius-sm);
+  font-weight:700;
+  letter-spacing:-.005em;
+  box-shadow:0 1px 2px rgba(10,24,32,.12),0 3px 10px color-mix(in srgb,var(--ui-primary) 20%,transparent);
+ }
+ html:root body.counter-station.cs-shell :is(.primary-button,.cs-cart-open):hover:not(:disabled),
+ html:root body.counter-station.cs-shell dialog button:is(.primary-button,.register-primary,.ms-primary,.ca-primary,.staff-primary,.ri-primary,.ip-primary,.mf-primary,.rh-primary,.rc-primary,.sg-primary,.sg-entry-primary,.dc-primary,.sn-primary,.cu-primary,.il-primary,.ld-primary,.cb-primary,.bk-primary,.nt-primary,.np-primary,.cl-primary,.ci-primary,.cp-primary,.returns-primary,.rt-primary,.pkg-primary,.rd-primary,.st-primary,.psl-primary,.sh-primary,.crv-primary,.ct-primary,.me-primary,.mi-primary,.readiness-primary):hover:not(:disabled) {
+  filter:brightness(.94);
+  box-shadow:0 2px 4px rgba(10,24,32,.14),0 6px 16px color-mix(in srgb,var(--ui-primary) 26%,transparent);
+  transform:translateY(-.5px);
+ }
+ html:root body.counter-station.cs-shell :is(.primary-button,.cs-cart-open):active:not(:disabled),
+ html:root body.counter-station.cs-shell dialog button:active:not(:disabled) {
+  transform:translateY(0);
+ }
+ html:root body.counter-station.cs-shell :is(.secondary-button,.setup-button),
+ html:root body.counter-station.cs-shell dialog button:not([class*="primary"]):not(.text-button):not(.register-remove):not(.find-row):not(.sg-entry-owner):not(.mw-door) {
+  border-radius:var(--ss-radius-sm);
+  font-weight:650;
+  box-shadow:var(--ss-shadow-xs);
+ }
+ html:root body.counter-station.cs-shell :is(.secondary-button,.setup-button):hover:not(:disabled) {
+  border-color:color-mix(in srgb,var(--ui-primary) 48%,var(--ui-border))!important;
+  background:var(--ui-soft)!important;
+ }
+ html:root body.counter-station.cs-shell .text-button {
+  border-radius:8px;
+  padding-inline:10px;
+  font-weight:650;
+  text-decoration:none;
+ }
+ html:root body.counter-station.cs-shell .text-button:hover:not(:disabled) {
+  background:color-mix(in srgb,var(--ui-primary) 10%,transparent);
+ }
+ html:root body.counter-station.cs-shell dialog button:is(.danger-button,.register-danger,.ms-danger,.ca-danger,.staff-danger,.ri-danger):hover:not(:disabled) {
+  background:color-mix(in srgb,var(--ui-danger) 10%,var(--ui-surface))!important;
+  filter:none;
+ }
+
+ /* 3. Crisp Form Inputs, Selects & Disclosures */
+ html:root body.counter-station.cs-shell :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea) {
+  border-radius:var(--ss-radius-sm);
+  border-width:1px;
+  box-shadow:inset 0 1px 2px rgba(15,28,36,.03);
+ }
+ html:root body.counter-station.cs-shell :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea):hover:not(:disabled):not(:focus) {
+  border-color:color-mix(in srgb,var(--ui-primary) 40%,var(--ui-border))!important;
+ }
+ html:root body.counter-station.cs-shell :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea):focus {
+  border-color:var(--ui-primary)!important;
+  box-shadow:var(--ss-ring);
+ }
+ html:root body.counter-station.cs-shell.fast-counter :is(.people-card,#station-boxes,.carriers-panel) label {
+  font-weight:600;
+  color:var(--ui-text);
+ }
+ html:root body.counter-station.cs-shell.fast-counter .cs-address-lookup>summary {
+  display:inline-flex;align-items:center;gap:6px;
+  min-height:44px;padding:8px 14px;margin-bottom:4px;
+  border:1px solid var(--ui-border);border-radius:var(--ss-radius-pill);
+  background:var(--ui-soft);color:var(--ui-primary);font-size:13.5px;font-weight:650;
+ }
+ html:root body.counter-station.cs-shell.fast-counter .cs-address-lookup>summary:hover {
+  border-color:color-mix(in srgb,var(--ui-primary) 50%,var(--ui-border));
+  background:var(--ui-raised);
+ }
+
+ /* 4. Streamlined Topbar, Navigation Pills, Staff Pill & All Tools Menu */
+ html:root body.counter-station.cs-shell .cs-topbar {
+  box-shadow:var(--ss-shadow-sm);
+  border-bottom-color:var(--ui-border);
+ }
+ html:root body.counter-station.cs-shell .cs-masthead {
+  min-height:66px;
+  padding-block:9px;
+  gap:18px;
+ }
+ html:root body.counter-station.cs-shell .cs-brand-area>.brand {
+  font-size:23px;
+  font-weight:800;
+  letter-spacing:-.03em;
+ }
+ html:root body.counter-station.cs-shell .cs-brand-area>.brand img {
+  width:34px;height:34px;border-radius:8px;
+ }
+ html:root body.counter-station.cs-shell .cs-toolbar-band {
+  border-top-color:color-mix(in srgb,var(--ui-border) 72%,transparent);
+ }
+ html:root body.counter-station.cs-shell .cs-toolbar {
+  min-height:58px;
+  padding-block:7px;
+  gap:12px;
+ }
+ html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav {
+  gap:6px;
+ }
+ html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button {
+  min-height:46px;
+  padding:8px 12px;
+  border-radius:11px;
+  font-size:15px;
+  font-weight:650;
+  gap:8px;
+ }
+ html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button>.ss-icon {
+  width:20px;height:20px;min-width:20px;
+ }
+ html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button.is-current {
+  background:var(--ui-surface);
+  border-color:color-mix(in srgb,var(--work-color,var(--ui-primary)) 45%,var(--ui-border));
+  color:var(--ui-text);
+  font-weight:750;
+  box-shadow:var(--ss-shadow-xs);
+ }
+ html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button:hover:not(:disabled):not(.is-current) {
+  background:color-mix(in srgb,var(--work-color,var(--ui-primary)) 9%,var(--ui-surface));
+  border-color:color-mix(in srgb,var(--work-color,var(--ui-primary)) 32%,var(--ui-border));
+ }
+ html:root body.counter-station.cs-shell .cs-find-open {
+  min-height:46px;
+  padding:8px 14px;
+  border-radius:11px;
+  font-size:15px;
+  font-weight:650;
+  box-shadow:var(--ss-shadow-xs);
+ }
+ html:root body.counter-station.cs-shell .cs-find-open:hover:not(:disabled) {
+  border-color:var(--ui-primary);
+  background:var(--ui-raised);
+ }
+ html:root body.counter-station.cs-shell .cs-cart-shortcut {
+  min-height:46px;
+  padding:7px 14px;
+  border-radius:12px;
+  box-shadow:var(--ss-shadow-xs);
+ }
+ html:root body.counter-station.cs-shell .cs-cart-shortcut:hover:not(:disabled) {
+  border-color:var(--ui-primary);
+  box-shadow:var(--ss-shadow-sm);
+ }
+ html:root body.counter-station.cs-shell .cs-cart-shortcut>.cs-cart-badge {
+  background:var(--ui-primary);
+  color:var(--ui-primary-ink);
+  border-radius:var(--ss-radius-pill);
+  padding:2px 7px;
+  font-weight:750;
+ }
+ html:root body.counter-station.cs-shell .cs-cart-shortcut>strong {
+  font-size:18px;
+  font-weight:800;
+ }
+ html:root body.counter-station.cs-shell .sg-identity {
+  padding:5px 6px;
+  border-radius:12px;
+  gap:10px;
+ }
+ html:root body.counter-station.cs-shell .sg-avatar {
+  width:32px;height:32px;border-radius:var(--ss-radius-pill);
+ }
+ html:root body.counter-station.cs-shell .sg-top-button {
+  min-height:44px;
+  padding:7px 11px;
+  border-radius:9px;
+  box-shadow:var(--ss-shadow-xs);
+ }
+ html:root body.counter-station.cs-shell .cs-tools #fast-more-summary {
+  min-height:44px;
+  padding:8px 14px;
+  border-radius:11px;
+  font-weight:700;
+  box-shadow:var(--ss-shadow-xs);
+ }
+ html:root body.counter-station.cs-shell .station-navigation.cs-tools .fast-more-content {
+  border-radius:16px;
+  padding:16px;
+  gap:8px;
+  box-shadow:var(--ss-shadow-lg);
+ }
+ html:root body.counter-station.cs-shell .cs-tools .cs-tools-group-title {
+  font-size:12.5px;
+  font-weight:750;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+ }
+ html:root body.counter-station.cs-shell .station-navigation.cs-tools #cs-tools-content.fast-more-content .cs-tool-button {
+  border-radius:11px;
+  padding:10px 12px;
+  box-shadow:none;
+ }
+ html:root body.counter-station.cs-shell .station-navigation.cs-tools #cs-tools-content .cs-tool-button>.ss-icon {
+  width:32px;height:32px;min-width:32px;flex:0 0 32px;
+  padding:6px;border-radius:9px;
+ }
+
+ /* 5. Sleek Shift KPI Strip */
+ html:root body.counter-station.cs-shell .shift-kpi-bar {
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  margin:0 0 14px;padding:0;
+  border:0;border-radius:0;background:transparent;
+ }
+ html:root body.counter-station.cs-shell .shift-kpi-pill {
+  display:inline-flex;align-items:center;gap:8px;
+  min-height:44px;padding:8px 14px;
+  border:1px solid var(--ui-border);border-radius:var(--ss-radius-pill);
+  background:var(--ui-surface);color:var(--ui-text);
+  font-size:13.5px;line-height:1.3;
+  box-shadow:var(--ss-shadow-xs);
+ }
+ html:root body.counter-station.cs-shell .shift-kpi-pill:hover {
+  border-color:var(--ui-primary);
+  background:var(--ui-raised);
+  transform:translateY(-1px);
+  box-shadow:var(--ss-shadow-sm);
+ }
+ html:root body.counter-station.cs-shell .shift-kpi-label {
+  color:var(--ui-muted);font-weight:600;
+ }
+ html:root body.counter-station.cs-shell .shift-kpi-value {
+  font-weight:750;color:var(--ui-text);
+ }
+ html:root body.counter-station.cs-shell .shift-kpi-pill.is-good {
+  border-color:color-mix(in srgb,#1e8762 38%,var(--ui-border));
+  background:color-mix(in srgb,#1e8762 9%,var(--ui-surface));
+ }
+ html:root body.counter-station.cs-shell .shift-kpi-pill.is-good::before {
+  content:'';width:7px;height:7px;border-radius:50%;background:#1e8762;flex:none;
+ }
+ html:root body.counter-station.cs-shell .shift-kpi-pill.is-good .shift-kpi-value {
+  color:#136649;
+ }
+ html:root body.counter-station.cs-shell .shift-kpi-pill.is-highlight {
+  border-color:color-mix(in srgb,var(--ui-primary) 38%,var(--ui-border));
+  background:color-mix(in srgb,var(--ui-primary) 8%,var(--ui-surface));
+ }
+ html:root body.counter-station.cs-shell .shift-kpi-pill.is-warn {
+  border-color:color-mix(in srgb,#c2761d 48%,var(--ui-border));
+  background:color-mix(in srgb,#c2761d 11%,var(--ui-surface));
+ }
+ html:root body.counter-station.cs-shell .shift-kpi-pill.is-warn::before {
+  content:'';width:7px;height:7px;border-radius:50%;background:#c2761d;flex:none;
+ }
+ html:root body.counter-station.cs-shell .shift-kpi-pill.is-warn .shift-kpi-value {
+  color:#8f4c08;
+ }
+ html[data-counter-theme=dark] body.counter-station.cs-shell .shift-kpi-pill.is-good::before {background:#5cd6a9}
+ html[data-counter-theme=dark] body.counter-station.cs-shell .shift-kpi-pill.is-good .shift-kpi-value {color:#8ee8c5}
+ html[data-counter-theme=dark] body.counter-station.cs-shell .shift-kpi-pill.is-warn::before {background:#f2b462}
+ html[data-counter-theme=dark] body.counter-station.cs-shell .shift-kpi-pill.is-warn .shift-kpi-value {color:#ffd59a}
+
+ /* 6. Calm Shipping Workspace: Stepper, Cards, Boxes, Carrier Rates & Sidebar */
+ html:root body.counter-station.cs-shell.fast-counter>.shell {
+  padding-block-start:16px;
+ }
+ html:root body.counter-station.cs-shell.fast-counter .intro {
+  margin:0 0 14px;
+ }
+ html:root body.counter-station.cs-shell.fast-counter .intro h1 {
+  font-size:clamp(22px,2.4vw,29px);
+  font-weight:800;
+  letter-spacing:-.028em;
+ }
+ html:root body.counter-station.cs-shell.fast-counter .station-step-navigation {
+  gap:6px;
+  padding:4px;
+  border-radius:12px;
+  background:var(--ui-soft)!important;
+  border:1px solid var(--ui-border);
+ }
+ html:root body.counter-station.cs-shell.fast-counter .station-step-navigation button {
+  min-height:44px;
+  padding:7px 13px;
+  border-radius:9px;
+  font-size:14px;
+  font-weight:650;
+ }
+ html:root body.counter-station.cs-shell.fast-counter .station-step-navigation button[aria-current=step] {
+  background:var(--ui-surface)!important;
+  border-color:color-mix(in srgb,var(--ui-primary) 35%,var(--ui-border))!important;
+  color:var(--ui-text)!important;
+  font-weight:750;
+  box-shadow:var(--ss-shadow-xs);
+ }
+ html:root body.counter-station.cs-shell.fast-counter .station-step-navigation b {
+  border-radius:var(--ss-radius-pill);
+  font-weight:750;
+ }
+ html:root body.counter-station.cs-shell.fast-counter :is(.people-card,#station-boxes,.panel,.carriers-panel,#automatic-results,.cs-shipment-review,.cs-cart-panel) {
+  border-radius:16px;
+  box-shadow:var(--ss-shadow-sm);
+ }
+ html:root body.counter-station.cs-shell.fast-counter .people-card {
+  padding:18px 20px;
+ }
+ html:root body.counter-station.cs-shell.fast-counter .people-card .people-heading {
+  margin:-18px -20px 14px;
+  padding:12px 20px;
+  min-height:50px;
+  border-radius:15px 15px 0 0;
+  border-bottom:1px solid var(--ui-border);
+  align-items:center;
+ }
+ html:root body.counter-station.cs-shell.fast-counter #station-boxes {
+  padding:20px;
+ }
+ html:root body.counter-station.cs-shell.fast-counter #station-boxes .package-box {
+  padding:16px;
+  border-radius:14px;
+  box-shadow:var(--ss-shadow-xs);
+ }
+ html:root body.counter-station.cs-shell.fast-counter #station-boxes .box-legend {
+  padding:3px 10px;
+  border-radius:var(--ss-radius-pill);
+  font-size:15px;
+  font-weight:750;
+ }
+ html:root body.counter-station.cs-shell .box-dim-summary {
+  border-radius:10px;
+  padding:10px 14px;
+ }
+ html:root body.counter-station.cs-shell .rate-option,
+ html:root body.counter-station.cs-shell .carrier-card {
+  border-radius:14px;
+  box-shadow:var(--ss-shadow-xs);
+ }
+ html:root body.counter-station.cs-shell .rate-option:hover,
+ html:root body.counter-station.cs-shell .carrier-card:hover {
+  border-color:color-mix(in srgb,var(--ui-primary) 50%,var(--ui-border))!important;
+  box-shadow:var(--ss-shadow-sm);
+ }
+ html:root body.counter-station.cs-shell .rate-option.chosen,
+ html:root body.counter-station.cs-shell .carrier-card.chosen {
+  border-color:var(--ui-primary)!important;
+  background:color-mix(in srgb,var(--ui-primary) 7%,var(--ui-surface))!important;
+  box-shadow:0 0 0 1px var(--ui-primary),var(--ss-shadow-sm)!important;
+ }
+ html:root body.counter-station.cs-shell .rate-description .lowest-tag,
+ html:root body.counter-station.cs-shell .rate-description .sandbox-label {
+  border-radius:var(--ss-radius-pill);
+  padding:3px 10px;
+  font-weight:700;
+ }
+ html:root body.counter-station.cs-shell .rate-price>strong {
+  font-family:var(--ss-font-display);
+  letter-spacing:-.025em;
+  color:var(--ui-primary);
+ }
+ html:root body.counter-station.cs-shell.fast-counter .cs-shipment-review {
+  padding:20px;
+  border-top:3px solid var(--ui-primary);
+ }
+ html:root body.counter-station.cs-shell .cs-cart-heading {
+  padding:16px 18px 14px;
+ }
+ html:root body.counter-station.cs-shell .cs-cart-body {
+  padding:0 18px 18px;
+ }
+ html:root body.counter-station.cs-shell .toast {
+  border-radius:12px;
+  box-shadow:var(--ss-shadow-md);
+  font-weight:650;
+ }
+
+ /* 7. Segmented Pill Tabs Across All Multi-Tab Workspaces */
+ html:root body.counter-station.cs-shell dialog :is(.ca-tabs,.ms-tabs,.rh-tabs,.ri-tabs,.ip-tabs,.cu-tabs,.il-tabs,.staff-tabs,.mf-tabs,.cb-tabs) {
+  display:flex;flex-wrap:wrap;gap:5px;
+  padding:5px;
+  border:1px solid var(--ui-border);
+  border-radius:13px;
+  background:var(--ui-soft)!important;
+ }
+ html:root body.counter-station.cs-shell dialog :is(.ca-tabs,.ms-tabs,.rh-tabs,.ri-tabs,.ip-tabs,.cu-tabs,.il-tabs,.staff-tabs,.mf-tabs,.cb-tabs)>button {
+  min-height:44px;
+  padding:9px 15px;
+  border:1px solid transparent!important;
+  border-radius:9px!important;
+  background:transparent!important;
+  color:var(--ui-muted)!important;
+  font-weight:650;
+  box-shadow:none!important;
+ }
+ html:root body.counter-station.cs-shell dialog :is(.ca-tabs,.ms-tabs,.rh-tabs,.ri-tabs,.ip-tabs,.cu-tabs,.il-tabs,.staff-tabs,.mf-tabs,.cb-tabs)>button:hover:not(:disabled) {
+  color:var(--ui-text)!important;
+  background:color-mix(in srgb,var(--ui-surface) 65%,transparent)!important;
+  filter:none;
+ }
+ html:root body.counter-station.cs-shell dialog :is(.ca-tabs,.ms-tabs,.rh-tabs,.ri-tabs,.ip-tabs,.cu-tabs,.il-tabs,.staff-tabs,.mf-tabs,.cb-tabs)>button:is([aria-selected=true],[aria-pressed=true],[aria-current=step],.active,.is-active) {
+  background:var(--ui-surface)!important;
+  border-color:color-mix(in srgb,var(--ui-primary) 30%,var(--ui-border))!important;
+  color:var(--ui-text)!important;
+  font-weight:750;
+  box-shadow:var(--ss-shadow-xs)!important;
+ }
+
+ /* 8. Modern Register POS, Modals & Tables */
+ html:root body.counter-station.cs-shell dialog {
+  border-radius:var(--ss-radius-lg);
+  box-shadow:var(--ss-shadow-lg);
+ }
+ html:root body.counter-station.cs-shell dialog::backdrop {
+  background:rgba(12,24,32,.56);
+  backdrop-filter:blur(5px);
+ }
+ html:root body.counter-station.cs-shell dialog :is(.register-surface,.register-cart,.ca-panel,.ca-record,.ms-panel,.ri-panel,.ip-panel,.rh-panel,.cu-panel,.ae-panel,.nt-panel,.so-panel,.cb-panel,.bk-panel,.mi-panel,.dc-card,.settings-task-card) {
+  border-radius:14px;
+  box-shadow:var(--ss-shadow-xs);
+ }
+ html:root body.counter-station.cs-shell #register-dialog .register-product {
+  border-radius:12px;
+  padding:14px 15px;
+  box-shadow:var(--ss-shadow-xs);
+  transition:border-color .14s,box-shadow .14s,transform .14s;
+ }
+ html:root body.counter-station.cs-shell #register-dialog .register-product:hover:not(:disabled) {
+  transform:translateY(-1px);
+  box-shadow:0 0 0 1px var(--ui-primary),var(--ss-shadow-sm);
+ }
+ html:root body.counter-station.cs-shell #register-dialog .register-cart {
+  border-radius:16px;
+  box-shadow:var(--ss-shadow-sm);
+ }
+ html:root body.counter-station.cs-shell #register-dialog .register-cart .register-grand {
+  border-radius:12px;
+  padding:16px 18px;
+ }
+ html:root body.counter-station.cs-shell #register-dialog .register-line-tools>button:not(.register-remove) {
+  border-radius:9px;
+ }
+ html:root body.counter-station.cs-shell #register-dialog .register-drawer-status {
+  border-radius:12px;
+ }
+ html:root body.counter-station.cs-shell #manager-dialog.settings-hub :is(.settings-overview-card,.settings-quick-button,.settings-task-choice) {
+  border-radius:14px;
+  box-shadow:var(--ss-shadow-xs);
+ }
+ html:root body.counter-station.cs-shell #manager-dialog.settings-hub :is(.settings-overview-card,.settings-quick-button,.settings-task-choice):hover:not(:disabled) {
+  transform:translateY(-1px);
+  box-shadow:var(--ss-shadow-sm);
+ }
+ html:root body.counter-station.cs-shell #reports-hub-dialog .rh-choice {
+  border-radius:15px;
+  box-shadow:var(--ss-shadow-xs);
+ }
+ html:root body.counter-station.cs-shell #reports-hub-dialog .rh-choice:hover:not(:disabled) {
+  border-color:var(--ui-primary)!important;
+  box-shadow:var(--ss-shadow-sm);
+  transform:translateY(-1px);
+ }
+ html:root body.counter-station.cs-shell dialog table {
+  border-collapse:separate;
+  border-spacing:0;
+ }
+ html:root body.counter-station.cs-shell dialog th {
+  font-size:12.5px;
+  font-weight:750;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:var(--ui-muted)!important;
+ }
+ html:root body.counter-station.cs-shell dialog tbody tr:hover td {
+  background:color-mix(in srgb,var(--ui-primary) 5%,transparent);
+ }
+ html:root body.counter-station.cs-shell dialog .cw-workspace-head {
+  padding:18px 26px;
+  box-shadow:0 2px 10px rgba(15,28,36,.05);
+ }
+ html:root body.counter-station.cs-shell dialog .cw-heading-copy>.cw-heading-picture {
+  border-radius:14px;
+  box-shadow:var(--ss-shadow-xs);
+ }
+ html:root body.counter-station.cs-shell dialog .cw-workspace-head>button,
+ html:root body.counter-station.cs-shell dialog .cw-close,
+ html:root body.counter-station.cs-shell dialog .close-button {
+  border-radius:10px;
+ }
+ html:root body.counter-station.cs-shell .sg-entry-dialog .sg-pin-key {
+  border-radius:11px;
+  box-shadow:var(--ss-shadow-xs);
+ }
+ html:root body.counter-station.cs-shell .sg-entry-dialog .sg-pin-key:hover:not(:disabled) {
+  border-color:var(--ui-primary)!important;
+ }
+
+ /* 9. Refined Scrollbars & Motion Accessibility */
+ html:root body.counter-station.cs-shell ::-webkit-scrollbar {width:9px;height:9px}
+ html:root body.counter-station.cs-shell ::-webkit-scrollbar-track {background:transparent}
+ html:root body.counter-station.cs-shell ::-webkit-scrollbar-thumb {
+  background:color-mix(in srgb,var(--ui-muted) 35%,transparent);
+  border-radius:var(--ss-radius-pill);
+  border:2px solid transparent;
+  background-clip:content-box;
+ }
+ html:root body.counter-station.cs-shell ::-webkit-scrollbar-thumb:hover {
+  background:color-mix(in srgb,var(--ui-muted) 58%,transparent);
+  border:2px solid transparent;
+  background-clip:content-box;
+ }
+ @media(max-width:1050px) {
+  html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button {
+   padding:8px 8px;font-size:14px;gap:6px;
+  }
+  html:root body.counter-station.cs-shell .cs-cart-shortcut {
+   padding-inline:10px;
+  }
+ }
+ @media(max-width:760px) {
+  html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button {
+   min-height:48px;padding:8px 7px;gap:6px;
+  }
+  html:root body.counter-station.cs-shell .sg-top-button {
+   padding-inline:6px;
+  }
+ }
+ @media(max-width:430px) {
+  html:root body.counter-station.cs-shell .cs-brand-area>.brand {font-size:21px}
+  html:root body.counter-station.cs-shell .cs-tools #fast-more-summary {min-height:44px;padding-inline:11px}
+  html:root body.counter-station.cs-shell.fast-counter .cs-topbar .cs-primary-nav>.station-nav-button {
+   flex-direction:column;gap:4px;padding:8px 5px;font-size:13px;
+  }
+  html:root body.counter-station.cs-shell.fast-counter .station-step-navigation button {
+   gap:5px;padding-inline:7px;font-size:13px;
+  }
+ }
+ @media(prefers-reduced-motion:no-preference) {
+  html:root body.counter-station.cs-shell :is(button,.shift-kpi-pill,.rate-option,.carrier-card,.register-product,.settings-overview-card,.settings-task-choice,.rh-choice,.cs-tool-button,input,select,textarea,summary) {
+   transition:background-color .14s ease,border-color .14s ease,box-shadow .16s ease,color .14s ease,transform .14s ease,filter .14s ease;
+  }
+ }
+ @media(prefers-reduced-motion:reduce) {
+  html:root body.counter-station.cs-shell * {
+   transition:none!important;
+   transform:none!important;
+  }
+ }
 }
