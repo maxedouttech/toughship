@@ -109,6 +109,11 @@ export function initShipmentHubUI({
   pickupBtn.id = 'nx-open-pickup';
   pickupBtn.prepend(icon('truck', 18));
 
+  const manifestBtn = btn('End-of-day manifest', () => void openManifest(), 'nx-btn');
+  manifestBtn.id = 'nx-print-manifest';
+  manifestBtn.title = 'Generate a printable End-of-Day Carrier Handover Manifest for all boxes ready for pickup.';
+  manifestBtn.prepend(icon('print', 18));
+
   const exportBtn = btn('Export CSV', () => exportCsv(), 'nx-btn');
   exportBtn.id = 'nx-export-csv';
   exportBtn.prepend(icon('download', 18));
@@ -122,7 +127,7 @@ export function initShipmentHubUI({
   }, 'nx-btn nx-close');
   closeBtn.id = 'nx-close';
 
-  headerActions.append(newShipBtn, pickupBtn, exportBtn, refreshBtn, closeBtn);
+  headerActions.append(newShipBtn, pickupBtn, manifestBtn, exportBtn, refreshBtn, closeBtn);
   header.append(brandWrap, headerActions);
 
   // Body
@@ -205,6 +210,32 @@ export function initShipmentHubUI({
   body.append(statusBar, kpiGrid, controls, workspace);
   dialog.append(header, body);
   document.body.append(dialog);
+
+  // Printable End-of-Day Carrier Manifest Dialog
+  const manifestDialog = el('dialog', undefined, 'nx-manifest-dialog');
+  manifestDialog.id = 'nx-manifest-dialog';
+  manifestDialog.setAttribute('aria-labelledby', 'nx-manifest-title');
+  const manifestHeader = el('div', undefined, 'nx-manifest-bar no-print');
+  const manifestTitle = el('h2', 'End-of-Day Carrier Handover Manifest');
+  manifestTitle.id = 'nx-manifest-title';
+  const manifestActions = el('div', undefined, 'nx-manifest-actions');
+  const manifestPrintBtn = btn('Print manifest', () => {
+    document.body.dataset.printingManifest = 'true';
+    const cleanup = () => {
+      delete document.body.dataset.printingManifest;
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    window.print();
+    setTimeout(cleanup, 2500);
+  }, 'nx-btn nx-primary');
+  manifestPrintBtn.prepend(icon('print', 18));
+  const manifestCloseBtn = btn('Close', () => manifestDialog.close(), 'nx-btn');
+  manifestActions.append(manifestPrintBtn, manifestCloseBtn);
+  manifestHeader.append(manifestTitle, manifestActions);
+  const manifestBody = el('div', undefined, 'nx-manifest-sheet');
+  manifestDialog.append(manifestHeader, manifestBody);
+  document.body.append(manifestDialog);
 
   let stageGroup = 'active';
   let carrier = '';
@@ -297,6 +328,81 @@ export function initShipmentHubUI({
     a.click();
     a.remove();
     announce?.('Exported Shipment Hub CSV.');
+  }
+
+  async function openManifest() {
+    if (signedOut()) return;
+    setStatus('Building End-of-Day Carrier Handover Manifest…');
+    try {
+      const qs = carrier ? '?carrier=' + encodeURIComponent(carrier) : '';
+      const data = await api('/api/operations/shipment-hub/manifest' + qs, undefined, 'GET');
+      setStatus('');
+      renderManifestSheet(data);
+      if (!manifestDialog.open) manifestDialog.showModal();
+    } catch (error) {
+      setStatus(error.message || 'Could not generate the carrier manifest right now.', true);
+    }
+  }
+
+  function renderManifestSheet(data) {
+    manifestBody.replaceChildren();
+    const top = el('header', undefined, 'nx-ms-head');
+    const titleBlock = el('div');
+    titleBlock.append(
+      el('p', data.businessName || 'ShipSimple Counter', 'nx-ms-store'),
+      el('h3', 'End-of-Day Carrier Handover Manifest'),
+      el('p', `Manifest ${data.manifestNumber} · Generated ${new Date(data.generatedAt).toLocaleString()}${data.staffName ? ` · Prepared by ${data.staffName}` : ''}`, 'nx-ms-meta')
+    );
+    const totalsBlock = el('div', undefined, 'nx-ms-totals');
+    totalsBlock.append(
+      el('div', `${data.totalBoxes} ${data.totalBoxes === 1 ? 'Box' : 'Boxes'}`, 'nx-ms-big'),
+      el('div', `${data.totalShipments} ${data.totalShipments === 1 ? 'Shipment' : 'Shipments'} · ${data.groups.length} ${data.groups.length === 1 ? 'Carrier' : 'Carriers'}`, 'nx-ms-small')
+    );
+    top.append(titleBlock, totalsBlock);
+    manifestBody.append(top);
+
+    if (!data.groups?.length) {
+      const empty = el('p', 'No packages are currently staged as Ready for Carrier pickup. Check in labeled boxes first, then generate the End-of-Day manifest.', 'nx-ms-empty');
+      manifestBody.append(empty);
+      return;
+    }
+
+    for (const group of data.groups) {
+      const sec = el('section', undefined, 'nx-ms-group');
+      const gHead = el('div', undefined, 'nx-ms-group-head');
+      gHead.append(
+        el('h4', group.carrierName),
+        el('span', `${group.shipmentCount} ${group.shipmentCount === 1 ? 'shipment' : 'shipments'} · ${group.boxCount} ${group.boxCount === 1 ? 'box' : 'boxes'}`)
+      );
+      const tbl = el('table', undefined, 'nx-ms-table');
+      const th = el('thead');
+      const htr = el('tr');
+      for (const c of ['✓', 'Tracking Number(s)', 'Customer / Destination', 'Service', 'Boxes / Weight']) {
+        htr.append(el('th', c));
+      }
+      th.append(htr);
+      const tb = el('tbody');
+      for (const entry of group.entries) {
+        const tr = el('tr');
+        tr.append(
+          el('td', '☐', 'nx-ms-check'),
+          el('td', entry.trackingNumbers.length ? entry.trackingNumbers.join(', ') : 'No tracking assigned', 'nx-ms-code'),
+          el('td', [entry.customerName, entry.destination].filter(Boolean).join(' → ')),
+          el('td', entry.service),
+          el('td', [boxesLabel(entry.boxCount), entry.weightLabel].filter(Boolean).join(' · '))
+        );
+        tb.append(tr);
+      }
+      tbl.append(th, tb);
+      const signoff = el('div', undefined, 'nx-ms-signoff');
+      signoff.append(
+        el('div', 'Driver Signature: _______________________________'),
+        el('div', 'Printed Name / Route: ______________________'),
+        el('div', 'Date & Time: ___________________')
+      );
+      sec.append(gHead, tbl, signoff);
+      manifestBody.append(sec);
+    }
   }
 
   async function checkInRecord(row) {
@@ -440,14 +546,18 @@ export function initShipmentHubUI({
   function renderTabsAndPills() {
     const s = state.summary;
     stageTabs.replaceChildren();
-    for (const [id, label, count] of [
+    const tabs = [
       ['active', 'All Active', s.totalActive],
       ['action_needed', 'Needs Action', s.actionNeeded.total],
       ['ready_pickup', 'Ready for Carrier', s.readyForCarrier.total],
       ['customer_pickup', 'Customer Holds', s.customerPickup.total],
       ['completed', 'Completed', s.completed.total]
-    ]) {
-      const tab = el('button', undefined, 'nx-tab');
+    ];
+    if ((s.tracking?.exceptions || 0) > 0 || stageGroup === 'exceptions') {
+      tabs.splice(2, 0, ['exceptions', 'Exceptions / Delays', s.tracking?.exceptions || 0]);
+    }
+    for (const [id, label, count] of tabs) {
+      const tab = el('button', undefined, 'nx-tab' + (id === 'exceptions' ? ' nx-tab-exception' : ''));
       tab.type = 'button';
       tab.role = 'tab';
       tab.id = 'nx-tab-' + id;
@@ -577,6 +687,11 @@ export function initShipmentHubUI({
           : firstTrack
         : 'No tracking yet';
       tdCarrier.append(carrierLine, el('code', trackNote, 'nx-track-code'));
+      if (row.trackingStatusLabel) {
+        const tp = el('span', row.trackingStatusLabel, `nx-track-pill nx-track-${row.trackingStatus || 'in_transit'}`);
+        if (row.trackingDetail) tp.title = row.trackingDetail;
+        tdCarrier.append(tp);
+      }
 
       // Col 4: Boxes & Value
       const tdDetail = el('td');
@@ -655,6 +770,9 @@ export function initShipmentHubUI({
     if (row.carrier) {
       tags.append(el('span', CARRIER_NAMES[row.carrier] || row.carrier, `nx-carrier-badge nx-carrier-${row.carrier}`));
     }
+    if (row.trackingStatusLabel) {
+      tags.append(el('span', row.trackingStatusLabel, `nx-track-pill nx-track-${row.trackingStatus || 'in_transit'}`));
+    }
     top.append(tags, el('h3', row.customerName));
     if (row.destination || row.recipientName) {
       top.append(
@@ -727,6 +845,12 @@ export function initShipmentHubUI({
       facts.append(item);
     };
     addFact('Service', row.service);
+    if (row.trackingStatusLabel) {
+      addFact('Carrier tracking', [row.trackingStatusLabel, row.trackingDetail].filter(Boolean).join(' — '));
+    }
+    if (row.trackingObservedAt) {
+      addFact('Last carrier scan', new Date(row.trackingObservedAt).toLocaleString());
+    }
     addFact('Weight', row.weightLabel);
     if (Number.isSafeInteger(row.priceCents)) addFact('Customer total', money(row.priceCents));
     addFact('Shelf', row.shelf);

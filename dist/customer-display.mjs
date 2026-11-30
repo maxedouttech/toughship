@@ -2,12 +2,72 @@ const $=id=>document.getElementById(id);
 const money=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100);
 const qty=value=>new Intl.NumberFormat('en-US',{maximumFractionDigits:3}).format(value);
 let idleTimer=null;
-function resetToIdle(){clearTimeout(idleTimer);idleTimer=null;$('display-idle').hidden=false;$('display-sale').hidden=true;$('display-lines').replaceChildren();}
+let activeConfirmId=null;
+let hasSignatureStroke=false;
+let channel=null;
+
+function clearSignature(){
+  const canvas=$('display-signature');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);
+  hasSignatureStroke=false;
+}
+
+function resetToIdle(){
+  clearTimeout(idleTimer);idleTimer=null;
+  activeConfirmId=null;
+  $('display-idle').hidden=false;
+  $('display-sale').hidden=true;
+  if($('display-confirm'))$('display-confirm').hidden=true;
+  $('display-lines').replaceChildren();
+  clearSignature();
+}
+
+function setField(id,text){
+  const node=$(id);
+  if(!node)return;
+  const clean=typeof text==='string'?text.trim():'';
+  node.textContent=clean;
+  node.hidden=!clean;
+}
+
+function renderAddressConfirm(value){
+  if(typeof value.requestId!=='string'||!value.requestId.trim())return;
+  clearTimeout(idleTimer);idleTimer=null;
+  activeConfirmId=value.requestId.slice(0,80);
+  $('display-business').textContent=typeof value.businessName==='string'&&value.businessName.trim()?value.businessName.slice(0,100):'Welcome';
+  $('display-idle').hidden=true;
+  $('display-sale').hidden=true;
+  $('display-confirm').hidden=false;
+  $('confirm-recipient-name').textContent=(typeof value.recipientName==='string'&&value.recipientName.trim()?value.recipientName:'Recipient').slice(0,100);
+  setField('confirm-recipient-company',typeof value.recipientCompany==='string'?value.recipientCompany.slice(0,100):'');
+  const lines=Array.isArray(value.streetLines)?value.streetLines.filter(l=>typeof l==='string'&&l.trim()):[];
+  $('confirm-street').textContent=(lines[0]||'').slice(0,140);
+  setField('confirm-street2',lines.slice(1).join(', ').slice(0,140));
+  $('confirm-city-state-zip').textContent=(typeof value.cityStateZip==='string'?value.cityStateZip:'').slice(0,140);
+  $('confirm-country').textContent=(typeof value.country==='string'?value.country:'United States').slice(0,80);
+  setField('confirm-phone',typeof value.phone==='string'&&value.phone.trim()?`Phone: ${value.phone.trim().slice(0,30)}`:'');
+  const metaParts=[];
+  if(typeof value.senderName==='string'&&value.senderName.trim())metaParts.push(`From: ${value.senderName.trim().slice(0,80)}`);
+  if(typeof value.packageSummary==='string'&&value.packageSummary.trim())metaParts.push(value.packageSummary.trim().slice(0,120));
+  if(typeof value.serviceSummary==='string'&&value.serviceSummary.trim())metaParts.push(value.serviceSummary.trim().slice(0,120));
+  setField('confirm-meta',metaParts.join(' · '));
+  clearSignature();
+  const resultEl=$('confirm-result');
+  if(resultEl){resultEl.hidden=true;resultEl.textContent='';resultEl.classList.remove('is-declined');}
+  if($('confirm-approve'))$('confirm-approve').disabled=false;
+  if($('confirm-decline'))$('confirm-decline').disabled=false;
+}
+
 function render(value){
   if(value?.schema==='shipsimple-display-idle'){resetToIdle();return;}
+  if(value?.schema==='shipsimple-display-address-confirm-v1'){renderAddressConfirm(value);return;}
   if(value?.schema!=='shipsimple-display-v1'||value.currency!=='USD'||!Array.isArray(value.lines)||value.lines.length>200||!['subtotalCents','taxCents','totalCents'].every(key=>Number.isSafeInteger(value[key])&&value[key]>=0))return;
   clearTimeout(idleTimer);idleTimer=null;
+  activeConfirmId=null;
   $('display-business').textContent=typeof value.businessName==='string'?value.businessName.slice(0,100):'Welcome';
+  if($('display-confirm'))$('display-confirm').hidden=true;
   $('display-idle').hidden=value.lines.length>0;$('display-sale').hidden=value.lines.length===0;$('display-lines').replaceChildren();
   for(const line of value.lines){if(typeof line.name!=='string'||typeof line.quantity!=='number'||!Number.isFinite(line.quantity)||line.quantity<=0||line.quantity>1000000||!Number.isSafeInteger(line.subtotalCents)||line.subtotalCents<0)continue;const row=document.createElement('div');row.className='display-line';const name=document.createElement('div'),title=document.createElement('strong'),quantity=document.createElement('small'),amount=document.createElement('strong');title.textContent=line.name.slice(0,150);quantity.textContent=`Quantity: ${qty(line.quantity)}`;name.append(title,quantity);if(Number.isSafeInteger(line.discountCents)&&line.discountCents>0){const saved=document.createElement('small');saved.className='display-line-discount';saved.textContent=`You saved ${money(line.discountCents)}`;name.append(saved);}amount.textContent=money(line.subtotalCents);row.append(name,amount);$('display-lines').append(row);}
   $('display-lines').scrollTop=$('display-lines').scrollHeight;
@@ -21,4 +81,78 @@ function render(value){
   $('display-title').textContent=value.paid===true?'Thank you':'Your items';$('display-total-label').textContent=value.paid===true?'Paid total':'Total';$('display-paid').hidden=value.paid!==true;$('display-receipt').textContent=typeof value.receiptNumber==='string'?value.receiptNumber.slice(0,100):'';
   if(value.paid===true&&value.lines.length>0)idleTimer=setTimeout(resetToIdle,180000);
 }
-if(typeof BroadcastChannel==='function'){const channel=new BroadcastChannel('shipsimple-customer-display');channel.addEventListener('message',event=>render(event.data));channel.postMessage({schema:'shipsimple-display-ready'});}
+
+function setupSignaturePad(){
+  const canvas=$('display-signature');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return;
+  let drawing=false;
+  const pos=e=>{
+    const rect=canvas.getBoundingClientRect();
+    return {
+      x:(e.clientX-rect.left)*(canvas.width/Math.max(1,rect.width)),
+      y:(e.clientY-rect.top)*(canvas.height/Math.max(1,rect.height))
+    };
+  };
+  canvas.addEventListener('pointerdown',e=>{
+    drawing=true;
+    canvas.setPointerCapture?.(e.pointerId);
+    const p=pos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x,p.y);
+    ctx.lineWidth=3.2;
+    ctx.lineCap='round';
+    ctx.lineJoin='round';
+    ctx.strokeStyle='#0f172a';
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(!drawing)return;
+    const p=pos(e);
+    ctx.lineTo(p.x,p.y);
+    ctx.stroke();
+    hasSignatureStroke=true;
+  });
+  const end=()=>{drawing=false;};
+  canvas.addEventListener('pointerup',end);
+  canvas.addEventListener('pointercancel',end);
+  $('confirm-sig-clear')?.addEventListener('click',clearSignature);
+
+  const sendResponse=confirmed=>{
+    if(!activeConfirmId)return;
+    let signatureDataUrl='';
+    if(confirmed&&hasSignatureStroke){
+      try{signatureDataUrl=canvas.toDataURL('image/png');}catch{}
+    }
+    const payload={
+      schema:'shipsimple-display-address-confirmed-v1',
+      requestId:activeConfirmId,
+      confirmed:Boolean(confirmed),
+      signed:Boolean(confirmed&&hasSignatureStroke),
+      signatureDataUrl,
+      confirmedAt:Date.now()
+    };
+    try{channel?.postMessage(payload);}catch{}
+    const resultEl=$('confirm-result');
+    if(resultEl){
+      resultEl.hidden=false;
+      resultEl.classList.toggle('is-declined',!confirmed);
+      resultEl.textContent=confirmed
+        ?(hasSignatureStroke?'Thank you! Address confirmed and signed.':'Thank you! Address confirmed.')
+        :'Letting the counter staff know to update the address.';
+    }
+    if($('confirm-approve'))$('confirm-approve').disabled=true;
+    if($('confirm-decline'))$('confirm-decline').disabled=true;
+    clearTimeout(idleTimer);
+    idleTimer=setTimeout(resetToIdle,confirmed?20000:12000);
+  };
+  $('confirm-approve')?.addEventListener('click',()=>sendResponse(true));
+  $('confirm-decline')?.addEventListener('click',()=>sendResponse(false));
+}
+
+setupSignaturePad();
+if(typeof BroadcastChannel==='function'){
+  channel=new BroadcastChannel('shipsimple-customer-display');
+  channel.addEventListener('message',event=>render(event.data));
+  channel.postMessage({schema:'shipsimple-display-ready'});
+}

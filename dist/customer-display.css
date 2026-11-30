@@ -1,1 +1,78 @@
-*{box-sizing:border-box}html,body{height:100%}body{margin:0;display:flex;flex-direction:column;background:#f3f7f6;color:#183c42;font-family:'Segoe UI',Tahoma,sans-serif}header{flex:none;display:flex;gap:20px;align-items:center;padding:22px 42px;background:#173b41;color:white;font-size:28px}main{flex:1;min-height:0;width:100%;max-width:1250px;padding:28px 42px 18px;margin:0 auto;display:flex;flex-direction:column}h1{font-size:42px;margin:0 0 18px}#display-idle{margin:auto 0;padding:40px 0;text-align:center}#display-idle p{font-size:28px}#display-idle span{font-size:24px;color:#587578}#display-sale{flex:1;min-height:0;display:flex;flex-direction:column}.display-heading{flex:none;display:flex;justify-content:space-between;align-items:center;gap:20px}.display-heading>span{font-size:20px;color:#5b747b}#display-lines{flex:1;min-height:0;overflow-y:auto;padding-right:8px}.display-line{display:flex;gap:28px;justify-content:space-between;padding:16px 0;border-bottom:1px solid #c6d9db;font-size:25px}.display-line small{font-size:18px;display:block;margin-top:6px;color:#597079}.display-line .display-line-discount{color:#206646;font-weight:600}.display-line strong:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}.display-footer{flex:none;border-top:2px solid #b5cdd0;background:#f3f7f6;padding-top:12px}dl{margin:0 0 0 auto;max-width:600px}dl>div{display:flex;justify-content:space-between;gap:28px;padding:7px 0;font-size:24px}dd{margin:0;font-variant-numeric:tabular-nums}#display-discount-row{color:#206646}.display-total{border-top:3px solid #277a6f;font-size:40px;font-weight:800;margin-top:10px;padding-top:16px}#display-paid{margin:14px 0 0;padding:18px;background:#deeee7;border-radius:12px;font-size:24px;text-align:center;color:#285e42}footer{flex:none;text-align:center;padding:14px 25px;font-size:15px;color:#617b82}[hidden]{display:none!important}@media(prefers-color-scheme:dark){body,.display-footer{background:#162328;color:#eaf4f2}header{background:#0e2529}.display-heading>span,.display-line small,#display-idle span,footer{color:#a8c1c3}.display-line{border-bottom-color:#2e484e}.display-footer{border-top-color:#3a5960}.display-line .display-line-discount,#display-discount-row{color:#8ce0b3}#display-paid{background:#1e3f35;color:#c9f3dc}}@media(max-width:650px){header{padding:18px 22px;font-size:24px}main{padding:20px 18px}h1{font-size:32px}.display-heading{display:block}.display-line{font-size:20px}.display-total{font-size:32px}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:#f4f7f6;color:#112a30;font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{flex:none;display:flex;gap:18px;align-items:center;padding:20px 40px;background:#0f2f35;color:#fff;font-size:26px;font-weight:750;letter-spacing:-0.01em;box-shadow:0 2px 12px rgba(15,47,53,.14)}
+main{flex:1;min-height:0;width:100%;max-width:1260px;padding:28px 40px 18px;margin:0 auto;display:flex;flex-direction:column}
+h1{font-size:40px;font-weight:800;letter-spacing:-0.02em;margin:0 0 16px}
+#display-idle{margin:auto 0;padding:40px 0;text-align:center}
+#display-idle p{font-size:28px;margin:0 0 8px;color:#0d7c66;font-weight:650}
+#display-idle span{font-size:22px;color:#526d72}
+#display-sale{flex:1;min-height:0;display:flex;flex-direction:column}
+.display-heading{flex:none;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.display-heading>span{font-size:20px;color:#526d72}
+#display-lines{flex:1;min-height:0;overflow-y:auto;padding-right:8px}
+.display-line{display:flex;gap:28px;justify-content:space-between;padding:16px 0;border-bottom:1px solid #cadadd;font-size:24px}
+.display-line small{font-size:17px;display:block;margin-top:6px;color:#526d72}
+.display-line .display-line-discount{color:#15803d;font-weight:650}
+.display-line strong:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.display-footer{flex:none;border-top:2px solid #b5cdd0;background:#f4f7f6;padding-top:12px}
+dl{margin:0 0 0 auto;max-width:600px}
+dl>div{display:flex;justify-content:space-between;gap:28px;padding:7px 0;font-size:23px}
+dd{margin:0;font-variant-numeric:tabular-nums}
+#display-discount-row{color:#15803d}
+.display-total{border-top:3px solid #0d7c66;font-size:38px;font-weight:800;margin-top:10px;padding-top:14px}
+#display-paid{margin:14px 0 0;padding:18px;background:#dcfce7;border:1px solid #86efac;border-radius:14px;font-size:23px;font-weight:700;text-align:center;color:#14532d}
+#display-confirm{flex:1;min-height:0;display:flex;flex-direction:column;gap:20px;justify-content:center}
+.confirm-header h1{font-size:34px;margin:4px 0 6px}
+.confirm-eyebrow{display:inline-block;font-size:13px;font-weight:800;letter-spacing:0.1em;color:#0d7c66}
+.confirm-sub{margin:0;font-size:18px;color:#526d72}
+.confirm-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:stretch}
+.confirm-card,.confirm-sig-card{background:#fff;border:1px solid #d2e0e2;border-radius:18px;padding:24px 26px;box-shadow:0 8px 24px rgba(15,47,53,.06);display:flex;flex-direction:column}
+.confirm-card-label{font-size:12px;font-weight:800;letter-spacing:0.09em;color:#0d7c66;margin-bottom:10px}
+#confirm-recipient-name{font-size:30px;font-weight:800;line-height:1.2;margin-bottom:8px}
+.confirm-card p{margin:3px 0;font-size:24px;line-height:1.35}
+.confirm-card .confirm-muted{margin-top:12px;font-size:18px;color:#526d72}
+.confirm-meta{margin-top:auto;padding-top:16px;border-top:1px solid #e2ecee;font-size:16px;color:#476268;font-weight:600}
+.confirm-sig-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.confirm-sig-head label{font-size:16px;font-weight:700}
+.confirm-sig-head small{font-weight:500;color:#526d72}
+.confirm-clear-btn{min-height:38px;padding:6px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;font-size:14px;font-weight:650;cursor:pointer}
+.confirm-sig-wrap{border:2px dashed #94b4b9;border-radius:14px;background:#fafdfd;overflow:hidden;touch-action:none}
+#display-signature{display:block;width:100%;height:170px;cursor:crosshair;touch-action:none}
+.confirm-actions{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;margin-top:16px}
+.confirm-btn-approve,.confirm-btn-decline{min-height:58px;padding:12px 18px;border-radius:14px;font-size:18px;font-weight:750;cursor:pointer;border:2px solid transparent}
+.confirm-btn-approve{background:#0d7c66;color:#fff;box-shadow:0 4px 12px rgba(13,124,102,.24)}
+.confirm-btn-approve:hover:not(:disabled){background:#0a6856}
+.confirm-btn-decline{background:#fff;color:#334155;border-color:#cbd5e1}
+.confirm-btn-decline:hover:not(:disabled){background:#f8fafc}
+.confirm-btn-approve:disabled,.confirm-btn-decline:disabled{opacity:.55;cursor:default}
+.confirm-result{margin:14px 0 0;padding:14px 16px;border-radius:12px;background:#dcfce7;border:1px solid #86efac;color:#14532d;font-size:18px;font-weight:700;text-align:center}
+.confirm-result.is-declined{background:#fef3c7;border-color:#fcd34d;color:#92400e}
+footer{flex:none;text-align:center;padding:14px 25px;font-size:15px;color:#526d72}
+[hidden]{display:none!important}
+@media(prefers-color-scheme:dark){
+  body,.display-footer{background:#111c20;color:#eaf4f2}
+  header{background:#091a1e}
+  .display-heading>span,.display-line small,#display-idle span,.confirm-sub,.confirm-card .confirm-muted,.confirm-sig-head small,footer{color:#9eb7bb}
+  .display-line{border-bottom-color:#263e44}
+  .display-footer{border-top-color:#325158}
+  .display-line .display-line-discount,#display-discount-row{color:#6ee7b7}
+  #display-paid{background:#133529;border-color:#26634d;color:#bbf7d0}
+  .confirm-card,.confirm-sig-card{background:#17262b;border-color:#284148;box-shadow:none}
+  .confirm-meta{border-top-color:#284148;color:#b2cbcf}
+  .confirm-sig-wrap{background:#f8fafc;border-color:#4b7178}
+  .confirm-btn-decline{background:#1e3036;color:#e2f0f2;border-color:#35525a}
+  .confirm-clear-btn{background:#1e3036;color:#e2f0f2;border-color:#35525a}
+}
+@media(max-width:860px){
+  .confirm-grid{grid-template-columns:1fr}
+  .confirm-actions{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+  header{padding:16px 20px;font-size:22px}
+  main{padding:18px 16px}
+  h1,.confirm-header h1{font-size:28px}
+  .display-heading{display:block}
+  .display-line{font-size:20px}
+  .display-total{font-size:30px}
+}

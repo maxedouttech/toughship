@@ -1194,6 +1194,84 @@
   color:var(--ui-border);
   font-weight:700;
  }
+ .backup-copy-health {
+  display:inline-flex;
+  align-items:center;
+  margin-inline-start:10px;
+  padding:2px 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+  border:1px solid var(--ui-border);
+  background:var(--ui-soft);
+  color:var(--ui-muted);
+ }
+ .backup-copy-health[data-state="synced"] {
+  background:color-mix(in srgb,#15803d 14%,var(--ui-surface));
+  border-color:color-mix(in srgb,#15803d 38%,var(--ui-border));
+  color:#15803d;
+ }
+ .backup-copy-health[data-state="error"] {
+  background:color-mix(in srgb,#b91c1c 14%,var(--ui-surface));
+  border-color:color-mix(in srgb,#b91c1c 38%,var(--ui-border));
+  color:#b91c1c;
+ }
+ .backup-copy-health[data-state="pending"] {
+  background:color-mix(in srgb,#b45309 14%,var(--ui-surface));
+  border-color:color-mix(in srgb,#b45309 38%,var(--ui-border));
+  color:#b45309;
+ }
+ .backup-target-chips {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:8px 0 12px;
+ }
+ .backup-target-chip {
+  min-height:36px!important;
+  padding:6px 12px!important;
+  font-size:13px!important;
+  border-radius:999px!important;
+ }
+ .customer-confirm-row {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+  margin:10px 0 4px;
+ }
+ .customer-confirm-btn {
+  min-height:40px!important;
+  padding:7px 14px!important;
+  font-size:13.5px!important;
+ }
+ .customer-confirm-badge {
+  display:inline-flex;
+  align-items:center;
+  padding:5px 12px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:700;
+  border:1px solid var(--ui-border);
+  background:var(--ui-soft);
+  color:var(--ui-muted);
+ }
+ .customer-confirm-badge[data-state="confirmed"] {
+  background:color-mix(in srgb,#15803d 14%,var(--ui-surface));
+  border-color:color-mix(in srgb,#15803d 38%,var(--ui-border));
+  color:#15803d;
+ }
+ .customer-confirm-badge[data-state="declined"],
+ .customer-confirm-badge[data-state="error"] {
+  background:color-mix(in srgb,#b45309 14%,var(--ui-surface));
+  border-color:color-mix(in srgb,#b45309 38%,var(--ui-border));
+  color:#b45309;
+ }
+ .customer-confirm-badge[data-state="waiting"] {
+  background:color-mix(in srgb,#1d4ed8 12%,var(--ui-surface));
+  border-color:color-mix(in srgb,#1d4ed8 32%,var(--ui-border));
+  color:#1d4ed8;
+ }
  @media(prefers-reduced-motion:no-preference) {
   html:root body.counter-station.cs-shell :is(button,.shift-kpi-pill,.rate-option,.carrier-card,.register-product,.settings-overview-card,.settings-task-choice,.rh-choice,.cs-tool-button,input,select,textarea,summary) {
    transition:background-color .14s ease,border-color .14s ease,box-shadow .16s ease,color .14s ease,transform .14s ease,filter .14s ease;

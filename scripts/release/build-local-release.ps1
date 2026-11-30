@@ -22,6 +22,12 @@ if (-not $OutputDirectory) {
 }
 $outDir = [IO.Path]::GetFullPath($OutputDirectory)
 
+$trayBuilder = Join-Path $source 'scripts\release\build-native-tray.ps1'
+if (Test-Path -LiteralPath $trayBuilder) {
+  Write-Host "0/4 Building native Windows tray launcher (windows\ShipSimple.exe)..."
+  & $trayBuilder -SourceRoot $source
+}
+
 Write-Host "1/4 Running source preflight checks for ShipSimple $version..."
 & $runtime (Join-Path $source 'scripts\release\preflight-check.mjs')
 if ($LASTEXITCODE -ne 0) { throw 'Source preflight check failed.' }

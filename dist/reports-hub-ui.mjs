@@ -55,7 +55,79 @@ export function initReportHub({api,getContext,onUnlock,openShipping,openBookkeep
  }
  function total(label,cents){const part=el('div',undefined,'rh-total');part.append(el('span',label),el('strong',money(cents)));return part;}
  function back(){return button('Back to all reports',()=>run(async token=>{const initial=await call(new URLSearchParams({kind:'overview'}));if(current(token))renderHome(initial);}),'rh-back','back');}
- function renderOther(){view='other';report=null;title.textContent='Other business reports';body.replaceChildren(back(),el('h3','More reports for the store','rh-main-title'));const marginAction=()=>showMargin();const marginBtn=button('Gross margin & COGS (owner)',marginAction,'rh-choice','chart');marginBtn.id='rh-choice-margin';marginBtn.append(el('small','Recorded catalog cost of goods sold, gross profit and margin % by item.'));body.append(marginBtn);const choices=[['Shipping sales & costs','See postage income, saved carrier costs and amounts that need review.',openShipping,'truck'],['Carrier bills','Owner: compare imported carrier invoice charges with saved shipments.',()=>document.dispatchEvent(new CustomEvent('shipsimple:carrier-billing-open')),'document'],['Bookkeeping exports','Prepare the existing records for your bookkeeper.',openBookkeeping,'document'],['Mailbox reports & tools','Open mailbox rentals, renewals and customer records.',openMailbox,'mailbox']];for(const[label,copy,action,picture]of choices){if(!action)continue;const b=button(label,()=>{dialog.close();action();},'rh-choice',picture);b.append(el('small',copy));body.append(b);}say('These open the store’s existing protected tools.');}
+ function renderOther(){view='other';report=null;title.textContent='Other business reports';body.replaceChildren(back(),el('h3','More reports for the store','rh-main-title'));const marginAction=()=>showMargin();const marginBtn=button('Gross margin & COGS (owner)',marginAction,'rh-choice','chart');marginBtn.id='rh-choice-margin';marginBtn.append(el('small','Recorded catalog cost of goods sold, gross profit and margin % by item.'));body.append(marginBtn);const commBtn=button('Drop-off commissions (Access Point / HAL)',()=>showDropoffCommission(),'rh-choice','parcels');commBtn.id='rh-choice-dropoff-commission';commBtn.append(el('small','Reconcile UPS Access Point, FedEx HAL, USPS and DHL drop-offs & returns with configurable per-package payout rates.'));body.append(commBtn);const choices=[['Shipping sales & costs','See postage income, saved carrier costs and amounts that need review.',openShipping,'truck'],['Carrier bills','Owner: compare imported carrier invoice charges with saved shipments.',()=>document.dispatchEvent(new CustomEvent('shipsimple:carrier-billing-open')),'document'],['Bookkeeping exports','Prepare the existing records for your bookkeeper.',openBookkeeping,'document'],['Mailbox reports & tools','Open mailbox rentals, renewals and customer records.',openMailbox,'mailbox']];for(const[label,copy,action,picture]of choices){if(!action)continue;const b=button(label,()=>{dialog.close();action();},'rh-choice',picture);b.append(el('small',copy));body.append(b);}say('These open the store’s existing protected tools.');}
+ async function showDropoffCommission(){
+  if(busy||!permitted())return;
+  view='dropoff-commission';report=null;title.textContent='Drop-off commissions';
+  body.replaceChildren(back());
+  const todayVal=meta?.today||new Date().toISOString().slice(0,10);
+  const fromVal=todayVal.slice(0,8)+'01',toVal=todayVal;
+  const form=el('form',undefined,'rh-controls');form.id='rh-comm-controls';
+  const grid=el('div',undefined,'rh-filter-grid');
+  const fromF=field('From','rh-comm-from','date'),toF=field('Through','rh-comm-to','date');
+  fromF.input.value=fromVal;toF.input.value=toVal;fromF.input.required=toF.input.required=true;
+  const upsF=field('UPS rate ($/pkg)','rh-comm-ups','number');upsF.input.step='0.05';upsF.input.min='0';upsF.input.value='1.00';
+  const fedexF=field('FedEx rate ($/pkg)','rh-comm-fedex','number');fedexF.input.step='0.05';fedexF.input.min='0';fedexF.input.value='1.00';
+  const uspsF=field('USPS rate ($/pkg)','rh-comm-usps','number');uspsF.input.step='0.05';uspsF.input.min='0';uspsF.input.value='0.50';
+  const dhlF=field('DHL rate ($/pkg)','rh-comm-dhl','number');dhlF.input.step='0.05';dhlF.input.min='0';dhlF.input.value='1.00';
+  grid.append(fromF.wrap,toF.wrap,upsF.wrap,fedexF.wrap,uspsF.wrap,dhlF.wrap);
+  form.append(grid);
+  const rateParams=extra=>{
+    const p=new URLSearchParams({
+      from:fromF.input.value,
+      to:toF.input.value,
+      rate_ups:String(Math.round((Number(upsF.input.value)||0)*100)),
+      rate_fedex:String(Math.round((Number(fedexF.input.value)||0)*100)),
+      rate_usps:String(Math.round((Number(uspsF.input.value)||0)*100)),
+      rate_dhl:String(Math.round((Number(dhlF.input.value)||0)*100)),
+      ...extra
+    });
+    return p;
+  };
+  const actions=el('div',undefined,'rh-actions');
+  const viewBtn=button('Reconcile commissions',()=>{},'rh-primary','chart');viewBtn.type='submit';viewBtn.id='rh-comm-view';
+  const csvBtn=button('Download commission CSV',()=>run(async token=>{
+    const value=await api('/api/reports/dropoff-commission?'+rateParams({format:'csv'}),undefined,'GET',{signal:controller?.signal});
+    if(!current(token))return;
+    if(url)URL.revokeObjectURL(url);
+    url=URL.createObjectURL(new Blob([value.csv],{type:'text/csv;charset=utf-8'}));
+    const link=el('a');link.href=url;link.download=value.filename;document.body.append(link);link.click();link.remove();
+    say('Drop-off commission CSV downloaded.');
+  }),'','download');csvBtn.id='rh-comm-download';csvBtn.disabled=true;
+  actions.append(viewBtn,csvBtn);form.append(actions);
+  const result=el('section');result.id='rh-results';
+  const loadComm=()=>run(async token=>{
+    const data=await api('/api/reports/dropoff-commission?'+rateParams({}),undefined,'GET',{signal:controller?.signal});
+    if(!current(token))return;
+    report=data;csvBtn.disabled=false;
+    result.replaceChildren();
+    result.append(el('h3','Carrier drop-off & Access Point reconciliation','rh-result-title'),el('p',`${data.filters.from} through ${data.filters.to} · ${data.timeZone}`,'rh-result-scope'));
+    const s=data.summary,strip=el('div',undefined,'rh-totals');
+    const pkgCard=el('div',undefined,'rh-total');pkgCard.append(el('span','Total drop-off & return packages'),el('strong',number(s.totalPackages)));
+    const splitCard=el('div',undefined,'rh-total');splitCard.append(el('span','Drop-offs / Prepaid returns'),el('strong',`${number(s.totalDropoffPackages)} / ${number(s.totalReturnPackages)}`));
+    const handedCard=el('div',undefined,'rh-total');handedCard.append(el('span','Handed off to carrier'),el('strong',`${number(s.totalHandedOverPackages)} (${number(s.totalInStorePackages)} in store)`));
+    strip.append(pkgCard,splitCard,handedCard,total('Estimated carrier payout',s.totalEstimatedPayoutCents));
+    result.append(strip);
+    result.append(table(
+      ['Carrier','Program','Drop-offs','Returns','Total pkgs','Handed off','Rate / pkg','Est. payout'],
+      data.rows.map(r=>[r.carrierName,r.program,number(r.dropoffPackages),number(r.returnPackages),number(r.totalPackages),number(r.handedOverPackages),money(r.rateCents),money(r.estimatedPayoutCents)])
+    ));
+    if(data.daily?.length){
+      result.append(el('h4','Daily package volume','rh-result-title'));
+      result.append(table(
+        ['Date','UPS','FedEx','USPS','DHL','Total pkgs','Est. payout'],
+        data.daily.map(d=>[d.date,number(d.ups),number(d.fedex),number(d.usps),number(d.dhl),number(d.totalPackages),money(d.estimatedPayoutCents)])
+      ));
+    }else{
+      result.append(el('div','No drop-offs or prepaid returns recorded for these dates yet.','rh-empty'));
+    }
+    const details=el('details',undefined,'rh-details');details.append(el('summary','How drop-off commissions are reconciled'));for(const note of data.notices||[])details.append(el('p',note));result.append(details);
+    say('Drop-off commission reconciliation ready.');
+  });
+  form.addEventListener('submit',event=>{event.preventDefault();if(form.reportValidity())loadComm();});
+  body.append(form,result);
+  await loadComm();
+ }
  async function showMargin(){
   if(busy||!permitted())return;
   view='margin';report=null;title.textContent='Gross margin & COGS';

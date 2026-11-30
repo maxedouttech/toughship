@@ -1,4 +1,4 @@
-SHIPSIMPLE 2.49.0 — WINDOWS QUICK START
+SHIPSIMPLE 2.50.0 — WINDOWS QUICK START
 
    The separate Stripe demo includes a simulated reader for register sales,
    receipts and refunds. Open Start ShipSimple Stripe Demo.cmd in the demo
@@ -6,9 +6,10 @@ SHIPSIMPLE 2.49.0 — WINDOWS QUICK START
    > Items & payments > Stripe Terminal > Try a test payment.
 
 1. Put ShipSimple on the PC
-   Extract the whole ShipSimple-Windows-2.49.0.zip into a permanent folder.
-   Open Start ShipSimple.cmd from that folder. Use the same Windows account
-   each day. Keep the complete folder; do not run from inside the ZIP.
+   Extract the whole ShipSimple-Windows-2.50.0.zip into a permanent folder.
+   Open windows\ShipSimple.exe (native System Tray app) or Start ShipSimple.cmd
+   from that folder. Use the same Windows account each day. Keep the complete
+   folder; do not run from inside the ZIP.
 
 2. Choose the right setup
    FIRST PC FOR A NEW STORE: choose “Set up our first register”. Enter the

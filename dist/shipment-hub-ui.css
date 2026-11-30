@@ -875,11 +875,215 @@
       display: none;
     }
   }
+
+  /* Live Carrier Tracking Pills & Exception Tab */
+  #shipment-hub-dialog .nx-track-pill {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 750;
+    letter-spacing: 0.01em;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-soft);
+    color: var(--ui-muted);
+    width: fit-content;
+  }
+  #shipment-hub-dialog .nx-track-delivered {
+    background: color-mix(in srgb, #15803d 14%, var(--ui-surface));
+    border-color: color-mix(in srgb, #15803d 35%, var(--ui-border));
+    color: #15803d;
+  }
+  #shipment-hub-dialog .nx-track-out_for_delivery {
+    background: color-mix(in srgb, #0f766e 15%, var(--ui-surface));
+    border-color: color-mix(in srgb, #0f766e 38%, var(--ui-border));
+    color: #0f766e;
+  }
+  #shipment-hub-dialog .nx-track-in_transit {
+    background: color-mix(in srgb, #1d4ed8 12%, var(--ui-surface));
+    border-color: color-mix(in srgb, #1d4ed8 32%, var(--ui-border));
+    color: #1d4ed8;
+  }
+  #shipment-hub-dialog .nx-track-exception {
+    background: color-mix(in srgb, #dc2626 15%, var(--ui-surface));
+    border-color: color-mix(in srgb, #dc2626 42%, var(--ui-border));
+    color: #b91c1c;
+  }
+  #shipment-hub-dialog .nx-tab-exception .nx-tab-count {
+    background: #dc2626;
+    color: #fff;
+  }
+
+  /* End-of-Day Carrier Handover Manifest Dialog */
+  #nx-manifest-dialog {
+    width: min(940px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    border: 1px solid var(--ui-border);
+    border-radius: 16px;
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    overflow: hidden;
+  }
+  #nx-manifest-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  #nx-manifest-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(4px);
+  }
+  #nx-manifest-dialog .nx-manifest-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--ui-border);
+    background: var(--ui-soft);
+  }
+  #nx-manifest-dialog .nx-manifest-bar h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  #nx-manifest-dialog .nx-manifest-actions {
+    display: flex;
+    gap: 8px;
+  }
+  #nx-manifest-dialog .nx-manifest-sheet {
+    padding: 24px;
+    overflow: auto;
+    background: #fff;
+    color: #0f172a;
+  }
+  #nx-manifest-dialog .nx-ms-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #0f172a;
+    margin-bottom: 20px;
+  }
+  #nx-manifest-dialog .nx-ms-store {
+    margin: 0 0 4px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0d7c66;
+  }
+  #nx-manifest-dialog .nx-ms-head h3 {
+    margin: 0 0 6px;
+    font-size: 22px;
+  }
+  #nx-manifest-dialog .nx-ms-meta {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+  }
+  #nx-manifest-dialog .nx-ms-totals {
+    text-align: right;
+  }
+  #nx-manifest-dialog .nx-ms-big {
+    font-size: 24px;
+    font-weight: 850;
+  }
+  #nx-manifest-dialog .nx-ms-small {
+    font-size: 12.5px;
+    color: #475569;
+  }
+  #nx-manifest-dialog .nx-ms-group {
+    margin-bottom: 26px;
+    break-inside: avoid;
+  }
+  #nx-manifest-dialog .nx-ms-group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  #nx-manifest-dialog .nx-ms-group-head h4 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+  }
+  #nx-manifest-dialog .nx-ms-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  #nx-manifest-dialog .nx-ms-table th,
+  #nx-manifest-dialog .nx-ms-table td {
+    padding: 7px 9px;
+    border: 1px solid #cbd5e1;
+    text-align: left;
+  }
+  #nx-manifest-dialog .nx-ms-table th {
+    background: #f1f5f9;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  #nx-manifest-dialog .nx-ms-check {
+    width: 28px;
+    text-align: center;
+    font-size: 15px;
+  }
+  #nx-manifest-dialog .nx-ms-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+  #nx-manifest-dialog .nx-ms-signoff {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding-top: 10px;
+    font-size: 12.5px;
+    color: #1e293b;
+  }
+  #nx-manifest-dialog .nx-ms-empty {
+    padding: 28px;
+    text-align: center;
+    color: #475569;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+  }
 }
 
 @media print {
   #shipment-hub-dialog,
   .cs-hub-open {
     display: none !important;
+  }
+  body:not([data-printing-manifest="true"]) #nx-manifest-dialog {
+    display: none !important;
+  }
+  body[data-printing-manifest="true"] > *:not(#nx-manifest-dialog) {
+    display: none !important;
+  }
+  body[data-printing-manifest="true"] #nx-manifest-dialog {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+  body[data-printing-manifest="true"] #nx-manifest-dialog .no-print {
+    display: none !important;
+  }
+  body[data-printing-manifest="true"] #nx-manifest-dialog .nx-manifest-sheet {
+    padding: 0 !important;
+    overflow: visible !important;
   }
 }
