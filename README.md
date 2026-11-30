@@ -1,6 +1,10 @@
-# ShipSimple 2.52.0 — Windows pack-and-ship counter
+# ShipSimple 2.53.0 — Windows pack-and-ship counter
 
 ShipSimple runs locally on Windows 11. Shared registers use one store record while each keeps its own printer and cash drawer. Check the version-specific validation report for tested behavior and remaining real-store acceptance.
+
+Version 2.53.0 completes the full retail pack-and-ship counter suite with two capstone tools:
+1. **Freight / LTL & Custom Crating Calculator** (`dist/freight-crating-core.mjs`, `dist/freight-crating-ui.mjs`, `dist/freight-crating-ui.css`): automatic 18-tier **NMFC density freight class** lookup (`Class 50–500`), custom wood crate & ISPM-15 export / museum-foam crating lumber + labor estimator, LTL accessorials (liftgate pickup/delivery, residential, inside delivery), oversize/overweight warnings, and a clean print-isolated Freight & Crating Work Order (`All tools → Shipping & returns → Freight & custom crating` or `Ctrl+K`).
+2. **End-of-Shift Z-Report & Cash Drawer Denomination Counter** (`dist/z-report-core.mjs`, `dist/z-report-ui.mjs`, `dist/z-report-ui.css`): integer-cent bill & coin drawer counter paired with today’s live register sales/tax/payment totals, instant **Balanced / Over / Short** variance badges, opening-float deduction for **Net Cash Deposit to Safe**, and a printable closeout Z-Report with cashier & manager sign-off lines (`All tools → Register & stock → End-of-shift Z-report`, Reports Hub, or `Alt+7`). See the [2.53.0 feature guide](docs/Counter-Features-2.53.0.md) and [validation report](docs/Validation-Report-2.53.0.md).
 
 Version 2.52.0 adds three major **International Shipping, Analytics & Customer Communication** upgrades:
 1. **International HS Tariff Code Helper & Printable Commercial Invoice** (`dist/hs-tariff-core.mjs`, `dist/customs-invoice-ui.mjs`, `dist/customs-invoice-ui.css`): 40+ offline 6-digit Harmonized System / Schedule B codes with instant keyword lookup, lithium-battery & restricted-item cautions, destination country de minimis duty previews (CA, MX, UK, EU, AU, JP), multi-line customs editor, and a clean print-isolated Commercial Invoice with shipper declaration & signature block.

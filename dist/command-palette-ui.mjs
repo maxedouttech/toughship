@@ -19,6 +19,8 @@ export function initCommandPalette({
   openCustomsInvoice,
   openAnalytics,
   openPickupAlerts,
+  openFreightCrating,
+  openZReport,
   openRegister,
   openBackups,
   announce
@@ -53,9 +55,11 @@ export function initCommandPalette({
     { id: 'pickup', group: 'Shipping', label: 'Carrier pickup checklist', keywords: 'driver handover scan pickup', shortcut: '', iconName: 'truck', run: clickId('station-pickups') },
     { id: 'claims', group: 'Shipping', label: 'Carrier Claims Manager (damage / loss)', keywords: 'claim damaged lost insurance reimbursement deadline', shortcut: 'Alt+5', iconName: 'shield', run: () => openClaims?.() },
     { id: 'customs-invoice', group: 'Shipping', label: 'Commercial Invoice & HS Tariff Helper', keywords: 'international customs hs tariff schedule b duty invoice export', shortcut: '', iconName: 'document', run: () => openCustomsInvoice?.() },
+    { id: 'freight-crating', group: 'Shipping', label: 'Freight / LTL & Custom Crating Calculator', keywords: 'freight ltl pallet crate nmfc class density oversize lumber', shortcut: '', iconName: 'truck', run: () => openFreightCrating?.() },
     { id: 'address-confirm', group: 'Shipping', label: 'Send delivery address to customer display', keywords: 'verify signature monitor confirm address', shortcut: '', iconName: 'check', run: clickId('send-address-confirm') },
     { id: 'history', group: 'Shipping', label: 'Saved shipments & label reprints', keywords: 'history reprint void tracking', shortcut: '', iconName: 'history', run: clickId('station-history') },
     { id: 'register', group: 'Register & Customers', label: 'Open Register POS', keywords: 'pos checkout pay cash card cart', shortcut: 'Alt+3', iconName: 'register', run: () => openRegister?.() || clickId('station-register')() },
+    { id: 'z-report', group: 'Register & Customers', label: 'End-of-Shift Z-Report & Cash Drawer Counter', keywords: 'z report closeout cash drawer bills coins over short safe deposit', shortcut: 'Alt+7', iconName: 'register', run: () => openZReport?.() },
     { id: 'customers', group: 'Register & Customers', label: 'Customer accounts & A/R billing', keywords: 'customers invoice aging account house', shortcut: '', iconName: 'customers', run: clickId('station-customers') },
     { id: 'mailboxes', group: 'Register & Customers', label: 'Mailboxes & incoming packages', keywords: 'cmra mailbox hold pickup mail', shortcut: '', iconName: 'mailbox', run: clickId('station-mail-services') },
     { id: 'pickup-alerts', group: 'Register & Customers', label: 'Customer Pickup & Hold Alert Center', keywords: 'sms email notify alert arrival hold overdue mailbox', shortcut: '', iconName: 'mailbox', run: () => openPickupAlerts?.() },
@@ -222,7 +226,7 @@ export function initCommandPalette({
     }
     if (e.altKey && !e.ctrlKey && !e.metaKey) {
       const k = e.key.toLowerCase();
-      const shortcutMap = { '1': 'ship', '2': 'hub', '3': 'register', '4': 'dropoff', '5': 'claims', '6': 'analytics', 'b': 'box-fitter' };
+      const shortcutMap = { '1': 'ship', '2': 'hub', '3': 'register', '4': 'dropoff', '5': 'claims', '6': 'analytics', '7': 'z-report', 'b': 'box-fitter' };
       const targetId = shortcutMap[k];
       if (targetId) {
         e.preventDefault();

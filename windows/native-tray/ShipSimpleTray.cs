@@ -22,7 +22,7 @@ namespace ShipSimpleTray
     {
         private const string RunRegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string RunValueName = "ShipSimple";
-        private const string TrayVersion = "2.52.0";
+        private const string TrayVersion = "2.53.0";
 
         [STAThread]
         private static int Main(string[] args)

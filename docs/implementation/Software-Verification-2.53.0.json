@@ -1,0 +1,27 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "2.53.0",
+  "recordedAtUtc": "2026-11-30T05:56:00.0000000Z",
+  "scope": "Complete retail pack-and-ship capstone: Freight/LTL & Custom Crating NMFC Calculator and End-of-Shift Z-Report & Cash Drawer Denomination Counter",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 32,
+      "pass": 32,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "note": "capstone-253, analytics-customs-252, retail-power-251, production-readiness-250, shipment-hub, ui-design-pass, practice, and phase4-features suites."
+  },
+  "browser": {
+    "assertions": 0,
+    "passed": 0,
+    "main": 0,
+    "controlled": 0,
+    "suites": []
+  }
+}
