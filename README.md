@@ -1,6 +1,8 @@
-# ShipSimple 2.48.0 — Windows pack-and-ship counter
+# ShipSimple 2.49.0 — Windows pack-and-ship counter
 
 ShipSimple runs locally on Windows 11. Shared registers use one store record while each keeps its own printer and cash drawer. Check the version-specific validation report for tested behavior and remaining real-store acceptance.
+
+Version 2.49.0 overhauls **Practice Mode & Interactive Training** (`dist/practice-coach-tooltips.mjs`, `dist/practice-lessons-ui.mjs`, `dist/practice-lessons-ui.css`, `dist/practice-ui.css`): fixes the flexbox height bug where the Practice Guide blocked the Register workspace (`flex: 0 0 auto` + slim compact/expandable coach ribbon), adds a live **Spotlight & Real-Scenario Tooltip Engine** that highlights the exact next button/field across both the 5 interactive lessons and the end-to-end shipping counter walkthrough with *"At the real counter"* tips, and keeps hints toggleable and 100% non-blocking inside every dialog. See the [2.49.0 feature guide](docs/Counter-Features-2.49.0.md) and [validation report](docs/Validation-Report-2.49.0.md).
 
 Version 2.48.0 introduces **Shipment Hub** — an EasyPost Nexus-inspired unified fulfillment command center (`GET /api/operations/shipment-hub`, `dist/shipment-hub-ui.mjs`) that brings every outbound shipment, prepaid return, carrier drop-off, customer hold, and unpaid shipping cart into one scannable master-detail workspace with live pipeline KPI cards (*Needs Action*, *Ready for Carrier* with per-carrier box counts, *Customer Holds*, *Completed Today*), carrier/stage/type filters, instant tracking search, 5-step visual fulfillment timelines, 1-click inline box check-in, copyable tracking numbers, and formula-safe CSV export. See the [2.48.0 feature guide](docs/Counter-Features-2.48.0.md) and [validation report](docs/Validation-Report-2.48.0.md).
 

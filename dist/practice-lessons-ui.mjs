@@ -1,41 +1,145 @@
 import {icon} from './counter-icons.mjs';
 import {PRACTICE_LESSONS} from './practice-lessons-core.mjs';
 import {privateViewIdentity,privateViewAllowed} from './private-view-scope.mjs';
+import {initPracticeTooltips} from './practice-coach-tooltips.mjs';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 export function initPracticeLessons({api,getContext,banner,openRegister,openMail,refreshContext=async()=>{},announce=()=>{}}){
   const css=el('link');css.rel='stylesheet';css.href=new URL('./practice-lessons-ui.css',import.meta.url).href;document.head.append(css);
   const shelf=el('section',undefined,'pl-shelf');shelf.id='practice-lessons';shelf.setAttribute('aria-label','Short practice lessons');banner.after(shelf);
   const coach=el('section',undefined,'pl-coach');coach.id='practice-lesson-coach';coach.setAttribute('aria-label','Current practice lesson');
   const launcher=el('section',undefined,'pl-launcher');launcher.id='practice-lesson-launcher';launcher.setAttribute('aria-label','Resume practice guidance');let launcherSignature='';
-  let model=null,armed=false,busy=false,epoch=0,identity=null,rendered='',lastDialog=null,stopped=false,nextRead=0,activeRead=0;
+  let model=null,armed=false,busy=false,minimized=false,epoch=0,identity=null,rendered='',lastDialog=null,stopped=false,nextRead=0,activeRead=0;
   const allowed=()=>!!getContext()?.state?.staff?.current&&privateViewAllowed(getContext()?.state,{capability:'counter'})&&document.body.dataset.staffEntryRequired!=='true';
   const key=()=>privateViewIdentity(getContext()?.state),current=(seq,binding)=>!stopped&&seq===epoch&&binding===key()&&allowed();
   const button=(text,fn,id)=>{const b=el('button',text,'secondary-button');b.type='button';if(id)b.id=id;b.addEventListener('click',fn);return b;};
-  function renderLauncher(){const signature=JSON.stringify([identity,model?.progress.active,busy]);if(signature===launcherSignature)return;launcherSignature=signature;launcher.replaceChildren(el('strong','Practice guidance is paused'));if(model?.progress.active){const resume=button('Continue this practice lesson',()=>command('resume',model.progress.active),'practice-lesson-resume');resume.disabled=busy;launcher.append(resume);}const choices=el('details');choices.append(el('summary','Choose a practice lesson'));for(const lesson of PRACTICE_LESSONS){const choice=button(lesson.title,()=>command(model?.progress.active===lesson.id?'resume':'start',lesson.id));choice.dataset.practiceLesson=lesson.id;choice.disabled=busy||!model;choices.append(choice);}launcher.append(choices);}
-  function position(){const dialogs=[...document.querySelectorAll('#register-dialog[open],#ms-dialog[open]')],target=lastDialog?.open?lastDialog:dialogs.at(-1),parent=target||banner;if(!allowed()){coach.remove();launcher.remove();return;}
-    const heading=target?.querySelector(':scope > .dialog-heading,:scope > .ms-heading');if(!armed||!model?.progress.active){coach.remove();if(target){renderLauncher();if(launcher.parentElement!==target){if(heading)heading.after(launcher);else target.prepend(launcher);}}else launcher.remove();return;}launcher.remove();
-    if(coach.parentElement!==parent){if(heading)heading.after(coach);else parent.prepend(coach);}coach.style.setProperty('--pl-heading-height',(heading?.offsetHeight||0)+'px');const next=coach.querySelector('#practice-lesson-open'),action=model.progress.action;if(next)next.hidden=!!target&&(['register','new-sale'].includes(action)&&target.id==='register-dialog'&&!!document.getElementById('register-search'));const stopButton=coach.querySelector('#practice-lesson-stop');if(stopButton?.disabled)stopButton.disabled=false;const fill=coach.querySelector('#practice-lesson-fill');if(fill)fill.hidden=!document.querySelector(model.progress.active==='package'?'#ms-receive-tracking':'#ms-lease-name');}
+  const tooltips=initPracticeTooltips({getProgress:()=>armed?model?.progress:null,isAllowed:allowed});
 
-  function renderShelf(){shelf.replaceChildren();const heading=el('div',undefined,'pl-shelf-title');heading.append(icon('help',28),el('h2','Try a short practice lesson'));shelf.append(heading,el('p',allowed()?'Pick one task. The next instruction stays with you inside the Register or Mailboxes.':'Sign in with the practice employee PIN to try a lesson.','field-hint'));const cards=el('div',undefined,'pl-cards');
-    for(const lesson of PRACTICE_LESSONS){const done=model?.progress.done.includes(lesson.id),resume=model?.progress.active===lesson.id&&!done,b=button('',()=>command(resume?'resume':'start',lesson.id),'practice-lesson-'+lesson.id);b.append(icon(done?'check':lesson.icon,25),el('span',(resume?'Continue: ':done?'Try again: ':'')+lesson.title),el('small',lesson.time));b.disabled=busy||!allowed();cards.append(b);}shelf.append(cards);}
-  function maskReply(){epoch++;activeRead=0;busy=false;armed=false;model=null;rendered='';launcherSignature='';coach.remove();launcher.remove();renderShelf();void refreshContext({invalidateQuotes:false}).catch(()=>{});}
+  function renderLauncher(){
+    const signature=JSON.stringify([identity,model?.progress.active,busy,tooltips.isEnabled()]);
+    if(signature===launcherSignature)return;
+    launcherSignature=signature;
+    launcher.replaceChildren(el('strong','Practice mode'));
+    if(model?.progress.active){
+      const resume=button('Continue this practice lesson',()=>command('resume',model.progress.active),'practice-lesson-resume');
+      resume.disabled=busy;
+      launcher.append(resume);
+    }
+    const hintToggle=button(tooltips.isEnabled()?'Hints: On':'Hints: Off',()=>{tooltips.setEnabled(!tooltips.isEnabled());launcherSignature='';renderLauncher();},'practice-hints-toggle-paused');
+    launcher.append(hintToggle);
+    const choices=el('details');
+    choices.append(el('summary','Choose a practice lesson'));
+    for(const lesson of PRACTICE_LESSONS){
+      const choice=button(lesson.title,()=>command(model?.progress.active===lesson.id?'resume':'start',lesson.id));
+      choice.dataset.practiceLesson=lesson.id;
+      choice.disabled=busy||!model;
+      choices.append(choice);
+    }
+    launcher.append(choices);
+  }
+
+  function position(){
+    const dialogs=[...document.querySelectorAll('#register-dialog[open],#ms-dialog[open]')],target=lastDialog?.open?lastDialog:dialogs.at(-1),parent=target||banner;
+    if(!allowed()){coach.remove();launcher.remove();tooltips.update();return;}
+    const heading=target?.querySelector(':scope > .dialog-heading,:scope > .ms-heading');
+    if(!armed||!model?.progress.active){
+      coach.remove();
+      if(target){
+        renderLauncher();
+        if(launcher.parentElement!==target){if(heading)heading.after(launcher);else target.prepend(launcher);}
+      }else launcher.remove();
+      tooltips.update();
+      return;
+    }
+    launcher.remove();
+    if(coach.parentElement!==parent){if(heading)heading.after(coach);else parent.prepend(coach);}
+    coach.classList.toggle('is-in-dialog',!!target);
+    coach.classList.toggle('is-minimized',minimized&&!!target);
+    coach.style.setProperty('--pl-heading-height',(heading?.offsetHeight||0)+'px');
+    const next=coach.querySelector('#practice-lesson-open'),action=model.progress.action;
+    if(next)next.hidden=!!target&&(['register','new-sale'].includes(action)&&target.id==='register-dialog'&&!!document.getElementById('register-search'));
+    const stopButton=coach.querySelector('#practice-lesson-stop');if(stopButton?.disabled)stopButton.disabled=false;
+    const fill=coach.querySelector('#practice-lesson-fill');if(fill)fill.hidden=!document.querySelector(model.progress.active==='package'?'#ms-receive-tracking':'#ms-lease-name');
+    tooltips.update();
+  }
+
+  function renderShelf(){
+    shelf.replaceChildren();
+    const doneCount=(model?.progress.done||[]).length;
+    const heading=el('div',undefined,'pl-shelf-title');
+    heading.append(icon('practice',24),el('h2','Interactive practice lessons'));
+    if(allowed()){
+      const progressBadge=el('span',`${doneCount} of ${PRACTICE_LESSONS.length} completed`,'pl-progress-pill');
+      const hintBtn=button(tooltips.isEnabled()?'Walkthrough hints: On':'Walkthrough hints: Off',()=>{tooltips.setEnabled(!tooltips.isEnabled());renderShelf();},'practice-shelf-hints');
+      heading.append(progressBadge,hintBtn);
+    }
+    shelf.append(heading,el('p',allowed()?'Pick a real-world counter scenario below, or try a practice shipment. Live hints highlight each button and stay out of your way inside Register and Mailboxes.':'Sign in with the practice employee PIN to try a guided lesson.','field-hint'));
+    const cards=el('div',undefined,'pl-cards');
+    for(const lesson of PRACTICE_LESSONS){
+      const done=model?.progress.done.includes(lesson.id),resume=model?.progress.active===lesson.id&&!done;
+      const b=button('',()=>command(resume?'resume':'start',lesson.id),'practice-lesson-'+lesson.id);
+      if(done)b.classList.add('is-done');
+      if(resume)b.classList.add('is-active');
+      b.append(icon(done?'check':lesson.icon,22),el('span',(resume?'Continue: ':done?'Try again: ':'')+lesson.title),el('small',lesson.time));
+      b.disabled=busy||!allowed();
+      cards.append(b);
+    }
+    shelf.append(cards);
+  }
+
+  function maskReply(){epoch++;activeRead=0;busy=false;armed=false;minimized=false;model=null;rendered='';launcherSignature='';coach.remove();launcher.remove();renderShelf();tooltips.update();void refreshContext({invalidateQuotes:false}).catch(()=>{});}
   async function verifyReply(value,seq,binding){const fresh=await api('/api/staff/state',undefined,'GET');if(!current(seq,binding))return false;const local=getContext()?.state?.staff,viewer=value?.viewer,p=fresh?.current;if(!viewer||!p||p.id!==viewer.id||p.signInKey!==viewer.signInKey||p.role!==viewer.role||(fresh.permissionPolicy?.revision??null)!==viewer.policyRevision||local?.current?.id!==viewer.id||local.current.signInKey!==viewer.signInKey||local.current.role!==viewer.role||(local.permissionPolicy?.revision??null)!==viewer.policyRevision){maskReply();return false;}return true;}
-  function sampleFill(){const values=model?.progress.active==='package'?{'ms-receive-tracking':model.samples.trackingNumber,'ms-receive-carrier':'ups','ms-receive-name':'Sample Customer','ms-receive-phone':'2095550111','ms-receive-shelf':'PRACTICE A1'}:{'ms-lease-mailbox':model.samples.mailboxId,'ms-lease-name':'Sample Customer','ms-lease-phone':'2095550111','ms-lease-address':'10 Sample Lane, Modesto CA 95354'};let count=0;for(const[id,value]of Object.entries(values)){const n=document.getElementById(id);if(n&&!n.disabled&&!n.readOnly){n.value=value;n.dispatchEvent(new Event('input',{bubbles:true}));n.dispatchEvent(new Event('change',{bubbles:true}));count++;}}announce(count?'Sample text filled. Review the form and choose any required sample confirmations yourself.':'Open the receive or rental form first.');}
+  function sampleFill(){const values=model?.progress.active==='package'?{'ms-receive-tracking':model.samples.trackingNumber,'ms-receive-carrier':'ups','ms-receive-name':'Sample Customer','ms-receive-phone':'2095550111','ms-receive-shelf':'PRACTICE A1'}:{'ms-lease-mailbox':model.samples.mailboxId,'ms-lease-name':'Sample Customer','ms-lease-phone':'2095550111','ms-lease-address':'10 Sample Lane, Modesto CA 95354'};let count=0;for(const[id,value]of Object.entries(values)){const n=document.getElementById(id);if(n&&!n.disabled&&!n.readOnly){n.value=value;n.dispatchEvent(new Event('input',{bubbles:true}));n.dispatchEvent(new Event('change',{bubbles:true}));count++;}}announce(count?'Sample text filled. Review the form and choose any required sample confirmations yourself.':'Open the receive or rental form first.');tooltips.update();}
   async function openTask(action){if(!allowed()||!model)return;if(document.querySelector('#register-dialog[aria-busy="true"],#ms-dialog[aria-busy="true"]')){announce('Wait for the current practice save before opening another task.');return;}const p=model.progress;if(action==='confirm-closed'){if(document.getElementById('register-dialog')?.open){announce('Use Close at the top of the Register first. Your sale stays saved.');return;}return command('closed');}if(action==='resume-sale')return openRegister?.({cartId:p.unfinishedCartId});if(action==='new-sale')return openRegister?.({newSale:true});if(action==='register')return openRegister?.(p.active==='cash'&&p.cashCartId?{cartId:p.cashCartId}:{newSale:true});if(action==='packages')return openMail?.(p.packageId?{packageId:p.packageId}:{});if(action==='mailboxes')return openMail?.(p.leaseId?{leaseId:p.leaseId}:{tab:'mailboxes'});}
-  function renderCoach(){const p=model?.progress;if(!armed||!p?.active){coach.remove();return;}const signature=JSON.stringify([p,model.samples,busy]);if(signature===rendered){position();return;}rendered=signature;coach.replaceChildren();const heading=el('div',undefined,'pl-coach-heading'),title=el('div',undefined,'pl-coach-title');title.append(icon(p.complete?'check':p.icon,28),el('strong',p.title),el('span',p.complete?'Practice complete':'Practice only','pl-badge'));const close=button('Stop lesson',()=>{const old=model;armed=false;epoch++;activeRead=0;busy=false;coach.remove();renderShelf();if(old&&allowed()){const seq=epoch,binding=key();void api('/api/practice/lessons',{action:'stop',expectedRevision:old.progress.revision}).catch(()=>{}).finally(()=>{if(current(seq,binding))void refresh();});}},'practice-lesson-stop');heading.append(title,close);coach.append(heading);const instruction=el('p',p.instruction,'pl-instruction');instruction.id='practice-lesson-instruction';instruction.setAttribute('role','status');coach.append(instruction);
+
+  function renderCoach(){
+    const p=model?.progress;
+    if(!armed||!p?.active){coach.remove();tooltips.update();return;}
+    const signature=JSON.stringify([p,model.samples,busy,minimized,tooltips.isEnabled()]);
+    if(signature===rendered){position();return;}
+    rendered=signature;
+    coach.replaceChildren();
+    const heading=el('div',undefined,'pl-coach-heading'),title=el('div',undefined,'pl-coach-title');
+    title.append(icon(p.complete?'check':p.icon,22),el('strong',p.title),el('span',p.complete?'Practice complete':'Practice only','pl-badge'));
+
+    const controls=el('div',undefined,'pl-coach-controls');
+    const hintBtn=button(tooltips.isEnabled()?'Hints: On':'Hints: Off',()=>{tooltips.setEnabled(!tooltips.isEnabled());rendered='';renderCoach();},'practice-lesson-hints');
+    const compactBtn=button(minimized?'Expand guide':'Compact',()=>{minimized=!minimized;rendered='';renderCoach();},'practice-lesson-toggle-size');
+    const close=button('Stop lesson',()=>{const old=model;armed=false;minimized=false;epoch++;activeRead=0;busy=false;coach.remove();renderShelf();tooltips.update();if(old&&allowed()){const seq=epoch,binding=key();void api('/api/practice/lessons',{action:'stop',expectedRevision:old.progress.revision}).catch(()=>{}).finally(()=>{if(current(seq,binding))void refresh();});}},'practice-lesson-stop');
+    controls.append(hintBtn,compactBtn,close);
+    heading.append(title,controls);
+    coach.append(heading);
+
+    const instruction=el('p',p.instruction,'pl-instruction');
+    instruction.id='practice-lesson-instruction';
+    instruction.setAttribute('role','status');
+    coach.append(instruction);
+
+    const detailsWrap=el('div',undefined,'pl-coach-body');
     const actions=el('div',undefined,'pl-actions'),labels={register:'Open the Register','new-sale':'Start a sample sale','resume-sale':'Reopen my original sample sale','confirm-closed':'I closed it — continue',packages:p.packageId?'Open my sample package':'Open Incoming packages',mailboxes:p.leaseId?'Open my sample rental':'Open Mailboxes'};
-    if(p.action){const next=button(labels[p.action],()=>openTask(p.action).catch(error=>announce(error.message)),'practice-lesson-open');next.disabled=busy;actions.append(next);}
+    if(p.action){const next=button(labels[p.action],()=>openTask(p.action).catch(error=>announce(error.message)),'practice-lesson-open');next.classList.add('primary-button');next.disabled=busy;actions.append(next);}
     if(['items','cash'].includes(p.active)){actions.append(el('span','Practice tape $1.00 + Practice marker $2.00','pl-example'));if(p.active==='cash')actions.append(button('Start another sample sale',()=>openRegister?.({newSale:true}),'practice-lesson-new-sale'));}
     if(p.active==='package'||p.active==='mailbox'){const fill=button('Fill sample text',sampleFill,'practice-lesson-fill');fill.disabled=busy;actions.append(fill,el('span',p.active==='package'?'Tracking: '+model.samples.trackingNumber+' · Sample Customer · Shelf PRACTICE A1':'Sample mailbox 101 · $5.00 a month · Sample Customer','pl-example'));}
-    coach.append(actions);if(p.action==='confirm-closed')coach.append(el('p','This navigation step is confirmed by you. It is not a physical equipment check.','field-hint'));
-    if(p.active==='mailbox')coach.append(el('p','Sample paperwork only. Practice does not verify identity documents or certify mailbox compliance.','field-hint'));
-    const more=el('details',undefined,'pl-more');more.append(el('summary','Choose another lesson'));for(const lesson of PRACTICE_LESSONS){const b=button(lesson.title,()=>command(model?.progress.active===lesson.id?'resume':'start',lesson.id));b.disabled=busy;more.append(b);}const disclosures=el('div',undefined,'pl-disclosures');if(['items','cash','unfinished'].includes(p.active)){const codes=el('details',undefined,'pl-more');codes.append(el('summary','Sample barcodes to type or scan'),el('p','PRACTICE-TAPE · $1.00   |   PRACTICE-MARKER · $2.00','pl-example'));disclosures.append(codes);}disclosures.append(more);coach.append(disclosures);position();}
-  function syncIdentity(){const next=key();if(next!==identity||!allowed()){if(identity!==next||armed||model){identity=next;epoch++;activeRead=0;armed=false;model=null;busy=false;rendered='';launcherSignature='';coach.remove();launcher.remove();renderShelf();}return false;}return true;}
+    if(actions.childElementCount)detailsWrap.append(actions);
+    if(p.action==='confirm-closed')detailsWrap.append(el('p','This navigation step is confirmed by you. It is not a physical equipment check.','field-hint'));
+    if(p.active==='mailbox')detailsWrap.append(el('p','Sample paperwork only. Practice does not verify identity documents or certify mailbox compliance.','field-hint'));
+    const more=el('details',undefined,'pl-more');more.append(el('summary','Choose another lesson'));
+    for(const lesson of PRACTICE_LESSONS){const b=button(lesson.title,()=>command(model?.progress.active===lesson.id?'resume':'start',lesson.id));b.disabled=busy;more.append(b);}
+    const disclosures=el('div',undefined,'pl-disclosures');
+    if(['items','cash','unfinished'].includes(p.active)){const codes=el('details',undefined,'pl-more');codes.append(el('summary','Sample barcodes to type or scan'),el('p','PRACTICE-TAPE · $1.00   |   PRACTICE-MARKER · $2.00','pl-example'));disclosures.append(codes);}
+    disclosures.append(more);
+    detailsWrap.append(disclosures);
+    coach.append(detailsWrap);
+    position();
+  }
+
+  function syncIdentity(){const next=key();if(next!==identity||!allowed()){if(identity!==next||armed||model){identity=next;epoch++;activeRead=0;armed=false;minimized=false;model=null;busy=false;rendered='';launcherSignature='';coach.remove();launcher.remove();renderShelf();tooltips.update();}return false;}return true;}
   async function refresh(){if(stopped||!allowed()||busy||activeRead)return;syncIdentity();const seq=epoch,binding=key(),read=++nextRead;activeRead=read;try{const value=await api('/api/practice/lessons',undefined,'GET');if(!current(seq,binding)||activeRead!==read||!await verifyReply(value,seq,binding)||activeRead!==read)return;const changed=JSON.stringify(model)!==JSON.stringify(value);model=value;if(changed){renderShelf();renderCoach();position();}}catch(error){if(current(seq,binding)&&activeRead===read){if([401,403].includes(error.status)||error.code?.startsWith('STAFF_'))maskReply();else announce(error.message);}}finally{if(activeRead===read)activeRead=0;}}
 
-  async function command(action,lessonId){if(!allowed()||busy)return;activeRead=0;const seq=epoch,binding=key();busy=true;renderShelf();renderCoach();try{{const latest=await api('/api/practice/lessons',undefined,'GET');if(!current(seq,binding)||!await verifyReply(latest,seq,binding))return;model=latest;}const value=await api('/api/practice/lessons',{action,...(lessonId?{lessonId}:{}),expectedRevision:model.progress.revision});if(!current(seq,binding)||!await verifyReply(value,seq,binding))return;model=value;armed=true;rendered='';}catch(error){if(current(seq,binding)){if([401,403].includes(error.status)||error.code?.startsWith('STAFF_'))maskReply();else{model=null;announce(error.message);}}}finally{if(current(seq,binding)){busy=false;renderShelf();renderCoach();if(!model)void refresh();}}}
+  async function command(action,lessonId){if(!allowed()||busy)return;activeRead=0;const seq=epoch,binding=key();busy=true;renderShelf();renderCoach();try{{const latest=await api('/api/practice/lessons',undefined,'GET');if(!current(seq,binding)||!await verifyReply(latest,seq,binding))return;model=latest;}const value=await api('/api/practice/lessons',{action,...(lessonId?{lessonId}:{}),expectedRevision:model.progress.revision});if(!current(seq,binding)||!await verifyReply(value,seq,binding))return;model=value;armed=true;minimized=false;rendered='';tooltips.resetDismissed();}catch(error){if(current(seq,binding)){if([401,403].includes(error.status)||error.code?.startsWith('STAFF_'))maskReply();else{model=null;announce(error.message);}}}finally{if(current(seq,binding)){busy=false;renderShelf();renderCoach();if(!model)void refresh();}}}
   const changed=()=>{syncIdentity();position();if(allowed())void refresh();};for(const name of ['shipsimple:state','shipsimple:staff','shipsimple:manager'])document.addEventListener(name,changed);
   const toggled=event=>{if(event.target?.matches?.('#register-dialog,#ms-dialog')&&event.target.open)lastDialog=event.target;syncIdentity();position();};document.addEventListener('toggle',toggled,true);
-  const observer=new MutationObserver(()=>{syncIdentity();position();if(allowed()&&!model)void refresh();});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','disabled','data-staff-entry-required']});const timer=setInterval(()=>{syncIdentity();position();if(armed||!model)void refresh();},800);identity=key();renderShelf();void refresh();window.addEventListener('resize',position);
-  return {stop(){stopped=true;epoch++;clearInterval(timer);observer.disconnect();coach.remove();launcher.remove();for(const name of ['shipsimple:state','shipsimple:staff','shipsimple:manager'])document.removeEventListener(name,changed);document.removeEventListener('toggle',toggled,true);window.removeEventListener('resize',position);}};
+  const observer=new MutationObserver(()=>{syncIdentity();position();if(allowed()&&!model)void refresh();});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','disabled','data-staff-entry-required','data-counter-step']});
+  const timer=setInterval(()=>{syncIdentity();if(armed||!model)void refresh();},800);
+  identity=key();renderShelf();void refresh();window.addEventListener('resize',position);
+  return {stop(){stopped=true;epoch++;clearInterval(timer);observer.disconnect();tooltips.stop();coach.remove();launcher.remove();for(const name of ['shipsimple:state','shipsimple:staff','shipsimple:manager'])document.removeEventListener(name,changed);document.removeEventListener('toggle',toggled,true);window.removeEventListener('resize',position);}};
 }

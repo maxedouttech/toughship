@@ -1,0 +1,27 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "2.49.0",
+  "recordedAtUtc": "2026-11-30T02:16:00.0000000Z",
+  "scope": "Local release build with non-blocking Practice Coach, live contextual spotlight tooltips, preflight integrity checks, and Practice/UI/Hub Node test suites",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 28,
+      "pass": 28,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "note": "Practice isolation, lesson state machine, paired TLS practice, non-blocking coach CSS, Shipment Hub, and WCAG UI design checks."
+  },
+  "browser": {
+    "assertions": 0,
+    "passed": 0,
+    "main": 0,
+    "controlled": 0,
+    "suites": []
+  }
+}

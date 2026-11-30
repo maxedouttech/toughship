@@ -48,6 +48,22 @@ test('counter-icons.css and mark.svg stay offline-safe and print-safe', async ()
   assert.doesNotMatch(mark, /<script|javascript:|https?:\/\/(?!www\.w3\.org\/2000\/svg)/i);
 });
 
+test('practice-lessons-ui.css keeps coach non-blocking (flex: 0 0 auto) with spotlight and tooltip print safety', async () => {
+  const css = await readFile(new URL('../dist/practice-lessons-ui.css', import.meta.url), 'utf8');
+  let depth = 0;
+  for (const ch of css) {
+    if (ch === '{') depth++;
+    else if (ch === '}') depth--;
+    assert.ok(depth >= 0);
+  }
+  assert.equal(depth, 0);
+  assert.match(css, /\.pl-coach\s*\{[\s\S]*flex:\s*0 0 auto/);
+  assert.doesNotMatch(css, /\.pl-coach\s*\{[^}]*flex-basis:\s*100%/);
+  assert.match(css, /\.pl-spotlight-target/);
+  assert.match(css, /\.pl-tooltip/);
+  assert.match(css, /@media print[\s\S]*\.pl-tooltip/);
+});
+
 test('all 5 store accents in light and dark modes maintain distinct surfaces and WCAG >= 4.5:1 contrast', () => {
   const hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
   const mix = (a, pct, b) => a.map((v, i) => Math.round((v * pct + b[i] * (100 - pct)) / 100));

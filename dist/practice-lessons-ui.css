@@ -1,7 +1,367 @@
-.pl-shelf{margin:0 0 24px;padding:22px;border:1px solid var(--border,#cbd9d4);border-radius:16px;background:var(--surface,#fff)}.pl-shelf-title,.pl-coach-heading,.pl-coach-title,.pl-actions{display:flex;gap:12px;align-items:center}.pl-shelf-title h2{margin:0;font-size:24px}.pl-shelf>p{margin:10px 0 18px}.pl-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.pl-cards button{display:grid;grid-template-columns:28px 1fr;gap:8px 12px;text-align:left;align-items:center;min-height:92px;padding:16px;white-space:normal;line-height:1.35}.pl-cards small{grid-column:2;color:var(--muted,#526760);font-size:14px;font-weight:500}.pl-coach{position:sticky;top:var(--pl-heading-height,0);z-index:3;padding:16px 20px;margin:0 0 18px;border:2px solid var(--accent,#1a7370);border-radius:12px;background:var(--surface,#fff);color:var(--ink,#203b39);box-shadow:0 4px 16px #163a3010;flex-basis:100%;width:100%;box-sizing:border-box}.practice-banner>.pl-coach{position:static;margin:10px 0 0}.pl-coach-heading{justify-content:space-between;align-items:flex-start}.pl-coach-title{flex-wrap:wrap;min-width:0}.pl-coach-title strong{font-size:20px;line-height:1.3}.pl-badge{font-size:12px;border-radius:99px;padding:4px 9px;background:var(--paper,#e4f0eb);font-weight:800}.pl-instruction{font-size:18px;line-height:1.5;max-width:1000px;margin:12px 0}.pl-actions{flex-wrap:wrap}.pl-actions button,.pl-coach-heading>button{min-height:44px}.pl-example{font-size:14px;line-height:1.5}.pl-more{margin-top:12px}.pl-more summary{font-size:14px;cursor:pointer;font-weight:750}.pl-more button{margin:10px 10px 0 0;min-height:42px}.pl-coach .field-hint{margin:10px 0 0}.pl-coach[hidden]{display:none!important}@media(max-width:760px){.pl-shelf{padding:16px}.pl-cards{grid-template-columns:1fr 1fr}.pl-coach{padding:12px}.pl-coach-title strong{font-size:18px}.pl-instruction{font-size:17px}.pl-badge{display:none}.pl-coach-heading>button{white-space:nowrap;flex-shrink:0}}@media(max-width:460px){.pl-cards{grid-template-columns:1fr}.pl-shelf-title h2{font-size:21px}}@media print{.pl-shelf,.pl-coach{display:none!important}}
+/* Non-blocking Practice Coach, sleek dialog ribbon, spotlight ring, and real-scenario tooltips */
+@media screen {
+  .pl-shelf {
+    margin: 0 0 18px;
+    padding: 18px 20px;
+    border: 1px solid var(--ui-border, #cbd9d4);
+    border-radius: 16px;
+    background: var(--ui-surface, #fff);
+    box-shadow: var(--ss-shadow-xs);
+  }
+  .pl-shelf-title,
+  .pl-coach-heading,
+  .pl-coach-title,
+  .pl-coach-controls,
+  .pl-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .pl-shelf-title {
+    flex-wrap: wrap;
+  }
+  .pl-shelf-title h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .pl-progress-pill {
+    margin-left: auto;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ui-primary, #176e70) 12%, var(--ui-surface, #fff));
+    color: var(--ui-primary, #176e70);
+    font-size: 13px;
+    font-weight: 750;
+  }
+  .pl-shelf > p {
+    margin: 6px 0 14px;
+    font-size: 14px;
+    color: var(--ui-muted, #526760);
+  }
+  .pl-cards {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .pl-cards button {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 4px 10px;
+    text-align: left;
+    align-items: center;
+    min-height: 76px;
+    padding: 12px 14px;
+    white-space: normal;
+    line-height: 1.3;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+  .pl-cards button.is-done {
+    border-color: color-mix(in srgb, #18865d 45%, var(--ui-border, #cbd9d4)) !important;
+    background: color-mix(in srgb, #18865d 7%, var(--ui-surface, #fff)) !important;
+  }
+  .pl-cards button.is-active {
+    border-color: var(--ui-primary, #176e70) !important;
+    box-shadow: 0 0 0 1px var(--ui-primary, #176e70);
+  }
+  .pl-cards small {
+    grid-column: 2;
+    color: var(--ui-muted, #526760);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
 
-body .pl-coach{padding:12px 16px;margin-bottom:12px}body .pl-coach .pl-instruction{margin:8px 0;font-size:17px;line-height:1.45}body .pl-coach .pl-more{margin-top:8px}body .pl-coach button{font-size:15px;padding:8px 12px;min-height:44px}body .pl-coach .pl-actions:has(>button:not([hidden])){min-height:44px}
+  /* CRITICAL: flex: 0 0 auto (NEVER flex-basis: 100%) so Register and Mailboxes keep full usable height! */
+  .pl-coach {
+    flex: 0 0 auto !important;
+    position: relative;
+    z-index: 3;
+    padding: 10px 16px;
+    margin: 0 0 12px;
+    border: 1px solid color-mix(in srgb, var(--ui-primary, #176e70) 45%, var(--ui-border, #cbd9d4));
+    border-left: 4px solid var(--ui-primary, #176e70);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--ui-primary, #176e70) 6%, var(--ui-surface, #fff));
+    color: var(--ui-text, #203b39);
+    box-shadow: var(--ss-shadow-xs);
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .pl-coach.is-in-dialog {
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border-width: 0 0 1px 0 !important;
+    border-left: 4px solid var(--ui-primary, #176e70) !important;
+    padding: 8px 18px !important;
+    max-height: 175px;
+    overflow: auto;
+  }
+  .pl-coach.is-minimized .pl-coach-body,
+  .pl-coach.is-minimized .pl-instruction {
+    display: none;
+  }
+  .practice-banner > .pl-coach {
+    position: static;
+    margin: 10px 0 0;
+  }
+  .pl-coach-heading {
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  .pl-coach-title {
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: 8px;
+  }
+  .pl-coach-title strong {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  .pl-coach-controls {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pl-badge {
+    font-size: 11.5px;
+    border-radius: 999px;
+    padding: 2px 9px;
+    background: color-mix(in srgb, var(--ui-primary, #176e70) 14%, var(--ui-surface, #fff));
+    color: var(--ui-primary, #176e70);
+    font-weight: 750;
+  }
+  .pl-instruction {
+    font-size: 14.5px;
+    line-height: 1.4;
+    max-width: 1000px;
+    margin: 5px 0 6px;
+  }
+  .pl-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .pl-coach button {
+    font-size: 13.5px;
+    padding: 6px 12px;
+    min-height: 44px;
+  }
+  .pl-example {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ui-muted, #526760);
+  }
+  .pl-disclosures {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-top: 4px;
+  }
+  .pl-more {
+    margin: 0;
+  }
+  .pl-more summary {
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 700;
+    min-height: 36px;
+    padding: 4px 8px !important;
+  }
+  .pl-more button {
+    margin: 6px 8px 0 0;
+    min-height: 44px;
+  }
+  .pl-disclosures > .pl-more[open] {
+    flex-basis: 100%;
+  }
+  .pl-coach .field-hint {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+  }
+  .pl-coach[hidden] {
+    display: none !important;
+  }
 
-.pl-launcher{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 16px;margin:0 0 12px;background:var(--paper,#edf2ef);border:1px solid var(--border,#cbd9d4);border-radius:10px}.pl-launcher strong,.pl-launcher summary{font-size:15px}.pl-launcher button{min-height:44px;font-size:15px}.pl-launcher details[open]{flex-basis:100%}.pl-launcher details button{margin:8px 8px 0 0}@media print{.pl-launcher{display:none!important}}
+  /* Slim non-blocking paused bar inside Register/Mailboxes */
+  .pl-launcher {
+    flex: 0 0 auto !important;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 6px 18px;
+    margin: 0;
+    background: var(--ui-soft, #edf2ef);
+    border-bottom: 1px solid var(--ui-border, #cbd9d4);
+    font-size: 13.5px;
+  }
+  .pl-launcher strong,
+  .pl-launcher summary {
+    font-size: 13.5px;
+  }
+  .pl-launcher button {
+    min-height: 44px;
+    padding: 6px 11px;
+    font-size: 13.5px;
+  }
+  .pl-launcher details {
+    margin: 0;
+  }
+  .pl-launcher details summary {
+    min-height: 44px;
+    padding: 6px 10px !important;
+  }
+  .pl-launcher details[open] {
+    flex-basis: 100%;
+  }
+  .pl-launcher details button {
+    margin: 6px 8px 0 0;
+  }
 
-.pl-disclosures{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px 22px;margin-top:8px}body .pl-coach .pl-disclosures>.pl-more{margin:0}.pl-disclosures>.pl-more[open]{flex-basis:100%}
+  /* Live Target Spotlight Ring (100% click-through, never blocks interaction!) */
+  .pl-spotlight-target {
+    outline: 3px solid var(--ui-primary, #176e70) !important;
+    outline-offset: 3px !important;
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--ui-primary, #176e70) 20%, transparent) !important;
+    position: relative;
+  }
+
+  /* Floating Contextual Real-Scenario Tooltip Popover */
+  .pl-tooltip {
+    position: fixed;
+    z-index: 999;
+    max-width: min(340px, calc(100vw - 24px));
+    padding: 13px 15px;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--ui-primary, #176e70) 48%, var(--ui-border, #cbd9d4));
+    background: var(--ui-surface, #ffffff);
+    color: var(--ui-text, #16232b);
+    box-shadow: 0 14px 36px rgba(10, 24, 32, 0.22), 0 2px 8px rgba(10, 24, 32, 0.1);
+    pointer-events: auto;
+  }
+  .pl-tooltip[hidden] {
+    display: none !important;
+  }
+  .pl-tooltip::before {
+    content: '';
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    background: var(--ui-surface, #ffffff);
+    border-left: 1px solid color-mix(in srgb, var(--ui-primary, #176e70) 48%, var(--ui-border, #cbd9d4));
+    border-top: 1px solid color-mix(in srgb, var(--ui-primary, #176e70) 48%, var(--ui-border, #cbd9d4));
+    transform: rotate(45deg);
+  }
+  .pl-tooltip[data-arrow='top']::before {
+    top: -6px;
+    left: 22px;
+  }
+  .pl-tooltip[data-arrow='bottom']::before {
+    bottom: -6px;
+    left: 22px;
+    transform: rotate(225deg);
+  }
+  .pl-tooltip[data-arrow='left']::before {
+    left: -6px;
+    top: 20px;
+    transform: rotate(-45deg);
+  }
+  .pl-tooltip[data-arrow='none']::before {
+    display: none;
+  }
+  .pl-tip-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .pl-tip-step {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ui-primary, #176e70);
+  }
+  .pl-tip-dismiss {
+    min-height: 28px !important;
+    padding: 3px 9px !important;
+    font-size: 12px !important;
+    font-weight: 700;
+    border-radius: 999px !important;
+    border: 1px solid var(--ui-border, #cbd9d4) !important;
+    background: var(--ui-soft, #f3f6f7) !important;
+    color: var(--ui-muted, #526760) !important;
+    cursor: pointer;
+  }
+  .pl-tip-title {
+    display: block;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.3;
+    margin: 0 0 4px;
+    color: var(--ui-text, #16232b);
+  }
+  .pl-tip-body {
+    margin: 0 0 9px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--ui-text, #16232b);
+  }
+  .pl-tip-real {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--ui-primary, #176e70) 8%, var(--ui-soft, #f4f7f8));
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--ui-muted, #4f616b);
+  }
+  .pl-tip-real > .ss-icon {
+    margin: 2px 0 0;
+    flex: none;
+    color: var(--ui-primary, #176e70);
+  }
+
+  @media (max-width: 1120px) {
+    .pl-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 760px) {
+    .pl-shelf {
+      padding: 14px;
+    }
+    .pl-cards {
+      grid-template-columns: 1fr 1fr;
+    }
+    .pl-badge {
+      display: none;
+    }
+    .pl-coach-heading > .pl-coach-controls {
+      width: 100%;
+    }
+  }
+  @media (max-width: 460px) {
+    .pl-cards {
+      grid-template-columns: 1fr;
+    }
+    .pl-shelf-title h2 {
+      font-size: 18px;
+    }
+  }
+}
+
+@media print {
+  .pl-shelf,
+  .pl-coach,
+  .pl-launcher,
+  .pl-tooltip {
+    display: none !important;
+  }
+}
