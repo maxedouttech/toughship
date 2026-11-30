@@ -10,6 +10,28 @@
     print-color-adjust: exact !important;
   }
 
+  /* Clear screen canvas background (:root --paper #f6f7f2 & dark theme) so empty space below printed content stays pure white */
+  html,
+  :root,
+  html[data-counter-theme="dark"],
+  body,
+  body.counter-station,
+  body.counter-station.cs-shell,
+  html[data-counter-theme="dark"] body.counter-station,
+  html[data-counter-theme="dark"] body.counter-station.cs-shell {
+    --paper: #ffffff !important;
+    --white: #ffffff !important;
+    --surface: #ffffff !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+  }
+  dialog::backdrop {
+    display: none !important;
+    background: transparent !important;
+  }
+
   /* Prevent orphaned headings & split table rows across every printed document */
   h1, h2, h3, h4 {
     break-after: avoid;

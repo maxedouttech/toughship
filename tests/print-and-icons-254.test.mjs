@@ -42,6 +42,7 @@ test('Unified print-documents.css is linked from index.html, balanced, offline-s
   }
   assert.equal(depth, 0, 'Unbalanced braces in print-documents.css');
   assert.match(css, /@media print/);
+  assert.match(css, /:root[\s\S]*background:\s*#ffffff\s*!important/);
   assert.match(css, /table-header-group/);
   assert.match(css, /@page shipsimpleDocument/);
   assert.match(css, /@page shipsimpleThermal80/);
