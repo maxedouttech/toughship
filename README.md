@@ -1,6 +1,8 @@
-# ShipSimple 2.53.0 — Windows pack-and-ship counter
+# ShipSimple 2.54.0 — Windows pack-and-ship counter
 
 ShipSimple runs locally on Windows 11. Shared registers use one store record while each keeps its own printer and cash drawer. Check the version-specific validation report for tested behavior and remaining real-store acceptance.
+
+Version 2.54.0 fixes the **Shipment Hub & Command Palette startup bug** (replaced invalid `icon('print')` / `'shipping'` / `'returns'` / `'desktop'` references with valid exported icons and added an automated whole-`dist/` icon integrity check in `tests/print-and-icons-254.test.mjs`) and introduces a **Unified Professional Printout System** (`dist/print-documents.css` + upgraded print templates across Register Receipts, Customer Shipping Receipts, Drop-Off Custody Receipts, Batch Drop-Off Receipts, 4 × 6 Packing Bench Work Slips, Customer Invoices & A/R Statements, Reports Hub Landscape Reports, End-of-Day Carrier Handover Manifests, Customer Quote Sheets, International Commercial Invoices, Freight/Crating Work Orders, and Letter/80mm Thermal Z-Reports). See the [2.54.0 feature guide](docs/Counter-Features-2.54.0.md) and [validation report](docs/Validation-Report-2.54.0.md).
 
 Version 2.53.0 completes the full retail pack-and-ship counter suite with two capstone tools:
 1. **Freight / LTL & Custom Crating Calculator** (`dist/freight-crating-core.mjs`, `dist/freight-crating-ui.mjs`, `dist/freight-crating-ui.css`): automatic 18-tier **NMFC density freight class** lookup (`Class 50–500`), custom wood crate & ISPM-15 export / museum-foam crating lumber + labor estimator, LTL accessorials (liftgate pickup/delivery, residential, inside delivery), oversize/overweight warnings, and a clean print-isolated Freight & Crating Work Order (`All tools → Shipping & returns → Freight & custom crating` or `Ctrl+K`).

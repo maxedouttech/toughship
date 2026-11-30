@@ -54,6 +54,9 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
   brand.append(badge, titleWrap);
 
   const actions = el('div', undefined, 'zr-actions');
+  const paperSel = el('select', undefined, 'zr-paper-sel');
+  paperSel.setAttribute('aria-label', 'Z-Report paper size');
+  paperSel.append(new Option('Letter (8.5 × 11")', 'letter'), new Option('Thermal receipt (80mm)', 'thermal'));
   const resetBtn = el('button', 'Clear count', 'secondary-button');
   resetBtn.type = 'button';
   const printBtn = el('button', 'Print Z-Report', 'primary-button');
@@ -61,7 +64,7 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
   const closeBtn = el('button', 'Back to counter', 'secondary-button');
   closeBtn.type = 'button';
   closeBtn.addEventListener('click', () => dialog.close());
-  actions.append(resetBtn, printBtn, closeBtn);
+  actions.append(paperSel, resetBtn, printBtn, closeBtn);
   header.append(brand, actions);
 
   const workspace = el('div', undefined, 'zr-workspace');
@@ -190,11 +193,22 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
 
     const nonZero = calc.lines.filter(l => l.qty > 0);
     if (nonZero.length) {
-      const mini = el('p', 'Count breakdown: ' + nonZero.map(l => `${l.qty}×${l.label.split(' ')[0]}`).join(', '), 'zr-breakdown');
-      drawerSec.append(mini);
+      const denomTbl = el('table', undefined, 'zr-denom-table');
+      const dth = el('thead');
+      const dhr = el('tr');
+      for (const h of ['Denomination', 'Qty', 'Subtotal']) dhr.append(el('th', h));
+      dth.append(dhr);
+      const dtb = el('tbody');
+      for (const l of nonZero) {
+        const tr = el('tr');
+        tr.append(el('td', l.label), el('td', String(l.qty), 'zr-num'), el('td', money(l.subtotalCents), 'zr-num'));
+        dtb.append(tr);
+      }
+      denomTbl.append(dth, dtb);
+      drawerSec.append(denomTbl);
     }
     if (noteIn.value.trim()) {
-      drawerSec.append(el('p', `Note: ${noteIn.value.trim()}`, 'zr-breakdown'));
+      drawerSec.append(el('p', `Shift Note: ${noteIn.value.trim()}`, 'zr-breakdown'));
     }
     sheet.append(drawerSec);
 
@@ -217,8 +231,10 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
   });
   printBtn.addEventListener('click', () => {
     document.body.dataset.printingZreport = 'true';
+    document.body.dataset.zreportPaper = paperSel.value;
     const cleanup = () => {
       delete document.body.dataset.printingZreport;
+      delete document.body.dataset.zreportPaper;
       window.removeEventListener('afterprint', cleanup);
     };
     window.addEventListener('afterprint', cleanup);

@@ -236,7 +236,11 @@ export function initCustomsInvoiceUI({ getContext = () => ({}), announce } = {})
 
     const head = el('header', undefined, 'ci-inv-head');
     const left = el('div');
-    left.append(el('p', parties.businessName, 'ci-inv-store'), el('h3', 'COMMERCIAL INVOICE'));
+    left.append(
+      el('p', parties.businessName, 'ci-inv-store'),
+      el('h3', 'COMMERCIAL INVOICE'),
+      el('p', 'Print 3 signed copies and attach in exterior customs pouch · Country of Export: United States', 'ci-inv-copy-note')
+    );
     const right = el('div', undefined, 'ci-inv-meta');
     right.append(
       el('div', `Invoice #: ${invoiceNumber}`),

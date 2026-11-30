@@ -151,10 +151,19 @@ export function initFreightCratingUI({ getContext = () => ({}), announce } = {})
 
     const settings = getContext()?.state?.settings || {};
     const storeName = settings.businessName || 'ShipSimple Counter';
+    const storeLine = [
+      settings.origin?.streetLines?.[0],
+      [settings.origin?.city, settings.origin?.state, settings.origin?.postalCode].filter(Boolean).join(', '),
+      settings.origin?.contact?.phone
+    ].filter(Boolean).join(' · ');
 
     const head = el('header', undefined, 'fc-doc-head');
     const left = el('div');
-    left.append(el('p', storeName, 'fc-doc-store'), el('h3', 'Freight & Custom Crating Estimate'));
+    left.append(
+      el('p', storeName, 'fc-doc-store'),
+      el('h3', 'Freight & Custom Crating Work Order')
+    );
+    if (storeLine) left.append(el('p', storeLine, 'fc-note'));
     const right = el('div', undefined, 'fc-class-pill');
     right.append(el('span', 'NMFC EST. CLASS'), el('strong', `Class ${calc.freightClass}`));
     head.append(left, right);
@@ -195,7 +204,12 @@ export function initFreightCratingUI({ getContext = () => ({}), announce } = {})
     for (const w of calc.warnings) {
       sheet.append(el('p', `Notice: ${w}`, 'fc-warn'));
     }
-    sheet.append(tbl, el('p', `${calc.freightClassLabel}. Final LTL carrier rate is confirmed upon dispatch booking and official pallet scale verification.`, 'fc-note'));
+    const approval = el('div', undefined, 'fc-approval');
+    approval.append(
+      el('div', 'Customer Approval Signature: __________________________'),
+      el('div', 'Date: ____________   Deposit Collected: $___________')
+    );
+    sheet.append(tbl, el('p', `${calc.freightClassLabel}. Final LTL carrier rate is confirmed upon dispatch booking and official pallet scale verification.`, 'fc-note'), approval);
   }
 
   for (const ctrl of [custIn, itemDescIn, destIn, lenIn, widIn, hgtIn, wtIn, styleSel, laborRateIn, linehaulIn, markupIn, lgPick.cb, lgDel.cb, resDel.cb, inDel.cb]) {

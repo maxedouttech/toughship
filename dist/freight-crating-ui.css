@@ -70,6 +70,11 @@
   #freight-crating-dialog .fc-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
   #freight-crating-dialog .fc-total-row td { background: #ecfdf5; font-weight: 850; font-size: 15px; }
   #freight-crating-dialog .fc-note { margin: 0; font-size: 12px; color: #475569; }
+  #freight-crating-dialog .fc-approval {
+    display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px;
+    margin-top: 18px; padding: 14px 12px; border: 1px solid #94a3b8; border-radius: 8px;
+    background: #f8fafc; font-size: 12.5px; font-weight: 600; color: #0f172a;
+  }
   @media (max-width: 1020px) {
     #freight-crating-dialog .fc-workspace { grid-template-columns: 1fr; overflow: auto; }
     #freight-crating-dialog .fc-grid4 { grid-template-columns: 1fr 1fr; }

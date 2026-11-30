@@ -45,13 +45,13 @@ export function initCommandPalette({
   };
 
   const commands = [
-    { id: 'ship', group: 'Shipping', label: 'New shipment', keywords: 'ship package label create quote', shortcut: 'Alt+1', iconName: 'shipping', run: () => { clickId('station-new-shipment')(); document.getElementById('counter-sender-name')?.focus({ preventScroll: true }); } },
+    { id: 'ship', group: 'Shipping', label: 'New shipment', keywords: 'ship package label create quote', shortcut: 'Alt+1', iconName: 'parcel', run: () => { clickId('station-new-shipment')(); document.getElementById('counter-sender-name')?.focus({ preventScroll: true }); } },
     { id: 'hub', group: 'Shipping', label: 'Open Shipment Hub', keywords: 'nexus all shipments board status tracking ready', shortcut: 'Alt+2', iconName: 'compare', run: () => openShipmentHub?.() },
-    { id: 'manifest', group: 'Shipping', label: 'Print End-of-Day Carrier Manifest', keywords: 'eod handover scan closeout driver manifest', shortcut: '', iconName: 'print', run: async () => { if (await openShipmentHub?.()) setTimeout(() => document.getElementById('nx-print-manifest')?.click(), 220); } },
+    { id: 'manifest', group: 'Shipping', label: 'Print End-of-Day Carrier Manifest', keywords: 'eod handover scan closeout driver manifest', shortcut: '', iconName: 'printer', run: async () => { if (await openShipmentHub?.()) setTimeout(() => document.getElementById('nx-print-manifest')?.click(), 220); } },
     { id: 'box-fitter', group: 'Shipping', label: 'Smart Box Fitter & DIM weight optimizer', keywords: 'box size fit dimensions dim surcharge packing', shortcut: 'Alt+B', iconName: 'packing', run: () => openBoxFitter?.() },
     { id: 'quote-sheet', group: 'Shipping', label: 'Print / copy customer quote sheet', keywords: 'estimate compare prices print customer quote', shortcut: '', iconName: 'document', run: () => openQuoteSheet?.() },
     { id: 'dropoff', group: 'Shipping', label: 'Batch carrier drop-off intake', keywords: 'dropoff ups fedex usps dhl prepaid receipt', shortcut: 'Alt+4', iconName: 'parcels', run: clickId('station-dropoffs') },
-    { id: 'return', group: 'Shipping', label: 'Receive prepaid return / QR code', keywords: 'amazon return qr label', shortcut: '', iconName: 'returns', run: clickId('station-returns') },
+    { id: 'return', group: 'Shipping', label: 'Receive prepaid return / QR code', keywords: 'amazon return qr label', shortcut: '', iconName: 'return', run: clickId('station-returns') },
     { id: 'pickup', group: 'Shipping', label: 'Carrier pickup checklist', keywords: 'driver handover scan pickup', shortcut: '', iconName: 'truck', run: clickId('station-pickups') },
     { id: 'claims', group: 'Shipping', label: 'Carrier Claims Manager (damage / loss)', keywords: 'claim damaged lost insurance reimbursement deadline', shortcut: 'Alt+5', iconName: 'shield', run: () => openClaims?.() },
     { id: 'customs-invoice', group: 'Shipping', label: 'Commercial Invoice & HS Tariff Helper', keywords: 'international customs hs tariff schedule b duty invoice export', shortcut: '', iconName: 'document', run: () => openCustomsInvoice?.() },
@@ -63,7 +63,7 @@ export function initCommandPalette({
     { id: 'customers', group: 'Register & Customers', label: 'Customer accounts & A/R billing', keywords: 'customers invoice aging account house', shortcut: '', iconName: 'customers', run: clickId('station-customers') },
     { id: 'mailboxes', group: 'Register & Customers', label: 'Mailboxes & incoming packages', keywords: 'cmra mailbox hold pickup mail', shortcut: '', iconName: 'mailbox', run: clickId('station-mail-services') },
     { id: 'pickup-alerts', group: 'Register & Customers', label: 'Customer Pickup & Hold Alert Center', keywords: 'sms email notify alert arrival hold overdue mailbox', shortcut: '', iconName: 'mailbox', run: () => openPickupAlerts?.() },
-    { id: 'display', group: 'Register & Customers', label: 'Open Customer Display monitor window', keywords: 'second screen pole display monitor', shortcut: '', iconName: 'desktop', run: () => { window.open('./customer-display.html', 'shipsimple-customer-display'); } },
+    { id: 'display', group: 'Register & Customers', label: 'Open Customer Display monitor window', keywords: 'second screen pole display monitor', shortcut: '', iconName: 'eye', run: () => { window.open('./customer-display.html', 'shipsimple-customer-display'); } },
     { id: 'analytics', group: 'Management', label: 'Store Analytics Dashboard (Revenue & Peak Hours)', keywords: 'analytics dashboard chart trend carrier share heatmap peak hours', shortcut: 'Alt+6', iconName: 'chart', run: () => openAnalytics?.() },
     { id: 'reports', group: 'Management', label: 'Reports Hub & Drop-off Commissions', keywords: 'sales cogs margin commissions access point hal', shortcut: '', iconName: 'chart', run: clickId('station-reports') },
     { id: 'backups', group: 'Management', label: 'Back up store records (USB / cloud)', keywords: 'backup restore usb onedrive encrypted', shortcut: '', iconName: 'backup', run: () => openBackups?.() },

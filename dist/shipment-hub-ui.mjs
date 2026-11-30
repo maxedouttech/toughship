@@ -113,7 +113,7 @@ export function initShipmentHubUI({
   const manifestBtn = btn('End-of-day manifest', () => void openManifest(), 'nx-btn');
   manifestBtn.id = 'nx-print-manifest';
   manifestBtn.title = 'Generate a printable End-of-Day Carrier Handover Manifest for all boxes ready for pickup.';
-  manifestBtn.prepend(icon('print', 18));
+  manifestBtn.prepend(icon('printer', 18));
 
   const exportBtn = btn('Export CSV', () => exportCsv(), 'nx-btn');
   exportBtn.id = 'nx-export-csv';
@@ -230,7 +230,7 @@ export function initShipmentHubUI({
     window.print();
     setTimeout(cleanup, 2500);
   }, 'nx-btn nx-primary');
-  manifestPrintBtn.prepend(icon('print', 18));
+  manifestPrintBtn.prepend(icon('printer', 18));
   const manifestCloseBtn = btn('Close', () => manifestDialog.close(), 'nx-btn');
   manifestActions.append(manifestPrintBtn, manifestCloseBtn);
   manifestHeader.append(manifestTitle, manifestActions);
@@ -347,15 +347,27 @@ export function initShipmentHubUI({
 
   function renderManifestSheet(data) {
     manifestBody.replaceChildren();
+    const settings = context().settings || {};
+    const storeAddr = [
+      settings.origin?.streetLines?.[0],
+      [settings.origin?.city, settings.origin?.state, settings.origin?.postalCode].filter(Boolean).join(', '),
+      settings.origin?.contact?.phone
+    ].filter(Boolean).join(' · ');
+
     const top = el('header', undefined, 'nx-ms-head');
     const titleBlock = el('div');
     titleBlock.append(
-      el('p', data.businessName || 'ShipSimple Counter', 'nx-ms-store'),
-      el('h3', 'End-of-Day Carrier Handover Manifest'),
+      el('p', data.businessName || settings.businessName || 'ShipSimple Counter', 'nx-ms-store'),
+      el('h3', 'End-of-Day Carrier Handover Manifest')
+    );
+    if (storeAddr) titleBlock.append(el('p', storeAddr, 'nx-ms-addr'));
+    titleBlock.append(
       el('p', `Manifest ${data.manifestNumber} · Generated ${new Date(data.generatedAt).toLocaleString()}${data.staffName ? ` · Prepared by ${data.staffName}` : ''}`, 'nx-ms-meta')
     );
+
     const totalsBlock = el('div', undefined, 'nx-ms-totals');
     totalsBlock.append(
+      el('span', 'TOTAL STAGED', 'nx-ms-kicker'),
       el('div', `${data.totalBoxes} ${data.totalBoxes === 1 ? 'Box' : 'Boxes'}`, 'nx-ms-big'),
       el('div', `${data.totalShipments} ${data.totalShipments === 1 ? 'Shipment' : 'Shipments'} · ${data.groups.length} ${data.groups.length === 1 ? 'Carrier' : 'Carriers'}`, 'nx-ms-small')
     );
@@ -372,13 +384,13 @@ export function initShipmentHubUI({
       const sec = el('section', undefined, 'nx-ms-group');
       const gHead = el('div', undefined, 'nx-ms-group-head');
       gHead.append(
-        el('h4', group.carrierName),
-        el('span', `${group.shipmentCount} ${group.shipmentCount === 1 ? 'shipment' : 'shipments'} · ${group.boxCount} ${group.boxCount === 1 ? 'box' : 'boxes'}`)
+        el('h4', `${group.carrierName} — Pickup Handover`),
+        el('span', `${group.shipmentCount} ${group.shipmentCount === 1 ? 'shipment' : 'shipments'} · ${group.boxCount} ${group.boxCount === 1 ? 'box' : 'boxes'}`, 'nx-ms-group-pill')
       );
       const tbl = el('table', undefined, 'nx-ms-table');
       const th = el('thead');
       const htr = el('tr');
-      for (const c of ['✓', 'Tracking Number(s)', 'Customer / Destination', 'Service', 'Boxes / Weight']) {
+      for (const c of ['✓', 'Tracking Number(s)', 'Customer & Destination', 'Service', 'Boxes / Wt']) {
         htr.append(el('th', c));
       }
       th.append(htr);
@@ -387,7 +399,7 @@ export function initShipmentHubUI({
         const tr = el('tr');
         tr.append(
           el('td', '☐', 'nx-ms-check'),
-          el('td', entry.trackingNumbers.length ? entry.trackingNumbers.join(', ') : 'No tracking assigned', 'nx-ms-code'),
+          el('td', entry.trackingNumbers.length ? entry.trackingNumbers.join('\n') : 'No tracking assigned', 'nx-ms-code'),
           el('td', [entry.customerName, entry.destination].filter(Boolean).join(' → ')),
           el('td', entry.service),
           el('td', [boxesLabel(entry.boxCount), entry.weightLabel].filter(Boolean).join(' · '))
@@ -397,9 +409,9 @@ export function initShipmentHubUI({
       tbl.append(th, tb);
       const signoff = el('div', undefined, 'nx-ms-signoff');
       signoff.append(
-        el('div', 'Driver Signature: _______________________________'),
-        el('div', 'Printed Name / Route: ______________________'),
-        el('div', 'Date & Time: ___________________')
+        el('div', 'Driver Signature: ____________________________'),
+        el('div', 'Printed Name / Route #: _____________________'),
+        el('div', `Pieces Verified (${group.boxCount}): ______   Time: _________`)
       );
       sec.append(gHead, tbl, signoff);
       manifestBody.append(sec);

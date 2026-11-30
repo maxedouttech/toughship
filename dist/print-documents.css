@@ -1,0 +1,257 @@
+/* ShipSimple Unified Professional Print Document Design System
+ * Elevates receipts, manifests, estimates, invoices, work orders, Z-reports, and reports
+ * with clean typographic hierarchy, tabular numerals, repeating table headers, page-break
+ * protection, and sharp high-contrast output on laser, inkjet, and thermal printers.
+ */
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Prevent orphaned headings & split table rows across every printed document */
+  h1, h2, h3, h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  thead {
+    display: table-header-group;
+  }
+  tfoot {
+    display: table-footer-group;
+  }
+  tr, .zr-sec, .nx-ms-group, .fc-kpi-strip, .ci-party-grid, .ci-decl, .zr-signoff, .nx-ms-signoff {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* 1. Register Sales Receipts (Letter + 4x6 Thermal) */
+  #register-dialog[open] {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+    color: #0f172a !important;
+  }
+  #register-dialog[open] .register-receipt-header {
+    border-bottom: 2pt solid #0f172a !important;
+    padding-bottom: 10pt !important;
+    margin-bottom: 12pt !important;
+  }
+  #register-dialog[open] .register-receipt-header strong {
+    letter-spacing: -0.02em;
+    color: #0f172a !important;
+  }
+  #register-dialog[open] .register-receipt-lines {
+    border-collapse: collapse !important;
+    width: 100% !important;
+    margin: 10pt 0 !important;
+  }
+  #register-dialog[open] .register-receipt-lines th {
+    background: #f1f5f9 !important;
+    border-top: 1pt solid #0f172a !important;
+    border-bottom: 1pt solid #0f172a !important;
+    font-size: 9pt !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 5pt 6pt !important;
+  }
+  #register-dialog[open] .register-receipt-lines td {
+    padding: 6pt 6pt !important;
+    border-bottom: 0.5pt solid #cbd5e1 !important;
+    font-variant-numeric: tabular-nums;
+  }
+  #register-dialog[open] .register-totals {
+    margin-top: 10pt !important;
+    border-top: 1pt solid #94a3b8 !important;
+    padding-top: 8pt !important;
+  }
+  #register-dialog[open] .register-totals > div {
+    font-variant-numeric: tabular-nums;
+    padding: 3pt 0 !important;
+  }
+  #register-dialog[open] .register-totals .register-grand {
+    border-top: 2pt solid #0f172a !important;
+    border-bottom: 2pt solid #0f172a !important;
+    padding: 7pt 6pt !important;
+    margin-top: 6pt !important;
+    background: #f8fafc !important;
+  }
+
+  /* 2. Customer Shipping Receipts (#customer-receipt) */
+  body.printing-customer-receipt #customer-receipt {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+    color: #0f172a !important;
+  }
+  body.printing-customer-receipt #customer-receipt h1 {
+    font-size: 20pt;
+    font-weight: 800;
+    border-bottom: 2pt solid #0f172a;
+    padding-bottom: 6pt;
+    margin-bottom: 10pt;
+  }
+  body.printing-customer-receipt #customer-receipt .receipt-charges {
+    border-collapse: collapse;
+    margin: 12pt 0;
+  }
+  body.printing-customer-receipt #customer-receipt .receipt-charges td {
+    padding: 6pt 4pt;
+    border-bottom: 0.5pt solid #cbd5e1;
+    font-variant-numeric: tabular-nums;
+  }
+  body.printing-customer-receipt #customer-receipt .receipt-charges tr:last-child td {
+    border-top: 1.5pt solid #0f172a;
+    border-bottom: 1.5pt solid #0f172a;
+    background: #f8fafc;
+    font-weight: 800;
+    padding: 7pt 4pt;
+  }
+
+  /* 3. Drop-Off / Custody Receipts (#ops-custody-receipt) */
+  body.ops-print-custody #ops-custody-receipt {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+    color: #0f172a !important;
+  }
+  body.ops-print-custody #ops-custody-receipt table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10pt 0;
+  }
+  body.ops-print-custody #ops-custody-receipt th {
+    background: #f1f5f9 !important;
+    border-top: 1pt solid #0f172a;
+    border-bottom: 1pt solid #0f172a;
+    padding: 5pt 6pt;
+    text-align: left;
+    font-size: 9pt;
+    text-transform: uppercase;
+  }
+  body.ops-print-custody #ops-custody-receipt td {
+    padding: 6pt 6pt;
+    border-bottom: 0.5pt solid #cbd5e1;
+  }
+  body.ops-print-custody #ops-custody-receipt .ops-custody-code {
+    font-family: Consolas, 'Courier New', monospace !important;
+    font-size: 10pt;
+    letter-spacing: 0.02em;
+  }
+  body.ops-print-custody #ops-custody-receipt .ops-custody-notes {
+    margin-top: 12pt;
+    padding: 8pt 10pt;
+    border: 0.75pt solid #94a3b8;
+    border-radius: 4pt;
+    background: #f8fafc !important;
+    font-size: 8.5pt;
+    line-height: 1.45;
+  }
+
+  /* 4. Customer Account Invoices & A/R Statements (#ca-print-sheet) */
+  body.ca-printing #ca-print-sheet {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+    color: #0f172a !important;
+    line-height: 1.45;
+  }
+  body.ca-printing .ca-print-business {
+    font-size: 19pt !important;
+    font-weight: 850 !important;
+    letter-spacing: -0.02em;
+    border-bottom: 2pt solid #0f172a;
+    padding-bottom: 6pt;
+    margin-bottom: 10pt;
+  }
+  body.ca-printing .ca-facts {
+    border: 0.75pt solid #cbd5e1;
+    border-radius: 4pt;
+    padding: 8pt 10pt;
+    background: #f8fafc !important;
+    margin: 10pt 0 14pt;
+  }
+  body.ca-printing .ca-table th {
+    background: #f1f5f9 !important;
+    border-top: 1pt solid #0f172a !important;
+    border-bottom: 1pt solid #0f172a !important;
+    font-size: 9pt !important;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 6pt 6pt !important;
+  }
+  body.ca-printing .ca-table td {
+    padding: 6pt 6pt !important;
+    border-bottom: 0.5pt solid #cbd5e1 !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 5. Reports Hub Landscape Printouts */
+  html.reports-hub-print #rh-results {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+  }
+  html.reports-hub-print #rh-results .rh-print-heading {
+    border-bottom: 2pt solid #0f172a;
+    padding-bottom: 6pt;
+    margin-bottom: 12pt;
+  }
+  html.reports-hub-print #rh-results .rh-totals {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(140pt, 1fr)) !important;
+    gap: 10pt !important;
+    margin: 12pt 0 16pt !important;
+  }
+  html.reports-hub-print #rh-results .rh-total {
+    border: 0.75pt solid #cbd5e1 !important;
+    border-radius: 4pt;
+    padding: 8pt 10pt !important;
+    background: #f8fafc !important;
+  }
+  html.reports-hub-print #rh-results .rh-total span {
+    font-size: 8.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #475569 !important;
+  }
+  html.reports-hub-print #rh-results .rh-total strong {
+    font-size: 14pt;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  html.reports-hub-print #rh-results table th {
+    background: #f1f5f9 !important;
+    border-top: 1pt solid #0f172a !important;
+    border-bottom: 1pt solid #0f172a !important;
+    font-size: 8.5pt !important;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 6pt 7pt !important;
+  }
+  html.reports-hub-print #rh-results table td {
+    padding: 5.5pt 7pt !important;
+    border-bottom: 0.5pt solid #cbd5e1 !important;
+    font-variant-numeric: tabular-nums;
+  }
+  html.reports-hub-print #rh-results table tbody tr:nth-child(even) td {
+    background: #f8fafc !important;
+  }
+
+  /* 6. Dedicated Letter Page Setup for 2.50-2.53 Printout Sheets */
+  @page shipsimpleDocument {
+    size: letter portrait;
+    margin: 0.45in;
+  }
+  @page shipsimpleThermal80 {
+    size: 80mm auto;
+    margin: 3mm;
+  }
+  body[data-printing-manifest="true"],
+  body[data-printing-quote="true"],
+  body[data-printing-invoice="true"],
+  body[data-printing-freight="true"],
+  body[data-printing-zreport="true"] {
+    page: shipsimpleDocument;
+    background: #fff !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body[data-printing-zreport="true"][data-zreport-paper="thermal"] {
+    page: shipsimpleThermal80;
+  }
+}

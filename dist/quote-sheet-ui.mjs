@@ -98,7 +98,9 @@ export function initQuoteSheetUI({ getContext = () => ({}), announce } = {}) {
     const settings = getContext()?.state?.settings || {};
     const businessName = settings.businessName || settings.origin?.company || 'ShipSimple Counter';
     const storePhone = settings.origin?.contact?.phone || '';
-    const storeCityState = [settings.origin?.city, settings.origin?.state].filter(Boolean).join(', ');
+    const storeStreet = settings.origin?.streetLines?.[0] || '';
+    const storeCityState = [settings.origin?.city, settings.origin?.state, settings.origin?.postalCode].filter(Boolean).join(', ');
+    const storeAddress = [storeStreet, storeCityState].filter(Boolean).join(' · ');
     const originZip = $('origin')?.value?.trim() || settings.origin?.postalCode || '';
     const destCity = $('destinationCity')?.value?.trim() || '';
     const destState = $('destinationState')?.value?.trim() || '';
@@ -147,7 +149,9 @@ export function initQuoteSheetUI({ getContext = () => ({}), announce } = {}) {
     return {
       businessName,
       storePhone,
+      storeAddress,
       storeCityState,
+      quoteRef: `EST-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${String(new Date().getHours()).padStart(2, '0')}${String(new Date().getMinutes()).padStart(2, '0')}`,
       route,
       packageDesc,
       options,
@@ -162,12 +166,12 @@ export function initQuoteSheetUI({ getContext = () => ({}), announce } = {}) {
     left.append(
       el('p', data.businessName, 'qs-store'),
       el('h3', 'Shipping Price Estimate'),
-      el('p', [data.storeCityState, data.storePhone].filter(Boolean).join(' · '), 'qs-meta')
+      el('p', [data.storeAddress || data.storeCityState, data.storePhone].filter(Boolean).join(' · '), 'qs-meta')
     );
     const right = el('div', undefined, 'qs-date');
     right.append(
       el('strong', new Date(data.generatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })),
-      el('span', 'Valid today · USD')
+      el('span', `${data.quoteRef} · Valid today (USD)`)
     );
     head.append(left, right);
 
