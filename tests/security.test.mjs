@@ -131,3 +131,31 @@ test('JSON parsing rejects oversized, non-JSON and invalid payloads', async () =
   await assert.rejects(readJson(request('x'.repeat(65537))), error => error.status === 413);
   await assert.rejects(readJson(request('{}', {'content-length': '70000'})), error => error.status === 413);
 });
+
+test('clean owner PIN unlock skips redundant settings disk writes while still clearing failed attempts', async () => {
+  const base = createMemoryStore();
+  let updateCalls = 0;
+  const store = {
+    ...base,
+    update(...args) {
+      updateCalls++;
+      return base.update(...args);
+    },
+  };
+  const security = createSecurity({store});
+  await security.setupManager('123456');
+  assert.equal(updateCalls, 1);
+
+  const s1 = session(security).value;
+  await security.unlock(s1, '123456');
+  assert.equal(s1.managerUnlocked, true);
+  assert.equal(updateCalls, 1, 'Clean unlock with zero failed attempts should not rewrite settings.protected.json');
+
+  await assert.rejects(security.unlock(s1, '999999'), error => error.code === 'incorrect_pin');
+  assert.equal(updateCalls, 2, 'Failed PIN attempt must persist failedAttempts');
+  assert.equal(store.read().managerAuth.failedAttempts, 1);
+
+  await security.unlock(s1, '123456');
+  assert.equal(updateCalls, 3, 'Successful unlock after failed attempts must reset failedAttempts on disk');
+  assert.equal(store.read().managerAuth.failedAttempts, 0);
+});
