@@ -61,7 +61,17 @@ export function initPickupAlertsUI({ api, getContext = () => ({}), announce } = 
   const digestBtn = el('button', 'Copy daily hold digest', 'secondary-button');
   digestBtn.type = 'button';
   digestBtn.id = 'pa-copy-digest';
-  controls.append(tmplWrap, digestBtn);
+  const smtpBtn = el('button', 'Store Email (SMTP)', 'secondary-button');
+  smtpBtn.type = 'button';
+  smtpBtn.id = 'pa-open-smtp';
+  smtpBtn.title = 'Open the store’s encrypted SMTP Email Center to send automated pickup emails';
+  smtpBtn.addEventListener('click', () => {
+    dialog.close();
+    const trigger = document.getElementById('ca-notifications') || document.getElementById('manager-notifications');
+    if (trigger) trigger.click();
+    else document.dispatchEvent(new CustomEvent('shipsimple:notifications-open', {detail: {kind: 'package'}}));
+  });
+  controls.append(tmplWrap, digestBtn, smtpBtn);
 
   const statusLine = el('p', '', 'bf-req-line');
   const listWrap = el('div', undefined, 'bf-results');
@@ -70,6 +80,7 @@ export function initPickupAlertsUI({ api, getContext = () => ({}), announce } = 
   document.body.append(dialog);
 
   let records = [];
+  let smtpConnected = false;
 
   function storeInfo() {
     const settings = getContext()?.state?.settings || {};
@@ -123,7 +134,15 @@ export function initPickupAlertsUI({ api, getContext = () => ({}), announce } = 
 
       const mailLink = el('a', 'Email draft', 'secondary-button bf-use-btn');
       mailLink.href = `mailto:?subject=${encodeURIComponent(msg.subject)}&body=${encodeURIComponent(msg.emailBody)}`;
-      btns.append(copySms, mailLink);
+      const sendSmtpBtn = el('button', smtpConnected ? 'Send via SMTP' : 'Queue SMTP', 'secondary-button bf-use-btn');
+      sendSmtpBtn.type = 'button';
+      sendSmtpBtn.addEventListener('click', () => {
+        dialog.close();
+        document.dispatchEvent(new CustomEvent('shipsimple:notifications-open', {detail: {kind: 'package', query: row.customerName || ''}}));
+        const fallback = document.getElementById('ca-notifications') || document.getElementById('manager-notifications');
+        if (fallback && !document.getElementById('notifications-dialog')?.open) fallback.click();
+      });
+      btns.append(copySms, sendSmtpBtn, mailLink);
       top.append(left, btns);
 
       const preview = el('p', msg.smsText, 'bf-sub');
@@ -147,7 +166,12 @@ export function initPickupAlertsUI({ api, getContext = () => ({}), announce } = 
     if (!dialog.open) dialog.showModal();
     statusLine.textContent = 'Checking waiting customer holds…';
     try {
-      const data = await api('/api/operations/shipment-hub?stageGroup=customer_pickup&limit=100', undefined, 'GET');
+      const [data, notifRes] = await Promise.all([
+        api('/api/operations/shipment-hub?stageGroup=customer_pickup&limit=100', undefined, 'GET'),
+        api('/api/notifications/dashboard', undefined, 'GET').catch(() => null),
+      ]);
+      smtpConnected = Boolean(notifRes?.settings?.connected && notifRes?.settings?.sendingEnabled);
+      smtpBtn.textContent = smtpConnected ? 'Store Email: Connected' : 'Configure Store Email (SMTP)';
       records = Array.isArray(data?.records) ? data.records : [];
       render();
     } catch (error) {

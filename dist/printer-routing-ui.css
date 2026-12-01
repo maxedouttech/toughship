@@ -1,0 +1,91 @@
+@media screen {
+  #printer-routing-dialog {
+    width: min(860px, calc(100vw - 24px));
+    max-width: 860px;
+    padding: 0;
+    border-radius: 18px;
+    background: var(--ui-bg, #f8fafc);
+    color: var(--ui-text, #0f172a);
+    border: 1px solid var(--ui-border, #cbd5e1);
+  }
+  #printer-routing-dialog .pr-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 22px;
+    background: var(--ui-surface, #ffffff);
+    border-bottom: 1px solid var(--ui-border, #e2e8f0);
+  }
+  #printer-routing-dialog .pr-head h2 {
+    margin: 0;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #printer-routing-dialog .pr-body {
+    padding: 20px 22px;
+    display: grid;
+    gap: 16px;
+  }
+  #printer-routing-dialog .pr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+  }
+  #printer-routing-dialog .pr-card {
+    background: var(--ui-surface, #ffffff);
+    border: 1px solid var(--ui-border, #d8e1e8);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #printer-routing-dialog .pr-card h3 {
+    margin: 0;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #printer-routing-dialog .pr-card p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--ui-muted, #475569);
+    line-height: 1.45;
+  }
+  #printer-routing-dialog .pr-drawer-box {
+    background: var(--ui-surface, #ffffff);
+    border: 1px solid var(--ui-border, #d8e1e8);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  #printer-routing-dialog .pr-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 6px;
+  }
+  #printer-routing-dialog .pr-status {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 20px;
+  }
+  #printer-routing-dialog .pr-status.is-err {
+    color: #b91c1c;
+  }
+}
+
+@media print {
+  #printer-routing-dialog { display: none !important; }
+}

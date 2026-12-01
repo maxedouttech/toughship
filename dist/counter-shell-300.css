@@ -1,0 +1,342 @@
+/* ShipSimple 3.0 Full-Frame Counter Shell & Unified Workspace Switcher
+ * Screen-only rules so printouts remain 100% crisp white and untouched.
+ */
+@media screen {
+  :root {
+    --ss3-dock-height: 54px;
+    --ss3-dock-bg: #0f292e;
+    --ss3-dock-surface: rgba(255, 255, 255, 0.08);
+    --ss3-dock-surface-hover: rgba(255, 255, 255, 0.16);
+    --ss3-dock-active-bg: #ffffff;
+    --ss3-dock-active-ink: #0f292e;
+    --ss3-dock-ink: #e8f3f1;
+    --ss3-dock-muted: #9ec0c4;
+    --ss3-dock-border: rgba(255, 255, 255, 0.14);
+    --ss3-badge-bg: #ef4444;
+    --ss3-badge-ink: #ffffff;
+    --ss3-pill-ok: #10b981;
+  }
+
+  html[data-counter-theme="dark"] {
+    --ss3-dock-bg: #0b1c21;
+    --ss3-dock-active-bg: #1f5c54;
+    --ss3-dock-active-ink: #f4fbf9;
+    --ss3-dock-border: rgba(148, 197, 193, 0.22);
+  }
+
+  #ss3-workspace-dock {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: var(--ss3-dock-height);
+    padding: 6px 14px;
+    background: var(--ss3-dock-bg);
+    color: var(--ss3-dock-ink);
+    border-bottom: 1px solid var(--ss3-dock-border);
+    box-shadow: 0 2px 10px rgba(7, 22, 26, 0.18);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  #ss3-workspace-dock .ss3-dock-tabs,
+  #ss3-workspace-dock .ss3-dock-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  #ss3-workspace-dock .ss3-brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    margin-right: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    user-select: none;
+  }
+
+  #ss3-workspace-dock .ss3-tab-btn,
+  #ss3-workspace-dock .ss3-tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--ss3-dock-surface);
+    color: var(--ss3-dock-ink);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.1;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+  }
+
+  #ss3-workspace-dock .ss3-tab-btn:hover,
+  #ss3-workspace-dock .ss3-tool-btn:hover {
+    background: var(--ss3-dock-surface-hover);
+    border-color: var(--ss3-dock-border);
+  }
+
+  #ss3-workspace-dock .ss3-tab-btn[aria-current="page"] {
+    background: var(--ss3-dock-active-bg);
+    color: var(--ss3-dock-active-ink);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  #ss3-workspace-dock .ss3-tool-btn[aria-pressed="true"] {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #ecfdf5;
+  }
+
+  #ss3-workspace-dock .ss3-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--ss3-badge-bg);
+    color: var(--ss3-badge-ink);
+    font-size: 11px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #ss3-workspace-dock .ss3-badge.is-ok {
+    background: var(--ss3-pill-ok);
+    color: #06281e;
+  }
+
+  #ss3-workspace-dock .ss3-badge[hidden] {
+    display: none;
+  }
+
+  #ss3-workspace-dock .ss3-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ss3-pill-ok);
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.28);
+    flex: none;
+  }
+
+  #ss3-workspace-dock kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--ss3-dock-muted);
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  #ss3-workspace-dock .ss3-tab-btn[aria-current="page"] kbd {
+    background: rgba(15, 41, 46, 0.1);
+    border-color: rgba(15, 41, 46, 0.18);
+    color: inherit;
+  }
+
+  /* Full-Frame 3.0 Workspace Dialog Geometry */
+  body.ss3-fullframe-mode dialog:is(
+    #register-dialog,
+    #shipment-hub-dialog,
+    #returns-dialog,
+    #operations-dialog,
+    #ms-dialog,
+    #store-analytics-dialog,
+    #reports-hub-dialog,
+    #claims-dialog,
+    #kiosk-queue-dialog,
+    #printer-routing-dialog
+  )[open] {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* Floating Return-to-Workspace Quick Strip inside Full-Frame Dialogs */
+  .ss3-dialog-switcher {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--ss3-dock-bg);
+    color: var(--ss3-dock-ink);
+    border-bottom: 1px solid var(--ss3-dock-border);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  body:not(.ss3-fullframe-mode) .ss3-dialog-switcher {
+    display: none !important;
+  }
+
+  .ss3-dialog-switcher .ss3-ds-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .ss3-dialog-switcher button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px !important;
+    padding: 5px 11px !important;
+    border: 1px solid transparent !important;
+    border-radius: 8px !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #eef7f5 !important;
+    font-size: 12.5px !important;
+    font-weight: 650 !important;
+    cursor: pointer;
+    box-shadow: none !important;
+  }
+
+  .ss3-dialog-switcher button:hover {
+    background: rgba(255, 255, 255, 0.2) !important;
+  }
+
+  .ss3-dialog-switcher button[aria-current="page"] {
+    background: #ffffff !important;
+    color: #0f292e !important;
+  }
+
+  /* Scan-Anything Inline Bar Overlay */
+  #ss3-scan-bar {
+    position: fixed;
+    top: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1200;
+    width: min(640px, calc(100vw - 24px));
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--ui-surface, #ffffff);
+    color: var(--ui-text, #0f172a);
+    border: 2px solid var(--ui-accent, #176e70);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+  }
+
+  #ss3-scan-bar[hidden] {
+    display: none;
+  }
+
+  #ss3-scan-bar form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #ss3-scan-bar input {
+    flex: 1;
+    min-height: 44px;
+    margin: 0;
+    font-size: 15px;
+    font-family: Consolas, 'Courier New', monospace;
+  }
+
+  #ss3-scan-bar .ss3-scan-meta {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--ui-muted, #475569);
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  #ss3-scan-toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1300;
+    max-width: min(440px, calc(100vw - 32px));
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #0f292e;
+    color: #f4fbf9;
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.34);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  #ss3-scan-toast[hidden] {
+    display: none;
+  }
+
+  #ss3-scan-toast strong {
+    display: block;
+    font-size: 13.5px;
+    margin-bottom: 2px;
+  }
+
+  #ss3-scan-toast .ss3-toast-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  #ss3-scan-toast button {
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  @media (max-width: 980px) {
+    #ss3-workspace-dock {
+      padding: 6px 10px;
+    }
+    #ss3-workspace-dock kbd,
+    #ss3-workspace-dock .ss3-brand-pill {
+      display: none;
+    }
+  }
+}
+
+@media print {
+  #ss3-workspace-dock,
+  .ss3-dialog-switcher,
+  #ss3-scan-bar,
+  #ss3-scan-toast {
+    display: none !important;
+  }
+}

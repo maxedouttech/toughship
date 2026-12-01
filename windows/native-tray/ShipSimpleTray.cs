@@ -22,7 +22,7 @@ namespace ShipSimpleTray
     {
         private const string RunRegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string RunValueName = "ShipSimple";
-        private const string TrayVersion = "2.54.0";
+        private const string TrayVersion = "3.0.0";
 
         [STAThread]
         private static int Main(string[] args)
@@ -139,6 +139,57 @@ namespace ShipSimpleTray
             {
                 MessageBox.Show("ShipSimple is ready at " + url, "ShipSimple", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
+        }
+
+        internal static void OpenAppWindowOnSecondaryMonitor(string url)
+        {
+            Screen target = Screen.PrimaryScreen;
+            foreach (Screen scr in Screen.AllScreens)
+            {
+                if (!scr.Primary)
+                {
+                    target = scr;
+                    break;
+                }
+            }
+
+            Rectangle area = target != null ? target.WorkingArea : new Rectangle(0, 0, 1280, 800);
+            string[] candidates = new[]
+            {
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), @"Microsoft\Edge\Application\msedge.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"Microsoft\Edge\Application\msedge.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"Google\Chrome\Application\chrome.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), @"Google\Chrome\Application\chrome.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Google\Chrome\Application\chrome.exe")
+            };
+
+            string extraArgs = string.Format(
+                "--app=\"{0}\" --new-window --window-position={1},{2} --window-size={3},{4}",
+                url, area.X, area.Y, Math.Max(800, area.Width), Math.Max(600, area.Height)
+            );
+
+            foreach (string browser in candidates)
+            {
+                if (!string.IsNullOrEmpty(browser) && File.Exists(browser))
+                {
+                    try
+                    {
+                        Process.Start(new ProcessStartInfo
+                        {
+                            FileName = browser,
+                            Arguments = extraArgs,
+                            UseShellExecute = false
+                        });
+                        return;
+                    }
+                    catch
+                    {
+                        // Fall through to next candidate.
+                    }
+                }
+            }
+
+            OpenAppWindow(url);
         }
 
         internal static bool IsAutoStartEnabled()
@@ -361,7 +412,8 @@ namespace ShipSimpleTray
             menu.Items.Add(openCounter);
 
             menu.Items.Add(new ToolStripMenuItem("Open Shipment Hub", null, (s, e) => OpenRoute("/#shipment-hub")));
-            menu.Items.Add(new ToolStripMenuItem("Open Customer Display", null, (s, e) => OpenRoute("/customer-display.html")));
+            menu.Items.Add(new ToolStripMenuItem("Open Customer Display (Monitor 2)", null, (s, e) => Program.OpenAppWindowOnSecondaryMonitor(_baseUrl + "/customer-display.html")));
+            menu.Items.Add(new ToolStripMenuItem("Open Customer Kiosk (Tablet / QR)", null, (s, e) => OpenRoute("/kiosk.html")));
             menu.Items.Add(new ToolStripSeparator());
 
             _autoStartItem = new ToolStripMenuItem("Start with Windows")

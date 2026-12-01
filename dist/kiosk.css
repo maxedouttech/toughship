@@ -1,0 +1,118 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: #f1f5f4;
+  color: #0f292e;
+  min-height: 100dvh;
+}
+.kiosk-shell {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+.kiosk-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.kiosk-eyebrow {
+  margin: 0 0 3px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #0d7c66;
+}
+.kiosk-header h1 {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+.kiosk-card {
+  background: #ffffff;
+  border: 1px solid #d5e0de;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 10px 30px rgba(15, 41, 46, 0.07);
+}
+.kiosk-intro {
+  margin: 0 0 18px;
+  font-size: 15px;
+  color: #475569;
+  line-height: 1.5;
+}
+.kiosk-card h2 {
+  margin: 20px 0 12px;
+  font-size: 16px;
+  color: #0f292e;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 6px;
+}
+.kiosk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.kiosk-grid .span-2 { grid-column: 1 / -1; }
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #1e293b;
+}
+input, select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  font-size: 16px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #0f172a;
+}
+input:focus, select:focus {
+  outline: 3px solid rgba(13, 124, 102, 0.25);
+  border-color: #0d7c66;
+}
+.kiosk-submit {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 22px;
+  border: 0;
+  border-radius: 12px;
+  background: #0d7c66;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.kiosk-submit:hover:not(:disabled) { background: #0a6351; }
+.kiosk-submit:disabled { opacity: 0.6; cursor: wait; }
+.kiosk-error {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-weight: 600;
+}
+.kiosk-success { text-align: center; padding: 36px 22px; }
+.kiosk-ticket {
+  display: inline-block;
+  margin: 12px 0 16px;
+  padding: 14px 32px;
+  border-radius: 16px;
+  background: #0f292e;
+  color: #ffffff;
+  font-size: 46px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  font-family: Consolas, 'Courier New', monospace;
+}
+@media (max-width: 560px) {
+  .kiosk-grid { grid-template-columns: 1fr; }
+}

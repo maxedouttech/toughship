@@ -24,6 +24,10 @@ import {initStoreAnalyticsUI} from './store-analytics-ui.mjs';
 import {initPickupAlertsUI} from './mailbox-notify-ui.mjs';
 import {initFreightCratingUI} from './freight-crating-ui.mjs';
 import {initZReportUI} from './z-report-ui.mjs';
+import {initCounterShell300} from './counter-shell-300.mjs';
+import {initScanRouter} from './scan-router-ui.mjs';
+import {initKioskQueueUI} from './kiosk-queue-ui.mjs';
+import {initPrinterRoutingUI} from './printer-routing-ui.mjs';
 import {initStoreTrial} from './store-trial-ui.mjs';
 import {initModalOrder} from './modal-order.mjs';
 import {initUsbScale} from './usb-scale-ui.mjs';
@@ -449,5 +453,29 @@ const shipmentHub=initShipmentHubUI({api,getContext,openNewShipment:()=>{documen
 initCommandPalette({getContext,openShipmentHub:options=>shipmentHub.open(options),openClaims:options=>claimsManager.open(options),openBoxFitter:()=>boxFitter.open(),openQuoteSheet:()=>quoteSheet.open(),openCustomsInvoice:()=>customsInvoice.open(),openAnalytics:()=>storeAnalytics.open(),openPickupAlerts:()=>pickupAlerts.open(),openFreightCrating:()=>freightCrating.open(),openZReport:()=>zReport.open(),openRegister,openBackups,announce});
 initCounterGuidance({getContext,openSavedShipments:openHistory,openDevices:()=>deviceTools.open()});
 initShiftKpiBar({getContext,openRegister,openCustomerAccounts:options=>customers.open(options),openShipments:()=>shipmentHub.open({stageGroup:'action_needed'})});
+
+const kioskQueue=initKioskQueueUI({api,getContext,onLoadEntry:()=>{document.getElementById('package')?.scrollIntoView({block:'start'});},announce});
+const printerRouting=initPrinterRoutingUI({api,getContext,openManager,announce});
+const scanRouter=initScanRouter({
+ api,
+ openShipmentHub:options=>shipmentHub.open(options),
+ openRegister:options=>openRegister(options),
+ openMailboxes:options=>mailServices.open(options),
+ openDropoffs:()=>{const btn=document.getElementById('station-returns')||document.getElementById('station-dropoffs');btn?.click();},
+ applyBoxPreset:preset=>applySavedBoxPreset?.(preset),
+ announce,
+});
+initCounterShell300({
+ getContext,
+ openRegister:()=>openRegister(),
+ openShipmentHub:()=>shipmentHub.open(),
+ openDropoffs:()=>{const btn=document.getElementById('station-returns')||document.getElementById('station-dropoffs');btn?.click();},
+ openMailboxes:()=>mailServices.open(),
+ openAnalytics:()=>void storeAnalytics.open(),
+ openScanBar:()=>scanRouter?.openBar(),
+ openKioskQueue:()=>kioskQueue?.open(),
+ openPrinterRouting:()=>printerRouting?.open(),
+ announce,
+});
 
 const storeTrial=initStoreTrial({getContext,actions:{devices:()=>deviceTools.open({returnTo:'store-trial'}),practice:()=>document.getElementById('open-practice')?.click(),register:async()=>{await openManager();settingsHub?.select('items');},shipping:async()=>{await openManager();document.getElementById('shipping-setup')?.scrollIntoView({block:'start'});},returns:()=>returnsDesk.open(),network:()=>networkTools.open(),backups:openBackups,till:()=>openRegister({till:true})}});

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>ShipSimple · Express Shipping Check-In Kiosk</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./kiosk.css">
+  <script type="module" src="./kiosk.mjs"></script>
+</head>
+<body>
+  <main class="kiosk-shell">
+    <header class="kiosk-header">
+      <img src="./mark.svg" alt="" width="40" height="40">
+      <div>
+        <p class="kiosk-eyebrow">EXPRESS COUNTER CHECK-IN</p>
+        <h1 id="kiosk-store-name">Ship a Package</h1>
+      </div>
+    </header>
+
+    <section id="kiosk-form-card" class="kiosk-card">
+      <p class="kiosk-intro">Enter your details below while you wait in line. We will pull everything right onto the counter screen when it is your turn.</p>
+      <p id="kiosk-error" class="kiosk-error" role="alert" hidden></p>
+
+      <form id="kiosk-form" novalidate>
+        <h2>1. Who is sending this package?</h2>
+        <div class="kiosk-grid">
+          <label class="span-2">Your Full Name *
+            <input id="k-sender-name" name="senderName" autocomplete="name" maxlength="100" required placeholder="e.g. Jordan Taylor">
+          </label>
+          <label>Phone Number
+            <input id="k-sender-phone" name="senderPhone" type="tel" autocomplete="tel" maxlength="40" placeholder="(555) 123-4567">
+          </label>
+          <label>Email (for receipt / tracking)
+            <input id="k-sender-email" name="senderEmail" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com">
+          </label>
+        </div>
+
+        <h2>2. Where is it going?</h2>
+        <div class="kiosk-grid">
+          <label class="span-2">Recipient Full Name *
+            <input id="k-rec-name" name="recipientName" maxlength="100" required placeholder="e.g. Alex Morgan">
+          </label>
+          <label class="span-2">Company (optional)
+            <input id="k-rec-company" name="recipientCompany" maxlength="100" placeholder="Business or organization">
+          </label>
+          <label class="span-2">Street Address *
+            <input id="k-rec-street1" name="street1" maxlength="120" required placeholder="123 Main Street">
+          </label>
+          <label class="span-2">Apt / Suite / Unit (optional)
+            <input id="k-rec-street2" name="street2" maxlength="80" placeholder="Suite 200">
+          </label>
+          <label>City *
+            <input id="k-rec-city" name="city" maxlength="80" required placeholder="Seattle">
+          </label>
+          <label>State / Province *
+            <input id="k-rec-state" name="state" maxlength="20" required placeholder="WA">
+          </label>
+          <label>ZIP / Postal Code *
+            <input id="k-rec-postal" name="postalCode" maxlength="20" required placeholder="98101">
+          </label>
+          <label>Country
+            <select id="k-rec-country" name="country">
+              <option value="US" selected>United States (US)</option>
+              <option value="CA">Canada (CA)</option>
+              <option value="MX">Mexico (MX)</option>
+              <option value="GB">United Kingdom (GB)</option>
+              <option value="DE">Germany (DE)</option>
+              <option value="AU">Australia (AU)</option>
+              <option value="JP">Japan (JP)</option>
+            </select>
+          </label>
+        </div>
+
+        <h2>3. Package &amp; Service Preference</h2>
+        <div class="kiosk-grid">
+          <label class="span-2">What is inside? (optional)
+            <input id="k-contents" name="contents" maxlength="200" placeholder="e.g. Clothing, gift, books">
+          </label>
+          <label>Declared Value (USD)
+            <input id="k-value" name="declaredValue" inputmode="decimal" maxlength="12" placeholder="100.00">
+          </label>
+          <label>Preferred Service Speed
+            <select id="k-pref" name="servicePref">
+              <option value="cheapest">Lowest Cost</option>
+              <option value="ground" selected>Standard Ground</option>
+              <option value="fastest">Fastest / Express</option>
+              <option value="signature">Signature Required</option>
+            </select>
+          </label>
+        </div>
+
+        <button type="submit" id="k-submit" class="kiosk-submit">Send to Counter Clerk →</button>
+      </form>
+    </section>
+
+    <section id="kiosk-success-card" class="kiosk-card kiosk-success" hidden>
+      <p class="kiosk-eyebrow">YOU ARE CHECKED IN!</p>
+      <div class="kiosk-ticket" id="kiosk-ticket-code">K-0000</div>
+      <p class="kiosk-intro">Please show this ticket number to the clerk when called. Your shipping details are ready on our counter screen.</p>
+      <button type="button" id="k-another" class="kiosk-submit">Start Another Package</button>
+    </section>
+  </main>
+</body>
+</html>

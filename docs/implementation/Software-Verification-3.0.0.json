@@ -1,0 +1,27 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "3.0.0",
+  "recordedAtUtc": "2026-12-01T01:51:00.0000000Z",
+  "scope": "ShipSimple 3.0.0 flagship release: Unified Full-Frame Counter Shell & Workspace Switcher, Global Scan-Anything Hardware Barcode Router, 3-Printer Auto-Routing & ESC/POS Cash Drawer Kick, Local QR Counter Kiosk & Direct SMTP Dispatch Bridge, Built-in node:sqlite WAL Fast Search Index, and Native Windows Tray 3.0 with Monitor 2 Customer Display",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 45,
+      "pass": 45,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "note": "shipsimple-300, print-and-icons-254, ui-design-pass, security, dpapi-session, capstone-253, analytics-customs-252, retail-power-251, production-readiness-250, and shipment-hub suites."
+  },
+  "browser": {
+    "assertions": 0,
+    "passed": 0,
+    "main": 0,
+    "controlled": 0,
+    "suites": []
+  }
+}
