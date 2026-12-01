@@ -28,6 +28,7 @@ import {initCounterShell300} from './counter-shell-300.mjs';
 import {initScanRouter} from './scan-router-ui.mjs';
 import {initKioskQueueUI} from './kiosk-queue-ui.mjs';
 import {initPrinterRoutingUI} from './printer-routing-ui.mjs';
+import {initCarrierAuditUI} from './carrier-audit-ui.mjs';
 import {initStoreTrial} from './store-trial-ui.mjs';
 import {initModalOrder} from './modal-order.mjs';
 import {initUsbScale} from './usb-scale-ui.mjs';
@@ -456,6 +457,7 @@ initShiftKpiBar({getContext,openRegister,openCustomerAccounts:options=>customers
 
 const kioskQueue=initKioskQueueUI({api,getContext,onLoadEntry:()=>{document.getElementById('package')?.scrollIntoView({block:'start'});},announce});
 const printerRouting=initPrinterRoutingUI({api,getContext,openManager,announce});
+const carrierAudit=initCarrierAuditUI({api,getContext,openManager,announce});
 const scanRouter=initScanRouter({
  api,
  openShipmentHub:options=>shipmentHub.open(options),
@@ -475,6 +477,7 @@ initCounterShell300({
  openScanBar:()=>scanRouter?.openBar(),
  openKioskQueue:()=>kioskQueue?.open(),
  openPrinterRouting:()=>printerRouting?.open(),
+ openCarrierAudit:()=>carrierAudit?.open(),
  announce,
 });
 

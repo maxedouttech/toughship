@@ -73,10 +73,15 @@ export function initKioskQueueUI({api, getContext, onLoadEntry, announce} = {}) 
   const openTabBtn = el('button', undefined, 'primary-button');
   openTabBtn.type = 'button';
   openTabBtn.append(icon('eye', 17), el('span', 'Open Kiosk Tablet Screen'));
+  const lanToggleBtn = el('button', undefined, 'secondary-button');
+  lanToggleBtn.type = 'button';
+  lanToggleBtn.id = 'kq-lan-toggle';
+  lanToggleBtn.append(icon('international', 17), el('span', 'Enable Phone Wi-Fi QR'));
+  const lanHint = el('p', 'Local tablet mode only. Enable Phone Wi-Fi QR (isolated port, zero store data access) so walk-ins can scan on their own phones.', 'kq-meta');
   const printTentBtn = el('button', undefined, 'secondary-button');
   printTentBtn.type = 'button';
   printTentBtn.append(icon('printer', 17), el('span', 'Print Counter QR Sign'));
-  qrActions.append(openTabBtn, printTentBtn);
+  qrActions.append(openTabBtn, lanToggleBtn, printTentBtn, lanHint);
   qrCard.append(qrHeading, qrBox, urlText, qrActions);
 
   const listCard = el('section', undefined, 'kq-list-card');
@@ -90,6 +95,24 @@ export function initKioskQueueUI({api, getContext, onLoadEntry, announce} = {}) 
   document.body.append(dialog);
 
   let currentKioskUrl = location.origin + '/kiosk.html';
+  let lanEnabled = false;
+
+  lanToggleBtn.addEventListener('click', async () => {
+    lanToggleBtn.disabled = true;
+    try {
+      const res = await api('/api/kiosk/lan', {enabled: !lanEnabled});
+      lanEnabled = res?.lan?.enabled === true;
+      announce?.(lanEnabled
+        ? `Phone Wi-Fi Kiosk active on isolated port ${res.lan.port}.`
+        : 'Phone Wi-Fi Kiosk stopped.');
+      await refresh();
+    } catch (error) {
+      announce?.(error.message || 'Unlock Owner settings first to toggle Phone Wi-Fi Kiosk.');
+      lanHint.textContent = error.message || 'Owner PIN required to start/stop Phone Wi-Fi Kiosk.';
+    } finally {
+      lanToggleBtn.disabled = false;
+    }
+  });
 
   function renderQr(url) {
     currentKioskUrl = url || (location.origin + '/kiosk.html');
@@ -134,7 +157,13 @@ export function initKioskQueueUI({api, getContext, onLoadEntry, announce} = {}) 
       const entries = Array.isArray(data?.entries) ? data.entries : [];
       document.dispatchEvent(new CustomEvent('shipsimple:kiosk-queue-count', {detail: {count: entries.length}}));
 
-      const preferredUrl = (data?.lanUrls && data.lanUrls[0]) || data?.localUrl || (location.origin + '/kiosk.html');
+      lanEnabled = data?.lan?.enabled === true;
+      lanToggleBtn.replaceChildren(icon('international', 17), el('span', lanEnabled ? `Phone Wi-Fi QR: ON (:${data.lan.port})` : 'Enable Phone Wi-Fi QR'));
+      lanHint.textContent = lanEnabled
+        ? `Isolated customer kiosk listening on LAN port ${data.lan.port} — customers on store Wi-Fi can scan the QR code above. Zero store data exposed.`
+        : 'Local tablet mode only. Enable Phone Wi-Fi QR (isolated port, zero store data access) so walk-ins can scan on their own phones.';
+
+      const preferredUrl = (lanEnabled && data?.lanUrls && data.lanUrls[0]) || data?.localUrl || (location.origin + '/kiosk.html');
       renderQr(preferredUrl);
 
       if (!dialog.open && silent) return entries.length;

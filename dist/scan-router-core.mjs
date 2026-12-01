@@ -15,8 +15,63 @@ function verifyGs1CheckDigit(digits) {
 }
 
 /**
+ * Parses ANSI MH10.8.2 2D PDF417 carrier shipping label barcodes (FedEx / UPS)
+ * Format starts with "[)>\x1e01\x1d" (or ASCII substitute "[)>01") and GS (\x1d) separated fields.
+ */
+export function parseCarrier2dBarcode(raw) {
+  const input = String(raw ?? '');
+  if (!input.startsWith('[)>')) return null;
+  const fields = input.split(/[\x1d\x1e\x04|]/).map(s => s.trim()).filter(Boolean);
+  let tracking = '';
+  let carrier = '';
+  let carrierName = '';
+  let postalCode = '';
+  let serviceCode = '';
+
+  for (const f of fields) {
+    if (!tracking && /^1Z[0-9A-Z]{16}$/i.test(f)) {
+      tracking = f.toUpperCase();
+      carrier = 'ups';
+      carrierName = 'UPS';
+    } else if (!tracking && /^(?:96\d{18,20}|\d{12}|\d{15}|\d{20})$/.test(f) && !/^01\d{2}$/.test(f)) {
+      tracking = f;
+      carrier = 'fedex';
+      carrierName = 'FedEx';
+    } else if (!carrier && /^(?:FDX|FDE|FXG|FEDEX)$/i.test(f)) {
+      carrier = 'fedex';
+      carrierName = 'FedEx';
+    } else if (!carrier && /^(?:UPSN|UPS)$/i.test(f)) {
+      carrier = 'ups';
+      carrierName = 'UPS';
+    } else if (!postalCode && /^(?:\d{5}(?:-\d{4})?)$/.test(f)) {
+      postalCode = f;
+    } else if (!serviceCode && /^[A-Z0-9]{2,4}$/.test(f) && ['01', '02', '03', '92', 'XS', '2DA', 'GND'].includes(f)) {
+      serviceCode = f;
+    }
+  }
+
+  if (!tracking) return null;
+  if (!carrier) {
+    carrier = tracking.startsWith('1Z') ? 'ups' : 'fedex';
+    carrierName = carrier === 'ups' ? 'UPS' : 'FedEx';
+  }
+  return {
+    kind: 'tracking',
+    format: 'pdf417_2d',
+    carrier,
+    carrierName,
+    raw: input,
+    normalized: tracking,
+    postalCode,
+    serviceCode,
+    route: 'tracking',
+    label: `${carrierName} 2D PDF417 Label`,
+  };
+}
+
+/**
  * Classifies any scanned barcode string into a deterministic counter route:
- * - tracking (ups | fedex | usps | dhl)
+ * - tracking (ups | fedex | usps | dhl | 2D PDF417)
  * - receipt (ShipSimple receipt number)
  * - mailbox (mailbox number / MB- / BOX-)
  * - retail (UPC-A / EAN-13 / EAN-8 / SKU)
@@ -24,6 +79,9 @@ function verifyGs1CheckDigit(digits) {
 export function classifyBarcode(raw) {
   const input = String(raw ?? '').trim();
   if (!input) return {kind: 'unknown', raw: '', normalized: '', label: 'Empty scan'};
+
+  const parsed2d = parseCarrier2dBarcode(input);
+  if (parsed2d) return parsed2d;
 
   const compact = input.replace(/[\s-]+/g, '').toUpperCase();
   const digitsOnly = input.replace(/\D/g, '');

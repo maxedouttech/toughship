@@ -1,0 +1,140 @@
+@media screen {
+  #carrier-audit-dialog {
+    width: min(1100px, calc(100vw - 24px));
+    max-width: 1100px;
+    padding: 0;
+    border-radius: 18px;
+    background: var(--ui-bg, #f8fafc);
+    color: var(--ui-text, #0f172a);
+    border: 1px solid var(--ui-border, #cbd5e1);
+  }
+  #carrier-audit-dialog .caud-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 22px;
+    background: var(--ui-surface, #ffffff);
+    border-bottom: 1px solid var(--ui-border, #e2e8f0);
+  }
+  #carrier-audit-dialog .caud-head h2 {
+    margin: 0;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #carrier-audit-dialog .caud-body {
+    padding: 20px 22px;
+    display: grid;
+    gap: 16px;
+  }
+  #carrier-audit-dialog .caud-upload {
+    background: var(--ui-surface, #ffffff);
+    border: 1px solid var(--ui-border, #d8e1e8);
+    border-radius: 14px;
+    padding: 16px;
+    display: grid;
+    gap: 12px;
+  }
+  #carrier-audit-dialog .caud-upload-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #carrier-audit-dialog textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 10px;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 12.5px;
+    border-radius: 10px;
+    border: 1px solid var(--ui-border, #cbd5e1);
+    background: var(--ui-bg, #f8fafc);
+    color: var(--ui-text, #0f172a);
+  }
+  #carrier-audit-dialog .caud-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+  }
+  #carrier-audit-dialog .caud-kpi {
+    background: var(--ui-surface, #ffffff);
+    border: 1px solid var(--ui-border, #d8e1e8);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  #carrier-audit-dialog .caud-kpi span {
+    display: block;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ui-muted, #64748b);
+  }
+  #carrier-audit-dialog .caud-kpi strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+  #carrier-audit-dialog .caud-kpi.is-danger strong { color: #b91c1c; }
+  #carrier-audit-dialog .caud-kpi.is-ok strong { color: #047857; }
+}
+
+/* Shared screen + print report sheet */
+#carrier-audit-dialog .caud-sheet {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #0f172a;
+}
+#carrier-audit-dialog .caud-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: #ffffff;
+}
+#carrier-audit-dialog .caud-table th {
+  text-align: left;
+  padding: 8px 9px;
+  background: #f1f5f9;
+  border-top: 1.5px solid #0f172a;
+  border-bottom: 1.5px solid #0f172a;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+#carrier-audit-dialog .caud-table td {
+  padding: 8px 9px;
+  border-bottom: 1px solid #cbd5e1;
+  font-variant-numeric: tabular-nums;
+}
+#carrier-audit-dialog .caud-num { text-align: right; white-space: nowrap; }
+#carrier-audit-dialog .caud-flag {
+  display: inline-block;
+  padding: 2px 7px;
+  margin: 1px 4px 1px 0;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 750;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+#carrier-audit-dialog .caud-flag.is-loss {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+@media print {
+  body:not([data-printing-carrier-audit="true"]) #carrier-audit-dialog { display: none !important; }
+  body[data-printing-carrier-audit="true"] > *:not(#carrier-audit-dialog) { display: none !important; }
+  body[data-printing-carrier-audit="true"] #carrier-audit-dialog {
+    display: block !important; position: static !important; width: 100% !important; height: auto !important;
+    max-width: none !important; max-height: none !important; margin: 0 !important; padding: 0 !important;
+    border: 0 !important; box-shadow: none !important; overflow: visible !important; background: #fff !important;
+  }
+  body[data-printing-carrier-audit="true"] #carrier-audit-dialog::backdrop { display: none !important; background: transparent !important; }
+  body[data-printing-carrier-audit="true"] #carrier-audit-dialog .no-print { display: none !important; }
+}

@@ -1,0 +1,27 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "3.1.0",
+  "recordedAtUtc": "2026-12-01T02:13:00.0000000Z",
+  "scope": "ShipSimple 3.1.0 Zero-Friction Counter & Profit Guard: Auto-Print 80mm Receipt & Cash Drawer Kick on Cash Sale, Isolated Opt-In LAN Kiosk Server, 2D PDF417 Carrier Label Parsing, Carrier Invoice Audit & Profit-Leak Catcher, and Split-Tender Cash+Card Calculator",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 33,
+      "pass": 33,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "note": "shipsimple-310, shipsimple-300, print-and-icons-254, ui-design-pass, security, and dpapi-session suites."
+  },
+  "browser": {
+    "assertions": 0,
+    "passed": 0,
+    "main": 0,
+    "controlled": 0,
+    "suites": []
+  }
+}

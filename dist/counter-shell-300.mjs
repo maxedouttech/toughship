@@ -13,6 +13,7 @@ const DOCKABLE_DIALOG_IDS = [
   'claims-dialog',
   'kiosk-queue-dialog',
   'printer-routing-dialog',
+  'carrier-audit-dialog',
 ];
 
 const WORKSPACES = [
@@ -49,6 +50,7 @@ export function initCounterShell300({
   openScanBar,
   openKioskQueue,
   openPrinterRouting,
+  openCarrierAudit,
   announce,
 } = {}) {
   if (document.getElementById('ss3-workspace-dock')) return null;
@@ -178,6 +180,13 @@ export function initCounterShell300({
   printerBtn.append(icon('printer', 17), el('span', 'Printers'));
   printerBtn.addEventListener('click', () => openPrinterRouting?.());
 
+  const auditBtn = el('button', undefined, 'ss3-tool-btn');
+  auditBtn.type = 'button';
+  auditBtn.id = 'ss3-carrier-audit-trigger';
+  auditBtn.title = 'Carrier Invoice Audit & DIM / Surcharge Profit-Leak Catcher';
+  auditBtn.append(icon('shield', 17), el('span', 'Audit'));
+  auditBtn.addEventListener('click', () => openCarrierAudit?.());
+
   const fullFrameBtn = el('button', undefined, 'ss3-tool-btn');
   fullFrameBtn.type = 'button';
   fullFrameBtn.id = 'ss3-fullframe-toggle';
@@ -189,7 +198,7 @@ export function initCounterShell300({
     announce?.(fullFrame ? 'Full-frame 3.0 workspaces enabled.' : 'Classic overlay dialog mode enabled.');
   });
 
-  toolsGroup.append(scanBtn, kioskBtn, printerBtn, fullFrameBtn);
+  toolsGroup.append(scanBtn, kioskBtn, printerBtn, auditBtn, fullFrameBtn);
   dock.append(tabGroup, toolsGroup);
 
   const topbar = document.getElementById('counter-shell-topbar') || document.querySelector('header.topbar');

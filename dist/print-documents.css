@@ -302,7 +302,9 @@
   body[data-printing-quote="true"],
   body[data-printing-invoice="true"],
   body[data-printing-freight="true"],
-  body[data-printing-zreport="true"] {
+  body[data-printing-zreport="true"],
+  body[data-printing-carrier-audit="true"],
+  body[data-printing-kiosk-qr="true"] {
     page: shipsimpleDocument;
     background: #fff !important;
     color: #0f172a !important;

@@ -164,7 +164,8 @@
     #reports-hub-dialog,
     #claims-dialog,
     #kiosk-queue-dialog,
-    #printer-routing-dialog
+    #printer-routing-dialog,
+    #carrier-audit-dialog
   )[open] {
     position: fixed !important;
     top: 0 !important;
