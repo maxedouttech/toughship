@@ -1,0 +1,143 @@
+@media screen {
+  #cmra-renewal-dialog {
+    width: min(1120px, calc(100vw - 24px));
+    max-width: 1120px;
+    padding: 0;
+    border-radius: 18px;
+    background: var(--ui-bg, #f8fafc);
+    color: var(--ui-text, #0f172a);
+    border: 1px solid var(--ui-border, #cbd5e1);
+  }
+  #cmra-renewal-dialog .cr-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 22px;
+    background: var(--ui-surface, #ffffff);
+    border-bottom: 1px solid var(--ui-border, #e2e8f0);
+  }
+  #cmra-renewal-dialog .cr-head h2 {
+    margin: 0;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #cmra-renewal-dialog .cr-body {
+    padding: 18px 22px 24px;
+    display: grid;
+    gap: 16px;
+  }
+  #cmra-renewal-dialog .cr-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #cmra-renewal-dialog .cr-tab {
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--ui-border, #cbd5e1);
+    background: var(--ui-surface, #ffffff);
+    color: var(--ui-text, #0f172a);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #cmra-renewal-dialog .cr-tab[aria-selected="true"] {
+    background: var(--ui-accent, #0f292e);
+    color: #ffffff;
+    border-color: transparent;
+  }
+  #cmra-renewal-dialog .cr-controls {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--ui-surface, #ffffff);
+    border: 1px solid var(--ui-border, #d8e1e8);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  #cmra-renewal-dialog .cr-controls label {
+    min-width: 120px;
+  }
+  #cmra-renewal-dialog .cr-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 12px;
+  }
+  #cmra-renewal-dialog .cr-kpi {
+    background: var(--ui-surface, #ffffff);
+    border: 1px solid var(--ui-border, #d8e1e8);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  #cmra-renewal-dialog .cr-kpi span {
+    display: block;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ui-muted, #64748b);
+  }
+  #cmra-renewal-dialog .cr-kpi strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 21px;
+    font-variant-numeric: tabular-nums;
+  }
+  #cmra-renewal-dialog .cr-kpi.is-danger strong { color: #b91c1c; }
+  #cmra-renewal-dialog .cr-kpi.is-ok strong { color: #047857; }
+}
+
+/* Shared screen + print report table */
+#cmra-renewal-dialog .cr-sheet {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #0f172a;
+}
+#cmra-renewal-dialog .cr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: #ffffff;
+}
+#cmra-renewal-dialog .cr-table th {
+  text-align: left;
+  padding: 8px 9px;
+  background: #f1f5f9;
+  border-top: 1.5px solid #0f172a;
+  border-bottom: 1.5px solid #0f172a;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+#cmra-renewal-dialog .cr-table td {
+  padding: 8px 9px;
+  border-bottom: 1px solid #cbd5e1;
+  font-variant-numeric: tabular-nums;
+}
+#cmra-renewal-dialog .cr-num { text-align: right; white-space: nowrap; }
+#cmra-renewal-dialog .cr-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+  border: 1px solid transparent;
+}
+#cmra-renewal-dialog .cr-pill.is-red { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+#cmra-renewal-dialog .cr-pill.is-amber { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+#cmra-renewal-dialog .cr-pill.is-green { background: #dcfce7; color: #166534; border-color: #86efac; }
+
+@media print {
+  body:not([data-printing-cmra="true"]) #cmra-renewal-dialog { display: none !important; }
+  body[data-printing-cmra="true"] > *:not(#cmra-renewal-dialog) { display: none !important; }
+  body[data-printing-cmra="true"] #cmra-renewal-dialog {
+    display: block !important; position: static !important; width: 100% !important; height: auto !important;
+    max-width: none !important; max-height: none !important; margin: 0 !important; padding: 0 !important;
+    border: 0 !important; box-shadow: none !important; overflow: visible !important; background: #fff !important;
+  }
+  body[data-printing-cmra="true"] #cmra-renewal-dialog::backdrop { display: none !important; background: transparent !important; }
+  body[data-printing-cmra="true"] #cmra-renewal-dialog .no-print { display: none !important; }
+}

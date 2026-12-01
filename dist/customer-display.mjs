@@ -3,6 +3,7 @@ const money=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD
 const qty=value=>new Intl.NumberFormat('en-US',{maximumFractionDigits:3}).format(value);
 let idleTimer=null;
 let activeConfirmId=null;
+let activeRatesId=null;
 let hasSignatureStroke=false;
 let channel=null;
 
@@ -17,9 +18,11 @@ function clearSignature(){
 function resetToIdle(){
   clearTimeout(idleTimer);idleTimer=null;
   activeConfirmId=null;
+  activeRatesId=null;
   $('display-idle').hidden=false;
   $('display-sale').hidden=true;
   if($('display-confirm'))$('display-confirm').hidden=true;
+  if($('display-rates'))$('display-rates').hidden=true;
   $('display-lines').replaceChildren();
   clearSignature();
 }
@@ -60,14 +63,89 @@ function renderAddressConfirm(value){
   if($('confirm-decline'))$('confirm-decline').disabled=false;
 }
 
+function renderRateOptions(value){
+  if(typeof value.requestId!=='string'||!value.requestId.trim()||!Array.isArray(value.options)||!value.options.length)return;
+  clearTimeout(idleTimer);idleTimer=null;
+  activeConfirmId=null;
+  activeRatesId=value.requestId.slice(0,80);
+  $('display-business').textContent=typeof value.businessName==='string'&&value.businessName.trim()?value.businessName.slice(0,100):'Welcome';
+  $('display-idle').hidden=true;
+  $('display-sale').hidden=true;
+  if($('display-confirm'))$('display-confirm').hidden=true;
+  const ratesSection=$('display-rates');
+  if(!ratesSection)return;
+  ratesSection.hidden=false;
+  if($('rates-sub')){
+    const dest=typeof value.destinationSummary==='string'&&value.destinationSummary.trim()?`Shipping to ${value.destinationSummary.trim().slice(0,120)} · `:'';
+    $('rates-sub').textContent=`${dest}Tap a shipping option below to select it.`;
+  }
+  const grid=$('rates-grid');
+  const resultEl=$('rates-result');
+  if(resultEl){resultEl.hidden=true;resultEl.textContent='';}
+  grid.replaceChildren();
+  for(const opt of value.options.slice(0,6)){
+    if(!opt||!Number.isSafeInteger(opt.totalCents)||opt.totalCents<=0)continue;
+    const card=document.createElement('button');
+    card.type='button';
+    card.className='rate-choice-card'+(opt.badge==='Best Value'?' is-best':'');
+    if(opt.badge){
+      const b=document.createElement('span');
+      b.className='rate-choice-badge';
+      b.textContent=String(opt.badge).slice(0,30);
+      card.append(b);
+    }
+    const carrier=document.createElement('span');
+    carrier.className='rate-choice-carrier';
+    carrier.textContent=String(opt.carrierName||opt.carrier||'Carrier').slice(0,40);
+    const service=document.createElement('strong');
+    service.className='rate-choice-service';
+    service.textContent=String(opt.serviceName||'Shipping').slice(0,90);
+    const eta=document.createElement('span');
+    eta.className='rate-choice-eta';
+    eta.textContent=String(opt.deliveryText||'').slice(0,80);
+    const price=document.createElement('div');
+    price.className='rate-choice-price';
+    price.textContent=money(opt.totalCents);
+    card.append(carrier,service,eta,price);
+    card.addEventListener('click',()=>{
+      if(!activeRatesId)return;
+      for(const btn of grid.querySelectorAll('.rate-choice-card')){
+        btn.classList.toggle('is-selected',btn===card);
+        btn.disabled=true;
+      }
+      const reply={
+        schema:'shipsimple-display-rate-chosen-v1',
+        requestId:activeRatesId,
+        optionId:String(opt.optionId||''),
+        carrier:String(opt.carrier||''),
+        carrierName:String(opt.carrierName||''),
+        serviceName:String(opt.serviceName||''),
+        totalCents:opt.totalCents,
+        chosenAt:Date.now()
+      };
+      try{channel?.postMessage(reply);}catch{}
+      if(resultEl){
+        resultEl.hidden=false;
+        resultEl.textContent=`Selected ${reply.carrierName} ${reply.serviceName} (${money(reply.totalCents)}) — letting the clerk know!`;
+      }
+      clearTimeout(idleTimer);
+      idleTimer=setTimeout(resetToIdle,25000);
+    });
+    grid.append(card);
+  }
+}
+
 function render(value){
   if(value?.schema==='shipsimple-display-idle'){resetToIdle();return;}
   if(value?.schema==='shipsimple-display-address-confirm-v1'){renderAddressConfirm(value);return;}
+  if(value?.schema==='shipsimple-display-rates-v1'){renderRateOptions(value);return;}
   if(value?.schema!=='shipsimple-display-v1'||value.currency!=='USD'||!Array.isArray(value.lines)||value.lines.length>200||!['subtotalCents','taxCents','totalCents'].every(key=>Number.isSafeInteger(value[key])&&value[key]>=0))return;
   clearTimeout(idleTimer);idleTimer=null;
   activeConfirmId=null;
+  activeRatesId=null;
   $('display-business').textContent=typeof value.businessName==='string'?value.businessName.slice(0,100):'Welcome';
   if($('display-confirm'))$('display-confirm').hidden=true;
+  if($('display-rates'))$('display-rates').hidden=true;
   $('display-idle').hidden=value.lines.length>0;$('display-sale').hidden=value.lines.length===0;$('display-lines').replaceChildren();
   for(const line of value.lines){if(typeof line.name!=='string'||typeof line.quantity!=='number'||!Number.isFinite(line.quantity)||line.quantity<=0||line.quantity>1000000||!Number.isSafeInteger(line.subtotalCents)||line.subtotalCents<0)continue;const row=document.createElement('div');row.className='display-line';const name=document.createElement('div'),title=document.createElement('strong'),quantity=document.createElement('small'),amount=document.createElement('strong');title.textContent=line.name.slice(0,150);quantity.textContent=`Quantity: ${qty(line.quantity)}`;name.append(title,quantity);if(Number.isSafeInteger(line.discountCents)&&line.discountCents>0){const saved=document.createElement('small');saved.className='display-line-discount';saved.textContent=`You saved ${money(line.discountCents)}`;name.append(saved);}amount.textContent=money(line.subtotalCents);row.append(name,amount);$('display-lines').append(row);}
   $('display-lines').scrollTop=$('display-lines').scrollHeight;

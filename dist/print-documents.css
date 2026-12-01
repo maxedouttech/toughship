@@ -304,7 +304,8 @@
   body[data-printing-freight="true"],
   body[data-printing-zreport="true"],
   body[data-printing-carrier-audit="true"],
-  body[data-printing-kiosk-qr="true"] {
+  body[data-printing-kiosk-qr="true"],
+  body[data-printing-cmra="true"] {
     page: shipsimpleDocument;
     background: #fff !important;
     color: #0f172a !important;

@@ -29,6 +29,9 @@ import {initScanRouter} from './scan-router-ui.mjs';
 import {initKioskQueueUI} from './kiosk-queue-ui.mjs';
 import {initPrinterRoutingUI} from './printer-routing-ui.mjs';
 import {initCarrierAuditUI} from './carrier-audit-ui.mjs';
+import {initCustomerDisplayRates} from './customer-display-rates.mjs';
+import {initCmraRenewalUI} from './cmra-renewal-ui.mjs';
+import {initShreddingScaleUI} from './shredding-scale-ui.mjs';
 import {initStoreTrial} from './store-trial-ui.mjs';
 import {initModalOrder} from './modal-order.mjs';
 import {initUsbScale} from './usb-scale-ui.mjs';
@@ -458,6 +461,9 @@ initShiftKpiBar({getContext,openRegister,openCustomerAccounts:options=>customers
 const kioskQueue=initKioskQueueUI({api,getContext,onLoadEntry:()=>{document.getElementById('package')?.scrollIntoView({block:'start'});},announce});
 const printerRouting=initPrinterRoutingUI({api,getContext,openManager,announce});
 const carrierAudit=initCarrierAuditUI({api,getContext,openManager,announce});
+const cmraRenewal=initCmraRenewalUI({api,getContext,openManager,announce});
+const shreddingScale=initShreddingScaleUI({api,getActiveCartId:getActiveRegisterCartId,openRegister,announce});
+initCustomerDisplayRates({getContext,announce});
 const scanRouter=initScanRouter({
  api,
  openShipmentHub:options=>shipmentHub.open(options),
@@ -478,6 +484,8 @@ initCounterShell300({
  openKioskQueue:()=>kioskQueue?.open(),
  openPrinterRouting:()=>printerRouting?.open(),
  openCarrierAudit:()=>carrierAudit?.open(),
+ openCmraRenewal:()=>cmraRenewal?.open(),
+ openShreddingScale:()=>shreddingScale?.open(),
  announce,
 });
 

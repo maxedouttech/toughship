@@ -165,7 +165,9 @@
     #claims-dialog,
     #kiosk-queue-dialog,
     #printer-routing-dialog,
-    #carrier-audit-dialog
+    #carrier-audit-dialog,
+    #cmra-renewal-dialog,
+    #shredding-scale-dialog
   )[open] {
     position: fixed !important;
     top: 0 !important;

@@ -14,6 +14,8 @@ const DOCKABLE_DIALOG_IDS = [
   'kiosk-queue-dialog',
   'printer-routing-dialog',
   'carrier-audit-dialog',
+  'cmra-renewal-dialog',
+  'shredding-scale-dialog',
 ];
 
 const WORKSPACES = [
@@ -51,6 +53,8 @@ export function initCounterShell300({
   openKioskQueue,
   openPrinterRouting,
   openCarrierAudit,
+  openCmraRenewal,
+  openShreddingScale,
   announce,
 } = {}) {
   if (document.getElementById('ss3-workspace-dock')) return null;
@@ -187,6 +191,20 @@ export function initCounterShell300({
   auditBtn.append(icon('shield', 17), el('span', 'Audit'));
   auditBtn.addEventListener('click', () => openCarrierAudit?.());
 
+  const cmraBtn = el('button', undefined, 'ss3-tool-btn');
+  cmraBtn.type = 'button';
+  cmraBtn.id = 'ss3-cmra-trigger';
+  cmraBtn.title = 'USPS CMRA Form 1583 Radar & Monthly Mailbox Renewal Batch';
+  cmraBtn.append(icon('calendar', 17), el('span', 'CMRA'));
+  cmraBtn.addEventListener('click', () => openCmraRenewal?.());
+
+  const shredBtn = el('button', undefined, 'ss3-tool-btn');
+  shredBtn.type = 'button';
+  shredBtn.id = 'ss3-shredding-trigger';
+  shredBtn.title = 'USB Scale Shredding-by-the-Pound & Quick Counter Services';
+  shredBtn.append(icon('scale', 17), el('span', 'Shred / Svc'));
+  shredBtn.addEventListener('click', () => openShreddingScale?.());
+
   const fullFrameBtn = el('button', undefined, 'ss3-tool-btn');
   fullFrameBtn.type = 'button';
   fullFrameBtn.id = 'ss3-fullframe-toggle';
@@ -198,7 +216,7 @@ export function initCounterShell300({
     announce?.(fullFrame ? 'Full-frame 3.0 workspaces enabled.' : 'Classic overlay dialog mode enabled.');
   });
 
-  toolsGroup.append(scanBtn, kioskBtn, printerBtn, auditBtn, fullFrameBtn);
+  toolsGroup.append(scanBtn, kioskBtn, printerBtn, auditBtn, cmraBtn, shredBtn, fullFrameBtn);
   dock.append(tabGroup, toolsGroup);
 
   const topbar = document.getElementById('counter-shell-topbar') || document.querySelector('header.topbar');

@@ -1,0 +1,27 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "3.2.0",
+  "recordedAtUtc": "2026-12-01T02:32:00.0000000Z",
+  "scope": "ShipSimple 3.2.0: Tap-to-Choose Shipping Rate Cards on Monitor 2 Customer Display, USPS CMRA Form 1583 Radar & Monthly Mailbox Renewal/Late-Fee Batch Engine, and USB Scale Shredding-by-the-Pound & Quick-Service Pricer",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 36,
+      "pass": 36,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "note": "shipsimple-320, shipsimple-310, shipsimple-300, print-and-icons-254, ui-design-pass, security, and dpapi-session suites."
+  },
+  "browser": {
+    "assertions": 0,
+    "passed": 0,
+    "main": 0,
+    "controlled": 0,
+    "suites": []
+  }
+}

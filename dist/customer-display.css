@@ -48,6 +48,18 @@ dd{margin:0;font-variant-numeric:tabular-nums}
 .confirm-btn-approve:disabled,.confirm-btn-decline:disabled{opacity:.55;cursor:default}
 .confirm-result{margin:14px 0 0;padding:14px 16px;border-radius:12px;background:#dcfce7;border:1px solid #86efac;color:#14532d;font-size:18px;font-weight:700;text-align:center}
 .confirm-result.is-declined{background:#fef3c7;border-color:#fcd34d;color:#92400e}
+#display-rates{flex:1;min-height:0;display:flex;flex-direction:column;gap:20px;justify-content:center}
+.rates-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.rate-choice-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:8px;padding:22px 24px;border-radius:18px;background:#fff;border:2px solid #cbdbe0;color:#112a30;cursor:pointer;box-shadow:0 8px 22px rgba(15,47,53,.07);transition:border-color .14s,transform .12s,box-shadow .14s}
+.rate-choice-card:hover:not(:disabled){border-color:#0d7c66;transform:translateY(-2px);box-shadow:0 12px 28px rgba(13,124,102,.16)}
+.rate-choice-card.is-selected{border:3px solid #0d7c66;background:#ecfdf5;box-shadow:0 12px 30px rgba(13,124,102,.22)}
+.rate-choice-card:disabled{opacity:.7;cursor:default}
+.rate-choice-badge{display:inline-block;padding:4px 11px;border-radius:999px;background:#0f2f35;color:#fff;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.rate-choice-card.is-best .rate-choice-badge{background:#0d7c66}
+.rate-choice-carrier{font-size:16px;font-weight:800;color:#476268;text-transform:uppercase;letter-spacing:.04em}
+.rate-choice-service{font-size:22px;font-weight:800;line-height:1.25}
+.rate-choice-eta{font-size:16px;color:#526d72}
+.rate-choice-price{margin-top:auto;padding-top:12px;font-size:38px;font-weight:900;color:#0f2f35;font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
 footer{flex:none;text-align:center;padding:14px 25px;font-size:15px;color:#526d72}
 [hidden]{display:none!important}
 @media(prefers-color-scheme:dark){
