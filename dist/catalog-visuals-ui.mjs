@@ -106,7 +106,6 @@ export async function resizeImageFileToDataUrl(file, {size = 220, quality = 0.84
 
   let bitmap = null;
   let imgEl = null;
-  let objectUrl = null;
   try {
     let srcWidth = 0;
     let srcHeight = 0;
@@ -124,12 +123,18 @@ export async function resizeImageFileToDataUrl(file, {size = 220, quality = 0.84
     }
 
     if (!drawSource) {
-      objectUrl = URL.createObjectURL(file);
+      // Use FileReader data: URL (strictly allowed by CSP img-src 'self' data:; never blob:)
+      const rawDataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Could not read the selected image file.'));
+        reader.readAsDataURL(file);
+      });
       imgEl = await new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => resolve(img);
         img.onerror = () => reject(new Error('This file could not be opened as an image.'));
-        img.src = objectUrl;
+        img.src = rawDataUrl;
       });
       srcWidth = imgEl.naturalWidth || imgEl.width;
       srcHeight = imgEl.naturalHeight || imgEl.height;
@@ -171,9 +176,6 @@ export async function resizeImageFileToDataUrl(file, {size = 220, quality = 0.84
     return check.dataUrl;
   } finally {
     try { bitmap?.close?.(); } catch {}
-    if (objectUrl) {
-      try { URL.revokeObjectURL(objectUrl); } catch {}
-    }
   }
 }
 
