@@ -31,7 +31,8 @@ test('3.3 Live Next-Step Counter Coach guides a brand-new clerk sequentially thr
   assert.equal(s3.action, 'prices');
 
   const s4 = computeNextCounterStep({senderName: 'Jordan', destinationPostal: '98101', weightLb: 4, length: 12, width: 10, height: 8, hasSelectedQuote: true});
-  assert.equal(s4.step, 4);
+  assert.equal(s4.step, 3);
+  assert.equal(s4.totalSteps, 3);
   assert.equal(s4.action, 'register');
 });
 

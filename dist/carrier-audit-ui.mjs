@@ -53,9 +53,11 @@ export function initCarrierAuditUI({api, getContext, openManager, announce} = {}
 
   const uploadBox = el('section', undefined, 'caud-upload no-print');
   const fileRow = el('div', undefined, 'caud-upload-row');
+  const fileLabel = el('label', undefined, 'caud-file-btn');
   const fileInput = el('input');
   fileInput.type = 'file';
   fileInput.accept = '.csv,text/csv';
+  fileLabel.append(icon('upload', 17), el('span', 'Choose Carrier CSV File'), fileInput);
   const sampleBtn = el('button', 'Load Sample UPS/FedEx CSV', 'secondary-button');
   sampleBtn.type = 'button';
   const runBtn = el('button', undefined, 'primary-button');
@@ -70,7 +72,7 @@ export function initCarrierAuditUI({api, getContext, openManager, announce} = {}
   csvBtn.disabled = true;
   csvBtn.append(icon('download', 17), el('span', 'Export CSV'));
 
-  fileRow.append(fileInput, sampleBtn, runBtn, printBtn, csvBtn);
+  fileRow.append(fileLabel, sampleBtn, runBtn, printBtn, csvBtn);
   const csvArea = el('textarea');
   csvArea.placeholder = 'Upload a weekly UPS/FedEx billing CSV file above, or paste CSV rows here…';
   const statusEl = el('p', 'Requires Owner PIN. Matches carrier billed charges against your saved ShipSimple shipments to catch DIM weight re-bills and surcharges.');
@@ -169,7 +171,10 @@ export function initCarrierAuditUI({api, getContext, openManager, announce} = {}
       renderReport(res.report);
       printBtn.disabled = false;
       csvBtn.disabled = false;
-      statusEl.textContent = `Audit complete: ${res.report.summary.uniqueShipments} shipments checked, ${money(res.report.summary.totalOverbillCents)} carrier variance detected.`;
+      const sum = res.report.summary;
+      statusEl.textContent = sum.matchedCount > 0
+        ? `Audit complete: ${sum.uniqueShipments} shipments checked (${sum.matchedCount} matched) · ${money(sum.totalActualBilledCents)} billed · ${money(sum.totalOverbillCents)} matched overbill.`
+        : `Audit complete: ${sum.uniqueShipments} billed shipments (${money(sum.totalActualBilledCents)} total). None matched saved local shipments yet — review unmatched items below.`;
       announce?.('Carrier invoice audit complete.');
     } catch (error) {
       statusEl.textContent = error.message || 'Could not audit this CSV.';

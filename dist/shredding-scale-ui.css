@@ -13,33 +13,33 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 18px 22px;
+    padding: 12px 20px;
     background: var(--ui-surface, #ffffff);
     border-bottom: 1px solid var(--ui-border, #e2e8f0);
   }
   #shredding-scale-dialog .ss-head h2 {
     margin: 0;
-    font-size: 20px;
+    font-size: 19px;
     display: flex;
     align-items: center;
     gap: 10px;
   }
   #shredding-scale-dialog .ss-body {
-    padding: 20px 22px;
+    padding: 12px 20px 14px;
     display: grid;
-    gap: 16px;
+    gap: 10px;
   }
   #shredding-scale-dialog .ss-card {
     background: var(--ui-surface, #ffffff);
     border: 1px solid var(--ui-border, #d8e1e8);
     border-radius: 14px;
-    padding: 18px;
+    padding: 11px 15px;
     display: grid;
-    gap: 12px;
+    gap: 8px;
   }
   #shredding-scale-dialog .ss-card h3 {
     margin: 0;
-    font-size: 16px;
+    font-size: 15.5px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -47,15 +47,15 @@
   #shredding-scale-dialog .ss-row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 12px;
+    gap: 10px;
   }
   #shredding-scale-dialog .ss-total-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 12px;
     flex-wrap: wrap;
-    padding: 14px 16px;
+    padding: 11px 15px;
     border-radius: 12px;
     background: #ecfdf5;
     border: 1px solid #86efac;

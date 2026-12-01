@@ -148,10 +148,11 @@ export function initCmraRenewalUI({api, getContext, openManager, announce} = {})
       const tbody = el('tbody');
       for (const r of rows) {
         const tr = el('tr');
+        const niceStatus = r.leaseStatus === 'pending_payment' ? 'Pending Payment' : r.leaseStatus === 'active' ? 'Active' : r.leaseStatus === 'closed' ? 'Closed' : (r.leaseStatus || '');
         tr.append(
           el('td', '#' + r.mailboxNumber),
           el('td', r.customer?.name || ''),
-          el('td', r.leaseStatus),
+          el('td', niceStatus),
         );
         const td1 = el('td'); td1.append(idPill(r.primary));
         const td2 = el('td'); td2.append(idPill(r.address));
@@ -187,7 +188,9 @@ export function initCmraRenewalUI({api, getContext, openManager, announce} = {})
     const table = el('table', undefined, 'cr-table');
     const thead = el('thead');
     const hr = el('tr');
-    for (const h of ['PMB #', 'Customer', 'End Date', 'State', 'Renewal', 'Late Fee', 'Total Due', 'Action']) hr.append(el('th', h));
+    for (const [h, cls] of [['PMB #', ''], ['Customer', ''], ['End Date', ''], ['State', ''], ['Renewal', 'cr-num'], ['Late Fee', 'cr-num'], ['Total Due', 'cr-num'], ['Action', 'no-print']]) {
+      hr.append(el('th', h, cls));
+    }
     thead.append(hr);
     const tbody = el('tbody');
     for (const r of batch.rows || []) {

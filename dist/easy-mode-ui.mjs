@@ -109,7 +109,7 @@ export function initEasyModeUI({
 
   const coachLeft = el('div', undefined, 'ns3-left');
   const coachDots = el('div', undefined, 'ns3-dots');
-  const dotEls = [1, 2, 3, 4].map(() => el('span', undefined, 'ns3-dot'));
+  const dotEls = [1, 2, 3].map(() => el('span', undefined, 'ns3-dot'));
   coachDots.append(...dotEls);
   const coachText = el('div');
   const coachTitle = el('strong', '');

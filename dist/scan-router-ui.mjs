@@ -29,7 +29,7 @@ export function initScanRouter({
   input.id = 'ss3-scan-input';
   input.type = 'text';
   input.autocomplete = 'off';
-  input.placeholder = 'Scan or type tracking #, UPC/SKU, mailbox (#101), or receipt #…';
+  input.placeholder = 'Tracking #, SKU, #101, or receipt…';
 
   const goBtn = document.createElement('button');
   goBtn.type = 'submit';

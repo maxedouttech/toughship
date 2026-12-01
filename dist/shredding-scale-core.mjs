@@ -72,14 +72,15 @@ export function calculateQuickService({presetId, quantity = 1, unitRateCents} = 
   const qty = Math.max(1, Math.min(1000, Math.trunc(Number(quantity) || 1)));
   const rate = Number.isSafeInteger(unitRateCents) && unitRateCents >= 0 ? unitRateCents : preset.defaultRateCents;
   const totalCents = qty * rate;
+  const unitWord = qty === 1 ? preset.unitLabel.replace(/s$/, '') : preset.unitLabel;
   return {
     presetId: preset.id,
     name: preset.name,
     quantity: qty,
-    unitLabel: preset.unitLabel,
+    unitLabel: unitWord,
     unitRateCents: rate,
     totalCents,
     taxable: preset.taxable,
-    lineName: `${preset.name} (${qty} ${preset.unitLabel})`,
+    lineName: `${preset.name} (${qty} ${unitWord})`,
   };
 }

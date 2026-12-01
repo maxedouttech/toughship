@@ -41,9 +41,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     min-height: var(--ss3-dock-height);
-    padding: 7px 16px;
+    padding: 6px 12px;
     background: var(--ss3-dock-bg);
     color: var(--ss3-dock-ink);
     border-bottom: 1px solid var(--ss3-dock-border);
@@ -55,39 +55,57 @@
   #ss3-workspace-dock .ss3-dock-tools {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     flex-wrap: wrap;
   }
 
   #ss3-workspace-dock .ss3-tab-btn,
-  #ss3-workspace-dock .ss3-tool-btn {
+  #ss3-workspace-dock .ss3-tool-btn,
+  html body.counter-station.cs-shell #ss3-workspace-dock .ss3-tab-btn,
+  html body.counter-station.cs-shell #ss3-workspace-dock .ss3-tool-btn {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    min-height: 42px;
-    padding: 7px 14px;
-    border: 1px solid transparent;
-    border-radius: 11px;
-    background: var(--ss3-dock-surface);
-    color: var(--ss3-dock-ink);
-    font-size: 14px;
+    gap: 6px;
+    min-height: 40px;
+    padding: 6px 11px;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 10px;
+    background: var(--ss3-dock-surface) !important;
+    color: var(--ss3-dock-ink) !important;
+    font-size: 13.5px;
     font-weight: 650;
     line-height: 1.1;
     cursor: pointer;
     white-space: nowrap;
+    box-shadow: none !important;
     transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
   }
 
-  #ss3-workspace-dock .ss3-tab-btn:hover,
-  #ss3-workspace-dock .ss3-tool-btn:hover {
-    background: var(--ss3-dock-surface-hover);
-    border-color: var(--ss3-dock-border);
+  #ss3-workspace-dock .ss3-tab-btn .ss-icon,
+  #ss3-workspace-dock .ss3-tool-btn .ss-icon {
+    color: #dff4f0;
+    opacity: 1;
   }
 
-  #ss3-workspace-dock .ss3-tab-btn[aria-current="page"] {
-    background: var(--ss3-dock-active-bg);
+  #ss3-workspace-dock .ss3-tab-btn:hover,
+  #ss3-workspace-dock .ss3-tool-btn:hover,
+  html body.counter-station.cs-shell #ss3-workspace-dock .ss3-tab-btn:hover,
+  html body.counter-station.cs-shell #ss3-workspace-dock .ss3-tool-btn:hover {
+    background: var(--ss3-dock-surface-hover) !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    color: #ffffff !important;
+  }
+
+  #ss3-workspace-dock .ss3-tab-btn[aria-current="page"],
+  html body.counter-station.cs-shell #ss3-workspace-dock .ss3-tab-btn[aria-current="page"] {
+    background: var(--ss3-dock-active-bg) !important;
+    color: var(--ss3-dock-active-ink) !important;
+    border-color: transparent !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22) !important;
+  }
+
+  #ss3-workspace-dock .ss3-tab-btn[aria-current="page"] .ss-icon {
     color: var(--ss3-dock-active-ink);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
   }
 
   #ss3-workspace-dock .ss3-tool-btn[aria-pressed="true"] {
@@ -221,8 +239,23 @@
     line-height: 1.35;
   }
 
-  /* Full-Frame 3.x Workspace Dialog Geometry */
-  body.ss3-fullframe-mode dialog:is(
+  /* Full-Frame 3.x Workspace Dialog Geometry — High specificity so every dialog spans true 100vw with 0px gap */
+  html body.ss3-fullframe-mode dialog:is(
+    #register-dialog,
+    #shipment-hub-dialog,
+    #returns-dialog,
+    #operations-dialog,
+    #ms-dialog,
+    #store-analytics-dialog,
+    #reports-hub-dialog,
+    #claims-dialog,
+    #kiosk-queue-dialog,
+    #printer-routing-dialog,
+    #carrier-audit-dialog,
+    #cmra-renewal-dialog,
+    #shredding-scale-dialog
+  )[open],
+  html body.counter-station.cs-shell.ss3-fullframe-mode dialog:is(
     #register-dialog,
     #shipment-hub-dialog,
     #returns-dialog,
@@ -238,18 +271,16 @@
     #shredding-scale-dialog
   )[open] {
     position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
+    inset: 0 !important;
     width: 100vw !important;
-    max-width: 100vw !important;
+    max-width: none !important;
     height: 100dvh !important;
-    max-height: 100dvh !important;
+    max-height: none !important;
     margin: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
+    box-sizing: border-box !important;
   }
 
   /* Clear Return-to-Workspace Quick Strip inside Full-Frame Dialogs */
@@ -258,9 +289,9 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 7px 14px;
-    background: var(--ss3-dock-bg);
-    color: var(--ss3-dock-ink);
+    padding: 7px 16px;
+    background: var(--ss3-dock-bg) !important;
+    color: var(--ss3-dock-ink) !important;
     border-bottom: 1px solid var(--ss3-dock-border);
     position: sticky;
     top: 0;
@@ -278,13 +309,14 @@
     flex-wrap: wrap;
   }
 
+  html body.counter-station.cs-shell .ss3-dialog-switcher button,
   .ss3-dialog-switcher button {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     min-height: 38px !important;
-    padding: 6px 12px !important;
-    border: 1px solid transparent !important;
+    padding: 6px 13px !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
     border-radius: 9px !important;
     background: rgba(255, 255, 255, 0.11) !important;
     color: #eef7f5 !important;
@@ -294,13 +326,50 @@
     box-shadow: none !important;
   }
 
-  .ss3-dialog-switcher button:hover {
-    background: rgba(255, 255, 255, 0.22) !important;
+  html body.counter-station.cs-shell .ss3-dialog-switcher button:hover,
+  html body.counter-station.cs-shell .ss3-dialog-switcher button:active,
+  .ss3-dialog-switcher button:hover,
+  .ss3-dialog-switcher button:active {
+    background: rgba(255, 255, 255, 0.24) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.35) !important;
   }
 
+  html body.counter-station.cs-shell .ss3-dialog-switcher button[aria-current="page"],
   .ss3-dialog-switcher button[aria-current="page"] {
     background: #ffffff !important;
     color: #102a30 !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
+  }
+
+  html body.counter-station.cs-shell .ss3-dialog-switcher button .ss-icon,
+  .ss3-dialog-switcher button .ss-icon {
+    color: #dff4f0 !important;
+    opacity: 1 !important;
+  }
+
+  html body.counter-station.cs-shell .ss3-dialog-switcher button[aria-current="page"] .ss-icon {
+    color: #102a30 !important;
+  }
+
+  /* Active-state contrast fixes for Store Analytics range buttons, Mailboxes tabs, and Register receipt totals */
+  html body.counter-station.cs-shell #store-analytics-dialog .sa-range-pill[aria-pressed="true"],
+  html body.counter-station.cs-shell #store-analytics-dialog .sa-range-btn[aria-pressed="true"] {
+    background: var(--ui-accent, #0f766e) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+    font-weight: 750 !important;
+  }
+  html body.counter-station.cs-shell #ms-dialog [role="tab"][aria-selected="true"],
+  html body.counter-station.cs-shell #ms-dialog .ms-tab[aria-selected="true"] {
+    background: var(--ui-accent, #176e70) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+  }
+  html body.counter-station.cs-shell #register-dialog .register-totals .register-grand {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
   }
 
   /* Scan-Anything Inline Bar Overlay */

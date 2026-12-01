@@ -43,6 +43,33 @@
     gap: 10px;
     flex-wrap: wrap;
   }
+  #carrier-audit-dialog .caud-file-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1.5px dashed var(--ui-border-strong, #94a3b8);
+    background: var(--ui-surface, #ffffff);
+    color: var(--ui-text, #0f172a);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+  #carrier-audit-dialog .caud-file-btn:hover {
+    background: var(--ui-bg, #f1f5f9);
+    border-color: var(--ui-accent, #0f766e);
+  }
+  #carrier-audit-dialog .caud-file-btn input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
   #carrier-audit-dialog textarea {
     width: 100%;
     min-height: 110px;
@@ -58,6 +85,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     gap: 12px;
+    margin: 12px 0 18px;
   }
   #carrier-audit-dialog .caud-kpi {
     background: var(--ui-surface, #ffffff);

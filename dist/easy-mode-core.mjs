@@ -72,8 +72,8 @@ export function computeNextCounterStep({
   if (!hasDest) {
     return {
       step: 1,
-      totalSteps: 4,
-      title: 'Step 1 of 4: Enter where the package is going',
+      totalSteps: 3,
+      title: 'Step 1 of 3: Enter where the package is going',
       instruction: hasSender
         ? 'Great start! Now enter the destination ZIP / postal code (or tap Walk-In Line if the customer already typed it).'
         : 'Type the sender’s name and destination ZIP code — or tap Walk-In Line if the customer checked in on the tablet.',
@@ -86,8 +86,8 @@ export function computeNextCounterStep({
   if (totalWeight <= 0 || !hasDims) {
     return {
       step: 2,
-      totalSteps: 4,
-      title: 'Step 2 of 4: Weigh & measure the packed box',
+      totalSteps: 3,
+      title: 'Step 2 of 3: Weigh & measure the packed box',
       instruction: totalWeight <= 0
         ? 'Put the packed box on the scale (or type its pounds & ounces), then enter Length × Width × Height in inches.'
         : 'Weight is in! Now enter the box’s outside Length, Width, and Height in inches.',
@@ -100,8 +100,8 @@ export function computeNextCounterStep({
   if (!hasSelectedQuote) {
     return {
       step: 3,
-      totalSteps: 4,
-      title: 'Step 3 of 4: Compare & choose a shipping price',
+      totalSteps: 3,
+      title: 'Step 3 of 3: Compare & choose a shipping price',
       instruction: 'Package details look good! Tap Continue to shipping prices and pick the carrier speed the customer wants.',
       ctaLabel: 'Go to Prices',
       focusId: 'carriers-title',
@@ -110,9 +110,9 @@ export function computeNextCounterStep({
   }
 
   return {
-    step: 4,
-    totalSteps: 4,
-    title: 'Step 4 of 4: Ring up in Register & print label',
+    step: 3,
+    totalSteps: 3,
+    title: 'Ready! Ring up in Register & print label',
     instruction: 'Price is chosen! Open Register to take cash or card from the customer, then print the shipping label.',
     ctaLabel: 'Open Register',
     focusId: 'station-register',

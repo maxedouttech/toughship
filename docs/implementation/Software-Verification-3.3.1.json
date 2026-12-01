@@ -1,0 +1,30 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "3.3.1",
+  "recordedAtUtc": "2026-12-01T04:41:00.0000000Z",
+  "scope": "ShipSimple 3.3.1 Launch-Readiness QA & Visual Polish Pass: full-viewport Full-Frame dialogs, single-row top dock with active badges, aligned 3-step Live Coach, single-line How Do I guide, zero-401 locked Analytics, styled Carrier Audit CSV picker, right-aligned CMRA renewal headers, singular/plural Shredding grammar, and dynamic Split-Tender cash placeholder",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 73,
+      "pass": 73,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "note": "shipsimple-330, shipsimple-320, shipsimple-310, shipsimple-300, print-and-icons-254, ui-design-pass, security, dpapi-session, and register suites."
+  },
+  "browser": {
+    "assertions": 15,
+    "passed": 15,
+    "main": 13,
+    "controlled": 2,
+    "suites": [
+      "live-counter-11-screen-qa-1366x768",
+      "post-fix-reverification-1366x768"
+    ]
+  }
+}

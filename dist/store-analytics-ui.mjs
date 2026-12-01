@@ -204,7 +204,9 @@ export function initStoreAnalyticsUI({ api, getContext = () => ({}), onUnlock, a
     const ul = el('ul', undefined, 'sa-cat-list');
     for (const c of categoryMix) {
       const li = el('li');
-      li.append(el('span', c.category), el('strong', money(c.cents)));
+      const rawCat = String(c.category || 'Other');
+      const niceCat = rawCat.charAt(0).toUpperCase() + rawCat.slice(1).replace(/[_-]+/g, ' ');
+      li.append(el('span', niceCat), el('strong', money(c.cents)));
       ul.append(li);
     }
     card.append(ul);
@@ -237,6 +239,17 @@ export function initStoreAnalyticsUI({ api, getContext = () => ({}), onUnlock, a
 
   async function load() {
     if (!dialog.open) return;
+    if (!getContext?.()?.state?.manager?.unlocked) {
+      setStatus('Unlock Store settings with the owner PIN to view Sales & Store Reports.', false);
+      content.replaceChildren();
+      if (onUnlock) {
+        const btn = el('button', 'Unlock with owner PIN', 'primary-button');
+        btn.type = 'button';
+        btn.addEventListener('click', () => { dialog.close(); onUnlock(); });
+        content.append(btn);
+      }
+      return;
+    }
     setStatus('Loading live store analytics…');
     try {
       const data = await api(`/api/reports/analytics?days=${selectedDays}`, undefined, 'GET');

@@ -219,6 +219,7 @@ export function initCounterShell300({
   addMenuItem('calendar', 'Mailbox IDs & Monthly Renewals', 'Check expiring renter IDs (Form 1583) and send monthly renewal notices.', () => openCmraRenewal?.());
   addMenuItem('shield', 'Check Carrier Bills', 'Upload a weekly UPS or FedEx invoice CSV to catch surprise surcharges.', () => openCarrierAudit?.());
 
+  moreMenu.append(el('p', 'Screen Preference', 'ss3-more-heading'));
   const layoutItem = addMenuItem('eye', 'Window Style: Full Screen', 'Switch between full-screen workspaces and smaller popup windows.', () => {
     fullFrame = !fullFrame;
     try { localStorage.setItem(FULLFRAME_KEY, String(fullFrame)); } catch { /* ignore */ }

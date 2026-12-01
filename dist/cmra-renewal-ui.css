@@ -60,12 +60,15 @@
     padding: 14px 16px;
   }
   #cmra-renewal-dialog .cr-controls label {
-    min-width: 120px;
+    width: 118px;
+    max-width: 125px;
+    flex: 0 0 auto;
   }
   #cmra-renewal-dialog .cr-kpis {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
     gap: 12px;
+    margin: 12px 0 18px;
   }
   #cmra-renewal-dialog .cr-kpi {
     background: var(--ui-surface, #ffffff);
@@ -117,6 +120,8 @@
   border-bottom: 1px solid #cbd5e1;
   font-variant-numeric: tabular-nums;
 }
+#cmra-renewal-dialog .cr-table th.cr-num,
+#cmra-renewal-dialog .cr-table td.cr-num,
 #cmra-renewal-dialog .cr-num { text-align: right; white-space: nowrap; }
 #cmra-renewal-dialog .cr-pill {
   display: inline-block;
