@@ -38,7 +38,7 @@ export function initCmraRenewalUI({api, getContext, openManager, announce} = {})
   const head = el('div', undefined, 'cr-head no-print');
   const title = el('h2');
   title.id = 'cr-title';
-  title.append(icon('mailbox', 22), el('span', 'CMRA 1583 Radar & Mailbox Renewal Batch'));
+  title.append(icon('mailbox', 22), el('span', 'Mailbox IDs & Monthly Renewals'));
   const closeBtn = el('button', 'Close', 'secondary-button');
   closeBtn.type = 'button';
   closeBtn.addEventListener('click', () => dialog.close());

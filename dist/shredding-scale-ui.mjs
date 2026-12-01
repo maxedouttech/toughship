@@ -28,7 +28,7 @@ export function initShreddingScaleUI({api, getActiveCartId, openRegister, announ
   const head = el('div', undefined, 'ss-head');
   const title = el('h2');
   title.id = 'ss-shred-title';
-  title.append(icon('scale', 22), el('span', 'Shredding by the lb & Quick Services'));
+  title.append(icon('scale', 22), el('span', 'Shredding, Notary & Quick Services'));
   const closeBtn = el('button', 'Close', 'secondary-button');
   closeBtn.type = 'button';
   closeBtn.addEventListener('click', () => dialog.close());

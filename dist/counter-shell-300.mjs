@@ -1,4 +1,4 @@
-// ShipSimple 3.0 Full-Frame Counter Shell & Workspace Switcher
+// ShipSimple 3.3 Unified Counter Shell — Plain-English Everyday Tabs + Calm "More Tools" Menu
 import {icon} from './counter-icons.mjs';
 
 const FULLFRAME_KEY = 'shipsimple-300-fullframe';
@@ -18,13 +18,13 @@ const DOCKABLE_DIALOG_IDS = [
   'shredding-scale-dialog',
 ];
 
+// Primary 5 everyday clerk jobs (plain English, zero jargon)
 const WORKSPACES = [
   {id: 'ship', label: 'Ship', iconName: 'parcel', key: 'Alt+1', dialogIds: []},
   {id: 'register', label: 'Register', iconName: 'register', key: 'Alt+2', dialogIds: ['register-dialog']},
-  {id: 'hub', label: 'Shipment Hub', iconName: 'parcels', key: 'Alt+3', dialogIds: ['shipment-hub-dialog']},
   {id: 'dropoffs', label: 'Drop-Offs', iconName: 'return', key: 'Alt+4', dialogIds: ['returns-dialog', 'operations-dialog']},
+  {id: 'hub', label: 'All Shipments', iconName: 'parcels', key: 'Alt+3', dialogIds: ['shipment-hub-dialog']},
   {id: 'mailboxes', label: 'Mailboxes', iconName: 'mailbox', key: 'Alt+5', dialogIds: ['ms-dialog']},
-  {id: 'analytics', label: 'Analytics', iconName: 'chart', key: 'Alt+6', dialogIds: ['store-analytics-dialog', 'reports-hub-dialog']},
 ];
 
 function el(tag, text, cls) {
@@ -39,6 +39,7 @@ export function workspaceIdForOpenDialogs(openDialogIds = []) {
   for (const ws of WORKSPACES) {
     if (ws.dialogIds.some(id => openSet.has(id))) return ws.id;
   }
+  if (openSet.has('store-analytics-dialog') || openSet.has('reports-hub-dialog')) return 'analytics';
   return 'ship';
 }
 
@@ -55,6 +56,7 @@ export function initCounterShell300({
   openCarrierAudit,
   openCmraRenewal,
   openShreddingScale,
+  openHelpGuide,
   announce,
 } = {}) {
   if (document.getElementById('ss3-workspace-dock')) return null;
@@ -64,29 +66,19 @@ export function initCounterShell300({
   css.href = new URL('./counter-shell-300.css', import.meta.url).href;
   document.head.append(css);
 
+  document.body.classList.add('ss3-unified-nav');
+
   let fullFrame = true;
   try {
     const saved = localStorage.getItem(FULLFRAME_KEY);
     if (saved === 'false') fullFrame = false;
-  } catch { /* ignore storage errors */ }
-
-  const applyFullFrame = () => {
-    document.body.classList.toggle('ss3-fullframe-mode', fullFrame);
-    fullFrameBtn.setAttribute('aria-pressed', String(fullFrame));
-    fullFrameBtn.title = fullFrame
-      ? 'Full-frame workspace mode is ON. Click for classic overlay modals.'
-      : 'Classic modal mode is ON. Click for 3.0 full-frame workspaces.';
-  };
+  } catch { /* ignore */ }
 
   const dock = el('nav', undefined, 'ss3-workspace-dock');
   dock.id = 'ss3-workspace-dock';
-  dock.setAttribute('aria-label', 'ShipSimple 3.0 Workspaces');
+  dock.setAttribute('aria-label', 'Everyday counter jobs');
 
   const tabGroup = el('div', undefined, 'ss3-dock-tabs');
-  const brandPill = el('span', '3.0', 'ss3-brand-pill');
-  brandPill.title = 'ShipSimple 3.0 Unified Counter Shell';
-  tabGroup.append(brandPill);
-
   const tabButtons = new Map();
   const badges = new Map();
 
@@ -102,6 +94,7 @@ export function initCounterShell300({
   }
 
   function switchWorkspace(id) {
+    if (moreMenu) moreMenu.hidden = true;
     if (id === 'ship') {
       closeOtherWorkspaces([]);
       document.getElementById('package')?.scrollIntoView({block: 'start'});
@@ -143,7 +136,7 @@ export function initCounterShell300({
     const btn = el('button', undefined, 'ss3-tab-btn');
     btn.type = 'button';
     btn.dataset.ss3Workspace = ws.id;
-    btn.append(icon(ws.iconName, 17), el('span', ws.label));
+    btn.append(icon(ws.iconName, 18), el('span', ws.label));
     if (ws.id === 'register' || ws.id === 'hub') {
       const badge = el('span', '', 'ss3-badge');
       badge.hidden = true;
@@ -158,65 +151,103 @@ export function initCounterShell300({
 
   const toolsGroup = el('div', undefined, 'ss3-dock-tools');
 
+  // 1. Everyday Scan Barcode button
   const scanBtn = el('button', undefined, 'ss3-tool-btn');
   scanBtn.type = 'button';
   scanBtn.id = 'ss3-scan-trigger';
-  scanBtn.title = 'Scan or type any tracking #, SKU, mailbox #, or receipt # (shortcut: /)';
+  scanBtn.title = 'Scan or type any tracking number, product barcode, mailbox number, or receipt';
   const scanDot = el('span', undefined, 'ss3-dot');
   scanDot.setAttribute('aria-hidden', 'true');
-  scanBtn.append(scanDot, icon('barcode', 17), el('span', 'Scan'), el('kbd', '/'));
+  scanBtn.append(scanDot, icon('barcode', 18), el('span', 'Scan Barcode'), el('kbd', '/'));
   scanBtn.addEventListener('click', () => openScanBar?.());
 
+  // 2. Walk-In Customer Line (shows badge when walk-ins are waiting)
   const kioskBtn = el('button', undefined, 'ss3-tool-btn');
   kioskBtn.type = 'button';
   kioskBtn.id = 'ss3-kiosk-trigger';
-  kioskBtn.title = 'Customer Walk-In Kiosk Queue & Counter QR Code';
+  kioskBtn.title = 'Customers who typed their address on the counter tablet or phone QR code';
   const kioskBadge = el('span', '0', 'ss3-badge is-ok');
   kioskBadge.id = 'ss3-kiosk-badge';
   kioskBadge.hidden = true;
-  kioskBtn.append(icon('customers', 17), el('span', 'Kiosk'), kioskBadge);
+  kioskBtn.append(icon('customers', 18), el('span', 'Walk-In Line'), kioskBadge);
   kioskBtn.addEventListener('click', () => openKioskQueue?.());
 
-  const printerBtn = el('button', undefined, 'ss3-tool-btn');
-  printerBtn.type = 'button';
-  printerBtn.id = 'ss3-printer-routing-trigger';
-  printerBtn.title = '3-Printer Auto-Routing (4x6 / 80mm / Letter) & Cash Drawer Kick';
-  printerBtn.append(icon('printer', 17), el('span', 'Printers'));
-  printerBtn.addEventListener('click', () => openPrinterRouting?.());
+  // 3. Plain-English "How Do I...?" Help button for new clerks
+  const helpBtn = el('button', undefined, 'ss3-tool-btn');
+  helpBtn.type = 'button';
+  helpBtn.id = 'ss3-how-do-i-trigger';
+  helpBtn.title = 'Step-by-step plain-English guide for common counter tasks';
+  helpBtn.append(icon('help', 18), el('span', 'How Do I…?'));
+  helpBtn.addEventListener('click', () => openHelpGuide?.());
 
-  const auditBtn = el('button', undefined, 'ss3-tool-btn');
-  auditBtn.type = 'button';
-  auditBtn.id = 'ss3-carrier-audit-trigger';
-  auditBtn.title = 'Carrier Invoice Audit & DIM / Surcharge Profit-Leak Catcher';
-  auditBtn.append(icon('shield', 17), el('span', 'Audit'));
-  auditBtn.addEventListener('click', () => openCarrierAudit?.());
+  // 4. Calm "More Tools" dropdown menu (keeps owner & specialty tools organized, not crowding the bar)
+  const moreWrap = el('div', undefined, 'ss3-more-wrap');
+  const moreBtn = el('button', undefined, 'ss3-tool-btn');
+  moreBtn.type = 'button';
+  moreBtn.id = 'ss3-more-tools-trigger';
+  moreBtn.setAttribute('aria-haspopup', 'menu');
+  moreBtn.setAttribute('aria-expanded', 'false');
+  moreBtn.append(icon('tools', 18), el('span', 'More ▾'));
 
-  const cmraBtn = el('button', undefined, 'ss3-tool-btn');
-  cmraBtn.type = 'button';
-  cmraBtn.id = 'ss3-cmra-trigger';
-  cmraBtn.title = 'USPS CMRA Form 1583 Radar & Monthly Mailbox Renewal Batch';
-  cmraBtn.append(icon('calendar', 17), el('span', 'CMRA'));
-  cmraBtn.addEventListener('click', () => openCmraRenewal?.());
+  const moreMenu = el('div');
+  moreMenu.id = 'ss3-more-menu';
+  moreMenu.setAttribute('role', 'menu');
+  moreMenu.hidden = true;
 
-  const shredBtn = el('button', undefined, 'ss3-tool-btn');
-  shredBtn.type = 'button';
-  shredBtn.id = 'ss3-shredding-trigger';
-  shredBtn.title = 'USB Scale Shredding-by-the-Pound & Quick Counter Services';
-  shredBtn.append(icon('scale', 17), el('span', 'Shred / Svc'));
-  shredBtn.addEventListener('click', () => openShreddingScale?.());
+  function addMenuItem(iconName, label, description, onClick) {
+    const item = el('button', undefined, 'ss3-more-item');
+    item.type = 'button';
+    item.setAttribute('role', 'menuitem');
+    const txt = el('div');
+    txt.append(el('strong', label), el('small', description));
+    item.append(icon(iconName, 20), txt);
+    item.addEventListener('click', () => {
+      moreMenu.hidden = true;
+      moreBtn.setAttribute('aria-expanded', 'false');
+      onClick?.();
+    });
+    moreMenu.append(item);
+    return item;
+  }
 
-  const fullFrameBtn = el('button', undefined, 'ss3-tool-btn');
-  fullFrameBtn.type = 'button';
-  fullFrameBtn.id = 'ss3-fullframe-toggle';
-  fullFrameBtn.append(icon('eye', 16), el('span', 'Full-Frame'));
-  fullFrameBtn.addEventListener('click', () => {
+  moreMenu.append(el('p', 'Counter Services', 'ss3-more-heading'));
+  addMenuItem('scale', 'Shredding, Notary & Quick Services', 'Weigh shredding on the scale or ring up notary, passport photos, fax & scans.', () => openShreddingScale?.());
+  addMenuItem('printer', 'Printers & Cash Drawer', 'Choose your label, receipt, and paper printers or open the cash drawer.', () => openPrinterRouting?.());
+
+  moreMenu.append(el('p', 'Owner & Back Office', 'ss3-more-heading'));
+  addMenuItem('chart', 'Sales & Store Reports', 'See daily sales totals, busy hours, carrier mix, and Z-Reports.', () => switchWorkspace('analytics'));
+  addMenuItem('calendar', 'Mailbox IDs & Monthly Renewals', 'Check expiring renter IDs (Form 1583) and send monthly renewal notices.', () => openCmraRenewal?.());
+  addMenuItem('shield', 'Check Carrier Bills', 'Upload a weekly UPS or FedEx invoice CSV to catch surprise surcharges.', () => openCarrierAudit?.());
+
+  const layoutItem = addMenuItem('eye', 'Window Style: Full Screen', 'Switch between full-screen workspaces and smaller popup windows.', () => {
     fullFrame = !fullFrame;
     try { localStorage.setItem(FULLFRAME_KEY, String(fullFrame)); } catch { /* ignore */ }
     applyFullFrame();
-    announce?.(fullFrame ? 'Full-frame 3.0 workspaces enabled.' : 'Classic overlay dialog mode enabled.');
+    announce?.(fullFrame ? 'Full-screen workspaces enabled.' : 'Smaller popup windows enabled.');
   });
 
-  toolsGroup.append(scanBtn, kioskBtn, printerBtn, auditBtn, cmraBtn, shredBtn, fullFrameBtn);
+  function applyFullFrame() {
+    document.body.classList.toggle('ss3-fullframe-mode', fullFrame);
+    const strong = layoutItem.querySelector('strong');
+    if (strong) strong.textContent = fullFrame ? 'Window Style: Full Screen (On)' : 'Window Style: Popup Windows';
+  }
+
+  moreBtn.addEventListener('click', event => {
+    event.stopPropagation();
+    const opening = moreMenu.hidden;
+    moreMenu.hidden = !opening;
+    moreBtn.setAttribute('aria-expanded', String(opening));
+  });
+
+  document.addEventListener('click', event => {
+    if (!moreMenu.hidden && !moreWrap.contains(event.target)) {
+      moreMenu.hidden = true;
+      moreBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  moreWrap.append(moreBtn, moreMenu);
+  toolsGroup.append(scanBtn, kioskBtn, helpBtn, moreWrap);
   dock.append(tabGroup, toolsGroup);
 
   const topbar = document.getElementById('counter-shell-topbar') || document.querySelector('header.topbar');
@@ -231,7 +262,6 @@ export function initCounterShell300({
       if (id === active) btn.setAttribute('aria-current', 'page');
       else btn.removeAttribute('aria-current');
     }
-    // Sync embedded switcher strips inside open dialogs
     for (const id of openIds) {
       const dialog = document.getElementById(id);
       if (!dialog) continue;
@@ -248,13 +278,13 @@ export function initCounterShell300({
         const b = el('button', undefined);
         b.type = 'button';
         b.dataset.ss3Switch = ws.id;
-        b.append(icon(ws.iconName, 15), el('span', ws.label));
+        b.append(icon(ws.iconName, 16), el('span', ws.label));
         b.addEventListener('click', () => switchWorkspace(ws.id));
         tabs.append(b);
       }
       const closeBtn = el('button', undefined);
       closeBtn.type = 'button';
-      closeBtn.append(icon('close', 15), el('span', 'Back to Ship'));
+      closeBtn.append(icon('back', 16), el('span', 'Back to Ship'));
       closeBtn.addEventListener('click', () => switchWorkspace('ship'));
       strip.append(tabs, closeBtn);
       dialog.prepend(strip);

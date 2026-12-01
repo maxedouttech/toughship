@@ -1,0 +1,27 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "3.3.0",
+  "recordedAtUtc": "2026-12-01T03:08:00.0000000Z",
+  "scope": "ShipSimple 3.3.0 Day-1 Clerk Simplicity & Easy Mode: Calm single-bar top navigation, plain-English More Tools menu and dialog labels, 4-card everyday Quick-Start strip, Live Next-Step Counter Coach, and How-Do-I plain-English scenario helper",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 38,
+      "pass": 38,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "note": "shipsimple-330, shipsimple-320, shipsimple-310, shipsimple-300, print-and-icons-254, ui-design-pass, security, and dpapi-session suites."
+  },
+  "browser": {
+    "assertions": 0,
+    "passed": 0,
+    "main": 0,
+    "controlled": 0,
+    "suites": []
+  }
+}

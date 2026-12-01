@@ -32,6 +32,7 @@ import {initCarrierAuditUI} from './carrier-audit-ui.mjs';
 import {initCustomerDisplayRates} from './customer-display-rates.mjs';
 import {initCmraRenewalUI} from './cmra-renewal-ui.mjs';
 import {initShreddingScaleUI} from './shredding-scale-ui.mjs';
+import {initEasyModeUI} from './easy-mode-ui.mjs';
 import {initStoreTrial} from './store-trial-ui.mjs';
 import {initModalOrder} from './modal-order.mjs';
 import {initUsbScale} from './usb-scale-ui.mjs';
@@ -473,6 +474,15 @@ const scanRouter=initScanRouter({
  applyBoxPreset:preset=>applySavedBoxPreset?.(preset),
  announce,
 });
+const easyMode=initEasyModeUI({
+ openShip:()=>{document.getElementById('station-new-shipment')?.click();},
+ openDropoffs:()=>{const btn=document.getElementById('station-returns')||document.getElementById('station-dropoffs');btn?.click();},
+ openRegister:()=>openRegister(),
+ openMailboxes:()=>mailServices.open(),
+ openShredding:()=>shreddingScale?.open(),
+ openReset:()=>document.getElementById('new-package')?.click(),
+ announce,
+});
 initCounterShell300({
  getContext,
  openRegister:()=>openRegister(),
@@ -486,6 +496,7 @@ initCounterShell300({
  openCarrierAudit:()=>carrierAudit?.open(),
  openCmraRenewal:()=>cmraRenewal?.open(),
  openShreddingScale:()=>shreddingScale?.open(),
+ openHelpGuide:()=>easyMode?.openHowDoI(),
  announce,
 });
 

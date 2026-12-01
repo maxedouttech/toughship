@@ -43,7 +43,7 @@ export function initCarrierAuditUI({api, getContext, openManager, announce} = {}
   const head = el('div', undefined, 'caud-head no-print');
   const title = el('h2');
   title.id = 'caud-title';
-  title.append(icon('shield', 22), el('span', 'Carrier Invoice Audit & Profit-Leak Catcher'));
+  title.append(icon('shield', 22), el('span', 'Check Carrier Bills (Spot Extra Fees)'));
   const closeBtn = el('button', 'Close', 'secondary-button');
   closeBtn.type = 'button';
   closeBtn.addEventListener('click', () => dialog.close());

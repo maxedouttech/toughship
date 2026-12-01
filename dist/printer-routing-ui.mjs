@@ -23,7 +23,7 @@ export function initPrinterRoutingUI({api, getContext, openManager, announce} = 
   const head = el('div', undefined, 'pr-head');
   const title = el('h2');
   title.id = 'pr-title';
-  title.append(icon('printer', 22), el('span', '3-Printer Auto-Routing & Cash Drawer'));
+  title.append(icon('printer', 22), el('span', 'Printers & Cash Drawer'));
   const closeBtn = el('button', 'Close', 'secondary-button');
   closeBtn.type = 'button';
   closeBtn.addEventListener('click', () => dialog.close());
@@ -48,9 +48,9 @@ export function initPrinterRoutingUI({api, getContext, openManager, announce} = 
     return {card, select};
   }
 
-  const slot4x6 = makeSlot('pr-slot-4x6', '4×6 Thermal Labels', 'label', 'Zebra / Rollo shipping labels, shelf stickers, and retail barcode tags.');
-  const slot80mm = makeSlot('pr-slot-80mm', '80mm Thermal Receipts', 'receipt', 'Epson / Star sales receipts, thermal Z-Reports, and RJ-11 cash drawer kick.');
-  const slotLetter = makeSlot('pr-slot-letter', 'Letter Laser / Inkjet', 'document', 'End-of-day manifests, commercial invoices, quotes, freight work orders, and A/R statements.');
+  const slot4x6 = makeSlot('pr-slot-4x6', 'Shipping Label Printer (4×6)', 'label', 'Prints 4×6 sticky shipping labels, shelf stickers, and barcode tags.');
+  const slot80mm = makeSlot('pr-slot-80mm', 'Receipt Printer (80mm Roll)', 'receipt', 'Prints paper roll sales receipts and pops open the cash drawer.');
+  const slotLetter = makeSlot('pr-slot-letter', 'Regular Paper Printer (Letter)', 'document', 'Prints full-page manifests, invoices, quotes, and end-of-day reports.');
   grid.append(slot4x6.card, slot80mm.card, slotLetter.card);
 
   const drawerBox = el('section', undefined, 'pr-drawer-box');
@@ -59,11 +59,11 @@ export function initPrinterRoutingUI({api, getContext, openManager, announce} = 
   const autoKickInput = el('input');
   autoKickInput.type = 'checkbox';
   autoKickInput.id = 'pr-auto-kick';
-  autoKickLabel.append(autoKickInput, el('span', 'Automatically kick cash drawer on completed Cash sales'));
-  const pinLabel = el('label', 'RJ-11 Drawer Pin');
+  autoKickLabel.append(autoKickInput, el('span', 'Automatically open the cash drawer after every Cash sale'));
+  const pinLabel = el('label', 'Cash drawer cable plug');
   const pinSelect = el('select');
   pinSelect.id = 'pr-drawer-pin';
-  for (const [val, txt] of [['0', 'Pin 2 (Epson / Star standard)'], ['1', 'Pin 5 (Secondary drawer)']]) {
+  for (const [val, txt] of [['0', 'Standard plug (most cash drawers)'], ['1', 'Alternate plug (second drawer)']]) {
     const opt = el('option', txt);
     opt.value = val;
     pinSelect.append(opt);
@@ -74,20 +74,20 @@ export function initPrinterRoutingUI({api, getContext, openManager, announce} = 
   const drawerButtons = el('div', undefined, 'pr-actions');
   const kickBtn = el('button', undefined, 'secondary-button');
   kickBtn.type = 'button';
-  kickBtn.append(icon('cash', 18), el('span', 'Kick Cash Drawer Now'));
+  kickBtn.append(icon('cash', 18), el('span', 'Open Cash Drawer Now'));
   const test80Btn = el('button', undefined, 'secondary-button');
   test80Btn.type = 'button';
-  test80Btn.append(icon('receipt', 18), el('span', 'Print 80mm Test Receipt'));
+  test80Btn.append(icon('receipt', 18), el('span', 'Print Test Receipt'));
   drawerButtons.append(kickBtn, test80Btn);
   drawerBox.append(drawerLeft, drawerButtons);
 
   const footer = el('div', undefined, 'pr-actions');
   const refreshBtn = el('button', undefined, 'secondary-button');
   refreshBtn.type = 'button';
-  refreshBtn.append(icon('refresh', 17), el('span', 'Refresh Windows Printers'));
+  refreshBtn.append(icon('refresh', 17), el('span', 'Refresh Printer List'));
   const saveBtn = el('button', undefined, 'primary-button');
   saveBtn.type = 'button';
-  saveBtn.append(icon('save', 17), el('span', 'Save 3-Printer Routing'));
+  saveBtn.append(icon('save', 17), el('span', 'Save Printer Choices'));
   footer.append(refreshBtn, saveBtn);
 
   body.append(statusEl, grid, drawerBox, footer);

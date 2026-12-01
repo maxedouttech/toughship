@@ -52,7 +52,7 @@ export function initKioskQueueUI({api, getContext, onLoadEntry, announce} = {}) 
   const head = el('div', undefined, 'kq-head');
   const title = el('h2');
   title.id = 'kq-title';
-  title.append(icon('customers', 22), el('span', 'Counter Kiosk & Walk-In Queue'));
+  title.append(icon('customers', 22), el('span', 'Walk-In Customer Line'));
   const headBtns = el('div', undefined, 'kq-row-actions');
   const refreshBtn = el('button', undefined, 'secondary-button');
   refreshBtn.type = 'button';
