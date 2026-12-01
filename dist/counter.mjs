@@ -492,6 +492,7 @@ initCounterShell300({
  openAnalytics:()=>void storeAnalytics.open(),
  openScanBar:()=>scanRouter?.openBar(),
  openKioskQueue:()=>kioskQueue?.open(),
+ openInventory:()=>openInventory(),
  openPrinterRouting:()=>printerRouting?.open(),
  openCarrierAudit:()=>carrierAudit?.open(),
  openCmraRenewal:()=>cmraRenewal?.open(),

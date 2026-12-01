@@ -56,6 +56,7 @@ export function initCounterShell300({
   openCarrierAudit,
   openCmraRenewal,
   openShreddingScale,
+  openInventory,
   openHelpGuide,
   announce,
 } = {}) {
@@ -215,6 +216,7 @@ export function initCounterShell300({
   addMenuItem('printer', 'Printers & Cash Drawer', 'Choose your label, receipt, and paper printers or open the cash drawer.', () => openPrinterRouting?.());
 
   moreMenu.append(el('p', 'Owner & Back Office', 'ss3-more-heading'));
+  addMenuItem('store', 'Retail Items, Photos & Stock', 'Add product photos, icons, category colors, prices, and barcodes.', () => openInventory?.());
   addMenuItem('chart', 'Sales & Store Reports', 'See daily sales totals, busy hours, carrier mix, and Z-Reports.', () => switchWorkspace('analytics'));
   addMenuItem('calendar', 'Mailbox IDs & Monthly Renewals', 'Check expiring renter IDs (Form 1583) and send monthly renewal notices.', () => openCmraRenewal?.());
   addMenuItem('shield', 'Check Carrier Bills', 'Upload a weekly UPS or FedEx invoice CSV to catch surprise surcharges.', () => openCarrierAudit?.());

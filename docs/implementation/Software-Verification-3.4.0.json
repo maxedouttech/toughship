@@ -1,0 +1,27 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "3.4.0",
+  "recordedAtUtc": "2026-12-01T05:00:00.0000000Z",
+  "scope": "ShipSimple 3.4.0 Visual Retail Item Photos, Built-In Icons & Category Colors: client-side square photo cropper, 18 pack-and-ship icons, 8 accessible tile color palettes, smart automatic defaults, category-wide icon inheritance, isolated sidecar persistence, and Register/Inventory UI integration",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 78,
+      "pass": 78,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "note": "catalog-visuals, shipsimple-330, shipsimple-320, shipsimple-310, shipsimple-300, print-and-icons-254, ui-design-pass, security, dpapi-session, and register suites."
+  },
+  "browser": {
+    "assertions": 0,
+    "passed": 0,
+    "main": 0,
+    "controlled": 0,
+    "suites": []
+  }
+}
