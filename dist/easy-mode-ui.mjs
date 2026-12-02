@@ -254,9 +254,18 @@ export function initEasyModeUI({
   applyEasyMode();
   refreshCoach();
 
+  function toggleEasyMode() {
+    easyMode = !easyMode;
+    try { localStorage.setItem(EASY_MODE_KEY, String(easyMode)); } catch { /* ignore */ }
+    applyEasyMode();
+    announce?.(easyMode ? 'Easy Mode enabled.' : 'Compact Mode enabled.');
+    return easyMode;
+  }
+
   return {
     openHowDoI,
     refreshCoach,
     isEasyMode: () => easyMode,
+    toggleEasyMode,
   };
 }

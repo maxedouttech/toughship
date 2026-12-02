@@ -355,8 +355,18 @@ export function initCounterShell300({
   syncActiveTab('ship');
   updateBadges();
 
+  function toggleFullFrame() {
+    fullFrame = !fullFrame;
+    try { localStorage.setItem(FULLFRAME_KEY, String(fullFrame)); } catch { /* ignore */ }
+    applyFullFrame();
+    announce?.(fullFrame ? 'Full-screen workspaces enabled.' : 'Smaller popup windows enabled.');
+    return fullFrame;
+  }
+
   return {
     switchWorkspace,
+    isFullFrame: () => fullFrame,
+    toggleFullFrame,
     setKioskCount(count) {
       const n = Number(count) || 0;
       kioskBadge.textContent = String(n);

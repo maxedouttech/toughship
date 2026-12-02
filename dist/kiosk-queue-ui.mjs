@@ -239,6 +239,21 @@ export function initKioskQueueUI({api, getContext, onLoadEntry, announce} = {}) 
       if (!dialog.open) dialog.showModal();
       void refresh();
     },
+    openTablet() {
+      window.open('/kiosk.html', 'shipsimple-kiosk', 'noopener');
+    },
+    async toggleLan() {
+      if (!dialog.open) dialog.showModal();
+      await refresh();
+      lanToggleBtn.focus({preventScroll: true});
+      lanToggleBtn.click();
+    },
+    async printQrSign() {
+      if (!dialog.open) dialog.showModal();
+      await refresh();
+      printTentBtn.click();
+    },
+    isLanEnabled: () => lanEnabled,
     refresh,
   };
 }

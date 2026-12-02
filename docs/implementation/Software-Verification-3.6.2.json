@@ -1,0 +1,27 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "3.6.2",
+  "recordedAtUtc": "2026-12-02T01:06:00.0000000Z",
+  "scope": "ShipSimple 3.6.2 Complete Quick Jump (Ctrl+K / F2): full coverage of every counter screen, 3.x feature, kiosk mode & Phone Wi-Fi QR switch, display/window/easy-mode toggles with live status badges, forgiving hyphen/compound search, and dynamic Tools fallback",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 39,
+      "pass": 39,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "note": "quick-jump-362, easypost-services, shipsimple-350, catalog-visuals, shipsimple-330, shipsimple-320, shipsimple-310, shipsimple-300, print-and-icons-254, and ui-design-pass suites."
+  },
+  "browser": {
+    "assertions": 0,
+    "passed": 0,
+    "main": 0,
+    "controlled": 0,
+    "suites": []
+  }
+}

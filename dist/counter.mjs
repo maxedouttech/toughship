@@ -472,7 +472,6 @@ async function repeatSavedShipment(shipmentId){
  }
 }
 const shipmentHub=initShipmentHubUI({api,getContext,openNewShipment:()=>{document.getElementById('station-new-shipment')?.click();document.getElementById('counter-sender-name')?.focus({preventScroll:true});},openIntake:openPackageRecord,openMail:options=>mailServices.open(options),openShipment:openSavedShipment,repeatShipment:repeatSavedShipment,openRegister,openCarrierPickup:options=>packageBoard.open({view:'pickups',...(options||{})}),openDropoffs:()=>document.getElementById('station-dropoffs')?.click(),openClaims:options=>claimsManager.open(options),announce});
-initCommandPalette({getContext,openShipmentHub:options=>shipmentHub.open(options),openClaims:options=>claimsManager.open(options),openBoxFitter:()=>boxFitter.open(),openQuoteSheet:()=>quoteSheet.open(),openCustomsInvoice:()=>customsInvoice.open(),openAnalytics:()=>storeAnalytics.open(),openPickupAlerts:()=>pickupAlerts.open(),openFreightCrating:()=>freightCrating.open(),openZReport:()=>zReport.open(),openRegister,openBackups,announce});
 initCounterGuidance({getContext,openSavedShipments:openHistory,openDevices:()=>deviceTools.open()});
 initShiftKpiBar({getContext,openRegister,openCustomerAccounts:options=>customers.open(options),openShipments:()=>shipmentHub.open({stageGroup:'action_needed'})});
 
@@ -493,7 +492,7 @@ const closingChecklist=initClosingChecklistUI({
  announce,
 });
 initCustomerDisplayRates({getContext,announce});
-initEasyPostServicesUI({api,getContext,openManager,announce});
+const easyPostServices=initEasyPostServicesUI({api,getContext,openManager,announce});
 const scanRouter=initScanRouter({
  api,
  openShipmentHub:options=>shipmentHub.open(options),
@@ -513,7 +512,7 @@ const easyMode=initEasyModeUI({
  openReset:()=>document.getElementById('new-package')?.click(),
  announce,
 });
-initCounterShell300({
+const counterShell300=initCounterShell300({
  getContext,
  openRegister:()=>openRegister(),
  openShipmentHub:()=>shipmentHub.open(),
@@ -533,3 +532,62 @@ initCounterShell300({
 });
 
 const storeTrial=initStoreTrial({getContext,actions:{devices:()=>deviceTools.open({returnTo:'store-trial'}),practice:()=>document.getElementById('open-practice')?.click(),register:async()=>{await openManager();settingsHub?.select('items');},shipping:async()=>{await openManager();document.getElementById('shipping-setup')?.scrollIntoView({block:'start'});},returns:()=>returnsDesk.open(),network:()=>networkTools.open(),backups:openBackups,till:()=>openRegister({till:true})}});
+initCommandPalette({
+ getContext,
+ openShipmentHub:options=>shipmentHub.open(options),
+ openClaims:options=>claimsManager.open(options),
+ openBoxFitter:()=>boxFitter.open(),
+ openQuoteSheet:()=>quoteSheet.open(),
+ openCustomsInvoice:()=>customsInvoice.open(),
+ openAnalytics:()=>storeAnalytics.open(),
+ openPickupAlerts:()=>pickupAlerts.open(),
+ openFreightCrating:()=>freightCrating.open(),
+ openZReport:()=>zReport.open(),
+ openRegister,
+ openBackups,
+ openKioskQueue:()=>kioskQueue?.open(),
+ openKioskTablet:()=>kioskQueue?.openTablet(),
+ toggleKioskLan:()=>kioskQueue?.toggleLan(),
+ printKioskQrSign:()=>kioskQueue?.printQrSign(),
+ isKioskLanEnabled:()=>kioskQueue?.isLanEnabled?.()===true,
+ openShreddingScale:()=>shreddingScale?.open(),
+ openClosingChecklist:()=>closingChecklist?.open(),
+ openPrinterRouting:()=>printerRouting?.open(),
+ openDevices:()=>deviceTools?.open(),
+ openScanBar:()=>scanRouter?.openBar(),
+ openInventory:()=>openInventory(),
+ openStocktake:()=>stocktake?.open(),
+ openPurchasing:()=>purchasing?.open(),
+ openCmraRenewal:()=>cmraRenewal?.open(),
+ openMailboxForms:()=>mailboxForms?.open(),
+ openMailboxIdReport:()=>mailboxIds?.open(),
+ openCarrierAudit:()=>carrierAudit?.open(),
+ openCarrierBilling:()=>openCarrierBilling(),
+ openCarrierPaperwork:()=>carrierPaperwork?.open(),
+ openEasyPostServices:()=>easyPostServices?.open(),
+ openPostagePrices:()=>openPostagePrices(),
+ openStaffClock:()=>staffTools?.open(),
+ openStaffSetup:()=>requestStaffSetup(),
+ openBookkeeper:()=>bookkeeper?.open(),
+ openStoreDayCloseout:()=>storeDayCloseout?.open(),
+ openShippingOverview:()=>shippingOverview?.open(),
+ openStoreNetwork:()=>networkTools?.open(),
+ openContinuity:()=>openContinuity(),
+ openOwnerHealth:()=>ownerHealth?.open(),
+ openReadiness:()=>readiness?.open(),
+ openSetupGuide:()=>setupGuide?.open({review:true}),
+ openHowDoI:()=>easyMode?.openHowDoI(),
+ openLabelDesigner:()=>labelDesigner?.open(),
+ openImportedLabels:()=>importedLabels?.open(),
+ openCustomerMessages:()=>customerMessages?.open(),
+ openCustomerImport:()=>customerImport?.open(),
+ openHistoryCare:()=>openHistoryCare(),
+ openOwnerSettings:()=>openManager(),
+ openCounterWorkspace:()=>dailyWorkspaces?.open(),
+ openStoreTrial:()=>storeTrial?.open(),
+ toggleFullFrame:()=>counterShell300?.toggleFullFrame(),
+ isFullFrame:()=>counterShell300?.isFullFrame?.()===true,
+ toggleEasyMode:()=>easyMode?.toggleEasyMode(),
+ isEasyMode:()=>easyMode?.isEasyMode?.()===true,
+ announce,
+});

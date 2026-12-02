@@ -1,0 +1,7 @@
+# ShipSimple 3.6.2 — Complete Quick Jump (`Ctrl+K` / `F2`) for Every Screen & Mode Switch
+
+## Highlights
+- **Complete App Coverage (~55+ commands + dynamic DOM fallback):** Quick Jump (`Ctrl+K` or `F2`) now indexes every counter screen, 3.x feature, owner setting, and live mode switch — including **Kiosk Mode & Phone Wi-Fi QR switches**, **Customer Kiosk Tablet Screen**, **Print Counter Kiosk QR Sign**, **Full Screen vs Popups**, **Easy Mode vs Compact Mode**, **Light vs Dark Mode**, **Large Text & Bigger Buttons**, **On-Screen Number Pad**, **Notary/Shredding/Quick Services**, **5-Step End-of-Day Closing Checklist**, **Add/Remove EasyPost Shipping Services**, **Retail Items/Photos/Icons**, **Printers & Cash Drawer**, **CMRA 1583 Renewals**, **Carrier Bill Audit**, **Hold Customer Drafts**, **Scan Barcode**, **Find Anything**, **Time Clock**, and **Bookkeeper Export**.
+- **Live Status Pills on Switches:** Mode toggles display their live state right in Quick Jump (`ON` / `OFF`, `Wi-Fi ON` / `Local only`, `Full Screen` / `Popups`, `Dark` / `Light`) and flip immediately when selected.
+- **Forgiving Search Matching:** Normalizes punctuation, hyphens, and compound words (`kiosk-mode`, `kiosk mode`, `fullscreen`, `full screen`, `wi-fi`, `wifi`, `dropoff`, `end-of-day`) and scrolls smoothly during keyboard arrow navigation.
+- **Future-Proof Discovery:** Dynamically discovers any additional visible button inside `#cs-tools-content` so Quick Jump never falls behind newly added tools.
