@@ -1,6 +1,6 @@
 const unavailable=()=>Object.assign(new Error('The file could not be downloaded. Check the connection and try Download again.'),{status:503,code:'FILE_DOWNLOAD_UNAVAILABLE'});
 const changed=()=>Object.assign(new Error('This reply is not the expected file. Nothing was downloaded. Try Download again.'),{code:'FILE_DOWNLOAD_INVALID'});
-const cleanName=value=>String(value||'ShipSimple-download').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,180)||'ShipSimple-download';
+const cleanName=value=>String(value||'ToughShip-download').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,180)||'ToughShip-download';
 /** Read only an explicit local GET. Callers retain their own authorization and view guards. */
 export async function readLocalFile(route,{filename,expectedTypes,maxBytes=1024*1024,timeoutMs=20000,isCurrent=()=>true,signal,fetchImpl=globalThis.fetch,baseUrl=globalThis.location?.href}={}){
  if(!isCurrent())return null;

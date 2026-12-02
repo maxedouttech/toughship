@@ -10,6 +10,9 @@
     "server.mjs",
     "package.json",
     "README.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md",
+    "Start ToughShip.cmd",
     "Start ShipSimple.cmd"
   ],
   "helperFiles": [

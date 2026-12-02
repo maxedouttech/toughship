@@ -43,33 +43,33 @@ function powershell(script, input) {
 
 async function showMessage(message, isError = false) {
   if (process.platform !== 'win32') {console.error(message); return;}
-  const script = `Add-Type -AssemblyName PresentationFramework; $message=[Console]::In.ReadToEnd(); [System.Windows.MessageBox]::Show($message,'ShipSimple','OK','${isError ? 'Error' : 'Information'}') | Out-Null`;
+  const script = `Add-Type -AssemblyName PresentationFramework; $message=[Console]::In.ReadToEnd(); [System.Windows.MessageBox]::Show($message,'ToughShip','OK','${isError ? 'Error' : 'Information'}') | Out-Null`;
   await powershell(script, message).catch(() => console.error(message));
 }
 
 export async function createDesktopShortcut() {
   assertTestNativeEffect('desktop-shortcut');
   if (process.platform !== 'win32') throw new Error('The desktop shortcut is available on Windows 11.');
-  const script = "$ErrorActionPreference='Stop'; try { $root=[Console]::In.ReadToEnd(); $desktop=[Environment]::GetFolderPath('Desktop'); $shell=New-Object -ComObject WScript.Shell; $shortcut=$shell.CreateShortcut([IO.Path]::Combine($desktop,'ShipSimple.lnk')); $trayExe=[IO.Path]::Combine($root,'windows','ShipSimple.exe'); if(Test-Path -LiteralPath $trayExe){ $shortcut.TargetPath=$trayExe; $shortcut.Arguments=''; $shortcut.WindowStyle=1 } else { $shortcut.TargetPath=$env:ComSpec; $quote=[string][char]34; $start=[IO.Path]::Combine($root,'windows','Start ShipSimple.cmd'); $shortcut.Arguments='/c '+$quote+$quote+$start+$quote+$quote; $shortcut.WindowStyle=7 }; $shortcut.WorkingDirectory=$root; $shortcut.Description='Open the ShipSimple shipping counter on this computer'; $shortcut.Save() } catch { exit 1 }";
+  const script = "$ErrorActionPreference='Stop'; try { $root=[Console]::In.ReadToEnd(); $desktop=[Environment]::GetFolderPath('Desktop'); $shell=New-Object -ComObject WScript.Shell; $shortcut=$shell.CreateShortcut([IO.Path]::Combine($desktop,'ToughShip.lnk')); $trayExe=[IO.Path]::Combine($root,'windows','ShipSimple.exe'); if(Test-Path -LiteralPath $trayExe){ $shortcut.TargetPath=$trayExe; $shortcut.Arguments=''; $shortcut.WindowStyle=1 } else { $shortcut.TargetPath=$env:ComSpec; $quote=[string][char]34; $start=[IO.Path]::Combine($root,'Start ToughShip.cmd'); $shortcut.Arguments='/c '+$quote+$quote+$start+$quote+$quote; $shortcut.WindowStyle=7 }; $shortcut.WorkingDirectory=$root; $shortcut.Description='Open the ToughShip shipping counter on this computer'; $shortcut.Save() } catch { exit 1 }";
   await powershell(script, root);
-  await showMessage('The ShipSimple shortcut is ready on your desktop. Double-click it to open the shipping counter. Keep the ShipSimple folder in its current location.');
+  await showMessage('The ToughShip shortcut is ready on your desktop. Double-click it to open the shipping counter. Keep the ToughShip folder in its current location.');
 }
 
 export async function launch({openBrowser = true} = {}) {
   // A test must not probe, adopt or open the already-running real register.
   // Actual test app servers are started by guarded fixtures with owned ports.
   assertTestNativeEffect('desktop-launcher');
-  if (Number(process.versions.node.split('.')[0]) < 22) throw new Error('ShipSimple needs its included Windows runtime or Node.js 22 or later. Please extract the complete ShipSimple download and try again.');
+  if (Number(process.versions.node.split('.')[0]) < 22) throw new Error('ToughShip needs its included Windows runtime or Node.js 22 or later. Please extract the complete ToughShip download and try again.');
   const initial = await probeServer();
-  if(initial==='maintenance')throw new Error('ShipSimple is protected while its store update is paused. Keep this PC on and connected, then continue App updates on the controlling register. Do not set up an independent store.');
-  if (initial === 'outdated') throw new Error('Another ShipSimple version is still running. Finish any current shipment, restart Windows, then open this version of Start ShipSimple. Your saved settings and shipments stay on this Windows account.');
-  if (initial === 'occupied') throw new Error('Another program is using ShipSimple’s local address (port 4173). Close that program or ask your administrator for help. ShipSimple has not changed or stopped it.');
+  if(initial==='maintenance')throw new Error('ToughShip is protected while its store update is paused. Keep this PC on and connected, then continue App updates on the controlling register. Do not set up an independent store.');
+  if (initial === 'outdated') throw new Error('Another ToughShip version is still running. Finish any current shipment, restart Windows, then open this version of Start ToughShip. Your saved settings and shipments stay on this Windows account.');
+  if (initial === 'occupied') throw new Error('Another program is using ToughShip’s local address (port 4173). Close that program or ask your administrator for help. ToughShip has not changed or stopped it.');
   if (initial !== 'ready') {
     const args=[path.join(root,'server.mjs')],isolated=isIsolatedTestProcess();
     const child = spawn(process.execPath, isolated?testNodeArguments(args):args, {cwd: root,...(isolated?{env:testChildEnvironment()}:{}), windowsHide: true, detached: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc']});
     let startError;
     let exited = false;
-    child.on('error', () => {startError = 'Windows could not start ShipSimple. Extract the complete download to a normal folder and try again.';});
+    child.on('error', () => {startError = 'Windows could not start ToughShip. Extract the complete download to a normal folder and try again.';});
     child.on('message', value => {if (value?.type === 'shipsimple-start-error' && typeof value.message === 'string') startError = value.message.slice(0, 700);});
     child.on('exit', () => {exited = true;});
     const deadline = Date.now() + 45000;
@@ -81,11 +81,11 @@ export async function launch({openBrowser = true} = {}) {
     }
     if (child.connected) child.disconnect();
     child.unref();
-    if (!ready) throw new Error(startError || 'ShipSimple could not open within 45 seconds. Wait a moment and try opening it again. If this continues, ask the person who set it up to check Windows secure storage and port 4173.');
+    if (!ready) throw new Error(startError || 'ToughShip could not open within 45 seconds. Wait a moment and try opening it again. If this continues, ask the person who set it up to check Windows secure storage and port 4173.');
   }
   if (openBrowser) {
     const browser = spawn(process.platform === 'win32' ? 'explorer.exe' : 'xdg-open', [address], {windowsHide: true, detached: true, stdio: 'ignore'});
-    browser.on('error', () => showMessage(`ShipSimple is ready. Open your browser and go to ${address}`));
+    browser.on('error', () => showMessage(`ToughShip is ready. Open your browser and go to ${address}`));
     browser.unref();
   }
   return address;

@@ -1,14 +1,13 @@
-SHIPSIMPLE 2.54.0 — WINDOWS QUICK START
+TOUGHSHIP v1.0 (BUILD 3.7.0) — WINDOWS QUICK START
+https://toughship.io · https://github.com/maxedouttech/toughship
+Built Like a Tank. Easy as a Tap. (MIT Open Source)
 
-   The separate Stripe demo includes a simulated reader for register sales,
-   receipts and refunds. Open Start ShipSimple Stripe Demo.cmd in the demo
-   folder. To check a Stripe sandbox account separately, use Store settings
-   > Items & payments > Stripe Terminal > Try a test payment.
-
-1. Put ShipSimple on the PC
-   Extract the whole ShipSimple-Windows-2.54.0.zip into a permanent folder.
-   Open windows\ShipSimple.exe (native System Tray app) or Start ShipSimple.cmd
-   from that folder. Use the same Windows account each day. Keep the complete
+1. Put ToughShip on the PC
+   Extract the whole ToughShip-Windows-v1.0.0.zip into a permanent folder
+   (for example, C:\ToughShip).
+   Open Start ToughShip.cmd (or windows\ShipSimple.exe for the native System
+   Tray app) from that folder. Start ShipSimple.cmd is also kept for existing
+   store shortcuts. Use the same Windows account each day. Keep the complete
    folder; do not run from inside the ZIP.
 
 2. Choose the right setup
@@ -65,7 +64,8 @@ SHIPSIMPLE 2.54.0 — WINDOWS QUICK START
    Shipping: check every address, packed weight, size, service and final price.
    Take the linked payment before buying the label. For a carrier-website
    shipment, enter the actual carrier price and save the tracking details.
-   Card payments are not connected. Never enter card numbers in ShipSimple.
+   Card payments are not connected until configured. Never type customer card
+   numbers into ToughShip.
    Do not collect or record the same payment twice in another system.
    In a saved shipment, Carrier updates shows saved tracking checks.
    Check carrier now asks for a new update; it does not buy or reprint postage.
