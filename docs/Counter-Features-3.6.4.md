@@ -1,0 +1,6 @@
+# ShipSimple 3.6.4 — Tools & Setup Menu + Legacy Workspace UI Polish
+
+## Highlights
+- **Refreshed `Tools & setup` Popover:** Upgraded the 9 everyday tool buttons into clean 2-column cards with tinted `36px` icon badges, clear 1-line descriptions on every everyday item (Customers, Claims, Labels & tools, Postage & prices, Pickup alerts, Items & stock, Reports, Printers & equipment, Store settings), uppercase tracked section headings, smooth hover lift, and a compact collapsible `Specialty & quick shortcuts` drawer.
+- **Unified Modern Polish for Legacy Tools & Setup Screens:** Harmonized older 2.x screens (`Customer messages`, `Labels & tools`, `Customers, invoices & services`, `Bookkeeper export`, `Shipping sales & costs`, `Printers & equipment`, `Reports Hub`, `Count stock`, `Backups`, `Mailbox Form 1583`, `Stock & orders`, `Make a store label`, etc.) with crisp `23px`/`18.5px` typography, refined `1px` borders, subtle card elevation, segmented pill tab bars, calm accent callout notices, and compact workspace headers that fit comfortably on `1366×768` screens.
+- **Seamless Back Bar Integration:** Styled `.dh-back-bar` to sit cleanly edge-to-edge above both padded `--cw-gutter` workspace headers and `padding: 0` dialogs with zero negative-margin overlap and full print-safety (`@media print`).

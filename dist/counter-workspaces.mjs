@@ -28,15 +28,23 @@ const WORKSPACES=[
 const TOOL_HELP={
  'station-history':'Find saved shipments and tracking.',
  'station-dropoffs':'Receive prepaid packages.',
- 'station-customers':'Customer accounts, invoices and services.',
+ 'station-customers':'Accounts, invoices & service prices.',
+ 'station-claims':'Track damaged or lost package claims.',
+ 'station-postage-prices':'USPS stamps & retail price reference.',
+ 'station-pickup-alerts':'Notify customers of waiting packages.',
  'station-mail-services':'Packages waiting for customer pickup.',
  'station-mailboxes':'Rentals, renewals and the mailbox wall.',
- 'station-stocktake':'Scan products and count what is on the shelves.',
- 'station-inventory':'Products, barcodes and stock.',
- 'station-utilities':'Print store and handling labels.',
- 'station-reports':'Sales, stock and store totals.',
- 'station-devices':'Check this register’s equipment.',
- 'station-setup-guide':'Set up the store, one step at a time.'
+ 'station-stocktake':'Scan products and count shelf stock.',
+ 'station-inventory':'Retail items, photos, icons & stock.',
+ 'station-utilities':'Notary logbook, Fragile labels & CSV.',
+ 'station-reports':'Daily sales, margins & store totals.',
+ 'station-devices':'Test Zebra, receipt printer & readers.',
+ 'settings-button':'Store info, markup, EasyPost & PINs.',
+ 'station-z-report':'End-of-shift cash count & Z-Report.',
+ 'station-customs-invoice':'International customs & HS tariff.',
+ 'station-freight-crating':'LTL freight & custom wood crating.',
+ 'station-setup-guide':'Guided store setup, step by step.',
+ 'help-button':'Shortcuts, screen colors & text size.'
 };
 const INTRO_WORKSPACES=new Set(['retail-inventory-dialog','reports-hub-dialog','ca-dialog','ms-dialog','device-check-dialog','shipping-overview-dialog','accounting-export-dialog','backup-dialog','notifications-dialog','staff-dialog','customer-import-dialog','ip-dialog','mf-dialog','carrier-billing-dialog','continuity-dialog','pricing-dialog']);
 let current;

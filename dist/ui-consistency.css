@@ -1399,4 +1399,121 @@
    transform:none!important;
   }
  }
+
+ /* ShipSimple 3.6.4 Tools & Setup Dialog UI Polish */
+ body.cs-shell dialog[data-counter-workspace] {
+  font-size:15.5px;
+  line-height:1.5;
+  border-radius:18px;
+  border:1px solid var(--ui-border)!important;
+  box-shadow:var(--ss-shadow-lg);
+ }
+ body.cs-shell dialog[data-counter-workspace] .cw-workspace-head {
+  padding:15px 24px;
+  gap:16px;
+  margin-bottom:18px;
+  box-shadow:0 2px 10px rgba(15,28,36,.05);
+ }
+ body.cs-shell dialog[data-counter-workspace] .cw-heading-copy {
+  grid-template-columns:52px minmax(0,1fr);
+  gap:2px 14px;
+ }
+ body.cs-shell dialog[data-counter-workspace] .cw-heading-copy>.cw-heading-picture {
+  width:52px;height:52px;border-radius:13px;
+ }
+ body.cs-shell dialog[data-counter-workspace] .cw-heading-picture img {
+  width:46px;height:42px;
+ }
+ body.cs-shell dialog[data-counter-workspace] .cw-heading-copy h2 {
+  font-size:23px;line-height:1.2;letter-spacing:-.02em;font-weight:800;
+ }
+ body.cs-shell dialog[data-counter-workspace] .cw-heading-copy>p:not(.cw-heading-kicker) {
+  font-size:14px;line-height:1.45;margin-top:2px;
+ }
+ body.cs-shell dialog[data-counter-workspace] .cw-workspace-head>button,
+ body.cs-shell dialog[data-counter-workspace] .cw-close {
+  min-height:42px;padding:9px 15px;border-radius:10px;font-size:14.5px;
+ }
+ body.cs-shell dialog[data-counter-workspace] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea) {
+  font-size:15px;min-height:44px;padding:9px 12px;border-width:1px!important;border-radius:10px;
+ }
+ body.cs-shell dialog[data-counter-workspace] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea):focus {
+  border-color:var(--ui-primary)!important;box-shadow:var(--ss-ring);outline:none!important;
+ }
+ body.cs-shell dialog[data-counter-workspace] button:not(.mw-door):not([data-layout-move]):not(.dh-back-btn) {
+  min-height:42px;font-size:14.5px;border-width:1px;border-radius:10px;
+ }
+ body.cs-shell dialog[data-counter-workspace] :is(.ca-panel,.cu-panel,.ci-panel,.ae-panel,.nt-panel,.so-panel,.cb-panel,.ct-panel,.ip-panel,.mf-panel,.il-panel,.dc-card,.rh-controls,.rh-total,.so-total,.so-cost-panel,.st-panel) {
+  padding:20px;border-radius:14px;border:1px solid var(--ui-border)!important;
+  background:var(--ui-surface)!important;box-shadow:var(--ss-shadow-xs);
+ }
+ body.cs-shell dialog[data-counter-workspace] :is(.nt-panel,.ae-panel,.so-cost-panel,.cu-panel,.ca-panel) h3 {
+  font-size:18.5px;font-weight:750;letter-spacing:-.01em;margin:0 0 10px;
+ }
+
+ /* Customer Messages (#notifications-dialog) modern segmented tabs & clean callouts */
+ body.cs-shell #notifications-dialog .nt-actions {
+  display:flex;flex-wrap:wrap;gap:8px;padding:7px;margin:0 0 18px;
+  border:1px solid var(--ui-border);border-radius:13px;background:var(--ui-raised);
+ }
+ body.cs-shell #notifications-dialog .nt-actions>button {
+  flex:1 1 155px;margin:0!important;min-height:42px;padding:9px 14px;font-weight:700;
+  border-radius:9px;box-shadow:none!important;
+ }
+ body.cs-shell #notifications-dialog .nt-panel button,
+ body.cs-shell #accounting-export-dialog .ae-panel button,
+ body.cs-shell #shipping-overview-dialog button {
+  margin:6px 8px 6px 0;
+ }
+ body.cs-shell :is(#notifications-dialog .nt-notice,#accounting-export-dialog .ae-notice,#shipping-overview-dialog .so-notice,#cu-dialog .cu-note,#ca-dialog .ca-notice) {
+  padding:13px 16px;border-radius:12px;border:1px solid color-mix(in srgb,var(--ui-primary) 26%,var(--ui-border));
+  border-left:4px solid var(--ui-primary);
+  background:color-mix(in srgb,var(--ui-primary) 8%,var(--ui-surface));
+  color:var(--ui-text);font-size:14.5px;line-height:1.5;margin:0 0 16px;
+ }
+ html[data-counter-theme=dark] body.cs-shell :is(#notifications-dialog .nt-notice,#accounting-export-dialog .ae-notice,#shipping-overview-dialog .so-notice,#cu-dialog .cu-note,#ca-dialog .ca-notice) {
+  background:color-mix(in srgb,var(--ui-primary) 16%,var(--ui-surface));
+  color:var(--ui-text);
+ }
+ body.cs-shell #notifications-dialog .nt-email-text {
+  font-size:15px;line-height:1.6;padding:16px 18px;border-radius:11px;
+  background:var(--ui-soft);border:1px solid var(--ui-border);
+ }
+ body.cs-shell #notifications-dialog label,
+ body.cs-shell #accounting-export-dialog label,
+ body.cs-shell #shipping-overview-dialog label {
+  font-size:14.5px;font-weight:700;gap:6px;margin:0 0 14px;
+ }
+
+ /* Labels & tools (#cu-dialog) balanced segmented tab grid */
+ body.cs-shell #cu-dialog .cu-tabs {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:8px;padding:7px;margin:0 0 18px;border-radius:13px;
+  background:var(--ui-raised);border:1px solid var(--ui-border);
+ }
+ body.cs-shell #cu-dialog .cu-tabs>.cu-tab {
+  min-height:44px;padding:9px 12px;border-radius:9px;font-size:14.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+ }
+ body.cs-shell #cu-dialog .cu-tabs>.cu-tab.is-current {
+  background:var(--ui-primary)!important;border-color:var(--ui-primary)!important;
+  color:var(--ui-primary-ink)!important;box-shadow:none!important;
+ }
+ body.cs-shell #cu-dialog .cu-tabs>.cu-tab.is-current>.ss-icon {color:currentColor}
+
+ /* Reports Hub, Shipping Overview, Bookkeeper & Device Check clean card polish */
+ body.cs-shell #reports-hub-dialog .rh-choice:hover:not(:disabled),
+ body.cs-shell #device-check-dialog .dc-card:hover {
+  border-color:color-mix(in srgb,var(--ui-primary) 45%,var(--ui-border))!important;
+  box-shadow:var(--ss-shadow-sm);
+ }
+ body.cs-shell #shipping-overview-dialog .so-table-scroll {
+  border:1px solid var(--ui-border);border-radius:12px;overflow:auto;background:var(--ui-surface);
+ }
+ body.cs-shell #shipping-overview-dialog table {
+  font-size:14.5px;
+ }
+ body.cs-shell #shipping-overview-dialog .so-total strong {
+  font-size:24px;font-variant-numeric:tabular-nums;
+ }
 }

@@ -1,0 +1,27 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "3.6.4",
+  "recordedAtUtc": "2026-12-02T01:29:00.0000000Z",
+  "scope": "ShipSimple 3.6.4 Tools & Setup UI Polish: upgraded 2-column everyday tool cards with plain-English subtitles, modernized legacy workspace dialogs (Customer messages, Labels & tools, Bookkeeper export, Shipping overview, Reports Hub, Device Check, Stocktake, etc.), and seamless full-bleed Back Bar alignment",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 42,
+      "pass": 42,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "note": "dialog-history-363, quick-jump-362, easypost-services, shipsimple-350, catalog-visuals, shipsimple-330, shipsimple-320, shipsimple-310, shipsimple-300, print-and-icons-254, and ui-design-pass suites."
+  },
+  "browser": {
+    "assertions": 0,
+    "passed": 0,
+    "main": 0,
+    "controlled": 0,
+    "suites": []
+  }
+}
