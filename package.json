@@ -3,7 +3,36 @@
   "version": "3.6.4",
   "private": true,
   "type": "module",
-  "description": "A local Windows pack-and-ship counter with a register with cash, checks, Stripe Terminal, and Square Terminal, paid-linked labels, receiving and mailbox rentals.",
-  "scripts": {"start": "node server.mjs", "test": "node scripts/test-safety/launch.mjs --test tests/*.test.mjs", "test:browser:server":"node scripts/test-safety/launch.mjs tests/browser-server.mjs"},
-  "engines": {"node": ">=22"}
+  "description": "Local-first Windows 11 pack-and-ship counter, retail POS register, mailbox manager, and shipping hub with zero external npm dependencies.",
+  "homepage": "https://github.com/maxedouttech/shipsimple-counter#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/maxedouttech/shipsimple-counter.git"
+  },
+  "bugs": {
+    "url": "https://github.com/maxedouttech/shipsimple-counter/issues"
+  },
+  "keywords": [
+    "shipping",
+    "pack-and-ship",
+    "pos",
+    "retail-register",
+    "easypost",
+    "stripe-terminal",
+    "square-terminal",
+    "zebra-zpl",
+    "mailboxes",
+    "cmra",
+    "windows",
+    "local-first"
+  ],
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node scripts/test-safety/launch.mjs --test tests/*.test.mjs",
+    "test:browser:server": "node scripts/test-safety/launch.mjs tests/browser-server.mjs",
+    "preflight": "node scripts/release/preflight-check.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
 }

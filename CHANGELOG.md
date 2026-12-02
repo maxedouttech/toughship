@@ -1,0 +1,80 @@
+# Changelog
+
+All notable changes to **ShipSimple Counter** are documented here. Detailed version-specific feature guides and validation reports live in [`docs/`](docs/).
+
+---
+
+## [3.6.4] — 2026-12-01
+### Added & Improved
+- **Tools & Setup UI Polish:** Upgraded the 9 everyday `Tools & setup` buttons into clean 2-column cards with `36px` tinted icon badges, plain-English 1-line subtitles, hover lift, uppercase section headings, and a compact collapsible `Specialty & quick shortcuts` drawer.
+- **Legacy Workspace Modernization:** Harmonized older 2.x dialogs (`Customer messages`, `Labels & tools`, `Customers, invoices & services`, `Bookkeeper export`, `Shipping sales & costs`, `Printers & equipment`, `Reports Hub`, `Count stock`, `Backups`, `Form 1583`, `Stock & orders`, `Make a store label`) with refined typography, `1px` borders, segmented tab strips, calm notice banners, and compact headers tailored for `1366×768` counters.
+- **Live QA Refinements:** Fixed synchronous dialog-to-dialog back-history tracking (`Customers → Customer messages → Back`), automatic re-organization of late-injected tool buttons on popover open, empty-filter Quick Jump helper, and clean single-row masthead alignment.
+- See [Counter-Features-3.6.4.md](docs/Counter-Features-3.6.4.md) and [Validation-Report-3.6.4.md](docs/Validation-Report-3.6.4.md).
+
+## [3.6.3] — 2026-12-01
+### Added
+- **Universal `← Back to [Last Screen]` Navigation Bar:** Automatic dialog-to-dialog history stack across 50+ counter dialogs with breadcrumb trail, `Alt+←` shortcut, dirty-form & `aria-busy` safety, automatic clearing on employee switch, and `@media print` isolation.
+- See [Counter-Features-3.6.3.md](docs/Counter-Features-3.6.3.md) and [Validation-Report-3.6.3.md](docs/Validation-Report-3.6.3.md).
+
+## [3.6.2] — 2026-12-01
+### Added
+- **Complete Quick Jump (`Ctrl+K` / `F2`):** Expanded from 25 legacy entries to 55+ commands plus dynamic DOM fallback covering Kiosk Mode & Phone Wi-Fi QR switches, Customer Kiosk Tablet Screen, Full-Screen/Popups toggle, Easy Mode/Compact toggle, Light/Dark Mode, Large Text, On-Screen Number Pad, Notary/Shredding, Closing Checklist, EasyPost Services, Retail Photos/Stock, and all 3.x tools with live status badges and forgiving hyphen/compound search.
+- See [Counter-Features-3.6.2.md](docs/Counter-Features-3.6.2.md) and [Validation-Report-3.6.2.md](docs/Validation-Report-3.6.2.md).
+
+## [3.6.1] — 2026-12-01
+### Improved
+- **Consolidated `Tools & setup` & `More ▾` Menus:** Reduced `Tools & setup` from 28 immediately visible buttons down to 9 everyday non-duplicate tools in 2 groups + instant search filter + collapsed `Specialty & quick shortcuts` drawer; reorganized top-bar `More ▾` into 2 scannable groups + compact 2-pill footer; hid redundant sub-toolbar `Shipment Hub` button.
+- See [Counter-Features-3.6.1.md](docs/Counter-Features-3.6.1.md) and [Validation-Report-3.6.1.md](docs/Validation-Report-3.6.1.md).
+
+## [3.6.0] — 2026-12-01
+### Added
+- **Add / Remove EasyPost Shipping Services on Prices & Payment:** Owner-protected manager (`lib/easypost-services.mjs`, `dist/easypost-services-ui.mjs`) to toggle carriers and individual services on/off or add custom services with live quote filtering and manual carrier card synchronization.
+- See [Counter-Features-3.6.0.md](docs/Counter-Features-3.6.0.md) and [Validation-Report-3.6.0.md](docs/Validation-Report-3.6.0.md).
+
+## [3.5.1] — 2026-12-01
+### Fixed & Added
+- **Grandpa-Simple 1-Tap Notary & Quick Services:** Fixed Notary/Shredding posting to canonical `POST /api/register/carts/:id/service` (`expectedRevision` + `requestId`), added big 1-tap service tiles directly inside Register (`Notary`, `Passport Photo`, `Fax`, `Scan`, `Copy`, `Shredding`), rebuilt the Quick Services screen with visual cards and `−`/`+` steppers, and fixed Notary Logbook `Add Notary to Register`.
+- See [Counter-Features-3.5.1.md](docs/Counter-Features-3.5.1.md) and [Validation-Report-3.5.1.md](docs/Validation-Report-3.5.1.md).
+
+## [3.5.0] — 2026-12-01
+### Added
+- **Guided 5-Step End-of-Day Store Closing Checklist** (`closing-checklist-ui.*`).
+- **1-Click `Hold Customer & Help Next`** with named saved drafts & reliable draft reload.
+- **1-Click `Ship Again` (Clone)** from Shipment Hub.
+- **Monitor 2 Customer Display Hazmat & Shipping Terms Acceptance** + auto-returning inline Owner PIN unlock.
+- See [Counter-Features-3.5.0.md](docs/Counter-Features-3.5.0.md) and [Validation-Report-3.5.0.md](docs/Validation-Report-3.5.0.md).
+
+## [3.4.0] — 2026-12-01
+### Added
+- **Visual Retail Catalog:** CSP-safe (`FileReader` data URL) item photo uploads with automatic square thumbnail cropping, 18 built-in geometric icons, 8 tile colors, and category-level visual inheritance stored in an atomic sidecar (`lib/catalog-visuals.mjs`).
+- See [Counter-Features-3.4.0.md](docs/Counter-Features-3.4.0.md) and [Validation-Report-3.4.0.md](docs/Validation-Report-3.4.0.md).
+
+## [3.3.0 – 3.3.1] — 2026-11-30
+### Added & Improved
+- **Day-1 Clerk Easy Mode:** 4 big quick-start cards, live sequential 4-step counter coach, plain-English **How Do I…?** guide, and full 11-screen `1366×768` launch-readiness QA polish pass.
+- See [Counter-Features-3.3.0.md](docs/Counter-Features-3.3.0.md) and [Counter-Features-3.3.1.md](docs/Counter-Features-3.3.1.md).
+
+## [3.2.0] — 2026-11-30
+### Added
+- Customer Display live Rate Cards (zero wholesale leakage), USPS CMRA Form 1583 Radar & Monthly Mailbox Renewal Batch, and USB Scale Shredding-by-the-Pound tiers & Quick Services.
+- See [Counter-Features-3.2.0.md](docs/Counter-Features-3.2.0.md).
+
+## [3.1.0] — 2026-11-30
+### Added
+- 2D PDF417 carrier label parser, Weekly Carrier Invoice CSV Surcharge Audit, Isolated LAN Kiosk Server, Auto-Print 80mm ESC/POS Receipt + Cash Drawer Kick, and Split-Tender checkout.
+- See [Counter-Features-3.1.0.md](docs/Counter-Features-3.1.0.md).
+
+## [3.0.0] — 2026-11-30
+### Added
+- Unified Full-Frame Counter Shell, Scan-Anything Barcode Router (`/`), Printer Auto-Routing, Pure Offline QR Generator & Walk-In Customer Kiosk Queue, and built-in `node:sqlite` WAL Search Index.
+- See [Counter-Features-3.0.0.md](docs/Counter-Features-3.0.0.md).
+
+## [2.5.0 – 2.54.0] — Historical Milestones
+- **2.54.0:** Unified Professional Printout System (`dist/print-documents.css`) and whole-`dist/` icon integrity verification.
+- **2.53.0:** Freight / LTL & Custom Crating Calculator (18-tier NMFC density class) and End-of-Shift Z-Report & Cash Drawer Denomination Counter.
+- **2.52.0:** Commercial Invoice & 40+ HS Tariff Helper, Live Store Analytics & Peak Hours Heatmap, Customer Pickup & Hold Alert Center.
+- **2.51.0:** Carrier Claims Manager, Quick Command Palette (`Ctrl+K`), Smart Box Fitter & DIM Weight Optimizer, Customer Quote Sheet.
+- **2.50.0:** Native Windows System Tray Launcher (`ShipSimple.exe`), Inno Setup 6 installer, Automated Offsite/USB Encrypted Backup Sync, Customer Display Touch Signature, Drop-Off Commission Reconciliation.
+- **2.47.0 – 2.49.0:** Modern UI/UX Design Pass (62 geometric icons, 5 store accents, Obsidian Dark Mode), Shipment Hub fulfillment command center, non-blocking Practice Mode & Spotlight Coach.
+- **2.43.0 – 2.46.0:** Multi-shipment carts, QuickBooks/Xero exports, Electronic Notary Logbook, Stripe & Square Terminal readers, multi-carrier batch drop-offs, preflight release pipeline.
+- **2.5.0 – 2.42.x:** Multi-register LAN hub (up to 16 registers), failover store continuity, DPAPI encrypted storage, color-coded mailbox wall, retail barcode stickers, USB HIDPOS scales, and guided setup wizard.

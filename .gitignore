@@ -1,12 +1,28 @@
+# Build outputs & release archives
 output/
+*.tar.gz
+*.zip
+
+# Dependencies & caches
 node_modules/
 tools/qa/.cache/
 .sites-local/
 .playwright-cli/
-*.tar.gz
-*.log
-/output-overview-reader-*.tap
+
+# Bundled Windows Node runtime (staged during release builds)
 runtime/node.exe
+
+# Logs, temporary & scratch files
+*.log
+tmp/
+.openai/
+/output-overview-reader-*.tap
+
+# Local environment & OS files
 .env
 .env.*
 !.env.example
+.DS_Store
+Thumbs.db
+*.swp
+*.bak

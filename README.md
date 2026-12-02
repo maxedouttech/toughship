@@ -1,160 +1,130 @@
-# ShipSimple 2.54.0 — Windows pack-and-ship counter
+# ShipSimple Counter
 
-ShipSimple runs locally on Windows 11. Shared registers use one store record while each keeps its own printer and cash drawer. Check the version-specific validation report for tested behavior and remaining real-store acceptance.
+**Local-first Windows 11 pack-and-ship counter, retail POS register, mailbox manager, and shipping hub — built with zero external npm dependencies.**
 
-Version 2.54.0 fixes the **Shipment Hub & Command Palette startup bug** (replaced invalid `icon('print')` / `'shipping'` / `'returns'` / `'desktop'` references with valid exported icons and added an automated whole-`dist/` icon integrity check in `tests/print-and-icons-254.test.mjs`) and introduces a **Unified Professional Printout System** (`dist/print-documents.css` + upgraded print templates across Register Receipts, Customer Shipping Receipts, Drop-Off Custody Receipts, Batch Drop-Off Receipts, 4 × 6 Packing Bench Work Slips, Customer Invoices & A/R Statements, Reports Hub Landscape Reports, End-of-Day Carrier Handover Manifests, Customer Quote Sheets, International Commercial Invoices, Freight/Crating Work Orders, and Letter/80mm Thermal Z-Reports). See the [2.54.0 feature guide](docs/Counter-Features-2.54.0.md) and [validation report](docs/Validation-Report-2.54.0.md).
+> **Current release:** `v3.6.4` · **Runtime:** Node.js 22+ (bundled Windows runtime `v24.22.1`) · **Architecture:** Local-first HTTP + encrypted Windows DPAPI storage + strict offline CSP
 
-Version 2.53.0 completes the full retail pack-and-ship counter suite with two capstone tools:
-1. **Freight / LTL & Custom Crating Calculator** (`dist/freight-crating-core.mjs`, `dist/freight-crating-ui.mjs`, `dist/freight-crating-ui.css`): automatic 18-tier **NMFC density freight class** lookup (`Class 50–500`), custom wood crate & ISPM-15 export / museum-foam crating lumber + labor estimator, LTL accessorials (liftgate pickup/delivery, residential, inside delivery), oversize/overweight warnings, and a clean print-isolated Freight & Crating Work Order (`All tools → Shipping & returns → Freight & custom crating` or `Ctrl+K`).
-2. **End-of-Shift Z-Report & Cash Drawer Denomination Counter** (`dist/z-report-core.mjs`, `dist/z-report-ui.mjs`, `dist/z-report-ui.css`): integer-cent bill & coin drawer counter paired with today’s live register sales/tax/payment totals, instant **Balanced / Over / Short** variance badges, opening-float deduction for **Net Cash Deposit to Safe**, and a printable closeout Z-Report with cashier & manager sign-off lines (`All tools → Register & stock → End-of-shift Z-report`, Reports Hub, or `Alt+7`). See the [2.53.0 feature guide](docs/Counter-Features-2.53.0.md) and [validation report](docs/Validation-Report-2.53.0.md).
+ShipSimple is designed for independent pack-and-ship, mailbox, and postal retail stores. It combines multi-carrier shipping, a full retail register (cash, check, split tender, Stripe Terminal, Square Terminal), mailbox rentals & CMRA tracking, notary/shredding/quick services, customer A/R billing, and end-of-day store closing in one fast local application that works reliably even when the internet blips.
 
-Version 2.52.0 adds three major **International Shipping, Analytics & Customer Communication** upgrades:
-1. **International HS Tariff Code Helper & Printable Commercial Invoice** (`dist/hs-tariff-core.mjs`, `dist/customs-invoice-ui.mjs`, `dist/customs-invoice-ui.css`): 40+ offline 6-digit Harmonized System / Schedule B codes with instant keyword lookup, lithium-battery & restricted-item cautions, destination country de minimis duty previews (CA, MX, UK, EU, AU, JP), multi-line customs editor, and a clean print-isolated Commercial Invoice with shipper declaration & signature block.
-2. **Live Store Analytics & Peak Hours Dashboard** (`lib/store-analytics.mjs`, `GET /api/reports/analytics`, `dist/store-analytics-ui.mjs`, `dist/store-analytics-ui.css`): owner dashboard (`7d / 14d / 30d / 90d`) featuring a pure-SVG daily net revenue trend chart, UPS/FedEx/USPS/DHL carrier package share bars, 7 AM–7 PM counter peak-hours heatmap for staff scheduling, top revenue categories, and CSV export (`Reports Hub` or `Alt+6`).
-3. **Customer Pickup & Hold Alert Center** (`dist/mailbox-notify-core.mjs`, `dist/mailbox-notify-ui.mjs`): pulls waiting mailbox & shelf holds with age-aware SMS/email templates (*New arrival*, *7-day reminder*, *14+ day final notice*), 1-click Copy SMS, `mailto:` email drafts, and a single-click Daily Hold Digest. See the [2.52.0 feature guide](docs/Counter-Features-2.52.0.md) and [validation report](docs/Validation-Report-2.52.0.md).
+---
 
-Version 2.51.0 adds four everyday **Retail Counter Power Tools**:
-1. **Carrier Claims Manager** (`lib/claims.mjs`, `lib/claims-api.mjs`, `dist/claims-ui.mjs`, `dist/claims-ui.css`): encrypted-at-rest damage/loss/missing-contents/late-guarantee claims tracker with automatic carrier filing deadline calculation (UPS, FedEx, USPS, DHL), carrier claim #, payout & customer reimbursement KPIs, full audit activity log, 1-click **File carrier claim** prefill from Shipment Hub, and formula-safe CSV export.
-2. **Quick Command Palette (`Ctrl+K` / `F2`) & Counter Shortcuts** (`dist/command-palette-ui.mjs`, `dist/command-palette-ui.css`): instant fuzzy-search launcher for every counter workflow plus fast `Alt+1..5` / `Alt+B` keyboard shortcuts.
-3. **Smart Box Fitter & DIM Weight Optimizer** (`dist/box-fitter-core.mjs`, `dist/box-fitter-ui.mjs`): matches item dimensions + fragility padding (`0"`, `1"`, `2"` carrier fragile standard, `3"` double-box) against store box stock and standard shipping boxes with live UPS/FedEx (`÷139`) & USPS (`÷166`) DIM weight calculations, Additional Handling / Oversize surcharge warnings, and 1-click box apply.
-4. **Customer Shipping Quote Sheet** (`dist/quote-sheet-ui.mjs`, `dist/counter-tools-251.css`): printable and copyable customer-facing multi-carrier estimate sheet showing only customer prices (never wholesale cost or markup). See the [2.51.0 feature guide](docs/Counter-Features-2.51.0.md) and [validation report](docs/Validation-Report-2.51.0.md).
+## Why ShipSimple?
 
-Version 2.50.0 delivers three major **Production-Readiness Pillars**:
-1. **Native Windows Tray Launcher & Signed-Ready Installer Pack** (`windows/ShipSimple.exe`, `windows/native-tray/ShipSimpleTray.cs`, `scripts/release/build-native-tray.ps1`, `windows/installer/ShipSimple.iss`, `scripts/release/sign-windows-release.ps1`): zero-console native Windows System Tray app with single-instance protection, live `/api/health` status, Edge/Chrome standalone `--app` launch, Start-with-Windows toggle, quick links to Counter / Shipment Hub / Customer Display / Store Data Folder, plus production Inno Setup 6 installer and Authenticode / Microsoft Azure Trusted Signing scripts.
-2. **Automated Secondary / Offsite Encrypted Backup Sync & Health UX** (`lib/backup-targets.mjs`, `lib/backups.mjs`, `lib/backup-api.mjs`, `dist/backup-ui.mjs`): automatic Windows USB drive & OneDrive / Google Drive / Dropbox target discovery (`GET /api/backups/suggested-targets`), 1-click destination chips, verified `.sha256` sidecars on every secondary copy, safe automatic retention rotation (`Keep latest 14 / 30 / 60 / 90` or all copies), and live sync health badges.
-3. **Real-Store Fulfillment, Customer Display & Reconciliation Upgrades**: live carrier tracking badges & **Exceptions / Delays** alert filter + printable **End-of-Day Carrier Handover Manifest** in Shipment Hub (`GET /api/operations/shipment-hub/manifest`), interactive **Customer Address Confirmation & Touch Signature Display** (`dist/customer-display.*`, `dist/customer-display-confirm.mjs`), and **Drop-Off Commission Reconciliation** (`lib/dropoff-commission.mjs`, `GET /api/reports/dropoff-commission`, Reports Hub → Other business reports) for UPS Access Point, FedEx HAL, USPS, and DHL payouts. See the [2.50.0 feature guide](docs/Counter-Features-2.50.0.md) and [validation report](docs/Validation-Report-2.50.0.md).
+- **Zero external npm runtime dependencies** — pure modern Node.js ESM + native Web APIs + built-in `node:sqlite`, so there is no supply-chain bloat or build toolchain required.
+- **Local-first & encrypted at rest** — store records live under `%LOCALAPPDATA%\ShipSimple`, protected per Windows user with DPAPI and atomic writes, with automated encrypted backups to USB or cloud-synced folders.
+- **Built for both veteran clerks and Day-1 hires** — Easy Mode quick-start cards, live step-by-step coach, plain-English **How Do I…?** guide, visual retail item photos/icons, 1-tap Notary & Quick Services, universal **← Back to [Last Screen]** navigation, and **Quick Jump (`Ctrl+K`)** for every screen and switch.
+- **Multi-register ready** — connect up to 16 Windows counter PCs to one shared store record while keeping each register's cash drawer, Zebra label printer, receipt printer, and card reader cleanly separated.
 
-Version 2.49.0 overhauls **Practice Mode & Interactive Training** (`dist/practice-coach-tooltips.mjs`, `dist/practice-lessons-ui.mjs`, `dist/practice-lessons-ui.css`, `dist/practice-ui.css`): fixes the flexbox height bug where the Practice Guide blocked the Register workspace (`flex: 0 0 auto` + slim compact/expandable coach ribbon), adds a live **Spotlight & Real-Scenario Tooltip Engine** that highlights the exact next button/field across both the 5 interactive lessons and the end-to-end shipping counter walkthrough with *"At the real counter"* tips, and keeps hints toggleable and 100% non-blocking inside every dialog. See the [2.49.0 feature guide](docs/Counter-Features-2.49.0.md) and [validation report](docs/Validation-Report-2.49.0.md).
+---
 
-Version 2.48.0 introduces **Shipment Hub** — an EasyPost Nexus-inspired unified fulfillment command center (`GET /api/operations/shipment-hub`, `dist/shipment-hub-ui.mjs`) that brings every outbound shipment, prepaid return, carrier drop-off, customer hold, and unpaid shipping cart into one scannable master-detail workspace with live pipeline KPI cards (*Needs Action*, *Ready for Carrier* with per-carrier box counts, *Customer Holds*, *Completed Today*), carrier/stage/type filters, instant tracking search, 5-step visual fulfillment timelines, 1-click inline box check-in, copyable tracking numbers, and formula-safe CSV export. See the [2.48.0 feature guide](docs/Counter-Features-2.48.0.md) and [validation report](docs/Validation-Report-2.48.0.md).
+## Key Capabilities
 
-Version 2.47.0 delivers a full modern UI/UX design pass across the counter shell, typography, elevation tokens, tactile buttons, segmented pill tabs, streamlined topbar & shift KPI bar, crisp geometric 24 × 24 icon set (`62` icons + refreshed `mark.svg` brand mark), refined shipping & register cards, and a high-contrast obsidian-slate dark mode across all 5 store brand accents (`default`, `blue`, `forest`, `plum`, `clay`) while keeping print stylesheets (`@media print`), accessibility (`>=44px` targets), and large-text mode untouched. See the [2.47.0 feature guide](docs/Counter-Features-2.47.0.md) and [validation report](docs/Validation-Report-2.47.0.md).
+### Shipping & Carrier Fulfillment
+- **Multi-Box & Multi-Carrier Quotes:** Compare FedEx, UPS, USPS, and DHL rates (via EasyPost or manual carrier-website cost entry) with integer-cent markup, packing charges, and per-box weights/dimensions/labels.
+- **Add / Remove EasyPost Shipping Services:** Toggle individual carriers or shipping services on/off — or add custom services — directly on the **Prices & Payment** screen.
+- **Shipment Hub:** Unified fulfillment command center with live pipeline filters (*Needs Action*, *Ready for Carrier*, *Customer Holds*, *Completed Today*), **1-Click Ship Again (Clone)**, tracking search, and printable **End-of-Day Carrier Handover Manifests**.
+- **Hold Customer & Help Next:** Park an in-progress shipment with a single click to serve the next customer in line, then resume the named draft right where you left off.
+- **Specialty Shipping Tools:** Smart Box Fitter & DIM Weight Optimizer, Commercial Invoice & 40+ offline HS Tariff Helper, Freight / LTL NMFC Class & Custom Crating Calculator, Batch Carrier Drop-Offs & Amazon QR Returns, Carrier Claims Manager, and Weekly Carrier Invoice CSV Surcharge Audit.
 
-Version 2.46.0 adds multi-carrier batch drop-off intake with consolidated customer receipts, persistent QuickBooks & Xero GL account mappings, printable 4 × 6 packing-bench work slips, USPS CMRA quarterly compliance roster export, customer A/R overdue reminder letters, a live shift KPI summary bar, and a deployment preflight & hardware commissioning pack (`scripts/release/preflight-check.mjs`, `scripts/release/build-local-release.ps1`, and [Deployment-Readiness-Checklist.md](docs/Deployment-Readiness-Checklist.md)). See the [2.46.0 feature guide](docs/Counter-Features-2.46.0.md) and [validation report](docs/Validation-Report-2.46.0.md).
+### Point-of-Sale Register & Retail
+- **Visual Retail Catalog:** Assign real product photos, 18 built-in geometric icons, and 8 tile colors (with automatic category inheritance) so clerks recognize boxes, tape, and mailers instantly.
+- **1-Tap Notary, Shredding & Quick Services:** Ring up Notary signatures, Passport Photos, Fax, Scan, Copy, and scale-weighted Document Shredding in one tap directly inside Register or the visual Quick Services screen, plus an encrypted **Electronic Notary Public Logbook**.
+- **Payments & Reconciliation:** Cash with quick-change buttons, checks, split tender, **Stripe Terminal** smart readers (S700/S710, T600, WisePOS E), and **Square Terminal** pairing — with paid-linked postage safeguards (postage cannot be purchased without a verified paid, unrefunded register line).
+- **Guided Closing & Accounting:** **5-Step End-of-Day Store Closing Checklist**, **End-of-Shift Z-Report & Cash Drawer Denomination Counter**, Store Analytics & Peak Hours Heatmap, Drop-Off Commission Reconciliation, and QuickBooks / Xero CSV Bookkeeper Exports.
 
-Version 2.45.0 adds multi-shipment checkout carts, QuickBooks Online/Desktop & Xero balanced daily journal exports, an encrypted Electronic Notary Public Logbook, owner recorded-cost Gross Margin (COGS) reporting, Customer A/R Aging, live DIM-weight & surcharge alerts, Shredding/Notary/Packing calculators, Quick Cash & inline cart quantity editing, barcode carrier auto-detection on mail intake, OAuth2 token caching, and critical security & reliability fixes. See the [2.45.0 feature guide](docs/Counter-Features-2.45.0.md) and [validation report](docs/Validation-Report-2.45.0.md).
+### Mailboxes & Customer Accounts
+- **Color-Coded Mailbox Wall:** Visual door grid showing available, occupied, renewal-due, overdue, and waiting-package status.
+- **USPS CMRA Compliance & Alerts:** Form 1583 draft preparation, expiring ID radar, monthly renewal batch billing, and the Customer Pickup & Hold Alert Center.
+- **Customer Accounts & House Billing (A/R):** Repeat customer profiles, frozen-tax invoices, partial payments, overdue reminder notices, and account history.
 
-The 2.44.4 preview adds search and paging to **Mailbox renewals & forwarding → Forwarding**. Staff can reopen an older request from the results or from its held package. See the [2.44.4 feature guide](docs/Counter-Features-2.44.4.md) and [Square Terminal setup](docs/Square-Terminal.md).
+### Counter UX, Kiosk & Second Screen
+- **Customer Display (Monitor 2):** Live rate comparison cards (customer-facing totals only — never wholesale cost or markup), hazmat & shipping terms acceptance, and touch address signature.
+- **Walk-In Customer Kiosk & Isolated Phone Wi-Fi QR:** Self-service tablet check-in (`/kiosk.html`) plus an optional owner-controlled isolated LAN QR server (zero store data exposed) that sends walk-in addresses straight into the clerk's **Walk-In Line**.
+- **Scan-Anything Barcode Router (`/`):** Auto-detects UPS, FedEx, USPS, DHL tracking barcodes, 2D PDF417 labels, product UPCs, mailbox numbers, and receipt numbers.
+- **Accessibility & Theming:** Light & high-contrast Obsidian Dark modes, 5 store brand accents, Large Text mode, On-Screen Number Pad, and full keyboard navigation (`Ctrl+K`, `F2`, `Alt+1..7`, `Alt+←`).
 
-Version 2.43.0 introduced Square Terminal payments and a separate Square Sandbox sample.
+### Print, Hardware & Windows Deployment
+- **Unified Pure-White Print System:** Dedicated `@media print` stylesheets for 4×6 thermal shipping & handling labels (Zebra 203/300 DPI ZPL + PDF/image crop), 80mm ESC/POS receipts with RJ-11 cash drawer kick, 4×6 packing bench work slips, customer quote sheets, commercial invoices, freight work orders, manifests, and Z-Reports.
+- **USB HIDPOS Scales & Auto-Discovered Windows Printers:** Guided **Printers & Equipment** verification and dedicated **Printers & Cash Drawer** routing.
+- **Native Windows Tray Launcher & Installer:** Zero-console Windows System Tray app (`windows/ShipSimple.exe`) with single-instance protection, auto-start toggle, and Inno Setup 6 installer script (`windows/installer/ShipSimple.iss`).
 
-Version 2.42.2 adds an EasyPost test inside Shipping settings. Try a sample box, review rates with the store markup, and send a clearly marked 4 × 6 test label to this register’s Zebra. See the [feature guide](docs/Counter-Features-2.42.2.md) and [version-specific validation](docs/Validation-Report-2.42.2.md).
+---
 
-Customer cards now open their original account history. Carrier pickups offer a saved checklist for scanning every box before a deliberate handover. Reports compare completed days across the store or one register, with matching spreadsheet downloads. These tools preserve unfinished sales and keep each register's drawer and printer separate.
+## Quick Start
 
-ShipSimple is a local Windows 11 shipping counter and register for a small pack-and-ship store. Its daily counter shows **sender, recipient, boxes and shipping options together**, with large controls and separate customer return and delivery addresses. **ShipSimple's saved paid receipt replaces Silver as the payment record for new shipments.** Old Silver ticket references remain historical.
+### Option 1: Run on Windows 11 (Pre-Packaged Release)
+1. Extract **`ShipSimple-Windows-3.6.4.zip`** into a permanent folder (for example, `C:\ShipSimple`).
+2. Double-click **`Start ShipSimple.cmd`** (or `windows\ShipSimple.exe`) under the store's normal Windows user account — no Node.js installation or terminal required.
+3. ShipSimple opens at `http://127.0.0.1:4173/` and walks you through the illustrated **Setup Guide** (store info, owner PIN, staff PINs, tax rules, and optional EasyPost / hardware setup).
 
-FedEx and UPS are the daily defaults; the owner can explicitly enable supported USPS/DHL accounts. A manager can connect EasyPost to explicitly selected, resale-approved store carrier accounts for supported domestic and international rates and labels. Without that connection, staff use existing FedEx/FASCnet and UPS shipping websites and enter the actual carrier cost before markup. FASCnet's underlying shipping program still needs store confirmation. Website sign-in alone does not guarantee automatic rates.
+### Option 2: Run & Test from Source
+Requires **Node.js 22 or newer** (no `npm install` needed):
 
-The default 20% markup is applied once to carrier cost; selected packing charges are added once. The register applies the manager's approved tax settings. Multi-box shipments retain every box's own weight, dimensions, tracking number and label. Test prices cannot be sold. New postage purchases require an exact saved, paid and unrefunded register source line.
+```bash
+# Start the local counter server (http://127.0.0.1:4173/)
+npm start
 
-This version retains the earlier service-payment safeguards during fee waivers, price corrections and rental closure. Store health & support, bounded original receipt and report reads, and the direct path back to a saved shipping sale after a PIN lock remain available. Other existing tools include measured history capacity, optional employee permissions and exact refund/discount approvals, direct clock actions, scan-first stock receiving, consistent Stop selling / Restore item controls, and reviewed batches of retail price tags. Quick-shipping payment requires deliberate button activation; scanning or pressing Enter in the cash field cannot complete payment. Private owner, report, customer and label results remain bound to the original employee and approval. Mail pickup and rental saves recheck the original payment through the final protected save; an old settings submission cannot adopt a newer employee's approval. Reopening a tool checks current access; accepted work stays saved. Restoring unfinished work never takes payment, buys postage or prints. The [54-item implementation plan](docs/implementation/Implementation-Plan.md) distinguishes these delivered tools from work still being built or verified.
+# Run the automated test suite (uses isolated temporary storage scope)
+npm test
 
-Version 2.35.0 adds protected history archiving and a safe retired-item list. Owner settings include Saved history & space; stopped zero-stock items can free working catalog slots without losing their original receipts, barcodes or stock history.
+# Run deployment preflight checks (version alignment, syntax, docs, policy)
+npm run preflight
+```
 
-Version 2.26.2 makes **employee setup continue directly to sign-in and Prices & tax**, restores a clear way back after Finish later, and fixes the hidden store-check window. USB HIDPOS scale readings and automatic Windows printer discovery are included. Physical scale and printer acceptance still require the store equipment. See the [current feature guide](docs/Counter-Features-2.26.2.md).
+### Build a Local Windows Release Package
+On Windows with a staged Node runtime in `runtime/node.exe`:
 
-Version 2.25.3 adds a clearer **color-coded mailbox wall**: green available, blue occupied, amber renewal soon, red overdue or payment attention, and gray not in use. Text labels and a matching legend explain the colors. See the [current feature guide](docs/Counter-Features-2.25.3.md).
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\release\build-local-release.ps1 -InstallRoot .. -IncludeDemo
+```
 
-Version 2.25.2 fills **standard box and envelope measurements** when selected. Known dimensions fill for the selected package without changing its actual weight; envelopes still need their packed thickness. See the [current feature guide](docs/Counter-Features-2.25.2.md).
+To also compile a single `ShipSimple-Setup-3.6.4.exe` installer (requires [Inno Setup 6](https://jrsoftware.org/isinfo.php)):
 
-Version 2.25.1 makes **Save recipient for next time** one visible checkbox. Checking it saves the entered name and address immediately and shows confirmation. See the [current feature guide](docs/Counter-Features-2.25.1.md).
+```powershell
+iscc /DAppVersion=3.6.4 windows\installer\ShipSimple.iss
+```
 
-Version 2.25.0 adds clear **item discounts in dollars or percent**, exact savings previews and receipts, plus a calmer **employee sign-in screen** with an on-screen PIN pad and a separate owner setup link. See the [current feature guide](docs/Counter-Features-2.25.0.md).
+---
 
-Version 2.20.0 replaces the confusing device checklist with **Printers & equipment**: four clear choices with one guided check at a time. Unfinished customer/invoice and prepaid drop-off forms gain clear leave/discard choices and resume after employee PIN entry. The practice workspace now has a working sample employee sign-in. See the [current feature guide](docs/Counter-Features-2.20.0.md).
+## Project Structure
 
-Version 2.19.0 refines daily ease of use: the top cart opens its sale directly, Help retains all four working task cards, saved-address choices are clearly optional, and blank shipping no longer suggests an unnecessary printer setup. Return receipts and item Save/Cancel are easier to reach. Mailbox pricing stays in setup and item reports accept exact barcodes or unique full names. See the [current feature guide](docs/Counter-Features-2.19.0.md).
+| Path | Purpose |
+| --- | --- |
+| `server.mjs` | Local HTTP server, strict offline CSP headers, API router, and desktop storage wiring |
+| `dist/` | Frontend ES modules, CSS design system, geometric icon library (`62` icons), print stylesheets, Customer Display, and Walk-In Kiosk |
+| `lib/` | Backend domain modules (shipping, EasyPost, register POS, encrypted stores, DPAPI storage, backups, SQLite index, claims, analytics, CMRA, LAN kiosk) |
+| `windows/` | Native C# Windows System Tray launcher (`ShipSimpleTray.cs`), Inno Setup installer (`ShipSimple.iss`), and unattended host scripts |
+| `browser-helper/` | Optional Edge / Chrome extension for filling existing carrier websites without storing carrier passwords |
+| `scripts/release/` | Release preflight checker, local release packager, Authenticode signing helpers, and provenance scripts |
+| `tests/` | Automated unit, integration, security, print-safety, and browser test suites |
+| `docs/` | Setup guides, hardware commissioning docs, release feature notes, and validation reports |
 
-Version 2.18.0 keeps unfinished shipping, return, retail and mailbox work through an employee switch or lock, with controls inside the working screen and a direct return after PIN entry. Entered cash stays with the same unchanged sale on this register. Moved mailbox rent is matched to its existing paid receipt automatically, and interrupted return saves recover the original request before any retry. See the [current feature guide](docs/Counter-Features-2.18.0.md).
+---
 
-Version 2.17.0 improves **Register** with visible employee/register/drawer context, a clearer cart and payment area, and direct **Unfinished sales** and **Saved sales** actions. Moving an unpaid sale preserves its items, tax, total and valid task links; payment belongs to the employee and register that complete it. Separate drawer totals and Zebra destinations remain protected. New strict PIN, paired TLS and browser tests exercise competing moves, interrupted replies and real return-fee links. See the [current feature guide](docs/Counter-Features-2.17.0.md).
+## Setup & Hardware Guides
 
-Version 2.16.0 finished the shared theme and added the employee PIN screen, visible employee name, Switch employee and Lock register. Sales and returns retain authenticated identities through delayed saves. Sign-in stays separate from the time clock. See the [2.16 feature guide](docs/Counter-Features-2.16.0.md).
+- **Installation & Daily Use:** [Windows Quick Start](docs/Windows-Quick-Start.txt) · [Counter Staff Guide](docs/Counter-Staff-Guide.txt) · [Deployment Readiness Checklist](docs/Deployment-Readiness-Checklist.md)
+- **Carriers & Payments:** [EasyPost Setup](docs/EasyPost-Setup.md) · [Square Terminal Setup](docs/Square-Terminal.md) · [Multi-Box Carriers](docs/multi-box-carriers.md)
+- **Hardware:** [Zebra Printing](docs/zebra-printing.md) · [UPS 300 DPI Setup](docs/UPS-300-DPI.md) · [USB Scale Setup](docs/Mettler-USB-Scale.md)
+- **Multi-Register & Continuity:** [Two-Register Plan](docs/Two-Register-Plan.md) · [Automatic Store Backup & Failover](docs/Automatic-Store-Backup.md) · [Unattended Windows Host](docs/Unattended-Windows-Host.md)
+- **Current Release Docs:** [Counter Features 3.6.4](docs/Counter-Features-3.6.4.md) · [Validation Report 3.6.4](docs/Validation-Report-3.6.4.md) · [Full Changelog](CHANGELOG.md)
 
-Version 2.15.0 added the visible Current sale cart and direct printing/packing charges on received returns, without retyping or mixing unrelated sales. See the [2.15 feature guide](docs/Counter-Features-2.15.0.md).
+---
 
-Version 2.14.1 refined returns with field-level help, clear edit mode, direct label-print return navigation, simpler carrier pickup and receipts with repeated references. The illustrated first-time setup guide supports a new main PC or another register joining the store. **Returns** separates prepaid labels from partner-only QR codes; receiving a package does not create postage or a retailer refund. See the [2.14.1 feature guide](docs/Counter-Features-2.14.1.md).
+## Security, Backups & Operational Boundaries
 
-Version 2.13.0 refines the interface after a full workspace walkthrough: optional floating hints, clearer register field focus and item controls, protected unfinished supplier/order/mailbox-paperwork forms, stable order-line labels, better settings search and wrapping tool tabs. Hints do not change the size of the form or perform an action. See the [2.13 feature guide](docs/Counter-Features-2.13.0.md).
+- **Encrypted local data:** Financial, customer, and settings records are stored under `%LOCALAPPDATA%\ShipSimple` with Windows DPAPI protection and atomic writes. Keep encrypted portable backups on an external USB drive or synced cloud folder and store the backup passphrase separately.
+- **Integer-cent math & audit trails:** All prices, markups, taxes, discounts, and drawer counts use integer cents. Original financial events are retained; reprints retrieve saved labels without purchasing postage again.
+- **Explicit store acceptance required:** Live carrier accounts (EasyPost / FedEx / UPS / USPS / DHL), Stripe/Square Terminal card readers, SMTP email, and physical thermal printers/scales require live commissioning on the store's actual equipment before customer use.
+- **Independent implementation:** ShipSimple uses its own branding and independently implemented code; see [Feature Coverage](docs/PostalPoint-Feature-Coverage.md) for documented boundaries.
 
-Version 2.12.0 adds a **Mailbox wall**: each saved mailbox appears as a numbered door showing rental status, the current customer and recorded waiting packages. Owners can arrange the rows, move boxes and add gaps to match their real wall. The same layout is shared by connected registers and included in encrypted backups. Choose a door to open the existing rental flow, or switch to List. See the [current feature guide](docs/Counter-Features-2.13.0.md).
+---
 
-Version 2.11.0 adds **Reports** in More tools, with sales by day, item, category, register and payment type, refund details, current stock and stock history. **View item report** in Items & stock opens one product’s saved history. Reports support dates, all or one register, spreadsheet downloads and print previews. **Ready-made emails & receipt messages** in Store settings offers five useful email examples and three receipt messages; owners can use the supplied wording, preview it, customize the safe text or restore defaults. Email delivery still needs the store’s configured email connection. See the [current feature guide](docs/Counter-Features-2.13.0.md).
+## Contributing & Security
 
-Version 2.10.0 adds **self-service register names and connection files for up to 16 registers**, shared **Unfinished sales** with an explicit **Continue here**, clear **starting cash** for each counted drawer, a running **break timer**, and **Check devices** for the scanner, printers and drawer beside this PC. An unpaid sale moves with one owner; payment and physical printing stay bound to the register that performs them. Prepared shipping requires its original valid price and an approved destination Zebra. See the [current feature guide](docs/Counter-Features-2.13.0.md).
+- Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request (covers our zero-dependency rule, strict offline CSP policy, print-safety rules, and test isolation).
+- For security disclosures and architecture details, see [SECURITY.md](SECURITY.md).
 
-Version 2.9.5 replaces the repeated settings menus with **six clear groups**, **Find a setting** search and one focused task at a time. Search for a familiar word such as logo, printer, tax, mailbox or backup. **Back** keeps unfinished fields while settings stays open; the form's **Save** button keeps changes. **Back to counter** stays visible and uses the existing owner lock. First-time store and PIN setup remain one required save. See the [current feature guide](docs/Counter-Features-2.13.0.md).
+## License
 
-Version 2.9.4 adds an optional **Receipt logo** in **Store settings → Store details → Receipt logo**. Choose a PNG or JPG image, check its preview and choose **Save logo**. The saved logo appears above the store name on register receipts and shipment summaries, including Letter/PDF and 4 × 6 receipt layouts. It is shared by both registers and included in encrypted store backups. **Remove logo** returns to plain receipts. Shipping labels and retail barcode stickers keep their existing formats. See the [current feature guide](docs/Counter-Features-2.13.0.md).
-
-Version 2.9.3 adds **Number of stickers** beside the retail sticker size. Choose 1–100 copies for the saved item, confirm the matching label stock, then use the button showing that exact quantity. One Windows print job carries the whole batch; the app does not send a separate print request for every sticker. Each newly opened item starts at one copy. The printed sticker includes the actual barcode bars and its readable number; the browser preview remains approximate. See the [current feature guide](docs/Counter-Features-2.13.0.md).
-
-Version 2.9.2 adds smaller retail barcode stickers: **2 × 1**, **2¼ × 1¼**, **3 × 2** and **4 × 6 inches**. In **Items & stock**, choose **Print barcode sticker**, match the sticker size to the roll loaded in this register's Zebra, confirm the stock and print the reviewed quantity. The browser remembers the selected size on that PC. A barcode that cannot fit asks for a wider sticker; its saved value is never shortened. Shipping labels remain 4 × 6; reload that stock before shipping. See the [current feature guide](docs/Counter-Features-2.13.0.md).
-
-Version 2.9.1 simplifies the shared hub for two Windows PCs. Choose **Store settings → Staff & registers** on the main PC, add staff names/PINs, then choose **Create connection file**. One action downloads the small file to copy to a USB drive and open on the second PC. Inventory, mailboxes, customers and reports stay together; carts, counted tills and Zebra approval stay separate. Shared lists update without clearing unfinished typing, changed totals require review before payment, and stale mailbox payment buttons recover the original receipt. Reconnecting never replays a sale or uncertain print. See the [two-register setup guide](docs/Two-Register-Plan.md) and [current features](docs/Counter-Features-2.13.0.md).
-
-Version 2.8 reduces repeated entry: named box-size choices, Add same-size box, Enter-to-next-field, Save & add another inventory entry, unknown-barcode entry, direct stock editing and repeat package receiving. Saved items have a focused barcode-sticker action; custom store categories work in inventory, CSV and Register. A built-in 100-choice packaging catalog includes official source/basis notes and carrier-aware branded selections. Package search works while typing. The time clock shows a clear person/status/action and guards each clock write against stale person or shift context. See the [current feature guide](docs/Counter-Features-2.8.md).
-
-Version 2.7 refines the counter after independent inventory, mailbox, shipping and cross-workflow walkthroughs. Saved-address keyboard entry, error focus, CSV corrections and returning from labels take fewer steps. Source-linked payments keep unrelated unfinished sales separate; paid/refunded receipts are rechecked before a task can treat them as funded. Mailbox search, pickup, unsaved drafts and refund review are clearer. See the [current feature guide](docs/Counter-Features-2.8.md).
-
-Version 2.6 adds a direct **Items & stock** manager with a downloadable inventory template, reviewed CSV imports, barcode assignment and guided label previews. **Store settings** now groups related controls and keeps Close visible. Mailbox setup has numbered steps, batch mailbox numbers, friendly rental periods, payment-needed filters and simpler renewal handling. See the [current feature guide](docs/Counter-Features-2.8.md).
-
-Version 2.5 removes the wizard navigation, starts valid automatic pricing after a short pause, shows each carrier as it finishes, and opens compact cash checkout from an explicit service choice. Reviewed address paste and consented saved-sender lookup reduce entry. One clearly labeled cash action saves the exact paid receipt before buying and printing; other payments still use the full Register. The Windows DPAPI helper is reused over private pipes, preserving encryption and durable original writes. A first-time shipment from a blank screen is not guaranteed in 15 seconds: typing, weighing, real cash handling, carrier and physical-printer time remain. See the [current feature guide](docs/Counter-Features-2.8.md).
-
-## Start on Windows
-
-1. Extract the complete **ShipSimple-Windows-2.44.4.zip** into a permanent folder.
-2. Double-click **Start ShipSimple.cmd** using the store's usual Windows account. The supplied runtime starts the local app; staff do not need to install Node or use a terminal.
-3. On a new PC, follow the illustrated setup guide. Choose **Set up our first register**, or **This PC joins an existing store** when the store already has a main PC. On the first register, save the store details and owner PIN, then add employees and sign in. Review prices and approved tax choices. Backups are under Store settings. Reopen **Setup guide** from **All tools** to continue later.
-4. For automatic labels, complete [EasyPost setup](docs/EasyPost-Setup.md) and physically accept the store's Zebra ZD421 before serving customers.
-
-Use [Windows quick start](docs/Windows-Quick-Start.txt) for installation and upgrade steps, and [the staff guide](docs/Counter-Staff-Guide.txt) for daily use. The app opens at `http://127.0.0.1:4173/` on each PC. Internet access is needed for online carrier services and optional address assistance. Sharing starts only after the owner configures the main PC and pairs the second PC.
-
-For automatic takeover when the main PC stops, use [automatic store backup setup](docs/Automatic-Store-Backup.md). This needs two designated Windows register PCs and a separate Windows backup device kept on during store hours. Additional registers can follow the active store. Reserve the devices' private network addresses and commission the actual PCs, drawers and printers before relying on this arrangement.
-
-## Included workspaces
-
-| Workspace | What it does | Important boundary |
-| --- | --- | --- |
-| New shipment | Separate parties, unequal boxes, packing, own-account comparison, carrier/speed/price filters, pricing rules and paid-linked labels | Supported parcel/mailing and packaging paths only; carrier eligibility and live acceptance remain necessary. |
-| International shipping | Per-box itemized goods before rates, checked values/weights/HS codes/origin, explicit export statement, recipient-paid duties and original carrier documents | No guessed classification/exemption or extra insurance purchase. Missing required forms retain a review hold. |
-| Register | Products/services, cash/change, enabled checks, split cash/check, audited discounts, saved receipts, draft recovery and stock | An assigned Square Terminal or Stripe smart reader handles one full card payment. Authorized staff can refund eligible items to the original card from the saved receipt. |
-| Customers & invoices | Consented profiles, frozen taxes, partial payments, statements, refund reconciliation and tracked-stock issue/void recovery | An invoice is not postage payment. Stock deducts at issue once, not at every installment. |
-| Print/copy/scan prices | Owner-approved per-page prices, copies, tax and paid/no-charge work records | Uses existing store equipment; does not operate a copier/scanner or send faxes. |
-| Staff & owner tools | Employee PIN sign-in/roles, time clock/breaks/corrections, till shifts/counts/cash movements, readiness and reports | Time records are not payroll calculations. Each register keeps its own drawer and Square Terminal pairing. |
-| Incoming packages & mailboxes | Receiving/shelves, authorized pickup, storage fees, rentals, renewal follow-up/CSV, reviewed forwarding and document-reference checklists | Paid sources must match the register. Forwarding needs a separate actual outgoing handoff; drafting/printing alone keeps custody. Email requires explicit SMTP setup, reviewed templates and permission; SMS, automatic card renewal and CMRA certification are unavailable. |
-| Returns | Prepaid-label scanning, multiple boxes for one carrier, shared custody records, drop-off receipts and linked printing/packing charges | Staff check the attached labels. Partner QR redemption requires the named approved system; a store receipt does not prove carrier acceptance or a retailer refund. |
-| Labels & tools / Items & stock | Handling labels, retail inventory CSV preview/import/export, existing 4 × 6 PDF/PNG/JPEG label preview and Zebra printing | Import buys no postage. Raw ZPL and wrong-size/Letter files are rejected. Interrupted printing requires a queue check before another copy. |
-| Customer display | Retail items, quantities, tax, total and paid receipt on a second browser window/monitor | A display only; no customer payment, kiosk, card or signature connection. |
-| Shipment history & extra tools | Saved originals/reprints, tracking links, local shipment reports, custody/drop-off and follow-up records | Local notes do not prove carrier acceptance, an approved claim or a carrier refund. |
-
-All store prices and charges use integer cents. Changes to quote-relevant shipment details require fresh rates. The [feature coverage inventory](docs/PostalPoint-Feature-Coverage.md) distinguishes implemented features, bounded features and missing integrations. ShipSimple uses its own branding and independently implemented code; it is not a PostalPoint copy or a claim of full feature parity.
-
-## Protect records and recover safely
-
-Protected records remain under `%LOCALAPPDATA%\ShipSimple` for the current Windows user. Keep encrypted portable backups off this PC and retain their passphrase separately. Optional daily backup runs only while the service runs. Register history, staff/time, invoices, mail custody/forwarding, return charge links, imported labels and settings participate in verified staged recovery. Enter weights by hand or use a compatible [USB scale](docs/Mettler-USB-Scale.md). Optional box barcodes supply dimensions only.
-
-Before upgrading, finish or reconcile active sales/shipments, create a backup, retain the previous app folder and extract the new release into its own permanent folder. Restart Windows, then launch the new version under the same Windows account. Do not delete protected data to clear a stopped purchase or printing hold.
-
-If payment, postage purchase or printing is interrupted, reopen the saved sale/shipment first. Verify the actual carrier purchase and Windows print queue before retrying. Recovery retrieves saved original labels; a reprint does not purchase postage again. A queued print is not proof that a physical label printed. Mailbox charges and pickup records must also be reconciled against their original saved sale.
-
-## Setup and acceptance limits
-
-The connection requires EasyPost terms/fees and store-owned carrier eligibility. Automatic labels use a tested **4 × 6 Zebra ZD421** setup and a supported carrier format. The default ZPL path uses 203 DPI. See [UPS 300 DPI setup](docs/UPS-300-DPI.md) for the supported 300 DPI path. Physical USB/Bluetooth behavior, negotiated rates, actual postage/refunds, international paperwork and barcode readability need store acceptance. Automatic extra declared-value/insurance purchase remains unavailable.
-
-Square Terminal and Stripe Terminal need Internet access to take card payments. Customer notifications require the store’s SMTP configuration. The hosted link previews layout and manual calculations; it cannot use protected Windows records, production provider keys, carrier logins or local printing APIs.
-
-To set up Stripe, open **Store settings → Items & payments → Stripe Terminal** with the owner PIN. Select **Test**, enter a test key from Stripe, and choose a US Terminal location to run a simulated $1.00 payment. For customer payments, first [register a supported smart reader in Stripe](https://docs.stripe.com/terminal/payments/connect-reader?terminal-sdk-platform=server-driven&reader-type=internet). Select **Live** in ShipSimple, enter the live key, choose the location, and assign the reader from the register it will serve. The register will then offer **Pay with Stripe Terminal**. Stripe's smart-reader integration supports the S700/S710, T600, and BBPOS WisePOS E. Mobile Bluetooth readers such as the Stripe Reader M2 require a mobile integration. [See Stripe reader compatibility](https://docs.stripe.com/terminal/payments/setup-reader).
-
-Original financial events are retained. Authenticated sharded checkpoints speed replay without deleting receipts. A measured Windows fixture with **5,000 sales reopened in 14.56 seconds**; an ordinary payment took 473 ms and a checkpoint-boundary payment 3.44 seconds. These are finite-capacity measurements, not a general speed guarantee. Portable recovery permits 100,000 records, 64 MiB clear data and 96 MiB encrypted input across modules. Never delete records to make a backup fit. See the [historical 2.13 validation](docs/Validation-Report-2.13.0.md).
-
-## Development and history
-
-Source use requires Node 22 or newer: `npm test` runs checks and `npm start` starts the app. Windows needs no separate package installation; PDF.js and its licenses are bundled locally. Isolated fixtures do not establish live account, payment, message or physical printer acceptance. Never put production keys or customer data in source, test fixtures, screenshots or chat.
-
-Historical reports describe their own versions and may contain superseded workflows. See the [1.16 checkpoint](docs/Validation-Report-1.16.md), [2.0 checkpoint](docs/Validation-Report-2.0.md) and [current validation](docs/Validation-Report-2.44.4.md).
-
-## Connected Windows registers
-
-One main store can connect up to 16 named registers, including the main PC. Inventory, mailboxes and reports are shared; each register keeps its own drawer and printer settings. Use the [register setup guide](docs/Two-Register-Plan.md). Test the real store network and each physical device before customer use. Automatic drawer opening requires a compatible, tested connection.
+This repository is currently preparing for public open-source release (`"private": true` in `package.json`). An explicit open-source `LICENSE` file will be added prior to public release. Third-party bundled assets (PDF.js, `pdf-lib`, Nodemailer, Node.js runtime) retain their respective licenses in-tree.
