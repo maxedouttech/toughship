@@ -6,7 +6,9 @@
 
 ShipSimple is designed for independent pack-and-ship, mailbox, and postal retail stores. It combines multi-carrier shipping, a full retail register (cash, check, split tender, Stripe Terminal, Square Terminal), mailbox rentals & CMRA tracking, notary/shredding/quick services, customer A/R billing, and end-of-day store closing in one fast local application that works reliably even when the internet blips.
 
-> **New to ShipSimple?** Read the complete **[Illustrated User & Store Operations Guide (`docs/USER-GUIDE.md`)](docs/USER-GUIDE.md)** with 16 live screenshots and step-by-step instructions for every counter workflow.
+> **New to ShipSimple?**
+> - **[Illustrated User & Store Operations Guide (`docs/USER-GUIDE.md`)](docs/USER-GUIDE.md)** — Daily counter walkthrough with 16 live screenshots.
+> - **[Store Setup, API Keys & Hardware Guide (`docs/SETUP-AND-API-KEYS.md`)](docs/SETUP-AND-API-KEYS.md)** — Step-by-step illustrated setup for EasyPost, Stripe Terminal, Square Terminal, SMTP email, printers, cash drawer, and encrypted backups.
 
 ---
 
@@ -123,7 +125,7 @@ iscc /DAppVersion=3.6.4 windows\installer\ShipSimple.iss
 
 ## Setup & Hardware Guides
 
-- **Full Illustrated Manual:** **[User & Store Operations Guide (with 16 Screenshots)](docs/USER-GUIDE.md)**
+- **Full Illustrated Manuals:** **[User & Store Operations Guide](docs/USER-GUIDE.md)** · **[Store Setup, API Keys & Hardware Guide](docs/SETUP-AND-API-KEYS.md)**
 - **Installation & Daily Use:** [Windows Quick Start](docs/Windows-Quick-Start.txt) · [Counter Staff Guide](docs/Counter-Staff-Guide.txt) · [Deployment Readiness Checklist](docs/Deployment-Readiness-Checklist.md)
 - **Carriers & Payments:** [EasyPost Setup](docs/EasyPost-Setup.md) · [Square Terminal Setup](docs/Square-Terminal.md) · [Multi-Box Carriers](docs/multi-box-carriers.md)
 - **Hardware:** [Zebra Printing](docs/zebra-printing.md) · [UPS 300 DPI Setup](docs/UPS-300-DPI.md) · [USB Scale Setup](docs/Mettler-USB-Scale.md)

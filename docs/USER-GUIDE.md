@@ -262,6 +262,8 @@ Click **Print Sign-Off Sheet** at the top right for a crisp printable closing lo
 ## 10. Owner Settings, Hardware & Troubleshooting
 
 ### Store Setup & Hardware Tools
+> **Setting up API keys for the first time?** Follow the dedicated, screenshot-illustrated **[Store Setup, API Keys & Hardware Commissioning Guide](SETUP-AND-API-KEYS.md)** for step-by-step instructions on **EasyPost API Keys**, **Stripe Terminal**, **Square Terminal**, **SMTP Email**, **Printers & Cash Drawer**, **USB Scales**, and **Encrypted Backups**.
+
 - **Store Settings (`Tools & setup → Store settings`):** Requires the Owner PIN. Search any setting with **Find a setting** (e.g. `markup`, `tax`, `logo`, `easypost`, `stripe`, `square`, `pin`, `backup`, `network`).
 - **Printers & Cash Drawer (`More ▾ → Printers & Cash Drawer`):** Assign your 4×6 thermal label printer (Zebra ZD421 / Rollo / Dymo), 80mm receipt printer, and letter paper printer, or test-kick the RJ-11 cash drawer.
 - **Printers & Equipment (`Tools & setup → Printers & equipment`):** Run guided hardware checks for barcode scanners, USB HIDPOS scales, printers, and Stripe/Square card terminals.
