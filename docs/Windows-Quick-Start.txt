@@ -1,14 +1,14 @@
 TOUGHSHIP v1.0 (BUILD 3.7.0) — WINDOWS QUICK START
-https://toughship.io · https://github.com/maxedouttech/toughship
+https://toughship.io · https://github.com/maxedouttech/toughship · max@maxedout.tech
 Built Like a Tank. Easy as a Tap. (MIT Open Source)
 
 1. Put ToughShip on the PC
-   Extract the whole ToughShip-Windows-v1.0.0.zip into a permanent folder
-   (for example, C:\ToughShip).
-   Open Start ToughShip.cmd (or windows\ShipSimple.exe for the native System
-   Tray app) from that folder. Start ShipSimple.cmd is also kept for existing
-   store shortcuts. Use the same Windows account each day. Keep the complete
-   folder; do not run from inside the ZIP.
+   RECOMMENDED: Run ToughShip-Setup-v1.0.0.exe to install ToughShip Counter
+   with Desktop & Start Menu icons and optional system-tray startup.
+   PORTABLE ZIP: Extract the whole ToughShip-Windows-v1.0.0.zip into a
+   permanent folder (for example, C:\ToughShip) and double-click ToughShip.exe.
+   Use the same Windows account each day. Keep the complete folder; do not run
+   from inside the ZIP.
 
 2. Choose the right setup
    FIRST PC FOR A NEW STORE: choose “Set up our first register”. Enter the

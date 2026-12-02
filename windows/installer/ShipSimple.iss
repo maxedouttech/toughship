@@ -6,15 +6,19 @@
   #define AppVersion "3.7.0"
 #endif
 
+#ifndef OutputName
+  #define OutputName "ToughShip-Setup-v1.0.0"
+#endif
+
 #define AppName "ToughShip Counter"
 #define AppPublisher "ToughShip (toughship.io)"
-#define AppExeName "windows\ShipSimple.exe"
+#define AppExeName "ToughShip.exe"
 
 [Setup]
 AppId={{8F54C6C1-6D93-4F29-9A61-3B58E2A7F250}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppVerName={#AppName} {#AppVersion}
+AppVerName={#AppName} v1.0.0
 AppPublisher={#AppPublisher}
 AppPublisherURL=https://toughship.io
 AppSupportURL=https://github.com/maxedouttech/toughship
@@ -29,8 +33,10 @@ ArchitecturesInstallIn64BitMode=x64compatible
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
-OutputDir=..\..\output\installer
-OutputBaseFilename=ToughShip-Setup-{#AppVersion}
+SetupIconFile=..\native-tray\toughship.ico
+UninstallDisplayIcon={app}\{#AppExeName}
+OutputDir=..\..\..\output\release-v1.0.0
+OutputBaseFilename={#OutputName}
 UninstallDisplayName={#AppName}
 CloseApplications=yes
 RestartApplications=no
@@ -43,16 +49,22 @@ Name: "desktopicon"; Description: "Create a &desktop icon for ToughShip Counter"
 Name: "autostart"; Description: "Start ToughShip Counter quietly in the &system tray when Windows starts"; GroupDescription: "Counter startup:"
 
 [Files]
+Source: "..\..\ToughShip.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\server.mjs"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\package.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\..\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\..\Start ToughShip.cmd"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\..\Start ShipSimple.cmd"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "..\..\dist\*"; DestDir: "{app}\dist"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\..\lib\*"; DestDir: "{app}\lib"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\..\windows\*"; DestDir: "{app}\windows"; Excludes: "native-tray\*,installer\*"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\..\runtime\*"; DestDir: "{app}\runtime"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\..\browser-helper\*"; DestDir: "{app}\browser-helper"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
 Source: "..\..\docs\Windows-Quick-Start.txt"; DestDir: "{app}\docs"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\..\docs\USER-GUIDE.md"; DestDir: "{app}\docs"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\..\docs\SETUP-AND-API-KEYS.md"; DestDir: "{app}\docs"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "..\..\docs\Counter-Features-{#AppVersion}.md"; DestDir: "{app}\docs"; Flags: ignoreversion skipifsourcedoesntexist
 
 [Icons]

@@ -10,11 +10,12 @@
 </p>
 
 <p align="center">
-  <a href="https://www.toughship.io"><strong>Website (www.toughship.io)</strong></a> ·
-  <a href="docs/USER-GUIDE.md"><strong>Illustrated User Guide</strong></a> ·
-  <a href="docs/SETUP-AND-API-KEYS.md"><strong>Setup &amp; API Keys Guide</strong></a> ·
-  <a href="CHANGELOG.md"><strong>Changelog</strong></a> ·
-  <a href="LICENSE"><strong>MIT License</strong></a>
+  <a href="https://toughship.io"><strong>Website (toughship.io)</strong></a> ·
+  <a href="https://toughship.io/features.html"><strong>All Features</strong></a> ·
+  <a href="https://github.com/maxedouttech/toughship/releases/download/v1.0.0/ToughShip-Setup-v1.0.0.exe"><strong>Download Installer (.exe)</strong></a> ·
+  <a href="docs/USER-GUIDE.md"><strong>User Guide</strong></a> ·
+  <a href="docs/SETUP-AND-API-KEYS.md"><strong>API Keys Guide</strong></a> ·
+  <a href="mailto:max@maxedout.tech"><strong>Contact (max@maxedout.tech)</strong></a>
 </p>
 
 ---
@@ -91,12 +92,14 @@
 
 ## Quick Start
 
-### Option 1: Run on Windows 11 (Pre-Packaged Release)
-1. Download **`ToughShip-Windows-v1.0.0.zip`** from [GitHub Releases](https://github.com/maxedouttech/toughship/releases/latest) (verified against its `.sha256` checksum) and extract it into a permanent folder (for example, `C:\ToughShip`).
-2. Double-click **`Start ToughShip.cmd`** (or `windows\ShipSimple.exe` for the system tray app; `Start ShipSimple.cmd` is also kept for upgrading stores) under the store's normal Windows user account — no Node.js installation or terminal required.
+### Option 1: Install on Windows 11 (Recommended `.exe` Installer)
+1. Download and double-click **`ToughShip-Setup-v1.0.0.exe`** (`27.9 MB`) from [GitHub Releases](https://github.com/maxedouttech/toughship/releases/latest) — no `.cmd` scripts, Node.js installation, or terminal required.
+2. Follow the Windows Setup Wizard (creates **ToughShip Counter** Start Menu & Desktop icons, optional quiet system-tray startup, and launches `ToughShip.exe` automatically).
 3. ToughShip opens at `http://127.0.0.1:4173/` and walks you through the illustrated **Setup Guide** (store info, owner PIN, staff PINs, tax rules, and optional EasyPost / hardware setup).
 
-> **Upgrading from ShipSimple?** Your existing `%LOCALAPPDATA%\ShipSimple` encrypted store data, backups, and launcher shortcuts are preserved automatically — zero migration required.
+> **Prefer a portable ZIP?** Extract **`ToughShip-Windows-v1.0.0.zip`** into a permanent folder (e.g., `C:\ToughShip`) and double-click **`ToughShip.exe`**.  
+> **Upgrading from ShipSimple?** Your existing `%LOCALAPPDATA%\ShipSimple` encrypted store data, backups, and launcher shortcuts are preserved automatically — zero migration required.  
+> **Questions or store onboarding help?** Email **[max@maxedout.tech](mailto:max@maxedout.tech)**.
 
 ### Option 2: Run & Test from Source
 Requires **Node.js 22 or newer** (no `npm install` needed):

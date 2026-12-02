@@ -137,7 +137,7 @@ namespace ShipSimpleTray
             }
             catch
             {
-                MessageBox.Show("ShipSimple is ready at " + url, "ShipSimple", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("ToughShip is ready at " + url, "ToughShip", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
