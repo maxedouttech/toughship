@@ -6,6 +6,26 @@
 
 ShipSimple is designed for independent pack-and-ship, mailbox, and postal retail stores. It combines multi-carrier shipping, a full retail register (cash, check, split tender, Stripe Terminal, Square Terminal), mailbox rentals & CMRA tracking, notary/shredding/quick services, customer A/R billing, and end-of-day store closing in one fast local application that works reliably even when the internet blips.
 
+> **New to ShipSimple?** Read the complete **[Illustrated User & Store Operations Guide (`docs/USER-GUIDE.md`)](docs/USER-GUIDE.md)** with 16 live screenshots and step-by-step instructions for every counter workflow.
+
+---
+
+## Visual Tour
+
+### Main Shipping Counter (Easy Mode)
+![Main Shipping Counter](docs/images/02-ship-counter.png)
+
+### Retail POS Register, Quick Services & Shipment Hub
+| Point-of-Sale Register | 1-Tap Notary & Quick Services |
+| --- | --- |
+| ![Register POS](docs/images/07-register-pos.png) | ![Notary & Quick Services](docs/images/08-notary-quick-services.png) |
+
+| Shipment Hub (All Shipments) | Guided 5-Step Store Closing Checklist |
+| --- | --- |
+| ![Shipment Hub](docs/images/09-shipment-hub.png) | ![End-of-Day Closing Checklist](docs/images/13-closing-checklist.png) |
+
+*See all 16 annotated screens — including Quick Jump (`Ctrl+K`), Tools & Setup, Add/Remove EasyPost Services, Mailboxes, Walk-In Customer Kiosk, and Monitor 2 Customer Display — in the **[Illustrated User Guide](docs/USER-GUIDE.md)**.*
+
 ---
 
 ## Why ShipSimple?
@@ -103,6 +123,7 @@ iscc /DAppVersion=3.6.4 windows\installer\ShipSimple.iss
 
 ## Setup & Hardware Guides
 
+- **Full Illustrated Manual:** **[User & Store Operations Guide (with 16 Screenshots)](docs/USER-GUIDE.md)**
 - **Installation & Daily Use:** [Windows Quick Start](docs/Windows-Quick-Start.txt) · [Counter Staff Guide](docs/Counter-Staff-Guide.txt) · [Deployment Readiness Checklist](docs/Deployment-Readiness-Checklist.md)
 - **Carriers & Payments:** [EasyPost Setup](docs/EasyPost-Setup.md) · [Square Terminal Setup](docs/Square-Terminal.md) · [Multi-Box Carriers](docs/multi-box-carriers.md)
 - **Hardware:** [Zebra Printing](docs/zebra-printing.md) · [UPS 300 DPI Setup](docs/UPS-300-DPI.md) · [USB Scale Setup](docs/Mettler-USB-Scale.md)
