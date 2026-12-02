@@ -3,7 +3,7 @@
 ; Sign the output installer with: scripts\release\sign-windows-release.ps1
 
 #ifndef AppVersion
-  #define AppVersion "3.6.2"
+  #define AppVersion "3.6.3"
 #endif
 
 #define AppName "ShipSimple Counter"

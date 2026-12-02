@@ -1,0 +1,86 @@
+@media screen {
+  .dh-back-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 0 0 14px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--ui-primary, #0f766e) 24%, var(--ui-border, #c8d6d2));
+    background: color-mix(in srgb, var(--ui-primary, #0f766e) 7%, var(--ui-surface, #ffffff));
+  }
+
+  .dh-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px !important;
+    padding: 7px 14px !important;
+    margin: 0 !important;
+    border-radius: 999px !important;
+    border: 1px solid color-mix(in srgb, var(--ui-primary, #0f766e) 42%, var(--ui-border, #c8d6d2)) !important;
+    background: var(--ui-surface, #ffffff) !important;
+    color: var(--ui-primary, #0f766e) !important;
+    font-size: 14px !important;
+    font-weight: 750 !important;
+    line-height: 1.2 !important;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  }
+
+  .dh-back-btn:hover {
+    background: color-mix(in srgb, var(--ui-primary, #0f766e) 12%, var(--ui-surface, #ffffff)) !important;
+    border-color: var(--ui-primary, #0f766e) !important;
+  }
+
+  .dh-back-btn:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--ui-primary, #0f766e) 45%, transparent);
+    outline-offset: 2px;
+  }
+
+  .dh-trail {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ui-muted, #4d625e);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 340px;
+  }
+
+  body.ss3-fullframe-mode dialog > .ss3-dialog-switcher + .dh-back-bar {
+    margin: 0;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    padding: 7px 16px;
+  }
+
+  html[data-counter-theme="dark"] .dh-back-bar {
+    background: #1a3235;
+    border-color: #3f676c;
+  }
+
+  html[data-counter-theme="dark"] .dh-back-btn {
+    background: #244348 !important;
+    color: #9be8d8 !important;
+    border-color: #548a8f !important;
+  }
+
+  html[data-counter-theme="dark"] .dh-back-btn:hover {
+    background: #2e565c !important;
+  }
+
+  html[data-counter-theme="dark"] .dh-trail {
+    color: #b7cfd0;
+  }
+}
+
+@media print {
+  .dh-back-bar {
+    display: none !important;
+  }
+}
