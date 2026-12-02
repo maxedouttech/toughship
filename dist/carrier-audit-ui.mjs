@@ -153,10 +153,32 @@ export function initCarrierAuditUI({api, getContext, openManager, announce} = {}
     reportSheet.append(printHeader, kpis, table);
   }
 
+  function promptOwnerUnlockAndRun() {
+    if (!openManager) return;
+    const managerDialog = document.getElementById('manager-dialog');
+    const cleanup = () => {
+      document.removeEventListener('shipsimple:manager', onManagerChanged);
+      managerDialog?.removeEventListener('close', cleanup);
+    };
+    const onManagerChanged = () => {
+      if (!getContext?.()?.state?.manager?.unlocked) return;
+      cleanup();
+      if (managerDialog?.open) managerDialog.close();
+      queueMicrotask(() => {
+        if (!dialog.open) dialog.showModal();
+        if (csvArea.value.trim()) runBtn.click();
+        else statusEl.textContent = 'Owner access unlocked — upload or load a sample CSV and click Run Profit-Leak Audit.';
+      });
+    };
+    document.addEventListener('shipsimple:manager', onManagerChanged);
+    managerDialog?.addEventListener('close', cleanup);
+    openManager();
+  }
+
   runBtn.addEventListener('click', async () => {
     if (!getContext?.()?.state?.manager?.unlocked) {
       statusEl.textContent = 'Unlock Owner settings first to run a carrier invoice audit.';
-      openManager?.();
+      promptOwnerUnlockAndRun();
       return;
     }
     if (!csvArea.value.trim()) {

@@ -33,6 +33,9 @@ import {initCustomerDisplayRates} from './customer-display-rates.mjs';
 import {initCmraRenewalUI} from './cmra-renewal-ui.mjs';
 import {initShreddingScaleUI} from './shredding-scale-ui.mjs';
 import {initEasyModeUI} from './easy-mode-ui.mjs';
+import {initClosingChecklistUI} from './closing-checklist-ui.mjs';
+import {buildRepeatShipmentDraft} from './repeat-shipment-core.mjs';
+import {applyShipmentDraftInput} from './app.mjs';
 import {initStoreTrial} from './store-trial-ui.mjs';
 import {initModalOrder} from './modal-order.mjs';
 import {initUsbScale} from './usb-scale-ui.mjs';
@@ -454,7 +457,20 @@ const freightCrating=initFreightCratingUI({getContext,announce});
 const zReport=initZReportUI({api,getContext,announce});
 document.addEventListener('shipsimple:analytics-open',()=>void storeAnalytics.open());
 document.addEventListener('shipsimple:zreport-open',()=>void zReport.open());
-const shipmentHub=initShipmentHubUI({api,getContext,openNewShipment:()=>{document.getElementById('station-new-shipment')?.click();document.getElementById('counter-sender-name')?.focus({preventScroll:true});},openIntake:openPackageRecord,openMail:options=>mailServices.open(options),openShipment:openSavedShipment,openRegister,openCarrierPickup:options=>packageBoard.open({view:'pickups',...(options||{})}),openDropoffs:()=>document.getElementById('station-dropoffs')?.click(),openClaims:options=>claimsManager.open(options),announce});
+async function repeatSavedShipment(shipmentId){
+ try{
+  const data=await api(`/api/shipments/${encodeURIComponent(shipmentId)}`,undefined,'GET');
+  const draft=buildRepeatShipmentDraft(data?.shipment||data);
+  if(!draft)throw new Error('Could not load saved shipment details.');
+  applyShipmentDraftInput(draft,{recovered:false});
+  document.getElementById('package')?.scrollIntoView({block:'start'});
+  document.getElementById('weightLb')?.focus({preventScroll:true});
+  announce('Loaded details from previous shipment — confirm box weight and get fresh prices.');
+ }catch(err){
+  announce(err?.message||'Could not clone that shipment.');
+ }
+}
+const shipmentHub=initShipmentHubUI({api,getContext,openNewShipment:()=>{document.getElementById('station-new-shipment')?.click();document.getElementById('counter-sender-name')?.focus({preventScroll:true});},openIntake:openPackageRecord,openMail:options=>mailServices.open(options),openShipment:openSavedShipment,repeatShipment:repeatSavedShipment,openRegister,openCarrierPickup:options=>packageBoard.open({view:'pickups',...(options||{})}),openDropoffs:()=>document.getElementById('station-dropoffs')?.click(),openClaims:options=>claimsManager.open(options),announce});
 initCommandPalette({getContext,openShipmentHub:options=>shipmentHub.open(options),openClaims:options=>claimsManager.open(options),openBoxFitter:()=>boxFitter.open(),openQuoteSheet:()=>quoteSheet.open(),openCustomsInvoice:()=>customsInvoice.open(),openAnalytics:()=>storeAnalytics.open(),openPickupAlerts:()=>pickupAlerts.open(),openFreightCrating:()=>freightCrating.open(),openZReport:()=>zReport.open(),openRegister,openBackups,announce});
 initCounterGuidance({getContext,openSavedShipments:openHistory,openDevices:()=>deviceTools.open()});
 initShiftKpiBar({getContext,openRegister,openCustomerAccounts:options=>customers.open(options),openShipments:()=>shipmentHub.open({stageGroup:'action_needed'})});
@@ -464,6 +480,16 @@ const printerRouting=initPrinterRoutingUI({api,getContext,openManager,announce})
 const carrierAudit=initCarrierAuditUI({api,getContext,openManager,announce});
 const cmraRenewal=initCmraRenewalUI({api,getContext,openManager,announce});
 const shreddingScale=initShreddingScaleUI({api,getActiveCartId:getActiveRegisterCartId,openRegister,announce});
+const closingChecklist=initClosingChecklistUI({
+ api,
+ getContext,
+ openCarrierCloseout:()=>carrierPaperwork.open(),
+ openRegisterDrafts:()=>openRegister({drafts:true}),
+ openRegisterTill:()=>openRegister({till:true}),
+ openZReport:()=>zReport.open(),
+ openBackups:()=>openBackups(),
+ announce,
+});
 initCustomerDisplayRates({getContext,announce});
 const scanRouter=initScanRouter({
  api,
@@ -480,6 +506,7 @@ const easyMode=initEasyModeUI({
  openRegister:()=>openRegister(),
  openMailboxes:()=>mailServices.open(),
  openShredding:()=>shreddingScale?.open(),
+ openClosing:()=>closingChecklist?.open(),
  openReset:()=>document.getElementById('new-package')?.click(),
  announce,
 });
@@ -497,6 +524,7 @@ initCounterShell300({
  openCarrierAudit:()=>carrierAudit?.open(),
  openCmraRenewal:()=>cmraRenewal?.open(),
  openShreddingScale:()=>shreddingScale?.open(),
+ openClosingChecklist:()=>closingChecklist?.open(),
  openHelpGuide:()=>easyMode?.openHowDoI(),
  announce,
 });

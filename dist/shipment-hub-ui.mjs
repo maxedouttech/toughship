@@ -36,6 +36,7 @@ export function initShipmentHubUI({
   openIntake,
   openMail,
   openShipment,
+  repeatShipment,
   openRegister,
   openCarrierPickup,
   openDropoffs,
@@ -889,6 +890,14 @@ export function initShipmentHubUI({
           openShipment(row.shipmentId);
         })
       );
+    }
+    if (row.shipmentId && repeatShipment) {
+      const againBtn = btn('Ship Again (Clone)', () => {
+        dialog.close();
+        repeatShipment(row.shipmentId);
+      });
+      againBtn.dataset.hubRepeat = row.shipmentId;
+      secActions.append(againBtn);
     }
     if (row.source === 'mail-services' && openMail) {
       secActions.append(

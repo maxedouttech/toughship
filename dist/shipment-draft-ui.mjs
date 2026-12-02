@@ -2,6 +2,7 @@ import {createWorkDraftClient} from './work-drafts-client.mjs';
 import {getShipmentDraftInput,applyShipmentDraftInput,clearShipmentDraftInput} from './app.mjs';
 import {suspendShipmentDraftPrices,finishShipmentDraftRestore,reviewRecoveredShipment} from './connected.mjs';
 import {hasShipmentDraftWork,validateShipmentDraftData} from './shipment-draft-core.mjs';
+import {describeHeldDraft} from './repeat-shipment-core.mjs';
 import {icon} from './counter-icons.mjs';
 
 const node=(tag,text,css)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(css)el.className=css;return el;};
@@ -40,9 +41,10 @@ export function initShipmentDraftUI({api,getContext=()=>({}),onAnnounce=()=>{},c
   else if(phase==='unsaved'||phase==='conflict')actions.append(button('Show latest draft',()=>void run(()=>loadDrafts({review:true})),{primary:true}));
   else if(phase==='unavailable')actions.append(button('Check saved drafts',()=>{messageText='';void run(()=>loadDrafts());},{primary:true}));
   if(restored&&!current()?.pending&&!current()?.blocked&&phase!=='conflict')actions.append(button('Check details & get current prices',()=>{restored=false;messageText='';reviewRecoveredShipment();render();},{primary:true}));
+  if((current()?.draft||dirty)&&!current()?.blocked&&!linkedOffer){const holdBtn=button('Hold Customer & Help Next',()=>void run(holdCustomerAndNext));holdBtn.id='shipment-draft-hold-next';actions.append(holdBtn);}
   if(current()?.draft)actions.append(button('Discard draft',()=>{confirmDiscard=current().draft;render();},{destructive:true}));
   const offered=drafts.filter(row=>row.id!==current()?.draft?.id);
-  for(const row of offered){const item=node('div',undefined,'shipment-draft-row'),description=node('div');item.dataset.draftId=row.id;let when;try{when=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(row.updatedAt));}catch{when='Earlier';}description.append(node('strong',row.expired?'Older unfinished shipment':'Unfinished shipment'),node('span',`${when} · ${row.stationName||'This store'}`));item.append(description,button(row.stationId&&row.stationId!==context().state?.station?.id?'Continue here':'Continue shipment',()=>void run(()=>switchDraft(row)),{primary:!current()?.draft}),button('Discard',()=>{confirmDiscard=row;render();},{destructive:true}));list.append(item);}
+  for(const row of offered){const item=node('div',undefined,'shipment-draft-row'),description=node('div');item.dataset.draftId=row.id;let when;try{when=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(row.updatedAt));}catch{when='Earlier';}const label=row.label||(row.data?describeHeldDraft(row.data):null)||(row.expired?'Older unfinished shipment':'Held customer shipment');description.append(node('strong',label),node('span',`${when} · ${row.stationName||'This store'}`));item.append(description,button(row.stationId&&row.stationId!==context().state?.station?.id?'Continue here':'Resume customer',()=>void run(()=>switchDraft(row)),{primary:!current()?.draft}),button('Discard',()=>{confirmDiscard=row;render();},{destructive:true}));list.append(item);}
   if(!includeExpired)actions.append(button('Older drafts',()=>void run(()=>loadDrafts({expired:true}))));
  }
  function failure(error,{typing=false}={}){
@@ -81,6 +83,22 @@ export function initShipmentDraftUI({api,getContext=()=>({}),onAnnounce=()=>{},c
  function restoreAllowed(){const result=canRestore(context());if(result===false||typeof result==='string'){announce(typeof result==='string'?result:'Finish or reopen the saved shipment before continuing another draft. Your saved draft is kept.');return false;}return true;}
  function apply(data){applying=true;try{savedShipmentId=data.pendingSavedShipmentId||null;suspendShipmentDraftPrices();const warnings=applyShipmentDraftInput(data,{recovered:true});finishShipmentDraftRestore({recovered:true});restored=true;messageText=warnings.join(' ');return capture();}finally{applying=false;}}
  function startNewAfterLinked(){if(!linkedOffer)return;const row=linkedOffer.row||current()?.draft;if(row&&!drafts.some(item=>item.id===row.id)){const {data:privateData,...metadata}=row;drafts.unshift(metadata);}client.reset();savedShipmentId=null;linkedOffer=null;completion=null;applying=true;try{clearShipmentDraftInput();finishShipmentDraftRestore({recovered:false});}finally{applying=false;}savedFingerprint='';dirty=false;restored=false;phase='idle';messageText='Ready for a new shipment. The earlier saved shipment is kept.';render();}
+ async function holdCustomerAndNext(){
+  const seq=generation,key=liveKey();
+  const captured=capture();
+  const label=describeHeldDraft(captured);
+  if(dirty||!current()?.draft){const ok=await saveNow();if(!ok||!isCurrent(seq,key))return false;}
+  const held=current()?.draft;
+  if(held&&!drafts.some(item=>item.id===held.id)){const {data:privateData,...metadata}=held;drafts.unshift({...metadata,label});}
+  client.reset();savedShipmentId=null;linkedOffer=null;completion=null;applying=true;
+  try{clearShipmentDraftInput();finishShipmentDraftRestore({recovered:false});}finally{applying=false;}
+  savedFingerprint='';dirty=false;restored=false;phase='idle';
+  messageText=`Held "${label}". Ready for the next customer — click Resume customer whenever they return.`;
+  onAnnounce(messageText);
+  render();
+  document.querySelector('#counter-sender-name,#destinationStreet,#destination')?.focus({preventScroll:true});
+  return true;
+ }
  async function openLinkedShipment(){if(!linkedOffer)return false;const seq=generation,key=liveKey();if(typeof onOpenSavedShipment!=='function'){announce('Open Shipment history to continue the original saved shipment. This typing stays saved.');return false;}try{await onOpenSavedShipment(linkedOffer.data.pendingSavedShipmentId);if(!isCurrent(seq,key))return false;messageText='The original saved shipment was opened. Its payment and label status stay with that record.';return true;}catch(error){if(!isCurrent(seq,key))return false;if(error.status===404||/_NOT_FOUND$/.test(error.code||'')){linkedOffer.missing=true;render();return false;}throw error;}}
  async function switchDraft(row,{saveFirst=false}={}){
   const seq=generation,key=liveKey(),editor=[...document.querySelectorAll('.counter-layout,#counter-intake')];

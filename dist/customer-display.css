@@ -38,7 +38,11 @@ dd{margin:0;font-variant-numeric:tabular-nums}
 .confirm-sig-head small{font-weight:500;color:#526d72}
 .confirm-clear-btn{min-height:38px;padding:6px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;font-size:14px;font-weight:650;cursor:pointer}
 .confirm-sig-wrap{border:2px dashed #94b4b9;border-radius:14px;background:#fafdfd;overflow:hidden;touch-action:none}
-#display-signature{display:block;width:100%;height:170px;cursor:crosshair;touch-action:none}
+#display-signature{display:block;width:100%;height:150px;cursor:crosshair;touch-action:none}
+.confirm-terms-box{display:grid;gap:10px;margin-bottom:14px;padding:12px 14px;border-radius:12px;background:#f0f8f7;border:1px solid #c3dedb}
+.confirm-term-check{display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.35;cursor:pointer;color:#112a30}
+.confirm-term-check input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:#0d7c66;cursor:pointer}
+.confirm-term-check em{font-style:normal;color:#476268;font-size:14px}
 .confirm-actions{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;margin-top:16px}
 .confirm-btn-approve,.confirm-btn-decline{min-height:58px;padding:12px 18px;border-radius:14px;font-size:18px;font-weight:750;cursor:pointer;border:2px solid transparent}
 .confirm-btn-approve{background:#0d7c66;color:#fff;box-shadow:0 4px 12px rgba(13,124,102,.24)}
@@ -73,6 +77,9 @@ footer{flex:none;text-align:center;padding:14px 25px;font-size:15px;color:#526d7
   .confirm-card,.confirm-sig-card{background:#17262b;border-color:#284148;box-shadow:none}
   .confirm-meta{border-top-color:#284148;color:#b2cbcf}
   .confirm-sig-wrap{background:#f8fafc;border-color:#4b7178}
+  .confirm-terms-box{background:#122b30;border-color:#284b52}
+  .confirm-term-check{color:#eaf4f2}
+  .confirm-term-check em{color:#9eb7bb}
   .confirm-btn-decline{background:#1e3036;color:#e2f0f2;border-color:#35525a}
   .confirm-clear-btn{background:#1e3036;color:#e2f0f2;border-color:#35525a}
 }

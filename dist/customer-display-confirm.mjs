@@ -62,6 +62,13 @@ export function initCustomerAddressConfirm({ getContext, getPackageSummary, anno
     const serviceEl = $('selected-service');
     const carrierEl = $('selected-carrier');
     const serviceSummary = [carrierEl?.textContent?.trim(), serviceEl?.textContent?.trim()].filter(Boolean).join(' · ');
+    const declaredRaw = $('declaredValue')?.value?.trim() || '';
+    const declaredNum = Number(declaredRaw.replace(/[$,\s]/g, ''));
+    const declaredValueSummary = declaredRaw && Number.isFinite(declaredNum) && declaredNum > 0
+      ? `Declared value: $${declaredNum.toFixed(2)}`
+      : 'Standard carrier coverage (no extra declared value)';
+    const hasStorePacking = [...document.querySelectorAll('#packing-choices .packing-quantity input, #packing-choices [data-quantity]')].some(el => Number(el.value || el.dataset?.quantity || 0) > 0);
+    const packingLabel = hasStorePacking ? 'Store-packed by counter staff' : 'Customer-packed box';
 
     if (!street1 && !cityStateZip) return null;
 
@@ -77,7 +84,9 @@ export function initCustomerAddressConfirm({ getContext, getPackageSummary, anno
       country: countryText,
       phone,
       packageSummary: typeof getPackageSummary === 'function' ? getPackageSummary() : '',
-      serviceSummary
+      serviceSummary,
+      declaredValueSummary,
+      packingLabel
     };
   };
 
@@ -92,8 +101,9 @@ export function initCustomerAddressConfirm({ getContext, getPackageSummary, anno
       if (msg?.schema === 'shipsimple-display-address-confirmed-v1' && pendingRequest && msg.requestId === pendingRequest.requestId) {
         const at = new Date(msg.confirmedAt || Date.now()).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
         if (msg.confirmed) {
-          setBadge(msg.signed ? `Address confirmed & signed by customer (${at})` : `Address confirmed by customer (${at})`, 'confirmed');
-          announce?.('Customer confirmed the delivery address on the customer display.');
+          const termsNote = msg.hazmatConfirmed && msg.termsAccepted ? 'Address, hazmat & terms' : 'Address';
+          setBadge(msg.signed ? `${termsNote} confirmed & signed by customer (${at})` : `${termsNote} confirmed by customer (${at})`, 'confirmed');
+          announce?.('Customer confirmed the delivery address, hazmat declaration, and shipping terms on the customer display.');
         } else {
           setBadge(`Customer asked for an address correction (${at})`, 'declined');
           announce?.('Customer requested a correction to the delivery address.');

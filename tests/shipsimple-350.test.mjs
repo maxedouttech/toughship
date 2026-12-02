@@ -1,0 +1,112 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {COUNTER_ICON_NAMES} from '../dist/counter-icons.mjs';
+import {evaluateClosingChecklist, isSameLocalDay} from '../dist/closing-checklist-core.mjs';
+import {buildRepeatShipmentDraft, describeHeldDraft} from '../dist/repeat-shipment-core.mjs';
+
+test('3.5 Guided End-of-Day Closing Checklist evaluates live store counts and reaches 5/5 when all checks pass', () => {
+  const validIcons = new Set(COUNTER_ICON_NAMES);
+  const nowMs = new Date(2026, 11, 1, 17, 45).getTime();
+
+  // Mid-day / unfinished state
+  const busy = evaluateClosingChecklist({
+    nowMs,
+    openCartsCount: 2,
+    tillOpen: true,
+    shipmentsWaitingCount: 3,
+    dropoffsWaitingCount: 1,
+    lastBackupAt: nowMs - 36 * 60 * 60 * 1000,
+    backupConfigured: true,
+    checkedManualIds: [],
+  });
+  assert.equal(busy.totalCount, 5);
+  assert.equal(busy.readyCount, 0);
+  assert.equal(busy.allReady, false);
+  assert.equal(busy.steps[0].status, 'attention');
+  assert.match(busy.steps[0].badge, /4 waiting/i);
+  assert.equal(busy.steps[1].status, 'attention');
+  assert.equal(busy.steps[2].status, 'attention');
+  assert.equal(busy.steps[4].status, 'attention');
+  for (const step of busy.steps) {
+    assert.ok(validIcons.has(step.iconName), `Closing checklist icon "${step.iconName}" must be valid`);
+  }
+
+  // All 5 complete state
+  const done = evaluateClosingChecklist({
+    nowMs,
+    openCartsCount: 0,
+    tillOpen: false,
+    shipmentsWaitingCount: 0,
+    dropoffsWaitingCount: 0,
+    lastBackupAt: nowMs - 15 * 60 * 1000,
+    backupConfigured: true,
+    checkedManualIds: ['z_report'],
+  });
+  assert.equal(done.readyCount, 5);
+  assert.equal(done.allReady, true);
+  assert.equal(isSameLocalDay(nowMs - 15 * 60 * 1000, nowMs), true);
+  assert.equal(isSameLocalDay(nowMs - 48 * 60 * 60 * 1000, nowMs), false);
+});
+
+test('3.5 Repeat Shipment ("Ship Again") clones addresses, dimensions & contents while stripping old tracking/payments', () => {
+  const savedJob = {
+    id: '11111111-1111-4111-8111-111111111111',
+    trackingNumber: '1Z999AA10123456784',
+    paidReceiptId: '22222222-2222-4222-8222-222222222222',
+    shipment: {
+      sender: {
+        name: 'Sarah Jenkins',
+        phone: '555-0102',
+        address: {streetLines: ['100 Main St'], city: 'Austin', state: 'TX', postalCode: '78701'},
+      },
+      recipient: {
+        name: 'Marcus Lee',
+        company: 'Lee Studio',
+        phone: '555-0199',
+        email: 'marcus@example.com',
+        address: {streetLines: ['420 Pine Ave', 'Suite 3B'], city: 'Seattle', state: 'WA', postalCode: '98101', country: 'US'},
+      },
+      addressType: 'commercial',
+      packages: [{weightOz: 42, length: 12, width: 10, height: 8, contents: 'Framed art print', declaredValueCents: 25000, signature: 'signature'}],
+    },
+  };
+
+  const draft = buildRepeatShipmentDraft(savedJob);
+  assert.equal(draft.sender.name, 'Sarah Jenkins');
+  assert.equal(draft.recipientContact.name, 'Marcus Lee');
+  assert.equal(draft.recipientContact.company, 'Lee Studio');
+  assert.equal(draft.fields.destination, '98101');
+  assert.equal(draft.fields.destinationStreet, '420 Pine Ave');
+  assert.equal(draft.fields.destinationStreet2, 'Suite 3B');
+  assert.equal(draft.fields.addressType, 'commercial');
+  assert.equal(draft.fields.declaredValue, '250.00');
+  assert.equal(draft.fields.signature, 'signature');
+  assert.equal(draft.packages.length, 1);
+  assert.equal(draft.packages[0].weightLb, '2');
+  assert.equal(draft.packages[0].weightOz, '10');
+  assert.equal(draft.packages[0].length, '12');
+  assert.equal(draft.trackingNumber, undefined);
+  assert.equal(draft.paidReceiptId, undefined);
+  assert.deepEqual(draft.manualPrices, []);
+
+  assert.equal(describeHeldDraft(draft), 'Sarah Jenkins → Marcus Lee (Seattle, WA)');
+  assert.equal(describeHeldDraft({fields: {destination: '90210'}}), 'Package to 90210');
+  assert.equal(describeHeldDraft({}), 'Held customer shipment');
+});
+
+test('3.5 closing-checklist-ui.css and customer-display.css stay balanced, offline-safe, and print-safe', async () => {
+  for (const rel of ['dist/closing-checklist-ui.css', 'dist/customer-display.css']) {
+    const css = await fs.readFile(path.resolve(rel), 'utf8');
+    const opens = (css.match(/\{/g) || []).length;
+    const closes = (css.match(/\}/g) || []).length;
+    assert.equal(opens, closes, `${rel} braces must be balanced`);
+    assert.ok(!/https?:\/\//i.test(css), `${rel} must be 100% offline`);
+  }
+  const ccCss = await fs.readFile(path.resolve('dist/closing-checklist-ui.css'), 'utf8');
+  assert.ok(ccCss.includes('@media print'), 'Closing checklist must support pure-white print sign-off');
+  const displayHtml = await fs.readFile(path.resolve('dist/customer-display.html'), 'utf8');
+  assert.ok(displayHtml.includes('id="confirm-hazmat"'), 'Customer display must include hazmat declaration checkbox');
+  assert.ok(displayHtml.includes('id="confirm-terms"'), 'Customer display must include shipping terms checkbox');
+});

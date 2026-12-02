@@ -56,6 +56,13 @@ function renderAddressConfirm(value){
   if(typeof value.packageSummary==='string'&&value.packageSummary.trim())metaParts.push(value.packageSummary.trim().slice(0,120));
   if(typeof value.serviceSummary==='string'&&value.serviceSummary.trim())metaParts.push(value.serviceSummary.trim().slice(0,120));
   setField('confirm-meta',metaParts.join(' · '));
+  const detailParts=[];
+  if(typeof value.declaredValueSummary==='string'&&value.declaredValueSummary.trim())detailParts.push(value.declaredValueSummary.trim().slice(0,120));
+  if(typeof value.packingLabel==='string'&&value.packingLabel.trim())detailParts.push(value.packingLabel.trim().slice(0,80));
+  const termsDetail=$('confirm-terms-detail');
+  if(termsDetail)termsDetail.textContent=detailParts.length?`(${detailParts.join(' · ')})`:'';
+  if($('confirm-hazmat'))$('confirm-hazmat').checked=false;
+  if($('confirm-terms'))$('confirm-terms').checked=false;
   clearSignature();
   const resultEl=$('confirm-result');
   if(resultEl){resultEl.hidden=true;resultEl.textContent='';resultEl.classList.remove('is-declined');}
@@ -198,6 +205,17 @@ function setupSignaturePad(){
 
   const sendResponse=confirmed=>{
     if(!activeConfirmId)return;
+    const hazmatOk=$('confirm-hazmat')?$('confirm-hazmat').checked===true:true;
+    const termsOk=$('confirm-terms')?$('confirm-terms').checked===true:true;
+    if(confirmed&&(!hazmatOk||!termsOk)){
+      const resultEl=$('confirm-result');
+      if(resultEl){
+        resultEl.hidden=false;
+        resultEl.classList.add('is-declined');
+        resultEl.textContent='Please check both boxes above to confirm hazmat and shipping terms.';
+      }
+      return;
+    }
     let signatureDataUrl='';
     if(confirmed&&hasSignatureStroke){
       try{signatureDataUrl=canvas.toDataURL('image/png');}catch{}
@@ -207,6 +225,8 @@ function setupSignaturePad(){
       requestId:activeConfirmId,
       confirmed:Boolean(confirmed),
       signed:Boolean(confirmed&&hasSignatureStroke),
+      hazmatConfirmed:Boolean(confirmed&&hazmatOk),
+      termsAccepted:Boolean(confirmed&&termsOk),
       signatureDataUrl,
       confirmedAt:Date.now()
     };
@@ -216,7 +236,7 @@ function setupSignaturePad(){
       resultEl.hidden=false;
       resultEl.classList.toggle('is-declined',!confirmed);
       resultEl.textContent=confirmed
-        ?(hasSignatureStroke?'Thank you! Address confirmed and signed.':'Thank you! Address confirmed.')
+        ?(hasSignatureStroke?'Thank you! Address, hazmat & terms confirmed and signed.':'Thank you! Address, hazmat & terms confirmed.')
         :'Letting the counter staff know to update the address.';
     }
     if($('confirm-approve'))$('confirm-approve').disabled=true;

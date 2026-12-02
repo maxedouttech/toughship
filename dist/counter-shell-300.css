@@ -253,7 +253,8 @@
     #printer-routing-dialog,
     #carrier-audit-dialog,
     #cmra-renewal-dialog,
-    #shredding-scale-dialog
+    #shredding-scale-dialog,
+    #closing-checklist-dialog
   )[open],
   html body.counter-station.cs-shell.ss3-fullframe-mode dialog:is(
     #register-dialog,
@@ -268,7 +269,8 @@
     #printer-routing-dialog,
     #carrier-audit-dialog,
     #cmra-renewal-dialog,
-    #shredding-scale-dialog
+    #shredding-scale-dialog,
+    #closing-checklist-dialog
   )[open] {
     position: fixed !important;
     inset: 0 !important;

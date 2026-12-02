@@ -16,6 +16,7 @@ const DOCKABLE_DIALOG_IDS = [
   'carrier-audit-dialog',
   'cmra-renewal-dialog',
   'shredding-scale-dialog',
+  'closing-checklist-dialog',
 ];
 
 // Primary 5 everyday clerk jobs (plain English, zero jargon)
@@ -57,6 +58,7 @@ export function initCounterShell300({
   openCmraRenewal,
   openShreddingScale,
   openInventory,
+  openClosingChecklist,
   openHelpGuide,
   announce,
 } = {}) {
@@ -213,6 +215,7 @@ export function initCounterShell300({
 
   moreMenu.append(el('p', 'Counter Services', 'ss3-more-heading'));
   addMenuItem('scale', 'Shredding, Notary & Quick Services', 'Weigh shredding on the scale or ring up notary, passport photos, fax & scans.', () => openShreddingScale?.());
+  addMenuItem('clock', 'Close the Store (End-of-Day)', 'Guided 5-step closing checklist: carrier handoff, open carts, cash drawer, Z-Report & backup.', () => openClosingChecklist?.());
   addMenuItem('printer', 'Printers & Cash Drawer', 'Choose your label, receipt, and paper printers or open the cash drawer.', () => openPrinterRouting?.());
 
   moreMenu.append(el('p', 'Owner & Back Office', 'ss3-more-heading'));

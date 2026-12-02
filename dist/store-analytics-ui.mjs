@@ -237,6 +237,25 @@ export function initStoreAnalyticsUI({ api, getContext = () => ({}), onUnlock, a
     content.append(kpiRow, rowMid, rowBot);
   }
 
+  function promptOwnerUnlock() {
+    if (!onUnlock) return;
+    const managerDialog = document.getElementById('manager-dialog');
+    const cleanup = () => {
+      document.removeEventListener('shipsimple:manager', onManagerChanged);
+      managerDialog?.removeEventListener('close', cleanup);
+    };
+    const onManagerChanged = () => {
+      if (!getContext?.()?.state?.manager?.unlocked) return;
+      cleanup();
+      if (managerDialog?.open) managerDialog.close();
+      queueMicrotask(() => void open());
+    };
+    document.addEventListener('shipsimple:manager', onManagerChanged);
+    managerDialog?.addEventListener('close', cleanup);
+    dialog.close();
+    onUnlock();
+  }
+
   async function load() {
     if (!dialog.open) return;
     if (!getContext?.()?.state?.manager?.unlocked) {
@@ -245,7 +264,7 @@ export function initStoreAnalyticsUI({ api, getContext = () => ({}), onUnlock, a
       if (onUnlock) {
         const btn = el('button', 'Unlock with owner PIN', 'primary-button');
         btn.type = 'button';
-        btn.addEventListener('click', () => { dialog.close(); onUnlock(); });
+        btn.addEventListener('click', promptOwnerUnlock);
         content.append(btn);
       }
       return;
@@ -262,7 +281,7 @@ export function initStoreAnalyticsUI({ api, getContext = () => ({}), onUnlock, a
         if (onUnlock) {
           const btn = el('button', 'Unlock with owner PIN', 'primary-button');
           btn.type = 'button';
-          btn.addEventListener('click', () => { dialog.close(); onUnlock(); });
+          btn.addEventListener('click', promptOwnerUnlock);
           content.append(btn);
         }
       } else {

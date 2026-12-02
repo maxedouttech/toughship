@@ -1,0 +1,27 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "3.5.0",
+  "recordedAtUtc": "2026-12-02T00:04:00.0000000Z",
+  "scope": "ShipSimple 3.5.0 Real-World Counter Operations & Closing Readiness: Guided 5-Step End-of-Day Store Closing Checklist with printable sign-off sheet, 1-Click Hold Customer & Help Next with customer-named drafts, 1-Click Ship Again shipment cloning, Monitor 2 Hazmat & Shipping Terms acceptance, and auto-returning inline Owner PIN unlock",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 81,
+      "pass": 81,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "note": "shipsimple-350, catalog-visuals, shipsimple-330, shipsimple-320, shipsimple-310, shipsimple-300, print-and-icons-254, ui-design-pass, security, dpapi-session, and register suites."
+  },
+  "browser": {
+    "assertions": 0,
+    "passed": 0,
+    "main": 0,
+    "controlled": 0,
+    "suites": []
+  }
+}

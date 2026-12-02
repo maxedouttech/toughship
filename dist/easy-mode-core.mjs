@@ -49,6 +49,14 @@ export const EVERYDAY_SCENARIOS = Object.freeze([
     actionKey: 'reset',
     iconName: 'refresh',
   },
+  {
+    id: 'close-store',
+    title: 'Close the store at the end of the day',
+    summary: 'Walk through the 5-step closing checklist: carrier handoff paperwork, parked Register carts, cash drawer count, Z-Report, and encrypted backup.',
+    actionLabel: 'Open Closing Checklist',
+    actionKey: 'closing',
+    iconName: 'clock',
+  },
 ]);
 
 /**

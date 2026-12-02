@@ -17,6 +17,7 @@ export function initEasyModeUI({
   openRegister,
   openMailboxes,
   openShredding,
+  openClosing,
   openReset,
   announce,
 } = {}) {
@@ -53,6 +54,8 @@ export function initEasyModeUI({
       openMailboxes?.();
     } else if (key === 'shredding') {
       openShredding?.();
+    } else if (key === 'closing') {
+      openClosing?.();
     } else if (key === 'reset') {
       if (typeof openReset === 'function') openReset();
       else document.getElementById('new-package')?.click();

@@ -234,10 +234,35 @@ export function initCmraRenewalUI({api, getContext, openManager, announce} = {})
     );
   }
 
+  function promptOwnerUnlock() {
+    if (!openManager) return;
+    const managerDialog = document.getElementById('manager-dialog');
+    const cleanup = () => {
+      document.removeEventListener('shipsimple:manager', onManagerChanged);
+      managerDialog?.removeEventListener('close', cleanup);
+    };
+    const onManagerChanged = () => {
+      if (!getContext?.()?.state?.manager?.unlocked) return;
+      cleanup();
+      if (managerDialog?.open) managerDialog.close();
+      queueMicrotask(() => {
+        if (!dialog.open) dialog.showModal();
+        void load();
+      });
+    };
+    document.addEventListener('shipsimple:manager', onManagerChanged);
+    managerDialog?.addEventListener('close', cleanup);
+    openManager();
+  }
+
   async function load() {
     if (!getContext?.()?.state?.manager?.unlocked) {
-      statusLine.textContent = 'Unlock Owner settings first to run CMRA Compliance Radar & Mailbox Renewals.';
-      openManager?.();
+      statusLine.textContent = 'Unlock with Owner PIN to view Form 1583 IDs and monthly mailbox renewals.';
+      sheet.replaceChildren();
+      const unlockBtn = el('button', 'Unlock with Owner PIN', 'primary-button');
+      unlockBtn.type = 'button';
+      unlockBtn.addEventListener('click', promptOwnerUnlock);
+      sheet.append(unlockBtn);
       return;
     }
     statusLine.textContent = 'Auditing Form 1583 IDs and calculating renewal batch…';
