@@ -25,7 +25,8 @@
   }
 
   /* Avoid double top-navigation clutter when the unified 3.x Workspace Dock is active */
-  body.ss3-unified-nav .cs-toolbar-band .cs-primary-nav {
+  body.ss3-unified-nav .cs-toolbar-band .cs-primary-nav,
+  body.ss3-unified-nav #shipment-hub-open {
     display: none !important;
   }
   body.ss3-unified-nav .cs-toolbar-band .cs-toolbar {
@@ -237,6 +238,35 @@
     font-size: 12px;
     color: var(--ui-muted, #64748b);
     line-height: 1.35;
+  }
+
+  #ss3-more-menu .ss3-more-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px solid var(--ui-border, #e2e8f0);
+  }
+
+  #ss3-more-menu .ss3-more-pill {
+    flex: 1;
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--ui-border, #cbd5e1);
+    background: var(--ui-bg, #f8fafc);
+    color: var(--ui-text, #0f172a);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  #ss3-more-menu .ss3-more-pill:hover {
+    background: var(--ui-soft, #e6f4f1);
+    border-color: var(--ui-accent, #0f766e);
   }
 
   /* Full-Frame 3.x Workspace Dialog Geometry — High specificity so every dialog spans true 100vw with 0px gap */

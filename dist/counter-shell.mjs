@@ -56,18 +56,30 @@ function arrangeShippingCounter(){
  const connection=document.querySelector('.station-connection');if(connection)intro.append(connection);
 }
 
-/** Keep the live tool buttons as direct children: the counter shares their access checks. */
+/** Keep the live tool buttons organized cleanly: 2 calm everyday groups + collapsible specialty/shortcuts drawer + instant filter. */
 function refineTools(nav,staffProxy){
  const more=nav?.querySelector('#fast-more-tools'),summary=more?.querySelector('summary'),content=more?.querySelector('.fast-more-content');if(!content||!summary)return {organize(){},disconnect(){}};
  content.id='cs-tools-content';content.classList.add('cs-tools-content');summary.setAttribute('aria-controls',content.id);
- const chevron=el('span',undefined,'cs-tools-chevron');chevron.setAttribute('aria-hidden','true');summary.replaceChildren(icon('tools',20),el('span','All tools'),chevron);
- const groups=[
-  ['cs-tools-settings','Settings & help',['settings-button','help-button']],
-  ['cs-tools-services','Shipping & returns',['station-new-shipment','station-returns','station-history','station-packages','station-pickups','station-postage-prices','station-dropoffs','station-claims','station-customs-invoice','station-freight-crating','station-utilities']],
-  ['cs-tools-mail','Customers & mailboxes',['station-customers','station-mailboxes','station-mail-services','station-mail-receive','station-mail-collect','station-mail-renew','station-pickup-alerts']],
-  ['cs-tools-daily','Register & stock',['station-register','station-z-report','station-inventory','station-stocktake']],
-  ['cs-tools-support','Store management',['cs-mobile-staff','station-reports','station-devices','station-setup-guide']]
+ const chevron=el('span',undefined,'cs-tools-chevron');chevron.setAttribute('aria-hidden','true');summary.replaceChildren(icon('tools',20),el('span','Tools & setup'),chevron);
+ const filterWrap=el('div',undefined,'cs-tools-filter-wrap');
+ const filterInput=document.createElement('input');
+ filterInput.type='search';filterInput.id='cs-tools-filter';filterInput.className='cs-tools-filter';
+ filterInput.placeholder='Filter tools (e.g. claims, notary, printer, stock)…';
+ filterInput.setAttribute('aria-label','Filter tools');
+ filterWrap.append(filterInput);
+ const primaryGroups=[
+  ['cs-tools-services','Counter tools',['station-customers','station-claims','station-utilities','station-postage-prices','station-pickup-alerts']],
+  ['cs-tools-support','Store & setup',['station-inventory','station-reports','station-devices','settings-button']]
  ].map(([id,name,ids])=>{const heading=el('h2',name,'cs-tools-group-title');heading.id=id;return {heading,ids};});
+ const specialtyIds=[
+  'station-z-report','station-stocktake','station-customs-invoice','station-freight-crating','station-setup-guide','help-button','cs-mobile-staff',
+  'station-new-shipment','station-register','station-returns','station-dropoffs','station-history','station-packages','station-pickups',
+  'station-mailboxes','station-mail-services','station-mail-receive','station-mail-collect','station-mail-renew'
+ ];
+ const advancedBox=document.createElement('details');advancedBox.id='cs-tools-more-group';advancedBox.className='cs-tools-advanced';
+ const advancedSummary=el('summary','Specialty & quick shortcuts');advancedSummary.id='cs-tools-more-summary';
+ const advancedGrid=el('div',undefined,'cs-tools-advanced-grid');
+ advancedBox.append(advancedSummary,advancedGrid);
  const bottom=content.querySelector('.station-nav-bottom');
  for(const [id,picture]of [['settings-button','settings'],['help-button','help']]){
   const button=bottom?.querySelector('#'+id);if(!button)continue;
@@ -75,27 +87,60 @@ function refineTools(nav,staffProxy){
   button.querySelector('span[aria-hidden=true]')?.remove();
   if(!button.querySelector('.ss-icon'))button.prepend(icon(picture,23));
  }
+ const applyFilter=()=>{
+  const q=filterInput.value.trim().toLowerCase();
+  let advMatches=0;
+  for(const {heading}of primaryGroups){heading.hidden=false;}
+  for(const btn of content.querySelectorAll('.cs-tool-button')){
+   const hay=(btn.textContent+' '+(btn.title||'')).toLowerCase();
+   const match=!q||hay.includes(q);
+   btn.classList.toggle('cs-tool-filtered-out',!match);
+   if(match&&advancedGrid.contains(btn))advMatches++;
+  }
+  for(const {heading,ids}of primaryGroups){
+   const anyVisible=ids.some(id=>{const b=document.getElementById(id);return b&&content.contains(b)&&!advancedGrid.contains(b)&&!b.classList.contains('cs-tool-filtered-out')&&!b.hidden;});
+   heading.hidden=!anyVisible;
+  }
+  if(q){advancedBox.open=advMatches>0;advancedBox.hidden=advMatches===0;}
+  else{advancedBox.hidden=advancedGrid.childElementCount===0;}
+ };
+ filterInput.addEventListener('input',applyFilter);
  const organize=(selected=[])=>{
-  const omit=new Set(selected),ordered=groups.map(({heading,ids})=>[heading,ids.map(id=>document.getElementById(id)).filter(Boolean)]);
-  const known=new Set([bottom,...ordered.flatMap(([heading,buttons])=>[heading,...buttons])]);
-  const other=[...content.children].filter(node=>!known.has(node));
-  for(const [heading,buttons]of ordered){
+  const omit=new Set(selected);
+  const allButtons=[...new Set([...content.querySelectorAll('button'),...advancedGrid.querySelectorAll('button')])];
+  const orderedPrimary=primaryGroups.map(({heading,ids})=>[heading,ids.map(id=>document.getElementById(id)).filter(Boolean)]);
+  const primarySet=new Set(orderedPrimary.flatMap(([,buttons])=>buttons));
+  const known=new Set([filterWrap,advancedBox,bottom,...primaryGroups.map(g=>g.heading),...primarySet]);
+  const specialtyOrdered=specialtyIds.map(id=>document.getElementById(id)).filter(b=>b&&!primarySet.has(b));
+  const specialtySet=new Set(specialtyOrdered);
+  const extras=allButtons.filter(node=>!known.has(node)&&!specialtySet.has(node));
+  content.prepend(filterWrap);
+  for(const [heading,buttons]of orderedPrimary){
    content.append(heading);
    for(const button of buttons){
-    const descriptions=(button.getAttribute('aria-describedby')||'').split(/\s+/).filter(id=>id&&!groups.some(group=>group.heading.id===id));
+    const descriptions=(button.getAttribute('aria-describedby')||'').split(/\s+/).filter(id=>id&&!primaryGroups.some(group=>group.heading.id===id));
     if(omit.has(button.id)){button.classList.remove('cs-tool-button');if(descriptions.length)button.setAttribute('aria-describedby',descriptions.join(' '));else button.removeAttribute('aria-describedby');continue;}
     button.classList.add('cs-tool-button');button.classList.remove('cs-package-task','cs-package-task-first');
     button.setAttribute('aria-describedby',[heading.id,...descriptions].join(' '));content.append(button);
    }
   }
+  advancedGrid.replaceChildren();
+  let advCount=0;
+  for(const button of [...specialtyOrdered,...extras]){
+   if(omit.has(button.id)){button.classList.remove('cs-tool-button');continue;}
+   button.classList.add('cs-tool-button');button.classList.remove('cs-package-task','cs-package-task-first');
+   advancedGrid.append(button);advCount++;
+  }
+  advancedSummary.textContent=`Specialty & quick shortcuts (${advCount})`;
+  if(advCount>0)content.append(advancedBox);
   if(bottom)content.append(bottom);
-  content.append(...other);
+  applyFilter();
  };
  const reports=nav.querySelector('#station-reports');if(reports)reports.dataset.counterIcon='chart';
  const dropoffs=document.getElementById('station-dropoffs');if(dropoffs)dropoffs.dataset.counterIcon='parcel';const incoming=document.getElementById('station-mail-services');if(incoming)incoming.title='Packages held here for customers to pick up.';
  let returnToTools=false;
  const fitMenu=()=>{
-  if(!more.open)return;
+  if(!more.open){filterInput.value='';advancedBox.open=false;applyFilter();return;}
   const rect=summary.getBoundingClientRect(),zoom=Number.parseFloat(getComputedStyle(document.documentElement).zoom)||1,below=innerHeight-rect.bottom-18*zoom,above=rect.top-18*zoom;
   const openAbove=below<250*zoom&&above>below;
   content.classList.toggle('cs-tools-above',openAbove);

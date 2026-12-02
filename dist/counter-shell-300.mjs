@@ -213,29 +213,45 @@ export function initCounterShell300({
     return item;
   }
 
-  moreMenu.append(el('p', 'Counter Services', 'ss3-more-heading'));
-  addMenuItem('stamp', 'Notary, Shredding & Quick Services', 'Ring up notary signatures, passport photos, fax, copies, or weigh shredding on the scale.', () => openShreddingScale?.());
-  addMenuItem('clock', 'Close the Store (End-of-Day)', 'Guided 5-step closing checklist: carrier handoff, open carts, cash drawer, Z-Report & backup.', () => openClosingChecklist?.());
-  addMenuItem('printer', 'Printers & Cash Drawer', 'Choose your label, receipt, and paper printers or open the cash drawer.', () => openPrinterRouting?.());
+  moreMenu.append(el('p', 'Daily Counter', 'ss3-more-heading'));
+  addMenuItem('stamp', 'Notary, Shredding & Quick Services', 'Notary signatures, passport photos, fax, copies & shredding.', () => openShreddingScale?.());
+  addMenuItem('clock', 'Close the Store (End-of-Day)', '5-step closing checklist: pickups, open carts, drawer & backup.', () => openClosingChecklist?.());
+  addMenuItem('printer', 'Printers & Cash Drawer', 'Set label, receipt & paper printers or pop the cash drawer.', () => openPrinterRouting?.());
 
   moreMenu.append(el('p', 'Owner & Back Office', 'ss3-more-heading'));
-  addMenuItem('store', 'Retail Items, Photos & Stock', 'Add product photos, icons, category colors, prices, and barcodes.', () => openInventory?.());
-  addMenuItem('chart', 'Sales & Store Reports', 'See daily sales totals, busy hours, carrier mix, and Z-Reports.', () => switchWorkspace('analytics'));
-  addMenuItem('calendar', 'Mailbox IDs & Monthly Renewals', 'Check expiring renter IDs (Form 1583) and send monthly renewal notices.', () => openCmraRenewal?.());
-  addMenuItem('shield', 'Check Carrier Bills', 'Upload a weekly UPS or FedEx invoice CSV to catch surprise surcharges.', () => openCarrierAudit?.());
+  addMenuItem('store', 'Retail Items, Photos & Stock', 'Add product photos, icons, category colors, prices & barcodes.', () => openInventory?.());
+  addMenuItem('chart', 'Sales & Store Reports', 'Daily sales totals, busy hours, carrier mix & Z-Reports.', () => switchWorkspace('analytics'));
+  addMenuItem('calendar', 'Mailbox IDs & Renewals', 'Expiring Form 1583 IDs and monthly mailbox renewal bills.', () => openCmraRenewal?.());
+  addMenuItem('shield', 'Check Carrier Bills', 'Upload weekly UPS/FedEx CSVs to catch surprise surcharges.', () => openCarrierAudit?.());
 
-  moreMenu.append(el('p', 'Screen Preference', 'ss3-more-heading'));
-  const layoutItem = addMenuItem('eye', 'Window Style: Full Screen', 'Switch between full-screen workspaces and smaller popup windows.', () => {
+  const moreFooter = el('div', undefined, 'ss3-more-footer');
+  const layoutBtn = el('button', 'Window: Full Screen', 'ss3-more-pill');
+  layoutBtn.type = 'button';
+  layoutBtn.setAttribute('role', 'menuitem');
+  layoutBtn.addEventListener('click', () => {
     fullFrame = !fullFrame;
     try { localStorage.setItem(FULLFRAME_KEY, String(fullFrame)); } catch { /* ignore */ }
     applyFullFrame();
     announce?.(fullFrame ? 'Full-screen workspaces enabled.' : 'Smaller popup windows enabled.');
   });
+  const allToolsBtn = el('button', 'All Tools & Setup ▸', 'ss3-more-pill');
+  allToolsBtn.type = 'button';
+  allToolsBtn.setAttribute('role', 'menuitem');
+  allToolsBtn.addEventListener('click', () => {
+    moreMenu.hidden = true;
+    moreBtn.setAttribute('aria-expanded', 'false');
+    const toolsDetails = document.getElementById('fast-more-tools');
+    if (toolsDetails) {
+      toolsDetails.open = true;
+      document.getElementById('cs-tools-filter')?.focus({preventScroll: true});
+    }
+  });
+  moreFooter.append(layoutBtn, allToolsBtn);
+  moreMenu.append(moreFooter);
 
   function applyFullFrame() {
     document.body.classList.toggle('ss3-fullframe-mode', fullFrame);
-    const strong = layoutItem.querySelector('strong');
-    if (strong) strong.textContent = fullFrame ? 'Window Style: Full Screen (On)' : 'Window Style: Popup Windows';
+    layoutBtn.textContent = fullFrame ? 'Window: Full Screen' : 'Window: Popups';
   }
 
   moreBtn.addEventListener('click', event => {

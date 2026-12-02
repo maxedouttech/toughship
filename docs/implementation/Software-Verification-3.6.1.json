@@ -1,0 +1,27 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "3.6.1",
+  "recordedAtUtc": "2026-12-02T00:56:00.0000000Z",
+  "scope": "ShipSimple 3.6.1 Consolidated & Organized Tools Menus: 9-item everyday Tools & setup layout with instant search filter and collapsible Specialty & quick shortcuts drawer, streamlined 2-group More menu with compact footer pills, and removal of redundant sub-toolbar Shipment Hub button",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 36,
+      "pass": 36,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "note": "easypost-services, shipsimple-350, catalog-visuals, shipsimple-330, shipsimple-320, shipsimple-310, shipsimple-300, print-and-icons-254, and ui-design-pass suites."
+  },
+  "browser": {
+    "assertions": 0,
+    "passed": 0,
+    "main": 0,
+    "controlled": 0,
+    "suites": []
+  }
+}
