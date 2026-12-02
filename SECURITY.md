@@ -18,7 +18,7 @@ ToughShip Counter ([www.toughship.io](https://www.toughship.io), formerly ShipSi
 If you discover a security issue in ToughShip Counter:
 
 1. **Do not** open a public GitHub issue containing exploit details, live store data, or credentials.
-2. Report it privately via GitHub Security Advisories (once public) or directly to the repository maintainer at [maxedouttech/shipsimple-counter](https://github.com/maxedouttech/shipsimple-counter).
+2. Report it privately via GitHub Security Advisories or directly to the repository maintainer at [maxedouttech/toughship](https://github.com/maxedouttech/toughship).
 3. Include a clear description of the issue, affected version, reproduction steps, and potential impact.
 
 ---
