@@ -34,6 +34,7 @@ import {initCmraRenewalUI} from './cmra-renewal-ui.mjs';
 import {initShreddingScaleUI} from './shredding-scale-ui.mjs';
 import {initEasyModeUI} from './easy-mode-ui.mjs';
 import {initClosingChecklistUI} from './closing-checklist-ui.mjs';
+import {initEasyPostServicesUI} from './easypost-services-ui.mjs';
 import {buildRepeatShipmentDraft} from './repeat-shipment-core.mjs';
 import {applyShipmentDraftInput} from './app.mjs';
 import {initStoreTrial} from './store-trial-ui.mjs';
@@ -492,6 +493,7 @@ const closingChecklist=initClosingChecklistUI({
  announce,
 });
 initCustomerDisplayRates({getContext,announce});
+initEasyPostServicesUI({api,getContext,openManager,announce});
 const scanRouter=initScanRouter({
  api,
  openShipmentHub:options=>shipmentHub.open(options),

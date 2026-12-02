@@ -1,0 +1,27 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "3.6.0",
+  "recordedAtUtc": "2026-12-02T00:48:00.0000000Z",
+  "scope": "ShipSimple 3.6.0 Add & Remove EasyPost Shipping Services on Prices & Payment: 28 built-in UPS/FedEx/USPS/DHL EasyPost service toggles, per-carrier visibility switches, custom EasyPost service addition/removal, live quote filtering, manual carrier card sync, and Owner-protected sidecar persistence",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 50,
+      "pass": 50,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "note": "easypost-services, shipsimple-350, catalog-visuals, shipsimple-330, shipsimple-320, shipsimple-310, shipsimple-300, print-and-icons-254, ui-design-pass, security, and dpapi-session suites."
+  },
+  "browser": {
+    "assertions": 0,
+    "passed": 0,
+    "main": 0,
+    "controlled": 0,
+    "suites": []
+  }
+}

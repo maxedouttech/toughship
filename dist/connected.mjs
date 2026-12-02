@@ -17,6 +17,8 @@ import {automaticShipmentReady,createAutoQuoteScheduler} from './auto-quote-core
 import {deliveryAddressNeedsReview} from './shipping-assistance-ui.mjs';
 import {addressUnitReviewErrors} from './address-fields.mjs';
 import {initEasyPostTest,openEasyPostTestSetting} from './easypost-test-ui.mjs';
+import {isEasyPostQuoteEnabled} from './easypost-services-core.mjs';
+import {getCachedEasyPostServices,recordDiscoveredEasyPostQuotes} from './easypost-services-ui.mjs';
 import {initSquareTerminalSetup} from './square-terminal-setup-ui.mjs';
 import {initStripeTerminalSetup} from './stripe-terminal-setup-ui.mjs';
 
@@ -160,11 +162,15 @@ function refreshState(){
 function renderHealth(statuses){$('carrier-health').replaceChildren();for(const item of (statuses||[]).filter(value=>isCounterCarrierActive(value.id))){const box=document.createElement('div');box.className=`carrier-health-item ${item.status}`;box.append(text('strong',NAMES[item.id]),text('span',item.message));const link=document.createElement('a');link.href=carrierPortal(item.id)?.url||LINKS[item.id];link.target='_blank';link.rel='noopener noreferrer';link.textContent='Carrier website ↗';box.append(link);$('carrier-health').append(box);}}
 function renderRates(data){
   renderHealth(data.carriers);$('rate-options').replaceChildren();
-  const eligible=data.quotes.filter(q=>isCounterCarrierActive(q.carrier)).map(retailQuote),shown=filterCarrierRates(eligible,rateFilters),lowest=Math.min(...shown.map(q=>q.totalCents));$('rate-filters').hidden=!eligible.length;
+  recordDiscoveredEasyPostQuotes(data.quotes);
+  const serviceConfig=getCachedEasyPostServices();
+  const carrierEligible=data.quotes.filter(q=>isCounterCarrierActive(q.carrier));
+  const eligible=carrierEligible.filter(q=>isEasyPostQuoteEnabled(q,serviceConfig)).map(retailQuote),hiddenByServices=carrierEligible.length-eligible.length,shown=filterCarrierRates(eligible,rateFilters),lowest=Math.min(...shown.map(q=>q.totalCents));$('rate-filters').hidden=!eligible.length;
   const pending=data.completed===false;
   $('rates-error').hidden=true;
-  $('rate-message').textContent=data.quotes.length?`${shown.length} of ${eligible.length} option${eligible.length===1?'':'s'} for all ${packageLabel(data.packageCount||packageCount())} · ${rateFilters.sort==='fastest'?'fastest available carrier estimate first':'lowest customer price first'} · valid for 15 minutes${pending?' · still checking other carriers':''}`:pending?'Checking connected carriers. Prices appear as each carrier replies…':'No automatic prices returned. Check the carrier messages below.';
+  $('rate-message').textContent=data.quotes.length?`${shown.length} of ${eligible.length} option${eligible.length===1?'':'s'} for all ${packageLabel(data.packageCount||packageCount())} · ${rateFilters.sort==='fastest'?'fastest available carrier estimate first':'lowest customer price first'} · valid for 15 minutes${hiddenByServices?` · ${hiddenByServices} hidden by store service list`:''}${pending?' · still checking other carriers':''}`:pending?'Checking connected carriers. Prices appear as each carrier replies…':'No automatic prices returned. Check the carrier messages below.';
   if(!data.quotes.length&&!pending){$('rates-error').hidden=false;$('rates-error').textContent='No supported rate was returned. Check the shipment and API access, or switch to carrier websites. No payment or booking was made.';}
+  if(!eligible.length&&hiddenByServices>0){$('rate-options').append(text('p',`All ${hiddenByServices} returned EasyPost shipping option${hiddenByServices===1?' is':'s are'} currently turned off in your service list. Click "Add / Remove Services" above to turn them back on.`,'rate-filter-empty'));}
   if(eligible.length&&!shown.length)$('rate-options').append(text('p','No options match these filters. Choose Show all options above to see the returned prices.','rate-filter-empty'));
   shown.forEach(quote=>{
     const card=document.createElement('article');card.className='rate-option';card.dataset.quote=quote.id;card.classList.toggle('chosen',selected?.id===quote.id);
@@ -175,6 +181,7 @@ function renderRates(data){
     card.append(info,price,button);$('rate-options').append(card);
   });
 }
+document.addEventListener('shipsimple:easypost-services-updated',()=>{if(search&&automatic)renderRates(search);});
 
 async function selectRate(quote,button){
   if(!search||search.fingerprint!==fingerprint()||Date.now()>=quote.expiresAt){invalidate();announce('Find fresh rates for this package before selecting a price.');return;}

@@ -1,0 +1,235 @@
+/* ShipSimple 3.6 EasyPost Shipping Services Manager (Prices & Payment Screen) */
+@media screen {
+  .eps-trigger-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 7px 13px;
+    font-size: 13.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .ep-hidden-note {
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    color: #92400e;
+    font-size: 13.5px;
+    font-weight: 650;
+  }
+
+  #easypost-services-dialog {
+    width: min(980px, calc(100vw - 24px));
+    max-width: 980px;
+    max-height: calc(100dvh - 28px);
+    padding: 0;
+    border-radius: 18px;
+    background: var(--ui-bg, #f8fafc);
+    color: var(--ui-text, #0f172a);
+    border: 1px solid var(--ui-border, #cbd5e1);
+    overflow: hidden;
+  }
+
+  #easypost-services-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #easypost-services-dialog .eps-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 22px;
+    background: var(--ui-surface, #ffffff);
+    border-bottom: 1px solid var(--ui-border, #e2e8f0);
+  }
+
+  #easypost-services-dialog .eps-head h2 {
+    margin: 0;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #easypost-services-dialog .eps-sub {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    color: var(--ui-muted, #475569);
+  }
+
+  #easypost-services-dialog .eps-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 22px;
+    display: grid;
+    gap: 14px;
+  }
+
+  #easypost-services-dialog .eps-status {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #ecfdf5;
+    border: 1px solid #86efac;
+    color: #065f46;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  #easypost-services-dialog .eps-status.is-error {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+  }
+
+  #easypost-services-dialog .eps-add-card {
+    background: var(--ui-surface, #ffffff);
+    border: 1.5px solid var(--ui-border, #cbd5e1);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: grid;
+    gap: 10px;
+  }
+
+  #easypost-services-dialog .eps-add-row {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+  }
+
+  #easypost-services-dialog .eps-add-row select,
+  #easypost-services-dialog .eps-add-row input {
+    min-height: 44px;
+    margin: 0;
+  }
+
+  #easypost-services-dialog .eps-carriers {
+    display: grid;
+    gap: 12px;
+  }
+
+  #easypost-services-dialog .eps-carrier-card {
+    background: var(--ui-surface, #ffffff);
+    border: 1.5px solid var(--ui-border, #cbd5e1);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: grid;
+    gap: 12px;
+  }
+
+  #easypost-services-dialog .eps-carrier-card.is-hidden-carrier {
+    opacity: 0.72;
+    border-style: dashed;
+  }
+
+  #easypost-services-dialog .eps-carrier-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  #easypost-services-dialog .eps-carrier-head h3 {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 800;
+  }
+
+  #easypost-services-dialog .eps-carrier-head small {
+    display: block;
+    font-size: 12.5px;
+    color: var(--ui-muted, #475569);
+  }
+
+  #easypost-services-dialog .eps-service-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  #easypost-services-dialog .eps-pill-wrap {
+    display: inline-flex;
+    align-items: stretch;
+  }
+
+  #easypost-services-dialog .eps-service-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid #86efac;
+    background: #ecfdf5;
+    color: #065f46;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+
+  #easypost-services-dialog .eps-service-pill.is-disabled {
+    border-color: var(--ui-border, #cbd5e1);
+    background: var(--ui-bg, #f1f5f9);
+    color: var(--ui-muted, #64748b);
+    text-decoration: line-through;
+  }
+
+  #easypost-services-dialog .eps-service-pill:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  #easypost-services-dialog .eps-pill-mark {
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  #easypost-services-dialog .eps-custom-remove {
+    margin-left: 3px;
+    min-width: 34px;
+    min-height: 40px;
+    border-radius: 10px;
+    border: 1.5px solid #fca5a5;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  #easypost-services-dialog .eps-foot {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 22px;
+    background: var(--ui-surface, #ffffff);
+    border-top: 1px solid var(--ui-border, #e2e8f0);
+  }
+
+  @media (max-width: 680px) {
+    #easypost-services-dialog .eps-add-row {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+@media print {
+  #easypost-services-dialog,
+  .eps-trigger-btn,
+  .ep-hidden-note {
+    display: none !important;
+  }
+}
