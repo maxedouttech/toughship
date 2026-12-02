@@ -88,6 +88,21 @@ Built Like a Tank. Easy as a Tap. (MIT Open Source)
    recovery on a spare PC. Keep the installer too. Never delete store files
    to clear space or fix an error. Before updating, finish or reconcile work
    and make a backup; keep the previous program folder until verified.
+
+10. Closing ToughShip & installing updates
+   CLOSING CLEANLY: Closing the last ToughShip window automatically exits both
+   the app and its background server within a few seconds (nothing is left
+   running in the background). To keep ToughShip running quietly in the system
+   tray instead, right-click the ToughShip tray icon and check
+   "Keep running in tray when window closes" or "Start with Windows". Multi-PC
+   store hosts stay running in the tray automatically while serving other registers.
+   ONE-CLICK UPDATES: ToughShip checks GitHub Releases automatically and shows
+   an Update pill at the top when a new release is available (you can also open
+   More tools > Check for updates, Store setup > Software updates (OTA), or
+   right-click the tray icon > Check for Updates). Clicking Download & Install
+   verifies the SHA-256 checksum, closes ToughShip cleanly, installs the update
+   in place while keeping all store data under %LOCALAPPDATA%\ShipSimple, and
+   reopens ToughShip automatically.
    This candidate and Help & practice do not prove live cards, carrier account
    approval, physical printing, scale accuracy or automatic failover.
    The owner must check those on the actual registers before live use.

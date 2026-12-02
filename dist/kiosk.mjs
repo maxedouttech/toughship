@@ -1,4 +1,6 @@
 // ToughShip 3.0 Customer Counter Kiosk Script
+import {initDesktopLifecycleClient} from './lifecycle-client.mjs';
+initDesktopLifecycleClient();
 const $ = id => document.getElementById(id);
 let csrfToken = '';
 

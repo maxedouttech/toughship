@@ -5,6 +5,8 @@ using System.Drawing.Drawing2D;
 using System.IO;
 using System.Net;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
@@ -14,21 +16,129 @@ namespace ShipSimpleTray
 {
     internal static class NativeMethods
     {
+        internal const uint JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000;
+        internal const int JobObjectExtendedLimitInformation = 9;
+
+        [StructLayout(LayoutKind.Sequential)]
+        internal struct JOBOBJECT_BASIC_LIMIT_INFORMATION
+        {
+            public long PerProcessUserTimeLimit;
+            public long PerJobUserTimeLimit;
+            public uint LimitFlags;
+            public UIntPtr MinimumWorkingSetSize;
+            public UIntPtr MaximumWorkingSetSize;
+            public uint ActiveProcessLimit;
+            public IntPtr Affinity;
+            public uint PriorityClass;
+            public uint SchedulingClass;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        internal struct IO_COUNTERS
+        {
+            public ulong ReadOperationCount;
+            public ulong WriteOperationCount;
+            public ulong OtherOperationCount;
+            public ulong ReadTransferCount;
+            public ulong WriteTransferCount;
+            public ulong OtherTransferCount;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        internal struct JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+        {
+            public JOBOBJECT_BASIC_LIMIT_INFORMATION BasicLimitInformation;
+            public IO_COUNTERS IoInfo;
+            public UIntPtr ProcessMemoryLimit;
+            public UIntPtr JobMemoryLimit;
+            public UIntPtr PeakProcessMemoryUsed;
+            public UIntPtr PeakJobMemoryUsed;
+        }
+
         [DllImport("user32.dll", CharSet = CharSet.Auto)]
         internal static extern bool DestroyIcon(IntPtr handle);
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        internal static extern IntPtr CreateJobObject(IntPtr lpJobAttributes, string lpName);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        internal static extern bool SetInformationJobObject(
+            IntPtr hJob,
+            int infoType,
+            ref JOBOBJECT_EXTENDED_LIMIT_INFORMATION lpJobObjectInfo,
+            uint cbJobObjectInfoLength);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        internal static extern bool AssignProcessToJobObject(IntPtr hJob, IntPtr hProcess);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        internal static extern bool CloseHandle(IntPtr hObject);
+    }
+
+    internal sealed class ChildProcessJob : IDisposable
+    {
+        private IntPtr _handle;
+
+        public ChildProcessJob()
+        {
+            _handle = NativeMethods.CreateJobObject(IntPtr.Zero, null);
+            if (_handle == IntPtr.Zero) return;
+
+            NativeMethods.JOBOBJECT_EXTENDED_LIMIT_INFORMATION info = new NativeMethods.JOBOBJECT_EXTENDED_LIMIT_INFORMATION();
+            info.BasicLimitInformation.LimitFlags = NativeMethods.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+            uint length = (uint)Marshal.SizeOf(typeof(NativeMethods.JOBOBJECT_EXTENDED_LIMIT_INFORMATION));
+
+            if (!NativeMethods.SetInformationJobObject(_handle, NativeMethods.JobObjectExtendedLimitInformation, ref info, length))
+            {
+                NativeMethods.CloseHandle(_handle);
+                _handle = IntPtr.Zero;
+            }
+        }
+
+        public bool IsValid
+        {
+            get { return _handle != IntPtr.Zero; }
+        }
+
+        public bool Assign(Process process)
+        {
+            if (_handle == IntPtr.Zero || process == null) return false;
+            try
+            {
+                return NativeMethods.AssignProcessToJobObject(_handle, process.Handle);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public void Dispose()
+        {
+            if (_handle != IntPtr.Zero)
+            {
+                NativeMethods.CloseHandle(_handle);
+                _handle = IntPtr.Zero;
+            }
+        }
     }
 
     internal static class Program
     {
         private const string RunRegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string RunValueName = "ShipSimple";
+        private const string PrefRegistryPath = @"Software\ToughShip";
+        private const string KeepInTrayValueName = "KeepInTray";
         private const string TrayVersion = "3.7.0";
+        private const string PublicReleaseVersion = "1.0.0";
 
         [STAThread]
         private static int Main(string[] args)
         {
             bool noBrowser = false;
             bool selfCheck = false;
+            bool shutdown = false;
+            string initialRoute = "/";
             int port = ResolveDefaultPort();
 
             for (int i = 0; i < args.Length; i++)
@@ -43,6 +153,15 @@ namespace ShipSimpleTray
                 {
                     selfCheck = true;
                 }
+                else if (string.Equals(arg, "--shutdown", StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(arg, "--exit", StringComparison.OrdinalIgnoreCase))
+                {
+                    shutdown = true;
+                }
+                else if (string.Equals(arg, "--check-updates", StringComparison.OrdinalIgnoreCase))
+                {
+                    initialRoute = "/#software-updates";
+                }
                 else if (string.Equals(arg, "--port", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
                 {
                     int parsed;
@@ -56,10 +175,20 @@ namespace ShipSimpleTray
 
             if (selfCheck)
             {
-                return 0;
+                using (ChildProcessJob job = new ChildProcessJob())
+                {
+                    return job.IsValid ? 0 : 2;
+                }
             }
 
             string mutexName = "Local\\ShipSimple-Counter-Tray-" + port;
+            string shutdownEventName = "Local\\ShipSimple-Counter-Shutdown-" + port;
+
+            if (shutdown)
+            {
+                return SignalRunningInstanceShutdown(mutexName, shutdownEventName);
+            }
+
             bool createdNew;
             using (Mutex mutex = new Mutex(true, mutexName, out createdNew))
             {
@@ -68,17 +197,71 @@ namespace ShipSimpleTray
                 {
                     if (!noBrowser)
                     {
-                        OpenAppWindow(baseUrl + "/");
+                        OpenAppWindow(baseUrl + initialRoute);
                     }
                     return 0;
                 }
 
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
-                using (TrayApplicationContext context = new TrayApplicationContext(port, noBrowser))
+                using (TrayApplicationContext context = new TrayApplicationContext(port, noBrowser, initialRoute, shutdownEventName))
                 {
                     Application.Run(context);
                 }
+            }
+
+            return 0;
+        }
+
+        private static int SignalRunningInstanceShutdown(string mutexName, string shutdownEventName)
+        {
+            try
+            {
+                EventWaitHandle existingEvent;
+                if (EventWaitHandle.TryOpenExisting(shutdownEventName, out existingEvent))
+                {
+                    using (existingEvent)
+                    {
+                        existingEvent.Set();
+                    }
+                }
+            }
+            catch
+            {
+                // Ignore if no shutdown event exists yet.
+            }
+
+            // Wait up to 6 seconds for the running tray host (and its Job-bound node.exe) to exit cleanly.
+            DateTime deadline = DateTime.UtcNow.AddSeconds(6);
+            while (DateTime.UtcNow < deadline)
+            {
+                bool acquired = false;
+                try
+                {
+                    bool createdNew;
+                    using (Mutex probe = new Mutex(true, mutexName, out createdNew))
+                    {
+                        if (createdNew)
+                        {
+                            acquired = true;
+                            probe.ReleaseMutex();
+                        }
+                    }
+                }
+                catch (AbandonedMutexException)
+                {
+                    acquired = true;
+                }
+                catch
+                {
+                    // Retry until deadline.
+                }
+
+                if (acquired)
+                {
+                    return 0;
+                }
+                Thread.Sleep(150);
             }
 
             return 0;
@@ -93,6 +276,21 @@ namespace ShipSimpleTray
                 return parsed;
             }
             return 4173;
+        }
+
+        internal static string GenerateTrayToken()
+        {
+            byte[] bytes = new byte[32];
+            using (RNGCryptoServiceProvider rng = new RNGCryptoServiceProvider())
+            {
+                rng.GetBytes(bytes);
+            }
+            StringBuilder sb = new StringBuilder(bytes.Length * 2);
+            for (int i = 0; i < bytes.Length; i++)
+            {
+                sb.Append(bytes[i].ToString("x2"));
+            }
+            return sb.ToString();
         }
 
         internal static void OpenAppWindow(string url)
@@ -236,6 +434,40 @@ namespace ShipSimpleTray
             }
         }
 
+        internal static bool IsKeepInTrayEnabled()
+        {
+            try
+            {
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(PrefRegistryPath, false))
+                {
+                    object val = key != null ? key.GetValue(KeepInTrayValueName) : null;
+                    if (val == null) return false;
+                    return Convert.ToInt32(val) != 0;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        internal static bool SetKeepInTrayEnabled(bool enable)
+        {
+            try
+            {
+                using (RegistryKey key = Registry.CurrentUser.CreateSubKey(PrefRegistryPath))
+                {
+                    if (key == null) return false;
+                    key.SetValue(KeepInTrayValueName, enable ? 1 : 0, RegistryValueKind.DWord);
+                }
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         internal static string ResolveAppRoot()
         {
             string exeDir = Path.GetDirectoryName(Application.ExecutablePath) ?? AppDomain.CurrentDomain.BaseDirectory;
@@ -269,14 +501,12 @@ namespace ShipSimpleTray
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
 
-                // Deep obsidian-teal rounded squircle background (#0F4B53)
                 using (GraphicsPath bgPath = RoundedRect(new Rectangle(1, 1, 30, 30), 8))
                 using (SolidBrush bgBrush = new SolidBrush(Color.FromArgb(15, 75, 83)))
                 {
                     g.FillPath(bgBrush, bgPath);
                 }
 
-                // Bridge + amber cargo containers
                 using (SolidBrush whiteBrush = new SolidBrush(Color.White))
                 using (SolidBrush goldBrush = new SolidBrush(Color.FromArgb(243, 193, 101)))
                 using (SolidBrush hullBrush = new SolidBrush(Color.FromArgb(232, 244, 245)))
@@ -290,7 +520,6 @@ namespace ShipSimpleTray
                     g.FillRectangle(goldBrush, 9.5f, 12.5f, 5.2f, 3.6f);
                     g.FillRectangle(goldBrush, 17.3f, 12.5f, 5.2f, 3.6f);
 
-                    // Rugged cargo ship prow hull
                     PointF[] hull = new[]
                     {
                         new PointF(6f, 17.2f),
@@ -328,6 +557,18 @@ namespace ShipSimpleTray
             public bool Maintenance;
             public bool Occupied;
             public string Version = "";
+        }
+
+        internal sealed class LifecycleStatus
+        {
+            public bool Reachable;
+            public int ActiveClients;
+            public bool HadClient;
+            public long IdleMs;
+            public bool AutoExitEligible;
+            public string OtaState = "";
+            public string OtaLatestTag = "";
+            public bool KeepAliveHost;
         }
 
         internal static HealthResult ProbeHealth(int port, int timeoutMs)
@@ -380,9 +621,103 @@ namespace ShipSimpleTray
             return result;
         }
 
+        internal static LifecycleStatus ProbeLifecycle(int port, string trayToken, int timeoutMs)
+        {
+            LifecycleStatus status = new LifecycleStatus();
+            if (string.IsNullOrEmpty(trayToken)) return status;
+            try
+            {
+                HttpWebRequest req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + "/api/lifecycle/status");
+                req.Method = "GET";
+                req.Timeout = timeoutMs;
+                req.ReadWriteTimeout = timeoutMs;
+                req.Proxy = null;
+                req.Headers["X-ToughShip-Tray-Token"] = trayToken;
+
+                using (HttpWebResponse res = (HttpWebResponse)req.GetResponse())
+                using (Stream stream = res.GetResponseStream())
+                using (StreamReader reader = new StreamReader(stream))
+                {
+                    if ((int)res.StatusCode != 200) return status;
+                    string body = reader.ReadToEnd();
+                    status.Reachable = true;
+                    status.ActiveClients = ReadJsonInt(body, "activeClients", 0);
+                    status.HadClient = ReadJsonBool(body, "hadClient", false);
+                    status.IdleMs = ReadJsonLong(body, "idleMs", 0);
+                    status.AutoExitEligible = ReadJsonBool(body, "autoExitEligible", false);
+                    status.KeepAliveHost = ReadJsonBool(body, "keepAliveHost", false);
+                    status.OtaState = ReadJsonString(body, "otaState");
+                    status.OtaLatestTag = ReadJsonString(body, "otaLatestTag");
+                }
+            }
+            catch
+            {
+                // Server unavailable or restarting.
+            }
+            return status;
+        }
+
+        internal static bool RequestGracefulShutdown(int port, string trayToken, int timeoutMs)
+        {
+            if (string.IsNullOrEmpty(trayToken)) return false;
+            try
+            {
+                HttpWebRequest req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + "/api/lifecycle/shutdown");
+                req.Method = "POST";
+                req.Timeout = timeoutMs;
+                req.ReadWriteTimeout = timeoutMs;
+                req.Proxy = null;
+                req.ContentLength = 0;
+                req.Headers["X-ToughShip-Tray-Token"] = trayToken;
+
+                using (HttpWebResponse res = (HttpWebResponse)req.GetResponse())
+                {
+                    return (int)res.StatusCode == 200;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static int ReadJsonInt(string json, string key, int fallback)
+        {
+            Match m = Regex.Match(json, "\"" + Regex.Escape(key) + "\"\\s*:\\s*(-?\\d+)");
+            int val;
+            if (m.Success && int.TryParse(m.Groups[1].Value, out val)) return val;
+            return fallback;
+        }
+
+        private static long ReadJsonLong(string json, string key, long fallback)
+        {
+            Match m = Regex.Match(json, "\"" + Regex.Escape(key) + "\"\\s*:\\s*(-?\\d+)");
+            long val;
+            if (m.Success && long.TryParse(m.Groups[1].Value, out val)) return val;
+            return fallback;
+        }
+
+        private static bool ReadJsonBool(string json, string key, bool fallback)
+        {
+            Match m = Regex.Match(json, "\"" + Regex.Escape(key) + "\"\\s*:\\s*(true|false)");
+            if (m.Success) return string.Equals(m.Groups[1].Value, "true", StringComparison.OrdinalIgnoreCase);
+            return fallback;
+        }
+
+        private static string ReadJsonString(string json, string key)
+        {
+            Match m = Regex.Match(json, "\"" + Regex.Escape(key) + "\"\\s*:\\s*\"([^\"]*)\"");
+            return m.Success ? m.Groups[1].Value : "";
+        }
+
         internal static string GetTrayVersion()
         {
             return TrayVersion;
+        }
+
+        internal static string GetPublicReleaseVersion()
+        {
+            return PublicReleaseVersion;
         }
     }
 
@@ -391,24 +726,41 @@ namespace ShipSimpleTray
         private readonly int _port;
         private readonly string _baseUrl;
         private readonly string _appRoot;
+        private readonly bool _launchedHeadless;
+        private readonly string _initialRoute;
+        private readonly string _trayToken;
         private readonly NotifyIcon _notifyIcon;
         private readonly IntPtr _iconHandle;
         private readonly ToolStripMenuItem _statusItem;
+        private readonly ToolStripMenuItem _updateItem;
+        private readonly ToolStripMenuItem _keepInTrayItem;
         private readonly ToolStripMenuItem _autoStartItem;
         private readonly System.Windows.Forms.Timer _healthTimer;
+        private readonly System.Windows.Forms.Timer _lifecycleTimer;
+        private readonly EventWaitHandle _shutdownEvent;
+        private readonly RegisteredWaitHandle _shutdownWait;
 
+        private ChildProcessJob _processJob;
         private Process _serverProcess;
-        private bool _exiting;
+        private volatile bool _exiting;
+        private volatile bool _keepInTray;
+        private volatile bool _serverReadyOnce;
+        private volatile bool _otaInstalling;
+        private bool _announcedHostKeepAlive;
+        private string _announcedUpdateTag = "";
 
-        public TrayApplicationContext(int port, bool noBrowser)
+        public TrayApplicationContext(int port, bool noBrowser, string initialRoute, string shutdownEventName)
         {
             _port = port;
             _baseUrl = "http://127.0.0.1:" + port;
             _appRoot = Program.ResolveAppRoot();
+            _launchedHeadless = noBrowser;
+            _initialRoute = string.IsNullOrEmpty(initialRoute) ? "/" : initialRoute;
+            _trayToken = Program.GenerateTrayToken();
 
             ContextMenuStrip menu = new ContextMenuStrip();
 
-            _statusItem = new ToolStripMenuItem("ToughShip Counter — Starting…")
+            _statusItem = new ToolStripMenuItem("ToughShip v" + Program.GetPublicReleaseVersion() + " — Starting…")
             {
                 Enabled = false
             };
@@ -423,6 +775,30 @@ namespace ShipSimpleTray
             menu.Items.Add(new ToolStripMenuItem("Open Customer Display (Monitor 2)", null, (s, e) => Program.OpenAppWindowOnSecondaryMonitor(_baseUrl + "/customer-display.html")));
             menu.Items.Add(new ToolStripMenuItem("Open Customer Kiosk (Tablet / QR)", null, (s, e) => OpenRoute("/kiosk.html")));
             menu.Items.Add(new ToolStripSeparator());
+
+            _updateItem = new ToolStripMenuItem("Check for Updates…", null, (s, e) => OpenRoute("/#software-updates"));
+            menu.Items.Add(_updateItem);
+
+            _keepInTray = Program.IsKeepInTrayEnabled();
+            _keepInTrayItem = new ToolStripMenuItem("Keep running in tray when window closes")
+            {
+                CheckOnClick = true,
+                Checked = _keepInTray
+            };
+            _keepInTrayItem.Click += (s, e) =>
+            {
+                bool desired = _keepInTrayItem.Checked;
+                if (!Program.SetKeepInTrayEnabled(desired))
+                {
+                    _keepInTrayItem.Checked = !desired;
+                    MessageBox.Show("Windows could not save the ToughShip tray preference.", "ToughShip", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                else
+                {
+                    _keepInTray = desired;
+                }
+            };
+            menu.Items.Add(_keepInTrayItem);
 
             _autoStartItem = new ToolStripMenuItem("Start with Windows")
             {
@@ -450,28 +826,68 @@ namespace ShipSimpleTray
             _notifyIcon = new NotifyIcon
             {
                 Icon = icon,
-                Text = "ToughShip Counter (toughship.io)",
+                Text = "ToughShip Counter (v" + Program.GetPublicReleaseVersion() + ")",
                 ContextMenuStrip = menu,
                 Visible = true
             };
             _notifyIcon.DoubleClick += (s, e) => OpenRoute("/");
 
+            _shutdownEvent = new EventWaitHandle(false, EventResetMode.ManualReset, shutdownEventName);
+            _shutdownWait = ThreadPool.RegisterWaitForSingleObject(
+                _shutdownEvent,
+                (state, timedOut) => BeginShutdownOnUiThread(),
+                null,
+                Timeout.Infinite,
+                true
+            );
+
+            SystemEvents.SessionEnding += OnSessionEnding;
+
             _healthTimer = new System.Windows.Forms.Timer { Interval = 10000 };
             _healthTimer.Tick += (s, e) => RefreshHealthAsync();
             _healthTimer.Start();
 
-            StartServerAsync(!noBrowser);
+            _lifecycleTimer = new System.Windows.Forms.Timer { Interval = 2000 };
+            _lifecycleTimer.Tick += (s, e) => PollLifecycleAsync();
+            _lifecycleTimer.Start();
+
+            StartServerAsync(!noBrowser, _initialRoute);
         }
 
-        private void StartServerAsync(bool openBrowserWhenReady)
+        private void OnSessionEnding(object sender, SessionEndingEventArgs e)
+        {
+            ShutdownAndExit();
+        }
+
+        private void BeginShutdownOnUiThread()
+        {
+            if (_exiting) return;
+            try
+            {
+                if (_notifyIcon != null && _notifyIcon.ContextMenuStrip != null && _notifyIcon.ContextMenuStrip.InvokeRequired)
+                {
+                    _notifyIcon.ContextMenuStrip.BeginInvoke((Action)(() => ShutdownAndExit()));
+                }
+                else
+                {
+                    ShutdownAndExit();
+                }
+            }
+            catch
+            {
+                ShutdownAndExit();
+            }
+        }
+
+        private void StartServerAsync(bool openBrowserWhenReady, string route)
         {
             ThreadPool.QueueUserWorkItem(_ =>
             {
                 Program.HealthResult initial = Program.ProbeHealth(_port, 900);
                 if (initial.Ready)
                 {
-                    UpdateStatusLabel("ToughShip " + (string.IsNullOrEmpty(initial.Version) ? Program.GetTrayVersion() : initial.Version) + " — Ready (:" + _port + ")");
-                    if (openBrowserWhenReady) Program.OpenAppWindow(_baseUrl + "/");
+                    UpdateStatusLabel("ToughShip v" + Program.GetPublicReleaseVersion() + " — Ready (:" + _port + ")");
+                    if (openBrowserWhenReady) Program.OpenAppWindow(_baseUrl + route);
                     return;
                 }
                 if (initial.Maintenance)
@@ -495,7 +911,6 @@ namespace ShipSimpleTray
 
                 DateTime deadline = DateTime.UtcNow.AddSeconds(45);
                 bool ready = false;
-                string version = Program.GetTrayVersion();
 
                 while (DateTime.UtcNow < deadline && !_exiting)
                 {
@@ -503,7 +918,6 @@ namespace ShipSimpleTray
                     if (probe.Ready)
                     {
                         ready = true;
-                        if (!string.IsNullOrEmpty(probe.Version)) version = probe.Version;
                         break;
                     }
                     if (_serverProcess != null && _serverProcess.HasExited)
@@ -515,10 +929,11 @@ namespace ShipSimpleTray
 
                 if (ready)
                 {
-                    UpdateStatusLabel("ToughShip " + version + " — Ready (:" + _port + ")");
+                    _serverReadyOnce = true;
+                    UpdateStatusLabel("ToughShip v" + Program.GetPublicReleaseVersion() + " — Ready (:" + _port + ")");
                     if (openBrowserWhenReady)
                     {
-                        Program.OpenAppWindow(_baseUrl + "/");
+                        Program.OpenAppWindow(_baseUrl + route);
                     }
                 }
                 else if (!_exiting)
@@ -543,6 +958,13 @@ namespace ShipSimpleTray
 
             try
             {
+                if (_processJob != null)
+                {
+                    _processJob.Dispose();
+                    _processJob = null;
+                }
+                _processJob = new ChildProcessJob();
+
                 ProcessStartInfo psi = new ProcessStartInfo
                 {
                     FileName = nodeExe,
@@ -556,8 +978,15 @@ namespace ShipSimpleTray
                 {
                     psi.EnvironmentVariables["SHIPSIMPLE_PORT"] = _port.ToString();
                 }
+                psi.EnvironmentVariables["SHIPSIMPLE_TRAY_TOKEN"] = _trayToken;
+                psi.EnvironmentVariables["SHIPSIMPLE_TRAY_EXE"] = Application.ExecutablePath;
+                psi.EnvironmentVariables["SHIPSIMPLE_TRAY_PID"] = Process.GetCurrentProcess().Id.ToString();
 
                 _serverProcess = Process.Start(psi);
+                if (_serverProcess != null && _processJob != null && _processJob.IsValid)
+                {
+                    _processJob.Assign(_serverProcess);
+                }
                 return _serverProcess != null;
             }
             catch (Exception ex)
@@ -565,6 +994,62 @@ namespace ShipSimpleTray
                 ShowBalloon("Windows could not start ToughShip: " + ex.Message, ToolTipIcon.Error);
                 return false;
             }
+        }
+
+        private void PollLifecycleAsync()
+        {
+            if (_exiting || _serverProcess == null) return;
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                if (_exiting) return;
+
+                // If the server cleanly exited after running (e.g. during an OTA upgrade handoff), exit tray cleanly too.
+                if (_serverProcess != null && _serverProcess.HasExited)
+                {
+                    if (!_exiting && (_otaInstalling || (_serverReadyOnce && _serverProcess.ExitCode == 0)))
+                    {
+                        BeginShutdownOnUiThread();
+                    }
+                    return;
+                }
+
+                Program.LifecycleStatus status = Program.ProbeLifecycle(_port, _trayToken, 900);
+                if (!status.Reachable) return;
+
+                if (string.Equals(status.OtaState, "installing", StringComparison.OrdinalIgnoreCase))
+                {
+                    _otaInstalling = true;
+                }
+
+                if (string.Equals(status.OtaState, "available", StringComparison.OrdinalIgnoreCase) &&
+                    !string.IsNullOrEmpty(status.OtaLatestTag) &&
+                    !string.Equals(_announcedUpdateTag, status.OtaLatestTag, StringComparison.OrdinalIgnoreCase))
+                {
+                    _announcedUpdateTag = status.OtaLatestTag;
+                    UpdateMenuLabel(_updateItem, "Install Update (" + status.OtaLatestTag + ")…");
+                    ShowBalloon("ToughShip " + status.OtaLatestTag + " is ready to install. Click Check for Updates in the app or tray menu.", ToolTipIcon.Info);
+                }
+
+                // Auto-exit when the last ToughShip window is closed unless tray-stay mode or shared store host is active.
+                bool keepInTray = _launchedHeadless || _keepInTray;
+                if (status.HadClient && status.ActiveClients == 0 && status.IdleMs >= 5000)
+                {
+                    if (!keepInTray && status.AutoExitEligible)
+                    {
+                        BeginShutdownOnUiThread();
+                        return;
+                    }
+                    if (!keepInTray && status.KeepAliveHost && !_announcedHostKeepAlive)
+                    {
+                        _announcedHostKeepAlive = true;
+                        ShowBalloon("ToughShip is staying running in the system tray to serve your connected store registers.", ToolTipIcon.Info);
+                    }
+                }
+                else if (status.ActiveClients > 0)
+                {
+                    _announcedHostKeepAlive = false;
+                }
+            });
         }
 
         private void RefreshHealthAsync()
@@ -575,8 +1060,7 @@ namespace ShipSimpleTray
                 Program.HealthResult probe = Program.ProbeHealth(_port, 1200);
                 if (probe.Ready)
                 {
-                    string ver = string.IsNullOrEmpty(probe.Version) ? Program.GetTrayVersion() : probe.Version;
-                    UpdateStatusLabel("ToughShip " + ver + " — Ready (:" + _port + ")");
+                    UpdateStatusLabel("ToughShip v" + Program.GetPublicReleaseVersion() + " — Ready (:" + _port + ")");
                 }
                 else if (probe.Maintenance)
                 {
@@ -594,7 +1078,7 @@ namespace ShipSimpleTray
             Program.HealthResult probe = Program.ProbeHealth(_port, 800);
             if (!probe.Ready)
             {
-                StartServerAsync(true);
+                StartServerAsync(true, route);
                 return;
             }
             Program.OpenAppWindow(_baseUrl + route);
@@ -622,8 +1106,10 @@ namespace ShipSimpleTray
         private void RestartServer()
         {
             UpdateStatusLabel("Restarting ToughShip…");
+            _serverReadyOnce = false;
+            _otaInstalling = false;
             StopOwnedServer();
-            StartServerAsync(true);
+            StartServerAsync(true, "/");
         }
 
         private void StopOwnedServer()
@@ -632,8 +1118,12 @@ namespace ShipSimpleTray
             {
                 if (_serverProcess != null && !_serverProcess.HasExited)
                 {
-                    _serverProcess.Kill();
-                    _serverProcess.WaitForExit(3000);
+                    Program.RequestGracefulShutdown(_port, _trayToken, 1200);
+                    if (!_serverProcess.WaitForExit(2500))
+                    {
+                        _serverProcess.Kill();
+                        _serverProcess.WaitForExit(3000);
+                    }
                 }
             }
             catch
@@ -647,15 +1137,22 @@ namespace ShipSimpleTray
                     _serverProcess.Dispose();
                     _serverProcess = null;
                 }
+                if (_processJob != null)
+                {
+                    _processJob.Dispose();
+                    _processJob = null;
+                }
             }
         }
 
         private void ShutdownAndExit()
         {
+            if (_exiting) return;
             _exiting = true;
-            _healthTimer.Stop();
+            try { _healthTimer.Stop(); } catch { }
+            try { _lifecycleTimer.Stop(); } catch { }
             StopOwnedServer();
-            _notifyIcon.Visible = false;
+            try { _notifyIcon.Visible = false; } catch { }
             ExitThread();
         }
 
@@ -684,6 +1181,26 @@ namespace ShipSimpleTray
             }
         }
 
+        private void UpdateMenuLabel(ToolStripMenuItem item, string text)
+        {
+            if (_exiting || item == null || _notifyIcon == null || _notifyIcon.ContextMenuStrip == null) return;
+            try
+            {
+                if (_notifyIcon.ContextMenuStrip.InvokeRequired)
+                {
+                    _notifyIcon.ContextMenuStrip.BeginInvoke((Action)(() => item.Text = text));
+                }
+                else
+                {
+                    item.Text = text;
+                }
+            }
+            catch
+            {
+                // Control disposed during shutdown.
+            }
+        }
+
         private void ShowBalloon(string text, ToolTipIcon icon)
         {
             if (_exiting || _notifyIcon == null) return;
@@ -701,7 +1218,11 @@ namespace ShipSimpleTray
         {
             if (disposing)
             {
+                SystemEvents.SessionEnding -= OnSessionEnding;
+                try { if (_shutdownWait != null) _shutdownWait.Unregister(null); } catch { }
+                try { if (_shutdownEvent != null) _shutdownEvent.Dispose(); } catch { }
                 _healthTimer.Dispose();
+                _lifecycleTimer.Dispose();
                 StopOwnedServer();
                 if (_notifyIcon.Icon != null) _notifyIcon.Icon.Dispose();
                 _notifyIcon.Dispose();

@@ -1,0 +1,233 @@
+.ota-update-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 13px;
+  border: 1px solid #0f4b53;
+  border-radius: 999px;
+  background: #0f4b53;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.ota-update-pill:hover {
+  background: #0b3a41;
+}
+
+.ota-update-pill:focus-visible {
+  outline: 3px solid #f3c165;
+  outline-offset: 2px;
+}
+
+.ota-update-pill[hidden] {
+  display: none;
+}
+
+.ota-update-dialog {
+  width: min(720px, calc(100vw - 32px));
+  max-height: min(88vh, 760px);
+  padding: 0;
+  border: 1px solid var(--border, #cbd9d5);
+  border-radius: 20px;
+  background: var(--surface, #fff);
+  color: var(--text, #163036);
+  box-shadow: 0 24px 64px rgba(10, 32, 37, 0.24);
+}
+
+.ota-update-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.ota-update-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(15, 42, 47, 0.54);
+  backdrop-filter: blur(2px);
+}
+
+.ota-update-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border, #cbd9d5);
+  background: var(--surface, #fff);
+}
+
+.ota-update-eyebrow {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0f4b53;
+}
+
+.ota-update-head h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.ota-update-body {
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ota-update-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--ui-raised, #f2f6f4);
+  border: 1px solid var(--border, #cbd9d5);
+}
+
+.ota-version-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.ota-version-meta strong {
+  font-size: 16px;
+}
+
+.ota-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #e2efec;
+  color: #0f4b53;
+}
+
+.ota-badge.available {
+  background: #0f4b53;
+  color: #fff;
+}
+
+.ota-badge.error {
+  background: #fdecec;
+  color: #8b1e24;
+}
+
+.ota-card {
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--border, #cbd9d5);
+  background: var(--surface, #fff);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ota-card.highlight {
+  border-color: #0f4b53;
+  background: #f5fbfa;
+}
+
+.ota-card h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.ota-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.ota-notes {
+  margin: 0;
+  padding: 12px 14px;
+  max-height: 210px;
+  overflow: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border, #cbd9d5);
+  background: var(--ui-raised, #f6f9f8);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.ota-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ota-progress-wrap progress {
+  width: 100%;
+  height: 14px;
+  accent-color: #0f4b53;
+}
+
+.ota-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted, #4a6368);
+}
+
+.ota-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ota-actions button,
+.ota-actions a {
+  min-height: 42px;
+}
+
+.ota-release-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 10px;
+  color: #0f4b53;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ota-safety-note {
+  font-size: 13px;
+  color: var(--muted, #4a6368);
+}
+
+.ota-live-status {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f4b53;
+}
+
+.ota-live-status.error {
+  color: #8b1e24;
+}

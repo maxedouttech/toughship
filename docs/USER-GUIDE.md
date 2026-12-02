@@ -269,6 +269,10 @@ Click **Print Sign-Off Sheet** at the top right for a crisp printable closing lo
 - **Printers & Equipment (`Tools & setup → Printers & equipment`):** Run guided hardware checks for barcode scanners, USB HIDPOS scales, printers, and Stripe/Square card terminals.
 - **Screen Comfort & Accessibility:** Press `Ctrl+K` (or open **Quick Guide `F1`**) to toggle **Dark Mode**, **Large Text & Bigger Buttons**, **On-Screen Number Pad**, **Easy Mode / Compact Mode**, or **Full Screen / Popups**.
 
+### Closing ToughShip & One-Click Updates (OTA)
+- **Clean Exit:** Closing the last ToughShip window (`×`) automatically shuts down both ToughShip and its local background server within a few seconds — nothing lingers in the background. If you prefer ToughShip to stay ready in the Windows System Tray (or launch at startup), right-click the ToughShip tray icon and enable **Keep running in tray when window closes** or **Start with Windows**. Multi-register host PCs automatically stay active in the tray while serving connected registers.
+- **One-Click Software Updates:** ToughShip automatically checks [GitHub Releases](https://github.com/maxedouttech/toughship/releases) and displays an **↑ Update vX.Y.Z** pill at the top whenever a newer version is published (you can also check manually via **More tools → Check for updates**, **Store settings → Software updates (OTA)**, or right-clicking the ToughShip tray icon → **Check for Updates…**). Clicking **Download & Install** downloads the official installer, verifies its SHA-256 checksum, closes ToughShip cleanly, installs the new version silently while preserving all records in `%LOCALAPPDATA%\ShipSimple`, and reopens ToughShip automatically.
+
 ### Safety & Recovery Quick Reference
 
 | Situation | What to Do |

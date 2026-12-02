@@ -9,7 +9,10 @@ import {createStore} from './lib/store.mjs';
 import {createSecurity, SecurityError} from './lib/security.mjs';
 import {runWithStation,stationFromSession} from './lib/station-context.mjs';
 import {resolveStorageTarget} from './lib/storage-target.mjs';
-import {assertTestStoragePath} from './lib/test-storage-scope.mjs';
+import {assertTestStoragePath,isIsolatedTestProcess} from './lib/test-storage-scope.mjs';
+import {createDesktopLifecycle} from './lib/desktop-lifecycle.mjs';
+import {createGitHubOtaUpdater} from './lib/github-ota.mjs';
+import {createGitHubOtaApi} from './lib/github-ota-api.mjs';
 
 const defaultRoot = fileURLToPath(new URL('./dist/', import.meta.url));
 import {APP_VERSION} from './lib/app-version.mjs';
@@ -27,7 +30,7 @@ export function desktopStorageOptions({localAppData=process.env.LOCALAPPDATA}={}
   return {storeOptions:{directory},networkOptions:{directory:networkDirectory},continuityOptions:{directory:continuityDirectory},apiOptions:{postageReferenceDirectory,localAddressDirectory}};
 }
 
-export async function createAppServer({store,security,apiHandler,publicDir=defaultRoot,fetchImpl=globalThis.fetch,storeNetworkRuntime,networkOptions,continuityRuntime,continuityOptions,apiOptions={},storeOptions={},securityOptions={},releaseOptions={},maintenanceOptions}={}) {
+export async function createAppServer({store,security,apiHandler,publicDir=defaultRoot,fetchImpl=globalThis.fetch,storeNetworkRuntime,networkOptions,continuityRuntime,continuityOptions,apiOptions={},storeOptions={},securityOptions={},releaseOptions={},maintenanceOptions,lifecycleOptions,otaOptions}={}) {
   if(maintenanceOptions){const pause=readUpdatePause(maintenanceOptions.readPauseState);if(pause.paused)return createUpdateMaintenanceServer({release:releaseOptions.identity||RUNNING_RELEASE,initialPause:pause,...maintenanceOptions});}
   const customApi=!!apiHandler,releaseIdentity=releaseOptions.identity||RUNNING_RELEASE,enforceRelease=releaseOptions.enforceBrowser??(!store&&!customApi);
   // Validate original intent before continuity lookup or staged restore can read
@@ -88,6 +91,23 @@ export async function createAppServer({store,security,apiHandler,publicDir=defau
     return continuity?continuity.wrapBusiness(req,res,url,work):work(res);
   };
   attach();
+  let shutdownRequested=false;
+  const requestGracefulExit=async()=>{
+    if(shutdownRequested)return;
+    shutdownRequested=true;
+    if(typeof lifecycleOptions?.onShutdown==='function'){await lifecycleOptions.onShutdown();return;}
+    try{server?.closeAllConnections?.();server?.close?.();}catch{}
+    await closeResources().catch(()=>{});
+  };
+  const otaEnabled=Boolean(otaOptions?.enabled??(!customApi&&!isIsolatedTestProcess()&&Boolean(originalDirectory)));
+  const otaUpdater=createGitHubOtaUpdater({fetchImpl,enabled:otaEnabled,onBeforeInstall:requestGracefulExit,...(otaOptions||{})});
+  const otaApi=(!customApi||otaOptions)?createGitHubOtaApi({updater:otaUpdater,getSecurity:()=>security,getStore:()=>store}):null;
+  const lifecycle=createDesktopLifecycle({
+    ...(lifecycleOptions||{}),
+    getKeepAliveHost:()=>Boolean(continuity?.enabled?.()||runtime?.continuityInfo?.()?.mode==='hub'),
+    getOtaSummary:()=>otaUpdater.summary(),
+    onShutdown:requestGracefulExit,
+  });
   const root=await realpath(publicDir);
   server=http.createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',policy);res.setHeader('X-Frame-Options','DENY');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=()');
@@ -97,9 +117,11 @@ export async function createAppServer({store,security,apiHandler,publicDir=defau
       if(!req.url?.startsWith('/')||req.url.startsWith('//'))throw new SecurityError(400,'Invalid request.','invalid_request');
       const url=new URL(req.url,`http://${req.headers.host}`);
       if(url.pathname==='/api/health'&&req.method==='GET')return sendJson(res,200,{app:'shipsimple',protocol:2,version:APP_VERSION,status:'ok',release:releaseIdentity});
+      if(url.pathname.startsWith('/api/lifecycle/')&&lifecycle.handle(req,res,url))return;
       if(url.pathname.startsWith('/api/')){
         if(url.pathname==='/api/release'&&req.method==='GET')return sendJson(res,200,{release:releaseIdentity,enforced:enforceRelease});
         checkRelease(req,url);apiHandler.guardUpdates?.(req,url);
+        if(otaApi&&url.pathname.startsWith('/api/ota/')){const session=security.getSession(req,res,runtime?.localContext?.());if(await otaApi.handle(req,res,url,session))return;}
         // A protective lock must discard this browser's credential even when
         // the shared store cannot save its normal sign-out audit. The original
         // request still carries its cookie for the ordinary audited path.
@@ -126,23 +148,41 @@ export async function createAppServer({store,security,apiHandler,publicDir=defau
     }
   });
   server.requestTimeout=120000;server.headersTimeout=15000;server.keepAliveTimeout=5000;server.maxHeadersCount=50;
-  const closeResources=()=>closing??=(async()=>{await continuity?.close?.();await runtime?.close?.();await apiHandler.close?.();})();
+  const closeResources=()=>closing??=(async()=>{lifecycle.close();await continuity?.close?.();await runtime?.close?.();await apiHandler.close?.();})();
   server.once('listening',()=>{listening=true;server.startupPromise=(async()=>{await runtime?.onListening?.();await continuity?.onListening?.();})();server.startupPromise.catch(()=>{});});
-  server.releaseIdentity=releaseIdentity;server.storeNetworkRuntime=runtime;server.continuityRuntime=continuity;server.closeResources=closeResources;
+  server.releaseIdentity=releaseIdentity;server.storeNetworkRuntime=runtime;server.continuityRuntime=continuity;server.desktopLifecycle=lifecycle;server.otaUpdater=otaUpdater;server.closeResources=closeResources;
   server.on('close',()=>{listening=false;closeResources().catch(()=>{});});
   return server;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const server = await createAppServer(desktopStorageOptions());
+    const rawPort = Number(process.env.SHIPSIMPLE_PORT || 4173);
+    const port = Number.isInteger(rawPort) && rawPort >= 1024 && rawPort <= 65535 ? rawPort : 4173;
+    let server;
+    const shutdownDesktop = async () => {
+      const failsafe = setTimeout(() => process.exit(0), 2500);
+      failsafe.unref?.();
+      try {
+        server?.closeAllConnections?.();
+        await new Promise(resolve => server ? server.close(() => resolve()) : resolve());
+        await server?.closeResources?.();
+      } catch {}
+      process.exit(0);
+    };
+    server = await createAppServer({
+      ...desktopStorageOptions(),
+      lifecycleOptions: {onShutdown: shutdownDesktop},
+    });
+    process.once('SIGINT', () => void shutdownDesktop());
+    process.once('SIGTERM', () => void shutdownDesktop());
     server.on('error', error => {
-      const message = error.code === 'EADDRINUSE' ? 'ShipSimple port 4173 is already in use. Close the other service and try again.' : 'ShipSimple could not start. Please use the desktop launcher.';
+      const message = error.code === 'EADDRINUSE' ? `ShipSimple port ${port} is already in use. Close the other service and try again.` : 'ShipSimple could not start. Please use the desktop launcher.';
       if (process.send) process.send({type: 'shipsimple-start-error', message});
       else console.error(message);
       process.exitCode = 1;
     });
-    server.listen(4173, '127.0.0.1', () => console.log('ShipSimple is ready at http://127.0.0.1:4173'));
+    server.listen(port, '127.0.0.1', () => console.log(`ShipSimple is ready at http://127.0.0.1:${port}`));
   } catch (error) {
     if (process.send) process.send({type: 'shipsimple-start-error', message: error.message});
     else console.error(error.message);

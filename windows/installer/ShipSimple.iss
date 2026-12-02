@@ -39,6 +39,7 @@ OutputDir=..\..\..\output\release-v1.0.0
 OutputBaseFilename={#OutputName}
 UninstallDisplayName={#AppName}
 CloseApplications=yes
+CloseApplicationsFilter=*.exe
 RestartApplications=no
 
 [Languages]
@@ -79,7 +80,55 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{app}\{#AppExeName}"; Description: "Launch ToughShip Counter"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExeName}"; Flags: nowait postinstall; Check: ShouldLaunchAfterSilentInstall
 
 [UninstallDelete]
 ; Preserve store records under {localappdata}\ShipSimple on uninstall so re-installing or upgrading never loses store data.
 Type: dirifempty; Name: "{app}"
+
+[Code]
+function ShouldLaunchAfterSilentInstall: Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  if not WizardSilent then
+    Exit;
+  for I := 1 to ParamCount do
+  begin
+    if CompareText(ParamStr(I), '/LAUNCHAFTER') = 0 then
+    begin
+      Result := True;
+      Exit;
+    end;
+  end;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  ExePath: String;
+  AppDir: String;
+  PsCmd: String;
+  ResultCode: Integer;
+begin
+  Result := '';
+  AppDir := ExpandConstant('{app}');
+  ExePath := AddBackslash(AppDir) + '{#AppExeName}';
+
+  { First ask any running ToughShip tray host to exit cleanly (flushes store and terminates node.exe via Job Object). }
+  if FileExists(ExePath) then
+  begin
+    Exec(ExePath, '--shutdown', AppDir, SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  end;
+
+  { Safety net for older installs without --shutdown: stop any ToughShip/ShipSimple tray or node.exe inside the install folder. }
+  AppDir := AddBackslash(AppDir);
+  StringChangeEx(AppDir, '''', '''''', True);
+  PsCmd := '-NoProfile -NonInteractive -WindowStyle Hidden -Command "' +
+    '$dir = ''' + AppDir + '''; ' +
+    'Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { ' +
+    '  $_.ExecutablePath -and $_.ExecutablePath.StartsWith($dir, [StringComparison]::OrdinalIgnoreCase) -and ' +
+    '  ($_.Name -in @(''ToughShip.exe'',''ShipSimple.exe'',''node.exe'')) ' +
+    '} | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"';
+  Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'), PsCmd, '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+end;

@@ -1,6 +1,14 @@
 @echo off
 setlocal
 set "SHIPSIMPLE_ROOT=%~dp0"
+if exist "%SHIPSIMPLE_ROOT%ToughShip.exe" (
+  start "" "%SHIPSIMPLE_ROOT%ToughShip.exe" %*
+  exit /b 0
+)
+if exist "%SHIPSIMPLE_ROOT%windows\ShipSimple.exe" (
+  start "" "%SHIPSIMPLE_ROOT%windows\ShipSimple.exe" %*
+  exit /b 0
+)
 set "SHIPSIMPLE_RUNTIME=%~dp0runtime\node.exe"
 set "SHIPSIMPLE_CREATE_SHORTCUT="
 set "PSModulePath=%SystemRoot%\System32\WindowsPowerShell\v1.0\Modules"

@@ -12,7 +12,7 @@ const GROUPS=Object.freeze([
 // Each destination has its own visual cue and a deliberate place in its topic.
 // The original live controls still own saving, permissions and side effects.
 const TASK_ICONS=Object.freeze({
- 'app-updates':'download','setup-guide':'practice','store-details':'store','store-identity':'store','counter-workspace':'settings','receipt-logo':'receipt','message-templates':'email',
+ 'software-updates':'download','app-updates':'download','setup-guide':'practice','store-details':'store','store-identity':'store','counter-workspace':'settings','receipt-logo':'receipt','message-templates':'email',
  'shipping-prices':'cash','shipping-printer':'printer','carrier-programs':'truck','automatic-shipping':'compare','easypost-test':'label','advanced-carriers':'tools','address-suggestions':'address','delivery-checks':'shield','browser-helper':'international','rate-mode':'compare','carrier-shortcuts':'truck','connection-help':'help',
  'packing-prices':'packing','box-sizes':'parcel','register-setup':'register','square-terminal':'register','stripe-terminal':'register','return-fees':'return','inventory':'barcode','handling-labels':'label','supplier-orders':'supplier','label-designer':'edit',
  'mailbox-setup':'mailbox','mailbox-forms':'document','mailbox-id':'calendar','customer-accounts':'customers','customer-import':'upload','customer-email':'email','remove-customer':'trash',
@@ -24,7 +24,7 @@ const TOPIC_ORDER=Object.freeze({
  shipping:['automatic-shipping','easypost-test','shipping-printer','shipping-prices','carrier-programs','address-suggestions','delivery-checks'],
  items:['inventory','packing-prices','box-sizes','register-setup','square-terminal','stripe-terminal','return-fees','supplier-orders','handling-labels','label-designer'],
  mailboxes:['mailbox-setup','customer-accounts','mailbox-forms','mailbox-id','customer-import','customer-email'],
- staff:['staff-setup','device-check','two-registers','owner-access','app-updates','store-continuity'],
+ staff:['staff-setup','device-check','two-registers','owner-access','software-updates','app-updates','store-continuity'],
  records:['report-hub','shipping-reports','shipment-history','shipment-reports','carrier-paperwork','carrier-bills','bookkeeping','backups','saved-history','owner-health']
 });
 const $=id=>document.getElementById(id);
@@ -33,6 +33,7 @@ const words=value=>String(value).toLocaleLowerCase('en-US').replace(/[^\p{L}\p{N
 const setButtonText=(button,text)=>{if(!button||button.textContent.trim()===text)return;const label=button.querySelector('.ss-icon-label');if(label)label.textContent=text;else{const svg=button.querySelector(':scope > svg');button.replaceChildren();if(svg)button.append(svg);button.append(document.createTextNode(text));}};
 // Existing live nodes and their original handlers are retained.
 const DEFINITIONS=[
+ ['#manager-ota-updates','software-updates','Software updates (OTA)','staff','Check GitHub Releases and download, verify, and install ToughShip updates in one click.','update ota github version download upgrade installer automatic'],
  ['#manager-app-updates','app-updates','App updates','staff','Check one approved update for every register and the store backup device.','version upgrade release install rollback compatibility'],
  ['#manager-setup-guide','setup-guide','Friendly setup guide','store','Set up the store one step at a time, with pictures and saved progress.','first start setup welcome onboarding wizard help beginner'],
  ['#store-form','store-details','Store name, address & shipping prices','store','Change store details, markup or the extra shipment fee.','address zip phone contact markup percentage 20 pickup business'],

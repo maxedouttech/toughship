@@ -8,6 +8,8 @@ import {recordSaved} from './record-scope-copy.mjs';
 import {initRetailTagBatches} from './retail-tag-batches-ui.mjs';
 import {flushPrivateDraftsBeforeEmployeeChange} from './draft-lifecycle.mjs';
 import {initAppUpdates} from './app-updates-ui.mjs';
+import {initOtaUpdates} from './ota-updates-ui.mjs';
+import {initDesktopLifecycleClient} from './lifecycle-client.mjs';
 import {initOwnerSecurity,isPublicOwnerRecoveryDialog} from './owner-security-ui.mjs';
 import {initCounterWorkspaces} from './counter-workspaces.mjs';
 import {initFindAnything} from './find-anything-ui.mjs';
@@ -379,8 +381,10 @@ async function openInitialSetupIfRequired(){
 }
 const setupGuideOwner=node('button','Friendly setup guide','secondary-button');setupGuideOwner.id='manager-setup-guide';setupGuideOwner.type='button';setupGuideOwner.addEventListener('click',()=>setupGuide?.open({review:true}));$('manager-lock')?.before(setupGuideOwner);
 const setupGuideNav=node('button','Setup guide','station-nav-button');setupGuideNav.id='station-setup-guide';setupGuideNav.type='button';setupGuideNav.dataset.counterIcon='store';setupGuideNav.addEventListener('click',()=>setupGuide?.open());document.querySelector('#fast-more-tools .fast-more-content')?.append(setupGuideNav);
+initDesktopLifecycleClient();
 initAddressDatabaseSetup({api,getContext});
 initAppUpdates({api,getContext});
+initOtaUpdates({api,getContext,openManager,announce});
 initOwnerSecurity({api,getContext,refreshContext:refreshConnectedState,announce});
 let historyCare;
 async function openHistoryCare(){try{historyCare??=(await import('./history-care-ui.mjs')).initHistoryCare({api,getContext,refreshContext:()=>refreshConnectedState({invalidateQuotes:false}),openItems:()=>openInventory(),navigate:{items:()=>openInventory(),backups:openBackups,settings:openManager,'owner-access':()=>document.getElementById('manager-owner-security')?.click(),'store-trial':()=>storeTrial.open(),devices:()=>deviceTools.open()}});await historyCare.open();}catch(error){announce(error.message);}}
