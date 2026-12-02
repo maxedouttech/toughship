@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **ToughShip Counter** ([www.toughship.io](https://www.toughship.io), formerly ShipSimple Counter) are documented here. Detailed version-specific feature guides and validation reports live in [`docs/`](docs/).
+All notable changes to **ToughShip Counter** ([toughship.io](https://toughship.io)) are documented here. Detailed version-specific feature guides and validation reports live in [`docs/`](docs/).
 
 ---
 

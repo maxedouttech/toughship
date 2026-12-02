@@ -1,4 +1,4 @@
-SHIPSIMPLE 2.44.2 — STAFF GUIDE
+TOUGHSHIP v1.0 (BUILD 3.7.0) — COUNTER STAFF GUIDE
 
 START YOUR SHIFT
 Choose your name and enter your personal PIN. Check the name at the top.
@@ -49,7 +49,7 @@ RECEIVE A RETURN
 Open Returns and choose A shipping label for an attached prepaid label.
 Check each package's carrier and tracking, then Receive packages and give
 the store receipt. For a QR/return code, follow the network named in the
-customer's instructions; ShipSimple cannot redeem every partner-only code.
+customer's instructions; ToughShip cannot redeem every partner-only code.
 Use Printing & packing charges > Take payment for linked store fees.
 If saved charges do not load, choose Try loading charges again on that return.
 A store receipt is not a carrier scan or a retailer's refund confirmation.

@@ -2,7 +2,7 @@
 
 ## Security Architecture
 
-ToughShip Counter ([www.toughship.io](https://www.toughship.io), formerly ShipSimple Counter) is built as a **local-first Windows application** with defense-in-depth protections for small-business financial and customer records:
+ToughShip Counter ([toughship.io](https://toughship.io)) is built as a **local-first Windows application** with defense-in-depth protections for small-business financial and customer records:
 
 - **Encrypted at Rest:** Store data, settings, customer accounts, notary records, and claims are stored locally under `%LOCALAPPDATA%\ShipSimple` (preserved for seamless upgrades) and encrypted per Windows user via DPAPI with atomic writes.
 - **No Cloud Telemetry or Hidden Exfiltration:** ToughShip enforces a strict offline Content Security Policy (`default-src 'self'`). External network traffic only occurs for owner-configured integrations (EasyPost, Stripe Terminal, Square Terminal, carrier tracking/SMTP, or opt-in address suggestions).

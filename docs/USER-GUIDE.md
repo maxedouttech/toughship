@@ -28,7 +28,7 @@ Welcome to the complete, step-by-step manual for running a pack-and-ship store w
 
 ## 1. Getting Started & Signing In
 
-When you launch ToughShip on Windows (`Start ShipSimple.cmd` or the system tray icon `ShipSimple.exe`), your browser opens to `http://127.0.0.1:4173/`.
+When you launch **ToughShip Counter** on Windows (installed via `ToughShip-Setup-v1.0.0.exe` or launched via `ToughShip.exe`), your browser opens to `http://127.0.0.1:4173/`.
 
 - **First-time store setup:** On a brand-new PC, ToughShip opens the illustrated **Setup Guide** to walk you through entering your store name, return address, tax rules, shipping markup, Owner PIN, and employee PINs.
 - **Daily counter sign-in:** Every shift begins on the clean employee sign-in screen below.

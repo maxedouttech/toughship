@@ -464,7 +464,7 @@ async function downloadShippingDocument(link,document){
   const id=job.id,sequence=jobLoadSequence,label=link.textContent,controller=new AbortController();
   const current=()=>link.isConnected&&dialog.open&&checkoutAccess()&&job?.id===id&&jobLoadSequence===sequence;
   documentDownloads.add(controller);link.dataset.downloading='true';link.setAttribute('aria-disabled','true');link.setAttribute('aria-busy','true');link.textContent='Opening original PDF…';setError('');
-  try{const started=await downloadLocalFile('/api/shipments/'+encodeURIComponent(id)+'/documents/'+document.index,{filename:'ShipSimple-'+id+'-'+document.index+'.pdf',expectedTypes:['application/pdf'],maxBytes:7*1024*1024,timeoutMs:20000,isCurrent:current,signal:controller.signal});if(started&&current())announce('Download started. Open the original PDF and follow the carrier’s printing instructions.');}
+  try{const started=await downloadLocalFile('/api/shipments/'+encodeURIComponent(id)+'/documents/'+document.index,{filename:'ToughShip-'+id+'-'+document.index+'.pdf',expectedTypes:['application/pdf'],maxBytes:7*1024*1024,timeoutMs:20000,isCurrent:current,signal:controller.signal});if(started&&current())announce('Download started. Open the original PDF and follow the carrier’s printing instructions.');}
   catch(error){if(current())setError(errorMessage(error)+' Choose Download again.');if([401,403].includes(error.status))refreshConnectedState({invalidateQuotes:false}).catch(()=>{});}
   finally{documentDownloads.delete(controller);if(link.isConnected){link.textContent=label;delete link.dataset.downloading;link.removeAttribute('aria-disabled');link.removeAttribute('aria-busy');}}
 }
