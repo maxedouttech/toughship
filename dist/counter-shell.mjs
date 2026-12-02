@@ -87,15 +87,22 @@ function refineTools(nav,staffProxy){
   button.querySelector('span[aria-hidden=true]')?.remove();
   if(!button.querySelector('.ss-icon'))button.prepend(icon(picture,23));
  }
+ const emptyNotice=el('div',undefined,'cs-tools-empty');
+ emptyNotice.id='cs-tools-empty';emptyNotice.hidden=true;
+ const emptyText=el('span','No matching tools here — try Quick Jump for kiosk, mode switches & more.');
+ const emptyJump=el('button','Open Quick Jump (Ctrl+K)','cs-tools-empty-btn');
+ emptyJump.type='button';
+ emptyJump.addEventListener('click',()=>{more.open=false;document.getElementById('cmd-palette-open')?.click();});
+ emptyNotice.append(emptyText,emptyJump);
  const applyFilter=()=>{
   const q=filterInput.value.trim().toLowerCase();
-  let advMatches=0;
+  let primaryMatches=0,advMatches=0;
   for(const {heading}of primaryGroups){heading.hidden=false;}
   for(const btn of content.querySelectorAll('.cs-tool-button')){
    const hay=(btn.textContent+' '+(btn.title||'')).toLowerCase();
    const match=!q||hay.includes(q);
    btn.classList.toggle('cs-tool-filtered-out',!match);
-   if(match&&advancedGrid.contains(btn))advMatches++;
+   if(match){if(advancedGrid.contains(btn))advMatches++;else primaryMatches++;}
   }
   for(const {heading,ids}of primaryGroups){
    const anyVisible=ids.some(id=>{const b=document.getElementById(id);return b&&content.contains(b)&&!advancedGrid.contains(b)&&!b.classList.contains('cs-tool-filtered-out')&&!b.hidden;});
@@ -103,14 +110,17 @@ function refineTools(nav,staffProxy){
   }
   if(q){advancedBox.open=advMatches>0;advancedBox.hidden=advMatches===0;}
   else{advancedBox.hidden=advancedGrid.childElementCount===0;}
+  emptyNotice.hidden=!q||(primaryMatches+advMatches)>0;
  };
  filterInput.addEventListener('input',applyFilter);
- const organize=(selected=[])=>{
+ let lastSelected=[];
+ const organize=(selected=lastSelected)=>{
+  lastSelected=[...selected];
   const omit=new Set(selected);
-  const allButtons=[...new Set([...content.querySelectorAll('button'),...advancedGrid.querySelectorAll('button')])];
+  const allButtons=[...new Set([...content.querySelectorAll('button'),...advancedGrid.querySelectorAll('button')])].filter(b=>b!==emptyJump);
   const orderedPrimary=primaryGroups.map(({heading,ids})=>[heading,ids.map(id=>document.getElementById(id)).filter(Boolean)]);
   const primarySet=new Set(orderedPrimary.flatMap(([,buttons])=>buttons));
-  const known=new Set([filterWrap,advancedBox,bottom,...primaryGroups.map(g=>g.heading),...primarySet]);
+  const known=new Set([filterWrap,emptyNotice,advancedBox,bottom,...primaryGroups.map(g=>g.heading),...primarySet]);
   const specialtyOrdered=specialtyIds.map(id=>document.getElementById(id)).filter(b=>b&&!primarySet.has(b));
   const specialtySet=new Set(specialtyOrdered);
   const extras=allButtons.filter(node=>!known.has(node)&&!specialtySet.has(node));
@@ -133,7 +143,9 @@ function refineTools(nav,staffProxy){
   }
   advancedSummary.textContent=`Specialty & quick shortcuts (${advCount})`;
   if(advCount>0)content.append(advancedBox);
+  content.append(emptyNotice);
   if(bottom)content.append(bottom);
+  document.dispatchEvent(new CustomEvent('shipsimple:tools-organized'));
   applyFilter();
  };
  const reports=nav.querySelector('#station-reports');if(reports)reports.dataset.counterIcon='chart';
@@ -141,6 +153,7 @@ function refineTools(nav,staffProxy){
  let returnToTools=false;
  const fitMenu=()=>{
   if(!more.open){filterInput.value='';advancedBox.open=false;applyFilter();return;}
+  organize(lastSelected);
   const rect=summary.getBoundingClientRect(),zoom=Number.parseFloat(getComputedStyle(document.documentElement).zoom)||1,below=innerHeight-rect.bottom-18*zoom,above=rect.top-18*zoom;
   const openAbove=below<250*zoom&&above>below;
   content.classList.toggle('cs-tools-above',openAbove);

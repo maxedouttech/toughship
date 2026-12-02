@@ -69,6 +69,7 @@ export function initCounterWorkspaces(){
  refresh();
  const observer=new MutationObserver(records=>{if(records.some(record=>[...record.addedNodes].some(node=>node.nodeType===1&&(node.matches?.('dialog')||node.querySelector?.('dialog')))))refresh();});observer.observe(document.body,{childList:true});
  document.addEventListener('beforetoggle',event=>{if(event.target instanceof HTMLDialogElement&&event.newState==='open')enhance(event.target);},true);
+ document.addEventListener('shipsimple:tools-organized',refineTools);
  window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});
  return current={refresh};
 }

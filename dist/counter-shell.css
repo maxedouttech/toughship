@@ -601,4 +601,15 @@ html[data-counter-theme=dark] .shift-kpi-pill.is-warn{background:#47341e;border-
  html:root body.counter-station.cs-shell .station-navigation.cs-tools #cs-tools-content .cs-tools-advanced-grid .cs-tool-button>.ss-icon{
   flex:0 0 30px;width:30px;height:30px;min-width:30px;padding:5px;border-radius:7px;
  }
+ body.counter-station.cs-shell .cs-tools .cs-tools-advanced:not([open])>.cs-tools-advanced-grid{display:none!important}
+ body.counter-station.cs-shell .cs-tools .cs-tools-empty{
+  grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:18px 14px;text-align:center;color:var(--cs-menu-muted);font-size:13.5px;
+  border:1px dashed var(--cs-menu-line);border-radius:12px;background:var(--cs-menu-card);
+ }
+ body.counter-station.cs-shell .cs-tools .cs-tools-empty-btn{
+  min-height:36px;padding:7px 14px;border-radius:999px;border:1px solid var(--cs-menu-icon);
+  background:var(--cs-menu-surface);color:var(--cs-menu-icon);font:700 13px/1.2 inherit;cursor:pointer;
+ }
+ body.counter-station.cs-shell .cs-tools .cs-tools-empty-btn:hover{background:var(--cs-menu-hover)}
 }

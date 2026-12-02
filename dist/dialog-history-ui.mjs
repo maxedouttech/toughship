@@ -255,12 +255,14 @@ export function initDialogHistory({ openers = {}, announce } = {}) {
 
   function syncDialogs() {
     const openNow = new Set(findOpenTrackedDialogs());
+    const previouslyOpen = new Set(knownOpen);
 
-    // 1. Handle newly closed dialogs first
+    // 1. Handle newly closed dialogs first (only count already-open dialogs as remaining parents,
+    //    never a newly opened replacement dialog like ca-dialog -> notifications-dialog!)
     for (const dialog of [...knownOpen]) {
       if (!openNow.has(dialog)) {
         knownOpen.delete(dialog);
-        const remaining = [...openNow];
+        const remaining = [...openNow].filter(d => previouslyOpen.has(d));
         const topRemaining = remaining[remaining.length - 1] || null;
         history.recordClose(dialog.id, {
           remainingOpenId: topRemaining?.id || null,

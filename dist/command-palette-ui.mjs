@@ -877,8 +877,9 @@ export function initCommandPalette({
     }
   ];
 
-  // Add compact "Ctrl+K" button to topbar
-  const masthead = document.querySelector('.cs-masthead') || document.querySelector('.topbar');
+  // Add compact "Ctrl+K" button inside the masthead utilities strip (stays on 1 clean row)
+  const utilities = document.querySelector('.cs-masthead .cs-utilities');
+  const masthead = utilities || document.querySelector('.cs-masthead') || document.querySelector('.topbar');
   if (masthead && !document.getElementById('cmd-palette-open')) {
     const trigger = el('button', undefined, 'cmd-trigger');
     trigger.type = 'button';
@@ -886,9 +887,12 @@ export function initCommandPalette({
     trigger.title = 'Open Quick Command Palette (Ctrl+K or F2)';
     trigger.append(icon('search', 16), el('span', 'Quick jump'), el('kbd', 'Ctrl+K'));
     trigger.addEventListener('click', () => open());
-    const nav = masthead.querySelector('nav, .cs-utility-actions');
-    if (nav) nav.before(trigger);
-    else masthead.append(trigger);
+    if (utilities) utilities.prepend(trigger);
+    else {
+      const nav = masthead.querySelector('nav, .cs-utility-actions');
+      if (nav) nav.before(trigger);
+      else masthead.append(trigger);
+    }
   }
 
   const dialog = el('dialog', undefined, 'cmd-dialog');
@@ -901,7 +905,7 @@ export function initCommandPalette({
   input.id = 'cmd-palette-input';
   input.type = 'search';
   input.autocomplete = 'off';
-  input.placeholder = 'Search any screen, tool, report, or switch (e.g. kiosk, notary, dark mode, printer)…';
+  input.placeholder = 'Search screens, tools, or switches (kiosk, notary, dark)…';
   input.setAttribute('aria-label', 'Search counter commands');
   const escHint = el('kbd', 'Esc', 'cmd-esc');
   inputRow.append(input, escHint);
@@ -912,8 +916,8 @@ export function initCommandPalette({
 
   const footer = el('footer', undefined, 'cmd-footer');
   footer.append(
-    el('span', '↑↓ Move · Enter Open or Switch'),
-    el('span', 'Shortcuts: Alt+1 Ship · Alt+2 Hub · Alt+3 Register · Alt+4 Drop-off · Alt+5 Claims · Alt+B Box Fitter')
+    el('span', '↑↓ Move · Enter Open'),
+    el('span', 'Alt+1 Ship · Alt+2 Hub · Alt+3 Register · Alt+4 Drop-off · Alt+B Box Fitter')
   );
 
   dialog.append(inputRow, list, footer);
