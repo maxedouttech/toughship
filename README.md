@@ -53,7 +53,7 @@
 - **Built Like a Tank — Zero External npm Runtime Dependencies:** Pure modern Node.js ESM + native Web APIs + built-in `node:sqlite`, so there is no supply-chain bloat or build toolchain required.
 - **Local-First & Encrypted at Rest:** Store records live locally on your counter PC, protected per Windows user with DPAPI and atomic writes, with automated encrypted backups to USB or cloud-synced folders.
 - **Easy as a Tap — Built for Both Veterans and Day-1 Hires:** Easy Mode quick-start cards, live step-by-step coach, plain-English **How Do I…?** guide, visual retail item photos/icons, 1-tap Notary & Quick Services, universal **← Back to [Last Screen]** navigation, and **Quick Jump (`Ctrl+K`)** for every screen and switch.
-- **Multi-Register Ready:** Connect up to 16 Windows counter PCs to one shared store record while keeping each register's cash drawer, Zebra label printer, receipt printer, and card reader cleanly separated.
+- **Multi-Register Ready:** Connect up to 16 Windows counter PCs to one shared store record while keeping each register's cash drawer, label printer, receipt printer, and card reader cleanly separated.
 
 ---
 
@@ -84,8 +84,8 @@
 - **Accessibility & Theming:** Light & high-contrast Obsidian Dark modes, 5 store brand accents, Large Text mode, On-Screen Number Pad, and full keyboard navigation (`Ctrl+K`, `F2`, `Alt+1..7`, `Alt+←`).
 
 ### Print, Hardware & Windows Deployment
-- **Unified Pure-White Print System:** Dedicated `@media print` stylesheets for 4×6 thermal shipping & handling labels (Zebra 203/300 DPI ZPL + PDF/image crop), 80mm ESC/POS receipts with RJ-11 cash drawer kick, 4×6 packing bench work slips, customer quote sheets, commercial invoices, freight work orders, manifests, and Z-Reports.
-- **USB HIDPOS Scales & Auto-Discovered Windows Printers:** Guided **Printers & Equipment** verification and dedicated **Printers & Cash Drawer** routing.
+- **Universal Label, Receipt & Cash Drawer Printing:** Works smoothly with **Zebra** (all ZPL models at 203/300 DPI), **Star Micronics** (TSP100/TSP143 futurePRNT Graphic Mode, TSP143IV/TSP650II/TSP700II/TSP800II/mC-Print/mC-Label/mPOP Star Line & Star Raster), **Epson** (TM-T88/T20/m30/U220 ESC/POS, TM-L90/TM-L100 label+receipt, ColorWorks CW-C4000/C6000/C6500/TM-C3500/C7500), **Rollo**, **DYMO 4XL/5XL**, **Brother QL/TD**, **MUNBYN**, and any physical Windows printer via native Win32 RAW + GDI (`StartDocW`) spooling — supporting `80mm` & `58mm` rolls, auto-detected Star/ESC-POS RJ-11 cash drawer kick, carrier-native 4×6 ZPL & PNG labels, packing bench work slips, invoices, manifests, and Z-Reports.
+- **USB HIDPOS Scales & Auto-Discovered Windows Printers:** Guided **Printers & Equipment** verification and dedicated **Printers & Cash Drawer** routing with live vendor/protocol detection and 1-click test prints.
 - **Native Windows Tray Launcher & Installer:** Zero-console Windows System Tray app (`ToughShip.exe`) with the ToughShip cargo-ship icon, single-instance protection, auto-start toggle, and Inno Setup 6 Windows installer (`ToughShip-Setup-v1.0.0.exe`).
 
 ---
@@ -149,7 +149,7 @@ iscc /DAppVersion=3.7.0 windows\installer\ShipSimple.iss
 - **Full Illustrated Manuals:** **[User & Store Operations Guide](docs/USER-GUIDE.md)** · **[Store Setup, API Keys & Hardware Guide](docs/SETUP-AND-API-KEYS.md)**
 - **Installation & Daily Use:** [Windows Quick Start](docs/Windows-Quick-Start.txt) · [Counter Staff Guide](docs/Counter-Staff-Guide.txt) · [Deployment Readiness Checklist](docs/Deployment-Readiness-Checklist.md)
 - **Carriers & Payments:** [EasyPost Setup](docs/EasyPost-Setup.md) · [Square Terminal Setup](docs/Square-Terminal.md) · [Multi-Box Carriers](docs/multi-box-carriers.md)
-- **Hardware:** [Zebra Printing](docs/zebra-printing.md) · [UPS 300 DPI Setup](docs/UPS-300-DPI.md) · [USB Scale Setup](docs/Mettler-USB-Scale.md)
+- **Hardware:** [Label, Receipt & Cash Drawer Printing (Zebra, Star, Epson & Universal)](docs/zebra-printing.md) · [UPS 300 DPI Setup](docs/UPS-300-DPI.md) · [USB Scale Setup](docs/Mettler-USB-Scale.md)
 - **Multi-Register & Continuity:** [Two-Register Plan](docs/Two-Register-Plan.md) · [Automatic Store Backup & Failover](docs/Automatic-Store-Backup.md) · [Unattended Windows Host](docs/Unattended-Windows-Host.md)
 - **Current Release Docs:** [Counter Features 3.7.0](docs/Counter-Features-3.7.0.md) · [Validation Report 3.7.0](docs/Validation-Report-3.7.0.md) · [Full Changelog](CHANGELOG.md)
 

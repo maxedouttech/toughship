@@ -31,9 +31,9 @@ Use this checklist before putting a ShipSimple Windows 11 register into live cus
 - [ ] Enable **Require an open, counted till for cash sales** if operating multiple shifts or registers.
 
 ## 4. Physical Hardware Commissioning
-- [ ] **Zebra ZD421 Thermal Printer (4 × 6 shipping & sticker rolls):**
-  - Install official Zebra Windows driver (203 DPI or 300 DPI matching physical printhead).
-  - Open **All tools → Printers & equipment**, select the Zebra queue, and print a real physical sample label.
+- [ ] **Thermal / Color Label Printer (4 × 6 shipping & retail sticker rolls):**
+  - Install the official Windows driver for your hardware (**Zebra** ZPL 203/300 DPI, **Star Micronics** TSP800II / TSP700II / mC-Label, **Epson** ColorWorks / TM-L90 / TM-L100, **Rollo**, **DYMO 4XL/5XL**, **Brother QL/TD**, **MUNBYN**, or any physical Windows label printer).
+  - Open **Store settings → Shipping → Automatic label printing** (or **More ▾ → Printers & Cash Drawer**), select the queue, confirm the auto-detected protocol and resolution, and print a real physical sample label.
   - Physically scan the printed barcode with the counter barcode scanner to confirm clean decode.
 - [ ] **Barcode Scanner (USB HID keyboard wedge):**
   - Configure scanner to send a trailing `Enter` (`CR`) suffix.
@@ -41,9 +41,10 @@ Use this checklist before putting a ShipSimple Windows 11 register into live cus
 - [ ] **USB HIDPOS Counter Scale:**
   - Connect scale via USB (HIDPOS mode). Verify live weight reading in **Boxes**.
   - Test with a known calibration weight (e.g., 1 lb and 5 lb) and verify tare/zero accuracy.
-- [ ] **Cash Drawer & Receipt Printer:**
-  - Print a test register receipt on your chosen paper format (`80mm thermal` or `letter`).
-  - Confirm cash drawer opens cleanly via RJ-11 kick (if connected to receipt printer) and run an opening/closing till count test.
+- [ ] **Cash Drawer & Receipt Printer (Epson, Star, ESC/POS, or Windows Driver):**
+  - Assign the receipt printer in **More ▾ → Printers & Cash Drawer** (auto-detects Epson ESC/POS, Star TSP100 futurePRNT Graphic Mode, Star Line/StarPRNT, `80mm`/`58mm` roll width, or universal Windows Driver).
+  - Print a test register receipt and confirm clean alignment and auto-cut.
+  - Confirm cash drawer opens cleanly via RJ-11 kick (`ESC p` for Epson/ESC-POS or `BEL`/`SUB` for Star Micronics, Pin 2 or Pin 5) and run an opening/closing till count test.
 - [ ] **Card Terminal (Stripe Terminal / Square Terminal):**
   - Pair the live reader in **Store settings → Items & payments**.
   - Run a live **\$1.00 test sale**, verify card-present receipt fields, and process a **full \$1.00 card refund** from Saved sales to confirm both directions work end-to-end.

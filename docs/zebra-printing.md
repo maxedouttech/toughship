@@ -1,56 +1,72 @@
-# Zebra ZD421 setup and safe label printing
+# Label, Receipt & Cash Drawer Printing Guide (Zebra, Star, Epson & Universal Hardware)
 
-ShipSimple sends saved, original carrier ZPL labels to an **installed Windows Zebra ZD421 ZPL queue**. The direct-print path uses **4 × 6 inch stock** and the printer's actual **203 or 300 dpi** resolution. Confirm the roll size and printer configuration before enabling it. The ZD421 is sold with either resolution; they are distinct hardware configurations. [Zebra ZD421 specifications](https://www.zebra.com/us/en/products/printers/desktop/zd400-series/zd421.html).
+ToughShip automatically detects and supports **Zebra**, **Star Micronics**, **Epson**, **Rollo**, **DYMO**, **Brother**, **MUNBYN**, **Bixolon**, **TSC**, **Honeywell**, **SATO**, **Citizen**, **Posiflex**, **SNBC**, and any installed physical Windows printer for 4 × 6 shipping labels, retail stickers, shelf labels, thermal receipts (`80 mm` / `58 mm`), and RJ-11/RJ-12 cash drawer kicks.
 
-No physical printer, shipping-label scan or real carrier purchase was exercised during development. These steps are store acceptance checks, not a claim that its printer has already passed.
+> Every physical printer and carrier combination must still be physically tested and barcode-scanned on the store's actual equipment before serving live customers.
 
-## Connect and select the printer
+---
 
-Use **USB** for the initial setup. Have the setup person install the official Zebra Windows driver appropriate to the ZD421 and choose its **ZPL** queue. The app needs no administrator access, but installing a printer driver may require the store's IT permissions. Follow Zebra's driver and media setup instructions. [Official ZD421 support and downloads](https://www.zebra.com/us/en/support-downloads/printers/desktop/zd421.html).
+## Supported Label Printer Matrix (4 × 6 Shipping, Handling, Shelf & Retail Stickers)
 
-In local **Store setup**, refresh the installed printer list and select the ZD421 queue. ShipSimple checks the model, ZPL driver and explicitly reported resolution. An unknown or conflicting resolution is blocked; choose the correct ZDesigner ZPL driver and verify the physical printer rather than guessing. A PDF, OneNote, office printer or generic text queue cannot receive a carrier ZPL job through this path.
+| Brand | Example Models | Auto-Detected Mode | Carrier Labels & Notes |
+| --- | --- | --- | --- |
+| **Zebra** | ZD421, ZD621, ZD220, ZD230, ZD420, ZD620, GK420, GX420, GX430, ZP450, ZP500, LP2844-Z, ZT230/410/411/610 | **ZPL Direct** (Win32 `RAW`) | Unchanged carrier ZPL at confirmed `203` or `300` DPI. Install the official **ZDesigner ZPL** driver (not EPL). |
+| **Star Micronics** | TSP800II / TSP847II (4 × 6), TSP700II / TSP743II, mC-Label3, mC-Label2, SM-L300 | **Windows Driver** (Win32 GDI) · optional **Star Raster** (`RAW`) | Carrier-native 4 × 6 PNG labels scaled 1:1 in physical inches with crisp `NearestNeighbor` barcodes. Star Raster uses tear-bar feed (`ESC * r E 1 NUL`) without cutting adhesive. |
+| **Epson** | ColorWorks (CW-C4000, CW-C6000, CW-C6500, CW-C8000, TM-C3500, TM-C7500), TM-L90, TM-L100, LabelWorks | **Windows Driver** (Win32 GDI) · **ZPL Direct** (ColorWorks ESC/Label ZPL) · optional **ESC/POS Raster** (`GS v 0` + `FF`) | Carrier-native 4 × 6 PNG labels (or ZPL II when a ColorWorks ZPL queue is selected). ESC/POS Raster advances die-cut/black-mark media via `FF` without cutting adhesive. |
+| **Rollo / DYMO / Brother / MUNBYN / Others** | Rollo X1038/X1040, DYMO LabelWriter 4XL/5XL, Brother QL-1100/1110NWB/TD-4D, MUNBYN, JADENS, Bixolon, TSC, Honeywell, SATO, Citizen, HP/Canon laser | **Windows Driver** (Win32 GDI) · optional **ZPL Direct** or **TSPL Direct** (`RAW`) | Carrier-native 4 × 6 PNG labels printed at exact physical dimensions. |
 
-Bluetooth is usable only if the actual model has printing-capable Bluetooth and Windows exposes an installed, working ZPL printer queue. **Bluetooth Low Energy visibility alone is not proof of print connectivity.** Zebra uses BLE for mobile setup features, and full wireless connectivity depends on the printer's configuration. ShipSimple does not pair devices or send labels directly to a Bluetooth address. [Zebra connectivity features](https://docs.zebra.com/us/en/printers/desktop/zd421-and-zd621-desktop-printers-user-guide/introduction/common-desktop-printer-features.html), [Zebra Bluetooth setup](https://docs.zebra.com/us/en/printers/desktop/zd421-and-zd621-desktop-printers-user-guide/setup-for-windows/configuring-the-printer-using-bluetooth.html).
+Virtual queues (**Microsoft Print to PDF**, **OneNote**, **XPS**, **Fax**) and **Generic / Text Only** drivers are blocked from direct label printing so postage is never routed to an unsafe text-only or virtual queue.
 
-## Inspect one non-postage test label
+---
 
-Load and calibrate the actual **4 × 6 inch** stock according to the printer guide. In manager printer setup, explicitly request one test label. It says **TEST ONLY - NOT POSTAGE** and does not create a carrier shipment or charge.
+## Supported Receipt Printers & Cash Drawers (`80 mm` & `58 mm`)
 
-Check the physical output: one correctly sized label, a complete border, readable text, correct orientation, and no clipping, blank feed or drift. The application reports only that Windows accepted a job; it cannot inspect the paper. Confirm the latest test only after checking it at the printer. A manager can then enable the carriers whose shipping accounts and label output have also passed acceptance.
+Open **More ▾ → Printers & Cash Drawer** to assign your receipt printer and cash drawer. ToughShip auto-detects the vendor protocol and roll width, with manual overrides available anytime:
 
-If the printer or resolution changes, repeat the test. Do not scale or edit the carrier barcode to compensate for the wrong resolution. Actual carrier labels also need their complete contents and barcodes inspected and scanned before the connection is approved for counter use. The test pattern is not carrier label certification.
+| Brand & Models | Auto-Detected Receipt Mode | Roll Width | Cash Drawer Kick Signal |
+| --- | --- | --- | --- |
+| **Epson** TM-T88 (V/VI/VII), TM-T20 (II/III), TM-m30 (II/III), TM-m50, TM-U220, TM-H6000, TM-L90, TM-L100 | **ESC/POS** (`RAW`) | `80 mm` (42 col) | `ESC p` (`1B 70 [00\|01] 19 FA`) — Pin 2 / Pin 5 |
+| **Epson** TM-m10, TM-P20 | **ESC/POS** (`RAW`) | `58 mm` (32 col) | `ESC p` (`1B 70 [00\|01] 19 FA`) |
+| **Star Micronics** TSP100 / TSP143 / TSP143III (**futurePRNT**) | **Star Graphic Mode** (`RAW` raster) | `80 mm` (576 px) | `ESC * r D` with receipt; `BEL` (`0x07`) / `SUB` (`0x1A`) standalone (zero paper feed) |
+| **Star Micronics** TSP143IV, TSP650II, TSP700II, TSP800II, mC-Print3, mC-Label3, SP700 | **Star Line / StarPRNT** (`RAW`) | `80 mm` (42 col) | `BEL` (`0x07` Pin 2) / `SUB` (`0x1A` Pin 5) |
+| **Star Micronics** mC-Print2, mC-Label2, **mPOP**, SM-L200 | **Star Line / StarPRNT** (`RAW`) | `58 mm` (32 col) | `BEL` (`0x07` — opens integrated mPOP drawer or Pin 2) / `SUB` (`0x1A`) |
+| **Star Micronics** BSC10 (or Star printers in ESC/POS emulation) | **ESC/POS** (`RAW`) | `80 mm` | `ESC p` (`1B 70 [00\|01] 19 FA`) |
+| **Bixolon, Citizen, Posiflex, SNBC, MUNBYN, Rongta, Xprinter** | **ESC/POS** (`RAW`) | `80 mm` / `58 mm` | `ESC p` (`1B 70 [00\|01] 19 FA`) |
+| **Any Windows Printer (Universal Fallback)** | **Windows Driver (GDI)** | `80 mm` / `58 mm` | Sends vendor RAW kick if attached |
 
-## Carrier-specific gates
+---
 
-- **FedEx:** the adapter requests original 4 × 6 ZPL at the configured 203 or 300 dpi. The merchant must have approved Ship API access and complete any applicable carrier label approval.
-- **UPS:** this integration enables direct ZPL purchases at **203 dpi only**. It blocks 300 dpi rather than resizing the label. Use the carrier's approved workflow for a 300 dpi printer until an appropriate integration is validated.
-- **USPS:** the adapter selects the corresponding ZPL203DPI or ZPL300DPI format with 4 × 6 stock. Approved Labels and Payments access and the correct EPS/business identifiers are required in addition to rate access.
-- **DHL Express:** its compact template is **A6, approximately 105 × 148 mm**, which differs from 4 × 6 inches. Original ZPL remains unchanged. A separate manager gate must remain disabled until DHL's accepted output has been physically validated on the actual stock/printer, including every barcode and edge. A software test cannot establish fit; use MyDHL's approved label workflow if it does not fit.
+## Connect and Test Your Label Printer
 
-See [FedEx/UPS shipping notes](fedex-ups-shipping.md) and [DHL/USPS shipping notes](dhl-usps-shipping.md) for adapter details and carrier specifications.
+1. Connect the printer via **USB** or **LAN** and install the manufacturer's official Windows driver (**Zebra Setup Utilities ZPL driver**, **Star Windows Software**, **Epson APD / ColorWorks Windows driver**, or **Rollo / DYMO / Brother** driver).
+2. In **Store settings → Shipping → Automatic label printing**, click **Refresh printer list** and select your installed Windows queue.
+   - ToughShip displays each queue's vendor, print mode (`ZPL Direct` or `Windows Driver`), resolution (`203` or `300 DPI`), and port.
+   - For **ZPL** queues, an unknown or conflicting resolution is blocked; choose the matching `203` or `300 DPI` ZPL driver rather than guessing.
+   - Bluetooth printers work whenever Windows exposes an installed, working printer queue (BLE visibility alone is not print connectivity).
+3. Load and calibrate **4 × 6 inch** stock (or confirm your sticker roll size for retail tags). Save setup and click **Print one test label (no postage)**.
+4. Check the physical output: complete border, readable text, exact size, correct orientation, and no clipping or drift. Confirm the test only after inspecting the physical label at the printer.
 
-## Paid order and printing workflow
+---
 
-Prepare the shipment from a fresh automatic quote. Review the full recipient address/contact, selected service and any itemized customs declaration before payment. Copy the displayed price to the store's shipping item in Silver and collect payment there. ShipSimple cannot verify Silver's sale; staff must explicitly confirm the exact paid amount and can record its receipt/reference.
+## Carrier Label Formats & Gates
 
-Only that confirmation enables the carrier purchase. A successful carrier response is saved to the encrypted shipment journal before the original ZPL is sent to Windows. Carrier billing is a real, separate account transaction. A manager must enable the production shipping connection first; sandbox rates cannot be sold.
+- **ZPL queues** (Zebra, Epson ColorWorks ZPL, ZPL-emulation thermal printers):
+  - **FedEx:** original 4 × 6 ZPL at `203` or `300` DPI.
+  - **UPS:** `203` DPI native ZPL or `300` DPI lossless raster ZPL (see [UPS-300-DPI.md](UPS-300-DPI.md)).
+  - **USPS:** `ZPL203DPI` or `ZPL300DPI` for 4 × 6 stock (plus verified PNG→ZPL raster for untracked First-Class postage).
+  - **DHL Express:** compact `A6` (`105 × 148 mm`) template; requires explicit manager physical-fit validation before enabling.
+- **Non-ZPL queues** (Star TSP800II / mC-Label3, Epson ColorWorks / TM-L90 / TM-L100, Rollo, DYMO 4XL/5XL, Brother QL/TD, MUNBYN, Windows Driver):
+  - ToughShip automatically requests **carrier-native 4 × 6 PNG** labels (EasyPost, FedEx, USPS, and UPS lossless GIF→PNG) so carrier barcodes are generated directly by the carrier and printed 1:1 with `NearestNeighbor` pixel precision (no smoothing or barcode blur).
+  - Internal ToughShip labels (test labels, handling labels, retail barcode stickers, price tags, shelf labels, Label Designer, and imported PDF/PNG/JPEG labels) render losslessly to exact-DPI monochrome bitmaps for Windows GDI, Star Raster, ESC/POS Raster, or TSPL2.
 
-**Queued means accepted by the Windows spooler, not physically printed.** Check the physical label before attaching it to the package. Print and inspect all required customs/invoice PDFs separately using a suitable paper printer, then confirm the label and documents in the app. Save any downloaded PDFs privately; browser downloads and Windows spool files have their own Windows access controls.
+See [FedEx/UPS shipping notes](fedex-ups-shipping.md) and [DHL/USPS shipping notes](dhl-usps-shipping.md) for adapter details.
 
-The local helper uses the documented Windows RAW printing sequence, including Unicode printer names, pointer-sized handles, `StartDocPrinter`, `WritePrinter`, and completion calls. Carrier bytes are passed through a bounded private pipe; the app does not rewrite barcode data or send arbitrary browser-provided printer commands. [Microsoft's RAW printing sequence](https://learn.microsoft.com/en-us/windows/win32/printdocs/sending-data-directly-to-a-printer).
+---
 
-## If paper does not come out
+## Paid Order, Spooling & Reprint Safety
 
-Open the saved shipment from history. Check its tracking number, the physical printer and **Windows Settings → Bluetooth & devices → Printers & scanners → the selected ZD421 → print queue**. Check for a paused/offline queue, missing media, ribbon requirements for the actual model, or an existing pending job. Resolve the printer problem before requesting another copy.
-
-Use the saved shipment's **Reprint** action only after confirming that you checked the queue and label. If the original job is still pending, let it finish or cancel that pending job first; do not queue a second copy while it may still print. A reprint sends the already saved carrier label; it does **not** buy postage again. If part of a multi-segment carrier label printed, inspect the whole output before deciding what needs another copy.
-
-A timeout, interrupted helper or crash after printing began can leave the outcome uncertain. ShipSimple does not automatically retry. Printing an extra copy of the same tracking label does not authorize using that tracking number on another parcel.
-
-If **purchase** status is uncertain, stop and ask the manager to check the carrier account by saved job reference/tracking before creating anything else. A payment or label may already exist. Do not create a new shipment to solve a printer problem. Manager void/refund requests are separate and do not guarantee a refund; DHL cancellation may require MyDHL or carrier support.
-
-## Saved records
-
-Prepared jobs, purchase recovery information, tracking, original labels and documents are encrypted for the current Windows user under `%LOCALAPPDATA%\ShipSimple\shipments`. History summaries omit recipient addresses and label payloads. There is no automatic record deletion. Keep the encrypted index and record files together when backing them up; deleting an unresolved record is not recovery.
-
-A quote is durably reserved before its job is written. Purchasing/printing states are saved before external actions. Corrupt or interrupted records fail closed and require review instead of enabling a repeat purchase. Each encrypted record and the index are bounded to 8 MiB; unexpectedly large carrier artifacts may require carrier-account reconciliation and an IT review. Do not discard originals or assume that a save error means no carrier charge occurred.
+- Postage purchase requires a verified, unrefunded register payment and saves the original carrier label to encrypted local storage (`%LOCALAPPDATA%\ShipSimple\shipments`) **before** spooling to Windows.
+- **Native Win32 Spooling:** RAW jobs (`ZPL`, `ESC/POS`, `Star Line`, `Star Graphic`, `Star Raster`, `TSPL`) use `winspool.drv` (`OpenPrinterW`, `StartDocPrinterW` `"RAW"`, `WritePrinter`). Windows Driver jobs (`Windows GDI`) use `gdi32.dll` (`CreateDCW`, `StartDocW`, `Graphics.FromHdc`) with `NearestNeighbor` rendering and return a synchronous Windows Job ID.
+- **Queued means accepted by the Windows spooler, not physically printed.** Check the physical label before attaching it to the parcel.
+- **If paper does not come out:** Open the saved shipment in **All Shipments** and inspect **Windows Settings → Bluetooth & devices → Printers & scanners → Print queue**. Resolve any paused/offline queue, media sensor/calibration, or ribbon issue first. Use **Reprint** only after confirming the queue — reprinting sends the saved label and **never** purchases postage again.
+- A timeout or interrupted spooler response is marked uncertain and is **never** retried automatically.

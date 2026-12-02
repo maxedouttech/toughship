@@ -1,9 +1,24 @@
-/** Explain every installed queue; only proven ZD421 ZPL queues can be selected. */
-export function printerChoice(printer={}){
- const name=typeof printer.name==='string'?printer.name:'Unnamed printer';
- let reason='';
- if(printer.model!=='ZD421'||!printer.isZebra)reason='Not a Zebra ZD421';
- else if(!/\bZPL\b/i.test(printer.driverName||''))reason='Install the ZD421 ZPL driver';
- else if(![203,300].includes(printer.dpi))reason='Windows did not confirm 203 or 300 DPI';
- return {name,usable:!reason,reason,label:name+' — '+(reason||printer.dpi+' DPI · '+(printer.portName||'Windows printer'))};
+import {classifyPrinter} from './printer-hardware-core.mjs';
+
+/** Explain every installed Windows queue across Zebra, Star, Epson, Rollo, DYMO, Brother and generic hardware. */
+export function printerChoice(printer = {}) {
+  const name = typeof printer.name === 'string' && printer.name.trim() ? printer.name : 'Unnamed printer';
+  const info = classifyPrinter(printer);
+  const usable = info.labelUsable;
+  const reason = info.labelReason;
+  const dpiTag = info.dpi ? `${info.dpi} DPI` : `${info.effectiveDpi} DPI (driver scaled)`;
+  const modeTag = info.vendor === 'zebra' && info.labelProtocol === 'zpl'
+    ? dpiTag
+    : `${info.vendorName} · ${info.protocolLabel} · ${dpiTag}`;
+  const portTag = printer.portName || 'Windows printer';
+  return {
+    name,
+    usable,
+    reason,
+    vendor: info.vendor,
+    vendorName: info.vendorName,
+    labelProtocol: info.labelProtocol,
+    effectiveDpi: info.effectiveDpi,
+    label: `${name} — ${reason || `${modeTag} · ${portTag}`}`,
+  };
 }

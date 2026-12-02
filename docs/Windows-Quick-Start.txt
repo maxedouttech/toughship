@@ -40,7 +40,7 @@ Built Like a Tank. Easy as a Tap. (MIT Open Source)
    printer and correct label size/DPI. Print and inspect a real sample label
    and receipt, test this cash drawer, and test the scale with a known weight.
    A paired scale or queued print job does not prove a usable reading or print.
-   Each register keeps its own drawer and Zebra; joining does not move them.
+   Each register keeps its own cash drawer, label printer, and receipt printer; joining does not move them.
    Carrier labels, including 300-DPI output, need the matching supported
    carrier connection and printer profile. Test the actual combination.
 

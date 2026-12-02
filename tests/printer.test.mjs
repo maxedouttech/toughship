@@ -66,11 +66,17 @@ test('printer errors distinguish a failed open from a possibly queued job and ne
   assert.equal(prints, 1);
 });
 
-test('only an installed Zebra ZD421 ZPL queue with explicit resolution is accepted', async () => {
-  for (const printers of [[], [{...QUEUE, driverName: 'Generic / Text Only'}], [{...QUEUE, driverName: 'ZDesigner ZD621-203dpi ZPL'}], [{...QUEUE, driverName: 'ZDesigner ZD421 EPL'}], [{...QUEUE, driverName: 'ZDesigner ZD421 ZPL'}]]) {
+test('unsafe, virtual, generic-text, EPL, and unresolved-DPI ZPL queues are rejected before spooling', async () => {
+  for (const printers of [
+    [],
+    [{...QUEUE, driverName: 'Generic / Text Only'}],
+    [{...QUEUE, driverName: 'Microsoft Print to PDF', portName: 'PORTPROMPT:'}],
+    [{...QUEUE, driverName: 'ZDesigner ZD421 EPL'}],
+    [{...QUEUE, driverName: 'ZDesigner ZD421 ZPL'}],
+  ]) {
     const execute = runner(null, printers);
     await assert.rejects(printZpl({printerName: QUEUE.name, dataBase64: createTestLabel({dpi: 203})}, {runner: execute}), error => error.code === 'PRINTER_NOT_READY');
-    assert.equal(execute.calls.some(call => call.operation === 'print'), false);
+    assert.equal(execute.calls.some(call => call.operation === 'print' || call.operation === 'print-gdi'), false);
   }
   const execute = runner();
   await assert.rejects(printZpl({printerName: 'Unknown; arbitrary command', dataBase64: createTestLabel({dpi: 203})}, {runner: execute}), error => error.code === 'PRINTER_NOT_READY');

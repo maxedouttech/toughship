@@ -66,14 +66,14 @@ export function initDeviceCheck({api,getContext,openPrinterSetup,openDrawer,open
  }
  function zebraView(){const shipping=getContext()?.state?.shipping;return JSON.stringify([shipping?.printerName,shipping?.dpi,shipping?.verified,zebraSampleAllowed()]);}
  function zebraSample(part){
-  steps(part,['Turn on the Zebra and load 4 × 6 labels.','Print one sample. Check the border and make sure the words are easy to read.']);
+  steps(part,['Turn on the label printer and load 4 × 6 labels.','Print one sample. Check the border and make sure the words are easy to read.']);
   const confirm=button('Yes, the label printed clearly',()=>passed('zebra','Label-printer check saved on this PC.'));
   confirm.id='dc-zebra-sample-confirm';confirm.hidden=true;
   const sample=button('Print sample label',async()=>{
    if(sample.disabled||!zebraSampleAllowed())return;
    const scope=captureCounterReplyScope(getContext().state),printerView=zebraView();
    const current=()=>dialog.open&&part.isConnected&&printerView===zebraView()&&counterReplyScopeCurrent(scope,getContext()?.state,'staff');
-   sample.disabled=true;status('Sending one sample to this register’s Zebra…');
+   sample.disabled=true;status('Sending one sample to this register’s label printer…');
    try{
     const result=await api('/api/printer/sample',{confirmed:true,requestId:crypto.randomUUID()});
     if(!current())return;
@@ -81,7 +81,7 @@ export function initDeviceCheck({api,getContext,openPrinterSetup,openDrawer,open
     confirm.hidden=false;confirm.focus({preventScroll:true});
    }catch(error){
     if(!current())return;
-    status(error.ambiguous?'Check the Zebra and the Windows print queue before opening this check again.':error.message,true);
+    status(error.ambiguous?'Check the label printer and the Windows print queue before opening this check again.':error.message,true);
    }
   },true);
   sample.id='dc-zebra-sample';
@@ -96,8 +96,8 @@ export function initDeviceCheck({api,getContext,openPrinterSetup,openDrawer,open
    if(openCardSetup&&!getContext().state.practice)cardReaders();
   }else if(view==='home'){
    choice('Barcode scanner','scanner','barcode','Scan a product and check its number.','Test scanner');
-   choice('Shipping label printer','zebra','printer','Choose or test this PC’s Zebra for 4 × 6 labels.','Check label printer');
-   choice('Receipt printer','receipt','receipt','Print a short sample and check the paper.','Test receipt printer');
+   choice('Shipping label printer','zebra','printer','Choose or test this PC’s 4 × 6 label printer (Zebra, Star, Epson, Rollo, DYMO, Brother, or any Windows queue).','Check label printer');
+   choice('Receipt printer','receipt','receipt','Print a short sample on your Star, Epson, ESC/POS, or Windows receipt printer.','Test receipt printer');
    choice('Cash drawer','drawer','cash','Check the drawer by hand, then count cash if needed.','Check cash drawer');
    choice('Package scale','scale','scale','Read a live USB weight and compare it with this scale’s display. No shipment weight changes.','Test USB scale');
    if(openCardSetup&&!getContext().state.practice)cardReaders();
@@ -110,12 +110,12 @@ export function initDeviceCheck({api,getContext,openPrinterSetup,openDrawer,open
    const update=()=>{const value=input.value.trim(),valid=value.length>0&&value.length<=120&&!/[\u0000-\u001f\u007f]/u.test(value);read.textContent=valid?'Scanned number: '+value:'Waiting for your scan…';match.disabled=!valid;};input.addEventListener('input',update);input.addEventListener('keydown',event=>{event.stopPropagation();if(event.key==='Enter'){event.preventDefault();update();}});
    part.append(label,read,match,button('It did not work',()=>{input.value='';update();help(part,'Check that the scanner is plugged in. Click Scan here and try another barcode. If it still will not read, ask the person who set up this PC.');}));requestAnimationFrame(()=>{if(dialog.open&&view==='scanner')input.focus({preventScroll:true});});
   }else if(view==='zebra'){
-   intro.textContent='Shipping labels use the Zebra chosen for this PC.';
+   intro.textContent='Shipping labels use the 4 × 6 label printer chosen for this PC (Zebra, Star, Epson, Rollo, DYMO, Brother, or Windows driver).';
    const part=panel('Check your label printer','printer'),shipping=getContext().state.shipping||{},name=el('p',shipping.printerName?'Saved printer: '+shipping.printerName:'Choose a label printer in setup.','dc-device-name');
    name.id='dc-zebra-name';part.append(name);
    if(zebraSampleAllowed())zebraSample(part);
    else part.append(el('p',shipping.verified?'Ask the owner for permission to print a sample label.':'Ask the owner to choose and verify this register’s printer first.','dc-help'));
-   part.append(button('Open Zebra setup',()=>{if(!access())return;dialog.close();openPrinterSetup?.();}),el('p','Printer setup requires the owner PIN.','dc-last-check'));
+   part.append(button('Open label printer setup',()=>{if(!access())return;dialog.close();openPrinterSetup?.();}),el('p','Printer setup requires the owner PIN.','dc-last-check'));
   }else if(view==='receipt'){
    intro.textContent='Check a sample before printing a customer receipt.';const part=panel('Test your receipt printer','receipt'),paperLabel=el('label','Receipt paper','dc-field'),paper=el('select');paper.id='dc-receipt-paper';for(const[value,label]of RECEIPT_PAPER_OPTIONS)paper.append(new Option(label,value));paper.value=savedReceiptPaper(station().id);installReceiptPaperStyles();paperLabel.append(paper);paper.addEventListener('change',()=>{saveReceiptPaper(station().id,paper.value);receiptAttempt=false;confirm.disabled=true;});part.append(paperLabel,el('p',registerOnlyCopy('Receipt paper size')+' In the print window, choose the matching paper in your receipt printer’s settings.','dc-help'));steps(part,['Turn on the receipt printer and check its paper.','Choose Print test receipt below.','In the print window, choose your receipt printer and print.']);const sample=button('Print test receipt',()=>{if(!access())return;printReceipt(paper.value);receiptAttempt=true;confirm.disabled=false;},true);sample.id='dc-print-receipt';const confirm=button('Yes, the receipt printed clearly',()=>{if(receiptAttempt)passed('receipt','Receipt-printer check saved.');});confirm.id='dc-receipt-confirm';confirm.disabled=!receiptAttempt;part.append(sample,el('p','Only confirm after you can read the actual paper. Cancelling the print window is not a successful test.','dc-help'),confirm,button('No receipt came out',()=>{receiptAttempt=false;confirm.disabled=true;help(part,'Check the printer’s power, paper and connection. Try Print test receipt again and choose the correct printer. If it still will not print, ask the person who set up this PC.');}));
   }else if(view==='drawer'){

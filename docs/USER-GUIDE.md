@@ -265,7 +265,7 @@ Click **Print Sign-Off Sheet** at the top right for a crisp printable closing lo
 > **Setting up API keys for the first time?** Follow the dedicated, screenshot-illustrated **[Store Setup, API Keys & Hardware Commissioning Guide](SETUP-AND-API-KEYS.md)** for step-by-step instructions on **EasyPost API Keys**, **Stripe Terminal**, **Square Terminal**, **SMTP Email**, **Printers & Cash Drawer**, **USB Scales**, and **Encrypted Backups**.
 
 - **Store Settings (`Tools & setup → Store settings`):** Requires the Owner PIN. Search any setting with **Find a setting** (e.g. `markup`, `tax`, `logo`, `easypost`, `stripe`, `square`, `pin`, `backup`, `network`).
-- **Printers & Cash Drawer (`More ▾ → Printers & Cash Drawer`):** Assign your 4×6 thermal label printer (Zebra ZD421 / Rollo / Dymo), 80mm receipt printer, and letter paper printer, or test-kick the RJ-11 cash drawer.
+- **Printers & Cash Drawer (`More ▾ → Printers & Cash Drawer`):** Assign your 4×6 label printer (Zebra, Star mC-Label/TSP800II, Epson ColorWorks/TM-L90/TM-L100, Rollo, DYMO, Brother, MUNBYN, or any Windows printer), 80mm/58mm receipt printer (Epson ESC/POS, Star TSP100 futurePRNT Graphic Mode, Star Line/StarPRNT, or Windows Driver), and letter paper printer, or test-print and kick the RJ-11 cash drawer.
 - **Printers & Equipment (`Tools & setup → Printers & equipment`):** Run guided hardware checks for barcode scanners, USB HIDPOS scales, printers, and Stripe/Square card terminals.
 - **Screen Comfort & Accessibility:** Press `Ctrl+K` (or open **Quick Guide `F1`**) to toggle **Dark Mode**, **Large Text & Bigger Buttons**, **On-Screen Number Pad**, **Easy Mode / Compact Mode**, or **Full Screen / Popups**.
 
@@ -281,4 +281,4 @@ Click **Print Sign-Off Sheet** at the top right for a crisp printable closing lo
 ---
 
 For hardware-specific setup instructions, see:
-- [EasyPost Setup Guide](EasyPost-Setup.md) · [Square Terminal Setup](Square-Terminal.md) · [Zebra Printing](zebra-printing.md) · [UPS 300 DPI Setup](UPS-300-DPI.md) · [USB Scale Setup](Mettler-USB-Scale.md) · [Two-Register Network Plan](Two-Register-Plan.md) · [Automatic Store Backup & Failover](Automatic-Store-Backup.md) · [Deployment Readiness Checklist](Deployment-Readiness-Checklist.md)
+- [EasyPost Setup Guide](EasyPost-Setup.md) · [Square Terminal Setup](Square-Terminal.md) · [Label, Receipt & Cash Drawer Printing](zebra-printing.md) · [UPS 300 DPI Setup](UPS-300-DPI.md) · [USB Scale Setup](Mettler-USB-Scale.md) · [Two-Register Network Plan](Two-Register-Plan.md) · [Automatic Store Backup & Failover](Automatic-Store-Backup.md) · [Deployment Readiness Checklist](Deployment-Readiness-Checklist.md)

@@ -157,15 +157,26 @@ ToughShip can email receipts, invoices, tracking numbers, and package arrival al
 
 ## 7. Printers, Cash Drawer & USB Scale Setup
 
+ToughShip auto-detects and supports **Zebra**, **Star Micronics**, **Epson**, **Rollo**, **DYMO**, **Brother**, **MUNBYN**, **Bixolon**, **TSC**, **Honeywell**, and any standard physical Windows printer.
+
 Open **More ▾ → Printers & Cash Drawer** to assign each physical printer connected to this Windows PC:
 
 ![Printers & Cash Drawer Routing](images/21-printer-routing.png)
 
-1. **Shipping Label Printer (4×6):** Select your **Zebra ZD421** (or Rollo / Dymo 4×6 thermal queue).
-   - For Zebra 203 DPI / 300 DPI ZPL configuration, also verify **Store settings → Shipping → Zebra label printer** and print 1 setup test label.
-2. **Receipt Printer (80mm Roll):** Select your 80mm thermal receipt printer (e.g. Epson TM-T88, Star TSP100).
-   - Check **Automatically open the cash drawer after every Cash sale** if your cash drawer plugs into the receipt printer's RJ-11 kick port.
-   - Choose the **Cash drawer cable plug** (default *Standard plug* works for most Epson/Star/Posiflex drawers) and click **Open Cash Drawer Now** + **Print Test Receipt** to verify.
+1. **Label Printer (4×6 / Stickers):** Select your physical thermal or color label printer:
+   - **Zebra (ZPL):** ZD421, ZD621, ZD220, ZD420, GK420, GX420, ZP450, ZT series — auto-uses **ZPL Direct** (unchanged carrier ZPL at 203 or 300 DPI).
+   - **Star Micronics:** TSP800II / TSP847II (4×6 shipping), TSP700II, mC-Label3, mC-Label2 — auto-uses **Windows Driver** (carrier-native 4×6 PNGs) with optional **Star Raster** RAW mode.
+   - **Epson:** ColorWorks (CW-C4000 / C6000 / C6500 / C8000 / TM-C3500 / TM-C7500 — Windows Driver or ZPL II emulation), TM-L90 / TM-L100 (Windows Driver or **ESC/POS Raster** die-cut/black-mark feed), LabelWorks.
+   - **Other 4×6 & Barcode Printers:** Rollo (X1038 / X1040), DYMO LabelWriter 4XL / 5XL, Brother QL-1100 / QL-1110NWB / TD-4D, MUNBYN, JADENS, Bixolon, TSC, Honeywell, SATO, Citizen, or any physical Windows printer — auto-uses **Windows Driver** (with optional **ZPL** or **TSPL** RAW modes).
+   - Click **Print Test 4×6 Label** right from **Printers & Cash Drawer**, and confirm physical test acceptance in **Store settings → Shipping → Automatic label printing**.
+2. **Receipt Printer (80mm / 58mm Roll):** Select your thermal or impact receipt printer:
+   - **Epson:** TM-T88 (V/VI/VII), TM-T20 (II/III), TM-m30 (II/III), TM-m10 (58mm), TM-U220, TM-L90, TM-L100 — auto-uses **ESC/POS** with automatic paper width detection.
+   - **Star Micronics:**
+     - **TSP100 / TSP143 / TSP143III (futurePRNT):** auto-uses **Star Graphic Mode** (native raster receipts with auto-cut and drawer kick — no DIP switches needed).
+     - **TSP143IV, TSP650II, TSP700II, TSP800II, mC-Print2 (58mm), mC-Print3 (80mm), mPOP (58mm + built-in drawer), SP700:** auto-uses **Star Line / StarPRNT**.
+     - **BSC10** or Star printers switched to ESC/POS emulation: select **ESC/POS** (or auto-detected for BSC10).
+   - **Any Other Printer:** Bixolon, Citizen, Posiflex, SNBC, MUNBYN, Rongta, Xprinter auto-use **ESC/POS**; any standard Windows printer can use **Windows Driver (Universal)**.
+   - Check **Automatically open the cash drawer after every Cash sale** if your cash drawer plugs into the receipt printer's RJ-11/RJ-12 port. ToughShip automatically sends the right vendor drawer pulse (**ESC/POS `ESC p`** for Epson/standard or **Star `BEL`/`SUB`** for Star Micronics) with manual Pin 2 / Pin 5 and protocol overrides available. Click **Open Cash Drawer Now** + **Print Test Receipt** to verify.
 3. **Regular Paper Printer (Letter):** Select your standard laser/inkjet printer for end-of-day carrier manifests, customer quote sheets, commercial invoices, Form 1583 drafts, and Z-Reports.
 4. Click **Save Printer Choices**.
 5. **USB Scale & Barcode Scanner:** Open **Tools & setup → Printers & equipment** to test live readings from a compatible USB HIDPOS scale (Mettler Toledo, Fairbanks, DYMO/Brecknell) and confirm barcode scanner input.

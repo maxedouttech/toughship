@@ -1,11 +1,26 @@
-// ToughShip 3.0 3-Printer Auto-Routing & Cash Drawer Kick UI
+// ToughShip Universal Multi-Vendor Printer Routing & Cash Drawer UI
+// Supports Zebra, Star Micronics, Epson, Rollo, DYMO, Brother, MUNBYN, and any Windows printer.
 import {icon} from './counter-icons.mjs';
+import {classifyPrinter} from './printer-hardware-core.mjs';
 
 function el(tag, text, cls) {
   const n = document.createElement(tag);
   if (text !== undefined) n.textContent = String(text);
   if (cls) n.className = cls;
   return n;
+}
+
+function makeSelectField(id, labelText, options) {
+  const label = el('label', labelText);
+  const select = el('select');
+  select.id = id;
+  for (const [val, txt] of options) {
+    const opt = el('option', txt);
+    opt.value = val;
+    select.append(opt);
+  }
+  label.append(select);
+  return {label, select};
 }
 
 export function initPrinterRoutingUI({api, getContext, openManager, announce} = {}) {
@@ -44,39 +59,93 @@ export function initPrinterRoutingUI({api, getContext, openManager, announce} = 
     const select = el('select');
     select.id = id;
     label.append(select);
-    card.append(h, p, label);
-    return {card, select};
+    const badge = el('div', '', 'pr-badge');
+    badge.hidden = true;
+    card.append(h, p, label, badge);
+    return {card, select, badge};
   }
 
-  const slot4x6 = makeSlot('pr-slot-4x6', 'Shipping Label Printer (4×6)', 'label', 'Prints 4×6 sticky shipping labels, shelf stickers, and barcode tags.');
-  const slot80mm = makeSlot('pr-slot-80mm', 'Receipt Printer (80mm Roll)', 'receipt', 'Prints paper roll sales receipts and pops open the cash drawer.');
-  const slotLetter = makeSlot('pr-slot-letter', 'Regular Paper Printer (Letter)', 'document', 'Prints full-page manifests, invoices, quotes, and end-of-day reports.');
+  const slot4x6 = makeSlot(
+    'pr-slot-4x6',
+    'Label Printer (4×6 / Stickers)',
+    'label',
+    'Zebra, Star (mC-Label / TSP700 / TSP800), Epson (ColorWorks / TM-L90 / TM-L100), Rollo, DYMO, Brother, or any thermal/label queue.'
+  );
+  const labelModeField = makeSelectField('pr-label-protocol', 'Label Print Mode', [
+    ['auto', 'Auto-detect (Recommended)'],
+    ['zpl', 'ZPL Direct (Zebra & ZPL emulation)'],
+    ['windows-gdi', 'Windows Driver (Star, Epson, Rollo, DYMO, Brother, Any)'],
+    ['star-raster', 'Star Raster (TSP800II / TSP700II / mC-Label RAW)'],
+    ['escpos-raster', 'ESC/POS Raster (Epson TM-L90 / TM-L100 RAW)'],
+    ['tspl', 'TSPL Direct (Rollo / TSC / MUNBYN RAW)'],
+  ]);
+  const labelActions = el('div', undefined, 'pr-card-actions');
+  const testLabelBtn = el('button', undefined, 'secondary-button');
+  testLabelBtn.type = 'button';
+  testLabelBtn.id = 'pr-test-label';
+  testLabelBtn.append(icon('label', 17), el('span', 'Print Test 4×6 Label'));
+  labelActions.append(testLabelBtn);
+  slot4x6.card.append(labelModeField.label, labelActions);
+
+  const slot80mm = makeSlot(
+    'pr-slot-80mm',
+    'Receipt Printer (80mm / 58mm Roll)',
+    'receipt',
+    'Epson (TM-T88 / TM-T20 / TM-m30 / TM-U220 / TM-L90), Star (TSP100 / TSP143 / TSP650 / mC-Print / mPOP), ESC/POS, or any Windows printer.'
+  );
+  const receiptSub = el('div', undefined, 'pr-subgrid');
+  const receiptModeField = makeSelectField('pr-receipt-protocol', 'Receipt Command Mode', [
+    ['auto', 'Auto-detect (Recommended)'],
+    ['escpos', 'ESC/POS (Epson & standard thermal)'],
+    ['star-line', 'Star Line / StarPRNT (TSP650 / 700 / 800 / 143IV / mC-Print / mPOP)'],
+    ['star-graphic', 'Star Graphic (TSP100 / TSP143 futurePRNT)'],
+    ['windows-gdi', 'Windows Driver (Universal — any printer)'],
+  ]);
+  const receiptWidthField = makeSelectField('pr-receipt-width', 'Receipt Paper Roll Width', [
+    ['auto', 'Auto-detect width'],
+    ['80mm', '80 mm wide roll (standard)'],
+    ['58mm', '58 mm narrow roll (compact / mPOP / mC-Print2)'],
+  ]);
+  receiptSub.append(receiptModeField.label, receiptWidthField.label);
+  slot80mm.card.append(receiptSub);
+
+  const slotLetter = makeSlot(
+    'pr-slot-letter',
+    'Regular Paper Printer (Letter)',
+    'document',
+    'Prints full-page carrier manifests, commercial invoices, customer quotes, Form 1583 drafts, and end-of-day Z-Reports.'
+  );
   grid.append(slot4x6.card, slot80mm.card, slotLetter.card);
 
   const drawerBox = el('section', undefined, 'pr-drawer-box');
-  const drawerLeft = el('div');
+  const drawerLeft = el('div', undefined, 'pr-drawer-controls');
   const autoKickLabel = el('label', undefined, 'checkbox-label');
   const autoKickInput = el('input');
   autoKickInput.type = 'checkbox';
   autoKickInput.id = 'pr-auto-kick';
   autoKickLabel.append(autoKickInput, el('span', 'Automatically open the cash drawer after every Cash sale'));
-  const pinLabel = el('label', 'Cash drawer cable plug');
-  const pinSelect = el('select');
-  pinSelect.id = 'pr-drawer-pin';
-  for (const [val, txt] of [['0', 'Standard plug (most cash drawers)'], ['1', 'Alternate plug (second drawer)']]) {
-    const opt = el('option', txt);
-    opt.value = val;
-    pinSelect.append(opt);
-  }
-  pinLabel.append(pinSelect);
-  drawerLeft.append(autoKickLabel, pinLabel);
+
+  const drawerRow = el('div', undefined, 'pr-drawer-row');
+  const pinField = makeSelectField('pr-drawer-pin', 'Cash drawer cable plug', [
+    ['0', 'Standard plug — Pin 2 (Epson / Star / most drawers)'],
+    ['1', 'Alternate plug — Pin 5 (second drawer)'],
+  ]);
+  const drawerProtoField = makeSelectField('pr-drawer-protocol', 'Cash drawer kick signal', [
+    ['auto', 'Auto-detect from receipt printer'],
+    ['escpos', 'ESC/POS pulse (Epson & standard)'],
+    ['star', 'Star Micronics pulse (BEL / SUB)'],
+  ]);
+  drawerRow.append(pinField.label, drawerProtoField.label);
+  drawerLeft.append(autoKickLabel, drawerRow);
 
   const drawerButtons = el('div', undefined, 'pr-actions');
   const kickBtn = el('button', undefined, 'secondary-button');
   kickBtn.type = 'button';
+  kickBtn.id = 'pr-kick-drawer';
   kickBtn.append(icon('cash', 18), el('span', 'Open Cash Drawer Now'));
   const test80Btn = el('button', undefined, 'secondary-button');
   test80Btn.type = 'button';
+  test80Btn.id = 'pr-test-receipt';
   test80Btn.append(icon('receipt', 18), el('span', 'Print Test Receipt'));
   drawerButtons.append(kickBtn, test80Btn);
   drawerBox.append(drawerLeft, drawerButtons);
@@ -94,12 +163,58 @@ export function initPrinterRoutingUI({api, getContext, openManager, announce} = 
   dialog.append(head, body);
   document.body.append(dialog);
 
+  let detectedPrinters = [];
+
   function setStatus(msg, isError = false) {
     statusEl.textContent = msg;
     statusEl.classList.toggle('is-err', isError);
   }
 
-  function populateSelect(select, printers, selectedValue) {
+  function optionTag(p, slotKind) {
+    const info = classifyPrinter(p);
+    if (info.isVirtual) return `${p.name} (Virtual)`;
+    if (slotKind === 'label') {
+      const dpiText = info.dpi ? `${info.dpi} DPI` : `${info.effectiveDpi} DPI`;
+      return `${p.name} (${info.vendorName} · ${info.protocolLabel} · ${dpiText})`;
+    }
+    if (slotKind === 'receipt') {
+      return `${p.name} (${info.vendorName} · ${info.receiptProtocolLabel} · ${info.receiptPaperWidth})`;
+    }
+    return `${p.name}${info.vendor !== 'generic' ? ` (${info.vendorName})` : ''}`;
+  }
+
+  function updateBadges() {
+    const labelP = detectedPrinters.find(p => p.name === slot4x6.select.value);
+    if (labelP) {
+      const info = classifyPrinter(labelP);
+      const modelStr = info.model ? ` ${info.model}` : '';
+      slot4x6.badge.textContent = `Detected: ${info.vendorName}${modelStr} · ${info.protocolLabel}`;
+      slot4x6.badge.hidden = false;
+    } else {
+      slot4x6.badge.hidden = true;
+    }
+
+    const receiptP = detectedPrinters.find(p => p.name === slot80mm.select.value);
+    if (receiptP) {
+      const info = classifyPrinter(receiptP);
+      const modelStr = info.model ? ` ${info.model}` : '';
+      slot80mm.badge.textContent = `Detected: ${info.vendorName}${modelStr} · ${info.receiptProtocolLabel} · ${info.receiptPaperWidth}`;
+      slot80mm.badge.hidden = false;
+    } else {
+      slot80mm.badge.hidden = true;
+    }
+
+    const letterP = detectedPrinters.find(p => p.name === slotLetter.select.value);
+    if (letterP) {
+      const info = classifyPrinter(letterP);
+      slotLetter.badge.textContent = `Detected: ${info.vendorName}${info.model ? ' ' + info.model : ''}`;
+      slotLetter.badge.hidden = false;
+    } else {
+      slotLetter.badge.hidden = true;
+    }
+  }
+
+  function populateSelect(select, printers, selectedValue, slotKind) {
     select.replaceChildren();
     const noneOpt = el('option', 'Browser print dialog (not assigned)');
     noneOpt.value = '';
@@ -108,7 +223,7 @@ export function initPrinterRoutingUI({api, getContext, openManager, announce} = 
     for (const p of printers) {
       if (!p?.name || seen.has(p.name)) continue;
       seen.add(p.name);
-      const opt = el('option', p.name + (p.isZebra ? ' (Zebra ZPL)' : ''));
+      const opt = el('option', optionTag(p, slotKind));
       opt.value = p.name;
       select.append(opt);
     }
@@ -120,19 +235,29 @@ export function initPrinterRoutingUI({api, getContext, openManager, announce} = 
     select.value = selectedValue || '';
   }
 
+  slot4x6.select.addEventListener('change', updateBadges);
+  slot80mm.select.addEventListener('change', updateBadges);
+  slotLetter.select.addEventListener('change', updateBadges);
+
   async function load() {
     setStatus('Loading installed Windows printers…');
     try {
       const data = await api('/api/printer-routing', undefined, 'GET');
       const printers = Array.isArray(data?.printers) ? data.printers : [];
+      detectedPrinters = printers;
       const routing = data?.routing || {};
-      populateSelect(slot4x6.select, printers, routing.label4x6);
-      populateSelect(slot80mm.select, printers, routing.receipt80mm);
-      populateSelect(slotLetter.select, printers, routing.letterLaser);
+      populateSelect(slot4x6.select, printers, routing.label4x6, 'label');
+      populateSelect(slot80mm.select, printers, routing.receipt80mm, 'receipt');
+      populateSelect(slotLetter.select, printers, routing.letterLaser, 'letter');
+      labelModeField.select.value = routing.labelProtocol || 'auto';
+      receiptModeField.select.value = routing.receiptProtocol || 'auto';
+      receiptWidthField.select.value = routing.receiptPaperWidth || 'auto';
+      drawerProtoField.select.value = routing.drawerProtocol || 'auto';
       autoKickInput.checked = routing.autoKickDrawerOnCash === true;
-      pinSelect.value = routing.cashDrawerPin === 1 ? '1' : '0';
+      pinField.select.value = routing.cashDrawerPin === 1 ? '1' : '0';
+      updateBadges();
       setStatus(printers.length
-        ? `${printers.length} Windows printer${printers.length === 1 ? '' : 's'} detected. Owner PIN is required to save changes.`
+        ? `${printers.length} Windows printer${printers.length === 1 ? '' : 's'} detected (Zebra, Star, Epson & universal drivers supported). Owner PIN is required to save.`
         : 'No local Windows printers detected yet. You can still configure browser print fallback.');
     } catch (error) {
       setStatus(error.message || 'Could not load printer routing.', true);
@@ -148,30 +273,56 @@ export function initPrinterRoutingUI({api, getContext, openManager, announce} = 
       openManager?.();
       return;
     }
-    setStatus('Saving 3-printer routing…');
+    setStatus('Saving printer & hardware routing…');
     try {
       await api('/api/printer-routing', {
         label4x6: slot4x6.select.value,
+        labelProtocol: labelModeField.select.value,
         receipt80mm: slot80mm.select.value,
+        receiptProtocol: receiptModeField.select.value,
+        receiptPaperWidth: receiptWidthField.select.value,
+        drawerProtocol: drawerProtoField.select.value,
         letterLaser: slotLetter.select.value,
         autoKickDrawerOnCash: autoKickInput.checked,
-        cashDrawerPin: Number(pinSelect.value) === 1 ? 1 : 0,
+        cashDrawerPin: Number(pinField.select.value) === 1 ? 1 : 0,
       });
-      setStatus('Saved! ToughShip will route labels, receipts, and documents automatically.');
-      announce?.('3-printer routing saved.');
+      setStatus('Saved! ToughShip will auto-route labels, receipts, and cash drawer pulses to your hardware.');
+      announce?.('Printer & hardware routing saved.');
     } catch (error) {
       setStatus(error.message || 'Could not save printer routing.', true);
     }
   });
 
+  testLabelBtn.addEventListener('click', async () => {
+    const unlocked = getContext?.()?.state?.manager?.unlocked === true;
+    if (!unlocked) {
+      setStatus('Unlock Owner settings first to print a test label.', true);
+      openManager?.();
+      return;
+    }
+    setStatus('Printing 4×6 test label (no postage)…');
+    try {
+      const res = await api('/api/printer-routing/test-label', {
+        printerName: slot4x6.select.value,
+        labelProtocol: labelModeField.select.value,
+      });
+      setStatus(`Test label queued on ${res.printerName} via ${res.labelProtocol} at ${res.dpi} DPI (Job #${res.windowsJobId}).`);
+      announce?.('Test label queued.');
+    } catch (error) {
+      setStatus(error.message || 'Could not print test label.', true);
+    }
+  });
+
   kickBtn.addEventListener('click', async () => {
-    setStatus('Sending ESC/POS cash drawer kick pulse…');
+    setStatus('Sending cash drawer kick signal…');
     try {
       const res = await api('/api/printer-routing/kick-drawer', {
         printerName: slot80mm.select.value,
-        cashDrawerPin: Number(pinSelect.value) === 1 ? 1 : 0,
+        receiptProtocol: receiptModeField.select.value,
+        drawerProtocol: drawerProtoField.select.value,
+        cashDrawerPin: Number(pinField.select.value) === 1 ? 1 : 0,
       });
-      setStatus(`Cash drawer kick sent to ${res.printerName} (Job #${res.windowsJobId}).`);
+      setStatus(`Cash drawer kick (${res.drawerProtocol}, Pin ${res.pin === 1 ? '5' : '2'}) sent to ${res.printerName} (Job #${res.windowsJobId}).`);
       announce?.('Cash drawer opened.');
     } catch (error) {
       setStatus(error.message || 'Could not kick cash drawer.', true);
@@ -179,13 +330,17 @@ export function initPrinterRoutingUI({api, getContext, openManager, announce} = 
   });
 
   test80Btn.addEventListener('click', async () => {
-    setStatus('Printing 80mm thermal test receipt…');
+    setStatus('Printing thermal test receipt…');
     try {
       const res = await api('/api/printer-routing/test-receipt', {
         printerName: slot80mm.select.value,
+        receiptProtocol: receiptModeField.select.value,
+        receiptPaperWidth: receiptWidthField.select.value,
+        drawerProtocol: drawerProtoField.select.value,
+        cashDrawerPin: Number(pinField.select.value) === 1 ? 1 : 0,
         kickDrawer: autoKickInput.checked,
       });
-      setStatus(`80mm test receipt queued on ${res.printerName} (Job #${res.windowsJobId}).`);
+      setStatus(`Test receipt (${res.paperWidth} · ${res.protocol}) queued on ${res.printerName} (Job #${res.windowsJobId}).`);
     } catch (error) {
       setStatus(error.message || 'Could not print test receipt.', true);
     }

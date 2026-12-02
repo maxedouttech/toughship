@@ -1,7 +1,7 @@
 @media screen {
   #printer-routing-dialog {
-    width: min(860px, calc(100vw - 24px));
-    max-width: 860px;
+    width: min(940px, calc(100vw - 24px));
+    max-width: 940px;
     padding: 0;
     border-radius: 18px;
     background: var(--ui-bg, #f8fafc);
@@ -31,7 +31,7 @@
   }
   #printer-routing-dialog .pr-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 14px;
   }
   #printer-routing-dialog .pr-card {
@@ -56,6 +56,32 @@
     color: var(--ui-muted, #475569);
     line-height: 1.45;
   }
+  #printer-routing-dialog .pr-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--ui-bg, #f1f5f9);
+    color: var(--ui-text, #1e293b);
+    border: 1px solid var(--ui-border, #cbd5e1);
+    width: fit-content;
+    max-width: 100%;
+  }
+  #printer-routing-dialog .pr-subgrid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  #printer-routing-dialog .pr-card-actions {
+    margin-top: auto;
+    padding-top: 4px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
   #printer-routing-dialog .pr-drawer-box {
     background: var(--ui-surface, #ffffff);
     border: 1px solid var(--ui-border, #d8e1e8);
@@ -66,6 +92,16 @@
     justify-content: space-between;
     gap: 16px;
     flex-wrap: wrap;
+  }
+  #printer-routing-dialog .pr-drawer-controls {
+    display: grid;
+    gap: 10px;
+    flex: 1 1 320px;
+  }
+  #printer-routing-dialog .pr-drawer-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
   }
   #printer-routing-dialog .pr-actions {
     display: flex;

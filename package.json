@@ -8,10 +8,10 @@
   "homepage": "https://www.toughship.io",
   "repository": {
     "type": "git",
-    "url": "https://github.com/maxedouttech/shipsimple-counter.git"
+    "url": "https://github.com/maxedouttech/toughship.git"
   },
   "bugs": {
-    "url": "https://github.com/maxedouttech/shipsimple-counter/issues"
+    "url": "https://github.com/maxedouttech/toughship/issues"
   },
   "keywords": [
     "toughship",
@@ -23,6 +23,10 @@
     "stripe-terminal",
     "square-terminal",
     "zebra-zpl",
+    "star-micronics",
+    "epson",
+    "esc-pos",
+    "thermal-printing",
     "mailboxes",
     "cmra",
     "windows",
