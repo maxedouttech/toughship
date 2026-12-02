@@ -2,7 +2,7 @@
 
 This guide walks store owners step-by-step through configuring **Store Settings**, connecting **API keys** (**EasyPost**, **Stripe Terminal**, **Square Terminal**, and **SMTP Email**), routing **printers & cash drawers**, and setting up **encrypted backups** before taking your first live customer.
 
-> **How ToughShip protects your keys:** Every saved API key, access token, and SMTP password is encrypted locally on your Windows PC using **Windows DPAPI** under `%LOCALAPPDATA%\\ShipSimple`. Keys are never written to browser `localStorage`, never exposed in session responses, and never sent to any ToughShip cloud server.
+> **How ToughShip protects your keys:** Every saved API key, access token, and SMTP password is encrypted locally on your Windows PC using **Windows DPAPI** under `%LOCALAPPDATA%\ShipSimple`. Keys are never written to browser `localStorage`, never exposed in session responses, and never sent to any ToughShip cloud server.
 
 ---
 
@@ -16,7 +16,8 @@ This guide walks store owners step-by-step through configuring **Store Settings*
 6. [Customer Email (SMTP) Setup](#6-customer-email-smtp-setup)
 7. [Printers, Cash Drawer & USB Scale Setup](#7-printers-cash-drawer--usb-scale-setup)
 8. [Automated Encrypted Backups & Second Register Setup](#8-automated-encrypted-backups--second-register-setup)
-9. [Pre-Launch Owner Commissioning Checklist](#9-pre-launch-owner-commissioning-checklist)
+9. [Closing ToughShip Cleanly & One-Click Updates (OTA)](#9-closing-toughship-cleanly--one-click-updates-ota)
+10. [Pre-Launch Owner Commissioning Checklist](#10-pre-launch-owner-commissioning-checklist)
 
 ---
 
@@ -65,7 +66,7 @@ Connecting **EasyPost** lets ToughShip pull live multi-carrier rates and print 4
 2. In ToughShip, go to **Store settings → Shipping → Automatic shipping rates & labels** and click **Open Test mode** (or search `test rates` in Store settings).
 3. Paste your **Test API Key** and click **Get test rates**.
    - ToughShip quotes a sample 1 lb box and shows carrier cost, store markup, and customer total.
-4. Pick a service, load **4 × 6 inch** thermal stock in your Zebra printer, and click **Print one test label**.
+4. Pick a service, load **4 × 6 inch** thermal stock in your label printer (Zebra, Star, Epson, Rollo, DYMO, Brother, or any Windows label printer), and click **Print one test label**.
    - Confirm the physical label prints cleanly and reads **`TEST ONLY – NOT POSTAGE`**. No real postage is purchased and no money moves.
 
 ### Step B: Connect Your Live EasyPost Production Key
@@ -200,13 +201,22 @@ Open **Quick Jump (`Ctrl+K`) → Back up store records** (or **Store settings �
 1. On your **Main Register PC**, open **Store settings → Staff & equipment → Add or rename registers**.
 2. Click **Create connection file** and copy the small connection file onto a USB drive.
 3. On **Register 2**, install ToughShip, choose **This PC joins an existing store** during setup, and open the connection file.
-   - Inventory, customers, mailboxes, and reports stay synced automatically while each register keeps its own cash drawer, Zebra printer, and card terminal.
+   - Inventory, customers, mailboxes, and reports stay synced automatically while each register keeps its own cash drawer, label/receipt printers, and card terminal.
 
 *Full network & failover docs:* [Two-Register-Plan.md](Two-Register-Plan.md) · [Automatic-Store-Backup.md](Automatic-Store-Backup.md)
 
 ---
 
-## 9. Pre-Launch Owner Commissioning Checklist
+## 9. Closing ToughShip Cleanly & One-Click Updates (OTA)
+
+- **Closing ToughShip:** When you close the last ToughShip window (`×`), both the window and its local background server shut down cleanly within a few seconds — nothing is left running in the background. If you prefer ToughShip to stay ready in the Windows System Tray (or launch on Windows boot), right-click the ToughShip tray icon and enable **Keep running in tray when window closes** or **Start with Windows**. Multi-register host PCs automatically stay active in the tray while serving other registers.
+- **One-Click Software Updates:** ToughShip checks [GitHub Releases](https://github.com/maxedouttech/toughship/releases) automatically and shows an **`↑ Update vX.Y.Z`** pill at the top whenever a new release is ready (you can also check manually under **More tools → Check for updates**, **Store settings → Software updates (OTA)**, or **Tray icon → Check for Updates…**). Clicking **Download & Install** verifies the SHA-256 checksum, closes ToughShip cleanly, updates the app in place without touching `%LOCALAPPDATA%\ShipSimple`, and reopens automatically.
+
+*Full update details:* [App-Updates.md](App-Updates.md)
+
+---
+
+## 10. Pre-Launch Owner Commissioning Checklist
 
 Before serving your first paying customer, verify each item on your actual counter PC:
 
@@ -215,8 +225,9 @@ Before serving your first paying customer, verify each item on your actual count
 - [ ] EasyPost Test label printed cleanly on 4×6 stock (`TEST ONLY – NOT POSTAGE`), then Live Production API key + `ca_...` carrier accounts saved and verified with 1 real label (voided after inspection).
 - [ ] Active EasyPost shipping services reviewed via **Add / Remove Services** on Prices & Payment.
 - [ ] Stripe Terminal or Square Terminal connected and verified with a live $1.00 test (and refunded).
-- [ ] 80mm receipt printer prints cleanly and RJ-11 cash drawer kicks open on cash sale.
+- [ ] Thermal receipt printer (`80mm` or `58mm` — Epson, Star, ESC/POS, or Windows Driver) prints cleanly and RJ-11 cash drawer kicks open on cash sale.
 - [ ] USB scale and barcode scanner verified in **Printers & equipment**.
 - [ ] *(Optional)* SMTP email tested and customer notification templates reviewed.
 - [ ] *(Optional)* Monitor 2 Customer Display and Walk-In Kiosk QR tent card checked.
 - [ ] First encrypted backup saved to an external USB drive or cloud-synced folder and passphrase stored safely offsite.
+- [ ] Closing ToughShip (`×`) verified clean and **Software updates (OTA)** check confirmed working.

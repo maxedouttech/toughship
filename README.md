@@ -98,6 +98,7 @@
 3. ToughShip opens at `http://127.0.0.1:4173/` and walks you through the illustrated **Setup Guide** (store info, owner PIN, staff PINs, tax rules, and optional EasyPost / hardware setup).
 
 > **Prefer a portable ZIP?** Extract **`ToughShip-Windows-v1.0.0.zip`** into a permanent folder (e.g., `C:\ToughShip`) and double-click **`ToughShip.exe`**.  
+> **Closing & 1-Click Updates:** Closing the last ToughShip window exits both the app and its local server cleanly (with an optional system-tray toggle if you want it running in the background). When a new release is published, ToughShip shows an **`↑ Update`** pill at the top to download, verify SHA-256, and install silently in one click without touching your store data. See [App Updates & Clean Exit](docs/App-Updates.md).  
 > **Questions or store onboarding help?** Email **[max@maxedout.tech](mailto:max@maxedout.tech)**.
 
 ### Option 2: Run & Test from Source
@@ -121,10 +122,10 @@ On Windows with a staged Node runtime in `runtime/node.exe`:
 powershell -ExecutionPolicy Bypass -File scripts\release\build-local-release.ps1 -InstallRoot .. -IncludeDemo
 ```
 
-To also compile a single `ToughShip-Setup-3.7.0.exe` installer (requires [Inno Setup 6](https://jrsoftware.org/isinfo.php)):
+To also compile a single `ToughShip-Setup-v1.0.0.exe` installer (requires [Inno Setup 6](https://jrsoftware.org/isinfo.php)):
 
 ```powershell
-iscc /DAppVersion=3.7.0 windows\installer\ShipSimple.iss
+iscc /DAppVersion=3.7.0 /DOutputName=ToughShip-Setup-v1.0.0 windows\installer\ShipSimple.iss
 ```
 
 ---
@@ -147,7 +148,7 @@ iscc /DAppVersion=3.7.0 windows\installer\ShipSimple.iss
 ## Setup & Hardware Guides
 
 - **Full Illustrated Manuals:** **[User & Store Operations Guide](docs/USER-GUIDE.md)** · **[Store Setup, API Keys & Hardware Guide](docs/SETUP-AND-API-KEYS.md)**
-- **Installation & Daily Use:** [Windows Quick Start](docs/Windows-Quick-Start.txt) · [Counter Staff Guide](docs/Counter-Staff-Guide.txt) · [Deployment Readiness Checklist](docs/Deployment-Readiness-Checklist.md)
+- **Installation, Updates & Daily Use:** [Windows Quick Start](docs/Windows-Quick-Start.txt) · [Counter Staff Guide](docs/Counter-Staff-Guide.txt) · [Software Updates & Clean Exit](docs/App-Updates.md) · [Deployment Readiness Checklist](docs/Deployment-Readiness-Checklist.md)
 - **Carriers & Payments:** [EasyPost Setup](docs/EasyPost-Setup.md) · [Square Terminal Setup](docs/Square-Terminal.md) · [Multi-Box Carriers](docs/multi-box-carriers.md)
 - **Hardware:** [Label, Receipt & Cash Drawer Printing (Zebra, Star, Epson & Universal)](docs/zebra-printing.md) · [UPS 300 DPI Setup](docs/UPS-300-DPI.md) · [USB Scale Setup](docs/Mettler-USB-Scale.md)
 - **Multi-Register & Continuity:** [Two-Register Plan](docs/Two-Register-Plan.md) · [Automatic Store Backup & Failover](docs/Automatic-Store-Backup.md) · [Unattended Windows Host](docs/Unattended-Windows-Host.md)

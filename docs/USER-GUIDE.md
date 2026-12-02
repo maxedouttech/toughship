@@ -23,6 +23,7 @@ Welcome to the complete, step-by-step manual for running a pack-and-ship store w
 8. [Walk-In Customer Kiosk & Monitor 2 Customer Display](#8-walk-in-customer-kiosk--monitor-2-customer-display)
 9. [Closing the Store (End-of-Day Checklist & Backups)](#9-closing-the-store-end-of-day-checklist--backups)
 10. [Owner Settings, Hardware & Troubleshooting](#10-owner-settings-hardware--troubleshooting)
+    - [Closing ToughShip & One-Click Updates (OTA)](#closing-toughship--one-click-updates-ota)
 
 ---
 
@@ -281,8 +282,9 @@ Click **Print Sign-Off Sheet** at the top right for a crisp printable closing lo
 | **Label print or payment is interrupted** | Do **not** ring the customer up a second time blindly. Open **All Shipments** or **Register → Saved sales** first, verify whether the sale/label was already saved, and use **Reprint** (reprinting never buys postage twice). |
 | **Need to check carrier overcharges** | Export your weekly UPS or FedEx billing CSV and upload it under **More ▾ → Check Carrier Bills** to flag unexpected DIM, Additional Handling, or Residential surcharges. |
 | **Moving to a new Windows PC** | Run a fresh encrypted backup under **Store settings → Backups & restore**, copy the backup file and `.sha256` sidecar to the new PC, install ToughShip, and restore using your backup passphrase. |
+| **Installing a new ToughShip update** | Click the **`↑ Update vX.Y.Z`** pill at the top (or open **More tools → Check for updates** / **Tray icon → Check for Updates…**). ToughShip verifies SHA-256, closes cleanly, updates in place without touching your store data, and reopens automatically. |
 
 ---
 
-For hardware-specific setup instructions, see:
-- [EasyPost Setup Guide](EasyPost-Setup.md) · [Square Terminal Setup](Square-Terminal.md) · [Label, Receipt & Cash Drawer Printing](zebra-printing.md) · [UPS 300 DPI Setup](UPS-300-DPI.md) · [USB Scale Setup](Mettler-USB-Scale.md) · [Two-Register Network Plan](Two-Register-Plan.md) · [Automatic Store Backup & Failover](Automatic-Store-Backup.md) · [Deployment Readiness Checklist](Deployment-Readiness-Checklist.md)
+For hardware-specific setup and update instructions, see:
+- [EasyPost Setup Guide](EasyPost-Setup.md) · [Square Terminal Setup](Square-Terminal.md) · [Label, Receipt & Cash Drawer Printing](zebra-printing.md) · [UPS 300 DPI Setup](UPS-300-DPI.md) · [USB Scale Setup](Mettler-USB-Scale.md) · [Software Updates & Clean Exit](App-Updates.md) · [Two-Register Network Plan](Two-Register-Plan.md) · [Automatic Store Backup & Failover](Automatic-Store-Backup.md) · [Deployment Readiness Checklist](Deployment-Readiness-Checklist.md)

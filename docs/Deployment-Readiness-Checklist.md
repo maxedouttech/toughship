@@ -1,27 +1,27 @@
-# ShipSimple Store Deployment & Hardware Commissioning Checklist
+# ToughShip Store Deployment & Hardware Commissioning Checklist
 
-Use this checklist before putting a ShipSimple Windows 11 register into live customer service.
+Use this checklist before putting a ToughShip Windows 11 register into live customer service.
 
 ---
 
 ## 1. Software Build & Integrity Verification
-- [ ] Run automated preflight against source and packaged ZIP:
+- [ ] Run automated preflight against source and packaged ZIP (when building from source):
   ```powershell
   .\runtime\node.exe scripts\release\preflight-check.mjs
   .\runtime\node.exe scripts\release\preflight-check.mjs --archive "<path>\ShipSimple-Windows-<version>.zip"
   ```
+- [ ] Verify the downloaded `ToughShip-Setup-v1.0.0.exe` (or portable `.zip`) SHA-256 checksum matches the `.sha256` sidecar on [GitHub Releases](https://github.com/maxedouttech/toughship/releases) and [toughship.io](https://toughship.io/).
 - [ ] Confirm `runtime/node.exe` Authenticode signature is `Valid` (`OpenJS Foundation`).
 - [ ] Confirm `package.json`, `lib/app-version.mjs`, and `SHA256SUMS.txt` match the target release version with zero mismatches.
-- [ ] For production store distribution beyond a single owner PC, obtain an Authenticode code-signing certificate and sign the release manifest using `scripts/release/sign-release.mjs` (Ed25519 key kept offline on the release workstation).
+- [ ] For multi-register fleet distribution with offline signed manifests, sign the release manifest using `scripts/release/sign-release.mjs` (Ed25519 key kept offline on the release workstation).
 
 ## 2. Windows 11 Workstation Preparation
-- [ ] **Dedicated Windows user account:** ShipSimple encrypts all local store data, credentials, and the Electronic Notary Logbook with Windows DPAPI bound to the signed-in Windows user account. Always run ShipSimple under the same Windows account on each register.
+- [ ] **Dedicated Windows user account:** ToughShip encrypts all local store data, credentials, and the Electronic Notary Logbook with Windows DPAPI bound to the signed-in Windows user account (`%LOCALAPPDATA%\ShipSimple`). Always run ToughShip under the same Windows account on each register.
 - [ ] **BitLocker / Device Encryption:** Verify full-disk encryption is active on the POS PC and recovery key is stored offline.
-- [ ] **Permanent install directory:** Extract `ShipSimple-Windows-<version>.zip` to a permanent non-synced local folder (for example `C:\ShipSimple\App\`). Never run from inside a `.zip` or inside OneDrive/Dropbox.
-- [ ] **Desktop shortcut:** Run `windows\Create Desktop Shortcut.cmd` to place the launcher icon on the counter desktop.
+- [ ] **Recommended installation:** Run **`ToughShip-Setup-v1.0.0.exe`** (installs to `%LOCALAPPDATA%\Programs\ToughShip`, creates Desktop & Start Menu icons, supports clean auto-exit and 1-click OTA updates). If using the portable ZIP instead, extract `ToughShip-Windows-v1.0.0.zip` to a permanent non-synced local folder (for example `C:\ToughShip`) and launch `ToughShip.exe` — never run from inside a `.zip` or inside OneDrive/Dropbox.
 - [ ] **Windows Firewall (single-register vs multi-register):**
-  - Single-register standalone PC: ShipSimple binds strictly to `127.0.0.1:4173` (no inbound LAN firewall opening required).
-  - Multi-register shared store: Pair additional registers via **Store settings → Staff & equipment → Add or rename registers** (uses mutual-authenticated local TLS). Keep all registers on the exact same ShipSimple version.
+  - Single-register standalone PC: ToughShip binds strictly to `127.0.0.1:4173` (no inbound LAN firewall opening required).
+  - Multi-register shared store: Pair additional registers via **Store settings → Staff & equipment → Add or rename registers** (uses mutual-authenticated local TLS). Keep all registers on the exact same ToughShip version.
 
 ## 3. Initial Store & Security Configuration
 - [ ] Complete **Setup guide**: store legal/DBA name, verified return address, store time zone, markup percentage, and receipt logo.
@@ -67,3 +67,7 @@ Use this checklist before putting a ShipSimple Windows 11 register into live cus
 - [ ] Run a manual encrypted backup immediately after initial setup.
 - [ ] Verify backup file integrity via **Inspect backup** and schedule automatic backups (`windows\Set up Store Backup Device.cmd`).
 - [ ] Document the owner PIN recovery procedure and offline backup drive storage location.
+
+## 7. Clean Exit & Software Updates Verification
+- [ ] Close the ToughShip window (`×`) and confirm both `ToughShip.exe` and `runtime\node.exe` exit cleanly within a few seconds (or enable **Keep running in tray when window closes** / **Start with Windows** via the tray menu if this PC stays on all day).
+- [ ] Open **More tools → Check for updates** (or **Store settings → Software updates (OTA)**) and verify ToughShip reports the current version cleanly and can reach [GitHub Releases](https://github.com/maxedouttech/toughship/releases) when online.

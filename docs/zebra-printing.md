@@ -4,6 +4,11 @@ ToughShip automatically detects and supports **Zebra**, **Star Micronics**, **Ep
 
 > Every physical printer and carrier combination must still be physically tested and barcode-scanned on the store's actual equipment before serving live customers.
 
+### 60-Second Quick Setup (Any Brand)
+1. **Plug in your printer** (USB or store network) and install the manufacturer's standard Windows driver so it appears under **Windows Settings → Bluetooth & devices → Printers & scanners**.
+2. In ToughShip, open **More ▾ → Printers & Cash Drawer**.
+3. Pick your **4 × 6 Label Printer** and/or **Receipt Printer** from the dropdown (ToughShip auto-detects Zebra ZPL, Star Graphic / Star Line, Epson ESC/POS, `80 mm` / `58 mm` roll width, and RJ-11 cash drawer signals), click **Save Printer Choices**, then click **Print Test 4×6 Label**, **Print Test Receipt**, and **Open Cash Drawer Now** to confirm physical output.
+
 ---
 
 ## Supported Label Printer Matrix (4 × 6 Shipping, Handling, Shelf & Retail Stickers)

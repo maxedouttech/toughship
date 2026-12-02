@@ -20,8 +20,8 @@ Scroll inside This sale to review every item. Changing a quantity keeps
 your place in the list. The total is shown in Take payment.
 For cash, enter the amount received, check the change, then choose
 Finish cash sale. Pressing Enter in the cash field does not finish the sale.
-For a card payment, choose Square Terminal if this register is paired. The
-customer taps or inserts their card on the Terminal. Wait for the saved receipt.
+For a card payment, choose Stripe Terminal or Square Terminal if this register is paired.
+The customer taps or inserts their card on the reader. Wait for the saved receipt.
 If payment is still waiting, reopen the sale and choose Check payment.
 If scans were waiting, use Check saved scans and review them before paying.
 If the result is uncertain, check the original sale before taking payment again.
@@ -117,3 +117,12 @@ If a scale has no usable reading, use a checked manual weight. If printing
 fails, check this register's printer/stock and the original saved job first.
 Tell the owner about missing equipment, uncertain money/postage, unexpected
 counts or a lost main-PC connection. Do not delete records or start a new store.
+
+CLOSING TOUGHSHIP & SOFTWARE UPDATES
+When your shift is done and all payments, labels and drawer counts are saved,
+simply close the ToughShip window (X). ToughShip automatically shuts down both
+the window and its background server within a few seconds so nothing is left
+running (multi-PC host computers stay active in the system tray automatically
+while serving other registers).
+If an Update badge appears at the top of the screen, let the store owner finish
+current sales and install the 1-click update — all saved records stay intact.
