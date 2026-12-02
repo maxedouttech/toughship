@@ -1,5 +1,6 @@
 // Optional local counter tools. The server owns printable bytes and catalog changes.
 import {calculateShreddingCents,calculateNotaryCents,calculatePackingTierEstimate,PACKING_TIERS} from './ancillary-calc-core.mjs';
+import {addServiceToRegisterCart} from './shredding-scale-ui.mjs';
 import {calculateBoxDimWeight} from './dim-weight-core.mjs';
 import {parseMoneyToCents} from './quote-core.mjs';
 const el=(tag,text,css)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(css)node.className=css;return node;};
@@ -48,7 +49,17 @@ export function initCounterUtilities({api,getContext,openRegister,openInventory}
     dialog.dataset.ownerSettings='false';retailBinding=null;dialog.classList.remove('cu-retail');tabs.hidden=false;
     clearCatalog();view='calculators';activeTab();clearError();status('');content.replaceChildren();inputs=null;resetPreview();
     const copyNote=(text,label)=>{if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>status(label+' copied to clipboard.'),()=>status(text));else status(text);};
-    const sendToRegister=(description,cents)=>{if(typeof openRegister==='function'){dialog.close();clearPrivate();openRegister({newSale:false});}copyNote(`${description} — ${money(cents)}`,'Service charge');};
+    const sendToRegister=async(description,cents)=>{
+      try{
+        status(`Adding ${description} (${money(cents)}) to Register…`);
+        const cart=await addServiceToRegisterCart({api,name:description,amountCents:cents});
+        dialog.close();clearPrivate();
+        if(typeof openRegister==='function')openRegister({cartId:cart.id});
+      }catch(err){
+        showError(err?.message||'Could not add to Register right now.');
+        copyNote(`${description} — ${money(cents)}`,'Service charge');
+      }
+    };
 
     const shredPanel=el('section',undefined,'cu-panel cu-calc-panel');
     shredPanel.append(el('h3','Secure document shredding'),el('p','Weigh documents on the counter scale and calculate per-pound shredding charges.','cu-panel-copy'));
@@ -60,7 +71,7 @@ export function initCounterUtilities({api,getContext,openRegister,openInventory}
     const shredActions=el('div',undefined,'cu-actions');
     const bankerBtn=button('Banker box (30 lb)',()=>{shredLb.input.value='30';updateShred();});
     const shredCopy=button('Copy charge',()=>{const r=currentShred();if(r)copyNote(`${r.description}: ${money(r.totalCents)}`,'Shredding charge');});
-    const shredReg=button('Open register & copy',()=>{const r=currentShred();if(r)sendToRegister(r.description,r.totalCents);},'cu-button cu-primary');
+    const shredReg=button('Add to Register',()=>{const r=currentShred();if(r)void sendToRegister(r.description,r.totalCents);},'cu-button cu-primary');
     shredActions.append(bankerBtn,shredCopy,shredReg);
     const currentShred=()=>calculateShreddingCents({pounds:Number(shredLb.input.value),rateCentsPerLb:parseMoneyToCents(shredRate.input.value.trim())??0,minimumCents:parseMoneyToCents(shredMin.input.value.trim())??0});
     const updateShred=()=>{const r=currentShred();shredResult.replaceChildren();if(!r){shredResult.append(el('span','Enter a positive weight and price per pound.'));shredCopy.disabled=shredReg.disabled=true;return;}shredCopy.disabled=shredReg.disabled=false;shredResult.append(el('strong',money(r.totalCents)),el('span',`${r.description} · ${money(r.rateCentsPerLb)}/lb${r.minimumApplied?' (minimum applied)':''}`));};
@@ -76,7 +87,7 @@ export function initCounterUtilities({api,getContext,openRegister,openInventory}
     const notaryResult=el('div',undefined,'cu-calc-result');notaryResult.setAttribute('role','status');
     const notaryActions=el('div',undefined,'cu-actions');
     const notaryCopy=button('Copy notary fee',()=>{const r=currentNotary();if(r)copyNote(`${r.description}: ${money(r.totalCents)}`,'Notary fee');});
-    const notaryReg=button('Open register & copy',()=>{const r=currentNotary();if(r)sendToRegister(r.description,r.totalCents);},'cu-button cu-primary');
+    const notaryReg=button('Add Notary to Register',()=>{const r=currentNotary();if(r)void sendToRegister(r.description,r.totalCents);},'cu-button cu-primary');
     notaryActions.append(notaryCopy,notaryReg);
     const currentNotary=()=>calculateNotaryCents({acts:Number.parseInt(notaryActs.input.value,10),feePerActCents:parseMoneyToCents(notaryFee.input.value.trim())??0,extraFeeCents:parseMoneyToCents(notaryExtra.input.value.trim())??0});
     const updateNotary=()=>{const r=currentNotary();notaryResult.replaceChildren();if(!r){notaryResult.append(el('span','Enter at least 1 act and valid USD amounts.'));notaryCopy.disabled=notaryReg.disabled=true;return;}notaryCopy.disabled=notaryReg.disabled=false;notaryResult.append(el('strong',money(r.totalCents)),el('span',`${r.description} · ${money(r.feePerActCents)}/act`));};
@@ -92,7 +103,7 @@ export function initCounterUtilities({api,getContext,openRegister,openInventory}
     const packResult=el('div',undefined,'cu-calc-result');packResult.setAttribute('role','status');
     const packActions=el('div',undefined,'cu-actions');
     const packCopy=button('Copy packing quote',()=>{const r=currentPack();if(r)copyNote(`${r.description}: ${money(r.totalCents)}`,'Packing estimate');});
-    const packReg=button('Open register & copy',()=>{const r=currentPack();if(r)sendToRegister(r.description,r.totalCents);},'cu-button cu-primary');
+    const packReg=button('Add to Register',()=>{const r=currentPack();if(r)void sendToRegister(r.description,r.totalCents);},'cu-button cu-primary');
     packActions.append(packCopy,packReg);
     const currentPack=()=>calculatePackingTierEstimate({length:Number(pL.input.value),width:Number(pW.input.value),height:Number(pH.input.value),tierId:pTier.input.value});
     const updatePack=()=>{const r=currentPack(),dim=calculateBoxDimWeight({length:Number(pL.input.value),width:Number(pW.input.value),height:Number(pH.input.value)});packResult.replaceChildren();if(!r){packResult.append(el('span','Enter positive box dimensions in inches.'));packCopy.disabled=packReg.disabled=true;return;}packCopy.disabled=packReg.disabled=false;packResult.append(el('strong',money(r.totalCents)),el('span',`${r.description} · ${r.unitedInches} united in${dim?` · UPS/FedEx DIM ${dim.upsFedexDimLb} lb`:''}`));};

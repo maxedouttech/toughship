@@ -89,7 +89,7 @@ export function initEasyModeUI({
   const cards = [
     {key: 'ship', iconName: 'parcel', title: 'Ship a Package', desc: 'Weigh, pick a price & print label'},
     {key: 'dropoffs', iconName: 'return', title: 'Drop-Off / Return', desc: 'Amazon, UPS, FedEx or USPS label'},
-    {key: 'register', iconName: 'register', title: 'Ring Up a Sale', desc: 'Boxes, tape, shredding or payment'},
+    {key: 'register', iconName: 'register', title: 'Ring Up a Sale', desc: 'Notary, boxes, tape, shredding or payment'},
     {key: 'mailboxes', iconName: 'mailbox', title: 'Mailbox / Pickup', desc: 'Hand out a waiting package or mail'},
   ];
   for (const c of cards) {

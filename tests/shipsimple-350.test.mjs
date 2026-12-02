@@ -5,6 +5,7 @@ import path from 'node:path';
 import {COUNTER_ICON_NAMES} from '../dist/counter-icons.mjs';
 import {evaluateClosingChecklist, isSameLocalDay} from '../dist/closing-checklist-core.mjs';
 import {buildRepeatShipmentDraft, describeHeldDraft} from '../dist/repeat-shipment-core.mjs';
+import {addServiceToRegisterCart} from '../dist/shredding-scale-ui.mjs';
 
 test('3.5 Guided End-of-Day Closing Checklist evaluates live store counts and reaches 5/5 when all checks pass', () => {
   const validIcons = new Set(COUNTER_ICON_NAMES);
@@ -109,4 +110,33 @@ test('3.5 closing-checklist-ui.css and customer-display.css stay balanced, offli
   const displayHtml = await fs.readFile(path.resolve('dist/customer-display.html'), 'utf8');
   assert.ok(displayHtml.includes('id="confirm-hazmat"'), 'Customer display must include hazmat declaration checkbox');
   assert.ok(displayHtml.includes('id="confirm-terms"'), 'Customer display must include shipping terms checkbox');
+});
+
+test('3.5.1 addServiceToRegisterCart posts Notary/Shredding to canonical /service endpoint with expectedRevision and requestId', async () => {
+  const calls = [];
+  const fakeApi = async (url, payload, method = 'POST') => {
+    calls.push({url, payload, method});
+    if (url === '/api/register/carts' && method === 'POST') {
+      assert.ok(payload.requestId, 'Creating cart must send requestId');
+      return {cart: {id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', revision: 1, status: 'open', lines: []}};
+    }
+    if (url === '/api/register/carts/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/service' && method === 'POST') {
+      assert.equal(payload.expectedRevision, 1);
+      assert.ok(payload.requestId);
+      assert.equal(payload.name, 'Notary Public (2 signatures)');
+      assert.equal(payload.amountCents, 3000);
+      assert.equal(payload.taxCategory, 'services');
+      return {cart: {id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', revision: 2, status: 'open', lines: [{name: payload.name, unitPriceCents: 3000}]}};
+    }
+    throw new Error(`Unexpected API call: ${method} ${url}`);
+  };
+  const cart = await addServiceToRegisterCart({
+    api: fakeApi,
+    getActiveCartId: () => null,
+    name: 'Notary Public (2 signatures)',
+    amountCents: 3000,
+  });
+  assert.equal(cart.id, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+  assert.equal(cart.revision, 2);
+  assert.equal(calls.length, 2);
 });

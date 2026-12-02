@@ -27,11 +27,11 @@ export const EVERYDAY_SCENARIOS = Object.freeze([
   },
   {
     id: 'shredding',
-    title: 'Customer wants shredding, notary, passport photos, or fax',
-    summary: 'Open Shredding & Quick Services. Place their shredding bin on the scale to calculate the exact price automatically, then add it straight to Register.',
-    actionLabel: 'Open Shredding & Services',
+    title: 'Customer wants notary, shredding, passport photos, or fax',
+    summary: 'Tap Notary ($15) right inside Register for 1 signature — or open Notary, Shredding & Quick Services for multiple signatures or weighing shredding on the scale.',
+    actionLabel: 'Open Notary & Quick Services',
     actionKey: 'shredding',
-    iconName: 'scale',
+    iconName: 'stamp',
   },
   {
     id: 'mailbox',

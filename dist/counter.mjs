@@ -480,6 +480,7 @@ const printerRouting=initPrinterRoutingUI({api,getContext,openManager,announce})
 const carrierAudit=initCarrierAuditUI({api,getContext,openManager,announce});
 const cmraRenewal=initCmraRenewalUI({api,getContext,openManager,announce});
 const shreddingScale=initShreddingScaleUI({api,getActiveCartId:getActiveRegisterCartId,openRegister,announce});
+document.addEventListener('shipsimple:open-shredding-scale',event=>shreddingScale?.open(event.detail||{}));
 const closingChecklist=initClosingChecklistUI({
  api,
  getContext,

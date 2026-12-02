@@ -28,6 +28,34 @@
     align-items: center;
   }
 
+  #register-dialog .register-quick-services {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 10px;
+    margin: 0 0 14px;
+  }
+
+  body.cs-shell #register-dialog .register-service-tile {
+    min-height: 76px;
+    padding: 11px 13px;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  body.cs-shell #register-dialog .register-service-tile .register-product-picture {
+    width: 44px;
+    height: 44px;
+  }
+
+  body.cs-shell #register-dialog .register-service-tile .register-product-copy > strong {
+    font-size: 14.5px;
+  }
+
+  body.cs-shell #register-dialog .register-service-tile .register-product-copy > small {
+    font-size: 15.5px;
+    margin-top: 3px;
+  }
+
   body.cs-shell #register-dialog .register-product-picture,
   #register-dialog .register-product-picture {
     width: 54px;

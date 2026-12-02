@@ -1,0 +1,27 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "3.5.1",
+  "recordedAtUtc": "2026-12-02T00:22:00.0000000Z",
+  "scope": "ShipSimple 3.5.1 Grandpa-Simple 1-Tap Notary & Quick Services: canonical /api/register/carts/:id/service posting with expectedRevision & requestId, 1-tap Notary/Passport/Fax/Scan/Copy tiles directly in Register, big card-and-stepper Notary & Shredding dialog, and direct Notary Logbook Add-to-Register",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 58,
+      "pass": 58,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "note": "shipsimple-350, shipsimple-330, shipsimple-320, catalog-visuals, print-and-icons-254, ui-design-pass, and register suites."
+  },
+  "browser": {
+    "assertions": 0,
+    "passed": 0,
+    "main": 0,
+    "controlled": 0,
+    "suites": []
+  }
+}

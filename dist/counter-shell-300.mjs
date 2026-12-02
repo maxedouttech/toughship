@@ -214,7 +214,7 @@ export function initCounterShell300({
   }
 
   moreMenu.append(el('p', 'Counter Services', 'ss3-more-heading'));
-  addMenuItem('scale', 'Shredding, Notary & Quick Services', 'Weigh shredding on the scale or ring up notary, passport photos, fax & scans.', () => openShreddingScale?.());
+  addMenuItem('stamp', 'Notary, Shredding & Quick Services', 'Ring up notary signatures, passport photos, fax, copies, or weigh shredding on the scale.', () => openShreddingScale?.());
   addMenuItem('clock', 'Close the Store (End-of-Day)', 'Guided 5-step closing checklist: carrier handoff, open carts, cash drawer, Z-Report & backup.', () => openClosingChecklist?.());
   addMenuItem('printer', 'Printers & Cash Drawer', 'Choose your label, receipt, and paper printers or open the cash drawer.', () => openPrinterRouting?.());
 
