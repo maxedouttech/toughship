@@ -1,4 +1,4 @@
-// Original ShipSimple geometric line icons. Zero external fonts, sprites, IDs, or network.
+// Original ToughShip geometric line icons. Zero external fonts, sprites, IDs, or network.
 const NS='http://www.w3.org/2000/svg';
 const shapes={
  packing:'<path class="ss-icon-wash" d="m4 10 8 3.5L20 10v8.5L12 22l-8-3.5Z"/><path d="M4 10v8.5L12 22l8-3.5V10m-16 0 8 3.5L20 10m-8 3.5V22M4 10 2.5 6.5 9.5 4 12 7.5 14.5 4l7 2.5L20 10"/>',

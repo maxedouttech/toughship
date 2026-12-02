@@ -22,7 +22,7 @@ namespace ShipSimpleTray
     {
         private const string RunRegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string RunValueName = "ShipSimple";
-        private const string TrayVersion = "3.6.4";
+        private const string TrayVersion = "3.7.0";
 
         [STAThread]
         private static int Main(string[] args)
@@ -269,32 +269,40 @@ namespace ShipSimpleTray
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
 
-                // Teal rounded squircle background (#0D7C66)
+                // Deep obsidian-teal rounded squircle background (#0F4B53)
                 using (GraphicsPath bgPath = RoundedRect(new Rectangle(1, 1, 30, 30), 8))
-                using (SolidBrush bgBrush = new SolidBrush(Color.FromArgb(13, 124, 102)))
+                using (SolidBrush bgBrush = new SolidBrush(Color.FromArgb(15, 75, 83)))
                 {
                     g.FillPath(bgBrush, bgPath);
                 }
 
-                // Crisp white parcel cube glyph
-                using (Pen whitePen = new Pen(Color.White, 2.2f))
+                // Bridge + amber cargo containers
+                using (SolidBrush whiteBrush = new SolidBrush(Color.White))
+                using (SolidBrush goldBrush = new SolidBrush(Color.FromArgb(243, 193, 101)))
+                using (SolidBrush hullBrush = new SolidBrush(Color.FromArgb(232, 244, 245)))
+                using (Pen keelPen = new Pen(Color.FromArgb(14, 69, 77), 1.4f))
+                using (Pen wavePen = new Pen(Color.FromArgb(110, 231, 216), 1.8f))
                 {
-                    whitePen.LineJoin = LineJoin.Round;
-                    whitePen.StartCap = LineCap.Round;
-                    whitePen.EndCap = LineCap.Round;
+                    wavePen.StartCap = LineCap.Round;
+                    wavePen.EndCap = LineCap.Round;
+                    g.FillRectangle(whiteBrush, 12.5f, 8.5f, 7f, 4.5f);
+                    g.FillRectangle(goldBrush, 14.5f, 6f, 3f, 2.5f);
+                    g.FillRectangle(goldBrush, 9.5f, 12.5f, 5.2f, 3.6f);
+                    g.FillRectangle(goldBrush, 17.3f, 12.5f, 5.2f, 3.6f);
 
-                    PointF top = new PointF(16f, 7f);
-                    PointF right = new PointF(24.5f, 11.8f);
-                    PointF bottomRight = new PointF(24.5f, 20.6f);
-                    PointF bottom = new PointF(16f, 25.4f);
-                    PointF bottomLeft = new PointF(7.5f, 20.6f);
-                    PointF left = new PointF(7.5f, 11.8f);
-                    PointF center = new PointF(16f, 16.4f);
-
-                    g.DrawPolygon(whitePen, new[] { top, right, bottomRight, bottom, bottomLeft, left });
-                    g.DrawLine(whitePen, left, center);
-                    g.DrawLine(whitePen, right, center);
-                    g.DrawLine(whitePen, center, bottom);
+                    // Rugged cargo ship prow hull
+                    PointF[] hull = new[]
+                    {
+                        new PointF(6f, 17.2f),
+                        new PointF(16f, 14.6f),
+                        new PointF(26f, 17.2f),
+                        new PointF(23.2f, 24f),
+                        new PointF(16f, 26f),
+                        new PointF(8.8f, 24f)
+                    };
+                    g.FillPolygon(hullBrush, hull);
+                    g.DrawLine(keelPen, 16f, 14.8f, 16f, 25.8f);
+                    g.DrawLine(wavePen, 6f, 27.4f, 26f, 27.4f);
                 }
 
                 hIcon = bmp.GetHicon();
@@ -400,14 +408,14 @@ namespace ShipSimpleTray
 
             ContextMenuStrip menu = new ContextMenuStrip();
 
-            _statusItem = new ToolStripMenuItem("ShipSimple Counter — Starting…")
+            _statusItem = new ToolStripMenuItem("ToughShip Counter — Starting…")
             {
                 Enabled = false
             };
             menu.Items.Add(_statusItem);
             menu.Items.Add(new ToolStripSeparator());
 
-            ToolStripMenuItem openCounter = new ToolStripMenuItem("Open Counter", null, (s, e) => OpenRoute("/"));
+            ToolStripMenuItem openCounter = new ToolStripMenuItem("Open ToughShip Counter", null, (s, e) => OpenRoute("/"));
             openCounter.Font = new Font(openCounter.Font, FontStyle.Bold);
             menu.Items.Add(openCounter);
 
@@ -427,7 +435,7 @@ namespace ShipSimpleTray
                 if (!Program.SetAutoStartEnabled(desired))
                 {
                     _autoStartItem.Checked = !desired;
-                    MessageBox.Show("Windows could not update startup settings for this account.", "ShipSimple", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Windows could not update startup settings for this account.", "ToughShip", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             };
             menu.Items.Add(_autoStartItem);
@@ -436,13 +444,13 @@ namespace ShipSimpleTray
             menu.Items.Add(new ToolStripSeparator());
 
             menu.Items.Add(new ToolStripMenuItem("Restart Counter", null, (s, e) => RestartServer()));
-            menu.Items.Add(new ToolStripMenuItem("Exit ShipSimple", null, (s, e) => ShutdownAndExit()));
+            menu.Items.Add(new ToolStripMenuItem("Exit ToughShip", null, (s, e) => ShutdownAndExit()));
 
             Icon icon = Program.CreateBrandIcon(out _iconHandle);
             _notifyIcon = new NotifyIcon
             {
                 Icon = icon,
-                Text = "ShipSimple Counter",
+                Text = "ToughShip Counter (toughship.io)",
                 ContextMenuStrip = menu,
                 Visible = true
             };
@@ -462,14 +470,14 @@ namespace ShipSimpleTray
                 Program.HealthResult initial = Program.ProbeHealth(_port, 900);
                 if (initial.Ready)
                 {
-                    UpdateStatusLabel("ShipSimple " + (string.IsNullOrEmpty(initial.Version) ? Program.GetTrayVersion() : initial.Version) + " — Ready (:" + _port + ")");
+                    UpdateStatusLabel("ToughShip " + (string.IsNullOrEmpty(initial.Version) ? Program.GetTrayVersion() : initial.Version) + " — Ready (:" + _port + ")");
                     if (openBrowserWhenReady) Program.OpenAppWindow(_baseUrl + "/");
                     return;
                 }
                 if (initial.Maintenance)
                 {
-                    UpdateStatusLabel("ShipSimple — Maintenance pause");
-                    ShowBalloon("ShipSimple is paused for an update. Keep this PC running.", ToolTipIcon.Info);
+                    UpdateStatusLabel("ToughShip — Maintenance pause");
+                    ShowBalloon("ToughShip is paused for an update. Keep this PC running.", ToolTipIcon.Info);
                     return;
                 }
                 if (initial.Occupied)
@@ -481,7 +489,7 @@ namespace ShipSimpleTray
 
                 if (!LaunchNodeServer())
                 {
-                    UpdateStatusLabel("Could not start ShipSimple");
+                    UpdateStatusLabel("Could not start ToughShip");
                     return;
                 }
 
@@ -507,7 +515,7 @@ namespace ShipSimpleTray
 
                 if (ready)
                 {
-                    UpdateStatusLabel("ShipSimple " + version + " — Ready (:" + _port + ")");
+                    UpdateStatusLabel("ToughShip " + version + " — Ready (:" + _port + ")");
                     if (openBrowserWhenReady)
                     {
                         Program.OpenAppWindow(_baseUrl + "/");
@@ -515,8 +523,8 @@ namespace ShipSimpleTray
                 }
                 else if (!_exiting)
                 {
-                    UpdateStatusLabel("ShipSimple did not respond — click Restart");
-                    ShowBalloon("ShipSimple could not start within 45 seconds. Click the tray icon to restart.", ToolTipIcon.Error);
+                    UpdateStatusLabel("ToughShip did not respond — click Restart");
+                    ShowBalloon("ToughShip could not start within 45 seconds. Click the tray icon to restart.", ToolTipIcon.Error);
                 }
             });
         }
@@ -526,7 +534,7 @@ namespace ShipSimpleTray
             string serverScript = Path.Combine(_appRoot, "server.mjs");
             if (!File.Exists(serverScript))
             {
-                ShowBalloon("server.mjs was not found next to ShipSimple. Extract the full ShipSimple folder.", ToolTipIcon.Error);
+                ShowBalloon("server.mjs was not found next to ToughShip. Extract the full ToughShip folder.", ToolTipIcon.Error);
                 return false;
             }
 
@@ -554,7 +562,7 @@ namespace ShipSimpleTray
             }
             catch (Exception ex)
             {
-                ShowBalloon("Windows could not start ShipSimple: " + ex.Message, ToolTipIcon.Error);
+                ShowBalloon("Windows could not start ToughShip: " + ex.Message, ToolTipIcon.Error);
                 return false;
             }
         }
@@ -568,15 +576,15 @@ namespace ShipSimpleTray
                 if (probe.Ready)
                 {
                     string ver = string.IsNullOrEmpty(probe.Version) ? Program.GetTrayVersion() : probe.Version;
-                    UpdateStatusLabel("ShipSimple " + ver + " — Ready (:" + _port + ")");
+                    UpdateStatusLabel("ToughShip " + ver + " — Ready (:" + _port + ")");
                 }
                 else if (probe.Maintenance)
                 {
-                    UpdateStatusLabel("ShipSimple — Maintenance pause");
+                    UpdateStatusLabel("ToughShip — Maintenance pause");
                 }
                 else
                 {
-                    UpdateStatusLabel("ShipSimple — Offline (click Restart)");
+                    UpdateStatusLabel("ToughShip — Offline (click Restart)");
                 }
             });
         }
@@ -613,7 +621,7 @@ namespace ShipSimpleTray
 
         private void RestartServer()
         {
-            UpdateStatusLabel("Restarting ShipSimple…");
+            UpdateStatusLabel("Restarting ToughShip…");
             StopOwnedServer();
             StartServerAsync(true);
         }
@@ -681,7 +689,7 @@ namespace ShipSimpleTray
             if (_exiting || _notifyIcon == null) return;
             try
             {
-                _notifyIcon.ShowBalloonTip(4000, "ShipSimple", text, icon);
+                _notifyIcon.ShowBalloonTip(4000, "ToughShip", text, icon);
             }
             catch
             {

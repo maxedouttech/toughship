@@ -42,7 +42,7 @@ function request(type,extra={},timeout=8000){
   if(location.origin!=='http://127.0.0.1:4173')return Promise.reject(Error('Use the installed Windows counter in the same Chrome or Edge profile as your carrier tabs.'));
   const requestId=crypto.randomUUID();
   return new Promise((resolve,reject)=>{
-    const timer=setTimeout(()=>{pending.delete(requestId);reject(Error('The helper did not answer. Reload the updated helper and this ShipSimple tab in Chrome or Edge.'));},timeout);
+    const timer=setTimeout(()=>{pending.delete(requestId);reject(Error('The helper did not answer. Reload the updated helper and this ToughShip tab in Chrome or Edge.'));},timeout);
     pending.set(requestId,{resolve,reject,timer});window.postMessage({source:'shipsimple-counter',type,requestId,...extra},location.origin);
   });
 }
@@ -51,7 +51,7 @@ window.addEventListener('message',event=>{
   const waiting=pending.get(value.requestId);if(!waiting)return;pending.delete(value.requestId);clearTimeout(waiting.timer);
   if(value.ok!==true){waiting.reject(Error(plain(value.message)||'The carrier quote check could not start.'));return;}
   const received=value.status;
-  if(!received||received.helperVersion!=='0.9.1'||!phases.has(received.phase)||typeof received.permissionsReady!=='boolean'){waiting.reject(Error('Update the Carrier Helper to version 0.9.1, then reload this ShipSimple tab.'));return;}
+  if(!received||received.helperVersion!=='0.9.1'||!phases.has(received.phase)||typeof received.permissionsReady!=='boolean'){waiting.reject(Error('Update the Carrier Helper to version 0.9.1, then reload this ToughShip tab.'));return;}
   waiting.resolve(received);
 });
 function controls(){
@@ -129,7 +129,7 @@ export function initQuoteEntry(){
   status=node('p','Enter package details to see prices automatically.','quote-entry-status');status.id='quote-entry-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');list=node('ul',undefined,'quote-entry-progress');list.id='quote-entry-progress';root.append(status,list);
   const actions=node('div',undefined,'quote-entry-actions');retry=node('button','Try again','secondary-button');retry.type='button';retry.id='quote-entry-start';retry.hidden=true;retry.addEventListener('click',()=>void begin({force:true}));stop=node('button','Pause quotes','text-button');stop.type='button';stop.id='quote-entry-stop';stop.hidden=true;stop.addEventListener('click',()=>void cancel(undefined,{rotate:true,pause:true}));actions.append(retry,stop);root.append(actions);
   setup=node('details');setup.id='quote-entry-setup';setup.append(node('summary','Carrier setup — manager'));setupMessage=node('p',undefined,'field-hint');setupMessage.id='quote-entry-setup-message';setup.append(setupMessage);
-  const steps=node('ol');for(const text of ['Install or reload Carrier Helper 0.9.1. Reload this ShipSimple tab too.','Open the ShipSimple helper beside the Chrome or Edge address bar. Choose the carrier websites to allow, then Enable enter-once quotes.','Approve the selected websites in the browser permission prompt. For DHL only, choose DHL here and in the helper.','Sign in directly on the carrier website if asked. Never send passwords to ShipSimple.'])steps.append(node('li',text));setup.append(steps,node('p','Only quotes are requested automatically. Save payment in the ShipSimple register before buying labels. The exact saved paid receipt is required; a checkbox is not payment proof. Sign-in, security checks and unsupported screens require help.','field-hint'));root.append(setup);
+  const steps=node('ol');for(const text of ['Install or reload Carrier Helper 0.9.1. Reload this ToughShip tab too.','Open the ToughShip helper beside the Chrome or Edge address bar. Choose the carrier websites to allow, then Enable enter-once quotes.','Approve the selected websites in the browser permission prompt. For DHL only, choose DHL here and in the helper.','Sign in directly on the carrier website if asked. Never send passwords to ToughShip.'])steps.append(node('li',text));setup.append(steps,node('p','Only quotes are requested automatically. Save payment in the ToughShip register before buying labels. The exact saved paid receipt is required; a checkbox is not payment proof. Sign-in, security checks and unsupported screens require help.','field-hint'));root.append(setup);
   $('dhl-auto-sync').before(root);controls();
   const changed=event=>{if(event.target.id==='silver-ticket'||event.target.closest('#packing-section'))return;observe();};$('package-form').addEventListener('input',changed);$('package-form').addEventListener('change',changed);
   document.addEventListener('shipsimple:boxes-changed',observe);document.addEventListener('shipsimple:state',observe);

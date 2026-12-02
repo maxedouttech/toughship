@@ -1,4 +1,4 @@
-// ShipSimple 3.4 Retail Item Photos, Icons & Category Color Picker UI
+// ToughShip 3.4 Retail Item Photos, Icons & Category Color Picker UI
 // Offline-only, zero dependencies, automatic client-side square thumbnail crop & compression.
 
 import {icon} from './counter-icons.mjs';

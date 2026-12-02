@@ -5,7 +5,7 @@ const HINTS=[
  ['#shipDate','Choose the day this package will be given to the carrier. A different date needs fresh shipping prices.'],
  ['#addressType','Choose whether the delivery address is a home, business or PO Box. This can change the available shipping services.'],
  ['#declaredValue,[data-box-field="declaredValue"]','Enter the goods’ value if the selected service asks for it. Review the carrier’s coverage rules.'],
- ['#fast-cash-received,#register-cash-received','Enter the cash the customer handed you. ShipSimple calculates the change.'],
+ ['#fast-cash-received,#register-cash-received','Enter the cash the customer handed you. ToughShip calculates the change.'],
  ['#register-till-opening','Count the cash already in this drawer before today’s sales. This is the starting cash, not a sale.'],
  ['#station-open-setup','Choose website prices or connected automatic rates. Your entered addresses and box measurements stay here.'],
  ['#ri-barcode','Scan the product’s existing barcode, or create a store barcode if it does not have one. Save the item before printing its stickers.'],

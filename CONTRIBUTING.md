@@ -1,6 +1,6 @@
-# Contributing to ShipSimple Counter
+# Contributing to ToughShip Counter
 
-Thank you for your interest in improving **ShipSimple Counter**! This project is built for real independent pack-and-ship counters where reliability, offline safety, and clear UX matter every minute of the day.
+Thank you for your interest in improving **ToughShip Counter** ([www.toughship.io](https://www.toughship.io))! This project is built for real independent pack-and-ship counters where reliability, offline safety, and clear UX matter every minute of the day.
 
 ---
 

@@ -1,4 +1,4 @@
-// ShipSimple 3.4 Retail Item Photos, Icons & Category Color Badges — Pure Shared Core
+// ToughShip 3.4 Retail Item Photos, Icons & Category Color Badges — Pure Shared Core
 // Zero external dependencies; used by both browser UI and Node backend validation.
 
 export const RETAIL_VISUAL_ICONS = Object.freeze([

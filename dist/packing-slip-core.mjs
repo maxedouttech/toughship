@@ -9,7 +9,7 @@ function escapeHtml(value){
     .replaceAll("'",'&#39;');
 }
 
-export function renderPackingBenchSlipHtml({businessName='ShipSimple',recipient={},packages=[],packingLines=[],serviceName='',notes='',createdAt=Date.now()}={}){
+export function renderPackingBenchSlipHtml({businessName='ToughShip',recipient={},packages=[],packingLines=[],serviceName='',notes='',createdAt=Date.now()}={}){
   const stamp=new Date(createdAt).toLocaleString();
   const destLine=[recipient.name,recipient.city,recipient.state,recipient.postalCode,recipient.country&&recipient.country!=='US'?recipient.country:''].filter(Boolean).join(' · ');
   const boxRows=(packages.length?packages:[{}]).map((box,index)=>{

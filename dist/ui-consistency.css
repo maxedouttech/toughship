@@ -268,7 +268,7 @@
 
 
 /* ==========================================================================
-   ShipSimple Modern Counter UI Design Pass (Screen-Only)
+   ToughShip Modern Counter UI Design Pass (Screen-Only)
    Clean elevation, calmer typography, crisp buttons, segmented tabs,
    streamlined topbar/KPI strip, and uncluttered counter & register cards.
    Printed receipts, 4x6 packing slips, and ZPL labels are untouched.
@@ -1400,7 +1400,7 @@
   }
  }
 
- /* ShipSimple 3.6.4 Tools & Setup Dialog UI Polish */
+ /* ToughShip 3.6.4 Tools & Setup Dialog UI Polish */
  body.cs-shell dialog[data-counter-workspace] {
   font-size:15.5px;
   line-height:1.5;

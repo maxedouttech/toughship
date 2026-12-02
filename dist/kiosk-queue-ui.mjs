@@ -1,4 +1,4 @@
-// ShipSimple 3.0 Clerk Walk-In Kiosk Queue & Printable Counter QR Tent Card UI
+// ToughShip 3.0 Clerk Walk-In Kiosk Queue & Printable Counter QR Tent Card UI
 import {icon} from './counter-icons.mjs';
 import {renderQrSvg} from './qr-svg-core.mjs';
 
@@ -122,7 +122,7 @@ export function initKioskQueueUI({api, getContext, onLoadEntry, announce} = {}) 
     } catch {
       qrBox.textContent = currentKioskUrl;
     }
-    const storeName = getContext?.()?.state?.settings?.businessName || 'ShipSimple Counter';
+    const storeName = getContext?.()?.state?.settings?.businessName || 'ToughShip Counter';
     printTent.replaceChildren(
       el('p', storeName.toUpperCase()),
       el('h1', 'Skip the Wait — Express Check-In'),

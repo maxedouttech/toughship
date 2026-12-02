@@ -54,7 +54,7 @@ export function buildPickupAlertMessage({
 
 export function buildBatchHoldDigest({
   records = [],
-  storeName = 'ShipSimple Counter',
+  storeName = 'ToughShip Counter',
   storePhone = '',
   generatedAt = Date.now()
 } = {}) {

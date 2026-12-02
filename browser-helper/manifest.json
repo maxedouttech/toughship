@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "ShipSimple Carrier Helper",
+  "name": "ToughShip Carrier Helper",
   "version": "0.9.1",
-  "description": "Help with quotes and paid shipment details in signed-in carrier tabs, then review tracking and Zebra printing steps in ShipSimple.",
+  "description": "Help with quotes and paid shipment details in signed-in carrier tabs, then review tracking and Zebra printing steps in ToughShip (toughship.io).",
   "permissions": ["activeTab", "scripting"],
   "host_permissions": ["http://127.0.0.1:4173/*"],
   "optional_host_permissions": ["https://mydhl.express.dhl/*", "https://www.fedex.com/*", "https://www.ups.com/*", "https://wwwapps.ups.com/*", "https://cns.usps.com/*", "https://cnsb.usps.com/*"],
   "content_scripts": [{"matches": ["http://127.0.0.1:4173/*"], "js": ["counter-bridge.js"], "run_at": "document_idle"}],
   "background": {"service_worker": "background.mjs", "type": "module"},
-  "action": {"default_popup": "popup.html", "default_title": "ShipSimple Carrier Helper"},
+  "action": {"default_popup": "popup.html", "default_title": "ToughShip Carrier Helper"},
   "content_security_policy": {"extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'"}
 }

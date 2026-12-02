@@ -1,4 +1,4 @@
-// ShipSimple 3.3 Day-1 Clerk Easy Mode UI — Quick-Start Strip, Live Next-Step Coach & "How Do I...?" Helper
+// ToughShip 3.3 Day-1 Clerk Easy Mode UI — Quick-Start Strip, Live Next-Step Coach & "How Do I...?" Helper
 import {icon} from './counter-icons.mjs';
 import {EVERYDAY_SCENARIOS, computeNextCounterStep} from './easy-mode-core.mjs';
 

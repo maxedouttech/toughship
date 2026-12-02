@@ -1,4 +1,4 @@
-// Universal "<- Back to [Last Screen]" navigation bar for all ShipSimple counter dialogs.
+// Universal "<- Back to [Last Screen]" navigation bar for all ToughShip counter dialogs.
 import {icon} from './counter-icons.mjs';
 import {createNavigationHistory, HOME_SCREEN} from './dialog-history-core.mjs';
 

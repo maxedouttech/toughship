@@ -1,4 +1,4 @@
-// ShipSimple 3.2 Counter-side Bridge for Tap-to-Choose Shipping Rate Cards on Monitor 2
+// ToughShip 3.2 Counter-side Bridge for Tap-to-Choose Shipping Rate Cards on Monitor 2
 import {buildCustomerRateCards} from './customer-display-rates-core.mjs';
 
 const $ = id => document.getElementById(id);
@@ -130,7 +130,7 @@ export function initCustomerDisplayRates({getContext, announce} = {}) {
     const payload = {
       schema: 'shipsimple-display-rates-v1',
       requestId: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
-      businessName: getContext?.()?.state?.settings?.businessName || 'ShipSimple Counter',
+      businessName: getContext?.()?.state?.settings?.businessName || 'ToughShip Counter',
       destinationSummary,
       options: cards,
     };
@@ -151,7 +151,7 @@ export function initCustomerDisplayRates({getContext, announce} = {}) {
       const payload = {
         schema: 'shipsimple-display-rates-v1',
         requestId: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
-        businessName: getContext?.()?.state?.settings?.businessName || 'ShipSimple Counter',
+        businessName: getContext?.()?.state?.settings?.businessName || 'ToughShip Counter',
         options: cards,
       };
       pendingRequest = payload;

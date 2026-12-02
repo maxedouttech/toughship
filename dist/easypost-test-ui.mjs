@@ -39,7 +39,7 @@ export function initEasyPostTest({api,getState,manager,anchor}){
   <form id="easypost-test-form" autocomplete="off">
     <label for="easypost-test-key">EasyPost test key</label>
     <input type="password" id="easypost-test-key" maxlength="512" autocomplete="off" spellcheck="false" required placeholder="Paste the key from Test API Keys" aria-describedby="easypost-test-key-help">
-    <p id="easypost-test-key-help" class="field-hint">Use the key that starts with EZTK. ShipSimple uses it for this test only.</p>
+    <p id="easypost-test-key-help" class="field-hint">Use the key that starts with EZTK. ToughShip uses it for this test only.</p>
     <button type="submit" id="easypost-test-get-rates" class="primary-button">Get test rates</button>
   </form>
   <form id="easypost-test-choose" hidden>
@@ -187,7 +187,7 @@ export function initEasyPostTest({api,getState,manager,anchor}){
       showRates();setExpiry();render();
       showStatus(`${run.quotes.length} test ${run.quotes.length===1?'rate':'rates'} found.`);
       if(visible)part('rates-title').focus();
-    },cause=>showError(cause.ambiguous?'ShipSimple could not load the test rates. Enter the test key again to try a new sample shipment.':cause.message));
+    },cause=>showError(cause.ambiguous?'ToughShip could not load the test rates. Enter the test key again to try a new sample shipment.':cause.message));
   });
   choose.addEventListener('submit',event=>{
     event.preventDefault();
@@ -201,14 +201,14 @@ export function initEasyPostTest({api,getState,manager,anchor}){
       part('selected').textContent=`${serviceName(quote.serviceName)} · ${formatMoney(quote.totalCents)} sample price`;
       render();showStatus('The EasyPost test label is ready to print.');
       if(visible)part('label-title').focus();
-    },cause=>showError(cause.ambiguous?'ShipSimple could not confirm the test label. Choose Create test label again to check the same shipment, or Start a new test to try a different service.':cause.message));
+    },cause=>showError(cause.ambiguous?'ToughShip could not confirm the test label. Choose Create test label again to check the same shipment, or Start a new test to try a different service.':cause.message));
   });
   print.addEventListener('click',()=>{
     if(!run||printed||!printer)return;
     void perform('Sending one test label to Windows…',async(signal,isCurrent)=>{
       const reply=await api(ROOT+'/print',{runId:run.runId,confirmed:true},'POST',{signal});
       if(!isCurrent())return;
-      if(reply.status!=='queued')throw Error('ShipSimple could not confirm the print. Check the Zebra and its Windows print queue.');
+      if(reply.status!=='queued')throw Error('ToughShip could not confirm the print. Check the Zebra and its Windows print queue.');
       printed=true;
       part('label-title').textContent='Test label sent';
       showStatus('Windows accepted the test label. Check the Zebra for one clear, complete label.');
@@ -219,7 +219,7 @@ export function initEasyPostTest({api,getState,manager,anchor}){
         showError('Windows did not confirm whether the label printed. Check the Zebra and its Windows print queue before starting a new test.');
       }else if(cause.ambiguous){
         print.textContent='Check test print';
-        showError('ShipSimple lost the reply from Windows. Check this test print for its result.');
+        showError('ToughShip lost the reply from Windows. Check this test print for its result.');
       }else{
         if(PRINTER_SETUP_ERRORS.has(cause.code))printer=null;
         showError(cause.message);

@@ -60,7 +60,7 @@ export function customsRouteReview(shipment={}){
   if(!address||typeof address!=='object')continue;
   const country=String(address.countryCode||address.country||'').trim().toUpperCase(),state=String(address.state||'').trim().toUpperCase(),city=String(address.city||'').trim().toUpperCase().replace(/[.\s]/g,'');
   const military=country==='US'&&(militaryRegions.has(state)||['APO','FPO','DPO'].includes(city));
-  if(military||specialRegions.has(country)||(country==='US'&&specialRegions.has(state)))return {side,kind:military?'military':'territory',code:'CUSTOMS_ROUTE_REVIEW_REQUIRED',message:'This address needs a carrier check. Military, territory and freely associated routes can have different paperwork and service rules. ShipSimple’s automatic labels do not support this route yet. Use the carrier website or ask experienced staff to check the exact route.'};
+  if(military||specialRegions.has(country)||(country==='US'&&specialRegions.has(state)))return {side,kind:military?'military':'territory',code:'CUSTOMS_ROUTE_REVIEW_REQUIRED',message:'This address needs a carrier check. Military, territory and freely associated routes can have different paperwork and service rules. ToughShip’s automatic labels do not support this route yet. Use the carrier website or ask experienced staff to check the exact route.'};
  }
  return undefined;
 }

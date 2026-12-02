@@ -1,4 +1,4 @@
-// ShipSimple 3.2 USPS CMRA Form 1583 Radar & Monthly Mailbox Renewal Batch UI
+// ToughShip 3.2 USPS CMRA Form 1583 Radar & Monthly Mailbox Renewal Batch UI
 import {icon} from './counter-icons.mjs';
 
 function el(tag, text, cls) {

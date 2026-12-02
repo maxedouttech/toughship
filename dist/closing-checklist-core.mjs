@@ -1,4 +1,4 @@
-// ShipSimple 3.5 Guided End-of-Day Closing Checklist — Pure Evaluation Core
+// ToughShip 3.5 Guided End-of-Day Closing Checklist — Pure Evaluation Core
 // Evaluates live store state across 5 everyday closing duties with zero guesswork.
 
 export function isSameLocalDay(timestampMs, nowMs = Date.now()) {

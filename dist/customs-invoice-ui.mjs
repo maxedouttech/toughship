@@ -140,7 +140,7 @@ export function initCustomsInvoiceUI({ getContext = () => ({}), announce } = {})
     const recPhone = $('counter-recipient-phone')?.value?.trim() || '';
 
     return {
-      businessName: settings.businessName || 'ShipSimple Counter',
+      businessName: settings.businessName || 'ToughShip Counter',
       sender: { name: senderName, street: senderStreet, cityState: senderCityState, country: 'United States (US)', phone: senderPhone },
       recipient: { name: recName, company: recCompany, street: recStreet, cityState: recCityState, countryCode: recCountryCode, countryName: recCountryName, phone: recPhone }
     };

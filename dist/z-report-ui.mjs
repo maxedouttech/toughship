@@ -142,7 +142,7 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
 
     sheet.replaceChildren();
     const state = getContext()?.state || {};
-    const storeName = state.settings?.businessName || 'ShipSimple Counter';
+    const storeName = state.settings?.businessName || 'ToughShip Counter';
     const staffName = state.staff?.current?.name || 'Counter staff';
     const stationName = state.station?.name || 'Main Register';
 

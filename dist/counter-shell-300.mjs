@@ -1,4 +1,4 @@
-// ShipSimple 3.3 Unified Counter Shell — Plain-English Everyday Tabs + Calm "More Tools" Menu
+// ToughShip 3.3 Unified Counter Shell — Plain-English Everyday Tabs + Calm "More Tools" Menu
 import {icon} from './counter-icons.mjs';
 
 const FULLFRAME_KEY = 'shipsimple-300-fullframe';

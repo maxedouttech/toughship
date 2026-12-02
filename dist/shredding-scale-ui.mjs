@@ -1,4 +1,4 @@
-// ShipSimple 3.5.1 Grandpa-Simple Quick Services (Notary, Passport, Fax, Scan, Copy) & USB Scale Shredding UI
+// ToughShip 3.5.1 Grandpa-Simple Quick Services (Notary, Passport, Fax, Scan, Copy) & USB Scale Shredding UI
 import {icon} from './counter-icons.mjs';
 import {calculateShreddingPrice, calculateQuickService, QUICK_SERVICE_PRESETS} from './shredding-scale-core.mjs';
 

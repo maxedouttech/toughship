@@ -1,4 +1,4 @@
-// Pure screen-to-screen navigation history stack for ShipSimple counter dialogs.
+// Pure screen-to-screen navigation history stack for ToughShip counter dialogs.
 
 export const DEFAULT_IGNORED_DIALOG_IDS = Object.freeze([
   'staff-entry-dialog',

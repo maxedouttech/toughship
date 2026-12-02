@@ -28,7 +28,7 @@ test('ui-consistency.css preserves balanced braces, screen-only print safety, da
   assert.match(css, /html\[data-counter-theme=dark\]/);
   assert.match(css, /var\(--store-accent/);
   assert.match(css, /prefers-reduced-motion:reduce/);
-  assert.match(css, /ShipSimple Modern Counter UI Design Pass/);
+  assert.match(css, /(?:ToughShip|ShipSimple) Modern Counter UI Design Pass/);
   assert.doesNotMatch(css, /url\(\s*['"]?https?:/i, 'Offline CSP forbids external CSS URLs');
 });
 

@@ -1,4 +1,4 @@
-// ShipSimple 3.1 Pure Integer-Cent Split-Tender (Cash + Card / Check) Calculator
+// ToughShip 3.1 Pure Integer-Cent Split-Tender (Cash + Card / Check) Calculator
 
 export function calculateSplitTender({totalCents, cashCents, secondMethod = 'card'} = {}) {
   const total = Number.isSafeInteger(totalCents) && totalCents > 0 ? totalCents : 0;

@@ -4,7 +4,7 @@ import {METTLER_VENDOR_ID,SCALE_USAGE_PAGE,SCALE_USAGE,compileHidScaleDescriptor
 export function createHidScaleClient({hid=globalThis.navigator?.hid,onChange=()=>{},now=Date.now,monotonicNow=()=>globalThis.performance?.now?.()??Date.now(),setTimer=setTimeout,clearTimer=clearTimeout,staleAfterMs=6000}={}){
  if(!Number.isFinite(staleAfterMs)||staleAfterMs<250||staleAfterMs>30000)throw new TypeError('Choose a short USB weight freshness limit.');
  const supported=!!hid?.requestDevice&&!!hid?.getDevices,listeners=new Set([onChange]);let device=null,lastDevice=null,lastReport=null,reportCount=0,layout=null,generation=0,disposed=false,staleTimer=null,sequence=0,receivedMono=null,connecting=false,autoEnabled=false;
- let state={status:supported?'permission_required':'unsupported',connected:false,deviceName:'',message:supported?'Connect this register’s USB scale once to allow automatic readings.':'Open ShipSimple in Microsoft Edge or Google Chrome to connect this USB scale.'};
+ let state={status:supported?'permission_required':'unsupported',connected:false,deviceName:'',message:supported?'Connect this register’s USB scale once to allow automatic readings.':'Open ToughShip in Microsoft Edge or Google Chrome to connect this USB scale.'};
  const copy=value=>structuredClone(value);
  function snapshot(){const elapsed=receivedMono===null?NaN:monotonicNow()-receivedMono;if(state.status==='stable'&&(!Number.isFinite(elapsed)||elapsed<0||elapsed>staleAfterMs))return {...copy(state),status:'stale',reading:undefined,message:'Waiting for a new weight. Lift the box, then place it on the scale again.'};return copy(state);}
  function emit(next){state=next;for(const listener of listeners)try{listener(snapshot());}catch{}}

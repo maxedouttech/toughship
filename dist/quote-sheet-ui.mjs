@@ -13,7 +13,7 @@ const el = (tag, text, cls) => {
  * Never includes wholesale carrier cost or store markup percentages.
  */
 export function formatQuoteSheetText({
-  businessName = 'ShipSimple Counter',
+  businessName = 'ToughShip Counter',
   storePhone = '',
   route = '',
   packageDesc = '',
@@ -96,7 +96,7 @@ export function initQuoteSheetUI({ getContext = () => ({}), announce } = {}) {
 
   function collectEstimateData() {
     const settings = getContext()?.state?.settings || {};
-    const businessName = settings.businessName || settings.origin?.company || 'ShipSimple Counter';
+    const businessName = settings.businessName || settings.origin?.company || 'ToughShip Counter';
     const storePhone = settings.origin?.contact?.phone || '';
     const storeStreet = settings.origin?.streetLines?.[0] || '';
     const storeCityState = [settings.origin?.city, settings.origin?.state, settings.origin?.postalCode].filter(Boolean).join(', ');

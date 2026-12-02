@@ -33,7 +33,7 @@ export function initShippingAssistance({api,getContext,refreshContext}){
     const live=state()?.providerConnected&&state()?.environment==='production';
     automatic.disabled=!tracking.checked||!live;
     automaticHelp.textContent=live
-      ? (tracking.checked?'ShipSimple checks recent EasyPost shipments while the main store PC is running. Find alerts in Shipment history → Tracking to review.':'Allow staff tracking first to turn on automatic checks.')
+      ? (tracking.checked?'ToughShip checks recent EasyPost shipments while the main store PC is running. Find alerts in Shipment history → Tracking to review.':'Allow staff tracking first to turn on automatic checks.')
       : 'Connect a live EasyPost account to use automatic tracking.';
   }
   function reflect(){const s=state();verify.checked=!!s?.verifyDeliveryAddress;tracking.checked=!!s?.tracking;automatic.checked=!!s?.automaticTracking;availability();}

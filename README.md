@@ -1,12 +1,29 @@
-# ShipSimple Counter
+<p align="center">
+  <img src="docs/images/toughship-hero.jpg" alt="ToughShip — Built Like a Tank. Easy as a Tap. (www.toughship.io)" width="100%" />
+</p>
 
-**Local-first Windows 11 pack-and-ship counter, retail POS register, mailbox manager, and shipping hub — built with zero external npm dependencies.**
+<h1 align="center">ToughShip Counter</h1>
 
-> **Current release:** `v3.6.4` · **Runtime:** Node.js 22+ (bundled Windows runtime `v24.22.1`) · **Architecture:** Local-first HTTP + encrypted Windows DPAPI storage + strict offline CSP
+<p align="center">
+  <strong>Built Like a Tank. Easy as a Tap.</strong><br />
+  <em>Rugged local-first Windows 11 pack-and-ship counter, retail POS register, mailbox manager, and shipping hub — zero external npm dependencies.</em>
+</p>
 
-ShipSimple is designed for independent pack-and-ship, mailbox, and postal retail stores. It combines multi-carrier shipping, a full retail register (cash, check, split tender, Stripe Terminal, Square Terminal), mailbox rentals & CMRA tracking, notary/shredding/quick services, customer A/R billing, and end-of-day store closing in one fast local application that works reliably even when the internet blips.
+<p align="center">
+  <a href="https://www.toughship.io"><strong>Website (www.toughship.io)</strong></a> ·
+  <a href="docs/USER-GUIDE.md"><strong>Illustrated User Guide</strong></a> ·
+  <a href="docs/SETUP-AND-API-KEYS.md"><strong>Setup &amp; API Keys Guide</strong></a> ·
+  <a href="CHANGELOG.md"><strong>Changelog</strong></a> ·
+  <a href="LICENSE"><strong>MIT License</strong></a>
+</p>
 
-> **New to ShipSimple?**
+---
+
+> **Current release:** `v3.7.0` · **Website:** [www.toughship.io](https://www.toughship.io) · **License:** [MIT](LICENSE) · **Runtime:** Node.js 22+ (bundled Windows runtime `v24.22.1`) · **Architecture:** Local-first HTTP + encrypted Windows DPAPI storage + strict offline CSP
+
+**ToughShip** *(formerly ShipSimple)* is open-source counter software built for independent pack-and-ship, mailbox, and postal retail stores. It combines multi-carrier shipping, a full retail register (cash, check, split tender, Stripe Terminal, Square Terminal), mailbox rentals & CMRA tracking, notary/shredding/quick services, customer A/R billing, and end-of-day store closing in one fast local application that keeps running even when the internet blips.
+
+> **New to ToughShip?**
 > - **[Illustrated User & Store Operations Guide (`docs/USER-GUIDE.md`)](docs/USER-GUIDE.md)** — Daily counter walkthrough with 16 live screenshots.
 > - **[Store Setup, API Keys & Hardware Guide (`docs/SETUP-AND-API-KEYS.md`)](docs/SETUP-AND-API-KEYS.md)** — Step-by-step illustrated setup for EasyPost, Stripe Terminal, Square Terminal, SMTP email, printers, cash drawer, and encrypted backups.
 
@@ -15,27 +32,27 @@ ShipSimple is designed for independent pack-and-ship, mailbox, and postal retail
 ## Visual Tour
 
 ### Main Shipping Counter (Easy Mode)
-![Main Shipping Counter](docs/images/02-ship-counter.png)
+![ToughShip Main Shipping Counter](docs/images/02-ship-counter.png)
 
 ### Retail POS Register, Quick Services & Shipment Hub
 | Point-of-Sale Register | 1-Tap Notary & Quick Services |
 | --- | --- |
-| ![Register POS](docs/images/07-register-pos.png) | ![Notary & Quick Services](docs/images/08-notary-quick-services.png) |
+| ![ToughShip Register POS](docs/images/07-register-pos.png) | ![ToughShip Notary & Quick Services](docs/images/08-notary-quick-services.png) |
 
 | Shipment Hub (All Shipments) | Guided 5-Step Store Closing Checklist |
 | --- | --- |
-| ![Shipment Hub](docs/images/09-shipment-hub.png) | ![End-of-Day Closing Checklist](docs/images/13-closing-checklist.png) |
+| ![ToughShip Shipment Hub](docs/images/09-shipment-hub.png) | ![ToughShip End-of-Day Closing Checklist](docs/images/13-closing-checklist.png) |
 
-*See all 16 annotated screens — including Quick Jump (`Ctrl+K`), Tools & Setup, Add/Remove EasyPost Services, Mailboxes, Walk-In Customer Kiosk, and Monitor 2 Customer Display — in the **[Illustrated User Guide](docs/USER-GUIDE.md)**.*
+*See all 22 annotated screens — including Sign-In, Quick Jump (`Ctrl+K`), Tools & Setup, Add/Remove EasyPost Services, Mailboxes, Walk-In Customer Kiosk, Monitor 2 Customer Display, and API Key Setup — in the **[Illustrated User Guide](docs/USER-GUIDE.md)** and **[Setup & API Keys Guide](docs/SETUP-AND-API-KEYS.md)**.*
 
 ---
 
-## Why ShipSimple?
+## Why ToughShip?
 
-- **Zero external npm runtime dependencies** — pure modern Node.js ESM + native Web APIs + built-in `node:sqlite`, so there is no supply-chain bloat or build toolchain required.
-- **Local-first & encrypted at rest** — store records live under `%LOCALAPPDATA%\ShipSimple`, protected per Windows user with DPAPI and atomic writes, with automated encrypted backups to USB or cloud-synced folders.
-- **Built for both veteran clerks and Day-1 hires** — Easy Mode quick-start cards, live step-by-step coach, plain-English **How Do I…?** guide, visual retail item photos/icons, 1-tap Notary & Quick Services, universal **← Back to [Last Screen]** navigation, and **Quick Jump (`Ctrl+K`)** for every screen and switch.
-- **Multi-register ready** — connect up to 16 Windows counter PCs to one shared store record while keeping each register's cash drawer, Zebra label printer, receipt printer, and card reader cleanly separated.
+- **Built Like a Tank — Zero External npm Runtime Dependencies:** Pure modern Node.js ESM + native Web APIs + built-in `node:sqlite`, so there is no supply-chain bloat or build toolchain required.
+- **Local-First & Encrypted at Rest:** Store records live locally on your counter PC (preserving `%LOCALAPPDATA%\ShipSimple` seamlessly for upgrading stores), protected per Windows user with DPAPI and atomic writes, with automated encrypted backups to USB or cloud-synced folders.
+- **Easy as a Tap — Built for Both Veterans and Day-1 Hires:** Easy Mode quick-start cards, live step-by-step coach, plain-English **How Do I…?** guide, visual retail item photos/icons, 1-tap Notary & Quick Services, universal **← Back to [Last Screen]** navigation, and **Quick Jump (`Ctrl+K`)** for every screen and switch.
+- **Multi-Register Ready:** Connect up to 16 Windows counter PCs to one shared store record while keeping each register's cash drawer, Zebra label printer, receipt printer, and card reader cleanly separated.
 
 ---
 
@@ -68,16 +85,18 @@ ShipSimple is designed for independent pack-and-ship, mailbox, and postal retail
 ### Print, Hardware & Windows Deployment
 - **Unified Pure-White Print System:** Dedicated `@media print` stylesheets for 4×6 thermal shipping & handling labels (Zebra 203/300 DPI ZPL + PDF/image crop), 80mm ESC/POS receipts with RJ-11 cash drawer kick, 4×6 packing bench work slips, customer quote sheets, commercial invoices, freight work orders, manifests, and Z-Reports.
 - **USB HIDPOS Scales & Auto-Discovered Windows Printers:** Guided **Printers & Equipment** verification and dedicated **Printers & Cash Drawer** routing.
-- **Native Windows Tray Launcher & Installer:** Zero-console Windows System Tray app (`windows/ShipSimple.exe`) with single-instance protection, auto-start toggle, and Inno Setup 6 installer script (`windows/installer/ShipSimple.iss`).
+- **Native Windows Tray Launcher & Installer:** Zero-console Windows System Tray app (`windows/ShipSimple.exe`) with the ToughShip cargo-ship tray icon, single-instance protection, auto-start toggle, and Inno Setup 6 installer script (`windows/installer/ShipSimple.iss`).
 
 ---
 
 ## Quick Start
 
 ### Option 1: Run on Windows 11 (Pre-Packaged Release)
-1. Extract **`ShipSimple-Windows-3.6.4.zip`** into a permanent folder (for example, `C:\ShipSimple`).
+1. Download and extract **`ShipSimple-Windows-3.7.0.zip`** (or run **`ToughShip-Setup-3.7.0.exe`**) into a permanent folder (for example, `C:\ToughShip`).
 2. Double-click **`Start ShipSimple.cmd`** (or `windows\ShipSimple.exe`) under the store's normal Windows user account — no Node.js installation or terminal required.
-3. ShipSimple opens at `http://127.0.0.1:4173/` and walks you through the illustrated **Setup Guide** (store info, owner PIN, staff PINs, tax rules, and optional EasyPost / hardware setup).
+3. ToughShip opens at `http://127.0.0.1:4173/` and walks you through the illustrated **Setup Guide** (store info, owner PIN, staff PINs, tax rules, and optional EasyPost / hardware setup).
+
+> **Upgrading from ShipSimple?** Your existing `%LOCALAPPDATA%\ShipSimple` encrypted store data, backups, and launcher shortcuts are preserved automatically — zero migration required.
 
 ### Option 2: Run & Test from Source
 Requires **Node.js 22 or newer** (no `npm install` needed):
@@ -100,10 +119,10 @@ On Windows with a staged Node runtime in `runtime/node.exe`:
 powershell -ExecutionPolicy Bypass -File scripts\release\build-local-release.ps1 -InstallRoot .. -IncludeDemo
 ```
 
-To also compile a single `ShipSimple-Setup-3.6.4.exe` installer (requires [Inno Setup 6](https://jrsoftware.org/isinfo.php)):
+To also compile a single `ToughShip-Setup-3.7.0.exe` installer (requires [Inno Setup 6](https://jrsoftware.org/isinfo.php)):
 
 ```powershell
-iscc /DAppVersion=3.6.4 windows\installer\ShipSimple.iss
+iscc /DAppVersion=3.7.0 windows\installer\ShipSimple.iss
 ```
 
 ---
@@ -113,13 +132,13 @@ iscc /DAppVersion=3.6.4 windows\installer\ShipSimple.iss
 | Path | Purpose |
 | --- | --- |
 | `server.mjs` | Local HTTP server, strict offline CSP headers, API router, and desktop storage wiring |
-| `dist/` | Frontend ES modules, CSS design system, geometric icon library (`62` icons), print stylesheets, Customer Display, and Walk-In Kiosk |
+| `dist/` | Frontend ES modules, CSS design system, ToughShip brand mark (`mark.svg`), geometric icon library (`62` icons), print stylesheets, Customer Display, and Walk-In Kiosk |
 | `lib/` | Backend domain modules (shipping, EasyPost, register POS, encrypted stores, DPAPI storage, backups, SQLite index, claims, analytics, CMRA, LAN kiosk) |
 | `windows/` | Native C# Windows System Tray launcher (`ShipSimpleTray.cs`), Inno Setup installer (`ShipSimple.iss`), and unattended host scripts |
-| `browser-helper/` | Optional Edge / Chrome extension for filling existing carrier websites without storing carrier passwords |
+| `browser-helper/` | Optional Edge / Chrome extension (`ToughShip Carrier Helper`) for filling existing carrier websites without storing carrier passwords |
 | `scripts/release/` | Release preflight checker, local release packager, Authenticode signing helpers, and provenance scripts |
 | `tests/` | Automated unit, integration, security, print-safety, and browser test suites |
-| `docs/` | Setup guides, hardware commissioning docs, release feature notes, and validation reports |
+| `docs/` | Illustrated user & API setup manuals, hardware commissioning docs, brand assets, release notes, and validation reports |
 
 ---
 
@@ -130,16 +149,16 @@ iscc /DAppVersion=3.6.4 windows\installer\ShipSimple.iss
 - **Carriers & Payments:** [EasyPost Setup](docs/EasyPost-Setup.md) · [Square Terminal Setup](docs/Square-Terminal.md) · [Multi-Box Carriers](docs/multi-box-carriers.md)
 - **Hardware:** [Zebra Printing](docs/zebra-printing.md) · [UPS 300 DPI Setup](docs/UPS-300-DPI.md) · [USB Scale Setup](docs/Mettler-USB-Scale.md)
 - **Multi-Register & Continuity:** [Two-Register Plan](docs/Two-Register-Plan.md) · [Automatic Store Backup & Failover](docs/Automatic-Store-Backup.md) · [Unattended Windows Host](docs/Unattended-Windows-Host.md)
-- **Current Release Docs:** [Counter Features 3.6.4](docs/Counter-Features-3.6.4.md) · [Validation Report 3.6.4](docs/Validation-Report-3.6.4.md) · [Full Changelog](CHANGELOG.md)
+- **Current Release Docs:** [Counter Features 3.7.0](docs/Counter-Features-3.7.0.md) · [Validation Report 3.7.0](docs/Validation-Report-3.7.0.md) · [Full Changelog](CHANGELOG.md)
 
 ---
 
 ## Security, Backups & Operational Boundaries
 
-- **Encrypted local data:** Financial, customer, and settings records are stored under `%LOCALAPPDATA%\ShipSimple` with Windows DPAPI protection and atomic writes. Keep encrypted portable backups on an external USB drive or synced cloud folder and store the backup passphrase separately.
+- **Encrypted local data:** Financial, customer, and settings records are stored locally with Windows DPAPI protection and atomic writes (under `%LOCALAPPDATA%\ShipSimple` for backwards compatibility with existing stores). Keep encrypted portable backups on an external USB drive or synced cloud folder and store the backup passphrase separately.
 - **Integer-cent math & audit trails:** All prices, markups, taxes, discounts, and drawer counts use integer cents. Original financial events are retained; reprints retrieve saved labels without purchasing postage again.
 - **Explicit store acceptance required:** Live carrier accounts (EasyPost / FedEx / UPS / USPS / DHL), Stripe/Square Terminal card readers, SMTP email, and physical thermal printers/scales require live commissioning on the store's actual equipment before customer use.
-- **Independent implementation:** ShipSimple uses its own branding and independently implemented code; see [Feature Coverage](docs/PostalPoint-Feature-Coverage.md) for documented boundaries.
+- **Independent implementation:** ToughShip uses its own branding and independently implemented code; see [Feature Coverage](docs/PostalPoint-Feature-Coverage.md) for documented boundaries.
 
 ---
 
@@ -150,4 +169,5 @@ iscc /DAppVersion=3.6.4 windows\installer\ShipSimple.iss
 
 ## License
 
-This repository is currently preparing for public open-source release (`"private": true` in `package.json`). An explicit open-source `LICENSE` file will be added prior to public release. Third-party bundled assets (PDF.js, `pdf-lib`, Nodemailer, Node.js runtime) retain their respective licenses in-tree.
+**ToughShip Counter** is open-source software licensed under the **[MIT License](LICENSE)**.  
+Third-party vendored offline assets (PDF.js, `@cantoo/pdf-lib`, Nodemailer, Node.js runtime, `axe-core`) retain their respective open-source licenses; see **[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)** for full attributions.

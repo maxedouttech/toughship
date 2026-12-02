@@ -1,4 +1,4 @@
-// ShipSimple 3.5 Repeat Shipment ("Ship Again") & Held Draft Label Core
+// ToughShip 3.5 Repeat Shipment ("Ship Again") & Held Draft Label Core
 // Pure helpers — never copies old tracking numbers, labels, or paid receipts.
 
 function cleanText(val, max = 120) {

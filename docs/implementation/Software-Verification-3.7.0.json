@@ -1,0 +1,30 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "3.7.0",
+  "recordedAtUtc": "2026-12-02T05:30:00.0000000Z",
+  "scope": "ToughShip 3.7.0 (toughship.io): MIT open-source release, full user-facing rebrand to ToughShip with new armored cargo-ship logo and GitHub hero banner, updated Windows tray icon and installer metadata, backwards-compatible upgrade paths, and refreshed 22-screenshot user and setup guides",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "node": {
+    "counts": {
+      "tests": 42,
+      "pass": 42,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "note": "dialog-history-363, quick-jump-362, easypost-services, shipsimple-350, catalog-visuals, shipsimple-330, shipsimple-320, shipsimple-310, shipsimple-300, print-and-icons-254, and ui-design-pass suites."
+  },
+  "browser": {
+    "assertions": 22,
+    "passed": 22,
+    "main": 22,
+    "controlled": 0,
+    "suites": [
+      "guide-screenshots-370",
+      "setup-screenshots-370"
+    ]
+  }
+}

@@ -19,7 +19,7 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSet
  (document.querySelector('.cs-utilities')||document.querySelector('header')||document.body).prepend(identity);
  const dialog=el('dialog',undefined,'sg-entry-dialog');dialog.id='staff-entry-dialog';dialog.setAttribute('aria-labelledby','staff-entry-title');dialog.setAttribute('aria-describedby','staff-entry-copy');
  const picture=el('div',undefined,'sg-entry-picture');picture.append(icon('store',34));picture.setAttribute('aria-hidden','true');
- const title=el('h2','Welcome to ShipSimple');title.id='staff-entry-title';const copy=el('p','Choose your name and enter your PIN to start.','sg-entry-copy');copy.id='staff-entry-copy';
+ const title=el('h2','Welcome to ToughShip');title.id='staff-entry-title';const copy=el('p','Choose your name and enter your PIN to start.','sg-entry-copy');copy.id='staff-entry-copy';
  const station=el('p',undefined,'sg-entry-station'),body=el('div',undefined,'sg-entry-body'),error=el('p',undefined,'sg-entry-error');error.id='staff-entry-error';error.setAttribute('role','alert');error.hidden=true;
  const note=el('p','Your unfinished work stays here. Use Time clock after signing in to start or end your shift.','sg-entry-note');
  const setupBack=el('button','Back to setup guide','sg-entry-owner');setupBack.id='staff-entry-back';setupBack.type='button';setupBack.hidden=true;
@@ -53,12 +53,12 @@ export function initStaffEntry({api,getContext,refreshContext,onSetup,onFirstSet
   if(key===viewKey)return;viewKey=key;body.replaceChildren();setError('');
   const setupTools=el('div',undefined,'sg-entry-owner-tools');
   if(established()){
-   const resume=el('button','Continue store setup','sg-entry-owner');resume.id='staff-entry-resume-setup';resume.type='button';resume.addEventListener('click',()=>{if(busy)return;setError('');Promise.resolve(onFirstSetup?.()).catch(e=>setError(e?.message||'Setup could not open. Close and reopen ShipSimple to try again.'));});setupTools.append(resume);
+   const resume=el('button','Continue store setup','sg-entry-owner');resume.id='staff-entry-resume-setup';resume.type='button';resume.addEventListener('click',()=>{if(busy)return;setError('');Promise.resolve(onFirstSetup?.()).catch(e=>setError(e?.message||'Setup could not open. Close and reopen ToughShip to try again.'));});setupTools.append(resume);
    const settings=el('button','Store settings','sg-entry-owner');settings.id='staff-entry-store-settings';settings.type='button';settings.addEventListener('click',()=>{if(busy)return;setError('');setupInProgress=true;dialog.close();Promise.resolve(onStoreSetup?.()).catch(e=>{setupInProgress=false;setError(e?.message||'Store settings could not open.');render();});});setupTools.append(settings);body.append(setupTools);
   }
   if(!established()){
    dialog.dataset.view='first-setup';title.textContent='Let’s set up this register';copy.textContent='Start your store’s first register, or connect this PC to the store you already use.';
-   const setup=el('button','Open setup guide','sg-entry-primary');setup.id='staff-entry-first-setup';setup.type='button';setup.addEventListener('click',()=>{if(busy)return;setError('');Promise.resolve(onFirstSetup?.()).catch(e=>setError(e?.message||'The setup guide could not open. Close and reopen ShipSimple to try again.'));});body.append(setup);return;
+   const setup=el('button','Open setup guide','sg-entry-primary');setup.id='staff-entry-first-setup';setup.type='button';setup.addEventListener('click',()=>{if(busy)return;setError('');Promise.resolve(onFirstSetup?.()).catch(e=>setError(e?.message||'The setup guide could not open. Close and reopen ToughShip to try again.'));});body.append(setup);return;
   }
   if(!enabled||!people.length){
    dialog.dataset.view='setup';

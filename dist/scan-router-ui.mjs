@@ -1,4 +1,4 @@
-// ShipSimple 3.0 Global Hardware Barcode Wedge & Scan-Anything Router
+// ToughShip 3.0 Global Hardware Barcode Wedge & Scan-Anything Router
 import {classifyBarcode} from './scan-router-core.mjs';
 
 function isEditableTarget(target) {

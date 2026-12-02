@@ -1,6 +1,6 @@
-# ShipSimple Counter — Illustrated User & Store Operations Guide (`v3.6.4`)
+# ToughShip Counter — Illustrated User & Store Operations Guide (`v3.7.0`)
 
-Welcome to the complete, step-by-step manual for running a pack-and-ship store with **ShipSimple Counter**. Every screen below was captured live from ShipSimple `v3.6.4` using fictional demo store data (*Maple & Main Shipping (Demo)*).
+Welcome to the complete, step-by-step manual for running a pack-and-ship store with **ToughShip Counter**. Every screen below was captured live from ToughShip `v3.7.0` using fictional demo store data (*Maple & Main Shipping (Demo)*).
 
 ---
 
@@ -28,9 +28,9 @@ Welcome to the complete, step-by-step manual for running a pack-and-ship store w
 
 ## 1. Getting Started & Signing In
 
-When you launch ShipSimple on Windows (`Start ShipSimple.cmd` or the system tray icon `ShipSimple.exe`), your browser opens to `http://127.0.0.1:4173/`.
+When you launch ToughShip on Windows (`Start ShipSimple.cmd` or the system tray icon `ShipSimple.exe`), your browser opens to `http://127.0.0.1:4173/`.
 
-- **First-time store setup:** On a brand-new PC, ShipSimple opens the illustrated **Setup Guide** to walk you through entering your store name, return address, tax rules, shipping markup, Owner PIN, and employee PINs.
+- **First-time store setup:** On a brand-new PC, ToughShip opens the illustrated **Setup Guide** to walk you through entering your store name, return address, tax rules, shipping markup, Owner PIN, and employee PINs.
 - **Daily counter sign-in:** Every shift begins on the clean employee sign-in screen below.
 
 ![Employee PIN Sign-In Screen](images/01-sign-in.png)
@@ -47,7 +47,7 @@ When you launch ShipSimple on Windows (`Start ShipSimple.cmd` or the system tray
 
 ## 2. Navigating the Counter Screen
 
-ShipSimple is organized around the **5 everyday counter jobs** in the dark top bar, paired with **Easy Mode** quick-start cards so a brand-new employee can handle a customer on Day 1 without memorizing menus.
+ToughShip is organized around the **5 everyday counter jobs** in the dark top bar, paired with **Easy Mode** quick-start cards so a brand-new employee can handle a customer on Day 1 without memorizing menus.
 
 ![Main Counter Home Screen in Easy Mode](images/02-ship-counter.png)
 
@@ -81,12 +81,12 @@ Try typing:
 
 ### Universal "Back to Last Screen" Navigation
 
-Whenever you jump from one screen into another (for example, **Customers, invoices & services → Customer messages**, **Labels & tools → Make a Store Label**, or **Close the Store → Z-Report**), ShipSimple automatically places a prominent **`← Back to [Previous Screen]`** button at the top left (with a breadcrumb trail on the right).
+Whenever you jump from one screen into another (for example, **Customers, invoices & services → Customer messages**, **Labels & tools → Make a Store Label**, or **Close the Store → Z-Report**), ToughShip automatically places a prominent **`← Back to [Previous Screen]`** button at the top left (with a breadcrumb trail on the right).
 
 ![Customer Messages with Universal Back Bar](images/12-back-nav-customer-messages.png)
 
 - Click **`← Back to Customers, invoices & services`** (or press **`Alt+←`**) to return right where you came from without losing your place.
-- If a form has unsaved edits, ShipSimple prompts you to keep editing or discard changes before leaving.
+- If a form has unsaved edits, ToughShip prompts you to keep editing or discard changes before leaving.
 
 ### Keyboard Shortcuts Cheat Sheet
 
@@ -118,7 +118,7 @@ The main **Ship a package** screen walks clerks through 3 numbered steps:
 2. **Step 2 — Boxes:** Choose a saved store box preset (or type Length × Width × Height and Weight in lb/oz, or read directly from a USB HIDPOS scale).
    - Add multiple unequal boxes with **Add box** — each box keeps its own dimensions, weight, tracking number, and label.
    - Use **Smart Box Fitter (`Alt+B`)** to check DIM weight surcharges and find the best-fitting box.
-   - Select optional store packing materials/labor charges; ShipSimple adds them once to the customer total.
+   - Select optional store packing materials/labor charges; ToughShip adds them once to the customer total.
 3. **Step 3 — Prices & Payment:** Compare carrier options, send customer-facing rate cards to **Monitor 2** (never showing your wholesale cost or markup), take payment in Register, and print 4×6 labels.
 
 ![Prices & Payment Step with Add/Remove Services Button](images/05-prices-and-payment.png)
@@ -132,13 +132,13 @@ Need to hide unused carriers (like DHL or USPS Media Mail) or add a custom EasyP
 1. Tap any service pill to turn it **ON** (green checkmark) or **OFF** (hidden from rate comparisons).
 2. Click **Hide Carrier** to hide an entire carrier at once, or **Show All Services** to restore defaults.
 3. Use the top bar to add a custom carrier service name (`+ Add Service`).
-4. Click **Save Service List** (requires Owner PIN; if locked, ShipSimple unlocks inline and brings you straight back).
+4. Click **Save Service List** (requires Owner PIN; if locked, ToughShip unlocks inline and brings you straight back).
 
 ### Holding a Customer to Help the Next Person
 
 If a customer steps aside to check a ZIP code or grab another box:
 1. Click **Hold Customer & Help Next** on the Ship screen.
-2. ShipSimple saves their exact work as a named draft and clears the form for the next person in line.
+2. ToughShip saves their exact work as a named draft and clears the form for the next person in line.
 3. When they return, click **Resume customer** (or pick their name from saved drafts) to bring every detail back immediately.
 
 ---
@@ -165,7 +165,7 @@ You can ring up everyday counter services in two super-simple ways:
 
 1. Tap the service card (**Notary Public**, **Passport Photos**, **Fax**, **Scan to Email**, or **Laminating**).
 2. Adjust the count with the big **`−`** and **`+`** buttons (or weigh shredding on your USB scale with **Read Scale**).
-3. Tap the big green **Add … to Sale →** button — ShipSimple posts the exact line item to your Register cart and opens Register ready for payment.
+3. Tap the big green **Add … to Sale →** button — ToughShip posts the exact line item to your Register cart and opens Register ready for payment.
 
 > **Electronic Notary Logbook:** Need to record a journal entry? Open **Tools & setup → Labels & tools → Shred, notary & pack** to save an encrypted notary journal record and send the fee straight to Register with **Add Notary to Register**.
 
@@ -214,7 +214,7 @@ Click **Mailboxes** in the top dock to manage incoming mailroom packages, mailbo
 
 ## 8. Walk-In Customer Kiosk & Monitor 2 Customer Display
 
-ShipSimple includes two dedicated customer-facing screens that eliminate lines and address typos.
+ToughShip includes two dedicated customer-facing screens that eliminate lines and address typos.
 
 ### Walk-In Customer Line & Counter QR Check-In
 
@@ -276,7 +276,7 @@ Click **Print Sign-Off Sheet** at the top right for a crisp printable closing lo
 | **Internet drops mid-shift** | Retail POS, cash/check sales, drop-off intake, mailbox receiving, notary/shredding, and manual carrier-website pricing continue working locally. Reconnect before buying live EasyPost labels or running Stripe/Square cards. |
 | **Label print or payment is interrupted** | Do **not** ring the customer up a second time blindly. Open **All Shipments** or **Register → Saved sales** first, verify whether the sale/label was already saved, and use **Reprint** (reprinting never buys postage twice). |
 | **Need to check carrier overcharges** | Export your weekly UPS or FedEx billing CSV and upload it under **More ▾ → Check Carrier Bills** to flag unexpected DIM, Additional Handling, or Residential surcharges. |
-| **Moving to a new Windows PC** | Run a fresh encrypted backup under **Store settings → Backups & restore**, copy the backup file and `.sha256` sidecar to the new PC, install ShipSimple, and restore using your backup passphrase. |
+| **Moving to a new Windows PC** | Run a fresh encrypted backup under **Store settings → Backups & restore**, copy the backup file and `.sha256` sidecar to the new PC, install ToughShip, and restore using your backup passphrase. |
 
 ---
 

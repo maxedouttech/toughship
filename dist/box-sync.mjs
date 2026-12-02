@@ -37,7 +37,7 @@ async function stopLease(reason='OFF — Automatic carrier updates stopped. Your
 }
 async function stopCarrier(carrier,reason){
   const expectedDraft=draftId,token=generation;blockedCarriers.add(carrier);statusSequence++;forget(carrier);render(leases.size?reason:`OFF — ${carriers[carrier]} automatic copying is off. Your manual entry stays in control.`);checkingManualEdit++;
-  try{const current=await api('/api/helper/box-sync/status',undefined,'GET');if(token!==generation||draftId!==expectedDraft)return;if(current.draftId!==expectedDraft){await stopLease('OFF — Another ShipSimple window changed this customer. Reload before connecting carriers.');return;}const active=connections(current).find(item=>item.carrier===carrier)?.lease;if(active){blockedLeases.add(active.id);await api('/api/helper/box-sync/stop',{leaseId:active.id,draftId:expectedDraft});}}
+  try{const current=await api('/api/helper/box-sync/status',undefined,'GET');if(token!==generation||draftId!==expectedDraft)return;if(current.draftId!==expectedDraft){await stopLease('OFF — Another ToughShip window changed this customer. Reload before connecting carriers.');return;}const active=connections(current).find(item=>item.carrier===carrier)?.lease;if(active){blockedLeases.add(active.id);await api('/api/helper/box-sync/stop',{leaseId:active.id,draftId:expectedDraft});}}
   catch{if(token===generation)carrierStatus(carrier,'waiting','Stopped — check the local connection');}
   finally{checkingManualEdit--;}
 }
@@ -46,13 +46,13 @@ async function registerDraft({expectedDraft=null,offText=null}={}){
   try{
     for(let attempt=0;attempt<3;attempt++){
       const current=await api('/api/helper/box-sync/status',undefined,'GET');if(token!==generation||wantedDraft!==nextDraft)return;
-      if(expectedDraft&&current.draftId!==null&&current.draftId!==expectedDraft&&!locallyIssuedDrafts.has(current.draftId))throw Error('Another ShipSimple window changed the current customer.');
-      if(attempt>0&&current.draftId&&!locallyIssuedDrafts.has(current.draftId))throw Error('Another ShipSimple window changed the current customer.');
+      if(expectedDraft&&current.draftId!==null&&current.draftId!==expectedDraft&&!locallyIssuedDrafts.has(current.draftId))throw Error('Another ToughShip window changed the current customer.');
+      if(attempt>0&&current.draftId&&!locallyIssuedDrafts.has(current.draftId))throw Error('Another ToughShip window changed the current customer.');
       if(current.draftId===nextDraft){draftId=nextDraft;render(offText);return;}
       try{const result=await api('/api/helper/box-sync/register',{previousDraftId:current.draftId??null,draftId:nextDraft,protocolVersion:2});if(token!==generation||wantedDraft!==nextDraft)return;if(result.draftId!==nextDraft)throw Error('The automatic connection changed.');draftId=nextDraft;render(offText);return;}
       catch(error){if(error.code!=='BOX_SYNC_DRAFT_CHANGED'||attempt===2)throw error;}
     }
-  }catch{if(token===generation)render('OFF — Automatic carrier updates could not connect. Use manual prices or reload ShipSimple.');}
+  }catch{if(token===generation)render('OFF — Automatic carrier updates could not connect. Use manual prices or reload ToughShip.');}
   finally{if(wantedDraft===nextDraft)registering=false;}
 }
 async function applyPending(pending,active){
@@ -60,7 +60,7 @@ async function applyPending(pending,active){
   const name=carriers[active.carrier],token=generation,expectedDraft=draftId,before=guardedFingerprint(active);
   try{
     const current=await refreshConnectedState({invalidateQuotes:false});if(!same(token,expectedDraft,active)||current.shipping?.hold)return;
-    if(guardedFingerprint(active)!==before){await stopLease('OFF — The shipment changed in ShipSimple. Automatic updates stopped so your typing stays in control.');return;}
+    if(guardedFingerprint(active)!==before){await stopLease('OFF — The shipment changed in ToughShip. Automatic updates stopped so your typing stays in control.');return;}
     await api('/api/helper/box-sync/ack',{leaseId:active.id,draftId:expectedDraft,captureId:pending.id});
     if(!same(token,expectedDraft,active))return;
     if(guardedFingerprint(active)!==before){await stopLease('OFF — The current shipment changed. Turn the carrier options on again after checking the details.');return;}
@@ -72,7 +72,7 @@ async function applyPending(pending,active){
       carrierStatus(active.carrier,'waiting',`Waiting for ${name}: ${reason}`);render(`ON — Waiting for ${name}: ${reason} Other connected carriers keep their prices. Your box details were kept.`);return;
     }
     if(!Array.isArray(pending.packages)||pending.packages.length<1||pending.packages.length>20)throw Error('The box details are incomplete.');
-    // Comparison uses the operator’s ShipSimple boxes; another carrier cannot replace them.
+    // Comparison uses the operator’s ToughShip boxes; another carrier cannot replace them.
     if(!active.comparison&&measurements(boxes())!==measurements(pending.packages)){
       applying=true;try{importHelperBoxDetails({packages:pending.packages,automatic:true});}finally{applying=false;observedShipment=shipmentFingerprint();}
       document.dispatchEvent(new CustomEvent('shipsimple:box-sync-applied',{detail:{sequence:pending.sequence,packageCount:pending.packages.length}}));
@@ -96,7 +96,7 @@ async function poll(){
   if(polling||registering||checkingManualEdit||!draftId)return;polling=true;const own=++statusSequence,token=generation,expectedDraft=draftId;
   try{
     const result=await api('/api/helper/box-sync/status',undefined,'GET');if(own!==statusSequence||token!==generation||draftId!==expectedDraft)return;
-    if(result.draftId!==draftId){await stopLease('OFF — Another ShipSimple window started a different shipment. Reload this window before connecting carriers.');draftId=null;return;}
+    if(result.draftId!==draftId){await stopLease('OFF — Another ToughShip window started a different shipment. Reload this window before connecting carriers.');draftId=null;return;}
     const live=connections(result).filter(item=>item?.lease?.draftId===draftId&&Object.hasOwn(carriers,item.carrier)&&item.lease.carrier===item.carrier&&item.lease.expiresAt>Date.now()),liveCarriers=new Set(live.map(item=>item.carrier));
     for(const carrier of blockedCarriers)if(!liveCarriers.has(carrier))blockedCarriers.delete(carrier);
     for(const carrier of [...leases.keys()])if(!liveCarriers.has(carrier)){forget(carrier);carrierStatus(carrier,'expired','Stopped or expired — enable helper again');render();}
@@ -121,9 +121,9 @@ export function initCarrierAutoSync(){
   render();const form=$('package-form');
   const boot=()=>{if(!booted&&getContext().state){booted=true;registerDraft();}};document.addEventListener('shipsimple:state',()=>{boot();if(getContext().state?.shipping?.hold&&leases.size)stopLease('OFF — Payment / shipping is in progress. Automatic updates stopped.');});boot();
   let observedMeasurements=fingerprint();observedShipment=shipmentFingerprint();
-  const manuallyChanged=()=>{observedMeasurements=fingerprint();observedShipment=shipmentFingerprint();if(!applying&&(draftId||registering))stopLease('OFF — You changed a box in ShipSimple. Automatic updates stopped so your typing stays in control.');};
+  const manuallyChanged=()=>{observedMeasurements=fingerprint();observedShipment=shipmentFingerprint();if(!applying&&(draftId||registering))stopLease('OFF — You changed a box in ToughShip. Automatic updates stopped so your typing stays in control.');};
   form.addEventListener('input',event=>{if(measurementFields.includes(event.target.id)||measurementFields.includes(event.target.dataset?.boxField))manuallyChanged();});document.addEventListener('shipsimple:boxes-changed',()=>{const next=fingerprint();if(next!==observedMeasurements)manuallyChanged();else observedMeasurements=next;});
-  const priceEdit=event=>{if(applying||measurementFields.includes(event.target.id)||measurementFields.includes(event.target.dataset?.boxField)||event.target.id==='silver-ticket'||event.target.closest('#packing-section'))return;const current=shipmentFingerprint();if(event.type==='change'&&current===observedShipment)return;observedShipment=current;stopLease('OFF — You changed the shipment in ShipSimple. Check the carriers and turn automatic prices on again for this customer.');};
+  const priceEdit=event=>{if(applying||measurementFields.includes(event.target.id)||measurementFields.includes(event.target.dataset?.boxField)||event.target.id==='silver-ticket'||event.target.closest('#packing-section'))return;const current=shipmentFingerprint();if(event.type==='change'&&current===observedShipment)return;observedShipment=current;stopLease('OFF — You changed the shipment in ToughShip. Check the carriers and turn automatic prices on again for this customer.');};
   form.addEventListener('input',priceEdit);form.addEventListener('change',priceEdit);
   for(const[carrier,name]of Object.entries(carriers)){
     const edit=event=>{if(!event.target.matches('input,select')||event.target.closest('[data-auto-carrier]')||event.target.hasAttribute('data-auto-service'))return;const reason=`OFF — You entered a ${name} price or service. Automatic copying stopped so your entry stays in control.`;const legacy=[...leases.values()].find(active=>!active.comparison);if(legacy&&(!legacy.includeRates&&legacy.carrier!==carrier)){const token=generation;checkingManualEdit++;api('/api/helper/box-sync/status',undefined,'GET').then(current=>{if(token!==generation)return;if(current.draftId!==draftId||connections(current).some(item=>item.lease.includeRates))return stopLease(reason);}).catch(()=>stopLease(reason)).finally(()=>checkingManualEdit--);return;}if(legacy)stopLease(reason);else stopCarrier(carrier,`ON — ${name} automatic prices stopped for your manual entry. Other carriers stay connected.`);};
@@ -140,10 +140,10 @@ export const initDhlAutoSync=initCarrierAutoSync;
 
 /** Rotate the customer-bound connections before sending an immutable quote plan. */
 export async function prepareQuoteEntryDraft(){
-  if(!initialized||!booted)throw Error('Wait for ShipSimple to connect, then try again.');
+  if(!initialized||!booted)throw Error('Wait for ToughShip to connect, then try again.');
   await refreshConnectedState({invalidateQuotes:false});
   if(getContext().state?.shipping?.hold)throw Error('Finish the paid shipment before getting new quotes.');
   await stopLease('OFF — Preparing the carrier forms for this shipment.');
-  if(!draftId||registering)throw Error('ShipSimple could not prepare this customer. Reload and try again.');
+  if(!draftId||registering)throw Error('ToughShip could not prepare this customer. Reload and try again.');
   return draftId;
 }

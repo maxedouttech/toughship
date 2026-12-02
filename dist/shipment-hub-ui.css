@@ -1,4 +1,4 @@
-/* ShipSimple Shipment Hub — Nexus-inspired unified fulfillment command center (screen-only) */
+/* ToughShip Shipment Hub — Nexus-inspired unified fulfillment command center (screen-only) */
 @media screen {
   #shipment-hub-dialog {
     width: min(1440px, calc(100vw - 24px));

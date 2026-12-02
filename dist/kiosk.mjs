@@ -1,4 +1,4 @@
-// ShipSimple 3.0 Customer Counter Kiosk Script
+// ToughShip 3.0 Customer Counter Kiosk Script
 const $ = id => document.getElementById(id);
 let csrfToken = '';
 

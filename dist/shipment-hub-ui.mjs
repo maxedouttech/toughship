@@ -358,7 +358,7 @@ export function initShipmentHubUI({
     const top = el('header', undefined, 'nx-ms-head');
     const titleBlock = el('div');
     titleBlock.append(
-      el('p', data.businessName || settings.businessName || 'ShipSimple Counter', 'nx-ms-store'),
+      el('p', data.businessName || settings.businessName || 'ToughShip Counter', 'nx-ms-store'),
       el('h3', 'End-of-Day Carrier Handover Manifest')
     );
     if (storeAddr) titleBlock.append(el('p', storeAddr, 'nx-ms-addr'));

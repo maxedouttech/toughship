@@ -49,7 +49,7 @@ export function initBoxFitterUI({ getContext = () => ({}), announce } = {}) {
   closeBtn.addEventListener('click', () => dialog.close());
   head.append(titleBox, closeBtn);
 
-  const intro = el('p', 'Enter the unpacked item size and protection level. ShipSimple finds the tightest fitting box and compares UPS/FedEx (÷139) and USPS (÷166) dimensional weight before you pack.', 'dialog-intro');
+  const intro = el('p', 'Enter the unpacked item size and protection level. ToughShip finds the tightest fitting box and compares UPS/FedEx (÷139) and USPS (÷166) dimensional weight before you pack.', 'dialog-intro');
 
   const form = el('div', undefined, 'bf-controls');
   const mkNum = (label, id, placeholder) => {

@@ -4,7 +4,7 @@ export function initOffsiteBackupUi({container,api,manager,lock}){
   const section=document.createElement('details');
   section.innerHTML=`
     <summary>Keep a copy away from the store</summary>
-    <p class="field-hint">Ask your setup person for an offsite WebDAV folder and an app password. ShipSimple sends only the encrypted backup. Keep the separate backup password where you can find it if this PC breaks.</p>
+    <p class="field-hint">Ask your setup person for an offsite WebDAV folder and an app password. ToughShip sends only the encrypted backup. Keep the separate backup password where you can find it if this PC breaks.</p>
     <p data-offsite-status role="status"></p>
     <form data-offsite-form novalidate>
       <label>Offsite folder address<input name="folder" type="url" autocomplete="off" placeholder="https://" maxlength="1000"></label>
@@ -16,7 +16,7 @@ export function initOffsiteBackupUi({container,api,manager,lock}){
       <button type="button" class="primary-button" data-offsite-copy>Copy latest backup and check it</button>
       <button type="button" class="secondary-button" data-offsite-disconnect>Disconnect offsite folder</button>
     </div>
-    <p class="field-hint">Choose Copy latest backup and check it after a new backup. A verified copy means ShipSimple read back the same file from the folder. Test opening it on a spare PC before relying on it for recovery.</p>`;
+    <p class="field-hint">Choose Copy latest backup and check it after a new backup. A verified copy means ToughShip read back the same file from the folder. Test opening it on a spare PC before relying on it for recovery.</p>`;
   container.after(section);
   const status=section.querySelector('[data-offsite-status]'),form=section.querySelector('form'),actions=section.querySelector('[data-offsite-actions]'),copy=section.querySelector('[data-offsite-copy]'),disconnect=section.querySelector('[data-offsite-disconnect]');
   const {folder,username,password}=form.elements;

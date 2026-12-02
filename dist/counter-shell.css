@@ -561,7 +561,7 @@ html[data-counter-theme=dark] .shift-kpi-pill.is-good{background:#23493e;border-
 html[data-counter-theme=dark] .shift-kpi-pill.is-warn{background:#47341e;border-color:#ba8346}.shift-kpi-pill.is-warn .shift-kpi-value{color:#ffd8a6}
 @media print{.shift-kpi-bar{display:none!important}}
 
-/* ShipSimple 3.6.4 Tools & setup popover polish */
+/* ToughShip 3.6.4 Tools & setup popover polish */
 @media screen {
  body.counter-station.cs-shell .station-navigation.cs-tools .fast-more-content{
   width:min(640px,calc(var(--cs-viewport-width,100vw) - 28px));

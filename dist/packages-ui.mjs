@@ -25,7 +25,7 @@ const error=node('p',undefined,'field-error');error.id='packages-error';error.se
 benchSlip.addEventListener('click',()=>{
   const packing=getPackingSelection?.()||{packingLines:[]};
   const html=renderPackingBenchSlipHtml({
-    businessName:$('business-name-badge')?.textContent?.trim()||document.title.split('—')[0].trim()||'ShipSimple',
+    businessName:$('business-name-badge')?.textContent?.trim()||document.title.split('—')[0].trim()||'ToughShip',
     recipient:{name:$('counter-recipient-name')?.value?.trim()||'',city:$('destinationCity')?.value?.trim()||'',state:$('destinationState')?.value?.trim()||'',postalCode:$('destination')?.value?.trim()||'',country:$('country')?.value||''},
     packages:getPackageInputs(),
     packingLines:packing.packingLines||[],

@@ -50,7 +50,7 @@ export function createCancellationPanel(job,{api,getContext,onSaved,openOwner,on
   else if(intent){section.append(button(canRetry?'Run this same status check':'Check saved result',()=>run(canRetry?'retry':'recover'),true));}
   else if(summary.observationCount>=summary.limit)section.append(el('p','Check history is full. Keep the originals and arrange an owner capacity review.','notice amber'));
   else section.append(button('Check cancellation status',()=>run('new'),true));
-  section.append(el('p','Rejected or not-applicable results need manual review in the original account. ShipSimple cannot close those exceptions automatically.','checkout-small'),message);
+  section.append(el('p','Rejected or not-applicable results need manual review in the original account. ToughShip cannot close those exceptions automatically.','checkout-small'),message);
   for(const control of section.querySelectorAll('button'))control.disabled=busy;
  }
  async function fresh(){const current=await api('/api/session',undefined,'GET');if(!active()||privateViewIdentity(current)!==identity||!privateViewCurrent(current,identity,{owner:true}))throw Object.assign(Error('Reopen the original owner review.'),{stale:true});}

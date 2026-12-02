@@ -40,7 +40,7 @@ export function buildArReminderNotice({business={},invoice={},today=''}={}){
       : `This is a courtesy summary of your open invoice ${invoice.number}.`;
   }
 
-  const storeName=business.businessName||business.name||'ShipSimple';
+  const storeName=business.businessName||business.name||'ToughShip';
   const contactBits=[business.origin?.contact?.phone||business.phone,business.origin?.contact?.email||business.email].filter(Boolean).join(' · ');
   const customerName=invoice.customer?.name||'Valued Customer';
   const balance=money(invoice.balanceCents);

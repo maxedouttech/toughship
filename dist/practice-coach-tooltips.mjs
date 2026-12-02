@@ -119,7 +119,7 @@ function resolveScenarioHint({ progress, openDialog }) {
           step: 'Next step',
           target: returnMailBtn,
           title: 'Link this payment back to the mailbox',
-          body: 'Click "Return to this mailbox" so ShipSimple confirms the paid receipt on the rental.',
+          body: 'Click "Return to this mailbox" so ToughShip confirms the paid receipt on the rental.',
           realWorld: 'At the real counter: returning to the mailbox confirms payment and activates or extends the box immediately.'
         };
       }

@@ -1,4 +1,4 @@
-// ShipSimple 3.2 USB Scale Shredding-by-the-Pound & Quick-Service Pricer (Pure Core)
+// ToughShip 3.2 USB Scale Shredding-by-the-Pound & Quick-Service Pricer (Pure Core)
 
 export const DEFAULT_SHREDDING_TIERS = Object.freeze([
   {minLb: 0, maxLb: 25, rateCentsPerLb: 149, label: 'Standard (1–25 lb)'},

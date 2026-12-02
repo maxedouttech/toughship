@@ -1,4 +1,4 @@
-// ShipSimple 3.3 Day-1 Clerk Easy Mode — Live Next-Step Guide & Plain-English Scenarios (Pure Core)
+// ToughShip 3.3 Day-1 Clerk Easy Mode — Live Next-Step Guide & Plain-English Scenarios (Pure Core)
 
 export const EVERYDAY_SCENARIOS = Object.freeze([
   {

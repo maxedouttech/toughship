@@ -150,7 +150,7 @@ export function initFreightCratingUI({ getContext = () => ({}), announce } = {})
     }
 
     const settings = getContext()?.state?.settings || {};
-    const storeName = settings.businessName || 'ShipSimple Counter';
+    const storeName = settings.businessName || 'ToughShip Counter';
     const storeLine = [
       settings.origin?.streetLines?.[0],
       [settings.origin?.city, settings.origin?.state, settings.origin?.postalCode].filter(Boolean).join(', '),

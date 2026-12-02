@@ -1,4 +1,4 @@
-// ShipSimple 3.6 EasyPost Shipping Services Catalog & Filter Core (Pure Shared Module)
+// ToughShip 3.6 EasyPost Shipping Services Catalog & Filter Core (Pure Shared Module)
 // Zero external dependencies; used by both browser UI and Node backend persistence.
 
 export const EASYPOST_SERVICE_CARRIERS = Object.freeze([

@@ -19,10 +19,10 @@ export function carrierQuoteMismatch(shipment,pending,origin={}){
   if(!q||q.scope!=='shipment'||q.packageCount!==packages.length||pending.packages?.length!==packages.length)return `The ${name} quote must include every box in this shipment.`;
   if(!countryMatches(q.origin.countryName,'US')||postal(q.origin.postalCode)!==postal(shipment.origin))return `${name} is quoting from ${q.origin.postalCode}. The store ships from ${shipment.origin}. Get a ${name} quote from the store ZIP code.`;
   if(origin.city&&key(origin.city)!==key(q.origin.city))return `The city ${name} is shipping from does not match the store. Check the ${name} quote.`;
-  if(!countryMatches(q.destination.countryName,shipment.country)||!shipment.destination||postal(q.destination.postalCode)!==postal(shipment.destination))return `${name} is quoting to ${q.destination.city} ${q.destination.postalCode}. Enter the same destination in ShipSimple, or get a new ${name} quote.`;
+  if(!countryMatches(q.destination.countryName,shipment.country)||!shipment.destination||postal(q.destination.postalCode)!==postal(shipment.destination))return `${name} is quoting to ${q.destination.city} ${q.destination.postalCode}. Enter the same destination in ToughShip, or get a new ${name} quote.`;
   if(!shipment.destinationCity||key(shipment.destinationCity)!==key(q.destination.city))return `Check the destination city: ${name} shows ${q.destination.city}.`;
-  if(pending.carrier!=='dhl'&&(!['commercial','residential'].includes(q.addressType)||q.addressType!==shipment.addressType))return `Check the delivery address type: use the same home or business choice in ShipSimple and ${name}.`;
-  if(shipment.shipDate!==q.shipDate)return `The ${name} ship date is ${q.shipDate}. Use the same date in ShipSimple and ${name}.`;
+  if(pending.carrier!=='dhl'&&(!['commercial','residential'].includes(q.addressType)||q.addressType!==shipment.addressType))return `Check the delivery address type: use the same home or business choice in ToughShip and ${name}.`;
+  if(shipment.shipDate!==q.shipDate)return `The ${name} ship date is ${q.shipDate}. Use the same date in ToughShip and ${name}.`;
   for(let index=0;index<packages.length;index++){
     const local=packages[index],remote=pending.packages[index];
     if(Math.abs(Number(local.weightLb||0)+Number(local.weightOz||0)/16-Number(remote.weightLb||0)-Number(remote.weightOz||0)/16)>1e-9||['length','width','height'].some(field=>Number(local[field])!==Number(remote[field])))return `Box ${index+1} does not match ${name}. Check its weight and size.`;
@@ -48,7 +48,7 @@ export function clearAutomaticCarrierPrices(carrier){
 }
 function ensure(carrier){
   if(panels.has(carrier))return panels.get(carrier);
-  const id=panelId(carrier),name=carriers[carrier],root=node('section',undefined,'dhl-auto-price');root.id=id;root.hidden=true;root.dataset.autoCarrier=carrier;root.setAttribute('aria-labelledby',id+'-title');const title=node('h3',`Prices copied from ${name}`);title.id=id+'-title';const status=node('p');status.id=id+'-status';status.setAttribute('role','status');const list=node('div');list.id=id+'-options';root.append(title,status,list,node('p',`${name} website estimate. Check the final carrier total and extras before buying the label. The ShipSimple register applies approved sales tax.`,'field-hint'));$('fields-'+carrier).before(root);
+  const id=panelId(carrier),name=carriers[carrier],root=node('section',undefined,'dhl-auto-price');root.id=id;root.hidden=true;root.dataset.autoCarrier=carrier;root.setAttribute('aria-labelledby',id+'-title');const title=node('h3',`Prices copied from ${name}`);title.id=id+'-title';const status=node('p');status.id=id+'-status';status.setAttribute('role','status');const list=node('div');list.id=id+'-options';root.append(title,status,list,node('p',`${name} website estimate. Check the final carrier total and extras before buying the label. The ToughShip register applies approved sales tax.`,'field-hint'));$('fields-'+carrier).before(root);
   const panel={root,status,list};panels.set(carrier,panel);return panel;
 }
 export function showAutomaticCarrierPrices(pending){

@@ -1,4 +1,4 @@
-// ShipSimple 3.2 Customer Display Tap-to-Choose Shipping Rate Cards (Pure Core)
+// ToughShip 3.2 Customer Display Tap-to-Choose Shipping Rate Cards (Pure Core)
 // Strictly customer-facing: never includes store wholesale carrier cost or markup %.
 
 const CARRIER_NAMES = {

@@ -1,8 +1,16 @@
 # Changelog
 
-All notable changes to **ShipSimple Counter** are documented here. Detailed version-specific feature guides and validation reports live in [`docs/`](docs/).
+All notable changes to **ToughShip Counter** ([www.toughship.io](https://www.toughship.io), formerly ShipSimple Counter) are documented here. Detailed version-specific feature guides and validation reports live in [`docs/`](docs/).
 
 ---
+
+## [3.7.0] — 2026-12-01
+### Rebrand & Open-Source Release
+- **Welcome to ToughShip (`www.toughship.io`):** *"Built Like a Tank. Easy as a Tap."* Full user-facing rebrand across the counter UI, Windows native tray launcher (with a new GDI+ armored cargo-ship icon), Inno Setup 6 installer (`ToughShip-Setup-3.7.0`), Chrome/Edge Carrier Helper extension, and all documentation.
+- **New Brand Identity:** Designed a new armored cargo-ship SVG mark (`dist/mark.svg`, `docs/images/toughship-logo.svg`) and GitHub hero banner (`docs/images/toughship-hero.jpg`).
+- **MIT Open-Source Release:** Added [`LICENSE`](LICENSE) (MIT License) and [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md), verified zero real credentials or customer PII in the repository, and refreshed all 22 live screenshots across `README.md`, `docs/USER-GUIDE.md`, and `docs/SETUP-AND-API-KEYS.md` against ToughShip `3.7.0`.
+- **Backwards-Compatible Upgrades:** Preserved `%LOCALAPPDATA%\ShipSimple` store storage, protocol headers, DOM event prefixes, and launcher filenames so upgrading stores keep all existing records without migration.
+- See [Counter-Features-3.7.0.md](docs/Counter-Features-3.7.0.md) and [Validation-Report-3.7.0.md](docs/Validation-Report-3.7.0.md).
 
 ## [3.6.4] — 2026-12-01
 ### Added & Improved

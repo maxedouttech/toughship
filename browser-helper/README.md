@@ -1,6 +1,8 @@
-# ShipSimple Carrier Helper
+# ToughShip Carrier Helper
 
-**ShipSimple 1.16:** the new EasyPost connection does not use or require this extension. Configure automatic FedEx/UPS shipping in the Windows app's Store setup. This helper remains an optional legacy carrier-website tool; automatic browser requests are still off in the current counter profile. No website permissions or helper code changed in 1.16.
+> Part of **ToughShip** ([toughship.io](https://toughship.io)) — *Built Like a Tank. Easy as a Tap.* (formerly ShipSimple).
+
+**ToughShip 1.16+:** the EasyPost connection does not use or require this extension. Configure automatic FedEx/UPS/USPS/DHL shipping in the Windows app's Store setup. This helper remains an optional legacy carrier-website tool; automatic browser requests are still off in the current counter profile. No website permissions or helper code changed in 1.16.
 
 The **ShipSimple 1.15 launch profile** shows FedEx through FASCnet and UPS. Automatic carrier-form requests are off in that profile while the real FedEx shipping screen is identified. The helper does not support FASCnet, and no FASCnet website permission has been added. The existing adapters below remain retained prototype capabilities rather than a claim that FASCnet rates or labels work automatically.
 

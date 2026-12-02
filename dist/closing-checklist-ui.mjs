@@ -1,4 +1,4 @@
-// ShipSimple 3.5 Guided End-of-Day Store Closing Checklist UI
+// ToughShip 3.5 Guided End-of-Day Store Closing Checklist UI
 import {icon} from './counter-icons.mjs';
 import {evaluateClosingChecklist} from './closing-checklist-core.mjs';
 
@@ -165,7 +165,7 @@ export function initClosingChecklistUI({
     }
 
     const ctx = getContext?.()?.state || {};
-    const storeName = ctx.settings?.businessName || 'ShipSimple Store';
+    const storeName = ctx.settings?.businessName || 'ToughShip Store';
     const staffName = ctx.staff?.current?.name || 'Counter Clerk';
     printFooter.replaceChildren();
     printFooter.append(

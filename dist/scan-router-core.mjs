@@ -1,4 +1,4 @@
-// ShipSimple 3.0 Pure Barcode & Tracking Classifier (Global Scan-Anything Engine)
+// ToughShip 3.0 Pure Barcode & Tracking Classifier (Global Scan-Anything Engine)
 
 function verifyGs1CheckDigit(digits) {
   if (!/^\d+$/.test(digits)) return false;
@@ -72,7 +72,7 @@ export function parseCarrier2dBarcode(raw) {
 /**
  * Classifies any scanned barcode string into a deterministic counter route:
  * - tracking (ups | fedex | usps | dhl | 2D PDF417)
- * - receipt (ShipSimple receipt number)
+ * - receipt (ToughShip receipt number)
  * - mailbox (mailbox number / MB- / BOX-)
  * - retail (UPC-A / EAN-13 / EAN-8 / SKU)
  */
@@ -86,14 +86,14 @@ export function classifyBarcode(raw) {
   const compact = input.replace(/[\s-]+/g, '').toUpperCase();
   const digitsOnly = input.replace(/\D/g, '');
 
-  // 1. ShipSimple Receipt reference (e.g. R-20261130-001, SS-1042)
+  // 1. ToughShip Receipt reference (e.g. R-20261130-001, SS-1042)
   if (/^(?:R|SS|RCPT)-[A-Z0-9-]{4,28}$/i.test(input.trim())) {
     return {
       kind: 'receipt',
       raw: input,
       normalized: input.trim().toUpperCase(),
       route: 'register_receipt',
-      label: 'ShipSimple Receipt',
+      label: 'ToughShip Receipt',
     };
   }
 

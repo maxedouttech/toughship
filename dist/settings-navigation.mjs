@@ -86,7 +86,7 @@ const DEFINITIONS=[
  ['#manager-owner-health','owner-health','Store health & support','records','Review saved issues and download an anonymous support summary.','health support opening closing diagnostics'],
  ['#manager-readiness','store-check','Check store setup','store','Review what still needs to be set up.','readiness checklist start'],
  ['#settings-open-display','screen-display','Screen size & colors','store','Choose larger controls or a different screen color.','display text big font dark light contrast'],
- ['#settings-open-practice','practice','Practice using ShipSimple','store','Try the counter with temporary sample records.','help training demo learn']
+ ['#settings-open-practice','practice','Practice using ToughShip','store','Try the counter with temporary sample records.','help training demo learn']
 ];
 let initialized;
 export function initSettingsNavigation({getContext=()=>({}),requestSignIn}={}){
@@ -146,7 +146,7 @@ export function initSettingsNavigation({getContext=()=>({}),requestSignIn}={}){
  old.forEach(route);
  function addShortcut(id,title,callback){const button=el('button',title,'secondary-button');button.type='button';button.id=id;button.addEventListener('click',callback);route(button);}
  addShortcut('settings-open-display','Screen size & colors',()=>{$('help-button')?.click();$('counter-display-preferences')?.scrollIntoView({block:'start'});});
- addShortcut('settings-open-practice','Practice using ShipSimple',()=>$('open-practice')?.click());
+ addShortcut('settings-open-practice','Practice using ToughShip',()=>$('open-practice')?.click());
  function renameLabel(id,title){const label=$(id)?.closest('label');if(!label)return;const text=[...label.childNodes].find(node=>node.nodeType===Node.TEXT_NODE);if(text)text.textContent=title+' ';}
  function simplifyStore(){const form=$('store-form'),grid=form?.querySelector('.settings-grid');if(!form||!grid)return;for(const[id,title]of Object.entries({'store-street':'Store shipping address','store-contact-name':'Store contact name','store-contact-phone':'Store phone number','store-contact-email':'Store email address','store-percent':'Add to carrier price (%)','store-flat':'Extra fee per shipment ($)'}))renameLabel(id,title);
   if(!form.querySelector('.settings-form-block')){const storeBlock=el('fieldset',undefined,'settings-form-block'),priceBlock=el('fieldset',undefined,'settings-form-block'),prices=el('div',undefined,'settings-price-fields');storeBlock.append(el('legend','Your store'));priceBlock.append(el('legend','Your shipping prices'));form.insertBefore(storeBlock,grid);storeBlock.append(grid);for(const id of ['store-percent','store-flat','store-pickup']){const label=$(id)?.closest('label');if(label)prices.append(label);}priceBlock.append(prices);const example=$('store-example'),hint=[...form.children].find(node=>node.matches?.('p.field-hint'));if(example)priceBlock.append(example);if(hint){hint.textContent='The register adds any configured tax. Set packing materials and labor prices under Items & payments.';priceBlock.append(hint);}storeBlock.after(priceBlock);}

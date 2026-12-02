@@ -1,4 +1,4 @@
-// ShipSimple 3.1 Carrier Invoice Audit & Profit-Leak Catcher UI
+// ToughShip 3.1 Carrier Invoice Audit & Profit-Leak Catcher UI
 import {icon} from './counter-icons.mjs';
 
 function el(tag, text, cls) {
@@ -75,7 +75,7 @@ export function initCarrierAuditUI({api, getContext, openManager, announce} = {}
   fileRow.append(fileLabel, sampleBtn, runBtn, printBtn, csvBtn);
   const csvArea = el('textarea');
   csvArea.placeholder = 'Upload a weekly UPS/FedEx billing CSV file above, or paste CSV rows here…';
-  const statusEl = el('p', 'Requires Owner PIN. Matches carrier billed charges against your saved ShipSimple shipments to catch DIM weight re-bills and surcharges.');
+  const statusEl = el('p', 'Requires Owner PIN. Matches carrier billed charges against your saved ToughShip shipments to catch DIM weight re-bills and surcharges.');
   uploadBox.append(fileRow, csvArea, statusEl);
 
   const reportSheet = el('section', undefined, 'caud-sheet');
@@ -102,7 +102,7 @@ export function initCarrierAuditUI({api, getContext, openManager, announce} = {}
     const s = report.summary;
     const printHeader = el('div');
     printHeader.append(
-      el('h3', `${report.businessName || 'ShipSimple'} — Carrier Invoice Audit Report`),
+      el('h3', `${report.businessName || 'ToughShip'} — Carrier Invoice Audit Report`),
       el('p', `Generated ${new Date(report.generatedAt).toLocaleString()} · ${s.uniqueShipments} unique shipments audited (${s.matchedCount} matched, ${s.unmatchedCount} unmatched)`),
     );
 

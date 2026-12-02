@@ -2,10 +2,10 @@
 
 ## Security Architecture
 
-ShipSimple Counter is built as a **local-first Windows application** with defense-in-depth protections for small-business financial and customer records:
+ToughShip Counter ([www.toughship.io](https://www.toughship.io), formerly ShipSimple Counter) is built as a **local-first Windows application** with defense-in-depth protections for small-business financial and customer records:
 
-- **Encrypted at Rest:** Store data, settings, customer accounts, notary records, and claims are stored under `%LOCALAPPDATA%\ShipSimple` and encrypted per Windows user via DPAPI with atomic writes.
-- **No Cloud Telemetry or Hidden Exfiltration:** ShipSimple enforces a strict offline Content Security Policy (`default-src 'self'`). External network traffic only occurs for owner-configured integrations (EasyPost, Stripe Terminal, Square Terminal, carrier tracking/SMTP, or opt-in address suggestions).
+- **Encrypted at Rest:** Store data, settings, customer accounts, notary records, and claims are stored locally under `%LOCALAPPDATA%\ShipSimple` (preserved for seamless upgrades) and encrypted per Windows user via DPAPI with atomic writes.
+- **No Cloud Telemetry or Hidden Exfiltration:** ToughShip enforces a strict offline Content Security Policy (`default-src 'self'`). External network traffic only occurs for owner-configured integrations (EasyPost, Stripe Terminal, Square Terminal, carrier tracking/SMTP, or opt-in address suggestions).
 - **Session & CSRF Protection:** Mutating endpoints require valid `Origin`, `Cookie`, `X-CSRF-Token`, and `X-ShipSimple-Browser-Release` headers, plus staff/owner PIN authorization where required.
 - **Isolated Walk-In Kiosk Server:** When the owner enables Phone Wi-Fi QR check-in, the customer kiosk runs on a dedicated isolated LAN listener that serves only kiosk check-in routes and returns `404` for every main-app route, exposing zero store records.
 - **Paid-Linked Postage Guards:** New label purchases require an authoritative saved, paid, and unrefunded register source line.
@@ -15,7 +15,7 @@ ShipSimple Counter is built as a **local-first Windows application** with defens
 
 ## Reporting a Vulnerability
 
-If you discover a security issue in ShipSimple Counter:
+If you discover a security issue in ToughShip Counter:
 
 1. **Do not** open a public GitHub issue containing exploit details, live store data, or credentials.
 2. Report it privately via GitHub Security Advisories (once public) or directly to the repository maintainer at [maxedouttech/shipsimple-counter](https://github.com/maxedouttech/shipsimple-counter).

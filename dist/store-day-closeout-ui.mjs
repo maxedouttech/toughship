@@ -124,7 +124,7 @@ export function initStoreDayCloseout({api, getContext, openBookkeeping, onUnlock
       `${row.register} · ${row.from} to ${row.to} · Counted ${money(row.countedCents)} · Expected ${money(row.expectedCents)} · Difference ${money(row.differenceCents)}`)));
 
     const localOnly = data.square.status === 'local';
-    const square = card(localOnly ? 'Square payments' : 'Square payments & deposits', 'register', localOnly ? 'Square payment totals saved in ShipSimple for this date.' : 'Compare this day’s ShipSimple receipts with deposits Square reports for the connected location.');
+    const square = card(localOnly ? 'Square payments' : 'Square payments & deposits', 'register', localOnly ? 'Square payment totals saved in ToughShip for this date.' : 'Compare this day’s ToughShip receipts with deposits Square reports for the connected location.');
     square.append(amounts([['Card payments saved', data.card.paymentsCents], ['Card refunds saved', data.card.refundsCents]]));
     if (data.card.pendingPayments || data.card.pendingRefunds) {
       const pending = [];
@@ -161,7 +161,7 @@ export function initStoreDayCloseout({api, getContext, openBookkeeping, onUnlock
     const grid = el('div', undefined, 'sdc-grid');
     grid.append(drawers, square);
     if (data.stripe?.paymentCount || data.stripe?.pendingPayments || data.stripe?.refundCount || data.stripe?.pendingRefunds) {
-      const stripe = card('Stripe payments', 'register', localOnly ? 'Stripe payment and refund totals saved in ShipSimple for this date.' : 'Compare these saved totals and deposits in Stripe Dashboard.');
+      const stripe = card('Stripe payments', 'register', localOnly ? 'Stripe payment and refund totals saved in ToughShip for this date.' : 'Compare these saved totals and deposits in Stripe Dashboard.');
       stripe.append(amounts([['Recorded Stripe sales', data.stripe.paymentsCents],['Recorded Stripe refunds',data.stripe.refundsCents??0]]));
       if (data.stripe.pendingPayments) {
         const count = data.stripe.pendingPayments;

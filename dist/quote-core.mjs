@@ -1,5 +1,5 @@
 /**
- * Pure quote calculations and validation for the ShipSimple counter.
+ * Pure quote calculations and validation for the ToughShip counter.
  * Money is integer cents. This module never stores account information or rates.
  */
 

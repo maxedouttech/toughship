@@ -38,7 +38,7 @@ export function groupBatchDropoffs(items=[]){
   }));
 }
 
-export function renderConsolidatedDropoffReceiptHtml({businessName='ShipSimple',businessAddress='',receivedAt=Date.now(),staffName='',customerName='',note='',records=[],paper='thermal'}={}){
+export function renderConsolidatedDropoffReceiptHtml({businessName='ToughShip',businessAddress='',receivedAt=Date.now(),staffName='',customerName='',note='',records=[],paper='thermal'}={}){
   const thermal=paper==='thermal'||paper==='80mm';
   const totalBoxes=records.reduce((n,r)=>n+(r.packageCount||r.trackingNumbers?.length||0),0);
   const stamp=new Date(receivedAt).toLocaleString();

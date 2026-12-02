@@ -1,10 +1,11 @@
 {
   "name": "shipsimple-counter",
-  "version": "3.6.4",
+  "version": "3.7.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
-  "description": "Local-first Windows 11 pack-and-ship counter, retail POS register, mailbox manager, and shipping hub with zero external npm dependencies.",
-  "homepage": "https://github.com/maxedouttech/shipsimple-counter#readme",
+  "description": "ToughShip (toughship.io) — Built Like a Tank. Easy as a Tap. Local-first Windows 11 pack-and-ship counter, retail POS register, mailbox manager, and shipping hub with zero external npm dependencies.",
+  "homepage": "https://www.toughship.io",
   "repository": {
     "type": "git",
     "url": "https://github.com/maxedouttech/shipsimple-counter.git"
@@ -13,6 +14,7 @@
     "url": "https://github.com/maxedouttech/shipsimple-counter/issues"
   },
   "keywords": [
+    "toughship",
     "shipping",
     "pack-and-ship",
     "pos",

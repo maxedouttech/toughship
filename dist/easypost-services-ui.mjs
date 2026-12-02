@@ -1,4 +1,4 @@
-// ShipSimple 3.6 EasyPost Shipping Services Manager UI (Add / Remove Services on Prices & Payment)
+// ToughShip 3.6 EasyPost Shipping Services Manager UI (Add / Remove Services on Prices & Payment)
 import {icon} from './counter-icons.mjs';
 import {
   EASYPOST_SERVICE_CARRIERS,

@@ -56,7 +56,7 @@ export function initCustomerAddressConfirm({ getContext, getPackageSummary, anno
     const recipientCompany = $('counter-recipient-company')?.value?.trim() || '';
     const phone = $('counter-recipient-phone')?.value?.trim() || '';
     const senderName = $('counter-sender-name')?.value?.trim() || '';
-    const businessName = getContext?.()?.state?.settings?.businessName || 'ShipSimple Counter';
+    const businessName = getContext?.()?.state?.settings?.businessName || 'ToughShip Counter';
     const cityState = [city, state].filter(Boolean).join(', ');
     const cityStateZip = [cityState, postal].filter(Boolean).join(' ').trim();
     const serviceEl = $('selected-service');

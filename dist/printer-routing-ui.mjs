@@ -1,4 +1,4 @@
-// ShipSimple 3.0 3-Printer Auto-Routing & Cash Drawer Kick UI
+// ToughShip 3.0 3-Printer Auto-Routing & Cash Drawer Kick UI
 import {icon} from './counter-icons.mjs';
 
 function el(tag, text, cls) {
@@ -157,7 +157,7 @@ export function initPrinterRoutingUI({api, getContext, openManager, announce} = 
         autoKickDrawerOnCash: autoKickInput.checked,
         cashDrawerPin: Number(pinSelect.value) === 1 ? 1 : 0,
       });
-      setStatus('Saved! ShipSimple will route labels, receipts, and documents automatically.');
+      setStatus('Saved! ToughShip will route labels, receipts, and documents automatically.');
       announce?.('3-printer routing saved.');
     } catch (error) {
       setStatus(error.message || 'Could not save printer routing.', true);
