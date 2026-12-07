@@ -28,21 +28,30 @@ Thank you for your interest in improving **ToughShip Counter** ([www.toughship.i
 
 ## Local Development Workflow
 
-Requires **Node.js 22+**:
+The app requires Node.js 22 or later. Use the pinned Windows runtime for tests and release checks. A fresh clone needs the runtime specified in [runtime provenance](runtime/provenance.json). Browser tests also require the [QA setup](docs/implementation/A05-Reproducible-QA-Toolchain.md).
 
-```bash
-# 1. Start the local counter app
-npm start
+```powershell
+# Run two tests with disposable store data
+.\runtime\node.exe scripts/test-safety/launch.mjs --test tests/quick-jump-362.test.mjs tests/dialog-history-363.test.mjs
 
-# 2. Run the full test suite (always use the isolated test storage launcher)
-npm test
+# Run the full Node suite with the same isolation
+.\runtime\node.exe scripts/test-safety/launch.mjs --test --test-concurrency=4 "tests/*.test.mjs"
 
-# 3. Run targeted unit tests
-node --test tests/quick-jump-362.test.mjs tests/dialog-history-363.test.mjs
-
-# 4. Run release preflight checks (version, syntax, docs, policy)
-npm run preflight
+# Check the files included in the Windows release
+.\runtime\node.exe scripts/release/preflight-check.mjs
 ```
+
+## Finding the code for a change
+
+| If you are changing… | Start here |
+| --- | --- |
+| A button, screen or menu | [Counter startup](dist/counter.mjs) connects feature modules in `dist/` to the page. These files are edited directly. For a deferred workspace, follow its [loader](dist/lazy-workspace.mjs) and [employee and register identity checks](dist/private-view-scope.mjs). |
+| A register sale, refund or report | [Register HTTP handlers](lib/register-api.mjs) call the [register engine](lib/register.mjs). [Financial queries](lib/financial-queries.mjs) read bounded pages of history. Both report paths use the same [financial reporting rules](lib/register-report.mjs). |
+| A shipping or store operation | Trace the endpoint in [API composition](lib/api.mjs) to its domain module. [The HTTP server](server.mjs) owns the request and station boundary. [Store-wide report handlers](lib/store-reports-api.mjs) show how to recheck access after an asynchronous read. |
+| A downloadable report | Build its rows and validate the data in the owning feature. Use [local file downloads](dist/local-file-download.mjs) to hand the finished file to the browser. The feature owns permission checks and the lifetime of any private preview. |
+| A Windows package | [Release content](scripts/release/release-content.json) defines what ships. Use the [release workflow](scripts/release/README.md) for package verification and install checks. |
+
+The [3.7.0 maintainability review](docs/implementation/Codebase-Review-3.7.0.md) identifies the next refactors and the checks each needs.
 
 ---
 

@@ -3,6 +3,8 @@ ShipSimple release workflow
 
 For a fresh local ZIP, run `build-local-release.ps1`. Add `-InstallRoot` to stage an app, or add both `-InstallRoot` and `-IncludeDemo` for a separate demo as well. The builder reserves the final folder names for complete installations and refuses to replace existing app, demo and archive paths. For a repeat build, choose new destinations.
 
+The app and demo publish as separate folders. If demo staging fails after the app succeeds, the app remains usable. The error identifies the partial staging folder. Keep the completed ZIP and use fresh destinations if you repeat the build.
+
 To inspect Windows signing targets, run `sign-windows-release.ps1 -ListTargets`. Use `-VerifyOnly` to check both launcher copies. After compiling the installer, pass its exact path with `-InstallerPath <file.exe> -VerifyOnly`. Verification returns a failing exit code for an unsigned file.
 
 These tracked scripts replace release-specific scripts previously kept only in
