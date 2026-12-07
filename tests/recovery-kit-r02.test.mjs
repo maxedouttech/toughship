@@ -52,7 +52,35 @@ test('a pending restore refuses new drill evidence rather than writing a record 
 
 test('actual employee reauthentication during encryption revokes an owner-authorized HTTP evidence write',async t=>{let generation='first',revoke=false;const secure=cipher(value=>{if(revoke&&value.includes('Owner confirmation'))generation='replacement';}),f=await fixture(t,{secure}),session={id:randomUUID(),managerUnlocked:true,managerLeaseId:randomUUID(),inventoryEmployeeNow:()=>({kind:'staff',staffId:'00000000-0000-4000-8000-000000000002',name:'Synthetic owner employee',role:'supervisor',signedInAt:1000,authGeneration:generation})},security={requireManager(){},rateLimit(){}},api=createBackupApi({backups:f.service,security}),call=async(route,payload)=>{let code,body;await api.handle({method:payload===undefined?'GET':'POST'},{writeHead(value){code=value;},end(value){body=JSON.parse(value);}},new URL('/api/backups'+route,'http://fixture.test'),session,payload);return {code,body};};f.time(NOW+20*60000);const source=(await call('/recovery-source',{})).body;revoke=true;const refused=await call('/recovery-drills',drill(source));assert.equal(refused.code,401);assert.equal(refused.body.code,'RECOVERY_OWNER_CHANGED');assert.equal((await f.service.recoveryStatus()).recordCount,0);});
 
-test('Windows built-in ZIP extraction reads the generated kit and preserves the original encrypted file', {skip:process.platform!=='win32'},async t=>{const f=await fixture(t),kit=await f.service.recoveryKit(),archive=path.join(f.root,'Recovery kit.zip'),target=path.join(f.root,'Expanded kit');await writeFile(archive,kit.bytes);await promisify(execFile)('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-Command','Expand-Archive -LiteralPath $env:SHIPSIMPLE_R02_ARCHIVE -DestinationPath $env:SHIPSIMPLE_R02_EXTRACT'],{windowsHide:true,timeout:30000,env:{...process.env,SHIPSIMPLE_R02_ARCHIVE:archive,SHIPSIMPLE_R02_EXTRACT:target}});assert.deepEqual(await readFile(path.join(target,f.made.filename)),await f.bytes());assert.equal(JSON.parse(await readFile(path.join(target,'recovery-manifest.json'),'utf8')).backup.sha256,recoverySha(await f.bytes()));});
+test('Windows built-in ZIP extraction reads the generated kit and preserves the original encrypted file', {skip: process.platform !== 'win32'}, async t => {
+  const f = await fixture(t);
+  const kit = await f.service.recoveryKit();
+  const archive = path.join(f.root, 'Recovery kit.zip');
+  const target = path.join(f.root, 'Expanded kit');
+  await writeFile(archive, kit.bytes);
+
+  // Node can inherit a PowerShell 7 module path while launching Windows PowerShell 5.1.
+  // Use the archive module shipped with the host that opens the recovery kit.
+  const host = path.join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0');
+  await promisify(execFile)(path.join(host, 'powershell.exe'), [
+    '-NoLogo', '-NoProfile', '-NonInteractive', '-Command',
+    "$ErrorActionPreference = 'Stop'; Expand-Archive -LiteralPath $env:SHIPSIMPLE_R02_ARCHIVE -DestinationPath $env:SHIPSIMPLE_R02_EXTRACT"
+  ], {
+    windowsHide: true,
+    timeout: 30000,
+    env: {
+      ...process.env,
+      PSModulePath: path.join(host, 'Modules'),
+      SHIPSIMPLE_R02_ARCHIVE: archive,
+      SHIPSIMPLE_R02_EXTRACT: target
+    }
+  });
+
+  const extracted = await readFile(path.join(target, f.made.filename));
+  const manifest = JSON.parse(await readFile(path.join(target, 'recovery-manifest.json'), 'utf8'));
+  assert.deepEqual(extracted, await f.bytes());
+  assert.equal(manifest.backup.sha256, recoverySha(extracted));
+});
 
 test('protected generations accept later drill evidence and keep every original receipt through the former100-record boundary',async t=>{const f=await fixture(t);f.time(NOW+20*60000);const source=await f.service.recoverySource();let firstInput,first,latestInput,latest;for(let n=0;n<101;n++){latestInput=drill(source);latest=await f.service.recordRecoveryDrill(latestInput);if(!n){firstInput=latestInput;first=latest;}}const filename=path.join(f.directory,...RECOVERY_EVIDENCE_PATH.split('/')),before=await readFile(filename),status=await f.service.recoveryStatus();assert.equal(status.recordCount,101);assert.ok(status.activeRecordCount<100);assert.ok(status.archivedRecordCount>0);assert.deepEqual((await f.service.recordRecoveryDrill(firstInput)).record,first.record);assert.deepEqual((await f.service.recordRecoveryDrill(latestInput)).record,latest.record);assert.deepEqual(await readFile(filename),before);});
 

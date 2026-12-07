@@ -18,11 +18,33 @@ async function fixture(t,{automatic=false,isBusy=()=>false}={}){
 }
 async function protectedHashes(directory){const entries=[];async function walk(folder){for(const entry of await readdir(folder,{withFileTypes:true})){const target=path.join(folder,entry.name);if(entry.isDirectory())await walk(target);else if(entry.name.endsWith('.protected.json')&&entry.name!=='backup-settings.protected.json')entries.push([path.relative(directory,target),hash(await readFile(target))]);}}await walk(directory);return entries.sort((a,b)=>a[0].localeCompare(b[0]));}
 
+async function assertBackupCopies({ folder, second }, filenames) {
+  assert.deepEqual((await readdir(folder)).sort(), [...filenames].sort());
+  const expected = filenames.flatMap(name => [name, name + '.sha256']);
+  assert.deepEqual((await readdir(second)).sort(), expected.sort());
+  for (const name of filenames) {
+    const original = await readFile(path.join(folder, name));
+    const copy = await readFile(path.join(second, name));
+    assert.deepEqual(copy, original);
+    assert.equal(await readFile(path.join(second, name + '.sha256'), 'utf8'), hash(original) + '  ' + name + '\n');
+  }
+}
+
 test('extra copies contain the exact verified encrypted file and leave active store bytes unchanged',async t=>{
  const f=await fixture(t),before=await protectedHashes(f.directory);await f.backups.configureCopy({folder:f.second});const result=await f.backups.create(),main=await f.backups.download(result.id),extra=await readFile(path.join(f.second,result.filename));assert.equal(result.secondCopy.copied,true);assert.deepEqual(extra,main.bytes);assert.equal(extra.toString().includes('SYNTHETIC ONLY'),false);assert.equal(extra.toString().includes(SECRET),false);assert.deepEqual(await protectedHashes(f.directory),before);const status=await f.backups.status();assert.equal(status.secondCopyCurrent,true);assert.equal(status.lastCopyFilename,result.filename);assert.equal(JSON.stringify(status).includes(SECRET),false);
 });
 test('setting an extra-copy folder copies the existing latest backup without making another main backup',async t=>{
- const f=await fixture(t),result=await f.backups.create(),before=await readdir(f.folder);const status=await f.backups.configureCopy({folder:f.second});assert.equal(status.secondCopyCurrent,true);assert.deepEqual(await readdir(f.folder),before);assert.equal((await f.backups.copyLatest()).copied,true);assert.deepEqual(await readdir(f.second),[result.filename]);await f.backups.configureCopy({folder:''});assert.equal((await f.backups.status()).secondCopyFolder,'');assert.equal((await readdir(f.second)).length,1);await assert.rejects(f.backups.copyLatest(),{code:'BACKUP_COPY_SETUP_REQUIRED'});
+ const f = await fixture(t);
+ const {filename} = await f.backups.create();
+ const status = await f.backups.configureCopy({folder: f.second});
+ assert.equal(status.secondCopyCurrent, true);
+ await assertBackupCopies(f, [filename]);
+ assert.equal((await f.backups.copyLatest()).copied, true);
+ await assertBackupCopies(f, [filename]);
+ await f.backups.configureCopy({folder: ''});
+ assert.equal((await f.backups.status()).secondCopyFolder, '');
+ await assertBackupCopies(f, [filename]);
+ await assert.rejects(f.backups.copyLatest(), {code: 'BACKUP_COPY_SETUP_REQUIRED'});
 });
 test('an unavailable extra drive never erases local backup success and automatic retry copies the same file',async t=>{
  const f=await fixture(t,{automatic:true});await f.backups.configureCopy({folder:f.second});const extraRoot=path.dirname(f.second);await rm(extraRoot,{recursive:true});await writeFile(extraRoot,'SYNTHETIC disconnected drive');const restarted=await createBackupService({store:f.store,cipher:f.cipher,restrictPermissions:false});assert.equal((await restarted.status()).configured,true);const result=await f.backups.tick();assert.equal(result.secondCopy.copied,false);let status=await f.backups.status();assert.equal(status.lastSuccessAt,NOW);assert.equal(status.lastError,null);assert.match(status.lastCopyError,/extra copy|folder/i);const files=await readdir(f.folder);await rm(extraRoot);f.time(NOW+60000);const retried=await f.backups.tick();assert.equal(retried.copied,true);assert.deepEqual(await readdir(f.folder),files);status=await f.backups.status();assert.equal(status.lastCopyError,null);assert.equal(status.secondCopyCurrent,true);assert.equal(await f.backups.tick(),null);
@@ -43,7 +65,16 @@ test('backup copy and recovery checks require setup, a saved backup, idle counte
  let busy=false;const f=await fixture(t,{isBusy:()=>busy});await assert.rejects(f.backups.testRecovery(),{code:'BACKUP_NOT_FOUND'});await f.backups.configureCopy({folder:f.second});await assert.rejects(f.backups.copyLatest(),{code:'BACKUP_NOT_FOUND'});await f.backups.create();busy=true;await assert.rejects(f.backups.copyLatest(),{code:'BACKUP_BUSY'});await assert.rejects(f.backups.testRecovery(),{code:'BACKUP_BUSY'});let touched=false;const payload={get folder(){touched=true;return f.second;}};const api=createBackupApi({backups:f.backups,security:{requireManager(){throw Error('Owner locked');}}});for(const action of ['copy-settings','copy','test-recovery'])await assert.rejects(api.handle({method:'POST'},{},new URL('http://127.0.0.1/api/backups/'+action),{},payload),/Owner locked/);assert.equal(touched,false);
 });
 test('encrypted copy settings survive restart and overdue startup still makes a fresh backup',async t=>{
- const f=await fixture(t,{automatic:true});await f.backups.configureCopy({folder:f.second});await f.backups.create();const restarted=await createBackupService({store:f.store,cipher:f.cipher,restrictPermissions:false,now:()=>NOW+DAY});assert.equal((await restarted.status()).secondCopyCurrent,true);await restarted.tick();assert.equal((await readdir(f.folder)).length,2);assert.equal((await readdir(f.second)).length,2);assert.equal((await restarted.status()).lastSuccessAt,NOW+DAY);const memory=await createBackupService({store:createMemoryStore()});for(const action of ['copy-settings','copy','test-recovery']){const res={writeHead(status){this.status=status;},end(body){this.body=JSON.parse(body);}};await createBackupApi({backups:memory,security:{requireManager(){}}}).handle({method:'POST'},res,new URL('http://127.0.0.1/api/backups/'+action),{},{});assert.equal(res.status,409);assert.equal(res.body.code,'BACKUP_UNAVAILABLE');}
+ const f = await fixture(t, {automatic: true});
+ await f.backups.configureCopy({folder: f.second});
+ const first = await f.backups.create();
+ const restarted = await createBackupService({store: f.store, cipher: f.cipher, restrictPermissions: false, now: () => NOW + DAY});
+ assert.equal((await restarted.status()).secondCopyCurrent, true);
+ const latest = await restarted.tick();
+ assert.notEqual(latest.filename, first.filename);
+ await assertBackupCopies(f, [first.filename, latest.filename]);
+ assert.equal((await restarted.status()).lastSuccessAt, NOW + DAY);
+ const memory=await createBackupService({store:createMemoryStore()});for(const action of ['copy-settings','copy','test-recovery']){const res={writeHead(status){this.status=status;},end(body){this.body=JSON.parse(body);}};await createBackupApi({backups:memory,security:{requireManager(){}}}).handle({method:'POST'},res,new URL('http://127.0.0.1/api/backups/'+action),{},{});assert.equal(res.status,409);assert.equal(res.body.code,'BACKUP_UNAVAILABLE');}
 });
 test('queued backup writes recheck owner access after the idle wait and never create destinations after lock',async t=>{
  for(const action of ['copy-settings','copy','test-recovery','setup','create']){
