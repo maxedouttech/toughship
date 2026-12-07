@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {createRegisterStore} from '../lib/register-store.mjs';
 import {createRegister,validateRegisterState} from '../lib/register.mjs';
+import {readRegisterReport} from '../lib/financial-queries.mjs';
 import {runWithStation,stationFromSession,PRIMARY_STATION_ID as A,SECONDARY_STATION_ID as B} from '../lib/station-context.mjs';
 const id=()=>randomUUID(),now=()=>Date.UTC(2099,0,2,16);
 const station=(stationId,sharedStore=true)=>({stationId,stationName:stationId===A?'Register 1':'Register 2',sharedStore,stationAuthorizationCheckNow:()=>true,counterPermissionCheck:async()=>({kind:'owner',authenticated:true,name:'Synthetic owner'}),counterPermissionCheckNow:()=>({kind:'owner',authenticated:true,name:'Synthetic owner'})});
@@ -16,6 +17,13 @@ test('standalone legacy cash counts include its earlier unassigned cash but neve
  await engine.openTill({requestId:id(),openingCashCents:1000},b);await sale(engine,b,700);await sale(engine,solo,200);assert.equal(engine.report().totals.expectedCashCents,1300);
  const single=await engine.settle({requestId:id(),from:'2099-01-02',to:'2099-01-02',openingCashCents:1000,countedCashCents:1600,includeUnassigned:true},solo);assert.equal(single.expectedCashCents,1600);assert.equal(single.differenceCents,0);assert.equal(single.totals.cashReceivedCents,700);assert.equal(single.totals.cashOutCents,100);
  const shared=await engine.settle({requestId:id(),openingCashCents:1000,countedCashCents:1200,includeUnassigned:true},station(A));assert.equal(shared.expectedCashCents,1200);assert.equal(shared.totals.cashReceivedCents,200);assert.equal(shared.totals.cashOutCents,0);
+ const query = { stationId: 'current', includeUnassigned: true, from: '2099-01-02', to: '2099-01-02' };
+ const legacyStore = { read: () => data };
+ for (const [session, expectedCashCents] of [[solo, 600], [station(A), 200], [b, 700]]) {
+   const report = await readRegisterReport(legacyStore, query, { session });
+   assert.equal(report.totals.expectedCashCents, expectedCashCents);
+   assert.deepEqual(report, engine.report(query, session));
+ }
  for(const key of ['carts','sales','tillShifts','tillClosures','cashMovements'])for(const [recordId,record]of Object.entries(originals[key]))assert.deepEqual(data[key][recordId],record);
 });
 
