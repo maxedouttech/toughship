@@ -1,5 +1,6 @@
+import {saveCsv} from './local-file-download.mjs';
 import {icon} from './counter-icons.mjs';
-import {privateViewIdentity} from './private-view-scope.mjs';
+import {privateViewAllowed,privateViewCurrent,privateViewIdentity} from './private-view-scope.mjs';
 
 const el = (tag, text, cls) => {
   const n = document.createElement(tag);
@@ -78,7 +79,14 @@ export function initStoreAnalyticsUI({ api, getContext = () => ({}), onUnlock, a
   dialog.append(header, body);
   document.body.append(dialog);
 
-  let viewIdentity = null;
+  let view = null;
+  let reportSequence = 0;
+  const state = () => getContext()?.state;
+  const ownerAccess = {owner: true};
+  function current(scope) {
+    return dialog.open && scope === view && document.body.dataset.staffEntryRequired !== 'true' &&
+      privateViewCurrent(state(), scope?.identity, ownerAccess);
+  }
 
   function syncRangePills() {
     for (const b of rangeBtns) {
@@ -94,18 +102,15 @@ export function initStoreAnalyticsUI({ api, getContext = () => ({}), onUnlock, a
   }
 
   async function downloadCsv() {
+    const scope = view;
+    if (!current(scope)) return;
     try {
       const data = await api(`/api/reports/analytics?days=${selectedDays}&format=csv`, undefined, 'GET');
-      const blobUrl = URL.createObjectURL(new Blob([data.csv], { type: 'text/csv;charset=utf-8' }));
-      const a = document.createElement('a');
-      a.href = blobUrl;
-      a.download = data.filename || 'shipsimple-analytics.csv';
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+      if (!current(scope)) return;
+      saveCsv(data.filename || 'shipsimple-analytics.csv', data.csv);
       announce?.('Exported Store Analytics CSV.');
     } catch (error) {
+      if (!current(scope)) return;
       setStatus(error.message || 'Could not export analytics CSV.', true);
     }
   }
@@ -258,7 +263,9 @@ export function initStoreAnalyticsUI({ api, getContext = () => ({}), onUnlock, a
 
   async function load() {
     if (!dialog.open) return;
-    if (!getContext?.()?.state?.manager?.unlocked) {
+    const scope = view;
+    const request = ++reportSequence;
+    if (!current(scope)) {
       setStatus('Unlock Store settings with the owner PIN to view Sales & Store Reports.', false);
       content.replaceChildren();
       if (onUnlock) {
@@ -272,9 +279,11 @@ export function initStoreAnalyticsUI({ api, getContext = () => ({}), onUnlock, a
     setStatus('Loading live store analytics…');
     try {
       const data = await api(`/api/reports/analytics?days=${selectedDays}`, undefined, 'GET');
+      if (!current(scope) || request !== reportSequence) return;
       setStatus('');
       render(data);
     } catch (error) {
+      if (!current(scope) || request !== reportSequence) return;
       if (error.status === 401 || error.status === 403) {
         setStatus('Unlock Store settings with the owner PIN to view Store Analytics.', true);
         content.replaceChildren();
@@ -292,15 +301,17 @@ export function initStoreAnalyticsUI({ api, getContext = () => ({}), onUnlock, a
 
   for (const ev of ['shipsimple:state', 'shipsimple:staff', 'shipsimple:staff-entry']) {
     document.addEventListener(ev, () => {
-      const next = privateViewIdentity(getContext()?.state || {});
-      if (dialog.open && viewIdentity && next !== viewIdentity) {
+      const next = privateViewIdentity(state());
+      if (dialog.open && (view?.identity !== next || document.body.dataset.staffEntryRequired === 'true')) {
         dialog.close();
       }
     });
   }
 
   async function open() {
-    viewIdentity = privateViewIdentity(getContext()?.state || {});
+    view = {identity: privateViewIdentity(state())};
+    exportBtn.disabled = !privateViewAllowed(state(), ownerAccess);
+    content.replaceChildren();
     if (!dialog.open) dialog.showModal();
     title.focus({ preventScroll: true });
     await load();

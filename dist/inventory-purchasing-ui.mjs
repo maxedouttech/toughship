@@ -1,3 +1,4 @@
+import {saveCsv} from './local-file-download.mjs';
 import {recordSaved} from './record-scope-copy.mjs';
 import {purchasingSearchControls,purchasingPageControls,purchasingListPath} from './purchasing-list-ui.mjs';
 import {createPurchasingProductPicker} from './purchasing-selection-ui.mjs';
@@ -36,7 +37,10 @@ export function initInventoryPurchasing({api,getContext,listenForOpen=true}={}){
   function append(...nodes){body.append(...nodes);if(busy)lock(true);}
   function ownerData(data){if(data.capabilities?.canDraft===false)suppliersTab.hidden=true;else suppliersTab.hidden=false;if(data.owner&&!owner())throw Error('Owner access ended. Reopen stock orders to continue with costs hidden.');ownerOnScreen=!!data.owner;return data;}
   function updated(){orderSearch={...orderSearch,offset:0,token:null};document.dispatchEvent(new CustomEvent('shipsimple:inventory-updated'));}
-  function download(value){if(!owner())throw Error('Unlock owner access to export supplier costs.');const url=URL.createObjectURL(new Blob([value.csvText],{type:'text/csv;charset=utf-8'})),a=el('a');a.href=url;a.download=value.filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  function download(value){
+    if(!owner())throw Error('Unlock owner access to export supplier costs.');
+    saveCsv(value.filename,value.csvText);
+  }
   function listChanged(view,error){append(el('p',error.message,'ip-note'),button('Refresh results',()=>run(()=>{if(view==='suppliers'){supplierSearch={...supplierSearch,offset:0,token:null};return showSuppliers();}orderSearch={...orderSearch,offset:0,token:null};return showList();}),true));}
   async function showList(options={}){if(options.deliveries)orderSearch={...orderSearch,status:'waiting',offset:0,token:null};const seq=begin('orders');let data;try{data=ownerData(await call(purchasingListPath('orders',orderSearch),undefined,'GET'));}catch(error){if(error.code==='PURCHASING_RESULTS_CHANGED'){listChanged('orders',error);return;}throw error;}if(seq!==generation||!dialog.open)return;const canDraft=data.capabilities?.canDraft!==false;append(el('p',canDraft?'Plan orders here, then contact your supplier as usual. No order is sent and no supplier payment is made.':'Open an approved order and count what arrived. Only usable individual items are added to stock.','ip-note'));const actions=el('div',undefined,'ip-actions');if(canDraft)actions.append(button('New stock order',()=>run(()=>orderForm(data)),true));if(data.owner){const exports=el('details');exports.append(el('summary','Export records'));for(const[kind,label]of [['orders','Export orders'],['receipts','Export counted deliveries']])exports.append(button(label,()=>run(async()=>download(await call('/export/'+kind,undefined,'GET')))));actions.append(exports);}append(actions);
     if(canDraft&&data.lowStock.length){const low=el('details',undefined,'ip-panel');low.append(el('summary','Running low · '+data.lowStock.length+' products'));for(const item of data.lowStock){const row=el('article',undefined,'ip-row'),info=el('div');info.append(el('strong',item.name),el('p',item.stockQuantity+' in stock · reorder level '+item.reorderPoint));row.append(info,button('Make reorder draft',()=>run(()=>orderForm(data,{lines:[{itemId:item.id,quantity:item.suggestedQuantity}]}))));low.append(row);}append(low);}

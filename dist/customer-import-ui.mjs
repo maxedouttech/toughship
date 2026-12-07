@@ -1,3 +1,4 @@
+import {saveCsv} from './local-file-download.mjs';
 import {volatileImportEntries,rememberVolatileImport,removeVolatileImport} from './import-draft-core.mjs';
 import {createImportDraftSupport} from './import-drafts-ui.mjs';
 const el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(css)n.className=css;return n;};
@@ -26,7 +27,10 @@ export function initCustomerImport({api,getContext}={}){
   async function run(work){if(busy||!owner())return;const sequence=epoch;busy=true;clearError();dialog.setAttribute('aria-busy','true');for(const button of body.querySelectorAll('button'))button.disabled=true;try{await work(sequence);}catch(value){if(current(sequence))showError(value);}finally{busy=false;dialog.setAttribute('aria-busy','false');if(dialog.open&&owner()){for(const button of body.querySelectorAll('button'))button.disabled=false;updateSave();}}}
   function button(text,work,css='secondary-button'){const n=el('button',text,css);n.type='button';n.addEventListener('click',()=>run(work));return n;}
   function panel(heading,copy){const n=el('section',undefined,'ci-panel');n.append(el('h3',heading));if(copy)n.append(el('p',copy,'ci-copy'));return n;}
-  function download(file){if(!owner()||!dialog.open)return;const blob=new Blob([file.csvText],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download=file.filename;link.hidden=true;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  function download(file){
+    if(!owner()||!dialog.open)return;
+    saveCsv(file.filename,file.csvText);
+  }
   function pending(){return draftPending||pendingPayload;}
   function clearPending(){pendingPayload=null;draftPending=null;}
   function showReceipt(receipt,recovered=false){if(!owner())return;drafts.complete(receipt.requestId).catch(()=>{});for(const remembered of volatileImportEntries(suspendedImports,employee()))if(remembered.data.csvBase64===csvBase64&&remembered.data.target===(csvTarget||targetInput?.value))removeVolatileImport(suspendedImports,employee(),remembered.id);body.querySelector('#ci-resume-import')?.remove();plan=null;csvBase64='';if(fileInput)fileInput.value='';result.replaceChildren();const box=panel(recovered?'Saved import found':'Contacts saved','No invoices, payments, postage or historical balances were imported.');box.id='ci-saved';const labels={added:'added',updated:'updated',stopped:'stopped for future use',unchanged:'same contact details',skipped:'unchecked rows skipped'};for(const[key,label]of Object.entries(labels))box.append(el('p',amount(receipt.counts[key])+' '+label));box.append(el('p','Saved by '+receipt.staff+' · '+new Date(receipt.at).toLocaleString(),'ci-copy'));result.append(box);textNotice(recovered?'The original saved result was recovered. Nothing was imported twice.':'Import finished. Existing shipment and invoice history remains.');}

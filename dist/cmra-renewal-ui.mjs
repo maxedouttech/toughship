@@ -1,4 +1,5 @@
 // ToughShip 3.2 USPS CMRA Form 1583 Radar & Monthly Mailbox Renewal Batch UI
+import {saveCsv} from './local-file-download.mjs';
 import {icon} from './counter-icons.mjs';
 
 function el(tag, text, cls) {
@@ -11,16 +12,6 @@ function el(tag, text, cls) {
 function money(cents) {
   const n = Number(cents) || 0;
   return (n < 0 ? '-$' : '$') + (Math.abs(n) / 100).toFixed(2);
-}
-
-function downloadCsv(filename, text) {
-  const blob = new Blob([text], {type: 'text/csv;charset=utf-8'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function initCmraRenewalUI({api, getContext, openManager, announce} = {}) {
@@ -285,12 +276,12 @@ export function initCmraRenewalUI({api, getContext, openManager, announce} = {})
   refreshBtn.addEventListener('click', () => void load());
   exportBcgBtn.addEventListener('click', () => {
     if (!lastData?.cmra?.bcgCsv) return;
-    downloadCsv(`shipsimple-usps-bcg-cmra-${lastData.renewals.batch.today}.csv`, lastData.cmra.bcgCsv);
+    saveCsv(`shipsimple-usps-bcg-cmra-${lastData.renewals.batch.today}.csv`, lastData.cmra.bcgCsv);
     announce?.('Downloaded USPS BCG Quarterly CMRA CSV.');
   });
   exportRenewBtn.addEventListener('click', () => {
     if (!lastData?.renewals?.csv) return;
-    downloadCsv(`shipsimple-mailbox-renewals-${lastData.renewals.batch.today}.csv`, lastData.renewals.csv);
+    saveCsv(`shipsimple-mailbox-renewals-${lastData.renewals.batch.today}.csv`, lastData.renewals.csv);
     announce?.('Downloaded Mailbox Renewal Batch CSV.');
   });
   printBtn.addEventListener('click', () => {

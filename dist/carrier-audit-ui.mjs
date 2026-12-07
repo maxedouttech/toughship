@@ -1,4 +1,5 @@
 // ToughShip 3.1 Carrier Invoice Audit & Profit-Leak Catcher UI
+import {saveCsv} from './local-file-download.mjs';
 import {icon} from './counter-icons.mjs';
 
 function el(tag, text, cls) {
@@ -218,13 +219,7 @@ export function initCarrierAuditUI({api, getContext, openManager, announce} = {}
 
   csvBtn.addEventListener('click', () => {
     if (!lastResult?.csv) return;
-    const blob = new Blob([lastResult.csv], {type: 'text/csv;charset=utf-8'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = lastResult.filename || 'shipsimple-carrier-audit.csv';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveCsv(lastResult.filename || 'shipsimple-carrier-audit.csv', lastResult.csv);
   });
 
   return {

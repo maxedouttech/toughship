@@ -1,5 +1,6 @@
+import {saveCsv} from './local-file-download.mjs';
 import {icon} from './counter-icons.mjs';
-import {privateViewIdentity} from './private-view-scope.mjs';
+import {privateViewCurrent,privateViewIdentity} from './private-view-scope.mjs';
 
 const CARRIER_LABELS = { ups: 'UPS', fedex: 'FedEx', usps: 'USPS', dhl: 'DHL Express' };
 const REASON_LABELS = {
@@ -136,10 +137,15 @@ export function initClaimsUI({ api, getContext = () => ({}), announce } = {}) {
   let creating = false;
   let pendingPrefill = null;
   let searchTimer = null;
-  let viewIdentity = null;
+  let view = null;
+  let searchSequence = 0;
 
   const ctx = () => getContext()?.state || {};
   const signedOut = () => !ctx().register || document.body.dataset.staffEntryRequired === 'true' || ctx().staff?.signInRequired === true;
+
+  function current(scope) {
+    return dialog.open && scope === view && !signedOut() && privateViewCurrent(ctx(), scope?.identity);
+  }
 
   function setStatus(msg, isError = false) {
     statusEl.textContent = msg || '';
@@ -148,7 +154,9 @@ export function initClaimsUI({ api, getContext = () => ({}), announce } = {}) {
   }
 
   async function refresh() {
-    if (!dialog.open || signedOut()) return;
+    const scope = view;
+    if (!current(scope)) return;
+    const request = ++searchSequence;
     setStatus('');
     try {
       const qs = new URLSearchParams({
@@ -156,29 +164,29 @@ export function initClaimsUI({ api, getContext = () => ({}), announce } = {}) {
         carrier: carrierFilter.value,
         query: searchInput.value.trim()
       });
-      state = await api('/api/claims?' + qs.toString(), undefined, 'GET');
+      const data = await api('/api/claims?' + qs.toString(), undefined, 'GET');
+      if (!current(scope) || request !== searchSequence) return;
+      state = data;
       if (!creating && (!selectedId || !state.claims.some(c => c.id === selectedId))) {
         selectedId = state.claims[0]?.id || null;
       }
       render();
     } catch (error) {
+      if (!current(scope) || request !== searchSequence) return;
       setStatus(error.message || 'Could not load carrier claims right now.', true);
     }
   }
 
   async function exportCsv() {
+    const scope = view;
+    if (!current(scope)) return;
     try {
       const data = await api('/api/claims/export', undefined, 'GET');
-      const blobUrl = URL.createObjectURL(new Blob([data.csv], { type: 'text/csv;charset=utf-8' }));
-      const a = document.createElement('a');
-      a.href = blobUrl;
-      a.download = data.filename || 'shipsimple-carrier-claims.csv';
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+      if (!current(scope)) return;
+      saveCsv(data.filename || 'shipsimple-carrier-claims.csv', data.csv);
       announce?.('Exported carrier claims CSV.');
     } catch (error) {
+      if (!current(scope)) return;
       setStatus(error.message || 'Could not export claims CSV.', true);
     }
   }
@@ -312,8 +320,10 @@ export function initClaimsUI({ api, getContext = () => ({}), announce } = {}) {
       actions
     );
 
+    const scope = view;
     form.addEventListener('submit', async e => {
       e.preventDefault();
+      if (!current(scope)) return;
       if (!form.reportValidity()) return;
       saveBtn.disabled = true;
       try {
@@ -330,6 +340,7 @@ export function initClaimsUI({ api, getContext = () => ({}), announce } = {}) {
           carrierClaimNumber: carrierRefIn.value.trim(),
           description: descIn.value.trim()
         });
+        if (!current(scope)) return;
         creating = false;
         pendingPrefill = null;
         selectedId = res.claim?.id || null;
@@ -337,6 +348,7 @@ export function initClaimsUI({ api, getContext = () => ({}), announce } = {}) {
         announce?.(`Saved carrier claim ${res.claim?.claimCode}.`);
         await refresh();
       } catch (error) {
+        if (!current(scope)) return;
         setStatus(error.message || 'Could not save carrier claim.', true);
         saveBtn.disabled = false;
       }
@@ -389,8 +401,10 @@ export function initClaimsUI({ api, getContext = () => ({}), announce } = {}) {
       saveBtn
     );
 
+    const scope = view;
     form.addEventListener('submit', async e => {
       e.preventDefault();
+      if (!current(scope)) return;
       saveBtn.disabled = true;
       try {
         await api(`/api/claims/${encodeURIComponent(claim.id)}/update`, {
@@ -400,10 +414,12 @@ export function initClaimsUI({ api, getContext = () => ({}), announce } = {}) {
           customerReimbursedCents: parseUsdCents(reimbIn.value),
           note: noteIn.value.trim()
         });
+        if (!current(scope)) return;
         setStatus(`Updated ${claim.claimCode}.`);
         announce?.(`Updated claim ${claim.claimCode}.`);
         await refresh();
       } catch (error) {
+        if (!current(scope)) return;
         setStatus(error.message || 'Could not update claim.', true);
         saveBtn.disabled = false;
       }
@@ -434,8 +450,7 @@ export function initClaimsUI({ api, getContext = () => ({}), announce } = {}) {
 
   for (const ev of ['shipsimple:state', 'shipsimple:staff', 'shipsimple:staff-entry']) {
     document.addEventListener(ev, () => {
-      const next = privateViewIdentity(ctx());
-      if (dialog.open && (signedOut() || (viewIdentity && next !== viewIdentity))) {
+      if (dialog.open && !current(view)) {
         dialog.close();
       }
     });
@@ -443,7 +458,18 @@ export function initClaimsUI({ api, getContext = () => ({}), announce } = {}) {
 
   async function open(options = {}) {
     if (signedOut()) return false;
-    viewIdentity = privateViewIdentity(ctx());
+    const identity = privateViewIdentity(ctx());
+    if (view && view.identity !== identity) {
+      searchInput.value = '';
+      statusFilter.selectedIndex = carrierFilter.selectedIndex = 0;
+      selectedId = null;
+    }
+    clearTimeout(searchTimer);
+    view = {identity};
+    state = null;
+    kpis.replaceChildren();
+    listPane.replaceChildren();
+    detailPane.replaceChildren();
     if (!dialog.open) dialog.showModal();
     title.focus({ preventScroll: true });
     if (options.prefill) {

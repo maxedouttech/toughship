@@ -1,3 +1,4 @@
+import {saveBlob} from './local-file-download.mjs';
 import {itemAvailability} from './item-availability-core.mjs';
 import {recordSaved,windowScopeCopy} from './record-scope-copy.mjs';
 import {privateViewIdentity,privateViewAllowed} from './private-view-scope.mjs';
@@ -92,7 +93,7 @@ export function initRetailInventory({api,getContext,refreshContext,onUnlock,onUp
     if(!/^text\/csv(?:;|$)/i.test(response.headers.get('content-type')||''))throw Error('The inventory download was not a CSV file. Try again; no file was saved.');
     if(Number(response.headers.get('content-length'))>maximum){await response.body?.cancel();throw Error('The inventory download is too large. Ask the owner to check the saved items.');}
     const chunks=[];let size=0;const reader=response.body?.getReader();try{if(reader){try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>maximum){await reader.cancel();throw Error('The inventory download is too large. No file was saved.');}chunks.push(value);}}finally{reader.releaseLock();}}else{const bytes=new Uint8Array(await response.arrayBuffer());if(bytes.byteLength>maximum)throw Error('The inventory download is too large. No file was saved.');chunks.push(bytes);}}catch(error){if(['AbortError','TimeoutError'].includes(error.name))throw Error('The inventory download took too long. Check the connection and try again. No file was saved.');throw error;}
-    if(!fresh(seq))return;const url=URL.createObjectURL(new Blob(chunks,{type:'text/csv;charset=utf-8'})),link=make('a');link.href=url;link.download=name;link.hidden=true;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);message('Inventory download ready. Your saved items were not changed.');
+    if(!fresh(seq))return;saveBlob(name,new Blob(chunks,{type:'text/csv;charset=utf-8'}));message('Inventory download ready. Your saved items were not changed.');
   });}
 
   const storeCategoryName=item=>(catalog?.retailCategories||[]).find(category=>category.id===item.retailCategoryId)?.name||'';

@@ -1,3 +1,4 @@
+import {saveCsv} from './local-file-download.mjs';
 import {mailEmailStatus} from './mail-email-status.mjs';
 import {watchSharedList} from './shared-refresh.mjs';
 import {icon} from './counter-icons.mjs';
@@ -86,7 +87,6 @@ export function initMailServicesExtras({api,getContext,openNewShipment,openMailb
   async function run(action){if(busy)return;lock(true);try{await action();}catch(error){message(error.message||'This action could not be confirmed. Check the saved record before trying again.',true);}finally{lock(false);}}
   function begin(tab){sharedNotice.hidden=true;generation++;viewIdentity=viewer();view=tab;currentId=null;clearDraft();body.replaceChildren(status);dialog.scrollTop=0;message('');renewals.setAttribute('aria-current',tab==='renewals'?'page':'false');forwarding.setAttribute('aria-current',tab==='forwarding'?'page':'false');}
   function append(...nodes){body.append(...nodes);if(busy)lock(true);}
-  function download(value){const url=URL.createObjectURL(new Blob([value.csvText],{type:'text/csv;charset=utf-8'})),a=el('a');a.href=url;a.download=value.filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function returnMailbox(options){leave(async()=>{dialog.close();if(typeof openMailbox==='function')await openMailbox(options);});}
   function activeBanner(text='Enter the actual weight and size of every outgoing box.',linked=false){let banner=document.getElementById('me-active-forwarding');if(!banner){banner=el('section',undefined,'me-active');banner.id='me-active-forwarding';document.querySelector('.intro')?.after(banner);}banner.replaceChildren();banner.hidden=!activeId;if(!activeId)return;const copy=el('div');copy.append(el('strong',linked?'Forwarding labels saved':'Mailbox forwarding in progress'),el('p',text));banner.append(copy,button(linked?'Record outgoing handoff':'Return to forwarding',()=>open({forwardingId:activeId,tab:'forwarding'})));}
   function clearActive(){activeId=null;try{sessionStorage.removeItem(ACTIVE_KEY);}catch{}document.getElementById('me-active-forwarding')?.remove();}
@@ -134,7 +134,7 @@ export function initMailServicesExtras({api,getContext,openNewShipment,openMailb
   async function exportRenewals(path){
     if(!manager())throw Error('Unlock manager access to export customer records.');
     const value=await call(path,undefined,'GET');
-    if(manager())download(value);
+    if(manager())saveCsv(value.filename,value.csvText);
   }
   function renewalRow(row){
     const article=el('article',undefined,'me-row'),info=el('div'),actions=el('div',undefined,'me-row-actions'),heading=el('div',undefined,'me-record-head');
