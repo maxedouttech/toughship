@@ -34,14 +34,21 @@ Some apparent duplication protects separate operating boundaries. A shared regis
 - Release preflight checked 692 JavaScript files and the bundled runtime's Authenticode signature. A fresh ZIP contained 1,249 payload files. Each matched the packaging source by SHA-256, including the specified Windows line endings for command files.
 - Fresh-install tests used a synthetic app and demo. Rebuilding beside an existing profile preserved its saved sale, and rebuilding beside an existing ZIP preserved the archive and its neighboring files. Signing checks used an unsigned fixture.
 
-## Recommended order for the next changes
+## Receipt display and reprinting
+
+The [receipt view](../../dist/register-receipt-ui.mjs) reads the original sale, displays its items, tender and refunds, and prints a customer copy. The register still owns checkout and payment recovery. Opening a saved receipt keeps an unfinished cart available through **Back to sale**.
+
+On a paired PC, **Print receipt** uses that PC’s print window and paper choice. On the main register, a direct thermal reprint reads the same saved record, including archived sales. The reprint sends no drawer pulse. The configured drawer action for a newly completed cash sale remains a separate checkout action.
+
+The [two-register browser test](../../tests/register-receipt-handoff-browser-flow.mjs) moves an unpaid sale, switches employees, takes payment and reprints from each PC. It checks the original cashier, stock, drawer balances and the contents of other unfinished sales. The [Square](../../tests/square-register-integration.test.mjs) and [Stripe](../../tests/stripe-register-integration.test.mjs) tests check processor activity across reprints of refunded sales.
+
+## Recommended order for the remaining changes
 
 | Priority | Change | What would demonstrate that it worked |
 | --- | --- | --- |
-| 1 | Split the register screen at one complete workflow boundary. Start with receipt display and reprint. Keep payment submission, retries and cart ownership together until their contracts are exercised. | Complete a cash sale, reopen the receipt, switch employees, reprint, and verify the original payment appears exactly once. |
-| 2 | Move a secondary workspace out of counter startup using the existing [lazy workspace loader](../../dist/lazy-workspace.mjs). Inspect the network requests and measure cold start before choosing another workspace. | First shipment input still accepts typing promptly. A delayed tool load after lock, employee switch or navigation away never opens the old employee's workspace. |
-| 3 | Put the backup format, path and decoder for one fixed record family in one place. Start with a family that has retained fixtures. | Restore a previous-version fixture and a current fixture. Incomplete or inconsistent cross-record references still fail validation before any restored records become active. |
-| 4 | Move a register method's permission declaration alongside its implementation. The current separate map relies on the argument position of each method's session. | Exercise the method with the right employee, a restricted employee and a changed register session. Existing saved sales and cash drawers remain attributable to their original register. |
-| 5 | Replace selected tests tied to visible wording or source snippets with behavior checks. Keep byte-level assertions wherever archived formats or release files depend on them. | A wording-only change leaves the workflow test green. A broken shortcut, missing receipt line, changed cent total, or lost saved cart makes it fail. |
+| 1 | Move a secondary workspace out of counter startup using the existing [lazy workspace loader](../../dist/lazy-workspace.mjs). Inspect the network requests and measure cold start before choosing another workspace. | First shipment input still accepts typing promptly. A delayed tool load after lock, employee switch or navigation away never opens the old employee's workspace. |
+| 2 | Put the backup format, path and decoder for one fixed record family in one place. Start with a family that has retained fixtures. | Restore a previous-version fixture and a current fixture. Incomplete or inconsistent cross-record references still fail validation before any restored records become active. |
+| 3 | Move a register method's permission declaration alongside its implementation. The current separate map relies on the argument position of each method's session. | Exercise the method with the right employee, a restricted employee and a changed register session. Existing saved sales and cash drawers remain attributable to their original register. |
+| 4 | Replace selected tests tied to visible wording or source snippets with behavior checks. Keep byte-level assertions wherever archived formats or release files depend on them. | A wording-only change leaves the workflow test green. A broken shortcut, missing receipt line, changed cent total, or lost saved cart makes it fail. |
 
 For a new contribution, the [developer guide](../../CONTRIBUTING.md) maps a feature to its entry points and shows how to run tests with disposable store data.

@@ -17,7 +17,7 @@ import {fixturePaymentLedger} from './register-test-ledger.mjs';
 const qa=await createQaRunner(import.meta.url);
 const fixtureMode=process.argv.includes('--fixture')||process.env.SHIPSIMPLE_QA_STRIPE_FIXTURE==='1';
 const checkedSources=[
-  'dist/index.html','dist/card-receipt.mjs','dist/register-ui.mjs','dist/register-square-terminal-ui.mjs','dist/stripe-terminal-setup-ui.mjs',
+  'dist/index.html','dist/card-receipt.mjs','dist/register-ui.mjs','dist/register-receipt-ui.mjs','dist/register-square-terminal-ui.mjs','dist/stripe-terminal-setup-ui.mjs',
   'lib/api.mjs','lib/register-api.mjs','lib/register.mjs','lib/stripe-register-api.mjs','lib/stripe-terminal-setup.mjs','lib/stripe-terminal.mjs',
   'scripts/stripe-demo/stripe-register-fixture.mjs','scripts/stripe-demo/stripe-sandbox-transport.mjs'
 ];

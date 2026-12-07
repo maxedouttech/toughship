@@ -15,12 +15,13 @@ import {SQUARE_TERMINAL_SANDBOX_DEVICE_ID} from '../lib/square-terminal.mjs';
 import {fixturePaymentLedger} from './register-test-ledger.mjs';
 import {testCipher} from './cluster-update-r04-fixture.mjs';
 import {easyPostApiFixture,packageDetails,boxes} from './easypost-fixture.mjs';
+import {receiptPrinterFixture,checkCardReceiptCopies} from './receipt-reprint-fixture.mjs';
 
 const setup='/api/square-terminal/',reg='/api/register/';
 const locationId='QA_SQUARE_LOCATION',deviceId='QA_SQUARE_DEVICE',accessToken='qa-only-square-credential';
 const taxRules=Object.fromEntries(['products','packing','postage','services'].map(key=>[key,{exempt:true}]));
 
-async function fixture(t,{paired=true,appRegister=false}={}){
+async function fixture(t,{paired=true,appRegister=false,printer}={}){
  let clockOffset=0;
  const now=()=>Date.now()+clockOffset;
  const store=createMemoryStore(paired?{squareTerminal:{id:randomUUID(),accessToken,locationId,locationName:'Example',devices:{[PRIMARY_STATION_ID]:{deviceId,name:'Front Square Terminal'}}}}:{});
@@ -92,7 +93,7 @@ async function fixture(t,{paired=true,appRegister=false}={}){
   if(path.endsWith('/cancel'))return Response.json({checkout:{...checkout,status:'CANCELED',cancel_reason:'SELLER_CANCELED'}});
   return Response.json({checkout:{...checkout,...(options.approved?{status:'COMPLETED',payment_ids:['Payment'+checkout.id]}:options.timedOut?{status:'CANCELED',cancel_reason:'TIMED_OUT',updated_at:options.timedOutAt}:{})}});
  };
- const api=createApi({store,security,registerStore:appRegister?undefined:register,fetchImpl:provider,now,paymentLedger:fixturePaymentLedger});
+ const api=createApi({store,security,registerStore:appRegister?undefined:register,fetchImpl:provider,now,paymentLedger:fixturePaymentLedger,printer});
  const server=await createAppServer({store,security,apiHandler:api});server.listen(0,'127.0.0.1');await once(server,'listening');
  t.after(async()=>{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await server.closeResources();});
  const origin='http://127.0.0.1:'+server.address().port;
@@ -134,7 +135,8 @@ test('Square pays the saved mailbox charge once and blocks a competing cash paym
 });
 
 test('Square refunds retain the original request across a lost reply, restore stock once, and stay out of drawer cash',async t=>{
- const f=await fixture(t);await f.ok('/api/unlock',{pin:'824691'});
+ const spool=receiptPrinterFixture();
+ const f=await fixture(t,{printer:spool.printer});await f.ok('/api/unlock',{pin:'824691'});
  await f.register.saveCatalog({requestId:randomUUID(),expectedRevision:1,items:[{id:f.itemId,name:'Sample box',category:'products',unitPriceCents:398,trackStock:true,stockQuantity:2,active:true}]});
  const checkout=await f.ok(reg+'carts',{requestId:randomUUID()});
  const cart=await f.ok(reg+'carts/'+checkout.id+'/lines',{requestId:randomUUID(),expectedRevision:checkout.revision,itemId:f.itemId,quantity:2});
@@ -181,6 +183,7 @@ test('Square refunds retain the original request across a lost reply, restore st
  assert.equal(report.totals.cardRefundedCents,796);
  assert.equal(report.totals.checkRefundedCents,0);
  assert.equal(report.totals.expectedCashCents,0);
+ await checkCardReceiptCopies({ok:f.ok,store:f.store,fixture:spool,receipt,providerCalls:f.calls,itemId:f.itemId});
 });
 
 test('An owner can recover the original Square sale from another register without creating a checkout',async t=>{

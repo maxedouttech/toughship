@@ -10,6 +10,7 @@ import {createStripeRegisterApi} from '../lib/stripe-register-api.mjs';
 import {PRIMARY_STATION_ID,SECONDARY_STATION_ID} from '../lib/station-context.mjs';
 import {testCipher} from './cluster-update-r04-fixture.mjs';
 import {easyPostApiFixture,packageDetails,boxes} from './easypost-fixture.mjs';
+import {receiptPrinterFixture,checkCardReceiptCopies} from './receipt-reprint-fixture.mjs';
 
 const taxRules=Object.fromEntries(['products','packing','postage','services'].map(key=>[key,{exempt:true}]));
 const locationId='tml_FixtureLocation',deviceId='tmr_FixtureReader',accessToken='rk_live_FixtureNotARealKey';
@@ -307,8 +308,8 @@ test('Stripe keeps shipping on hold through a decline and repeated cancellation 
 });
 
 test('Stripe partial refund keeps the exact tax and restores stock only after confirmed provider evidence',async t=>{
-  const provider=providerFixture();
-  const f=await easyPostApiFixture(t,{useRealRegister:true,providerFetch:carrier=>async(input,init)=>
+  const provider=providerFixture(),spool=receiptPrinterFixture();
+  const f=await easyPostApiFixture(t,{useRealRegister:true,printer:spool.printer,providerFetch:carrier=>async(input,init)=>
     new URL(input).origin==='https://api.stripe.com'?provider.fetchImpl(input,init):carrier.fetchImpl(input,init)});
   await f.store.update(data=>{data.stripeTerminal=connection();});
   async function ok(route,body){
@@ -371,4 +372,5 @@ test('Stripe partial refund keeps the exact tax and restores stock only after co
   assert.ok(zip.includes('"'+receipt.payment.paymentId+'","'+providerRefund.id+'"'));
   assert.ok(zip.includes('"7.90","0.65","8.55","card"'));
   assert.equal(zip.includes(accessToken),false);
+  await checkCardReceiptCopies({ok,store:f.store,fixture:spool,receipt,providerCalls:provider.posts,itemId});
 });

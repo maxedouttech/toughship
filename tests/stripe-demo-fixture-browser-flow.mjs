@@ -19,9 +19,9 @@ async page=>{
   await control('staff-entry-pin').fill('246810');
   await control('staff-entry-submit').click();
   await control('staff-entry-dialog').waitFor({state:'hidden'});
-  await control('station-register').click();
+  await page.locator('[data-ss3-workspace="register"]').click();
   async function addCharge(name,total){
-    await text('Add a service or one-time charge').click();
+    await text('Add a custom service or one-time price').click();
     await control('register-service-name').fill(name);
     await control('register-service-price').fill(total);
     await button('Add charge').click();
@@ -50,6 +50,15 @@ async page=>{
   check(await text('Stripe confirmed $7.77 to the original card.').isVisible(),'The demo refunds the original card and shows the confirmed amount');
   await button('View updated receipt').click();
   await text('Refunds already recorded').waitFor();
+  await page.evaluate(() => {
+    window.receiptCopies = [];
+    window.print = () => window.receiptCopies.push(document.getElementById('register-content').innerText);
+  });
+  await control('register-print-receipt').click();
+  await control('register-print-receipt').click();
+  const copies = await page.evaluate(() => window.receiptCopies);
+  check(copies.length === 2 && copies[0] === copies[1] && copies[0].includes('Stripe Terminal payment: $7.77') &&
+    copies[0].includes('Demo return'), 'Two prints of a refunded Stripe receipt preserve the original payment and refund');
   await button('New sale').click();
   await addCharge('Demo waiting reader','7.78');
   await control('register-stripe-start').click();

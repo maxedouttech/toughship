@@ -29,7 +29,8 @@ function browser(origin){
     const local=/^\/api\/store-network\/(?:join|resume)$/.test(route);
     const response=await fetch(origin+route,{method:body===undefined?'GET':'POST',headers:{cookie:[...cookies].map(([key,value])=>key+'='+value).join('; '),...(body===undefined?{}:{origin,'content-type':'application/json','x-csrf-token':local?localCsrf:csrf})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(30000)});
     for(const raw of response.headers.getSetCookie()){const value=raw.split(';')[0],split=value.indexOf('=');cookies.set(value.slice(0,split),value.slice(split+1));}
-    const value=await response.json();if(route==='/api/session')csrf=value.csrfToken||csrf;if(route==='/api/store-network/local-state')localCsrf=value.csrfToken||localCsrf;return {status:response.status,body:value};
+    const value = response.headers.get('content-type')?.startsWith('text/html') ? await response.text() : await response.json();
+    if(route==='/api/session')csrf=value.csrfToken||csrf;if(route==='/api/store-network/local-state')localCsrf=value.csrfToken||localCsrf;return {status:response.status,body:value};
   },async ok(route,body){const reply=await this.request(route,body);assert.equal(reply.status,200,route+': '+JSON.stringify(reply.body));return reply.body;}};
 }
 const printerInfo=name=>({name,driverName:'ZDesigner ZD421-203dpi ZPL',portName:'SYNTHETIC-'+name,dpi:203,isZebra:true,model:'ZD421'});
@@ -87,6 +88,13 @@ test('strict named employees move the same unpaid sale over TLS and a lost payme
   assert.equal((await f.a.request(path)).body.code,'REGISTER_CART_OTHER_STATION');assert.equal((await f.a.request(path+'/lines',{requestId:id(),expectedRevision:original.revision,itemId:f.itemId,quantity:1})).body.code,'REGISTER_CART_OTHER_STATION');assert.equal((await f.a.request(path+'/pay',{requestId:id(),expectedRevision:original.revision,tenderedCents:2000})).body.code,'REGISTER_CART_OTHER_STATION');
   const payment={requestId:id(),expectedRevision:moved.revision,tenderedCents:2000};f.loseReply(path+'/pay');assert.equal((await f.b.request(path+'/pay',payment)).status,503);
   const sale=await f.b.ok(path+'/pay',payment);assert.equal(sale.actor.staffId,f.people[1].id);assert.equal(sale.actor.name,'Employee B');assert.equal(sale.stationId,B);assert.equal(sale.changeCents,964);assert.deepEqual(sale.lines,moved.lines);assert.equal((await f.b.ok(path+'/pay',payment)).id,sale.id);
+  const savedReceiptPath = '/api/register/sales/' + sale.id + '/receipt';
+  const html = await f.a.ok(savedReceiptPath + '?format=html&paper=58mm');
+  assert.ok(html.includes(sale.receiptNumber) && html.includes('Employee B'));
+  assert.equal(await f.b.ok(savedReceiptPath + '?format=html&paper=58mm'), html);
+  const remotePrint = await f.b.request('/api/printer-routing/print-sale', {saleId: sale.id});
+  assert.equal(remotePrint.body.code, 'USE_LOCAL_PRINT_WINDOW');
+  assert.equal((await f.b.ok(savedReceiptPath)).id, sale.id);
   const receipt=await f.a.ok('/api/register/sales/'+sale.id+'/receipt');assert.equal(receipt.actor.staffId,f.people[1].id);assert.equal(receipt.totalCents,original.totalCents);assert.equal((await f.a.ok('/api/register/sales')).sales.length,1);assert.equal((await f.a.ok('/api/register/catalog')).items[0].stockQuantity,8);assert.equal((await f.a.ok('/api/register/till')).current.expectedCashCents,1000);assert.equal((await f.b.ok('/api/register/till')).current.expectedCashCents,3036);assert.equal(f.staffStore.read().shifts.length,0);assert.equal(f.events.filter(value=>value==='lost-api-reply').length,2);assert.equal(f.spools.length,0);assert.equal(f.purchases(),0);
 });
 

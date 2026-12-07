@@ -15,7 +15,7 @@ import {settings} from './easypost-fixture.mjs';
 import {fixturePaymentLedger} from './register-test-ledger.mjs';
 
 const qa=await createQaRunner(import.meta.url),session='square-terminal-cashier';
-const checkedSources=['dist/index.html','dist/connected.mjs','dist/card-receipt.mjs','dist/register-ui.mjs','dist/register-ui.css','dist/register-square-terminal-ui.mjs','lib/api.mjs','lib/register-api.mjs','lib/register.mjs','lib/square-register-state.mjs','lib/square-terminal-api.mjs','lib/square-terminal.mjs'];
+const checkedSources=['dist/index.html','dist/connected.mjs','dist/card-receipt.mjs','dist/register-ui.mjs','dist/register-receipt-ui.mjs','dist/register-ui.css','dist/register-square-terminal-ui.mjs','lib/api.mjs','lib/register-api.mjs','lib/register.mjs','lib/square-register-state.mjs','lib/square-terminal-api.mjs','lib/square-terminal.mjs'];
 const sourceHashes=async()=>Object.fromEntries(await Promise.all(checkedSources.map(async file=>[file,createHash('sha256').update(await readFile(file)).digest('hex')])));
 const startupSources=await sourceHashes();
 const accessToken='synthetic-square-browser-token',locationId='FIXTURE_LOCATION',deviceId='FIXTURE_DEVICE';

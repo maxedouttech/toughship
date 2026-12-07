@@ -2,6 +2,7 @@
 // Supports Zebra, Star Micronics, Epson, Rollo, DYMO, Brother, MUNBYN, and any Windows printer.
 import {icon} from './counter-icons.mjs';
 import {classifyPrinter} from './printer-hardware-core.mjs';
+import {RECEIPT_PAPER_OPTIONS,savedReceiptPaper,saveReceiptPaper} from './receipt-paper.mjs';
 
 function el(tag, text, cls) {
   const n = document.createElement(tag);
@@ -164,6 +165,39 @@ export function initPrinterRoutingUI({api, getContext, openManager, announce} = 
   document.body.append(dialog);
 
   let detectedPrinters = [];
+  let loadSequence = 0;
+  let shownStation;
+
+  const station = () => getContext?.()?.state?.station;
+  const stationKey = () => JSON.stringify([station()?.id, station()?.shared, station()?.main]);
+  const paired = () => station()?.shared === true && station()?.main === false;
+
+  function showPairedPrinting() {
+    detectedPrinters = [];
+    const panel = el('section', undefined, 'pr-card');
+    panel.id = 'pr-local-printing';
+    const heading = el('h3');
+    heading.append(icon('receipt', 18), el('span', 'Print receipts on this register'));
+    const paper = makeSelectField('pr-local-receipt-paper', 'Receipt paper size', RECEIPT_PAPER_OPTIONS);
+    const stationId = station()?.id;
+    paper.select.value = savedReceiptPaper(stationId);
+    paper.select.addEventListener('change', () => {
+      if (panel.isConnected && station()?.id === stationId) saveReceiptPaper(stationId, paper.select.value);
+    });
+    panel.append(heading, el('p', 'On a saved sale, choose Print receipt. In the print window, select the printer beside this register.'), paper.label);
+    panel.append(el('p', 'For cash sales, follow your store’s drawer procedure at this counter. Automatic drawer opening is available on the main register.'));
+    const equipment = document.getElementById('station-devices');
+    if (equipment) {
+      const open = el('button', 'Check this register’s printers & equipment', 'secondary-button');
+      open.type = 'button';
+      open.addEventListener('click', () => {
+        dialog.close();
+        equipment.click();
+      });
+      panel.append(el('p', 'For a shipping label, choose or test this PC’s 4 × 6 label printer in Printers & equipment.'), open);
+    }
+    body.replaceChildren(panel);
+  }
 
   function setStatus(msg, isError = false) {
     statusEl.textContent = msg;
@@ -240,9 +274,18 @@ export function initPrinterRoutingUI({api, getContext, openManager, announce} = 
   slotLetter.select.addEventListener('change', updateBadges);
 
   async function load() {
+    const sequence = ++loadSequence;
+    shownStation = stationKey();
+    if (paired()) {
+      showPairedPrinting();
+      return;
+    }
+    if (!body.contains(grid)) body.replaceChildren(statusEl, grid, drawerBox, footer);
+    const current = () => dialog.open && sequence === loadSequence && shownStation === stationKey();
     setStatus('Loading installed Windows printers…');
     try {
       const data = await api('/api/printer-routing', undefined, 'GET');
+      if (!current()) return;
       const printers = Array.isArray(data?.printers) ? data.printers : [];
       detectedPrinters = printers;
       const routing = data?.routing || {};
@@ -260,6 +303,11 @@ export function initPrinterRoutingUI({api, getContext, openManager, announce} = 
         ? `${printers.length} Windows printer${printers.length === 1 ? '' : 's'} detected (Zebra, Star, Epson & universal drivers supported). Owner PIN is required to save.`
         : 'No local Windows printers detected yet. You can still configure browser print fallback.');
     } catch (error) {
+      if (!current()) return;
+      if (error.code === 'USE_LOCAL_PRINT_WINDOW') {
+        showPairedPrinting();
+        return;
+      }
       setStatus(error.message || 'Could not load printer routing.', true);
     }
   }
@@ -344,6 +392,10 @@ export function initPrinterRoutingUI({api, getContext, openManager, announce} = 
     } catch (error) {
       setStatus(error.message || 'Could not print test receipt.', true);
     }
+  });
+
+  document.addEventListener('shipsimple:state', () => {
+    if (dialog.open && stationKey() !== shownStation) void load();
   });
 
   return {

@@ -38,7 +38,12 @@ const send=(res,status,value)=>{res.writeHead(status,{'Content-Type':'applicatio
 async function stop(){if(stopping)return;stopping=true;for(const node of nodes){node.server.closeAllConnections();await new Promise(resolve=>node.server.close(resolve));await node.api.close();}}
 for(const station of stations){
  const security=createSecurity({store,now}),originalSession=security.getSession.bind(security);security.getSession=(req,res)=>originalSession(req,res,{stationId:station.id,stationName:station.name,sharedStore:true});
- const api=createApi({store,security,now,requireStaffIdentity:true,registerStore:register,staffStore,shipmentStore,fetchImpl:deniedFetch,printer,notificationTransport:{mode:'test',verify:async()=>{smtpCalls++;throw Error('SMTP forbidden');},send:async()=>{smtpCalls++;throw Error('SMTP forbidden');}}});
+ const storeNetwork = process.argv.includes('--receipt-handoff') ? {
+   publicStation: () => ({id: station.id, name: station.name, shared: true, main: station.id === PRIMARY_STATION_ID}),
+   changes: () => ({epoch: 'qa', revision: 0, domains: []}),
+   handleBusiness: () => false
+ } : undefined;
+ const api=createApi({store,security,storeNetwork,now,requireStaffIdentity:true,registerStore:register,staffStore,shipmentStore,fetchImpl:deniedFetch,printer,notificationTransport:{mode:'test',verify:async()=>{smtpCalls++;throw Error('SMTP forbidden');},send:async()=>{smtpCalls++;throw Error('SMTP forbidden');}}});
  const handler=async(req,res,url,session)=>{
   if(url.pathname==='/api/qa-register217/status')return send(res,200,{memoryOnly:true,realStoreTouched:false,external,deviceCalls,smtpCalls,nativeWrites,mutations,original,register:register.read(),businessHash:hash(store.read()),seededHashes:Object.fromEntries(Object.entries(seeded).map(([id,c])=>[id,hash(register.read().carts[c.id])])),staff:staffStore.snapshot().people.map(({id,name})=>({id,name})),shifts:staffStore.snapshot().shifts,startupSources,currentSources:await sources(),tick:now()});
   if(url.pathname==='/api/qa-register217/advance'&&req.method==='POST'){const seconds=Number(url.searchParams.get('seconds'));if(!Number.isSafeInteger(seconds)||seconds<1||seconds>7200)throw Error('Invalid QA time advance');offset+=seconds*1000;return send(res,200,{tick:now()});}

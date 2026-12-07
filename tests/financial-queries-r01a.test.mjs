@@ -13,6 +13,25 @@ const request=value=>({requestId:randomUUID(),...value});
 async function fixture(quantity=3){const register=await createRegisterStore({memory:true,now:()=>Date.UTC(2099,0,2,18)});await register.configure(request({expectedRevision:0,taxRules:{products:{percent:'8.75'},packing:{exempt:true},services:{exempt:true},postage:{exempt:true}}}));const item={id:randomUUID(),name:'SYNTHETIC receipt item',barcode:'SYNTHETIC-R01',category:'products',unitPriceCents:199,trackStock:true,stockQuantity:1000,reorderPoint:0,active:true};await register.saveCatalog(request({expectedRevision:0,items:[item]}));let cart=await register.createCart(request());cart=await register.addItem(cart.id,request({expectedRevision:cart.revision,itemId:item.id,quantity}));const sale=await register.pay(cart.id,request({expectedRevision:cart.revision,tenderType:'cash',tenderedCents:cart.totalCents}));return {register,item,sale};}
 const refund=f=>request({lines:[{lineId:f.sale.lines[0].id,quantity:1}],reason:'SYNTHETIC exact original refund',restock:true});
 
+test('saved sales, receipt lookup and printable copies keep the employee who opened them', async () => {
+  const {register, sale} = await fixture();
+  const base = '/api/register/sales';
+  for (const path of [base, base + '/' + sale.id, base + '/' + sale.id + '/receipt?format=html']) {
+    const service = Promise.withResolvers();
+    const api = createRegisterApi({registerStore: service.promise, store: {read: () => ({})}});
+    let employeeId = randomUUID();
+    const session = {counterPermissionCheckNow: () => ({
+      kind: 'staff', authenticated: true, staffId: employeeId, name: 'Synthetic clerk', role: 'counter',
+    })};
+    const res = {writeHead: () => assert.fail('Sent receipt headers after the employee changed'),
+      end: () => assert.fail('Sent receipt data after the employee changed')};
+    const pending = api.handle({method: 'GET'}, res, new URL(path, 'http://localhost'), session);
+    employeeId = randomUUID();
+    service.resolve(register);
+    await assert.rejects(pending, {code: 'STAFF_SIGN_IN_CHANGED'});
+  }
+});
+
 test('ordinary asynchronous receipt/search/report DTOs match original v3 views without full projection fallback',async()=>{const f=await fixture();await f.register.refund(f.sale.id,refund(f));const native={financialColdStateAvailable:true,financialSnapshot:options=>f.register.financialSnapshot(options),read(){throw Error('Full projection fallback');}};assert.deepEqual(await readSaleReceipt(native,f.sale.id),f.register.sale(f.sale.id));assert.deepEqual(await readSales(native),f.register.sales());assert.deepEqual(await readSales(native,{query:f.sale.receiptNumber}),f.register.sales({query:f.sale.receiptNumber}));assert.deepEqual(await readSales(native,{stationId:'unassigned'}),f.register.sales({stationId:'unassigned'}));for(const query of [{},{from:'2099-01-02',to:'2099-01-02'},{stationId:'current'},{stationId:'unassigned'},{from:'2099-01-03',to:'2099-01-03'}])assert.deepEqual(await readRegisterReport(native,query),f.register.report(query));});
 
 test('long genuine refund history uses bounded pages and complete exact quantity/tax/cents totals',async()=>{const f=await fixture(125);let last;for(let i=0;i<125;i++)last=await f.register.refund(f.sale.id,refund(f));const first=await readSaleReceipt(f.register,f.sale.id);assert.equal(first.refunds.length,100);assert.equal(first.refundPage.total,125);assert.equal(first.refundPage.hasMore,true);assert.equal(first.refundSummary.totalCents,f.sale.totalCents);assert.equal(first.refundSummary.lines[0].taxCents,f.sale.taxCents);assert.equal(refundedQuantity(first,f.sale.lines[0].id),125);assert.equal(refundedTotalCents(first),f.sale.totalCents);assert.ok(Buffer.byteLength(JSON.stringify(first))<FINANCIAL_QUERY_LIMITS.bytes);

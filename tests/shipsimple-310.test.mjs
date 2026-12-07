@@ -118,14 +118,20 @@ test('3.1 Auto-Print 80mm Receipt prints authoritative saved sale and kicks draw
   const security = createSecurity({store});
   const session = {id: 'sess-1', limits: new Map(), managerUnlocked: true};
   const printed = [];
+  const saleId = '31111111-1111-4111-8111-111111111111';
+  let originalFooter = 'Original shop footer';
+  let onDiscovery = () => {};
   const api = createPrinterRoutingApi({
     store,
     security,
     getRegisterStore: async () => ({
       read: () => ({
+        catalog: {items: []}, settings: {},
         sales: {
-          'sale-1': {
-            id: 'sale-1',
+          [saleId]: {
+            id: saleId, status: 'paid', payment: {status: 'paid'},
+            business: {name: 'Original shop', address: {}, receiptFooter: originalFooter},
+            actor: {name: 'Original cashier'}, stationName: 'West counter',
             receiptNumber: 'R-3100',
             createdAt: Date.now(),
             subtotalCents: 1000,
@@ -138,6 +144,7 @@ test('3.1 Auto-Print 80mm Receipt prints authoritative saved sale and kicks draw
         },
       }),
     }),
+    listPrintersImpl: async () => { onDiscovery(); return [{name: 'EPSON TM-T88VI'}]; },
     sendRawImpl: async req => {
       printed.push(req);
       return {status: 'queued', windowsJobId: 42, printerName: req.printerName};
@@ -150,7 +157,8 @@ test('3.1 Auto-Print 80mm Receipt prints authoritative saved sale and kicks draw
     writeHead(code) { statusCode = code; },
     end(txt) { bodyText = txt; },
   };
-  await api.handle({method: 'POST'}, fakeRes, new URL('http://127.0.0.1/api/printer-routing/print-sale'), session, {saleId: 'sale-1', autoOnly: true});
+  const url = new URL('http://127.0.0.1/api/printer-routing/print-sale');
+  await api.handle({method: 'POST'}, fakeRes, url, session, {saleId, autoOnly: true});
   assert.equal(statusCode, 200);
   const parsed = JSON.parse(bodyText);
   assert.equal(parsed.ok, true);
@@ -160,6 +168,33 @@ test('3.1 Auto-Print 80mm Receipt prints authoritative saved sale and kicks draw
   const rawBuf = Buffer.from(printed[0].dataBase64, 'base64');
   assert.ok(rawBuf.toString('latin1').includes('R-3100'));
   assert.deepEqual([...rawBuf.subarray(-5)], [0x1b, 0x70, 0x00, 0x19, 0xfa]);
+  for (const input of [{saleId}, {saleId: 'R-3100', kickDrawer: true}]) {
+    await api.handle({method: 'POST'}, fakeRes, url, session, input);
+    assert.equal(JSON.parse(bodyText).kickedDrawer, false);
+    const raw = Buffer.from(printed.at(-1).dataBase64, 'base64');
+    assert.equal(raw.includes(Buffer.from([0x1b, 0x70])), false);
+    const text = raw.toString('latin1');
+    for (const expected of ['Original shop', 'Original shop footer', 'Original cashier', 'West counter', 'R-3100', '$9.20']) {
+      assert.ok(text.includes(expected), expected);
+    }
+    assert.equal(text.includes('Maple & Main'), false);
+  }
+  assert.equal(printed.length, 3);
+  const remote = {...session, stationId: '00000000-0000-4000-8000-000000000002', sharedStore: true};
+  await api.handle({method: 'POST'}, fakeRes, url, remote, {saleId, autoOnly: true});
+  assert.deepEqual(JSON.parse(bodyText), {skipped: true, reason: 'use_local_print_window'});
+  await assert.rejects(api.handle({method: 'POST'}, fakeRes, url, remote, {saleId}), {code:'USE_LOCAL_PRINT_WINDOW'});
+  await assert.rejects(api.handle({method: 'POST'}, fakeRes, new URL('kick-drawer',url), remote, {}), {code:'USE_LOCAL_PRINT_WINDOW'});
+  let employee = 'Employee A';
+  session.counterPermissionCheckNow = () => ({kind:'staff',authenticated:true,staffId:employee,name:employee,role:'cashier'});
+  onDiscovery = () => { employee = 'Employee B'; };
+  await assert.rejects(api.handle({method: 'POST'}, fakeRes, url, session, {saleId}), {code:'STAFF_SIGN_IN_CHANGED'});
+  assert.equal(printed.length, 3);
+  originalFooter = '';
+  await api.handle({method:'POST'}, fakeRes, url, session, {saleId});
+  const blankFooter = Buffer.from(printed.at(-1).dataBase64, 'base64').toString('latin1');
+  assert.equal(blankFooter.includes('Thank you'), false);
+  assert.equal(blankFooter.includes('Original shop footer'), false);
 });
 
 test('3.1 Split-Tender calculator computes exact remaining card balance and CSS stays balanced/print-safe', () => {

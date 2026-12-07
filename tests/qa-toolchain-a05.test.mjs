@@ -76,7 +76,20 @@ test('QA evidence verifier rejects changed source/browser identity and an unclos
 });
 
 test('all migrated app runners preflight QA before spawning and attach its original evidence without npx fallback',async()=>{
- let count=0;for(const name of await readdir(path.join(QA_ROOT,'tests'))){if(!name.endsWith('-run.mjs'))continue;const text=await readFile(path.join(QA_ROOT,'tests',name),'utf8');assert.equal(text.includes('npx-cli.js'),false,name);assert.equal(text.includes("'--package','@playwright/cli'"),false,name);if(!text.includes('const qaToolchain=await createQaRunner(import.meta.url);'))continue;count++;const preflight=text.indexOf('const qaToolchain=await'),spawn=text.indexOf('fixture=spawn');if(spawn>=0)assert.ok(preflight<spawn,name);assert.ok(text.includes('toolchain:qaToolchain.evidence'),name);assert.ok(text.includes('qaToolchain.exec(session,args,'),name);}
+ let count = 0;
+ for (const name of await readdir(path.join(QA_ROOT, 'tests'))) {
+   if (!name.endsWith('-run.mjs')) continue;
+   const text = await readFile(path.join(QA_ROOT, 'tests', name), 'utf8');
+   assert.equal(text.includes('npx-cli.js'), false, name);
+   assert.doesNotMatch(text, /'--package'\s*,\s*'@playwright\/cli'/, name);
+   const preflight = text.search(/const\s+qaToolchain\s*=\s*await\s+createQaRunner\(import\.meta\.url\)/);
+   if (preflight < 0) continue;
+   count++;
+   const spawn = text.search(/\bfixture\s*=\s*spawn\(/);
+   if (spawn >= 0) assert.ok(preflight < spawn, name);
+   assert.match(text, /\btoolchain\s*:\s*qaToolchain\.evidence\b/, name);
+   assert.match(text, /qaToolchain\.exec\(session\s*,\s*args\s*,/, name);
+ }
  assert.ok(count>=102);for(const folder of ['scripts/qa','scripts/release'])for(const name of await readdir(path.join(QA_ROOT,folder)))if(/\.(mjs|ps1|json)$/.test(name))assert.ok(QA_FILES.includes(folder+'/'+name),'QA/release execution helper missing from identity: '+name);
 });
 

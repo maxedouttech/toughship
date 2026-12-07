@@ -12,9 +12,22 @@
  html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) :is(#register-dialog,#customer-receipt-dialog,#ops-custody-receipt,#dc-print-sample) p{margin:5px 0!important;break-inside:auto!important}
  html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) :is(#register-dialog,#customer-receipt-dialog,#ops-custody-receipt) :is(table,dl){width:100%!important;margin:8px 0!important;table-layout:fixed}
  html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) :is(#register-dialog,#customer-receipt-dialog,#ops-custody-receipt) :is(td,th){padding:5px 2px!important;white-space:normal!important;vertical-align:top}
- html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) .register-receipt-lines :is(td,th):nth-child(1){width:54%}
- html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) .register-receipt-lines :is(td,th):nth-child(2){width:14%}
- html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) .register-receipt-lines :is(td,th):nth-child(3){width:32%}
+ /* Size numeric columns to their actual contents and let the item description use the remaining roll width. */
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) #register-dialog[open] .register-receipt-lines {
+   table-layout:auto;
+ }
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) #register-dialog[open] .register-receipt-lines :is(td,th) {
+   padding:4px 2px!important;
+   font-size:10px!important;
+   letter-spacing:normal;
+   vertical-align:top;
+ }
+ html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) #register-dialog[open] .register-receipt-lines :is(td,th):nth-child(n+2) {
+   width:1%;
+   text-align:right;
+   white-space:nowrap!important;
+   font-variant-numeric:tabular-nums;
+ }
  html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) .register-totals>div{padding:4px 0!important;gap:5px!important}
  html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) .register-grand dd{font-size:17px!important;white-space:nowrap!important}
  html:is([data-receipt-format="80mm"],[data-receipt-format="58mm"]) .register-receipt-header{padding-bottom:8px!important}

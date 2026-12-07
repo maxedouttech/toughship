@@ -17,10 +17,10 @@ async page=>{
     await control('staff-entry-pin').fill('246810');
     await control('staff-entry-submit').click();
     await control('staff-entry-dialog').waitFor({state:'hidden'});
-    await control('station-register').click();
+    await page.locator('[data-ss3-workspace="register"]').click();
     await control('register-square-start').waitFor({state:'visible'});
     check(await control('register-square-start').isDisabled(),'The card option is visible on an empty sale and cannot send a payment');
-    await page.getByText('Add a service or one-time charge',{exact:true}).click();
+    await page.getByText('Add a custom service or one-time price',{exact:true}).click();
     await control('register-service-name').fill('Sample service');
     await control('register-service-price').fill('7.97');
     await page.getByRole('button',{name:'Add charge',exact:true}).click();
@@ -42,7 +42,7 @@ async page=>{
     check(await control('register-search').evaluate(element=>element.closest('.register-add-column').inert),'The cart is locked against item changes while awaiting Square');
 
     await page.reload();
-    await control('station-register').click();
+    await page.locator('[data-ss3-workspace="register"]').click();
     await control('register-square-status').filter({hasText:'Waiting for the customer'}).waitFor({state:'visible'});
     check(await control('register-square-check').isVisible(),'Reopening the register restores the original card request');
     await control('register-square-cancel').click();
@@ -52,6 +52,15 @@ async page=>{
     await control('register-square-start').click();
     await page.getByText('Square Terminal payment: $7.97',{exact:true}).waitFor({state:'visible'});
     check(await page.getByText('PAID',{exact:true}).isVisible(),'A verified Square payment opens a paid ShipSimple receipt');
+    await page.evaluate(() => {
+      window.receiptCopies = [];
+      window.print = () => window.receiptCopies.push(document.getElementById('register-content').innerText);
+    });
+    await control('register-print-receipt').click();
+    await control('register-print-receipt').click();
+    const copies = await page.evaluate(() => window.receiptCopies);
+    check(copies.length === 2 && copies[0] === copies[1] && copies[0].includes('Square Terminal payment: $7.97'),
+      'Two prints of the same Square receipt show the original payment and amount');
     const cardReceipt=page.getByRole('link',{name:'Open Square card receipt',exact:true});
     check(await page.getByText('Card: Visa ending in 4242',{exact:true}).isVisible()&&
       await cardReceipt.getAttribute('href')==='https://squareup.com/receipt/preview/SampleCardReceipt'&&
@@ -69,7 +78,7 @@ async page=>{
 
     await page.getByRole('button',{name:'View updated receipt',exact:true}).click();
     await page.getByRole('button',{name:'New sale',exact:true}).click();
-    await page.getByText('Add a service or one-time charge',{exact:true}).click();
+    await page.getByText('Add a custom service or one-time price',{exact:true}).click();
     await control('register-service-name').fill('Held sale test');
     await control('register-service-price').fill('7.97');
     await page.getByRole('button',{name:'Add charge',exact:true}).click();
