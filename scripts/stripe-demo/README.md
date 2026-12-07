@@ -1,6 +1,8 @@
 # ShipSimple Stripe test demo
 
-Use the audited ShipSimple 2.44.4 Windows archive. The demo keeps its original `Test Profile 2.44.3` folder and runs on this PC at **http://127.0.0.1:4186/**. Open **Start ShipSimple Stripe Demo.cmd** from that folder. For a first-time demo, place the extracted `ShipSimple` app and these launcher files in a new folder with that name. When updating an existing demo, keep the profile folder, its marker, and its protected data in place.
+Open **Start ShipSimple Stripe Demo.cmd** in the demo folder. Its launcher opens the counter at the address configured for that version.
+
+For a fresh demo, follow the Windows build instructions in the project README and include `-IncludeDemo`. The build places the matching app and launcher in a new `Test Profile <version>` folder. An existing demo keeps its saved records and profile identity at its original path.
 
 To seed an empty demo, first run `ShipSimple\runtime\node.exe launch-test.mjs --server-only` and then `ShipSimple\runtime\node.exe seed-demo-profile.mjs` from the demo folder. Sign in as Jamie Demo with PIN 246810. The demo owner PIN is 482691.
 

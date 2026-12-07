@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync,mkdtempSync,readFileSync,rmSync,writeFileSync,readdirSync} from 'node:fs';
+import {mkdtempSync,readFileSync,rmSync,writeFileSync,readdirSync} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -22,15 +22,14 @@ import {
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('Pillar 1: Native Windows tray launcher, Inno Setup installer, and signing script exist and pass checks', () => {
-  const exePath = path.join(root, 'windows', 'ShipSimple.exe');
-  assert.equal(existsSync(exePath), true, 'windows/ShipSimple.exe should be compiled');
-  const buf = readFileSync(exePath);
-  assert.ok(buf.length > 8192, 'ShipSimple.exe should be a real compiled PE binary');
-  assert.equal(buf[0], 0x4d); // 'M'
-  assert.equal(buf[1], 0x5a); // 'Z'
-
-  if (process.platform === 'win32') {
-    execFileSync(exePath, ['--check'], { stdio: 'pipe', timeout: 5000 });
+  for (const filename of ['ToughShip.exe', 'windows/ShipSimple.exe']) {
+    const exePath = path.join(root, filename);
+    const bytes = readFileSync(exePath);
+    assert.ok(bytes.length > 8192, filename);
+    assert.equal(bytes.toString('ascii', 0, 2), 'MZ', filename);
+    if (process.platform === 'win32') {
+      execFileSync(exePath, ['--check'], {stdio: 'pipe', timeout: 5000});
+    }
   }
 
   const csSource = readFileSync(path.join(root, 'windows', 'native-tray', 'ShipSimpleTray.cs'), 'utf8');
@@ -39,8 +38,21 @@ test('Pillar 1: Native Windows tray launcher, Inno Setup installer, and signing 
   assert.ok(csSource.includes('/api/health'), 'Live health check polling present');
 
   const iss = readFileSync(path.join(root, 'windows', 'installer', 'ShipSimple.iss'), 'utf8');
-  assert.ok(iss.includes('windows\\ShipSimple.exe'));
-  assert.ok(iss.includes('{localappdata}\\Programs\\ShipSimple'));
+  assert.match(iss, /^DefaultDirName=\{localappdata\}\\Programs\\ToughShip\s*$/m);
+  assert.match(iss, /^#define AppExeName "ToughShip\.exe"\s*$/m);
+  assert.match(iss, /^Source: "\.\.\\\.\.\\ToughShip\.exe"; DestDir: "\{app\}"/m);
+  const shortcuts = [...iss.matchAll(/^Name: "\{(group|autodesktop)\}\\ToughShip Counter"; Filename: "([^"]+)"/gm)];
+  assert.deepEqual(Object.fromEntries(shortcuts.map(([, location, target]) => [location, target])), {
+    group: '{app}\\{#AppExeName}',
+    autodesktop: '{app}\\{#AppExeName}'
+  });
+
+  // Both command files also support an existing installation with the legacy tray name.
+  for (const filename of ['Start ToughShip.cmd', 'Start ShipSimple.cmd']) {
+    const launcher = readFileSync(path.join(root, filename), 'utf8');
+    const choices = [...launcher.matchAll(/^if exist "%SHIPSIMPLE_ROOT%([^"]+\.exe)" \(/gim)];
+    assert.deepEqual(choices.map(match => match[1]), ['ToughShip.exe', 'windows\\ShipSimple.exe']);
+  }
 
   const signScript = readFileSync(path.join(root, 'scripts', 'release', 'sign-windows-release.ps1'), 'utf8');
   assert.ok(signScript.includes('Get-AuthenticodeSignature'));

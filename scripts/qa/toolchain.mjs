@@ -7,7 +7,49 @@ import {promisify} from 'node:util';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-export const QA_FILES=Object.freeze(['lib/test-storage-evidence.mjs','lib/test-storage-scope.mjs','lib/storage-target.mjs','lib/storage-fs.mjs','lib/storage-fs-sync.mjs','lib/directory-acl-proof.mjs','scripts/test-safety/execution.mjs','scripts/test-safety/preload.mjs','scripts/test-safety/launch.mjs','scripts/qa/toolchain.mjs','scripts/qa/runner.mjs','scripts/qa/provision.mjs','scripts/qa/read-browser-version.ps1','tools/qa/package.json','tools/qa/package-lock.json','tools/qa/policy.json','tools/qa/package-files.json','tools/qa/browser-win32-x64-files.json','scripts/release/audit-windows-package.ps1','scripts/release/browser-isolation.mjs','scripts/release/release-content.json','scripts/release/release-paths.ps1','scripts/release/release-proof.mjs','scripts/release/run-browser-validation.mjs','scripts/release/run-node-validation.mjs','scripts/release/sign-release.mjs','scripts/release/update-standalone.ps1','scripts/release/validate-release.mjs','scripts/release/verify-signed-release.mjs','scripts/release/write-provenance.mjs','scripts/package-windows.ps1']);
+// This reviewed list determines which source bytes are bound to a QA run.
+export const QA_FILES = Object.freeze([
+  // Storage and test isolation
+  'lib/test-storage-evidence.mjs',
+  'lib/test-storage-scope.mjs',
+  'lib/storage-target.mjs',
+  'lib/storage-fs.mjs',
+  'lib/storage-fs-sync.mjs',
+  'lib/directory-acl-proof.mjs',
+  'scripts/test-safety/execution.mjs',
+  'scripts/test-safety/preload.mjs',
+  'scripts/test-safety/launch.mjs',
+
+  // QA execution and pinned inventories
+  'scripts/qa/toolchain.mjs',
+  'scripts/qa/runner.mjs',
+  'scripts/qa/provision.mjs',
+  'scripts/qa/read-browser-version.ps1',
+  'tools/qa/package.json',
+  'tools/qa/package-lock.json',
+  'tools/qa/policy.json',
+  'tools/qa/package-files.json',
+  'tools/qa/browser-win32-x64-files.json',
+
+  // Release build, signing and verification
+  'scripts/release/audit-windows-package.ps1',
+  'scripts/release/browser-isolation.mjs',
+  'scripts/release/build-local-release.ps1',
+  'scripts/release/build-native-tray.ps1',
+  'scripts/release/preflight-check.mjs',
+  'scripts/release/release-content.json',
+  'scripts/release/release-paths.ps1',
+  'scripts/release/release-proof.mjs',
+  'scripts/release/run-browser-validation.mjs',
+  'scripts/release/run-node-validation.mjs',
+  'scripts/release/sign-release.mjs',
+  'scripts/release/sign-windows-release.ps1',
+  'scripts/release/update-standalone.ps1',
+  'scripts/release/validate-release.mjs',
+  'scripts/release/verify-signed-release.mjs',
+  'scripts/release/write-provenance.mjs',
+  'scripts/package-windows.ps1',
+]);
 export const QA_ROOT=fileURLToPath(new URL('../../',import.meta.url));
 const run=promisify(execFile),SHA=/^[a-f0-9]{64}$/;
 export const qaFail=message=>{throw Object.assign(Error(message+' Use the bundled runtime: runtime/node.exe scripts/qa/provision.mjs --npm-cli PATH_TO_REVIEWED_NPM_10_9_2.'),{code:'QA_TOOLCHAIN_INVALID'});};

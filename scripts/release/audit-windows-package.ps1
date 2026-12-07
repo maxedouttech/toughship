@@ -39,7 +39,12 @@ if (-not (Test-ReleaseWithin $auditRoot $AuditParent)) { throw 'Audit extraction
 # Independent production allowlist, rather than accepting the package's manifest as its own authority.
 $expected=[Collections.Generic.Dictionary[string,string]]::new([StringComparer]::OrdinalIgnoreCase)
 $sourcePrefix=$sourceRoot.TrimEnd('\')+'\'
-foreach ($item in @('dist','lib','windows','runtime','server.mjs','package.json','README.md','Start ShipSimple.cmd')) {
+$productionRoots = @(
+  'dist', 'lib', 'windows', 'runtime',
+  'server.mjs', 'package.json', 'README.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md',
+  'ToughShip.exe', 'Start ToughShip.cmd', 'Start ShipSimple.cmd'
+)
+foreach ($item in $productionRoots) {
   $source=Join-Path $sourceRoot $item
   if ((Get-Item -LiteralPath $source).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw ('Linked production source is not allowed: '+$item) }
   if (Test-Path -LiteralPath $source -PathType Container) { foreach ($entry in @(Get-ChildItem -LiteralPath $source -Force -Recurse)) { if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw ('Linked production source is not allowed: '+$entry.FullName) } } }
@@ -234,26 +239,23 @@ $required += @('docs\Counter-Features-2.17.0.md','docs\Validation-Report-2.17.0.
 $required += @('docs\Counter-Features-2.16.0.md','docs\Validation-Report-2.16.0.md')
 $required += @('dist\staff-entry.mjs','dist\staff-entry.css','dist\ui-consistency.css')
 $required += @('dist\hid-scale-core.mjs','dist\hid-scale-client.mjs','dist\usb-scale-ui.mjs','dist\usb-scale-ui.css','dist\printer-choice-core.mjs','docs\Mettler-USB-Scale.md')
-foreach ($relative in $required) { if (-not $seen.Contains($relative)) { throw ('Missing required production module/guide: '+$relative) } }
 $required += @('lib\store-appearance.mjs','lib\postage-reference.mjs','lib\usps-retail-reference.json','lib\label-care.mjs','lib\package-board.mjs','dist\store-identity-ui.mjs','dist\store-identity-ui.css','dist\postage-prices-ui.mjs','dist\postage-prices-ui.css','dist\contents-safety-core.mjs','dist\contents-safety-ui.mjs','dist\customs-core.mjs','dist\customs-entry.mjs','dist\customs-entry.css','dist\package-board-ui.mjs','dist\package-board-ui.css','docs\Counter-Features-2.22.0.md','docs\Validation-Report-2.22.0.md','docs\Counter-Features-2.26.0.md','docs\Validation-Report-2.26.0.md')
 $required += @('lib\address-request-policy.mjs','lib\local-addresses.mjs','lib\local-addresses-worker.mjs','lib\address-database-setup.mjs','dist\address-database-ui.mjs','dist\address-database-ui.css','dist\address-fields.mjs','docs\Counter-Features-2.23.0.md','docs\Validation-Report-2.23.0.md','docs\Counter-Features-2.26.0.md','docs\Validation-Report-2.26.0.md')
 $required += @('dist\register-discount-core.mjs','dist\register-ui.mjs','dist\register-ui.css','lib\register.mjs','dist\staff-entry.mjs','dist\staff-entry.css','dist\staff-ui.mjs','dist\staff-ui.css','lib\receipts.mjs','docs\Counter-Features-2.24.0.md','docs\Validation-Report-2.24.0.md','docs\Counter-Features-2.26.0.md','docs\Validation-Report-2.26.0.md')
-$app=Get-Content -LiteralPath (Join-Path $package 'package.json') -Raw | ConvertFrom-Json
 $required += @('dist\counter-workspaces.mjs','dist\counter-workspaces.css','docs\Counter-Features-2.5.md','docs\Validation-Report-2.5.md','dist\address-paste-core.mjs','dist\fast-address-entry.mjs','dist\fast-address-entry.css','dist\auto-quote-core.mjs','dist\fast-checkout-ui.mjs','dist\fast-checkout.css','lib\fast-checkout.mjs','lib\dpapi-session.mjs','lib\dpapi-worker.ps1')
 $required += @('docs\Counter-Features-2.6.md','docs\Validation-Report-2.6.md','lib\retail-inventory.mjs','dist\retail-inventory-ui.mjs','dist\retail-inventory-ui.css','dist\settings-navigation.mjs','dist\settings-navigation.css','dist\mailbox-setup-core.mjs')
 $required += @('docs\Counter-Features-2.7.md','docs\Validation-Report-2.7.md','dist\register-context-core.mjs')
-$required += @('dist\counter-shell.mjs','dist\counter-shell.css','dist\money-fields.mjs','dist\money-fields.css','dist\return-charges-ui.mjs','dist\return-charges-ui.css','lib\return-charges.mjs','lib\return-charges-store.mjs','lib\return-charges-api.mjs')
-$required += @('dist\staff-entry.mjs','dist\staff-entry.css','dist\ui-consistency.css')
-foreach ($relative in $required) { if (-not (Test-Path -LiteralPath (Join-Path $package $relative) -PathType Leaf)) { throw ('Missing reviewed release module: '+$relative) } }
 $required += @('dist\counter-hints.mjs','dist\counter-hints.css','lib\mailbox-wall.mjs','dist\mailbox-wall-ui.mjs','dist\mailbox-wall-ui.css','lib\retail-reports.mjs','lib\retail-reports-api.mjs','dist\reports-hub-ui.mjs','dist\reports-hub-ui.css','lib\notification-templates.mjs','dist\message-defaults.mjs','docs\Counter-Features-2.26.0.md','docs\Validation-Report-2.26.0.md')
 $required += @('docs\Counter-Features-2.9.md','docs\Validation-Report-2.9.md','docs\Two-Register-Plan.md','docs\Standard-Packaging-Catalog.md','dist\standard-packaging-catalog.mjs')
-foreach ($relative in @('docs\Counter-Features-2.26.0.md','docs\Validation-Report-2.26.0.md','docs\Counter-Features-2.9.md','docs\Validation-Report-2.9.md','docs\Two-Register-Plan.md','docs\Standard-Packaging-Catalog.md','dist\standard-packaging-catalog.mjs')) { if (-not $seen.Contains($relative)) { throw ('Missing2.9 release module or guide: '+$relative) } }
 $required += @('dist\local-file-download.mjs','dist\modal-order.mjs','dist\local-api-response.mjs','dist\counter-session-core.mjs',('docs\Counter-Features-'+$Version+'.md'),('docs\Validation-Report-'+$Version+'.md'),'docs\Workflow-Audit-2.27.0.md')
 $required += @('dist\find-anything-core.mjs','dist\find-anything-ui.mjs','dist\find-anything-ui.css','dist\register-favorites-core.mjs','dist\settings-search-core.mjs','dist\counter-guidance-core.mjs','dist\counter-guidance.mjs','dist\counter-guidance.css','dist\store-trial-ui.mjs','dist\store-trial-ui.css')
-foreach ($relative in @($required | Sort-Object -Unique)) { if (-not $seen.Contains($relative) -or -not (Test-Path -LiteralPath (Join-Path $package $relative) -PathType Leaf)) { throw ('Missing mandatory final release source or guide: '+$relative) } }
-foreach ($relative in @($required | Sort-Object -Unique)) { if (-not $seen.Contains($relative) -or -not (Test-Path -LiteralPath (Join-Path $package $relative) -PathType Leaf)) { throw ('Missing final release source or guide: '+$relative) } }
+foreach ($relative in ($required | Sort-Object -Unique)) {
+  if (-not $seen.Contains($relative) -or -not (Test-Path -LiteralPath (Join-Path $package $relative) -PathType Leaf)) {
+    throw ('Missing final release source or guide: '+$relative)
+  }
+}
 foreach ($relative in $seen) { if ($relative -match '\.(sqlite3?|7z|part)$' -or $relative -like '*ShipSimple-Address-Data*') { throw 'Offline street database or partial download must not be in the app archive' } }
-foreach ($relative in @($required | Sort-Object -Unique)) { if (-not $seen.Contains($relative) -or -not (Test-Path -LiteralPath (Join-Path $package $relative) -PathType Leaf)) { throw ('Missing final release source or guide: '+$relative) } }
+$app=Get-Content -LiteralPath (Join-Path $package 'package.json') -Raw | ConvertFrom-Json
 $helper=Get-Content -LiteralPath (Join-Path $package 'browser-helper\manifest.json') -Raw | ConvertFrom-Json
 if ($app.version -ne $Version -or $helper.version -ne $ExpectedHelperVersion) { throw 'App/helper versions do not match this release.' }
 $versionModule=Join-Path $package 'lib\app-version.mjs'

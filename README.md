@@ -116,7 +116,7 @@ npm run preflight
 ```
 
 ### Build a Local Windows Release Package
-On Windows with a staged Node runtime in `runtime/node.exe`:
+On Windows with a staged Node runtime in `runtime/node.exe`, this command builds a ZIP and stages a fresh app and demo. Existing installations and same-version archives are protected. For another copy, use a new `-OutputDirectory` and `-InstallRoot`.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\release\build-local-release.ps1 -InstallRoot .. -IncludeDemo

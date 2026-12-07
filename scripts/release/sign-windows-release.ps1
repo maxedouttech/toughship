@@ -1,8 +1,19 @@
 <#
 .SYNOPSIS
-  Signs ShipSimple Windows binaries (windows\ShipSimple.exe and optional Inno Setup installer)
-  using either Authenticode (signtool.exe with PFX or certificate thumbprint) or Microsoft
-  Azure Trusted Signing, then verifies every Authenticode signature.
+  Signs the ToughShip launchers before packaging, or an explicitly selected installer
+  after compilation. Every selected file must pass Authenticode verification.
+
+.DESCRIPTION
+  The current launcher build produces ToughShip.exe and windows\ShipSimple.exe.
+  Use -InstallerPath for the finished installer because Inno Setup can override its
+  output folder and name. Paths supplied on the command line are relative to the
+  current directory. -ListTargets lists the files without signing or verifying them.
+  For older ShipSimple builds, a single ShipSimple-Setup-*.exe under output\installer
+  is still included with the legacy launcher by default.
+
+.EXAMPLE
+  .\scripts\release\sign-windows-release.ps1 -ListTargets
+  .\scripts\release\sign-windows-release.ps1 -VerifyOnly -InstallerPath '.\output\release\ToughShip-Setup.exe'
 
 .EXAMPLE
   # Local PFX / EV code-signing certificate:
@@ -28,30 +39,56 @@ param(
   [string]$TrustedSigningMetadata,
   [string]$DlibPath,
   [string]$TimestampUrl = 'http://timestamp.digicert.com',
-  [switch]$VerifyOnly
+  [switch]$VerifyOnly,
+  [string]$InstallerPath,
+  [switch]$ListTargets
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$root = [IO.Path]::GetFullPath($SourceRoot)
 $targets = New-Object System.Collections.Generic.List[string]
-$trayExe = Join-Path $root 'windows\ShipSimple.exe'
-if (Test-Path -LiteralPath $trayExe) { $targets.Add($trayExe) }
+$seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+function Add-Target([string]$targetPath) {
+  if (-not $targetPath -or -not (Test-Path -LiteralPath $targetPath -PathType Leaf)) {
+    throw "Release file was not found: $targetPath"
+  }
+  $file = Get-Item -LiteralPath $targetPath
+  if ($seen.Add($file.FullName)) { $targets.Add($file.FullName) }
+}
 
-$installerDir = Join-Path $root 'output\installer'
-if (Test-Path -LiteralPath $installerDir) {
-  Get-ChildItem -LiteralPath $installerDir -Filter 'ShipSimple-Setup-*.exe' -File | ForEach-Object {
-    $targets.Add($_.FullName)
+if ($PSBoundParameters.ContainsKey('InstallerPath')) {
+  if ([IO.Path]::GetExtension($InstallerPath) -ne '.exe') {
+    throw 'Provide the path to the compiled installer .exe with -InstallerPath.'
+  }
+  Add-Target $InstallerPath
+} else {
+  $root = (Get-Item -LiteralPath $SourceRoot).FullName
+  $launcher = Join-Path $root 'ToughShip.exe'
+  $legacyLauncher = Join-Path $root 'windows\ShipSimple.exe'
+  if ((Test-Path -LiteralPath $launcher) -or (Test-Path -LiteralPath (Join-Path $root 'Start ToughShip.cmd'))) {
+    Add-Target $launcher
+    Add-Target $legacyLauncher
+  } else {
+    if (Test-Path -LiteralPath $legacyLauncher) { Add-Target $legacyLauncher }
+    $legacyDir = Join-Path $root 'output\installer'
+    if (Test-Path -LiteralPath $legacyDir -PathType Container) {
+      $installers = @(Get-ChildItem -LiteralPath $legacyDir -Filter 'ShipSimple-Setup-*.exe' -File)
+      if ($installers.Count -gt 1) {
+        throw 'Several legacy installers were found. Select the intended installer with -InstallerPath.'
+      }
+      if ($installers.Count -eq 1) { Add-Target $installers[0].FullName }
+    }
   }
 }
-foreach ($extra in $AdditionalFiles) {
-  if ($extra -and (Test-Path -LiteralPath $extra)) {
-    $targets.Add([IO.Path]::GetFullPath($extra))
-  }
-}
+foreach ($extra in $AdditionalFiles) { Add-Target $extra }
 
 if ($targets.Count -eq 0) {
-  throw 'No ShipSimple Windows executables found to sign. Build windows\ShipSimple.exe first.'
+  throw 'No Windows release files found. Build the launcher or supply the compiled installer with -InstallerPath.'
+}
+if ($ListTargets) {
+  if ($VerifyOnly) { throw 'Choose either -ListTargets or -VerifyOnly.' }
+  foreach ($file in $targets) { Write-Output $file }
+  return
 }
 
 function Find-SignTool {
@@ -106,6 +143,6 @@ foreach ($file in $targets) {
   if ($sig.Status -ne 'Valid') { $allValid = $false }
 }
 
-if (-not $VerifyOnly -and -not $allValid) {
-  throw 'One or more signed files failed Authenticode verification.'
+if (-not $allValid) {
+  throw 'One or more release files failed Authenticode verification.'
 }

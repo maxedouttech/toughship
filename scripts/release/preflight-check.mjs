@@ -2,14 +2,15 @@
 /**
  * ShipSimple Release Preflight & Deployment Readiness Checker.
  * Verifies version alignment, release-content completeness, runtime Authenticode signature,
- * syntax across all production .mjs files, and (with --archive) full SHA256SUMS verification.
+ * syntax across packaged JavaScript, and (with --archive) checksums in the release ZIP.
  */
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {existsSync,lstatSync,mkdtempSync,readdirSync,readFileSync,rmSync} from 'node:fs';
+import {existsSync,mkdtempSync,readFileSync,rmSync} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {checkedFile, json, policyPath, productionSources} from './release-proof.mjs';
 
 const __dirname=path.dirname(fileURLToPath(import.meta.url));
 const root=path.resolve(__dirname,'..','..');
@@ -28,19 +29,11 @@ function sha256File(filePath){
   return createHash('sha256').update(readFileSync(filePath)).digest('hex');
 }
 
-function walkFiles(dir,predicate){
-  const results=[];
-  const stack=[dir];
-  while(stack.length){
-    const current=stack.pop();
-    for(const entry of readdirSync(current,{withFileTypes:true})){
-      const full=path.join(current,entry.name);
-      if(entry.isSymbolicLink())throw new Error(`Unexpected symlink in production tree: ${full}`);
-      if(entry.isDirectory())stack.push(full);
-      else if(!predicate||predicate(full))results.push(full);
-    }
-  }
-  return results.sort();
+function windowsPowerShell(command, options) {
+  const directory = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0');
+  return execFileSync(path.join(directory, 'powershell.exe'), [
+    '-NoProfile', '-NonInteractive', '-Command', "$ErrorActionPreference='Stop'; " + command,
+  ], {...options, windowsHide: true, env: {...process.env, PSModulePath: path.join(directory, 'Modules')}});
 }
 
 // 1. Version & release-doc alignment
@@ -75,10 +68,10 @@ try{
   let signatureStatus='skipped_non_windows';
   let publisher='';
   if(process.platform==='win32'){
-    const out=execFileSync('powershell.exe',[
-      '-NoProfile','-NonInteractive','-Command',
+    const out = windowsPowerShell(
       `$s = Get-AuthenticodeSignature -LiteralPath '${runtimeExe.replaceAll("'","''")}'; [pscustomobject]@{Status=$s.Status.ToString();Subject=$s.SignerCertificate.Subject} | ConvertTo-Json -Compress`,
-    ],{encoding:'utf8'}).trim();
+      {encoding: 'utf8'},
+    ).trim();
     const parsed=JSON.parse(out);
     signatureStatus=parsed.Status;
     publisher=parsed.Subject||'';
@@ -90,42 +83,42 @@ try{
   record('runtime_signature',false,{error:error.message});
 }
 
-// 3. Release content policy completeness & no symlinks
+// The packager and preflight use the same inventory, including aliases and the carrier helper.
+let scripts;
 try{
-  const policy=JSON.parse(readFileSync(path.join(root,'scripts','release','release-content.json'),'utf8'));
-  const missing=[];
-  for(const f of policy.files||[])if(!existsSync(path.join(root,f)))missing.push(f);
-  for(const f of policy.helperFiles||[])if(!existsSync(path.join(root,'browser-helper',f)))missing.push('browser-helper/'+f);
-  for(const f of policy.documentation||[]){
-    const resolved=f.replace('{version}',version);
-    if(!existsSync(path.join(root,'docs',resolved)))missing.push('docs/'+resolved);
+  const policy = await json(policyPath);
+  const sources = await productionSources(root, version);
+  const missing = [];
+  const targets = [];
+  let treeFileCount = 0;
+  for (const source of new Set(sources.values())) {
+    try {
+      const filename = await checkedFile(root, source);
+      if (policy.trees.includes(source.split('/')[0])) treeFileCount++;
+      if (/\.[cm]?js$/.test(source)) targets.push(filename);
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      missing.push(source);
+    }
   }
-  let treeFileCount=0;
-  for(const tree of policy.trees||[]){
-    const dir=path.join(root,tree);
-    if(!existsSync(dir)||lstatSync(dir).isSymbolicLink())missing.push(tree);
-    else treeFileCount+=walkFiles(dir).length;
-  }
-  record('release_policy',policy.format==='shipsimple-release-content-v1'&&!missing.length,{treeFileCount,missing});
+  scripts = targets;
+  record('release_policy', !missing.length, {treeFileCount, missing});
 }catch(error){
   record('release_policy',false,{error:error.message});
 }
 
-// 4. Syntax check every production .mjs file
+// Syntax-check the actual scripts that will ship.
 try{
-  const targets=[path.join(root,'server.mjs')];
-  for(const tree of ['lib','dist','windows']){
-    targets.push(...walkFiles(path.join(root,tree),f=>f.endsWith('.mjs')));
-  }
+  if (!scripts) throw new Error('Could not enumerate the release scripts.');
   const failures=[];
-  for(const file of targets){
+  for(const file of scripts){
     try{
       execFileSync(existsSync(runtimeExe)?runtimeExe:process.execPath,['--check',file],{stdio:'pipe'});
     }catch(err){
       failures.push({file:path.relative(root,file),error:String(err.stderr||err.message).trim().slice(0,200)});
     }
   }
-  record('production_syntax',failures.length===0,{checkedFiles:targets.length,failures});
+  record('production_syntax',failures.length===0,{checkedFiles:scripts.length,failures});
 }catch(error){
   record('production_syntax',false,{error:error.message});
 }
@@ -143,10 +136,10 @@ if(archivePath){
       sidecarMatch=sidecar===actualSha;
     }
     tempDir=mkdtempSync(path.join(os.tmpdir(),'shipsimple-preflight-'));
-    execFileSync('powershell.exe',[
-      '-NoProfile','-NonInteractive','-Command',
+    windowsPowerShell(
       `$ProgressPreference='SilentlyContinue'; Expand-Archive -LiteralPath '${archivePath.replaceAll("'","''")}' -DestinationPath '${tempDir.replaceAll("'","''")}' -Force`,
-    ],{stdio:'pipe'});
+      {stdio:'pipe'},
+    );
     const pkgRoot=path.join(tempDir,'ShipSimple');
     const sumsPath=path.join(pkgRoot,'SHA256SUMS.txt');
     const lines=readFileSync(sumsPath,'utf8').replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);
@@ -155,8 +148,7 @@ if(archivePath){
       const match=/^([a-f0-9]{64})\s+(.+)$/i.exec(line);
       if(!match){mismatches.push(`Invalid SHA256SUMS line: ${line}`);continue;}
       const expected=match[1].toLowerCase(),rel=match[2].trim();
-      const target=path.join(pkgRoot,rel);
-      if(!existsSync(target)){mismatches.push(`Missing file: ${rel}`);continue;}
+      const target=await checkedFile(pkgRoot,rel);
       if(sha256File(target)!==expected)mismatches.push(`Hash mismatch: ${rel}`);
     }
     record('archive_integrity',sidecarMatch&&mismatches.length===0&&lines.length>0,{
