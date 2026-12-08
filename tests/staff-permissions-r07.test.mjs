@@ -4,6 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {createStaffService,validateStaffSnapshot} from '../lib/staff.mjs';
 import {createStaffStore} from '../lib/staff-store.mjs';
 import {createRegisterStore} from '../lib/register-store.mjs';
+import {PRIMARY_STATION_ID, SECONDARY_STATION_ID} from '../lib/station-context.mjs';
 import {validateRegisterState} from '../lib/register.mjs';
 import {staffPermission} from '../lib/staff-permissions.mjs';
 import {employeeRequestScope} from '../lib/employee-request-scope.mjs';
@@ -19,6 +20,74 @@ const own=value=>({requestId:randomUUID(),...value});
 export async function permissionFixture(){let tick=Date.now();const storage=await createStaffStore({memory:true}),owner={managerUnlocked:true,managerLeaseId:'ORIGINAL-OWNER-LEASE',expiresAt:tick+86400000},service=createStaffService(storage,{now:()=>tick});const add=(name,role='counter',permissions)=>service.savePerson(owner,own({name,role,active:true,pin:'123456',...(permissions?{permissions}:{})}));const counter=await add('Synthetic Counter'),lead=await add('Synthetic Lead','supervisor');await service.configure(owner,own({enabled:true,autoLockMinutes:0,expectedRevision:0}));const policy=limits=>service.configurePermissions(owner,own({enabled:true,confirmed:true,expectedRevision:storage.read().settings.revision,refundApprovalAboveCents:0,discountApprovalAboveCents:0,...limits}));const sign=async person=>{const session={managerUnlocked:false,expiresAt:tick+86400000};await service.signIn(session,{staffId:person.id,pin:'123456'});session.counterPermissionCheck=async permission=>service.authorize(session,permission);session.counterPermissionCheckNow=permission=>service.authorize(session,permission,{touch:false});session.businessPolicyNow=service.permissionPolicyNow;session.approverNow=service.approverNow;session.verifyBusinessApprover=payload=>service.verifyApprover(session,payload);return session;};return {storage,owner,service,add,counter,lead,policy,sign,advance:ms=>tick+=ms,now:()=>tick};}
 async function financialFixture(){const f=await permissionFixture();await f.policy();const session=await f.sign(f.counter),register=await createRegisterStore({memory:true,now:f.now});await register.configure(own({expectedRevision:0,taxRules:Object.fromEntries(['products','packing','services','postage'].map(k=>[k,{exempt:true}]))}));const item={id:randomUUID(),name:'Synthetic Item',category:'products',unitPriceCents:1000,unitCostCents:77,trackStock:true,stockQuantity:10,reorderPoint:0,active:true};await register.saveCatalog(own({expectedRevision:0,items:[item]}));let cart=await register.createCart(own({}),session);cart=await register.addItem(cart.id,own({expectedRevision:cart.revision,itemId:item.id,quantity:2}),session);return {...f,session,register,item,cart};}
 const discount=f=>own({expectedRevision:f.cart.revision,unitDiscountCents:100,reason:'Synthetic reviewed discount'});
+
+test('drawer cash uses the signed-in employee and register on new movements and retries', async () => {
+  const f = await financialFixture();
+  const front = {stationId: PRIMARY_STATION_ID, stationName: 'Front counter', sharedStore: true};
+  const back = {stationId: SECONDARY_STATION_ID, stationName: 'Back counter', sharedStore: true};
+  const frontLead = Object.assign(await f.sign(f.lead), front);
+  const backPerson = await f.add('Synthetic Back Lead', 'supervisor');
+  const backLead = Object.assign(await f.sign(backPerson), back);
+  const frontCashier = Object.assign(f.session, front);
+  const {register} = f;
+  const frontTill = await register.openTill(own({openingCashCents: 1500}), frontLead);
+  const backTill = await register.openTill(own({openingCashCents: 5000}), backLead);
+  const sale = await register.pay(f.cart.id, own({expectedRevision: f.cart.revision, tenderedCents: 2000}), frontCashier);
+  const savedSale = register.read().sales[sale.id];
+  assert.equal(savedSale.actor.staffId, f.counter.id);
+  assert.equal(savedSale.stationId, front.stationId);
+  assert.equal(savedSale.shiftId, frontTill.id);
+
+  const request = own({shiftId: backTill.id, direction: 'out', amountCents: 300, reason: 'Bank deposit'});
+  const backCashier = Object.assign(await f.sign(f.counter), back);
+  await assert.rejects(register.moveCash(request, backCashier), {code: 'STAFF_PERMISSION_DENIED'});
+  const movement = await register.moveCash(request, backLead);
+  assert.equal(movement.actor.staffId, backPerson.id);
+  assert.equal(movement.stationId, back.stationId);
+  assert.equal(movement.shiftId, backTill.id);
+  assert.deepEqual(await register.moveCash(request, backLead), movement);
+  await assert.rejects(register.moveCash(request, backCashier), {code: 'STAFF_PERMISSION_DENIED'});
+  await assert.rejects(register.moveCash(request, frontLead), {code: 'REGISTER_OTHER_STATION'});
+  assert.deepEqual(Object.keys(register.read().cashMovements), [movement.id]);
+  assert.deepEqual(register.read().sales[sale.id], savedSale);
+  assert.equal(register.till({}, frontLead).current.expectedCashCents, 3500);
+  assert.equal(register.till({}, backLead).current.expectedCashCents, 4700);
+});
+
+test('changing the signed-in employee or disconnecting the register during a cash movement preserves the drawer', async () => {
+  const f = await financialFixture();
+  const nextLead = await f.add('Synthetic Relief Lead', 'supervisor');
+  let connected = true;
+  const session = Object.assign(await f.sign(f.lead), {
+    stationId: SECONDARY_STATION_ID, stationName: 'Back counter', sharedStore: true,
+    stationAuthorizationCheckNow: () => connected
+  });
+  const shift = await f.register.openTill(own({openingCashCents: 5000}), session);
+  const before = f.register.read();
+  const authorize = session.counterPermissionCheck;
+  for (const change of ['switch employee', 'disconnect register']) {
+    const entered = Promise.withResolvers();
+    const release = Promise.withResolvers();
+    session.counterPermissionCheck = async permission => {
+      const actor = await authorize(permission);
+      entered.resolve();
+      await release.promise;
+      return actor;
+    };
+    const request = own({shiftId: shift.id, direction: 'in', amountCents: 400, reason: 'Extra change'});
+    const movement = f.register.moveCash(request, session);
+    await entered.promise;
+    try {
+      if (change === 'switch employee') await f.service.signIn(session, {staffId: nextLead.id, pin: '123456'});
+      else connected = false;
+    } finally {
+      release.resolve();
+    }
+    const code = change === 'switch employee' ? 'STAFF_SIGN_IN_CHANGED' : 'STATION_REVOKED';
+    await assert.rejects(movement, {code});
+    assert.deepEqual(f.register.read(), before);
+  }
+});
 const grant=(f,action,sourceId,payload,lineId=null,extra={})=>f.register.grantActionApproval(own({action,sourceId,lineId,actionPayload:payload,approverStaffId:f.lead.id,pin:'123456',...extra}),f.session);
 
 test('legacy people, owner overrides and actor bytes stay unchanged before explicit opt-in',async()=>{const f=await permissionFixture(),s=await f.sign(f.counter);assert.throws(()=>f.service.authorize(s,'refunds'),{code:'STAFF_PERMISSION_DENIED'});s.managerUnlocked=true;assert.equal(f.service.authorize(s,'refunds').ownerApproved,true);assert.equal(f.storage.read().settings.permissionPolicy,undefined);await assert.rejects(f.add('Not migrated','bookkeeper'),{code:'STAFF_POLICY_REQUIRED'});});
