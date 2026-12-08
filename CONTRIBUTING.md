@@ -48,11 +48,13 @@ The app requires Node.js 22 or later. Use the pinned Windows runtime for tests a
 | A button, screen or menu | [Counter startup](dist/counter.mjs) connects feature modules in `dist/` to the page. These files are edited directly. For a deferred workspace, follow its [loader](dist/lazy-workspace.mjs) and [employee and register identity checks](dist/private-view-scope.mjs). |
 | A register sale, refund or report | [Register HTTP handlers](lib/register-api.mjs) call the [register engine](lib/register.mjs). [Financial queries](lib/financial-queries.mjs) read bounded pages of history. Both report paths use the same [financial reporting rules](lib/register-report.mjs). |
 | A customer copy of a paid sale | [Register receipt display](dist/register-receipt-ui.mjs) presents the saved sale and handles printing on the current PC. [Printer routing](lib/printer-routing.mjs) handles direct receipt-printer jobs. Run the [two-register receipt test](tests/register-receipt-handoff-browser-flow.mjs) with `tests/register217-browser-run.mjs --receipt-handoff` through the test launcher above. |
+| Adding or removing cash from a drawer | Start with `moveCash` in the [register engine](lib/register.mjs). Check the permission, employee and drawer at the time the movement is saved. A retry of the same request must leave one movement on the original register. |
+| Backing up mailbox packages | The [mail services module](lib/mail-services.mjs) defines the record’s path, format, size limit and validator. The [backup service](lib/backups.mjs) checks links to staff, pickup records and register receipts before activating a restore. The [restore tests](tests/mail-pickup-bundle-portable.test.mjs) cover both historical and current records. |
 | A shipping or store operation | Trace the endpoint in [API composition](lib/api.mjs) to its domain module. [The HTTP server](server.mjs) owns the request and station boundary. [Store-wide report handlers](lib/store-reports-api.mjs) show how to recheck access after an asynchronous read. |
 | A downloadable report | Build its rows and validate the data in the owning feature. Use [local file downloads](dist/local-file-download.mjs) to hand the finished file to the browser. The feature owns permission checks and the lifetime of any private preview. |
 | A Windows package | [Release content](scripts/release/release-content.json) defines what ships. Use the [release workflow](scripts/release/README.md) for package verification and install checks. |
 
-The [3.7.0 maintainability review](docs/implementation/Codebase-Review-3.7.0.md) identifies the next refactors and the checks each needs.
+The [3.7.0 maintainability review](docs/implementation/Codebase-Review-3.7.0.md) records the changes and how to verify them.
 
 ---
 

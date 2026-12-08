@@ -2,6 +2,8 @@
 
 Reviewed GitHub `main` at `5ba7a676`. The app uses internal version 3.7.0 and public release version 1.0.0. Both identifiers are intentional and live in [app-version.mjs](../../lib/app-version.mjs).
 
+All five planned refactors are implemented on the local branch `refactor/counter-maintainability`. They cover receipt reprinting, opening Reports on demand, mailbox backup compatibility, cash-drawer permissions and workflow tests. [Final workflow checks](#final-workflow-checks)
+
 ## Where a developer spends the most effort
 
 The table compares change frequency with code ownership at the starting revision. “Local dependencies” counts distinct relative module paths in literal imports, including dynamic imports. The change count covers the 100 most recent commits at that revision.
@@ -52,12 +54,39 @@ The counter retains the Reports stylesheet’s original position so that store t
 
 Run `.\runtime\node.exe scripts/test-safety/launch.mjs tests/lazy-workspace-a04-run.mjs --reports` to check report entry points, cancellation and retry with disposable store data.
 
-## Recommended order for the remaining changes
+## Mailbox backup compatibility
 
-| Priority | Change | What would demonstrate that it worked |
-| --- | --- | --- |
-| 1 | Consolidate the backup format, path and decoder for `mail-services/state.protected.json`. First retain a synthetic mailbox package record written by the earlier version at `1c5b5ff`. The [existing backup test](../../tests/mail-pickup-bundle-portable.test.mjs) already exercises the historical validator and the current pickup records. | Restore the earlier record and a current one. Missing or mismatched package, employee or payment references must still fail before any restored records become active. |
-| 2 | Move a register method's permission declaration alongside its implementation. The current separate map relies on the argument position of each method's session. | Exercise the method with the right employee, a restricted employee and a changed register session. Existing saved sales and cash drawers remain attributable to their original register. |
-| 3 | Replace selected tests tied to visible wording or source snippets with behavior checks. Keep byte-level assertions wherever archived formats or release files depend on them. | A wording-only change leaves the workflow test green. A broken shortcut, missing receipt line, changed cent total, or lost saved cart makes it fail. |
+The [mailbox record](../../lib/mail-services.mjs) defines the backup path, format and size limit used by protection, recovery and capacity reporting. Recovery runs the mailbox validator once and uses that record for checks against staff, payment and pickup history.
+
+The [restore test](../../tests/mail-pickup-bundle-portable.test.mjs) opens a retained backup produced by ShipSimple 2.40.0 at `1c5b5ff`. After recovery with a different encryption key, the parcel's complete mailbox record matches the original by SHA-256. A current backup recovers the original pickup receipt even after a later refund. Four inconsistent archives fail inspection and staging before they can replace any destination records.
+
+## Register permissions and drawer balances
+
+The [cash movement method](../../lib/register.mjs) declares its required permission beside the operation. It takes the employee session by name and uses the same employee and register checks as checkout. The [permission tests](../../tests/staff-permissions-r07.test.mjs) exercise a paid sale on the front register and a withdrawal on the back register. A retry leaves one withdrawal. Switching employees or disconnecting the register before the save leaves both drawer balances and the original sale intact.
+
+The [staff navigation workflow](../../tests/staff-permissions-r07-browser-flow.mjs) also checks the controls a clerk can actually use. An employee with Reports access can reach Sales reports from the dock, including on their first sign-in. An employee who handles sales can open Register. Custom grants determine which actions appear in Quick Jump.
+
+Employees assigned only to reports or inventory return to **My tasks** when they close their work. Searching the stock-order list can be closed in one step. Closing an edited order still gives the employee a chance to keep their work.
+
+## Keyboard shortcuts and receipt checks
+
+The dock and Quick Jump use the keyboard handler’s shortcut assignments. **Alt+2** opens All Shipments and **Alt+3** opens Register. The [two-register browser test](../../tests/register-receipt-handoff-browser-flow.mjs) checks the displayed shortcuts, presses the Register shortcut, scans two products, moves the unpaid sale to another register and switches employees. It then checks the printed item names, quantities, amounts and total against the saved sale for each copy.
+
+In an isolated copy, changing receipt and drawer wording still passed. The tests caught a broken keyboard action, a missing printed item, a printed total that was off by one cent, and a cart emptied during transfer. Historical backup fixtures and Windows release files retain their byte-level checks.
+
+## Final workflow checks
+
+On December 7, 2026 the complete Node suite passed all 4,141 tests with zero failures, cancellations or skips. The release runner verified the runtime, source, tests and QA tools across the run. Windows preflight verified the bundled runtime signature and checked 693 JavaScript files. The six Chromium workflows below passed 225 checks.
+
+| Workflow | What the checks established |
+| --- | --- |
+| Employee access on three registers | 61 browser checks covered sign-in, switching employees, delegated approvals, stock searches and keeping an edited stock order. A separate visual check covered four jobs in light and dark themes at 1366 × 768. |
+| Receipt handoff on two registers | 35 browser checks covered moving an unpaid sale, switching cashiers and printing three copies of one paid receipt. Both items, the original cashier, the total and the other register’s unfinished sale were preserved. |
+| Unfinished shipments on two registers | 51 browser checks covered resuming a draft, holding a second customer and changing employees. If a cashier typed during a delayed save, the final text stayed with that cashier. A receiving-only sign-in requested no shipping drafts. |
+| Mailbox pickups on three registers | 33 browser checks covered grouped pickups and the custody and financial records associated with them. |
+| Stock orders and deliveries | 27 browser checks covered receiving stock under a new employee, recovering an interrupted delivery exactly once and seeing the same quantity at a second register. The test waits for the requested sign-in before checking private fields. |
+| Reports | 18 browser checks covered opening Reports from the counter, employee changes and returning from a report. |
+
+These runs used disposable local store records, simulated printers and test payments. They did not use store devices or process live payments.
 
 For a new contribution, the [developer guide](../../CONTRIBUTING.md) maps a feature to its entry points and shows how to run tests with disposable store data.
