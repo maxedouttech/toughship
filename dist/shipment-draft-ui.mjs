@@ -4,10 +4,15 @@ import {suspendShipmentDraftPrices,finishShipmentDraftRestore,reviewRecoveredShi
 import {hasShipmentDraftWork,validateShipmentDraftData} from './shipment-draft-core.mjs';
 import {describeHeldDraft} from './repeat-shipment-core.mjs';
 import {icon} from './counter-icons.mjs';
+import {staffNavigationAllows} from './staff-policy-core.mjs';
 
 const node=(tag,text,css)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(css)el.className=css;return el;};
 const fingerprint=data=>JSON.stringify(data);
-const identityOf=staff=>staff?.current?.id&&staff.current.signInKey&&!staff.signInRequired&&!staff.maintenanceRequired?{id:staff.current.id,key:JSON.stringify([staff.current.id,staff.current.signInKey])}:null;
+function identityOf(staff){
+ const person=staff?.current;
+ if(!person?.id||!person.signInKey||staff.signInRequired||staff.maintenanceRequired||!staffNavigationAllows(staff,'counter'))return null;
+ return {id:person.id,key:JSON.stringify([person.id,person.signInKey])};
+}
 const defaultCanRestore=context=>!context?.state?.shipping?.hold&&!context?.state?.restorePending&&!context?.state?.restoreReviewRequired;
 
 /** Recover private editable typing; saved carts and purchased labels retain their
@@ -52,8 +57,21 @@ export function initShipmentDraftUI({api,getContext=()=>({}),onAnnounce=()=>{},c
   section.dataset.errorCode=error?.code||error?.name||'DraftError';
   dirty=dirty||typing||!!current()?.pending;phase=dirty?(error?.status===409?'conflict':'unsaved'):'unavailable';messageText=dirty?(error?.status===409?'This draft changed in another window or register. Your typing is still here. Show the latest draft before continuing.':error?.message||'Your latest typing is not saved yet. Keep this app open and check the draft save.'):'Saved drafts could not be checked. Your saved work is kept. Check the connection and try again.';remember();render();
  }
- async function run(work){if(task)return task;const seq=generation,key=liveKey();const pending=Promise.resolve().then(()=>isCurrent(seq,key)?work():false);task=pending;render();try{return await pending;}catch(error){if(isCurrent(seq,key))failure(error);return false;}finally{if(task===pending){task=null;render();}}}
- async function afterCurrent(work){const seq=generation,key=liveKey(),pending=task;if(pending)await pending;if(!isCurrent(seq,key))return false;return run(work);}
+ async function run(work){
+  if(task)return task.catch(()=>false);
+  const seq=generation,key=liveKey();
+  const pending=Promise.resolve().then(()=>isCurrent(seq,key)?work():false);
+  task=pending;render();
+  try{return await pending;}
+  catch(error){if(isCurrent(seq,key))failure(error);return false;}
+  finally{if(task===pending){task=null;render();}}
+ }
+ async function afterCurrent(work){
+  const seq=generation,key=liveKey();
+  try{if(task)await task;}catch{return false;}
+  if(!isCurrent(seq,key))return false;
+  return run(work);
+ }
  async function loadDrafts({expired=includeExpired,review=false}={}){
   if(!person)return;const seq=generation,key=liveKey(),data=await client.list({includeExpired:expired});if(!isCurrent(seq,key))return;includeExpired=expired;drafts=(data.drafts||[]).filter(row=>row.status==='active');
   if(review&&client.current().blocked){remember();const memory=suspended.get(person.id);client.reset();await client.list({includeExpired:expired});if(!isCurrent(seq,key))return;unsavedOffer=memory||null;savedFingerprint='';}
@@ -136,7 +154,7 @@ export function initShipmentDraftUI({api,getContext=()=>({}),onAnnounce=()=>{},c
  async function discard(row){
   await run(async()=>{if(!row)return;const seq=generation,key=liveKey(),active=current()?.draft?.id===row.id,target=active?client:createWorkDraftClient({api,kind:'shipment',identity:liveKey});if(!active){await target.list({includeExpired:row.expired===true});if(!isCurrent(seq,key))return;await target.claim(row,{confirmed:true,resumeExpired:row.expired===true});}else if(target.current().pending)await resolvePending();if(!isCurrent(seq,key))return;await target.discard();if(!isCurrent(seq,key))return;confirmDiscard=null;drafts=drafts.filter(item=>item.id!==row.id);const wasLinked=linkedOffer?.row?.id===row.id;if(active||wasLinked){linkedOffer=null;savedShipmentId=null;suspended.delete(person.id);applying=true;try{clearShipmentDraftInput();finishShipmentDraftRestore({recovered:false});}finally{applying=false;}savedFingerprint='';dirty=false;restored=false;phase='idle';messageText='Draft discarded. Ready for a new shipment.';}else messageText='The older draft was discarded. Your current shipment stays here.';render();});
  }
- async function flush(){clearTimeout(timer);const seq=generation,key=liveKey();if(task)await task;if(!isCurrent(seq,key))return false;if(!person)return true;return run(saveNow);}
+ async function flush(){clearTimeout(timer);return person?afterCurrent(saveNow):true;}
  function switchPerson(next){
   if(next?.key===person?.key)return;remember();generation++;clearTimeout(timer);releaseEditor?.();client?.reset();task=null;person=next;drafts=[];savedFingerprint='';dirty=false;restored=false;confirmDiscard=null;overwriteOffer=null;unsavedOffer=null;includeExpired=false;phase='idle';messageText='';completion=null;savedShipmentId=null;linkedOffer=null;
   applying=true;try{suspendShipmentDraftPrices();clearShipmentDraftInput();finishShipmentDraftRestore({recovered:false});}finally{applying=false;}
