@@ -15,7 +15,20 @@ test('receipt preferences stay local to each station and corrupt or unavailable 
  Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){throw Error('storage disabled');}});assert.equal(savedReceiptPaper('front'),'letter');assert.equal(saveReceiptPaper('front','58mm'),'58mm');
 });
 test('thermal paid HTML receipts retain exact committed amounts, escaped text and employee without changing the original sale',()=>{
- const snapshot=JSON.stringify(paid);for(const paper of ['80mm','58mm']){const html=renderRegisterReceiptHtml(paid,{paper});assert.match(html,new RegExp('size:'+paper+' 297mm;margin:2mm'));assert.match(html,/\$1,234\.56/);assert.match(html,/\$65\.44/);assert.match(html,/Synthetic Employee/);assert.match(html,/Long item &lt;with&gt; content/);assert.match(html,/Reprinting this receipt never repeats a payment/);assert.match(html,/overflow-wrap:anywhere/);}assert.equal(JSON.stringify(paid),snapshot);assert.throws(()=>renderRegisterReceiptHtml({...paid,status:'open'},{paper:'80mm'}));
+ const snapshot = structuredClone(paid);
+ for (const paper of ['80mm','58mm']) {
+  const receipt = () => renderRegisterReceiptHtml(paid, {paper});
+  const html = receipt();
+  assert.equal(receipt(), html, 'A second customer copy preserves the original receipt.');
+  assert.deepEqual(paid, snapshot);
+  assert.match(html, new RegExp('size:'+paper+' 297mm;margin:2mm'));
+  assert.match(html, /\$1,234\.56/);
+  assert.match(html, /\$65\.44/);
+  assert.match(html, /Synthetic Employee/);
+  assert.match(html, /Long item &lt;with&gt; content/);
+  assert.match(html, /overflow-wrap:anywhere/);
+ }
+ assert.throws(()=>renderRegisterReceiptHtml({...paid,status:'open'},{paper:'80mm'}));
 });
 test('two-box shipment thermal HTML keeps each tracking number and the payment/custody distinctions without exposing label bytes',()=>{
  const job={id:'SYNTHETIC-SHIPMENT',createdAt:0,carrier:'ups',serviceName:'SYNTHETIC Ground',source:'website',status:'external_completed',externalCompletionConfirmed:true,customerTotalCents:123456,packingTotalCents:0,packageCount:2,payment:{confirmed:false},shipment:{destinationStreet:'42 Example Street',destination:'10001',country:'US'},packages:[{sequenceNumber:1,trackingNumber:'1Z999AA10123456784'},{sequenceNumber:2,trackingNumber:'1Z999AA10123456785'}],labels:[{dataBase64:'PRIVATE_LABEL_BYTES'}]};

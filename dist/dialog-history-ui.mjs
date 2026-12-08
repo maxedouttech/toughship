@@ -131,9 +131,14 @@ export function initDialogHistory({ openers = {}, announce } = {}) {
     return typeof openers[target.id] === 'function' || !!document.getElementById(target.id);
   }
 
+  function destinationLabel(target) {
+    return target.id === 'home' && document.body.dataset.staffJobOnly === 'true' ? 'My tasks' : target.label;
+  }
+
   function openTarget(target) {
     if (!target || target.id === 'home') {
-      document.getElementById('package')?.scrollIntoView({ block: 'start' });
+      const homeId = document.body.dataset.staffJobOnly === 'true' ? 'staff-permission-home' : 'package';
+      document.getElementById(homeId)?.scrollIntoView({ block: 'start' });
       return;
     }
     const opener = openers[target.id];
@@ -178,7 +183,7 @@ export function initDialogHistory({ openers = {}, announce } = {}) {
       }
       queueMicrotask(() => {
         openTarget(target);
-        announce?.(`Returned to ${target.label}.`);
+        announce?.(`Returned to ${destinationLabel(target)}.`);
       });
     };
 
@@ -218,9 +223,10 @@ export function initDialogHistory({ openers = {}, announce } = {}) {
     }
 
     const trail = history.trail(3);
-    const trailText = trail.length > 1 ? trail.map(item => item.label).join(' › ') : '';
+    const trailText = trail.length > 1 ? trail.map(destinationLabel).join(' › ') : '';
+    const label = destinationLabel(prev);
 
-    if (bar && bar.dataset.targetId === prev.id && bar.dataset.targetLabel === prev.label && bar.dataset.trail === trailText) {
+    if (bar && bar.dataset.targetId === prev.id && bar.dataset.targetLabel === label && bar.dataset.trail === trailText) {
       if (switcher && bar.previousElementSibling !== switcher) switcher.after(bar);
       else if (!switcher && dialog.firstElementChild !== bar) dialog.prepend(bar);
       return;
@@ -235,14 +241,14 @@ export function initDialogHistory({ openers = {}, announce } = {}) {
     else dialog.prepend(bar);
 
     bar.dataset.targetId = prev.id;
-    bar.dataset.targetLabel = prev.label;
+    bar.dataset.targetLabel = label;
     bar.dataset.trail = trailText;
 
     bar.replaceChildren();
     const backBtn = el('button', undefined, 'dh-back-btn');
     backBtn.type = 'button';
-    backBtn.title = `Go back to ${prev.label} (Alt+Left Arrow)`;
-    backBtn.append(icon('back', 17), el('span', `Back to ${prev.label}`));
+    backBtn.title = `Go back to ${label} (Alt+Left Arrow)`;
+    backBtn.append(icon('back', 17), el('span', `Back to ${label}`));
     backBtn.addEventListener('click', () => goBackFrom(dialog));
     bar.append(backBtn);
 

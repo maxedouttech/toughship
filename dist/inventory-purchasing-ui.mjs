@@ -117,7 +117,13 @@ export function initInventoryPurchasing({api,getContext,listenForOpen=true}={}){
   async function resumeTask(){if(!suspended||dialog.open||busy||!currentStaff()||document.querySelector('dialog[open]'))return;const saved=suspended;dialog.showModal();identity();await run(()=>restoreSnapshot(saved));startPrivacyTimer();}
   function startPrivacyTimer(){clearInterval(privacyTimer);privacyTimer=setInterval(()=>{if(dialog.open&&ownerOnScreen&&!owner()){suspendTask();if(currentStaff())queueMicrotask(()=>resumeTask());}},700);}
   async function open(options={}){if(busy)return;if(dialog.open){title.focus();return;}if(suspended){await resumeTask();return;}returnToInventory=options.returnToInventory===true;dialog.showModal();identity();title.focus();if(!getContext()?.state){begin('orders');append(el('p','Open the installed Windows app to use local stock orders.','ip-note'));return;}await run(()=>deliveryPointer()?showDeliveryRecovery():showList({deliveries:options.deliveries===true}));startPrivacyTimer();}
-  dialog.addEventListener('cancel',event=>{event.preventDefault();if(!busy)leave(()=>dialog.close());});for(const type of ['input','change'])dialog.addEventListener(type,event=>{if(!busy&&body.contains(event.target)&&event.target.closest('form')&&event.target.id!=='ip-resume-pin'){dirty=true;lastEdited=event.target;}});
+  dialog.addEventListener('cancel',event=>{event.preventDefault();if(!busy)leave(()=>dialog.close());});
+  for(const type of ['input','change'])dialog.addEventListener(type,event=>{
+    const form=event.target.closest('form');
+    if(busy||!form||!body.contains(form)||form.classList.contains('ip-search-controls')||event.target.id==='ip-resume-pin')return;
+    dirty=true;
+    lastEdited=event.target;
+  });
   dialog.addEventListener('close',()=>{if(dialog.open){suspending=false;return;}generation++;clearDraft();clearInterval(privacyTimer);body.replaceChildren();ownerOnScreen=false;descriptor=null;if(suspending)suspending=false;else{suspended=null;if(returnToInventory){returnToInventory=false;queueMicrotask(()=>{if(currentStaff()&&!document.querySelector('dialog[open]'))document.dispatchEvent(new CustomEvent('shipsimple:inventory-home'));});}}});
   document.addEventListener('shipsimple:suspend-task',event=>{if(event.detail?.dialogId==='ip-dialog')suspendTask();});document.addEventListener('shipsimple:resume-task',event=>{if(event.detail?.dialogId==='ip-dialog')resumeTask();});
   for(const event of ['shipsimple:staff','shipsimple:state','shipsimple:manager'])document.addEventListener(event,()=>{identity();if(dialog.open&&(getContext()?.state?.staff?.signInRequired||viewIdentity!==employeeKey()||ownerOnScreen&&!owner())){suspendTask();if(currentStaff())queueMicrotask(()=>resumeTask());}});

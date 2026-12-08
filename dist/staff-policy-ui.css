@@ -1,4 +1,7 @@
 [data-staff-hidden="true"]{display:none!important}
+/* Task-only employees use their own dock buttons, including inside full-screen tools. */
+body[data-staff-job-only="true"] :is(#ss3-workspace-dock [data-ss3-workspace],.ss3-dialog-switcher,#ss3-scan-trigger,#ss3-kiosk-trigger,#cs-cart-shortcut,#counter-cart-panel,#ss3-quickstart,#ss3-next-step-bar,#shift-kpi-bar,#shipment-draft){display:none!important}
+#ss3-workspace-dock .ss3-dock-tabs>.station-nav-button>.ss-icon{position:static;inset:auto;transform:none}
 .staff-permission-home{margin:24px auto;padding:24px;max-width:780px;border:1px solid var(--line,#cbdcda);border-radius:20px;background:var(--surface,#fff);color:var(--text,#263f47)}
 .staff-permission-home h2{margin-top:0}
 

@@ -1,4 +1,11 @@
 import {icon} from './counter-icons.mjs';
+import {staffNavigationAllows} from './staff-policy-core.mjs';
+
+// The dock and Quick Jump display the same shortcuts that the keyboard handler uses.
+export const counterShortcuts = Object.freeze({
+  ship: 'Alt+1', hub: 'Alt+2', register: 'Alt+3', dropoff: 'Alt+4',
+  claims: 'Alt+5', analytics: 'Alt+6', 'z-report': 'Alt+7', 'box-fitter': 'Alt+B'
+});
 
 const el = (tag, text, cls) => {
   const n = document.createElement(tag);
@@ -150,26 +157,29 @@ export function initCommandPalette({
     // Everyday Counter
     {
       id: 'ship',
+      permission: 'counter',
       group: 'Everyday Counter',
       label: 'New shipment',
       subtitle: 'Start a fresh package quote or buy a shipping label',
       keywords: 'ship package label create quote send parcel',
-      shortcut: 'Alt+1',
+      shortcut: counterShortcuts.ship,
       iconName: 'parcel',
       run: () => { clickId('station-new-shipment')(); document.getElementById('counter-sender-name')?.focus({ preventScroll: true }); }
     },
     {
       id: 'register',
+      permission: 'counter',
       group: 'Everyday Counter',
       label: 'Open Register POS',
       subtitle: 'Ring up retail items, notary, shredding, cash or card payment',
       keywords: 'pos checkout pay cash card cart sale ring up till',
-      shortcut: 'Alt+3',
+      shortcut: counterShortcuts.register,
       iconName: 'register',
       run: () => openRegister?.() || clickId('station-register')()
     },
     {
       id: 'notary-shredding',
+      permission: 'counter',
       group: 'Everyday Counter',
       label: 'Notary, Shredding & Quick Services',
       subtitle: '1-tap notary signatures, passport photos, fax, copies, scans & shredding',
@@ -180,26 +190,29 @@ export function initCommandPalette({
     },
     {
       id: 'hub',
+      permission: 'counter',
       group: 'Everyday Counter',
       label: 'All Shipments (Shipment Hub)',
       subtitle: 'View ready labels, tracking status, clone/repeat shipments & manifests',
       keywords: 'nexus all shipments board status tracking ready clone repeat ship again',
-      shortcut: 'Alt+2',
+      shortcut: counterShortcuts.hub,
       iconName: 'compare',
       run: () => openShipmentHub?.()
     },
     {
       id: 'dropoff',
+      permission: 'counter',
       group: 'Everyday Counter',
       label: 'Drop-Offs & Prepaid Returns',
       subtitle: 'Scan UPS, FedEx, USPS, DHL drop-offs & Amazon QR returns',
       keywords: 'dropoff drop off ups fedex usps dhl prepaid receipt return amazon qr intake',
-      shortcut: 'Alt+4',
+      shortcut: counterShortcuts.dropoff,
       iconName: 'return',
       run: () => clickId('station-returns')() || clickId('station-dropoffs')()
     },
     {
       id: 'mailboxes',
+      permission: 'counter',
       group: 'Everyday Counter',
       label: 'Mailboxes & Incoming Packages',
       subtitle: 'Log incoming mail, release held packages & manage mailbox rentals',
@@ -210,6 +223,7 @@ export function initCommandPalette({
     },
     {
       id: 'scan-barcode',
+      permission: 'counter',
       group: 'Everyday Counter',
       label: 'Scan Barcode / Universal Lookup',
       subtitle: 'Scan or type any tracking number, product barcode, mailbox or receipt',
@@ -220,6 +234,7 @@ export function initCommandPalette({
     },
     {
       id: 'find-anything',
+      permission: 'counter',
       group: 'Everyday Counter',
       label: 'Find Anything (Receipts, Shipments, Customers)',
       subtitle: 'Search across saved receipts, tracking numbers, mail & customers',
@@ -230,6 +245,7 @@ export function initCommandPalette({
     },
     {
       id: 'hold-customer',
+      permission: 'counter',
       group: 'Everyday Counter',
       label: 'Hold Current Customer & Help Next (Saved Drafts)',
       subtitle: 'Park the current shipment to help the next customer, or resume a held draft',
@@ -252,6 +268,7 @@ export function initCommandPalette({
     // Kiosk, Displays & Mode Switches
     {
       id: 'kiosk-queue',
+      permission: 'counter',
       group: 'Kiosk, Screens & Mode Switches',
       label: 'Walk-In Kiosk Line & Phone Wi-Fi QR',
       subtitle: 'View waiting walk-in customers, open tablet kiosk or switch Phone Wi-Fi QR',
@@ -375,7 +392,7 @@ export function initCommandPalette({
       label: 'Smart Box Fitter & DIM Weight Optimizer',
       subtitle: 'Find the cheapest store box and avoid dimensional weight surcharges',
       keywords: 'box size fit dimensions dim surcharge packing optimizer',
-      shortcut: 'Alt+B',
+      shortcut: counterShortcuts['box-fitter'],
       iconName: 'packing',
       run: () => openBoxFitter?.()
     },
@@ -441,11 +458,12 @@ export function initCommandPalette({
     },
     {
       id: 'claims',
+      permission: 'counter',
       group: 'Shipping & Carrier Tools',
       label: 'Carrier Claims Manager (Damage / Loss)',
       subtitle: 'Track damaged or lost package claims, deadlines and reimbursements',
       keywords: 'claim damaged lost insurance reimbursement deadline dispute',
-      shortcut: 'Alt+5',
+      shortcut: counterShortcuts.claims,
       iconName: 'shield',
       run: () => openClaims?.()
     },
@@ -639,7 +657,7 @@ export function initCommandPalette({
       label: 'End-of-Shift Z-Report & Cash Drawer Counter',
       subtitle: 'Count bills and coins, check over/short and print shift Z-Report',
       keywords: 'z report closeout cash drawer bills coins over short safe deposit shift',
-      shortcut: 'Alt+7',
+      shortcut: counterShortcuts['z-report'],
       iconName: 'register',
       run: () => openZReport?.()
     },
@@ -649,12 +667,13 @@ export function initCommandPalette({
       label: 'Store Analytics Dashboard (Revenue & Peak Hours)',
       subtitle: 'Visual revenue trends, carrier mix and busiest counter hours',
       keywords: 'analytics dashboard chart trend carrier share heatmap peak hours',
-      shortcut: 'Alt+6',
+      shortcut: counterShortcuts.analytics,
       iconName: 'chart',
       run: () => openAnalytics?.()
     },
     {
       id: 'reports',
+      permission: 'reports',
       group: 'Closing, Cash & Reports',
       label: 'Reports Hub & Drop-Off Commissions',
       subtitle: 'Item sales, tax summaries, refunds, stock history & access point commissions',
@@ -665,6 +684,7 @@ export function initCommandPalette({
     },
     {
       id: 'store-day-closeout',
+      permission: 'reports',
       group: 'Closing, Cash & Reports',
       label: 'Store Day Closeout Summary',
       subtitle: 'Review daily totals across shipping, retail, mailboxes and register',
@@ -915,10 +935,9 @@ export function initCommandPalette({
   list.setAttribute('role', 'listbox');
 
   const footer = el('footer', undefined, 'cmd-footer');
-  footer.append(
-    el('span', '↑↓ Move · Enter Open'),
-    el('span', 'Alt+1 Ship · Alt+2 Hub · Alt+3 Register · Alt+4 Drop-off · Alt+B Box Fitter')
-  );
+  const shortcutHint = el('span');
+  const hintLabels = {ship: 'Ship', hub: 'All Shipments', register: 'Register', dropoff: 'Drop-Offs', 'box-fitter': 'Box Fitter'};
+  footer.append(el('span', '↑↓ Move · Enter Open'), shortcutHint);
 
   dialog.append(inputRow, list, footer);
   document.body.append(dialog);
@@ -928,13 +947,15 @@ export function initCommandPalette({
 
   const isLocked = () => document.body.dataset.staffEntryRequired === 'true' || getContext()?.state?.staff?.signInRequired === true;
 
+  const available = cmd => !cmd.permission || staffNavigationAllows(getContext()?.state?.staff, cmd.permission);
+
   function getActiveCommands() {
-    const base = [...commands];
+    const base = commands.filter(available);
     const seenLabels = new Set(base.map(c => normalizeSearch(c.label)));
     const toolsRoot = document.getElementById('cs-tools-content');
     if (toolsRoot) {
       for (const btn of toolsRoot.querySelectorAll('button[id]')) {
-        if (btn.disabled) continue;
+        if (btn.disabled || btn.dataset.staffHidden === 'true') continue;
         const text = (btn.querySelector('.ss-icon-label')?.textContent || btn.textContent || '').replace(/\s+/g, ' ').trim();
         const norm = normalizeSearch(text);
         if (!norm || seenLabels.has(norm)) continue;
@@ -967,6 +988,8 @@ export function initCommandPalette({
   function render() {
     const q = input.value.trim();
     const all = getActiveCommands();
+    shortcutHint.textContent = all.filter(cmd => Object.hasOwn(hintLabels, cmd.id) && cmd.shortcut)
+      .map(cmd => cmd.shortcut + ' ' + hintLabels[cmd.id]).join(' · ');
     filtered = all
       .map((c, order) => ({ c, order, score: scoreCommand(c, q) }))
       .filter(x => x.score > 0)
@@ -1025,7 +1048,7 @@ export function initCommandPalette({
   }
 
   function execute(cmd) {
-    if (!cmd) return;
+    if (!cmd || !available(cmd)) return;
     dialog.close();
     try {
       cmd.run?.();
@@ -1045,7 +1068,10 @@ export function initCommandPalette({
 
   input.addEventListener('input', () => { activeIndex = 0; render(); });
   input.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown') {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      dialog.close();
+    } else if (e.key === 'ArrowDown') {
       e.preventDefault();
       if (filtered.length) { activeIndex = (activeIndex + 1) % filtered.length; render(); }
     } else if (e.key === 'ArrowUp') {
@@ -1077,12 +1103,10 @@ export function initCommandPalette({
       return;
     }
     if (e.altKey && !e.ctrlKey && !e.metaKey) {
-      const k = e.key.toLowerCase();
-      const shortcutMap = { '1': 'ship', '2': 'hub', '3': 'register', '4': 'dropoff', '5': 'claims', '6': 'analytics', '7': 'z-report', 'b': 'box-fitter' };
-      const targetId = shortcutMap[k];
-      if (targetId) {
+      const shortcut = 'Alt+' + e.key.toUpperCase();
+      const cmd = commands.find(command => command.shortcut === shortcut);
+      if (cmd) {
         e.preventDefault();
-        const cmd = commands.find(c => c.id === targetId);
         execute(cmd);
       }
     }

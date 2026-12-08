@@ -11,6 +11,10 @@ export function hasDelegatedPermission(staff,permission,now=Date.now()){
  const person=staff?.current;
  return !!(staff?.enabled&&staff.permissionPolicy&&person&&!staff.signInRequired&&!staff.maintenanceRequired&&(!Number.isFinite(person.expiresAt)||person.expiresAt>now)&&staff.permissions?.includes(permission));
 }
+// Counter setup and stores using the original PIN roles retain their existing navigation.
+export function staffNavigationAllows(staff, permission) {
+ return !staff?.permissionPolicy || !staff.current || hasDelegatedPermission(staff, permission);
+}
 export function stableStaffIdentity(actor){return JSON.stringify([actor?.kind,actor?.authenticated,actor?.staffId,actor?.name,actor?.role,actor?.signedInAt,actor?.authGeneration,actor?.authVersion,actor?.policyRevision]);}
 export function validPolicy(policy){return policy!==null&&typeof policy==='object'&&!Array.isArray(policy)&&Object.keys(policy).every(k=>['version','revision','refundApprovalAboveCents','discountApprovalAboveCents'].includes(k))&&policy.version===1&&Number.isSafeInteger(policy.revision)&&policy.revision>=1&&['refundApprovalAboveCents','discountApprovalAboveCents'].every(k=>Number.isSafeInteger(policy[k])&&policy[k]>=0&&policy[k]<=100000000);}
 export function validPersonPermissions(value){return value===undefined||Array.isArray(value)&&value.length<=Object.keys(STAFF_CAPABILITIES).length&&new Set(value).size===value.length&&value.every(k=>Object.hasOwn(STAFF_CAPABILITIES,k));}

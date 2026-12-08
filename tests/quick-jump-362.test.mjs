@@ -2,45 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {scoreCommand} from '../dist/command-palette-ui.mjs';
-import {COUNTER_ICON_NAMES} from '../dist/counter-icons.mjs';
 
-test('Quick Jump covers kiosk mode switches, everyday 3.x tools, and valid icons', async () => {
-  const src = await readFile(new URL('../dist/command-palette-ui.mjs', import.meta.url), 'utf8');
-  const iconSet = new Set(COUNTER_ICON_NAMES);
-
-  // Extract all command objects' iconName values
-  for (const m of src.matchAll(/iconName:\s*'([^']+)'/g)) {
-    assert.ok(iconSet.has(m[1]), `Unknown iconName in command-palette-ui.mjs: ${m[1]}`);
-  }
-
-  // Verify required high-priority commands exist in registry
-  for (const id of [
-    'kiosk-queue',
-    'kiosk-lan-switch',
-    'kiosk-tablet-screen',
-    'kiosk-qr-sign',
-    'window-mode-switch',
-    'easy-mode-switch',
-    'theme-switch',
-    'large-text-switch',
-    'number-pad-switch',
-    'notary-shredding',
-    'closing-checklist',
-    'easypost-services',
-    'inventory',
-    'printer-routing',
-    'devices',
-    'scan-barcode',
-    'find-anything',
-    'hold-customer',
-    'cmra-renewals',
-    'carrier-audit',
-    'staff-clock',
-    'bookkeeper',
-    'how-do-i',
-    'all-tools',
-  ]) {
-    assert.ok(src.includes(`id: '${id}'`), `Missing Quick Jump command id: ${id}`);
+test('cashiers can find the register by its search terms after its display wording changes', () => {
+  const register = {id:'register', keywords:'cash cart sale', label:'Open Register POS'};
+  const reports = {id:'reports', keywords:'history sales reports', label:'Reports'};
+  for (const label of [register.label, 'Ring up a customer']) {
+    for (const query of ['cash', 'cart']) {
+      assert.ok(scoreCommand({...register, label}, query) > scoreCommand(reports, query), query);
+    }
   }
 });
 

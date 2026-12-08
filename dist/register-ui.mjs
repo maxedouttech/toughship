@@ -1,5 +1,6 @@
 import {saveCsv} from './local-file-download.mjs';
 import {registerOnlyCopy} from './record-scope-copy.mjs';
+import {staffNavigationAllows} from './staff-policy-core.mjs';
 import {resolveCatalogIdentifier} from './catalog-identifiers-core.mjs';
 import {refundedQuantity} from './refund-summary-core.mjs';
 import {requestActionApproval} from './action-approval-ui.mjs';
@@ -1052,6 +1053,10 @@ export async function openRegister(options={}){
   initRegisterUI();
   if(busy)return;
   const connected=getContext().state;
+  if(!options.settings&&!staffNavigationAllows(connected?.staff,'counter')){
+    announce('Your sign-in does not include register sales. Choose one of your tasks at the top.');
+    return;
+  }
   if(!options.settings&&connected&&!connected.practice&&(connected.settings?.configured!==true||connected.manager?.configured!==true)&&redirectInitialSetup){
     if(await redirectInitialSetup()||busy)return;
   }

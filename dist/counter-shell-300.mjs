@@ -1,6 +1,9 @@
 // ToughShip 3.3 Unified Counter Shell — Plain-English Everyday Tabs + Calm "More Tools" Menu
 import {icon} from './counter-icons.mjs';
+import {counterShortcuts} from './command-palette-ui.mjs';
 import {cancelPendingWorkspace} from './lazy-workspace.mjs';
+import {staffNavigationAllows} from './staff-policy-core.mjs';
+import {reflectStaffPolicy} from './staff-policy-ui.mjs';
 
 const FULLFRAME_KEY = 'shipsimple-300-fullframe';
 const DOCKABLE_DIALOG_IDS = [
@@ -22,11 +25,11 @@ const DOCKABLE_DIALOG_IDS = [
 
 // Primary 5 everyday clerk jobs (plain English, zero jargon)
 const WORKSPACES = [
-  {id: 'ship', label: 'Ship', iconName: 'parcel', key: 'Alt+1', dialogIds: []},
-  {id: 'register', label: 'Register', iconName: 'register', key: 'Alt+2', dialogIds: ['register-dialog']},
-  {id: 'dropoffs', label: 'Drop-Offs', iconName: 'return', key: 'Alt+4', dialogIds: ['returns-dialog', 'operations-dialog']},
-  {id: 'hub', label: 'All Shipments', iconName: 'parcels', key: 'Alt+3', dialogIds: ['shipment-hub-dialog']},
-  {id: 'mailboxes', label: 'Mailboxes', iconName: 'mailbox', key: 'Alt+5', dialogIds: ['ms-dialog']},
+  {id: 'ship', label: 'Ship', iconName: 'parcel', key: counterShortcuts.ship, dialogIds: []},
+  {id: 'register', label: 'Register', iconName: 'register', key: counterShortcuts.register, dialogIds: ['register-dialog']},
+  {id: 'dropoffs', label: 'Drop-Offs', iconName: 'return', key: counterShortcuts.dropoff, dialogIds: ['returns-dialog', 'operations-dialog']},
+  {id: 'hub', label: 'All Shipments', iconName: 'parcels', key: counterShortcuts.hub, dialogIds: ['shipment-hub-dialog']},
+  {id: 'mailboxes', label: 'Mailboxes', iconName: 'mailbox', dialogIds: ['ms-dialog']},
 ];
 
 function el(tag, text, cls) {
@@ -98,6 +101,8 @@ export function initCounterShell300({
   }
 
   function switchWorkspace(id) {
+    const staff = getContext?.()?.state?.staff;
+    if (id !== 'analytics' && !staffNavigationAllows(staff, 'counter')) return;
     cancelPendingWorkspace();
     if (moreMenu) moreMenu.hidden = true;
     if (id === 'ship') {
@@ -148,7 +153,10 @@ export function initCounterShell300({
       badges.set(ws.id, badge);
       btn.append(badge);
     }
-    btn.append(el('kbd', ws.key.replace('Alt+', 'A+')));
+    if (ws.key) {
+      btn.append(el('kbd', ws.key));
+      btn.setAttribute('aria-keyshortcuts', ws.key);
+    }
     btn.addEventListener('click', () => switchWorkspace(ws.id));
     tabButtons.set(ws.id, btn);
     tabGroup.append(btn);
@@ -216,13 +224,14 @@ export function initCounterShell300({
   }
 
   moreMenu.append(el('p', 'Daily Counter', 'ss3-more-heading'));
-  addMenuItem('stamp', 'Notary, Shredding & Quick Services', 'Notary signatures, passport photos, fax, copies & shredding.', () => openShreddingScale?.());
+  const quickServices = addMenuItem('stamp', 'Notary, Shredding & Quick Services', 'Notary signatures, passport photos, fax, copies & shredding.', () => openShreddingScale?.());
   addMenuItem('clock', 'Close the Store (End-of-Day)', '5-step closing checklist: pickups, open carts, drawer & backup.', () => openClosingChecklist?.());
   addMenuItem('printer', 'Printers & Cash Drawer', 'Set label, receipt & paper printers or pop the cash drawer.', () => openPrinterRouting?.());
 
   moreMenu.append(el('p', 'Owner & Back Office', 'ss3-more-heading'));
   addMenuItem('store', 'Retail Items, Photos & Stock', 'Add product photos, icons, category colors, prices & barcodes.', () => openInventory?.());
-  addMenuItem('chart', 'Sales & Store Reports', 'Daily sales totals, busy hours, carrier mix & Z-Reports.', () => switchWorkspace('analytics'));
+  const salesReports = addMenuItem('chart', 'Sales reports', 'Look up sales, refunds and stock history.', () => document.getElementById('station-reports')?.click());
+  addMenuItem('chart', 'Store analytics', 'Review busy hours and carrier mix.', () => switchWorkspace('analytics'));
   addMenuItem('calendar', 'Mailbox IDs & Renewals', 'Expiring Form 1583 IDs and monthly mailbox renewal bills.', () => openCmraRenewal?.());
   addMenuItem('shield', 'Check Carrier Bills', 'Upload weekly UPS/FedEx CSVs to catch surprise surcharges.', () => openCarrierAudit?.());
 
@@ -277,6 +286,7 @@ export function initCounterShell300({
   const topbar = document.getElementById('counter-shell-topbar') || document.querySelector('header.topbar');
   if (topbar) topbar.before(dock);
   else document.body.prepend(dock);
+  reflectStaffPolicy(getContext?.()?.state);
   applyFullFrame();
 
   function syncActiveTab(forcedId) {
@@ -321,6 +331,9 @@ export function initCounterShell300({
 
   function updateBadges() {
     const state = getContext?.()?.state;
+    const staff = state?.staff;
+    quickServices.dataset.staffHidden = String(!staffNavigationAllows(staff, 'counter'));
+    salesReports.dataset.staffHidden = String(!staffNavigationAllows(staff, 'reports'));
     const regBadge = badges.get('register');
     if (regBadge) {
       const cartCount = document.getElementById('cs-cart-count')?.textContent?.trim();

@@ -135,24 +135,29 @@ export function staffPermissionEditor({person,role,policy,check,button}){
 
 const gates={counter:['#station-new-shipment','#station-register','#station-history','#station-mail-services','#station-mailboxes','#station-mail-receive','#station-mail-collect','#station-mail-renew','#station-customers','#station-returns','#package','.quote-sidebar','#station-status','.intro','.workflow'],reports:['#station-reports'],stock_count:['#station-stocktake'],owner:['#station-inventory']};
 function addTaskShortcut({id,label,target,glyph,visible}){
+  const dock=document.querySelector('#ss3-workspace-dock .ss3-dock-tabs');
+  const nav=dock||document.querySelector('.cs-primary-nav')||document.getElementById(target)?.parentElement;
+  if(!nav)return;
   let shortcut=document.getElementById(id);
   if(!shortcut){
     const action=document.getElementById(target);
-    const nav=document.querySelector('.cs-primary-nav')||document.getElementById('station-reports')?.parentElement;
-    if(!action||!nav)return;
+    if(!action)return;
     shortcut=el('button',undefined,'station-nav-button');
     shortcut.id=id;
     shortcut.type='button';
     shortcut.append(icon(glyph,20),label);
     shortcut.addEventListener('click',()=>document.getElementById(target)?.click());
-    nav.append(shortcut);
   }
+  if(shortcut.parentElement!==nav)nav.append(shortcut);
+  shortcut.classList.toggle('ss3-tab-btn',!!dock);
+  shortcut.dataset.staffHidden=String(!visible);
   shortcut.hidden=!visible;
 }
 
 export function reflectStaffPolicy(state){
   const staff=state?.staff,active=!!staff?.permissionPolicy&&!!staff.current,grants=staff?.permissions||[];
   const jobOnly=active&&!grants.includes('counter');
+  document.body.dataset.staffJobOnly=String(jobOnly);
   for(const [permission,selectors] of Object.entries(gates)){
     for(const node of document.querySelectorAll(selectors.join(','))){
       node.dataset.staffHidden=String(active&&!grants.includes(permission));
