@@ -24,7 +24,15 @@ export async function productionSources(sourceRoot,version,{includeDocumentation
  return sources;
 }
 export async function sourceHashes(sourceRoot,version,options={}){const result=[];for(const[name,source]of await productionSources(sourceRoot,version,options)){const filename=await checkedFile(sourceRoot,source);let bytes=await readFile(filename);if(name.endsWith('.cmd'))bytes=Buffer.from(bytes.toString('utf8').replace(/\r?\n/g,'\r\n'));result.push({path:name,sourcePath:source,sha256:digest(bytes),bytes:bytes.length});}return result.sort((a,b)=>a.path.localeCompare(b.path));}
-export async function testHashes(sourceRoot){const result=[];for(const name of await treeFiles(sourceRoot,'tests'))if(name.startsWith('tests/qa-vendor/')||/\.(?:mjs|js|json|html|css|ps1)$/.test(name)){const bytes=await readFile(await checkedFile(sourceRoot,name));result.push({path:name,sha256:digest(bytes),bytes:bytes.length});}return result;}
+export async function testHashes(sourceRoot) {
+ const result = [];
+ for (const name of await treeFiles(sourceRoot, 'tests')) {
+  if (!name.startsWith('tests/qa-vendor/') && !/\.(?:mjs|js|json|html|css|ps1|shipbackup)$/.test(name)) continue;
+  const bytes = await readFile(await checkedFile(sourceRoot, name));
+  result.push({path: name, sha256: digest(bytes), bytes: bytes.length});
+ }
+ return result;
+}
 export function nodeCounts(log){const result={};for(const key of ['tests','pass','fail','cancelled','skipped']){const rows=[...log.matchAll(new RegExp('^(?:ℹ|#) '+key+' (\\d+)\\r?$','gm'))];ensure(rows.length===1,'Node log has missing or repeated '+key+' totals');result[key]=Number(rows[0][1]);}ensure(result.tests>0&&result.pass===result.tests&&result.fail===0&&result.cancelled===0&&result.skipped===0,'Node evidence must be a complete passing run without skipped tests');return result;}
 export async function verifySourceMap(sourceRoot,map,label){ensure(map&&typeof map==='object'&&!Array.isArray(map)&&Object.keys(map).length>0,label+' source hashes are missing');for(const[relative,hash]of Object.entries(map)){ensure(/^[a-f0-9]{64}$/.test(hash),label+' source digest is invalid');ensure(digest(await readFile(await checkedFile(sourceRoot,relative)))===hash,label+' source changed: '+relative);}}
 export async function verifyBrowserSummary(sourceRoot,summary,options={}){

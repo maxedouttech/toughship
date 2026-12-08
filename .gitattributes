@@ -2,3 +2,4 @@
 lib/*-vendor/** -text
 lib/address-data/** -text
 tests/qa-vendor/axe-core/** -text
+tests/fixtures/*.shipbackup -text

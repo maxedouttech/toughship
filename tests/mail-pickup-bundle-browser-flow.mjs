@@ -2,8 +2,38 @@ async page=>{
  const f=page.context().__pickupE09,checks=[],controlledChecks=[],errors=[],blocked=[],unexpectedResponses=[],contexts=[];let release=null,expectedDraftFailure=false;
  const ok=(value,label)=>{if(!value)throw Error(label);checks.push(label);},controlled=(value,label)=>{ok(value,label);controlledChecks.push(label);},control=path=>fetch(f.controlOrigin+path).then(response=>response.json());
  const helpers=async p=>{await p.evaluate(async()=>{const c=await import('./connected.mjs');window.__papi=(path,body)=>c.api(path,body,body===undefined?'GET':'POST');window.__prefresh=()=>c.refreshConnectedState({invalidateQuotes:false});});},sign=async(p,person)=>{await p.locator('#staff-entry-dialog').waitFor();await p.locator('#staff-entry-person').selectOption(person.id);await p.locator('#staff-entry-pin').fill(person.pin);await p.locator('#staff-entry-submit').click();await p.locator('#staff-entry-dialog').waitFor({state:'hidden'});},idle=p=>p.waitForFunction(()=>document.getElementById('mpb-dialog')?.getAttribute('aria-busy')!=='true'&&!document.getElementById('mpb-body')?.inert);
- const open=async p=>{await p.locator('#fast-more-summary').click();await p.locator('#station-mail-services').click();await p.locator('#ms-dialog').waitFor();await p.locator('#ms-dialog').getByRole('button',{name:'Collect several packages',exact:true}).click();await p.locator('#mpb-dialog').waitFor();await p.locator('#mpb-body button').first().waitFor();await idle(p);},scan=async(p,record)=>{await p.locator('#mpb-search').fill(record.trackingNumber);await p.locator('#mpb-search').press('Enter');await idle(p);await p.waitForFunction(id=>!!document.querySelector('#mpb-check-'+id),record.id);};
- const openBusinessReceipt=async p=>{if(await p.locator('#mpb-dialog').isVisible()){await p.locator('#mpb-close').click();await p.locator('#mpb-dialog').waitFor({state:'hidden'});}await p.locator('#fast-more-summary').click();await p.locator('#station-mail-services').click();await p.locator('#ms-dialog').waitFor();await p.locator('#ms-packages-include-closed').check();await p.locator('#ms-package-search').fill(f.packages[0].trackingNumber);await p.locator('#ms-package-search').press('Enter');await p.locator('#ms-package-list .ms-record').filter({hasText:f.packages[0].trackingNumber}).getByRole('button',{name:'Open package',exact:true}).click();await p.locator('#ms-dialog').getByRole('button',{name:'Open group pickup receipt',exact:true}).click();await p.locator('#mpb-print').waitFor();await idle(p);};
+ async function openPackages(p) {
+  await p.locator('#ss3-workspace-dock [data-ss3-workspace="mailboxes"]').click();
+  await p.locator('#ms-dialog').waitFor();
+ }
+ async function open(p) {
+  await openPackages(p);
+  await p.locator('#ms-dialog').getByRole('button', {name: 'Collect several packages', exact: true}).click();
+  await p.locator('#mpb-dialog').waitFor();
+  await p.locator('#mpb-body button').first().waitFor();
+  await idle(p);
+ }
+ async function scan(p, record) {
+  await p.locator('#mpb-search').fill(record.trackingNumber);
+  await p.locator('#mpb-search').press('Enter');
+  await idle(p);
+  await p.waitForFunction(id => !!document.querySelector('#mpb-check-' + id), record.id);
+ }
+ async function openBusinessReceipt(p) {
+  if (await p.locator('#mpb-dialog').isVisible()) {
+   await p.locator('#mpb-close').click();
+   await p.locator('#mpb-dialog').waitFor({state: 'hidden'});
+  }
+  await openPackages(p);
+  await p.locator('#ms-packages-include-closed').check();
+  await p.locator('#ms-package-search').fill(f.packages[0].trackingNumber);
+  await p.locator('#ms-package-search').press('Enter');
+  const record = p.locator('#ms-package-list .ms-record').filter({hasText: f.packages[0].trackingNumber});
+  await record.getByRole('button', {name: 'Open package', exact: true}).click();
+  await p.locator('#ms-dialog').getByRole('button', {name: 'Open group pickup receipt', exact: true}).click();
+  await p.locator('#mpb-print').waitFor();
+  await idle(p);
+ }
  const pages=[page];try{
   for(let i=0;i<3;i++){if(i){const context=await page.context().browser().newContext({viewport:{width:1366,height:1000}});contexts.push(context);pages.push(await context.newPage());}const p=pages[i];p.setDefaultTimeout(30000);p.on('pageerror',error=>errors.push(error.message));p.on('response',response=>{const path=new URL(response.url()).pathname;if(response.status()>=500&&!(expectedDraftFailure&&path==='/api/work-drafts/save'&&response.status()===503))unexpectedResponses.push({path,status:response.status()});});await p.context().route('**/*',route=>{const url=new URL(route.request().url());if(f.nodes.some(node=>node.origin===url.origin)||['blob:','data:'].includes(url.protocol))return route.continue();blocked.push(url.origin);return route.abort();});await p.goto(f.nodes[i].origin+'/');await sign(p,f.people[0]);await helpers(p);await p.evaluate(async pin=>{await __papi('/api/unlock',{pin});await __prefresh();},f.ownerPin);}
   const p=pages[1];await open(p);await p.locator('#mpb-body').getByRole('button',{name:'Start a new package pickup',exact:true}).click();await idle(p);

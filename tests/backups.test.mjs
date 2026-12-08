@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createCipheriv,createDecipheriv,randomBytes,randomUUID,createHash,scryptSync} from 'node:crypto';
+import {createCipheriv,createDecipheriv,randomBytes,randomUUID,createHash} from 'node:crypto';
+import {rewriteBackupFixture} from './portable-backup-fixture.mjs';
 import {mkdtemp,readFile,readdir,rm,writeFile,mkdir,rename,symlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
@@ -37,7 +38,7 @@ async function fixture(t,{recordStatus='purchased',isBusy=()=>false}={}) {
   return {root,directory,cipher,store,shipments,record,reports,backups,folder,setTime:value=>{clock=value;}};
 }
 async function fileBackup(f){const metadata=await f.backups.create();const {bytes}=await f.backups.download(metadata.id);return {metadata,backup:bytes.toString('utf8'),bytes};}
-function rewritePortable(backup,mutate){const value=JSON.parse(backup),key=scryptSync(SECRET,Buffer.from(value.salt,'base64'),32,{N:32768,r:8,p:1,maxmem:64*1024*1024}),header={format:value.format,createdAt:value.createdAt,cipher:value.cipher,kdf:value.kdf,salt:value.salt,iv:value.iv};const decipher=createDecipheriv('aes-256-gcm',key,Buffer.from(value.iv,'base64'));decipher.setAAD(Buffer.from(JSON.stringify(header)));decipher.setAuthTag(Buffer.from(value.tag,'base64'));const clear=JSON.parse(Buffer.concat([decipher.update(Buffer.from(value.ciphertext,'base64')),decipher.final()]).toString());mutate(clear);const cipher=createCipheriv('aes-256-gcm',key,Buffer.from(value.iv,'base64'));cipher.setAAD(Buffer.from(JSON.stringify(header)));const encrypted=Buffer.concat([cipher.update(JSON.stringify(clear)),cipher.final()]);return JSON.stringify({...header,tag:cipher.getAuthTag().toString('base64'),sha256:digest(encrypted),ciphertext:encrypted.toString('base64')});}
+const rewritePortable=(backup,mutate)=>rewriteBackupFixture(backup,SECRET,mutate);
 
 async function registerHistory(f){const register=await createRegisterStore({directory:path.join(f.directory,'register'),cipher:f.cipher,restrictPermissions:false,business:()=>f.store.read().settings,now:()=>NOW}),taxRules=Object.fromEntries(['products','packing','postage','services'].map(name=>[name,{exempt:true}]));await register.configure({requestId:randomUUID(),expectedRevision:0,taxRules});await register.saveCatalog({requestId:randomUUID(),expectedRevision:0,items:[]});for(let i=0;i<42;i++){let cart=await register.createCart({requestId:randomUUID()});cart=await register.addService(cart.id,{requestId:randomUUID(),expectedRevision:cart.revision,name:'ISOLATED CHECKPOINT RECEIPT',amountCents:100});await register.pay(cart.id,{requestId:randomUUID(),expectedRevision:cart.revision,tenderType:'cash',tenderedCents:100});}return register;}
 
