@@ -1,5 +1,6 @@
 // ToughShip 3.3 Unified Counter Shell — Plain-English Everyday Tabs + Calm "More Tools" Menu
 import {icon} from './counter-icons.mjs';
+import {cancelPendingWorkspace} from './lazy-workspace.mjs';
 
 const FULLFRAME_KEY = 'shipsimple-300-fullframe';
 const DOCKABLE_DIALOG_IDS = [
@@ -97,6 +98,7 @@ export function initCounterShell300({
   }
 
   function switchWorkspace(id) {
+    cancelPendingWorkspace();
     if (moreMenu) moreMenu.hidden = true;
     if (id === 'ship') {
       closeOtherWorkspaces([]);

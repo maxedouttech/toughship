@@ -42,13 +42,22 @@ On a paired PC, **Print receipt** uses that PC’s print window and paper choice
 
 The [two-register browser test](../../tests/register-receipt-handoff-browser-flow.mjs) moves an unpaid sale, switches employees, takes payment and reprints from each PC. It checks the original cashier, stock, drawer balances and the contents of other unfinished sales. The [Square](../../tests/square-register-integration.test.mjs) and [Stripe](../../tests/stripe-register-integration.test.mjs) tests check processor activity across reprints of refunded sales.
 
+## Opening reports from the counter
+
+The counter loads the [Reports window](../../dist/reports-hub-ui.mjs) and its stylesheet the first time someone opens Reports, an item's history or stock history. Each entry point uses the same window. Returning to Ship, locking the register or switching employees while the window loads cancels the original request. The next employee can open their own report from the counter.
+
+Five paired cold starts in Chromium at 1440 × 900 compared this change with commit `6392d80`. In every run the signed-in cashier’s first keystroke stayed in the shipment’s sender field. Startup requested 327 JavaScript and CSS files, down from 329, saving 62,502 bytes of response bodies. Median time to that keystroke went from 1.59 to 1.52 seconds. The timing ranges overlapped.
+
+The counter retains the Reports stylesheet’s original position so that store theme rules still apply on first open. At widths of 390, 768 and 1440 pixels, menu geometry, text styles and print visibility matched the original. The full local Node suite passed 4,138 tests. Five browser workflows passed 122 checks covering Reports, inventory, financial history and receipt reprints across registers.
+
+Run `.\runtime\node.exe scripts/test-safety/launch.mjs tests/lazy-workspace-a04-run.mjs --reports` to check report entry points, cancellation and retry with disposable store data.
+
 ## Recommended order for the remaining changes
 
 | Priority | Change | What would demonstrate that it worked |
 | --- | --- | --- |
-| 1 | Move a secondary workspace out of counter startup using the existing [lazy workspace loader](../../dist/lazy-workspace.mjs). Inspect the network requests and measure cold start before choosing another workspace. | First shipment input still accepts typing promptly. A delayed tool load after lock, employee switch or navigation away never opens the old employee's workspace. |
-| 2 | Put the backup format, path and decoder for one fixed record family in one place. Start with a family that has retained fixtures. | Restore a previous-version fixture and a current fixture. Incomplete or inconsistent cross-record references still fail validation before any restored records become active. |
-| 3 | Move a register method's permission declaration alongside its implementation. The current separate map relies on the argument position of each method's session. | Exercise the method with the right employee, a restricted employee and a changed register session. Existing saved sales and cash drawers remain attributable to their original register. |
-| 4 | Replace selected tests tied to visible wording or source snippets with behavior checks. Keep byte-level assertions wherever archived formats or release files depend on them. | A wording-only change leaves the workflow test green. A broken shortcut, missing receipt line, changed cent total, or lost saved cart makes it fail. |
+| 1 | Consolidate the backup format, path and decoder for `mail-services/state.protected.json`. First retain a synthetic mailbox package record written by the earlier version at `1c5b5ff`. The [existing backup test](../../tests/mail-pickup-bundle-portable.test.mjs) already exercises the historical validator and the current pickup records. | Restore the earlier record and a current one. Missing or mismatched package, employee or payment references must still fail before any restored records become active. |
+| 2 | Move a register method's permission declaration alongside its implementation. The current separate map relies on the argument position of each method's session. | Exercise the method with the right employee, a restricted employee and a changed register session. Existing saved sales and cash drawers remain attributable to their original register. |
+| 3 | Replace selected tests tied to visible wording or source snippets with behavior checks. Keep byte-level assertions wherever archived formats or release files depend on them. | A wording-only change leaves the workflow test green. A broken shortcut, missing receipt line, changed cent total, or lost saved cart makes it fail. |
 
 For a new contribution, the [developer guide](../../CONTRIBUTING.md) maps a feature to its entry points and shows how to run tests with disposable store data.

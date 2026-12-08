@@ -95,7 +95,6 @@ import {initNotifications} from './notifications-ui.mjs';
 import {initPractice} from './practice-ui.mjs';
 import {initMailboxForms} from './mailbox-forms-ui.mjs';
 import {initShippingOverview} from './shipping-overview-ui.mjs';
-import {initReportHub} from './reports-hub-ui.mjs';
 import {initPackageShelfLabels} from './package-shelf-labels-ui.mjs';
 import {initFastAddressEntry} from './fast-address-entry.mjs';
 import {initMailboxIdReport} from './mailbox-id-report-ui.mjs';
@@ -353,7 +352,27 @@ function requestReportsUnlock(options={},openDestination){
  });};
  pendingReportsUnlock=cleanup;document.addEventListener('shipsimple:manager',ready);manager?.addEventListener('close',cleanup);openManager({isCurrent:()=>!done}).then(ready);
 }
-const reportHub=initReportHub({api,getContext,onUnlock:requestReportsUnlock,openShipping:()=>shippingOverview.open(),openBookkeeping:()=>bookkeeper.open(),openMailbox:()=>mailServices.open({tab:'mailboxes'}),openCloseout:()=>storeDayCloseout.open()});
+const reportHub = createLazyWorkspace({
+ name: 'Reports',
+ module: './reports-hub-ui.mjs',
+ styles: ['./reports-hub-ui.css'],
+ reserveStyleOrder: true,
+ dialogId: 'reports-hub-dialog',
+ getContext,
+ announce,
+ initialize: ({initReportHub}) => initReportHub({
+  api, getContext, onUnlock: requestReportsUnlock,
+  openShipping: () => shippingOverview.open(),
+  openBookkeeping: () => bookkeeper.open(),
+  openMailbox: () => mailServices.open({tab: 'mailboxes'}),
+  openCloseout: () => storeDayCloseout.open()
+ })
+});
+document.addEventListener('shipsimple:item-report', event => {
+ const itemId = event.detail?.itemId;
+ if (itemId) reportHub.open({itemId});
+});
+document.addEventListener('shipsimple:stock-report-open', () => reportHub.open({kind: 'movements'}));
 const reportSetup=node('button','Reports & item sales','secondary-button');reportSetup.id='manager-report-hub';reportSetup.type='button';reportSetup.addEventListener('click',()=>reportHub.open());$('manager-lock')?.before(reportSetup);
 const reportNav=node('button','Reports','station-nav-button');reportNav.id='station-reports';reportNav.type='button';reportNav.dataset.counterIcon='document';reportNav.addEventListener('click',()=>reportHub.open());document.querySelector('#fast-more-tools .fast-more-content')?.prepend(reportNav);
 function reflectReportAccess(){const state=context().state;reportNav.disabled=!state||state.staff?.signInRequired===true||document.body.dataset.hubOffline==='true';}reflectReportAccess();document.addEventListener('shipsimple:state',reflectReportAccess);
