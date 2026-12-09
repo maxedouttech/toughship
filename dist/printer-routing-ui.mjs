@@ -27,11 +27,6 @@ function makeSelectField(id, labelText, options) {
 export function initPrinterRoutingUI({api, getContext, openManager, announce} = {}) {
   if (document.getElementById('printer-routing-dialog')) return null;
 
-  const css = el('link');
-  css.rel = 'stylesheet';
-  css.href = new URL('./printer-routing-ui.css', import.meta.url).href;
-  document.head.append(css);
-
   const dialog = el('dialog');
   dialog.id = 'printer-routing-dialog';
   dialog.setAttribute('aria-labelledby', 'pr-title');

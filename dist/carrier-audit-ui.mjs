@@ -32,11 +32,6 @@ const SAMPLE_CSV = `Tracking Number,Net Charge Amount,Original Weight,Billed Wei
 export function initCarrierAuditUI({api, getContext, openManager, announce} = {}) {
   if (document.getElementById('carrier-audit-dialog')) return null;
 
-  const css = el('link');
-  css.rel = 'stylesheet';
-  css.href = new URL('./carrier-audit-ui.css', import.meta.url).href;
-  document.head.append(css);
-
   const dialog = el('dialog');
   dialog.id = 'carrier-audit-dialog';
   dialog.setAttribute('aria-labelledby', 'caud-title');

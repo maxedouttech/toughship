@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {counterModeActions} from '../dist/counter-navigation.mjs';
 import {scoreCommand} from '../dist/command-palette-ui.mjs';
 
 test('cashiers can find the register by its search terms after its display wording changes', () => {
@@ -49,22 +49,33 @@ test('scoreCommand matches hyphenated, spaced, and compound queries including ki
   assert.equal(scoreCommand(notary, 'kiosk'), 0);
 });
 
-test('counter.mjs wires all Quick Jump callbacks cleanly', async () => {
-  const counterSrc = await readFile(new URL('../dist/counter.mjs', import.meta.url), 'utf8');
-  for (const prop of [
-    'openKioskQueue',
-    'openKioskTablet',
-    'toggleKioskLan',
-    'printKioskQrSign',
-    'isKioskLanEnabled',
-    'openShreddingScale',
-    'openClosingChecklist',
-    'openEasyPostServices',
-    'toggleFullFrame',
-    'isFullFrame',
-    'toggleEasyMode',
-    'isEasyMode',
-  ]) {
-    assert.ok(counterSrc.includes(`${prop}:`), `counter.mjs missing initCommandPalette prop: ${prop}`);
-  }
+test('Quick Jump routes kiosk and display commands and reads the current toggle states', () => {
+  const kiosk = {
+    enabled: false, open: () => 'queue', openTablet: () => 'tablet', printQrSign: () => 'QR',
+    toggleLan() {this.enabled = !this.enabled;},
+    isLanEnabled() {return this.enabled;}
+  };
+  const easyMode = {
+    enabled: false, openHowDoI: () => 'help',
+    toggleEasyMode() {this.enabled = !this.enabled;},
+    isEasyMode() {return this.enabled;}
+  };
+  const shell = {
+    enabled: true,
+    toggleFullFrame() {this.enabled = !this.enabled;},
+    isFullFrame() {return this.enabled;}
+  };
+  const actions = counterModeActions({kiosk, easyMode, shell});
+  assert.equal(actions.openKioskQueue(), 'queue');
+  assert.equal(actions.openKioskTablet(), 'tablet');
+  assert.equal(actions.printKioskQrSign(), 'QR');
+  assert.equal(actions.openHowDoI(), 'help');
+  const states = () => [actions.isKioskLanEnabled(), actions.isEasyMode(), actions.isFullFrame()];
+  assert.deepEqual(states(), [false, false, true]);
+  actions.toggleKioskLan();
+  assert.deepEqual(states(), [true, false, true]);
+  actions.toggleEasyMode();
+  assert.deepEqual(states(), [true, true, true]);
+  actions.toggleFullFrame();
+  assert.deepEqual(states(), [true, true, false]);
 });

@@ -42,14 +42,6 @@ export function initClosingChecklistUI({
 } = {}) {
   if (document.getElementById('closing-checklist-dialog')) return null;
 
-  if (!document.getElementById('closing-checklist-style')) {
-    const css = el('link');
-    css.id = 'closing-checklist-style';
-    css.rel = 'stylesheet';
-    css.href = new URL('./closing-checklist-ui.css', import.meta.url).href;
-    document.head.append(css);
-  }
-
   const dialog = el('dialog', undefined, 'cc-dialog');
   dialog.id = 'closing-checklist-dialog';
   dialog.setAttribute('aria-labelledby', 'cc-title');

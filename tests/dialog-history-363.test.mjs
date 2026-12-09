@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createNavigationHistory, HOME_SCREEN} from '../dist/dialog-history-core.mjs';
+import {counterDialogOpeners} from '../dist/counter-navigation.mjs';
 
 test('3.6.3 Dialog history tracks Customers -> Customer Messages and navigates back cleanly without loops', () => {
   const nav = createNavigationHistory();
@@ -64,7 +65,7 @@ test('3.6.3 Multi-step chain (Store Setup -> Labels & tools -> Make a store labe
   assert.equal(nav.depth(), 0);
 });
 
-test('3.6.3 dialog-history-ui.css stays balanced, offline-safe, and print-safe and counter.mjs wires ca-dialog + notifications-dialog', async () => {
+test('3.6.3 dialog-history-ui.css stays balanced, offline-safe, and print-safe', async () => {
   const css = await readFile(new URL('../dist/dialog-history-ui.css', import.meta.url), 'utf8');
   const opens = (css.match(/\{/g) || []).length;
   const closes = (css.match(/\}/g) || []).length;
@@ -73,9 +74,28 @@ test('3.6.3 dialog-history-ui.css stays balanced, offline-safe, and print-safe a
   assert.ok(css.includes('@media print'), 'dialog-history-ui.css should hide back bar when printing');
   assert.ok(!/https?:\/\//i.test(css), 'dialog-history-ui.css must stay offline-safe');
 
-  const counterSrc = await readFile(new URL('../dist/counter.mjs', import.meta.url), 'utf8');
-  assert.ok(counterSrc.includes('initDialogHistory({'), 'counter.mjs must initialize dialog history');
-  for (const id of ['ca-dialog', 'notifications-dialog', 'cu-dialog', 'manager-dialog', 'register-dialog', 'ms-dialog', 'closing-checklist-dialog', 'shredding-scale-dialog']) {
-    assert.ok(counterSrc.includes(`'${id}':`), `counter.mjs dialog history missing opener for ${id}`);
+});
+
+test('Back reopens each counter task through its matching action, including legacy dialog IDs', () => {
+  const destinations = {
+    openCustomers: ['ca-dialog'],
+    openCustomerMessages: ['notifications-dialog'],
+    openUtilities: ['cu-dialog'],
+    openOwnerSettings: ['manager-dialog'],
+    openRegister: ['register-dialog'],
+    openMailboxes: ['ms-dialog'],
+    openClosingChecklist: ['closing-checklist-dialog'],
+    openShreddingScale: ['shredding-scale-dialog'],
+    openMailExtras: ['me-dialog','mail-services-extras-dialog'],
+    openPostageBalance: ['pb-dialog','postage-balance-dialog'],
+    openImportedLabels: ['il-dialog','imported-labels-dialog'],
+    openCustomerImport: ['ci-dialog','customer-import-dialog'],
+    openReports: ['reports-hub-dialog'],
+    openShipmentReports: ['reports-dialog']
+  };
+  const actions = Object.fromEntries(Object.keys(destinations).map(name => [name, () => name]));
+  const openers = counterDialogOpeners(actions);
+  for (const [name, ids] of Object.entries(destinations)) {
+    for (const id of ids) assert.equal(openers[id](), name, id);
   }
 });

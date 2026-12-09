@@ -1,5 +1,6 @@
 // ToughShip 3.0 Global Hardware Barcode Wedge & Scan-Anything Router
 import {classifyBarcode} from './scan-router-core.mjs';
+import {privateViewCurrent, privateViewIdentity} from './private-view-scope.mjs';
 
 function isEditableTarget(target) {
   if (!(target instanceof Element)) return false;
@@ -9,6 +10,7 @@ function isEditableTarget(target) {
 
 export function initScanRouter({
   api,
+  getContext,
   openShipmentHub,
   openRegister,
   openMailboxes,
@@ -92,6 +94,9 @@ export function initScanRouter({
   async function routeScan(rawValue) {
     const info = classifyBarcode(rawValue);
     if (info.kind === 'unknown' && !info.normalized) return;
+    const identity = privateViewIdentity(getContext?.()?.state);
+    const current = () => !getContext || privateViewCurrent(getContext()?.state, identity, {capability: 'counter'});
+    if (!current()) return;
 
     bar.hidden = true;
     input.value = '';
@@ -103,6 +108,7 @@ export function initScanRouter({
         const res = await api?.('/api/search/fast?q=' + encodeURIComponent(info.normalized), undefined, 'GET');
         fastMatches = Array.isArray(res?.results) ? res.results : [];
       } catch { /* fallback cleanly */ }
+      if (!current()) return;
 
       const existing = fastMatches.find(r => r.kind === 'shipment' || r.kind === 'intake');
       if (existing) {
@@ -144,22 +150,33 @@ export function initScanRouter({
     }
 
     if (info.kind === 'retail') {
-      // First check if this barcode belongs to a saved box size preset
-      try {
-        const boxRes = await api?.('/api/counter/presets/barcode?value=' + encodeURIComponent(info.normalized), undefined, 'GET');
-        if (boxRes?.preset) {
-          applyBoxPreset?.(boxRes.preset);
-          showToast('Saved Box Preset Applied', `${boxRes.preset.name || info.normalized} loaded into Ship box dimensions.`);
-          announce?.(`Applied box preset ${boxRes.preset.name || info.normalized}.`);
+      // A box preset belongs to the shipment. Never change a hidden shipment
+      // from the register or treat a failed box application as a retail scan.
+      if (!document.querySelector('dialog[open]') && applyBoxPreset) {
+        let preset;
+        try {
+          const result = await api?.('/api/counter/presets/barcode?value=' + encodeURIComponent(info.normalized), undefined, 'GET');
+          preset = result?.preset;
+        } catch { /* Unmatched codes still open the register for lookup. */ }
+        if (!current() || document.querySelector('dialog[open]')) return;
+        if (preset) {
+          try {
+            const message = applyBoxPreset(preset);
+            showToast('Box 1 size applied', message);
+            announce?.(message);
+          } catch (error) {
+            showToast('Check Box 1', error.message);
+            announce?.(error.message);
+          }
           return;
         }
-      } catch { /* not a box preset -> route to register */ }
+      }
 
-      showToast(info.label, `Routing ${info.normalized} to Register cart.`, [
+      showToast(info.label, `Opening Register for ${info.normalized}.`, [
         {label: 'Search Shipment Hub', onClick: () => openShipmentHub?.({search: info.normalized})},
       ]);
       openRegister?.({scanCode: info.normalized});
-      announce?.(`Scanned ${info.normalized} to Register.`);
+      announce?.(`Opening Register for ${info.normalized}.`);
       return;
     }
 

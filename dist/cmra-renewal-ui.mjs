@@ -17,11 +17,6 @@ function money(cents) {
 export function initCmraRenewalUI({api, getContext, openManager, announce} = {}) {
   if (document.getElementById('cmra-renewal-dialog')) return null;
 
-  const css = el('link');
-  css.rel = 'stylesheet';
-  css.href = new URL('./cmra-renewal-ui.css', import.meta.url).href;
-  document.head.append(css);
-
   const dialog = el('dialog');
   dialog.id = 'cmra-renewal-dialog';
   dialog.setAttribute('aria-labelledby', 'cr-title');
