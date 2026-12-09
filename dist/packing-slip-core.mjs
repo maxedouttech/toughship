@@ -1,13 +1,5 @@
+import {escapeHtml} from './print-text.mjs';
 import {calculateBoxDimWeight} from './dim-weight-core.mjs';
-
-function escapeHtml(value){
-  return String(value??'')
-    .replaceAll('&','&amp;')
-    .replaceAll('<','&lt;')
-    .replaceAll('>','&gt;')
-    .replaceAll('"','&quot;')
-    .replaceAll("'",'&#39;');
-}
 
 export function renderPackingBenchSlipHtml({businessName='ToughShip',recipient={},packages=[],packingLines=[],serviceName='',notes='',createdAt=Date.now()}={}){
   const stamp=new Date(createdAt).toLocaleString();

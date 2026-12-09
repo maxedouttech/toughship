@@ -1,11 +1,4 @@
-function escapeHtml(value){
-  return String(value??'')
-    .replaceAll('&','&amp;')
-    .replaceAll('<','&lt;')
-    .replaceAll('>','&gt;')
-    .replaceAll('"','&quot;')
-    .replaceAll("'",'&#39;');
-}
+import {escapeHtml} from './print-text.mjs';
 
 function money(cents){
   const n=Number.isSafeInteger(cents)?cents:0;

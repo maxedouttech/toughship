@@ -1,15 +1,8 @@
+import {escapeHtml} from './print-text.mjs';
+
 const VALID_CARRIERS=Object.freeze(['ups','fedex','usps','dhl']);
 const CARRIER_LABELS=Object.freeze({ups:'UPS',fedex:'FedEx',usps:'USPS',dhl:'DHL Express'});
 export const MAX_BATCH_DROPOFF_BOXES=25;
-
-function escapeHtml(value){
-  return String(value??'')
-    .replaceAll('&','&amp;')
-    .replaceAll('<','&lt;')
-    .replaceAll('>','&gt;')
-    .replaceAll('"','&quot;')
-    .replaceAll("'",'&#39;');
-}
 
 /** Groups scanned mixed-carrier drop-offs into canonical per-carrier payloads. */
 export function groupBatchDropoffs(items=[]){
