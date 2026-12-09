@@ -21,6 +21,68 @@ export async function permissionFixture(){let tick=Date.now();const storage=awai
 async function financialFixture(){const f=await permissionFixture();await f.policy();const session=await f.sign(f.counter),register=await createRegisterStore({memory:true,now:f.now});await register.configure(own({expectedRevision:0,taxRules:Object.fromEntries(['products','packing','services','postage'].map(k=>[k,{exempt:true}]))}));const item={id:randomUUID(),name:'Synthetic Item',category:'products',unitPriceCents:1000,unitCostCents:77,trackStock:true,stockQuantity:10,reorderPoint:0,active:true};await register.saveCatalog(own({expectedRevision:0,items:[item]}));let cart=await register.createCart(own({}),session);cart=await register.addItem(cart.id,own({expectedRevision:cart.revision,itemId:item.id,quantity:2}),session);return {...f,session,register,item,cart};}
 const discount=f=>own({expectedRevision:f.cart.revision,unitDiscountCents:100,reason:'Synthetic reviewed discount'});
 
+test('disconnected registers reject reads synchronously and writes through the payment promise', async () => {
+  const {register, session, cart} = await financialFixture();
+  const before = register.read();
+  session.stationAuthorizationCheckNow = () => false;
+  assert.throws(() => register.cart(cart.id, session), {code: 'STATION_REVOKED'});
+  assert.throws(() => register.report({}, session), {code: 'STATION_REVOKED'});
+  const payment = register.pay(cart.id, own({expectedRevision: cart.revision, tenderedCents: 2000}), session);
+  await assert.rejects(payment, {code: 'STATION_REVOKED'});
+  assert.deepEqual(register.read(), before);
+});
+
+test('provider reconciliation requires owner authority only for recovery and keeps the original rejection', async () => {
+  const {register, cart} = await financialFixture();
+  const before = register.read();
+  const denied = new Error('Access revoked before payment reconciliation');
+  const requests = [];
+  const session = {
+    counterPermissionCheckNow(permission) {
+      requests.push(permission);
+      throw denied;
+    }
+  };
+  for (const reconcile of [register.reconcileSquare, register.reconcileStripe]) {
+    const attemptId = randomUUID();
+    await assert.rejects(reconcile(cart.id, attemptId, {}, session), error => error === denied);
+    await assert.rejects(reconcile(cart.id, attemptId, {}, session, {recover: true}), error => error === denied);
+  }
+  assert.deepEqual(requests, ['counter', 'owner', 'counter', 'owner']);
+  assert.deepEqual(register.read(), before);
+});
+
+test('opening, closing and settling a drawer recheck permissions on retries and retain the station', async () => {
+  const f = await financialFixture();
+  const {register} = f;
+  const lead = Object.assign(await f.sign(f.lead), {
+    stationId: SECONDARY_STATION_ID, stationName: 'Back counter', sharedStore: true
+  });
+  const clerk = Object.assign(f.session, {
+    stationId: lead.stationId, stationName: lead.stationName, sharedStore: true
+  });
+  const opening = own({openingCashCents: 2500});
+  const shift = await register.openTill(opening, lead);
+  const closing = own({shiftId: shift.id, countedCashCents: 2500});
+  const close = await register.closeTill(closing, lead);
+  const count = own({openingCashCents: 2500, countedCashCents: 2500});
+  const {settle} = register;
+  const settlement = await settle(count, lead);
+  const saved = register.read();
+  assert.equal(settlement.differenceCents, 0);
+  for (const [save, request, result] of [
+    [register.openTill, opening, shift],
+    [register.closeTill, closing, close],
+    [settle, count, settlement]
+  ]) {
+    assert.equal(result.stationId, SECONDARY_STATION_ID);
+    assert.equal(result.actor.staffId, f.lead.id);
+    await assert.rejects(save(request, clerk), {code: 'STAFF_PERMISSION_DENIED'});
+    assert.deepEqual(await save(request, lead), result);
+  }
+  assert.deepEqual(register.read(), saved);
+});
+
 test('drawer cash uses the signed-in employee and register on new movements and retries', async () => {
   const f = await financialFixture();
   const front = {stationId: PRIMARY_STATION_ID, stationName: 'Front counter', sharedStore: true};
