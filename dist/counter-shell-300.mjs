@@ -104,7 +104,7 @@ export function initCounterShell300({
     const staff = getContext?.()?.state?.staff;
     if (id !== 'analytics' && !staffNavigationAllows(staff, 'counter')) return;
     cancelPendingWorkspace();
-    if (moreMenu) moreMenu.hidden = true;
+    closeMoreMenu();
     if (id === 'ship') {
       closeOtherWorkspaces([]);
       document.getElementById('package')?.scrollIntoView({block: 'start'});
@@ -131,7 +131,7 @@ export function initCounterShell300({
     }
     if (id === 'mailboxes') {
       closeOtherWorkspaces(['ms-dialog']);
-      if (typeof openMailboxes === 'function') openMailboxes();
+      if (typeof openMailboxes === 'function') openMailboxes({tab: 'mailboxes'});
       else document.getElementById('station-mailboxes')?.click();
       return;
     }
@@ -205,7 +205,26 @@ export function initCounterShell300({
   const moreMenu = el('div');
   moreMenu.id = 'ss3-more-menu';
   moreMenu.setAttribute('role', 'menu');
+  moreMenu.setAttribute('aria-labelledby', moreBtn.id);
+  moreBtn.setAttribute('aria-controls', moreMenu.id);
   moreMenu.hidden = true;
+
+  function closeMoreMenu(returnFocus = false) {
+    moreMenu.hidden = true;
+    moreBtn.setAttribute('aria-expanded', 'false');
+    if (returnFocus) moreBtn.focus({preventScroll: true});
+  }
+
+  function menuItems() {
+    return [...moreMenu.querySelectorAll('[role="menuitem"]:enabled')].filter(item => item.getClientRects().length);
+  }
+
+  function openMoreMenu(index = 0) {
+    moreMenu.hidden = false;
+    moreBtn.setAttribute('aria-expanded', 'true');
+    moreMenu.scrollTop = 0;
+    menuItems().at(index)?.focus();
+  }
 
   function addMenuItem(iconName, label, description, onClick) {
     const item = el('button', undefined, 'ss3-more-item');
@@ -215,8 +234,7 @@ export function initCounterShell300({
     txt.append(el('strong', label), el('small', description));
     item.append(icon(iconName, 20), txt);
     item.addEventListener('click', () => {
-      moreMenu.hidden = true;
-      moreBtn.setAttribute('aria-expanded', 'false');
+      closeMoreMenu(true);
       onClick?.();
     });
     moreMenu.append(item);
@@ -249,12 +267,12 @@ export function initCounterShell300({
   allToolsBtn.type = 'button';
   allToolsBtn.setAttribute('role', 'menuitem');
   allToolsBtn.addEventListener('click', () => {
-    moreMenu.hidden = true;
-    moreBtn.setAttribute('aria-expanded', 'false');
+    closeMoreMenu();
     const toolsDetails = document.getElementById('fast-more-tools');
     if (toolsDetails) {
       toolsDetails.open = true;
-      document.getElementById('cs-tools-filter')?.focus({preventScroll: true});
+      toolsDetails.scrollIntoView({block: 'center'});
+      document.getElementById('cs-tools-filter')?.focus();
     }
   });
   moreFooter.append(layoutBtn, allToolsBtn);
@@ -267,16 +285,34 @@ export function initCounterShell300({
 
   moreBtn.addEventListener('click', event => {
     event.stopPropagation();
-    const opening = moreMenu.hidden;
-    moreMenu.hidden = !opening;
-    moreBtn.setAttribute('aria-expanded', String(opening));
+    if (moreMenu.hidden) openMoreMenu();
+    else closeMoreMenu();
+  });
+
+  moreWrap.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const key = event.key;
+    if (key === 'Escape' && !moreMenu.hidden) {
+      event.preventDefault();
+      event.stopPropagation();
+      closeMoreMenu(true);
+    } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key)) {
+      event.preventDefault();
+      const last = key === 'End' || key === 'ArrowUp';
+      if (moreMenu.hidden) return openMoreMenu(last ? -1 : 0);
+      const items = menuItems();
+      const index = items.indexOf(document.activeElement);
+      const next = (index + (last ? -1 : 1) + items.length) % items.length;
+      items[key === 'Home' ? 0 : key === 'End' ? items.length - 1 : next]?.focus();
+    }
+  });
+
+  moreWrap.addEventListener('focusout', event => {
+    if (event.relatedTarget && !moreWrap.contains(event.relatedTarget)) closeMoreMenu();
   });
 
   document.addEventListener('click', event => {
-    if (!moreMenu.hidden && !moreWrap.contains(event.target)) {
-      moreMenu.hidden = true;
-      moreBtn.setAttribute('aria-expanded', 'false');
-    }
+    if (!moreMenu.hidden && !moreWrap.contains(event.target)) closeMoreMenu();
   });
 
   moreWrap.append(moreBtn, moreMenu);
@@ -286,6 +322,10 @@ export function initCounterShell300({
   const topbar = document.getElementById('counter-shell-topbar') || document.querySelector('header.topbar');
   if (topbar) topbar.before(dock);
   else document.body.prepend(dock);
+  // Dock height changes with employee permissions, text size and available width.
+  new ResizeObserver(() => {
+    document.body.style.setProperty('--ss3-dock-offset', dock.offsetHeight + 'px');
+  }).observe(dock);
   reflectStaffPolicy(getContext?.()?.state);
   applyFullFrame();
 
@@ -332,6 +372,7 @@ export function initCounterShell300({
   function updateBadges() {
     const state = getContext?.()?.state;
     const staff = state?.staff;
+    kioskBtn.dataset.staffHidden = String(!staffNavigationAllows(staff, 'counter'));
     quickServices.dataset.staffHidden = String(!staffNavigationAllows(staff, 'counter'));
     salesReports.dataset.staffHidden = String(!staffNavigationAllows(staff, 'reports'));
     const regBadge = badges.get('register');

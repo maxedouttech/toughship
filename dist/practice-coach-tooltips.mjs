@@ -265,10 +265,10 @@ function resolveScenarioHint({ progress, openDialog }) {
     return null;
   }
 
-  // 3. Main Counter (no blocking modal open)
-  if (openDialog) return null;
+  // Leave a completed lesson's instructions visible until the trainee leaves it.
+  if (openDialog || complete) return null;
 
-  if (active && !complete) {
+  if (active) {
     const openBtn = document.getElementById('practice-lesson-open');
     if (isVisible(openBtn)) {
       return {

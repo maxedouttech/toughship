@@ -70,6 +70,7 @@ export function initCarrierAuditUI({api, getContext, openManager, announce} = {}
 
   fileRow.append(fileLabel, sampleBtn, runBtn, printBtn, csvBtn);
   const csvArea = el('textarea');
+  csvArea.setAttribute('aria-label', 'Carrier billing CSV rows');
   csvArea.placeholder = 'Upload a weekly UPS/FedEx billing CSV file above, or paste CSV rows here…';
   const statusEl = el('p', 'Requires Owner PIN. Matches carrier billed charges against your saved ToughShip shipments to catch DIM weight re-bills and surcharges.');
   uploadBox.append(fileRow, csvArea, statusEl);

@@ -7,7 +7,7 @@ async page=>{
  context.__setupGuideSafety={passed:0,checks,errors,blocked};page.setDefaultTimeout(10000);await protect(context);
  try{
   for(const kind of ['legacy','client','blocked']){
-   const node=fixture.nodes.find(node=>node.kind===kind),c=await context.browser().newContext({viewport:{width:1366,height:900}});others.push(c);await protect(c);const p=await c.newPage();await p.goto(node.origin+'/');await p.locator('#station-register').waitFor();await p.waitForTimeout(350);
+   const node=fixture.nodes.find(node=>node.kind===kind),c=await context.browser().newContext({viewport:{width:1366,height:900}});others.push(c);await protect(c);const p=await c.newPage();await p.goto(node.origin+'/');await p.waitForFunction(async()=>!!(await import('/connected.mjs')).getContext().state);await p.waitForTimeout(350);
    const initial=(await request(p,'/api/qa-setup-guide/status')).body,status=(await request(p,'/api/setup-guide/status')).body;
    ok(status.autoOpen===false,'The '+kind+' profile does not automatically start a new-store setup');
    ok(!await p.locator('#setup-guide-dialog').isVisible(),'The '+kind+' counter is not interrupted by the guide');

@@ -83,6 +83,7 @@ export function initCustomsInvoiceUI({ getContext = () => ({}), announce } = {})
   hsBox.append(el('h3', '1. Search HS Tariff Codes'));
   const hsSearch = el('input');
   hsSearch.id = 'ci-hs-search';
+  hsSearch.setAttribute('aria-label', 'Search HS tariff codes by item');
   hsSearch.type = 'search';
   hsSearch.placeholder = 'Type item (e.g. sneakers, laptop, t-shirt, coffee, vitamins, watch)…';
   const hsResults = el('div', undefined, 'ci-hs-results');

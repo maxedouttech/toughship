@@ -70,6 +70,7 @@ async page=>{
 
   await page.locator('#staff-entry-person').selectOption(f.people[0].id);await page.locator('#staff-entry-pin').fill(f.people[0].pin);await page.locator('#staff-entry-submit').click();await page.locator('#staff-entry-dialog').waitFor({state:'hidden'});
   await api('/api/unlock',{pin:f.ownerPin});await refresh();const originalOwner=await api('/api/owner-security/status');
+  await api('/api/register/till/open',{requestId:crypto.randomUUID(),openingCashCents:0,note:'Synthetic opening count for recovery checks'});
   let cart=await api('/api/register/carts',{requestId:crypto.randomUUID()});cart=await api('/api/register/carts/'+cart.id+'/lines',{requestId:crypto.randomUUID(),expectedRevision:cart.revision,itemId:f.items[1].id,quantity:1});
   const snapshot=async()=>{const value={cart:await api('/api/register/carts/'+cart.id),catalog:(await api('/api/register/catalog?costs=1')).items,sales:(await api('/api/register/sales')).sales,till:await api('/api/register/till'),people:(await api('/api/staff/admin')).people};if(!Array.isArray(value.cart?.lines)||!Array.isArray(value.catalog)||!Array.isArray(value.sales)||!Array.isArray(value.people))throw Error('Complete original financial and staff projections required');return value;};
   const original=await snapshot();await page.evaluate(async cartId=>await(await import('/register-ui.mjs')).openRegister({cartId}),cart.id);await page.locator('#register-cash-received').waitFor();await page.locator('#register-cash-received').fill('25.00');
@@ -84,7 +85,7 @@ async page=>{
   ok(JSON.stringify(originalOwner)===JSON.stringify(afterOwner),'The original owner PIN still works and every owner credential, recovery and audit projection is unchanged after entry, cancellation and rejected recovery.');
   const final=await snapshot();
   ok(JSON.stringify(original)===JSON.stringify(final)&&await page.locator('#register-cash-received').inputValue()==='25.00','All recovery paths preserve exact original cart, inventory, staff, saved sales, drawer and unsaved cash-entry data.');
-  await page.locator('#register-dialog > .dialog-heading .close-button').click();await page.locator('#register-dialog').waitFor({state:'hidden'});await page.locator('#station-register').click();await page.locator('#register-cash-received').waitFor();
+  await page.locator('#register-dialog > .dialog-heading .close-button').click();await page.locator('#register-dialog').waitFor({state:'hidden'});await page.locator('#ss3-workspace-dock [data-ss3-workspace="register"]').click();await page.locator('#register-cash-received').waitFor();
   ok(await line.count()===1&&await page.locator('#register-cash-received').inputValue()==='25.00'&&JSON.stringify(await api('/api/register/carts/'+cart.id))===JSON.stringify(original.cart),'Ordinary register Close and its real counter entry recover the same unpaid sale and unsent cash typing after the whole recovery workflow.');
   ok(result.errors.length===0&&result.blocked.length===0&&ownerPosts.filter(path=>path==='/api/owner-security/recover').length===1,'The focused workflow has no uncaught script error, external request or duplicate recovery submission.');
   await page.screenshot({path:'output/playwright/'+f.label+'-final.png'});

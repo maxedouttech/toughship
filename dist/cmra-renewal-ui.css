@@ -92,6 +92,19 @@
   }
   #cmra-renewal-dialog .cr-kpi.is-danger strong { color: #b91c1c; }
   #cmra-renewal-dialog .cr-kpi.is-ok strong { color: #047857; }
+
+  html[data-counter-theme="dark"] #cmra-renewal-dialog .cr-sheet,
+  html[data-counter-theme="dark"] #cmra-renewal-dialog .cr-kpi span {
+    color: #e4f0f1;
+  }
+  html[data-counter-theme="dark"] #cmra-renewal-dialog .cr-table {
+    background: #182f36;
+  }
+  html[data-counter-theme="dark"] #cmra-renewal-dialog .cr-table th {
+    background: #25434a;
+  }
+  html[data-counter-theme="dark"] #cmra-renewal-dialog .cr-kpi.is-danger strong { color: #ffbdb4; }
+  html[data-counter-theme="dark"] #cmra-renewal-dialog .cr-kpi.is-ok strong { color: #8ee6c1; }
 }
 
 /* Shared screen + print report table */

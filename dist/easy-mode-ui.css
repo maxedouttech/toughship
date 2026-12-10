@@ -271,6 +271,8 @@
   }
 
   @media (max-width: 600px) {
+    #ss3-next-step-bar { flex-direction: column; align-items: stretch; }
+    #ss3-next-step-bar .ns3-left { flex: auto; overflow-wrap: anywhere; }
     #ss3-quickstart .qs3-grid { grid-template-columns: 1fr; }
     #ss3-how-do-i-dialog .hdi-card { flex-direction: column; align-items: stretch; }
   }

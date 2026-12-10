@@ -35,6 +35,20 @@
     padding-bottom: 6px;
   }
 
+  html body.counter-station.ss3-unified-nav a.skip {
+    background: #155852;
+    color: #fff;
+    z-index: 1100;
+  }
+  body.ss3-unified-nav #package {
+    scroll-margin-top: calc(var(--ss3-dock-offset, 56px) + 12px);
+  }
+  @media (min-width: 1301px) and (min-height: 821px) {
+    body.ss3-unified-nav #package {
+      scroll-margin-top: calc(var(--ss3-dock-offset, 56px) + var(--cs-header-height, 155px) + 12px);
+    }
+  }
+
   #ss3-workspace-dock {
     position: sticky;
     top: 0;
@@ -172,16 +186,17 @@
   }
 
   /* Calm "More Tools" Popover Menu for Owner / Back-Office Tools */
-  .ss3-more-wrap {
-    position: relative;
-  }
-
   #ss3-more-menu {
     position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
+    top: calc(100% + 3px);
+    right: 12px;
     z-index: 1100;
-    width: min(340px, calc(100vw - 24px));
+    width: min(414px, 100% - 24px);
+    max-height: calc(100dvh - var(--ss3-dock-offset, 100px) - 14px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    grid-template-columns: minmax(0, 1fr);
+    box-sizing: border-box;
     padding: 10px;
     border-radius: 14px;
     background: var(--ui-surface, #ffffff);
@@ -220,7 +235,7 @@
     min-height: 48px;
   }
 
-  #ss3-more-menu .ss3-more-item:hover {
+  #ss3-more-menu .ss3-more-item:is(:hover, :focus-visible) {
     background: var(--ui-bg, #f1f5f9);
     border-color: var(--ui-border, #cbd5e1);
   }
@@ -252,6 +267,7 @@
 
   #ss3-more-menu .ss3-more-pill {
     flex: 1;
+    min-width: 0;
     min-height: 36px;
     padding: 6px 10px;
     border-radius: 9px;
@@ -261,7 +277,7 @@
     font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
-    white-space: nowrap;
+    white-space: normal;
   }
 
   #ss3-more-menu .ss3-more-pill:hover {
@@ -432,12 +448,18 @@
 
   #ss3-scan-bar input {
     flex: 1;
+    min-width: 0;
     min-height: 46px;
     margin: 0;
     font-size: 15px;
     font-family: Consolas, 'Courier New', monospace;
   }
 
+  @media (max-width: 540px) {
+    #ss3-scan-bar form { display: grid; grid-template-columns: 1fr 1fr; }
+    #ss3-scan-bar input { grid-column: 1 / -1; width: 100%; }
+    #ss3-scan-bar .ss3-scan-meta { flex-wrap: wrap; gap: 6px; overflow-wrap: anywhere; }
+  }
   #ss3-scan-bar .ss3-scan-meta {
     margin: 8px 0 0;
     font-size: 12.5px;
@@ -493,13 +515,127 @@
     cursor: pointer;
   }
 
-  @media (max-width: 980px) {
+  /* Keep the store header clear of the sticky task bar. On short screens
+     only the task bar stays in view, leaving space for the actual form. */
+  body.ss3-unified-nav #counter-shell-topbar {
+    top: var(--ss3-dock-offset, 56px);
+  }
+  body.ss3-unified-nav #counter-shell-topbar .cs-tools {
+    flex-shrink: 0;
+  }
+  body.ss3-unified-nav #counter-shell-topbar #cmd-palette-open {
+    flex-shrink: 0;
+  }
+  @media (max-height: 820px), (max-width: 1300px) {
+    body.ss3-unified-nav #counter-shell-topbar {
+      position: relative;
+      top: auto;
+    }
+  }
+  @media (min-width: 800px) and (max-width: 1399px) {
+    body.ss3-unified-nav #counter-shell-topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 6px 16px;
+      padding: 8px 18px;
+    }
+    body.ss3-unified-nav #counter-shell-topbar .cs-masthead { display: contents; }
+    body.ss3-unified-nav #counter-shell-topbar .cs-utilities {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-content: space-between;
+      width: 100%;
+    }
+    body.ss3-unified-nav #counter-shell-topbar .cs-toolbar-band {
+      grid-row: 1;
+      grid-column: 2;
+      background: transparent;
+      border: 0;
+    }
+    body.ss3-unified-nav #counter-shell-topbar .cs-toolbar { padding: 0; }
+    body.ss3-unified-nav #counter-shell-topbar .cs-brand-area { gap: 2px; }
+    body.ss3-unified-nav #counter-shell-topbar .sg-identity { flex: 1; justify-content: space-between; }
+    body.ss3-unified-nav #counter-shell-topbar #cmd-palette-open kbd { display: none; }
+  }
+  @media (min-width: 431px) and (max-width: 799px) {
+    body.ss3-unified-nav #counter-shell-topbar .cs-utilities {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+    }
+    body.ss3-unified-nav #counter-shell-topbar .sg-identity {
+      grid-row: 1;
+      grid-column: 1 / -1;
+      justify-content: space-between;
+    }
+  }
+  @media (max-width: 1320px) {
     #ss3-workspace-dock {
       padding: 6px 10px;
+    }
+    html body.counter-station.cs-shell #ss3-workspace-dock :is(.ss3-tab-btn, .ss3-tool-btn) {
+      padding-inline: 7px;
     }
     #ss3-workspace-dock kbd {
       display: none;
     }
+  }
+  @media (max-width: 1200px) {
+    #ss3-workspace-dock {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+    }
+    #ss3-workspace-dock .ss3-dock-tools,
+    #ss3-workspace-dock .ss3-dock-tabs {
+      min-width: 0;
+      gap: 4px;
+    }
+    #ss3-workspace-dock .ss3-more-wrap { margin-left: auto; }
+  }
+  @media (max-width: 760px) {
+    #ss3-workspace-dock .ss3-dock-tabs,
+    body.ss3-fullframe-mode .ss3-dialog-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .ss3-dialog-switcher { padding: 5px 8px; }
+    .ss3-dialog-switcher .ss3-ds-tabs { display: contents; }
+    html body.counter-station.cs-shell .ss3-dialog-switcher button,
+    html body.counter-station.cs-shell #ss3-workspace-dock .ss3-tab-btn {
+      min-width: 0;
+      justify-content: center;
+      white-space: normal;
+      line-height: 1.1;
+      padding: 4px !important;
+    }
+  }
+  @media (max-width: 490px) {
+    #ss3-workspace-dock .ss3-tab-btn .ss-icon,
+    .ss3-dialog-switcher .ss-icon { display: none; }
+  }
+  @media (max-width: 620px) {
+    #ss3-workspace-dock .ss3-dock-tools {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    #ss3-workspace-dock .ss3-more-wrap { margin-left: 0; }
+    html body.counter-station.cs-shell #ss3-workspace-dock .ss3-tool-btn {
+      justify-content: center;
+      width: 100%;
+      min-width: 0;
+      white-space: normal;
+      font-size: 13px;
+      padding: 4px;
+    }
+    #ss3-workspace-dock .ss3-tool-btn :is(.ss-icon, .ss3-dot) { display: none; }
+    #ss3-more-menu .ss3-more-item { padding: 7px 6px; }
+    #ss3-more-menu .ss3-more-footer { flex-wrap: wrap; }
+    #ss3-more-menu .ss3-more-pill { flex-basis: 120px; }
+    body.ss3-unified-nav #counter-shell-topbar .sg-actions { grid-template-columns: 1fr 1fr; }
+    body.ss3-unified-nav #counter-shell-topbar #staff-header-clock-action { grid-column: 1 / -1; }
   }
 }
 

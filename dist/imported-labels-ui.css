@@ -2,3 +2,11 @@
 .il-choice[hidden]{display:none}.il-search{display:grid;gap:8px;font-size:18px;font-weight:750;margin-bottom:12px}.il-search input{font:inherit;font-weight:400;padding:12px;min-height:48px;border:1px solid #a2b6ac;border-radius:9px;background:#fff;color:#18332e}
 .il-label-pages .il-choice{display:grid;gap:6px;max-width:100%;text-align:left}
 .il-label-pages .il-choice input{min-width:0;width:100%;font:inherit}
+@media screen {
+  html[data-counter-theme="dark"] #imported-labels-dialog .il-choice,
+  html[data-counter-theme="dark"] .il-dialog .il-choice {
+    background: #182f36;
+    border-color: #88aaa9;
+    color: #e4f0f1;
+  }
+}

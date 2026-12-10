@@ -230,7 +230,7 @@ export function initCommandPalette({
       keywords: 'scan barcode upc sku tracking qr lookup universal scanner',
       shortcut: '/',
       iconName: 'barcode',
-      run: () => openScanBar?.() || clickId('ss3-scan-trigger')()
+      run: () => openScanBar ? openScanBar() : clickId('ss3-scan-trigger')()
     },
     {
       id: 'find-anything',
@@ -297,7 +297,7 @@ export function initCommandPalette({
       keywords: 'kiosk kiosk mode tablet screen self service customer check in open launch ipad',
       shortcut: '',
       iconName: 'eye',
-      run: () => openKioskTablet?.() || window.open('/kiosk.html', 'shipsimple-kiosk', 'noopener')
+      run: () => openKioskTablet ? openKioskTablet() : window.open('/kiosk.html', 'shipsimple-kiosk', 'noopener')
     },
     {
       id: 'kiosk-qr-sign',

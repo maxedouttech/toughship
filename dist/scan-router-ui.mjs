@@ -24,11 +24,12 @@ export function initScanRouter({
   bar.id = 'ss3-scan-bar';
   bar.hidden = true;
   bar.setAttribute('role', 'region');
-  bar.setAttribute('aria-label', 'Scan anything barcode router');
+  bar.setAttribute('aria-label', 'Scan a barcode');
 
   const form = document.createElement('form');
   const input = document.createElement('input');
   input.id = 'ss3-scan-input';
+  input.setAttribute('aria-label', 'Barcode, tracking number, mailbox or receipt');
   input.type = 'text';
   input.autocomplete = 'off';
   input.placeholder = 'Tracking #, SKU, #101, or receipt…';
@@ -36,18 +37,23 @@ export function initScanRouter({
   const goBtn = document.createElement('button');
   goBtn.type = 'submit';
   goBtn.className = 'primary-button';
-  goBtn.textContent = 'Route scan';
+  goBtn.textContent = 'Look up';
 
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.className = 'secondary-button';
   closeBtn.textContent = 'Close';
-  closeBtn.addEventListener('click', () => { bar.hidden = true; });
+  function closeBar() {
+    bar.hidden = true;
+    document.getElementById('ss3-scan-trigger')?.focus({preventScroll: true});
+  }
+  closeBtn.addEventListener('click', closeBar);
 
   const meta = document.createElement('div');
   meta.className = 'ss3-scan-meta';
   const livePreview = document.createElement('span');
-  livePreview.textContent = 'Hardware scanner wedge is armed globally — just pull the trigger anywhere.';
+  const scanHint = 'Scan a barcode or type a number and press Enter.';
+  livePreview.textContent = scanHint;
   const hint = document.createElement('span');
   hint.textContent = 'Press / to open · Esc to close';
   meta.append(livePreview, hint);
@@ -187,7 +193,7 @@ export function initScanRouter({
   input.addEventListener('input', () => {
     const info = classifyBarcode(input.value);
     if (!input.value.trim()) {
-      livePreview.textContent = 'Hardware scanner wedge is armed globally — just pull the trigger anywhere.';
+      livePreview.textContent = scanHint;
     } else {
       livePreview.textContent = `Detected: ${info.label} (${info.normalized})`;
     }
@@ -205,7 +211,7 @@ export function initScanRouter({
 
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !bar.hidden) {
-      bar.hidden = true;
+      closeBar();
       return;
     }
     if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !isEditableTarget(event.target)) {

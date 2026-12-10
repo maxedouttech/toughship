@@ -87,6 +87,28 @@ html:has(#setup-guide-dialog[open]){overflow:hidden}
 .sg-dialog .sg-nav .sg-button:disabled{background:transparent;border-color:transparent;box-shadow:none}
 .sg-dialog[data-step=welcome] .sg-nav .sg-button{min-height:44px;padding-block:7px}
 .sg-dialog[data-step=welcome] .sg-nav ol{gap:4px}
+/* The first register must save its store details before it can leave setup. */
+#setup-guide-dialog:not([data-basics-required=false]) > .dh-back-bar {
+  display: none;
+}
+#setup-guide-dialog .sg-step-body > .sg-button:has(+ .sg-button) {
+  margin: 0 12px 12px 0;
+}
+#setup-guide-dialog #sg-team-setup > .sg-button {
+  margin-bottom: 12px;
+}
+#setup-guide-dialog #sg-finish {
+  min-width: 0;
+  white-space: normal;
+}
+@media(max-width:1120px) {
+  #setup-guide-dialog .sg-columns:has(#sg-team-setup) > .sg-figure {order: 0}
+}
+@media(max-width:760px) {
+  #setup-guide-dialog .sg-step-body > .sg-button:has(+ .sg-button) {margin-right: 0}
+  #setup-guide-dialog .sg-step-body > .sg-button {width: 100%}
+  #setup-guide-dialog[data-step=finish] #sg-finish {flex: 1}
+}
 @media(min-width:1121px) and (min-height:780px){
  .sg-dialog .sg-nav{position:sticky;top:94px;align-self:start;border-radius:0 0 16px 0}
  .sg-dialog[data-step=store] .sg-figure{position:sticky;top:115px}

@@ -5,6 +5,8 @@ async page=>{
  async function openPackages(p) {
   await p.locator('#ss3-workspace-dock [data-ss3-workspace="mailboxes"]').click();
   await p.locator('#ms-dialog').waitFor();
+  await p.locator('#ms-tab-mailboxes').waitFor();
+  await p.locator('#ms-tab-packages').click();
  }
  async function open(p) {
   await openPackages(p);
