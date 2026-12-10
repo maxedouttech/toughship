@@ -1,3 +1,5 @@
+import { linkCurrentRentalPayments, paperworkComplete, leaseStatus } from './mailbox-rental.mjs';
+export { linkCurrentRentalPayments } from './mailbox-rental.mjs';
 import { createMailSourceRecovery } from './mail-source-recovery-ui.mjs';
 import { initPickupBundles } from './mail-pickup-bundle-ui.mjs';
 import { recordConsent, recordSaved, windowScopeCopy } from './record-scope-copy.mjs';
@@ -48,34 +50,6 @@ const CHARGE_STATUS = {
   superseded: 'Replaced by updated charge',
   payment_reversed: 'Payment refunded — payment needed',
 };
-export async function linkCurrentRentalPayments(api, detail, staff) {
-  let linked = false;
-  if (detail?.lease?.status === 'closed' || detail?.lease?.paymentReviewRequired) return false;
-  for (const charge of detail?.charges || []) {
-    if (
-      charge.status !== 'pending' ||
-      !['rental', 'renewal'].includes(charge.kind) ||
-      !Number.isSafeInteger(charge.amountCents) ||
-      charge.amountCents <= 0
-    )
-      continue;
-    const proof = await api(
-      '/api/register/source/mail-services/' + encodeURIComponent(charge.id) + '/payment',
-      undefined,
-      'GET'
-    );
-    if (proof?.paid !== true || proof.requiresReview === true || !/^[a-f0-9-]{36}$/i.test(proof.saleId || ''))
-      continue;
-    // This only links an existing receipt. The service rechecks the exact current
-    // source, amount and unrefunded paid proof before applying a rental period.
-    await api('/api/mail-services/charges/' + encodeURIComponent(charge.id) + '/confirm-payment', {
-      saleId: proof.saleId,
-      staff: typeof staff === 'function' ? staff() : staff,
-    });
-    linked = true;
-  }
-  return linked;
-}
 function requestFor() {
   let previous;
   return (payload) => {
@@ -2059,18 +2033,6 @@ export function initMailServices({
       content.append(actions);
     }
   }
-  function paperworkComplete(lease) {
-    return !!(
-      lease?.agreement?.acknowledged &&
-      lease.agreement.reference &&
-      lease.agreement.date &&
-      lease.identity?.reviewConfirmed &&
-      lease.identity.form1583Reference &&
-      lease.identity.form1583Date &&
-      (lease.identity.primaryNoExpiry || lease.identity.primaryExpiry >= today()) &&
-      (lease.identity.secondaryNoExpiry || lease.identity.secondaryExpiry >= today())
-    );
-  }
   function mailboxCard(record) {
     const article = node('article', undefined, 'ms-record'),
       info = node('div');
@@ -2107,8 +2069,8 @@ export function initMailServices({
     if (manager() && savedLease)
       info.append(
         badge(
-          paperworkComplete(savedLease) ? 'Paperwork review recorded' : 'Paperwork review needed',
-          !paperworkComplete(savedLease)
+          paperworkComplete(savedLease, today()) ? 'Paperwork review recorded' : 'Paperwork review needed',
+          !paperworkComplete(savedLease, today())
         )
       );
     const leaseId = savedLease?.id || record.leaseId;
@@ -2126,16 +2088,6 @@ export function initMailServices({
     if (manager()) article.append(button('Edit mailbox', () => mailboxEditor(record), 'ms-button ms-small'));
     return article;
   }
-  function leaseStatus(lease) {
-    if (lease.status === 'pending_payment') return 'Payment needed';
-    if (lease.status === 'closed') return 'Closed';
-    if (lease.paymentReviewRequired) return 'Payment needs review';
-    return lease.endDate && lease.endDate < today()
-      ? 'Renewal overdue'
-      : lease.endDate === today()
-        ? 'Renewal due today'
-        : 'Active';
-  }
   function leaseCard(record) {
     const article = node('article', undefined, 'ms-record'),
       info = node('div');
@@ -2149,7 +2101,7 @@ export function initMailServices({
             '')
       ),
       badge(
-        leaseStatus(record),
+        leaseStatus(record, today()),
         record.status === 'pending_payment' || (record.status === 'active' && record.endDate <= today())
       )
     );
@@ -2362,7 +2314,7 @@ export function initMailServices({
     );
     section.append(
       badge(
-        leaseStatus(lease),
+        leaseStatus(lease, today()),
         lease.status === 'pending_payment' || (lease.status === 'active' && lease.endDate <= today())
       )
     );
@@ -2420,12 +2372,12 @@ export function initMailServices({
               ? lease.status === 'pending_payment'
                 ? 'Next: collect the rental payment below. The mailbox stays reserved until payment is linked.'
                 : 'Next: collect the renewal payment below. The paid end date changes only after payment.'
-              : manager() && !paperworkComplete(lease)
+              : manager() && !paperworkComplete(lease, today())
                 ? 'Next: finish the agreement and identity paperwork review.'
                 : 'Next renewal due: ' + lease.endDate
       )
     );
-    if (manager() && !paperworkComplete(lease) && lease.status !== 'closed')
+    if (manager() && !paperworkComplete(lease, today()) && lease.status !== 'closed')
       next.append(
         button('Review paperwork', () => {
           const target = document.getElementById('ms-paperwork-review');

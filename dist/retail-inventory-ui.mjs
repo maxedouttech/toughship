@@ -1,3 +1,9 @@
+import {
+  dollars,
+  sourceImportRows,
+  skippedImportLines,
+  inventoryImportConflicts,
+} from './inventory-import-review.mjs';
 import { saveBlob } from './local-file-download.mjs';
 import { itemAvailability } from './item-availability-core.mjs';
 import { recordSaved, windowScopeCopy } from './record-scope-copy.mjs';
@@ -35,7 +41,6 @@ const make = (tag, text, css) => {
   return n;
 };
 const categories = { products: 'Retail products', packing: 'Packing supplies', services: 'Other services' };
-const dollars = (value) => (Number.isSafeInteger(value) ? (value / 100).toFixed(2) : '');
 const requestFor = () => {
   let last;
   return (payload) => {
@@ -2413,26 +2418,6 @@ export function initRetailInventory({
     changed();
   }
 
-  function sourceImportRows(preview) {
-    return (
-      preview.sourceRows ||
-      preview.rows?.map((row) => ({
-        line: row.line,
-        editable: true,
-        fields: {
-          item_name: row.item?.name || '',
-          selling_price: dollars(row.item?.unitPriceCents),
-          barcode: row.item?.barcode || '',
-        },
-      })) ||
-      []
-    );
-  }
-  function skippedImportLines(preview) {
-    return sourceImportRows(preview)
-      .filter((row) => row.removed)
-      .map((row) => row.line);
-  }
   async function rebuildImport(preview, { edits = [], removedLines = skippedImportLines(preview) } = {}) {
     if (uncertainSave) throw Error('Check the saved import before starting a new review.');
     const rebuilt = rebuildInventoryCsv(sourceImportRows(preview), { edits, removedLines }),
@@ -2460,29 +2445,7 @@ export function initRetailInventory({
     }
     const latest = await scopedApi('/api/register/catalog?costs=1', undefined, 'GET');
     if (!fresh(seq)) return;
-    const conflicts = [];
-    for (const fields of effective) {
-      const saved = latest.items.find((item) => item.id === fields.item_id);
-      if (!saved) continue;
-      const changes = [];
-      if (
-        fields.stock_quantity !== '' &&
-        /^\d+$/.test(fields.stock_quantity) &&
-        Number(fields.stock_quantity) !== saved.stockQuantity
-      )
-        changes.push(
-          'current stock is ' + saved.stockQuantity + '; this file sets it to ' + fields.stock_quantity
-        );
-      const price = parseMoneyToCents(fields.selling_price || '');
-      if (price !== null && price !== saved.unitPriceCents)
-        changes.push(
-          'current price is ' +
-            formatMoney(saved.unitPriceCents) +
-            '; this file sets it to ' +
-            formatMoney(price)
-        );
-      if (changes.length) conflicts.push(saved.name + ': ' + changes.join('. ') + '.');
-    }
+    const conflicts = inventoryImportConflicts(effective, latest.items);
     const data = await call('/preview', { csv });
     if (!fresh(seq)) return;
     catalog = latest;
