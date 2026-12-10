@@ -1,31 +1,13 @@
-# Security Policy
+# Reporting a security issue
 
-## Security Architecture
+Email the maintainer privately at [max@maxedout.tech](mailto:max@maxedout.tech). Include the ToughShip version and build, the affected feature, what you observed, and the impact on the store. Use made-up names and transactions in examples. Keep customer records, tracking numbers, credentials, PINs and backups out of reports and public issues.
 
-ToughShip Counter ([toughship.io](https://toughship.io)) is built as a **local-first Windows application** with defense-in-depth protections for small-business financial and customer records:
+## How ToughShip handles store data
 
-- **Encrypted at Rest:** Store data, settings, customer accounts, notary records, and claims are stored locally under `%LOCALAPPDATA%\ShipSimple` (preserved for seamless upgrades) and encrypted per Windows user via DPAPI with atomic writes.
-- **No Cloud Telemetry or Hidden Exfiltration:** ToughShip enforces a strict offline Content Security Policy (`default-src 'self'`). External network traffic only occurs for owner-configured integrations (EasyPost, Stripe Terminal, Square Terminal, carrier tracking/SMTP, or opt-in address suggestions).
-- **Session & CSRF Protection:** Mutating endpoints require valid `Origin`, `Cookie`, `X-CSRF-Token`, and `X-ShipSimple-Browser-Release` headers, plus staff/owner PIN authorization where required.
-- **Isolated Walk-In Kiosk Server:** When the owner enables Phone Wi-Fi QR check-in, the customer kiosk runs on a dedicated isolated LAN listener that serves only kiosk check-in routes and returns `404` for every main-app route, exposing zero store records.
-- **Paid-Linked Postage Guards:** New label purchases require an authoritative saved, paid, and unrefunded register source line.
-- **CSV Formula Injection Protection:** Exported spreadsheets sanitize leading formula characters (`=`, `+`, `-`, `@`).
+- **On the register.** The Windows desktop app keeps its main store under `%LOCALAPPDATA%\ShipSimple`. Protected records and saved integration credentials use Windows Data Protection API (DPAPI) under the current Windows user. Network configuration, continuity state and reference data use separate folders. Use the app’s encrypted backup and restore workflow when moving store records to another PC.
+- **In the browser.** The counter serves its interface locally and limits scripts and connections to its own origin. The counter checks the browser session, origin and CSRF token for protected changes. Staff permissions and owner approval apply according to the operation.
+- **On the network.** The local server can contact outside services, including GitHub for software updates, USPS for postage reference updates, and configured shipping, payment or email providers. The optional phone kiosk has a separate LAN listener that accepts walk-in submissions and shows basic store information, including the business name, city and state.
 
----
+## At the store
 
-## Reporting a Vulnerability
-
-If you discover a security issue in ToughShip Counter:
-
-1. **Do not** open a public GitHub issue containing exploit details, live store data, or credentials.
-2. Report it privately via GitHub Security Advisories or directly to the repository maintainer at [maxedouttech/toughship](https://github.com/maxedouttech/toughship).
-3. Include a clear description of the issue, affected version, reproduction steps, and potential impact.
-
----
-
-## Operational Security Reminders for Store Owners
-
-- Use a dedicated Windows user account for the store counter and keep Windows updated.
-- Never share your Owner PIN or carrier/payment API keys.
-- Maintain regular encrypted backups on an external USB drive or cloud-synced folder and store the backup passphrase separately.
-- Never paste production API keys or real customer data into bug reports or public discussions.
+Use a dedicated Windows account and a separate employee PIN for each cashier. Keep the backup passphrase separately from the encrypted backup. Test a restore on a second PC before relying on it for recovery. For installation verification, the [current release](https://github.com/maxedouttech/toughship/releases/latest) lists the downloads, checksums and signing status.

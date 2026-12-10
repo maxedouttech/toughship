@@ -9,7 +9,7 @@ and starting a drawer shift are separate actions.
 Only use tools allowed by your role. Ask the owner or supervisor when a tool
 needs approval; do not borrow another employee's PIN.
 Your owner may choose Standard, Shipping, Retail or Mailboxes shortcuts.
-All tools is always available for the other tools your role permits.
+Open Tools & setup for additional tools your role permits.
 Changing the layout does not change your employee, sale, drawer or permissions.
 
 SELL AN ITEM
@@ -20,9 +20,10 @@ Scroll inside This sale to review every item. Changing a quantity keeps
 your place in the list. The total is shown in Take payment.
 For cash, enter the amount received, check the change, then choose
 Finish cash sale. Pressing Enter in the cash field does not finish the sale.
-For a card payment, choose Stripe Terminal or Square Terminal if this register is paired.
+For cards, choose Pay by card or the button naming the connected provider.
 The customer taps or inserts their card on the reader. Wait for the saved receipt.
-If payment is still waiting, reopen the sale and choose Check payment.
+If payment is waiting, choose Check payment on the active sale. To reopen a
+held card sale, use Unfinished sales > Check card payment.
 If scans were waiting, use Check saved scans and review them before paying.
 If the result is uncertain, check the original sale before taking payment again.
 
@@ -46,18 +47,19 @@ one is waiting. A check does not buy, void, refund or reprint anything.
 review; it does not solve a carrier problem or mark a package collected here.
 
 RECEIVE A RETURN
-Open Returns and choose A shipping label for an attached prepaid label.
+Open Drop-Offs and choose A shipping label for an attached prepaid label.
 Check each package's carrier and tracking, then Receive packages and give
 the store receipt. For a QR/return code, follow the network named in the
 customer's instructions; ToughShip cannot redeem every partner-only code.
-Use Printing & packing charges > Take payment for linked store fees.
+Use Printing & packing charges, choose the fees and select Add fees to sale.
+Choose Add items or take payment to open that same register sale.
 If saved charges do not load, choose Try loading charges again on that return.
 A store receipt is not a carrier scan or a retailer's refund confirmation.
 For a refund of a store sale, find the original in Saved sales and use the
 permitted refund action. Do not create an unrelated negative sale.
 
 CUSTOMER ACCOUNT HISTORY
-Open All tools > Customers & invoices. Choose the right customer's History.
+Open Tools & setup > Customers & invoices. Choose the right customer's History.
 Open an original invoice or receipt to read it. This does not add anything to
 the sale or change your unfinished typing. Dates are already filled in;
 change them only when you need an earlier record.
@@ -96,7 +98,7 @@ unsaved fields and waiting scans do not. The receiving drawer stays local,
 and the employee who finishes the sale is recorded on that payment.
 
 COMPARE SALES
-Open All tools > Reports > Compare completed days.
+Open Tools & setup > Reports > Compare completed days.
 Choose Last 1, 7 or 30 completed days and all registers or one register.
 Choose View comparison after changing either choice. Check the dates shown.
 Today is still in progress and stays in the ordinary sales reports.
@@ -111,7 +113,7 @@ Bills & coins (optional) can add up quantities of bills and coins.
 Use this total only fills Cash counted in this drawer now ($). Review it,
 then choose Save count & end drawer shift. The calculator never saves,
 closes the drawer or moves money. Its quantities are not saved for later.
-All tools contains Store settings, Printers & equipment and other tools.
+Tools & setup contains Store settings, Printers & equipment and other tools.
 Use Help & practice for sample work, not a real payment or hardware test.
 If a scale has no usable reading, use a checked manual weight. If printing
 fails, check this register's printer/stock and the original saved job first.
@@ -119,10 +121,7 @@ Tell the owner about missing equipment, uncertain money/postage, unexpected
 counts or a lost main-PC connection. Do not delete records or start a new store.
 
 CLOSING TOUGHSHIP & SOFTWARE UPDATES
-When your shift is done and all payments, labels and drawer counts are saved,
-simply close the ToughShip window (X). ToughShip automatically shuts down both
-the window and its background server within a few seconds so nothing is left
-running (multi-PC host computers stay active in the system tray automatically
-while serving other registers).
-If an Update badge appears at the top of the screen, let the store owner finish
-current sales and install the 1-click update — all saved records stay intact.
+Save your work and check any pending payment, label or print before closing.
+On a standalone PC, closing the last window normally exits the tray launcher.
+A shared host or a PC set to Keep running in tray can stay on after closing.
+The owner can check Store settings > Staff & equipment > Software updates (OTA).

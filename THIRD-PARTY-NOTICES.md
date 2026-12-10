@@ -1,13 +1,13 @@
-# Third-Party Notices
+# Third-party notices
 
-ToughShip (`toughship.io`) ships with zero external runtime npm dependencies in `package.json`, while bundling a small set of self-contained open-source components locally so the app runs offline with strict Content Security Policy enforcement. Each bundled component retains its original copyright and license in-tree:
+ToughShip’s own code is distributed under the [project license](LICENSE). The application bundles third-party components, data and reference material with their own notices. The links below point to the texts or source records included in this repository.
 
-| Component | Location | License |
-| --- | --- | --- |
-| **Node.js Runtime (Windows builds)** | `runtime/NODE-LICENSE.txt` | MIT / OpenJS Foundation |
-| **PDF.js & Standard Fonts** | `dist/vendor/pdfjs/LICENSE` (`LICENSE_FOXIT`, `LICENSE_LIBERATION`) | Apache-2.0 / GPL-with-font-exception |
-| **@cantoo/pdf-lib & PDF form helpers** (`upng`, `fflate`, `culori`, `html-entities`, `node-html-better-parser`, `tslib`) | `lib/mailbox-forms-vendor/LICENSE*` | MIT / BSD / 0BSD |
-| **Nodemailer (local SMTP transport)** | `lib/notifications-vendor/nodemailer/LICENSE` | MIT-0 |
-| **axe-core (accessibility QA test suite only)** | `tests/qa-vendor/axe-core/LICENSE` | MPL-2.0 |
-
-All ToughShip source code, UI components, geometric counter icons, and documentation are licensed under the [MIT License](LICENSE).
+| Component or material | Notice or source |
+| --- | --- |
+| Node.js and its bundled components, included in Windows downloads | [Node.js license and component notices](runtime/NODE-LICENSE.txt) |
+| PDF.js and its standard fonts | [PDF.js license](dist/vendor/pdfjs/LICENSE), [Foxit font notices](dist/vendor/pdfjs/standard_fonts/LICENSE_FOXIT), [Liberation font terms](dist/vendor/pdfjs/standard_fonts/LICENSE_LIBERATION) |
+| PDF form creation with `@cantoo/pdf-lib`, UPNG and supporting libraries | [Bundled licenses and copyright notices](lib/mailbox-forms-vendor), [dependency manifest](lib/mailbox-forms-vendor/manifest.json) |
+| Nodemailer email transport | [Nodemailer license](lib/notifications-vendor/nodemailer/LICENSE), [source record](lib/notifications-vendor/SOURCE.json) |
+| US and Canadian postal-code lookup data from GeoNames | [Attribution, license and modifications](lib/address-data/NOTICE.txt) |
+| USPS Form 1583 used for mailbox paperwork | [Official source and description of the bundled form](lib/mailbox-forms-assets/SOURCE.md) |
+| axe-core, used in development accessibility tests | [axe-core license](tests/qa-vendor/axe-core/LICENSE), [third-party notices](tests/qa-vendor/axe-core/LICENSE-3RD-PARTY.txt) |

@@ -1,6 +1,6 @@
 # DHL and USPS label creation
 
-This feature creates a real carrier shipment or postage label after the application verifies manager authorization, a fresh quote, and the staff member's explicit confirmation that the customer has paid in Silver. It does not charge Silver. Real carrier billing is separate. Production shipping remains disabled until enabled in manager setup. The functions in these modules are internal server adapters; the calling API must enforce those guards and persist the job before calling them.
+These adapters create billable carrier shipments after live shipping is enabled. The calling API checks the linked paid ToughShip sale and persists the shipment job before requesting postage. A staff-entered receipt number alone cannot authorize the carrier purchase.
 
 No production credentials were available during implementation. Tests use synthetic fixtures and an injected fetch function. They establish request mapping and failure behavior, not live carrier acceptance, billing parity, barcode readability, or physical Zebra ZD421 printing.
 

@@ -34,7 +34,7 @@ Check every register and continuity replica first. If any can operate, join or p
 
 A data backup does not restore local network/continuity profiles or grant cluster authority. Reconnect all registers to one authoritative store before recording transactions. Each physical register still needs its own printers, drawer and equipment checks. Never let an isolated restored copy and an existing store record transactions independently.
 
-On the intended replacement PC, open **All tools → Store settings → Reports & backups → Backups & restore**, then **Restore store records from a backup**. Establish owner and employee access under the store’s recovery policy. Review uncertain payments, purchases and printing with their original providers. Recovery never automatically repeats those external actions.
+On the intended replacement PC, open **Tools & setup → Store settings → Reports & backups → Backups & restore**, then **Restore store records from a backup**. Establish owner and employee access under the store’s recovery policy. Review uncertain payments, purchases and printing with their original providers. Recovery never automatically repeats those external actions.
 
 ## Record the test you actually completed
 

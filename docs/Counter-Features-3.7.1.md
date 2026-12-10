@@ -1,6 +1,6 @@
 # ToughShip v1.0.1 · Windows build 3.7.1
 
-This local demo brings the December counter updates together for a store rehearsal.
+ToughShip v1.0.1 includes the following counter updates. [Windows downloads and release notes](https://github.com/maxedouttech/toughship/releases/tag/v1.0.1)
 
 - **Checkout and receipts.** Split cash-and-check payments have their own amount fields. A cashier can move an unfinished sale to another register and print another copy of the paid receipt from that register’s printer.
 - **Inventory and mailboxes.** Import review shows when a file would change an existing price or quantity. Staff can reopen an older mailbox forwarding request and see which packages are still held.

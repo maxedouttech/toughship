@@ -1,109 +1,80 @@
-TOUGHSHIP v1.0.1 (BUILD 3.7.1) — WINDOWS QUICK START
-https://toughship.io · https://github.com/maxedouttech/toughship · max@maxedout.tech
-Built Like a Tank. Easy as a Tap. (MIT Open Source)
+TOUGHSHIP COUNTER FOR WINDOWS 11
+v1.0.1 (build 3.7.1)
 
-1. Put ToughShip on the PC
-   RECOMMENDED: Run ToughShip-Setup-v1.0.1.exe to install ToughShip Counter
-   with Desktop & Start Menu icons and optional system-tray startup.
-   PORTABLE ZIP: Extract the entire downloaded ZIP into a
-   permanent folder (for example, C:\ToughShip). Open the extracted ShipSimple folder
-   and double-click ToughShip.exe.
-   Use the same Windows account each day. Keep the complete folder; do not run
-   from inside the ZIP.
+1. Open ToughShip
 
-2. Choose the right setup
-   FIRST PC FOR A NEW STORE: choose “Set up our first register”. Enter the
-   store details and shipping return address, then choose the owner PIN.
-   You can add a PNG or JPG logo and check its preview. Choose
-   “Save store & continue” to save the details, PIN and selected logo.
-   Add each employee's name and personal PIN. When those PINs are saved,
-   choose “Continue to sign in”; do not add the same employees again.
-   Sign in with an employee PIN to continue to Prices & tax.
+   Run ToughShip-Setup-v1.0.1.exe and open ToughShip Counter.
+   Using the portable ZIP? Extract the whole ZIP to a permanent folder,
+   open the extracted ShipSimple folder and double-click ToughShip.exe.
+   Use the same Windows account each day.
 
-   ANOTHER PC FOR THE SAME STORE: choose “This PC joins an existing store”.
-   On the main PC, the owner uses Store settings > Staff & equipment >
-   Add or rename registers, then creates a connection file for this PC.
-   On the new PC, use Register setup > Open connection file.
-   Do not create a second independent store. Keep all registers on the same
-   software version. The connection file is private; share it only as needed.
+2. Choose which PC this is
 
-3. Finish the setup guide
-   Check Prices & tax, packing prices and the chosen shipping method.
-   Use carrier websites, or connect an approved automatic shipping account.
-   Save changes in each task. “Done — back to setup” returns to the guide.
-   After the store details and owner PIN are saved, “Finish later” keeps
-   completed steps. Save each form before leaving it. Reopen Setup guide
-   from All tools when you’re ready. Check any remaining equipment tests.
-   Set up backups separately under Store settings > Reports & backups.
+   First register in a new store
+   Choose “Set up our first register”. Enter the store name, return address
+   and contact information. Add your logo if you like. Choose an owner PIN
+   (at least 6 digits) or a passphrase (at least 10 characters).
+   Choose “Save store & continue”. Add each employee and their own PIN.
+   When the saved names appear, choose “Continue to sign in” and sign in
+   with an employee PIN to continue to Prices & tax.
 
-4. Check this register's equipment before serving customers
-   Open All tools > Printers & equipment. Choose this PC's actual Windows
-   printer and correct label size/DPI. Print and inspect a real sample label
-   and receipt, test this cash drawer, and test the scale with a known weight.
-   A paired scale or queued print job does not prove a usable reading or print.
-   Each register keeps its own cash drawer, label printer, and receipt printer; joining does not move them.
-   Carrier labels, including 300-DPI output, need the matching supported
-   carrier connection and printer profile. Test the actual combination.
+   Another register for an existing store
+   On the main PC, open Store settings > Staff & equipment >
+   Add or rename registers. Create a connection file for the new PC.
+   On the new PC, choose “This PC joins an existing store”, then
+   “Open connection file”. Open the file from the main PC. Check the
+   register name and connection before starting a sale.
+   Keep paired registers on the same release and the main PC available.
 
-5. Make the counter familiar
-   Standard is the starting layout. In Store settings, the owner can open
-   Counter workspace and choose Standard, Shipping, Retail or Mailboxes,
-   with optional choices for individual employees. Save workspace choices
-   when finished. This changes shortcuts only; it does not change permissions, sales or drawers.
-   All tools remains available for tools allowed by the employee's role.
+3. Review prices, payments and equipment
 
-6. Use your own employee PIN
-   Check the name shown before taking payment or handling packages.
-   The employee PIN identifies your work; the owner PIN unlocks settings.
-   Time clock is separate: signing in does not clock you in or open a drawer.
-   Ask an authorized supervisor to start the drawer with the cash already in it.
+   In the setup guide, save the store's approved tax choices, markup
+   and fees. Choose how to get shipping prices. Retail products and
+   mailbox rentals can be set up when you need them. To return later,
+   choose Tools & setup > Store settings > Your store > Friendly setup guide.
 
-7. Learn in the separate practice counter
-   Open All tools > Help & practice and start Practice.
-   Check that the practice window says Practice before using sample records.
-   Retail: scan an item, check the cart and tax, then deliberately finish payment.
-   Shipping: check every address, packed weight, size, service and final price.
-   Take the linked payment before buying the label. For a carrier-website
-   shipment, enter the actual carrier price and save the tracking details.
-   Card payments are not connected until configured. Never type customer card
-   numbers into ToughShip.
-   Do not collect or record the same payment twice in another system.
-   In a saved shipment, Carrier updates shows saved tracking checks.
-   Check carrier now asks for a new update; it does not buy or reprint postage.
-   A saved update is the carrier's report, not proof of physical handover here.
+   Open Tools & setup > Printers & equipment. Check a known weight on
+   the scale and scan a barcode. In More > Printers & Cash Drawer,
+   save this PC's printer choices and print a sample label and receipt.
+   Check the paper and test the physical cash drawer. For automatic
+   Zebra shipping labels, also select the printer and confirm its test
+   under Store settings > Shipping > Zebra label printer.
+   Repeat equipment setup on each register.
 
-8. Protect work and records
-   Use Switch employee or Lock register when leaving the counter.
-   Unfinished typing may stay in this window. “Draft saved” confirms a saved
-   draft; sign back in as the original employee to continue eligible drafts.
-   To move a saved sale: resolve waiting scans first, then on the other PC use
-   Register > Unfinished sales > Move here. Unsaved fields do not move with it.
-   If a payment, save or label result is uncertain, check its original result
-   before trying again. Reprint the saved label instead of buying more postage.
-   At drawer close, Bills & coins (optional) can help total the actual cash.
-   Use this total only fills the count field; saving the closing count is separate.
+4. Start a shift and serve a customer
 
-9. Prepare for a real store day
-   Keep the main PC available unless a tested backup arrangement is ready.
-   Make a backup on another drive, keep its password separately, and test
-   recovery on a spare PC. Keep the installer too. Never delete store files
-   to clear space or fix an error. Before updating, finish or reconcile work
-   and make a backup; keep the previous program folder until verified.
+   Sign in with your employee PIN. Check the employee and register names
+   at the top. Choose Clock in if the store tracks hours. If required,
+   have an authorized employee start the cash drawer shift with a count.
 
-10. Closing ToughShip & installing updates
-   CLOSING CLEANLY: Closing the last ToughShip window automatically exits both
-   the app and its background server within a few seconds (nothing is left
-   running in the background). To keep ToughShip running quietly in the system
-   tray instead, right-click the ToughShip tray icon and check
-   "Keep running in tray when window closes" or "Start with Windows". Multi-PC
-   store hosts stay running in the tray automatically while serving other registers.
-   ONE-CLICK UPDATES: ToughShip checks GitHub Releases automatically and shows
-   an Update pill at the top when a new release is available (you can also open
-   More tools > Check for updates, Store setup > Software updates (OTA), or
-   right-click the tray icon > Check for Updates). Clicking Download & Install
-   verifies the SHA-256 checksum, closes ToughShip cleanly, installs the update
-   in place while keeping all store data under %LOCALAPPDATA%\ShipSimple, and
-   reopens ToughShip automatically.
-   This candidate and Help & practice do not prove live cards, carrier account
-   approval, physical printing, scale accuracy or automatic failover.
-   The owner must check those on the actual registers before live use.
+   Ship: Enter both addresses and every box's packed weight and size.
+   Confirm the customer price, take the linked payment, then buy the
+   label using the chosen shipping method. Check the label on every box.
+   Register: Scan an item, check quantity, tax and total, and take one
+   payment. For card payments, use this register's configured terminal.
+   For practice, press Ctrl+K, type practice, and choose Practice / Training Mode.
+
+5. Keep the original sale or shipment
+
+   When stepping away, choose Switch employee or Lock register.
+   For unfinished shipping, wait for “Draft saved” before leaving.
+   To move an eligible saved sale, finish any waiting scans. On the
+   other PC choose Register > Unfinished sales > Move here. If the
+   original shows a pending payment, check it before collecting money.
+
+   To print a receipt again, open Register > Saved sales > Open receipt.
+   Print the existing receipt. For a misprinted label, open the saved
+   shipment and reprint its label after checking the original print job.
+
+6. Back up and update
+
+   Open Store settings > Reports & backups > Backups & restore. Save a
+   backup, set up a second copy on another drive and keep the password
+   separately. Use Test recovery safely and verify on a spare PC before
+   relying on the backup for a failed register.
+   Before an update, finish pending payments and label work and check the
+   backup. Open Store settings > Staff & equipment > Software updates (OTA).
+
+Illustrated daily guide and setup help
+https://github.com/maxedouttech/toughship/blob/main/docs/USER-GUIDE.md
+https://github.com/maxedouttech/toughship/blob/main/docs/SETUP-AND-API-KEYS.md

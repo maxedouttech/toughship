@@ -1,37 +1,25 @@
 # Contributing to ToughShip Counter
 
-Thank you for your interest in improving **ToughShip Counter** ([www.toughship.io](https://www.toughship.io))! This project is built for real independent pack-and-ship counters where reliability, offline safety, and clear UX matter every minute of the day.
+## Set up a development checkout on Windows
 
----
+1. Clone the repository with the line endings expected by release verification.
 
-## Core Engineering Principles
+   ```powershell
+   git clone -c core.autocrlf=false https://github.com/maxedouttech/toughship.git
+   cd toughship
+   ```
 
-1. **Zero External Runtime Dependencies**
-   - `package.json` must keep zero `dependencies`. Use built-in Node.js APIs (`node:http`, `node:crypto`, `node:fs`, `node:sqlite`, `node:test`) and pure browser ES modules (`dist/*.mjs`).
-2. **Strict Offline Content Security Policy (CSP)**
-   - Never reference external CDNs, fonts, scripts, or remote images (`default-src 'self'`, `img-src 'self' data:`).
-   - Never use `URL.createObjectURL` (`blob:`) for rendered images — use `FileReader.readAsDataURL` with strict MIME/byte validation.
-3. **Integer-Cent Money Discipline**
-   - Store and calculate all currency amounts in integer cents. Never use floating-point math for totals, markups, tax, or drawer counts.
-4. **Pure-White Printouts (`@media print`)**
-   - Keep screen-only layout, dark-mode, backdrop, and navigation chrome inside `@media screen`.
-   - Hide interactive dialogs, toolbars, and navigation bars under `@media print` so receipts, thermal labels, manifests, and reports always print cleanly on white paper.
-5. **Icon Integrity**
-   - Every call to `icon(name, size)` or `iconName` in `dist/*.mjs` must reference a valid exported icon in `COUNTER_ICON_NAMES` (`dist/counter-icons.mjs`).
-6. **Backup & Storage Safety**
-   - Financial and core store records stay inside the protected DPAPI store with atomic write/rename semantics.
-   - New non-financial sidecar files must live in an ancillary sibling directory (e.g., `ancillarySibling(...)`) so `lib/backups.mjs` backup validation is never disrupted.
-7. **Privacy & No Real Secrets**
-   - Never commit API keys, Stripe/Square credentials, customer PII, tracking numbers from real shipments, or store backups in code, fixtures, screenshots, or PR descriptions.
+2. Download the Windows x64 Node ZIP specified in the [runtime manifest](runtime/provenance.json). Verify the ZIP’s SHA-256 against the manifest, then copy its `node.exe` into the checkout’s `runtime` folder. Check the executable’s SHA-256 against `nodeSha256` in the [QA policy](tools/qa/policy.json) and the Windows signature against the manifest. These hashes cover different files. The application has no npm runtime dependencies to install.
+3. For browser tests, provision the [pinned QA toolchain](docs/implementation/A05-Reproducible-QA-Toolchain.md). Use the storage-safe launcher below for tests, so sample transactions stay in a disposable store.
 
----
+## Open the app from source
 
-## Local Development Workflow
+On a development PC or a separate Windows user account, run `.\runtime\node.exe server.mjs` from the checkout. Open `http://127.0.0.1:4173` in the browser. Press **Ctrl+C** in that PowerShell window to stop the server. This entry point uses the Windows user's counter data. For practice alongside a real register, use the [separate demo profile](scripts/stripe-demo/README.md).
 
-The app requires Node.js 22 or later. Use the pinned Windows runtime for tests and release checks. A fresh clone needs the runtime specified in [runtime provenance](runtime/provenance.json). Browser tests also require the [QA setup](docs/implementation/A05-Reproducible-QA-Toolchain.md).
+## Run checks
 
 ```powershell
-# Run two tests with disposable store data
+# Run two small test files
 .\runtime\node.exe scripts/test-safety/launch.mjs --test tests/quick-jump-362.test.mjs tests/dialog-history-363.test.mjs
 
 # Run the full Node suite with the same isolation
@@ -44,11 +32,11 @@ The app requires Node.js 22 or later. Use the pinned Windows runtime for tests a
 .\runtime\node.exe scripts/test-safety/launch.mjs tests/square-terminal-browser-run.mjs
 .\runtime\node.exe scripts/test-safety/launch.mjs tests/stripe-demo-register-browser-run.mjs --fixture
 
-# Check the files included in the Windows release
+# Check the checkout's release inputs, runtime and packaged JavaScript syntax
 .\runtime\node.exe scripts/release/preflight-check.mjs
 ```
 
-## Finding the code for a change
+## Find the code for a change
 
 | If you are changing… | Start here |
 | --- | --- |
@@ -81,12 +69,10 @@ The [register engine](lib/register.mjs) authorizes, deduplicates and commits eac
 
 Within the pinned Playwright runner, use `page.context().counterNavigation.open(page, 'register')` to follow the visible navigation and wait for the workspace. For a second register, retain the helper from the original test context and pass the second page. For a controlled test that holds the initial request, pass `{waitForReady: false}` and assert the pending state explicitly. Preserve checks of hidden controls when the test is specifically verifying a permission.
 
----
+## Before opening a pull request
 
-## Pull Request Checklist
-
-- [ ] Code uses zero external npm dependencies and passes `npm run preflight`.
-- [ ] All relevant automated tests pass (and new behavior includes unit tests under `tests/`).
-- [ ] Any UI changes are verified at `1366×768` in both **Light** and **Dark** themes, with readable tap targets and no print regressions.
-- [ ] Mutating HTTP API routes enforce `Origin`, `X-CSRF-Token`, `X-ShipSimple-Browser-Release`, and appropriate staff/owner authorization.
-- [ ] CSV exports sanitize formula prefixes (`=`, `+`, `-`, `@`) to prevent spreadsheet formula injection.
+- Run the relevant tests and release preflight. Include the commands and results in the pull request.
+- Keep the counter’s assets local and use the existing browser modules and [icons](dist/counter-icons.mjs). For UI changes, check the light and dark themes at 1366 × 768. For print changes, preview the actual receipt, label or report at its intended paper size.
+- Keep monetary amounts in integer cents and reuse the register’s rounding rules. For changes to store data, check permissions, backup coverage and behavior on a second register.
+- Keep the origin, session, CSRF and release checks on counter writes. Use the existing CSV helpers for spreadsheet exports.
+- Use fictional customer and employee records in tests, screenshots and pull requests. Send security reports through the [private reporting contact](SECURITY.md).

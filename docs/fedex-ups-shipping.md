@@ -2,7 +2,7 @@
 
 Official specifications checked October 21, 2026: [FedEx Ship API](https://developer.fedex.com/api/en-us/catalog/ship/v1/docs.html), its [current OpenAPI schema](https://developer.fedex.com/wirc/json/api_groups/Ship/Shipment-Resource.json), and the [UPS-owned Shipping specification](https://github.com/UPS-API/api-documentation/blob/main/Shipping.yaml). Authentication uses each carrier's documented client-credentials API, separately from website logins.
 
-These adapters are **billable shipment creation**, separate from the rate adapters. The application must save a job and confirm that the customer paid the displayed amount in Silver before calling `createShipment`. Exactly one create request is made. No automatic retries, fallback purchases, automatic voids, pickups, or POS payments occur inside these modules. A customer reference is correlation information, not a documented carrier idempotency guarantee.
+These adapters are **billable shipment creation**, separate from the rate adapters. ToughShip saves the job and verifies the linked register payment before calling `createShipment`. Exactly one create request is made. No automatic retries, fallback purchases, automatic voids, pickups, or POS payments occur inside these modules. A customer reference is correlation information, not a documented carrier idempotency guarantee.
 
 ## FedEx
 
@@ -18,13 +18,13 @@ Original inline carrier ZPL and PDF bytes are preserved. Tracking/service/date/l
 
 Production host `https://onlinetools.ups.com`, sandbox `https://wwwcie.ups.com`. Create with POST `/api/shipments/v2409/ship`; void with DELETE `/api/shipments/v2409/void/cancel/{ShipmentIdentificationNumber}`. The linked account must have Shipping authorization. The selected service, ship date, full contacts/addresses, custom box, packed dimensions/weight, declared value and package-level signature code are preserved. Reference numbers are package-level for US/US and shipment-level internationally. City/state/postal validation is requested; UPS notes this is not full street validation.
 
-The public specification supports 4 by 6 inch ZPL but provides no 300 DPI selector. This adapter therefore accepts **203 DPI only** and rejects 300 DPI before contacting the carrier. It does not resize barcodes or mislabel 203 DPI output as 300 DPI.
+For a ZPL printer at 203 DPI, the adapter requests native 4 × 6 ZPL. At 300 DPI it requests the carrier’s GIF image and converts the checked black-and-white original for the tested 4 × 6 ZPL queue. Windows image-printing queues also request GIF. [UPS at 300 DPI](UPS-300-DPI.md)
 
 UPS high-value control reports use a separate thermal/HTML format. Declared values of $999 or more are routed to the UPS website during preparation so required handoff paperwork is not silently omitted; the declared value is never lowered to bypass this restriction. Unexpected high-value paperwork returned after creation requires manual reconciliation.
 
 International goods request invoice form `01` with itemized actual values, HS codes, manufacture countries and the actual export purpose. Sender/recipient email contacts are required. DAP and default receiver billing match the selected recipient duty payer; [UPS documents receiver billing when no other duty selection is made](https://es-us.ups.com/us/en/shipping/international-shipping/international-shipping-costs). UPS may recover unpaid recipient charges from the shipper. Paperless enrollment is not assumed; returned invoice PDFs must be reviewed and printed as required. Supplied AES ITNs are refused with a carrier-website fallback because the canonical request does not contain all fields needed for UPS EEI filing; the ITN is never silently dropped.
 
-The shipment identification number and original inline ZPL must be returned. A USD negotiated total is preferred. If UPS returns only its documented published shipment charge, that charge is labeled with a warning; absent/non-USD totals remain unknown, never converted. Void success requires both the general response status and summary status to report success. Refunds are not guaranteed.
+UPS must return the shipment identification number and the original inline label in the requested format. A USD negotiated total is preferred. If UPS returns only its documented published shipment charge, that charge is labeled with a warning; absent/non-USD totals remain unknown, never converted. Void success requires both the general response status and summary status to report success. Refunds are not guaranteed.
 
 ## Failure handling and verification
 

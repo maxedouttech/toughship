@@ -15,10 +15,10 @@ Additional counter PCs can use the same store and follow the active register. Co
 ## One-time owner setup
 
 1. Install the same ShipSimple version on all three PCs. Keep each PC on the same trusted store network. Ask the setup person to reserve their network addresses on the store router so a restart does not change them. Set Windows to keep them awake while the store is open.
-2. Use **Registers & devices** to connect the two registers. Give them useful names such as **Front counter** and **Packing counter**. Test each register's own Zebra and cash drawer.
-3. On the separate, unused backup PC, open **Set up Store Backup Device.cmd**. Choose an owner PIN. This PC must have no existing store business records; ShipSimple refuses to turn a working register into the backup device.
+2. Use **Store settings → Staff & equipment → Add or rename registers** to connect the two registers. Give them useful names such as **Front counter** and **Packing counter**. Test each register's own Zebra and cash drawer.
+3. On the separate, unused backup PC, run **Set up Store Backup Device.cmd** from the app’s `windows` folder. Choose an owner PIN. This PC must have no existing store business records; ShipSimple refuses to turn a working register into the backup device.
 4. Save the small connection file offered by that setup screen.
-5. On the current main register, open **Settings → Staff & equipment → Keep store running**. Choose the backup register and the third PC's connection file. Review the three-device check, then turn on automatic backup.
+5. On the current main register, open **Store settings → Staff & equipment → Keep the store running**. Choose the backup register and the third PC's connection file. Review the three-device check, then turn on automatic backup.
 6. Review **Open automatically after Windows sign-in** on each PC. This starts ShipSimple quietly after that Windows user signs in. It does not sign in to Windows or run before Windows sign-in.
 7. Confirm **Automatic backup is ready** before using this arrangement for customer work.
 

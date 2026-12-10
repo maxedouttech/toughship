@@ -1,6 +1,6 @@
-# ShipSimple capability map
+# Historical capability map for ShipSimple 2.35.0
 
-Source checkpoint: **2.35.0**, November 3, 2026. This replaces the old 2.5-2.8 comparison. It describes independently implemented ShipSimple features. It is not a current review or certification of PostalPoint and makes no claim of complete product parity.
+Snapshot recorded November 3, 2026. The statuses and remaining work below apply to build 2.35.0. For the current ToughShip release, including the Square and Stripe connections, use the [store setup guide](SETUP-AND-API-KEYS.md) and [release notes](../CHANGELOG.md). This comparison is not a certification of PostalPoint feature parity.
 
 **Implemented** means working source exists for the stated workflow. **Bounded** means the stated restriction matters. **Prepared** means guidance or setup exists without a working automatic integration. Software verification and live store acceptance are separate in the [validation report](Validation-Report-2.35.0.md). Remaining work is in the [implementation tracker](implementation/progress.json).
 

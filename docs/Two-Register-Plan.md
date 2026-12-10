@@ -13,11 +13,11 @@ Keep the main PC on while the store is open. If the second PC cannot reach it, r
 ## First-time owner setup
 
 1. Update both PCs to the same release. Keep the existing store records on the main PC. The second PC must have no meaningful local store records; joining is refused when it would hide a separate existing store.
-2. On the main PC, open **Store settings → Staff & registers → Add or rename registers** and unlock owner access. Add employee names and PINs first if asked. Then choose the store's Wi-Fi or Ethernet connection and **Make this the main register**. Staff access is required for sharing. Count and close an earlier unassigned drawer before enabling the connection.
+2. On the main PC, open **Store settings → Staff & equipment → Add or rename registers** and unlock owner access. Add employee names and PINs first if asked. Then choose the store's Wi-Fi or Ethernet connection and **Make this the main register**. Staff access is required for sharing. Count and close an earlier unassigned drawer before enabling the connection.
 3. Approve the private Windows store connection when requested. This creates the narrowly scoped application rule; it does not require a public internet port or router port forwarding. Do not change router settings for this setup.
 4. Choose **Create connection file**. This one action downloads **ShipSimple-connect-Register-2.txt**, normally into Downloads. Copy that small file to an owner-controlled USB drive. On the second PC choose **Register setup → Open connection file** and open the transferred file within five minutes. The empty second-PC setup also offers a direct connection option. No long code needs to be typed. Copy/paste is available inside **Copy-and-paste option** when the PCs have a configured shared clipboard. If the first reply is interrupted, use **Finish connection** for that pending pairing, or disconnect Register 2 on the main PC and create a fresh connection file.
 5. At each register, choose **Set up this Zebra**. Select that PC's installed Zebra ZD421 ZPL queue and its matching 203 or 300 DPI resolution, use 4 × 6 inch stock, and print one test label. Check the full border, size and clarity, then confirm that physical test. Approval belongs to that PC's selected queue, driver, port and resolution. Changing that binding requires a fresh test; an older approval without a saved binding also needs one fresh physical test. The second printer does not inherit the main printer's approval. Existing carrier and format limits still apply; some shipping connections require 203 DPI.
-6. At each register, open and count its own cash drawer before cash sales. Drawer totals and closeout records are separate. Physical drawer opening is manual: no compatible receipt-printer/drawer driver or drawer model has been confirmed.
+6. At each register, open and count its own cash drawer before cash sales. Drawer totals and closeout records are separate. For an automatic drawer, assign and test this PC’s compatible receipt printer and attached drawer in **Printers & Cash Drawer**. [Printer and drawer setup](zebra-printing.md)
 
 Use the same private store Wi-Fi or Ethernet network on both PCs. Guest Wi-Fi can prevent the PCs from reaching each other. In Windows, the store connection must use the Private network profile for the scoped firewall rule.
 
@@ -64,10 +64,10 @@ Complete these checks on the actual two PCs, using the selected store network an
 - Lost payment replies, lost print acknowledgements, interrupted Windows spooling, hub/client restart, cable/Wi-Fi loss, device revocation, expired pairing and restored-backup review. Confirm that no sale, label purchase or uncertain print repeats automatically.
 - Stock/mailbox refresh while another person types, with no cursor jump or silently changed service selection.
 
-Cash drawer hardware integration and receipt-printer control remain unconfigured until the models and supported drivers are identified and tested. Automated tests, the presence of Wi-Fi and two browser tabs are not physical two-register acceptance.
+Run the hardware checks at each physical counter with its own drawer and printer.
 
 ## Connection recovery
 
-If the main PC’s store-network address changes, use **Two registers → Connection help → Update main register connection**, then create a new connection file and open it at Register 2. Disconnect an expired or replaced Register 2 before pairing its replacement. Replacement pairing requires a fresh staff sign-in and that PC's own Zebra test.
+If the main PC’s store-network address changes, use **Add or rename registers → Connection help → Update main register connection**, then create a new connection file and open it at Register 2. Disconnect an expired or replaced Register 2 before pairing its replacement. Replacement pairing requires a fresh staff sign-in and that PC's own Zebra test.
 
 If Windows cannot read the protected connection file, ShipSimple opens only a repair screen and refuses business actions. **Keep old file & repair connection** preserves the original protected file and requires the existing owner PIN when this PC has a store. Set up the main connection and pair again afterwards. This repair never merges separate stores or repeats a queued payment or print.
