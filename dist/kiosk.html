@@ -24,30 +24,30 @@
       <p class="kiosk-intro">Enter your details below while you wait in line. We will pull everything right onto the counter screen when it is your turn.</p>
       <p id="kiosk-error" class="kiosk-error" role="alert" hidden></p>
 
-      <form id="kiosk-form" novalidate>
+      <form id="kiosk-form" method="post" action="/api/kiosk/submit" autocomplete="off" novalidate>
         <h2>1. Who is sending this package?</h2>
         <div class="kiosk-grid">
           <label class="span-2">Your Full Name *
-            <input id="k-sender-name" name="senderName" autocomplete="name" maxlength="100" required placeholder="e.g. Jordan Taylor">
+            <input id="k-sender-name" name="senderName" maxlength="70" required placeholder="e.g. Jordan Taylor">
           </label>
           <label>Phone Number
-            <input id="k-sender-phone" name="senderPhone" type="tel" autocomplete="tel" maxlength="40" placeholder="(555) 123-4567">
+            <input id="k-sender-phone" name="senderPhone" type="tel" maxlength="25" placeholder="(555) 123-4567">
           </label>
           <label>Email (for receipt / tracking)
-            <input id="k-sender-email" name="senderEmail" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com">
+            <input id="k-sender-email" name="senderEmail" type="email" maxlength="120" placeholder="you@example.com">
           </label>
         </div>
 
         <h2>2. Where is it going?</h2>
         <div class="kiosk-grid">
           <label class="span-2">Recipient Full Name *
-            <input id="k-rec-name" name="recipientName" maxlength="100" required placeholder="e.g. Alex Morgan">
+            <input id="k-rec-name" name="recipientName" maxlength="70" required placeholder="e.g. Alex Morgan">
           </label>
           <label class="span-2">Company (optional)
-            <input id="k-rec-company" name="recipientCompany" maxlength="100" placeholder="Business or organization">
+            <input id="k-rec-company" name="recipientCompany" maxlength="70" placeholder="Business or organization">
           </label>
           <label class="span-2">Street Address *
-            <input id="k-rec-street1" name="street1" maxlength="120" required placeholder="123 Main Street">
+            <input id="k-rec-street1" name="street1" maxlength="100" required placeholder="123 Main Street">
           </label>
           <label class="span-2">Apt / Suite / Unit (optional)
             <input id="k-rec-street2" name="street2" maxlength="80" placeholder="Suite 200">

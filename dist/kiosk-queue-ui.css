@@ -10,6 +10,7 @@
   }
   #kiosk-queue-dialog .kq-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
@@ -32,12 +33,14 @@
   }
   #kiosk-queue-dialog .kq-qr-card,
   #kiosk-queue-dialog .kq-list-card {
+    min-width: 0;
+    overflow-wrap: anywhere;
     background: var(--ui-surface, #ffffff);
     border: 1px solid var(--ui-border, #d8e1e8);
     border-radius: 14px;
     padding: 18px;
   }
-  #kiosk-queue-dialog .kq-qr-box {
+  #kiosk-queue-dialog .kq-qr-box:not([hidden]) {
     display: grid;
     place-items: center;
     padding: 14px;
@@ -59,6 +62,7 @@
   }
   #kiosk-queue-dialog .kq-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
@@ -88,11 +92,22 @@
   #kiosk-queue-dialog .kq-row-actions {
     display: flex;
     gap: 8px;
-    flex-shrink: 0;
+    min-width: 0;
+    max-width: 100%;
     flex-wrap: wrap;
   }
+  #kiosk-queue-dialog [role="alert"]:not([hidden]) {
+    margin: 0 0 12px;
+    padding: 12px;
+    border-inline-start: 4px solid var(--ui-primary, #176b65);
+    color: var(--ui-text);
+    background: var(--ui-bg);
+    font-size: 1rem;
+  }
   @media (max-width: 780px) {
-    #kiosk-queue-dialog .kq-layout { grid-template-columns: 1fr; }
+    #kiosk-queue-dialog .kq-layout { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+    #kiosk-queue-dialog .kq-list-card { grid-row: 1; }
+    #kiosk-queue-dialog .kq-qr-box svg { max-width: 100%; height: auto; }
   }
 }
 

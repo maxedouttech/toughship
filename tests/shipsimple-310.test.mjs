@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {runInNewContext} from 'node:vm';
 
 import {classifyBarcode, parseCarrier2dBarcode} from '../dist/scan-router-core.mjs';
 import {calculateSplitTender} from '../dist/register-split-tender-core.mjs';
@@ -101,10 +102,61 @@ test('3.1 Isolated LAN Kiosk Server serves kiosk routes and strictly blocks all 
     assert.equal(queue.list().length, 1);
 
     // Strictly verify zero access to store APIs or counter index
-    for (const forbidden of ['/index.html', '/api/settings', '/api/register/carts', '/api/kiosk/queue', '/api/shipments']) {
+    for (const forbidden of ['/index.html', '/api/settings', '/api/register/carts', '/api/kiosk/queue', '/api/shipments',
+      '/lifecycle-client.mjs', '/release-client.mjs', '/api/lifecycle/client']) {
       const blocked = await fetch(base + forbidden);
       assert.equal(blocked.status, 404, `LAN kiosk must block ${forbidden}`);
     }
+  } finally {
+    await lan.stop();
+  }
+});
+
+test('LAN check-in needs no register modules, submits once and clears private details only on success', async () => {
+  const queue = createKioskQueueApi();
+  const lan = createIsolatedLanKioskServer({kioskQueue: queue});
+  const {port} = await lan.start({port: 0, host: '127.0.0.1'});
+  const base = 'http://127.0.0.1:' + port;
+  try {
+    const html = await (await fetch(base + '/')).text();
+    const script = await (await fetch(base + '/kiosk.mjs')).text();
+    const fields = new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => [id, {
+      value: '', focus() {}, addEventListener(type, action) { this[type] = action; }
+    }]));
+    const get = id => fields.get(id);
+    const form = get('kiosk-form');
+    form.reset = () => { for (const field of fields.values()) field.value = ''; };
+    const calls = [];
+    // Execute the served LAN script without supplying any desktop imports or credentials.
+    runInNewContext(script, {
+      document: {getElementById: get, querySelector: () => null},
+      fetch: (url, init) => {
+        calls.push(url);
+        assert.ok(['/api/kiosk/info', '/api/kiosk/submit'].includes(url));
+        return fetch(base + url, init);
+      },
+    });
+    const submit = () => form.submit({preventDefault() {}});
+    get('k-sender-name').value = 'Synthetic sender';
+    await submit();
+    assert.equal(get('kiosk-error').hidden, false);
+    assert.equal(get('k-sender-name').value, 'Synthetic sender');
+    assert.equal(get('k-submit').disabled, false);
+    assert.equal(queue.list().length, 0);
+    for (const [key, value] of Object.entries({name: 'Recipient', street1: '1 Main St', city: 'Austin',
+      state: 'TX', postal: '78701', country: 'US'})) get('k-rec-' + key).value = value;
+    const first = submit();
+    assert.equal(get('k-submit').disabled, true);
+    await Promise.all([first, submit()]);
+    assert.deepEqual(calls, ['/api/kiosk/info', '/api/kiosk/submit', '/api/kiosk/submit']);
+    assert.equal(queue.list().length, 1);
+    assert.equal(get('kiosk-ticket-code').textContent, queue.list()[0].ticket);
+    assert.equal(get('kiosk-success-card').hidden, false);
+    assert.equal(get('k-sender-name').value, '');
+    assert.equal(get('k-rec-street1').value, '');
+    get('k-another').click();
+    assert.equal(get('kiosk-ticket-code').textContent, '');
+    assert.equal(get('kiosk-form-card').hidden, false);
   } finally {
     await lan.stop();
   }

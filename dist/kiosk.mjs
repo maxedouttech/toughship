@@ -1,32 +1,44 @@
 // ToughShip 3.0 Customer Counter Kiosk Script
-import {initDesktopLifecycleClient} from './lifecycle-client.mjs';
-initDesktopLifecycleClient();
 const $ = id => document.getElementById(id);
-let csrfToken = '';
+const form = $('kiosk-form');
+// Only the register server stamps its HTML. The isolated LAN kiosk has no
+// desktop modules, register session or access to the register APIs.
+const isRegister = Boolean(document.querySelector('meta[name="shipsimple-release"]')?.content);
+if (isRegister) {
+  void import('./lifecycle-client.mjs').then(client => client.initDesktopLifecycleClient()).catch(() => {});
+}
+
+async function submissionHeaders() {
+  const headers = {'Content-Type': 'application/json'};
+  if (isRegister) {
+    await import('./release-client.mjs');
+    const response = await fetch('/api/session', {cache: 'no-store', credentials: 'same-origin'});
+    const session = response.ok && await response.json();
+    if (!session?.csrfToken) throw new Error('Could not reach the counter. Please ask the clerk for help.');
+    headers['X-CSRF-Token'] = session.csrfToken;
+  }
+  return headers;
+}
 
 async function boot() {
   try {
-    const [infoRes, sessRes] = await Promise.all([
-      fetch('/api/kiosk/info', {cache: 'no-store'}),
-      fetch('/api/session', {cache: 'no-store', credentials: 'same-origin'}),
-    ]);
+    const infoRes = await fetch('/api/kiosk/info', {cache: 'no-store'});
     if (infoRes.ok) {
       const info = await infoRes.json();
       if (info.businessName) $('kiosk-store-name').textContent = info.businessName + ' · Express Check-In';
     }
-    if (sessRes.ok) {
-      const sess = await sessRes.json();
-      if (sess?.csrfToken) csrfToken = sess.csrfToken;
-    }
   } catch { /* ignore */ }
 }
 
-$('kiosk-form').addEventListener('submit', async event => {
+form.addEventListener('submit', async event => {
   event.preventDefault();
   const errEl = $('kiosk-error');
   const btn = $('k-submit');
+  if (btn.disabled || $('kiosk-form-card').hidden) return;
   errEl.hidden = true;
+  errEl.textContent = '';
   btn.disabled = true;
+  form.inert = true;
   btn.textContent = 'Sending to counter…';
 
   try {
@@ -47,32 +59,37 @@ $('kiosk-form').addEventListener('submit', async event => {
       servicePref: $('k-pref').value,
     };
 
+    const headers = await submissionHeaders();
     const res = await fetch('/api/kiosk/submit', {
       method: 'POST',
       credentials: 'same-origin',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(csrfToken ? {'X-CSRF-Token': csrfToken} : {}),
-      },
+      headers,
       body: JSON.stringify(payload),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'Could not check in. Please check the required fields.');
 
-    $('kiosk-ticket-code').textContent = data.ticket || 'K-READY';
+    if (!/^K-\d{4}$/.test(data.ticket)) {
+      throw new Error('No ticket number was confirmed. Ask the clerk to check before sending again.');
+    }
+    form.reset();
+    $('kiosk-ticket-code').textContent = data.ticket;
     $('kiosk-form-card').hidden = true;
     $('kiosk-success-card').hidden = false;
+    $('k-another').focus();
   } catch (error) {
     errEl.textContent = error.message;
     errEl.hidden = false;
   } finally {
+    form.inert = false;
     btn.disabled = false;
     btn.textContent = 'Send to Counter Clerk →';
   }
 });
 
 $('k-another').addEventListener('click', () => {
-  $('kiosk-form').reset();
+  if ($('kiosk-success-card').hidden) return;
+  $('kiosk-ticket-code').textContent = '';
   $('kiosk-success-card').hidden = true;
   $('kiosk-form-card').hidden = false;
   $('k-sender-name').focus();

@@ -10,10 +10,15 @@ async page=>{
     ok(await registerTab(p).isVisible() === counter, label + ': the Register tab matches counter access');
     if(!counter)ok(await counterWidgets(p).count()===0,label + ': the job-only screen keeps shipping prompts, drafts and register totals out of view');
     else if(await p.locator('body.ss3-easy-mode').count())ok(await p.locator('#ss3-quickstart').isVisible(),label + ': Easy Mode keeps the counter quick-start actions');
-    await p.locator('#ss3-more-tools-trigger').click();
+    const trigger = p.locator('#ss3-more-tools-trigger');
+    await trigger.focus();
+    await p.keyboard.press('ArrowDown');
     const menu = p.locator('#ss3-more-menu');
+    ok(await menu.locator('[role="menuitem"]:focus').count() === 1, label + ': keyboard opens More on an available action');
     ok(await menu.getByRole('menuitem', {name: /^Sales reports/}).isVisible() === reports, label + ': More Tools reflects the Reports grant');
-    await p.locator('#ss3-more-tools-trigger').click();
+    await p.keyboard.press('End');
+    await p.keyboard.press('Escape');
+    ok(await menu.isHidden() && await trigger.evaluate(el=>el===document.activeElement), label + ': Escape returns to More');
     await p.keyboard.press('Control+k');
     const search = p.locator('#cmd-palette-input');
     const footer = await p.locator('#command-palette-dialog .cmd-footer').innerText();
@@ -29,12 +34,27 @@ async page=>{
   await prepare(page);await page.goto(f.nodes[0].origin+'/');await sign(page,f.people[1]);
   const current=await api(page,'/api/staff/state');ok(current.permissions.includes('discounts')&&!current.permissions.includes('cash_management'),'Counter job permits reviewed discounts without cash management');
   await checkNavigation(page, {counter: true, reports: false}, 'Cashier');
+  ok((await api(page,'/api/search/stats')).persistent === false,'Counter lookup uses a temporary index');
+  const counterDenied = (route, method = 'GET') => page.evaluate(async ({path, method}) => {
+    const {api} = await import('/connected.mjs');
+    try { await api(path, method === 'GET' ? undefined : {}, method); return false; }
+    catch (error) { return error.status === 403; }
+  }, {path: route, method});
+  ok(await counterDenied('/api/claims/export'),'Counter access alone cannot export all claims');
   await registerTab(page).click();await page.locator('#register-search').fill(f.items[0].barcode);await page.locator('#register-search').press('Enter');await page.waitForFunction(()=>document.querySelector('.register-sale-line,.register-line'));const carts=await api(page,'/api/register/carts'),cart=carts.carts.find(c=>c.lines.some(l=>l.itemId===f.items[0].id));ok(!!cart,'Scan saves a normal counter sale with policy enabled');
   const payload={requestId:crypto.randomUUID(),expectedRevision:cart.revision,unitDiscountCents:100,reason:'Synthetic browser discount'};await page.evaluate(async({cart,payload})=>{const {requestActionApproval}=await import('/action-approval-ui.mjs');const {api,getContext}=await import('/connected.mjs');window.__r07Approval=requestActionApproval({api,getContext,action:'discount',sourceId:cart.id,lineId:cart.lines[0].id,actionPayload:payload}).then(id=>(window.__r07Grant=id),e=>(window.__r07Error=e.message));},{cart,payload});await page.locator('#action-approval-dialog').waitFor();ok((await page.locator('#action-approval-dialog .staff-clock-status').innerText()).includes('$1.00'),'Approver sees the server-calculated total savings before entering a PIN');await page.screenshot({path:'output/playwright/staff-permissions-r07-approval.png'});await page.locator('#action-approval-person').selectOption(f.people[0].id);await page.locator('#action-approval-pin').fill(f.people[0].pin);await page.locator('#action-approval-pin').press('Enter');ok((await api(page,'/api/register/carts/'+cart.id)).lines[0].discount===undefined,'Scanner-shaped Enter in the approver PIN cannot authorize or discount anything');await page.locator('#action-approval-save').focus();await page.locator('#action-approval-save').press('Enter');await page.waitForFunction(()=>!!window.__r07Grant);const grant=await page.evaluate(()=>window.__r07Grant),discounted=await api(page,'/api/register/carts/'+cart.id+'/lines/'+cart.lines[0].id+'/discount',{...payload,approvalId:grant});ok(discounted.totalCents<cart.totalCents,'Focused approval button accepts keyboard activation and exact discount saves');const saved=await api(page,'/api/register/approvals/'+grant);ok(saved.used&&saved.operator.staffId===f.people[1].id&&saved.approver.staffId===f.people[0].id,'Original approval names the separate operator and approver and is marked used');
   const saleId=cart.id;await lock(page);await sign(page,f.people[2]);const preserved=await api(page,'/api/register/carts/'+saleId);ok(preserved.lines.length===1&&preserved.lines[0].discount.approvalId===grant,'Switching employees preserves the cart and original discount approval');
   const secondContext=await page.context().browser().newContext({ignoreHTTPSErrors:true});contexts.push(secondContext);const second=await secondContext.newPage();await prepare(second);await second.goto(f.nodes[1].origin+'/');await sign(second,f.people[2]);const moved=await api(second,'/api/register/carts/'+saleId+'/resume',{requestId:crypto.randomUUID(),expectedRevision:preserved.revision});ok(moved.stationId===f.nodes[1].stationId&&moved.lines[0].discount.approvalId===grant,'Another register continues the same sale and keeps the original approval');
   await lock(page);await sign(page,f.people[3]);await page.waitForFunction(()=>document.querySelector('#station-register')?.dataset.staffHidden==='true');ok(await registerTab(page).isHidden()&&await page.locator('#staff-reports-shortcut').isVisible(),'Bookkeeper sees Reports and does not see the Register shortcut');const denied=await page.evaluate(async()=>{const {api}=await import('/connected.mjs'),out=[];for(const route of ['/api/register/catalog','/api/register/catalog?costs=1','/api/register/till'])try{await api(route,undefined,'GET');out.push(false);}catch(e){out.push(e.status===403);}return out;});ok(denied.every(Boolean),'Direct counter catalog, private-cost and drawer routes reject Bookkeeper');const report=await api(page,'/api/register/retail-reports?kind=items');const exported=await api(page,'/api/register/retail-reports?kind=items&format=csv&captureFingerprint='+report.captureFingerprint);ok(typeof exported.csv==='string'&&report.costBasis==='not_reported','Bookkeeper receives the permitted CSV report without private costs');
   await checkNavigation(page, {counter: false, reports: true}, 'Bookkeeper');
+  for (const route of ['/api/search/fast?q=sample','/api/search/stats','/api/kiosk/queue','/api/claims']) {
+    ok(await counterDenied(route),'Reports alone cannot read counter data from '+route);
+  }
+  const ticketPath = '/api/kiosk/queue/' + crypto.randomUUID();
+  for (const action of ['reserve','claim']) {
+    ok(await counterDenied(ticketPath + '/' + action, 'POST'),'Reports alone cannot '+action+' a walk-in ticket');
+  }
+  ok(await counterDenied(ticketPath, 'DELETE'),'Reports alone cannot remove a walk-in ticket');
   await page.keyboard.press('Alt+3');
   ok(!await page.locator('#register-dialog').isVisible(),'A reports-only employee cannot open the Register using the keyboard shortcut');
   await page.locator('#staff-reports-shortcut').click();await page.locator('#rh-choice-item').waitFor();
