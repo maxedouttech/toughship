@@ -236,8 +236,8 @@ export function initOtaUpdates({api, getContext, openManager, announce} = {}) {
 
     const bar = el('div', undefined, 'ota-update-status-bar');
     const meta = el('div', undefined, 'ota-version-meta');
-    meta.append(el('strong', `ToughShip ${state.currentTag || 'v1.0.0'}`));
-    meta.append(el('span', `Build ${state.appBuildVersion || '3.7.0'}`));
+    meta.append(el('strong', state.currentTag ? `ToughShip ${state.currentTag}` : 'ToughShip'));
+    if (state.appBuildVersion) meta.append(el('span', `Build ${state.appBuildVersion}`));
     meta.append(el('span', state.installMode === 'installed' ? 'Windows App' : 'Portable Folder', 'ota-badge'));
 
     let stateBadge;
@@ -353,7 +353,7 @@ export function initOtaUpdates({api, getContext, openManager, announce} = {}) {
       card.append(el(
         'p',
         state.enabled
-          ? `Running ToughShip ${state.currentTag || 'v1.0.0'} (${formatCheckedAt(state.lastCheckedAt)}). When a new release is published on GitHub, ToughShip can download, verify, and install it in one click.`
+          ? `Running ToughShip${state.currentTag ? ' ' + state.currentTag : ''} (${formatCheckedAt(state.lastCheckedAt)}). When a new release is published on GitHub, ToughShip can download, verify, and install it in one click.`
           : 'Automatic GitHub Release checks are disabled in this isolated test environment.'
       ));
       const actions = el('div', undefined, 'ota-actions');

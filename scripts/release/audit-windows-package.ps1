@@ -265,8 +265,8 @@ if (-not ([IO.File]::ReadAllText($versionModule)).Contains($versionDeclaration))
 $versionImports=@{'server.mjs'='./lib/app-version.mjs';'lib\api.mjs'='./app-version.mjs';'windows\launcher.mjs'='../lib/app-version.mjs'}
 foreach ($versionFile in $versionImports.Keys) {
   $versionSource=[IO.File]::ReadAllText((Join-Path $package $versionFile))
-  $expectedImport="import {APP_VERSION} from '"+$versionImports[$versionFile]+"';"
-  if (-not $versionSource.Contains($expectedImport) -or $versionSource.Contains('1.12.0') -or $versionSource -match 'const\s+APP_VERSION\s*=') { throw ('Shared runtime version import mismatch: '+$versionFile) }
+  $expectedImport = "(?m)^\s*import\s*\{\s*APP_VERSION\s*\}\s+from\s+'" + [regex]::Escape($versionImports[$versionFile]) + "'\s*;"
+  if ($versionSource -cnotmatch $expectedImport -or $versionSource.Contains('1.12.0') -or $versionSource -match 'const\s+APP_VERSION\s*=') { throw ('Shared runtime version import mismatch: '+$versionFile) }
 }
 foreach ($helperVersionFile in @('browser-helper\counter-bridge.js','browser-helper\quote-entry-protocol.mjs','dist\quote-entry.mjs')) {
   $helperVersionSource=[IO.File]::ReadAllText((Join-Path $package $helperVersionFile))

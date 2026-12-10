@@ -4,6 +4,10 @@ All notable changes to **ToughShip Counter** ([toughship.io](https://toughship.i
 
 ---
 
+## [3.7.1] — 2026-12-09
+
+The local Windows demo identifies itself as ToughShip v1.0.1, build 3.7.1. This build includes the checkout, receipt reprinting, inventory import, mailbox and recovery changes reviewed on December 9. [Counter features](docs/Counter-Features-3.7.1.md) · [Validation report](docs/Validation-Report-3.7.1.md)
+
 ## [3.7.0] — 2026-12-01
 ### Rebrand & Open-Source Release
 - **Welcome to ToughShip (`www.toughship.io`):** *"Built Like a Tank. Easy as a Tap."* Full user-facing rebrand across the counter UI, Windows native tray launcher (with a new GDI+ armored cargo-ship icon), Inno Setup 6 installer (`ToughShip-Setup-3.7.0`), Chrome/Edge Carrier Helper extension, and all documentation.

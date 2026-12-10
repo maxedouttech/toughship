@@ -1,0 +1,41 @@
+{
+  "format": "shipsimple-implementation-verification-v1",
+  "version": "3.7.1",
+  "publicVersion": "1.0.1",
+  "scope": "Local Windows demo",
+  "preliminaryLocalBuild": true,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "launcher": {
+    "fileVersion": "3.7.1.0",
+    "productVersion": "1.0.1",
+    "bothNamesPassedSelfCheck": true
+  },
+  "recordedAtUtc": "2026-12-10T04:01:45.046Z",
+  "node": {
+    "counts": {
+      "tests": 4202,
+      "pass": 4202,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "proofSha256": "5388fdf82d727b8d0d51ce0d332fe5121bca0dc69dd77dc4d52e4b52fdba6e8e"
+  },
+  "browser": {
+    "assertions": 50,
+    "passed": 50,
+    "main": 27,
+    "controlled": 23,
+    "suites": [
+      {
+        "workflow": "Retail comparison across registers",
+        "assertions": 50,
+        "main": 27,
+        "controlled": 23,
+        "proofSha256": "4793d5302ee624f8206ea297d315115670f76464200e3257ed4e7591ec3abc65"
+      }
+    ]
+  }
+}

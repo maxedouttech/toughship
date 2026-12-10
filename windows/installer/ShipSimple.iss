@@ -1,13 +1,17 @@
 ; ToughShip Counter (toughship.io) — Windows 11 Production Installer (Inno Setup 6)
-; Build with: iscc /DAppVersion=3.7.0 windows\installer\ShipSimple.iss
+; Build with: iscc /DAppVersion=3.7.1 windows\installer\ShipSimple.iss
 ; Sign the output installer with: scripts\release\sign-windows-release.ps1
 
 #ifndef AppVersion
-  #define AppVersion "3.7.0"
+  #define AppVersion "3.7.1"
+#endif
+
+#ifndef PublicVersion
+  #define PublicVersion "1.0.1"
 #endif
 
 #ifndef OutputName
-  #define OutputName "ToughShip-Setup-v1.0.0"
+  #define OutputName "ToughShip-Setup-v" + PublicVersion
 #endif
 
 #define AppName "ToughShip Counter"
@@ -18,7 +22,7 @@
 AppId={{8F54C6C1-6D93-4F29-9A61-3B58E2A7F250}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppVerName={#AppName} v1.0.0
+AppVerName={#AppName} v{#PublicVersion}
 AppPublisher={#AppPublisher}
 AppPublisherURL=https://toughship.io
 AppSupportURL=https://github.com/maxedouttech/toughship
@@ -35,7 +39,7 @@ SolidCompression=yes
 WizardStyle=modern
 SetupIconFile=..\native-tray\toughship.ico
 UninstallDisplayIcon={app}\{#AppExeName}
-OutputDir=..\..\..\output\release-v1.0.0
+OutputDir=..\..\..\output\release-v{#PublicVersion}
 OutputBaseFilename={#OutputName}
 UninstallDisplayName={#AppName}
 CloseApplications=yes

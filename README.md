@@ -20,7 +20,7 @@
 
 ---
 
-> **Current release:** `v1.0.0` (app build `3.7.0`) · **Website:** [toughship.io](https://toughship.io) · **License:** [MIT](LICENSE) · **Contact:** [max@maxedout.tech](mailto:max@maxedout.tech) · **Runtime:** Node.js 22+ (bundled signed Windows runtime `v24.22.1`)
+> **Local demo build:** `v1.0.1` (build `3.7.1`) · **Published release:** `v1.0.0` (build `3.7.0`) · **Website:** [toughship.io](https://toughship.io) · **License:** [MIT](LICENSE) · **Contact:** [max@maxedout.tech](mailto:max@maxedout.tech) · **Runtime:** Node.js 22+ (bundled signed Windows runtime `v24.22.1`)
 
 **ToughShip** is free, MIT open-source counter software built for independent pack-and-ship, mailbox, and postal retail stores. It combines multi-carrier shipping, a full retail register (cash, check, split tender, Stripe Terminal, Square Terminal), mailbox rentals & CMRA tracking, notary/shredding/quick services, customer A/R billing, and end-of-day store closing in one fast local application that keeps running even when the internet blips.
 
@@ -122,10 +122,10 @@ On Windows with a staged Node runtime in `runtime/node.exe`, this command builds
 powershell -ExecutionPolicy Bypass -File scripts\release\build-local-release.ps1 -InstallRoot .. -IncludeDemo
 ```
 
-To also compile a single `ToughShip-Setup-v1.0.0.exe` installer (requires [Inno Setup 6](https://jrsoftware.org/isinfo.php)):
+To also compile a single `ToughShip-Setup-v1.0.1.exe` installer (requires [Inno Setup 6](https://jrsoftware.org/isinfo.php)):
 
 ```powershell
-iscc /DAppVersion=3.7.0 /DOutputName=ToughShip-Setup-v1.0.0 windows\installer\ShipSimple.iss
+iscc /DAppVersion=3.7.1 /DPublicVersion=1.0.1 windows\installer\ShipSimple.iss
 ```
 
 ---
@@ -152,7 +152,7 @@ iscc /DAppVersion=3.7.0 /DOutputName=ToughShip-Setup-v1.0.0 windows\installer\Sh
 - **Carriers & Payments:** [EasyPost Setup](docs/EasyPost-Setup.md) · [Square Terminal Setup](docs/Square-Terminal.md) · [Multi-Box Carriers](docs/multi-box-carriers.md)
 - **Hardware:** [Label, Receipt & Cash Drawer Printing (Zebra, Star, Epson & Universal)](docs/zebra-printing.md) · [UPS 300 DPI Setup](docs/UPS-300-DPI.md) · [USB Scale Setup](docs/Mettler-USB-Scale.md)
 - **Multi-Register & Continuity:** [Two-Register Plan](docs/Two-Register-Plan.md) · [Automatic Store Backup & Failover](docs/Automatic-Store-Backup.md) · [Unattended Windows Host](docs/Unattended-Windows-Host.md)
-- **Current Release Docs:** [Counter Features 3.7.0](docs/Counter-Features-3.7.0.md) · [Validation Report 3.7.0](docs/Validation-Report-3.7.0.md) · [Full Changelog](CHANGELOG.md)
+- **Local Demo Docs:** [Counter Features 3.7.1](docs/Counter-Features-3.7.1.md) · [Validation Report 3.7.1](docs/Validation-Report-3.7.1.md) · [Full Changelog](CHANGELOG.md)
 
 ---
 

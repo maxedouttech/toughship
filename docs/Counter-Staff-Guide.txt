@@ -1,4 +1,4 @@
-TOUGHSHIP v1.0 (BUILD 3.7.0) — COUNTER STAFF GUIDE
+TOUGHSHIP v1.0.1 (BUILD 3.7.1) — COUNTER STAFF GUIDE
 
 START YOUR SHIFT
 Choose your name and enter your personal PIN. Check the name at the top.

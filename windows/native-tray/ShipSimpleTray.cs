@@ -12,6 +12,10 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
+[assembly: System.Reflection.AssemblyVersion(ShipSimpleTray.Program.TrayVersion + ".0")]
+[assembly: System.Reflection.AssemblyFileVersion(ShipSimpleTray.Program.TrayVersion + ".0")]
+[assembly: System.Reflection.AssemblyInformationalVersion(ShipSimpleTray.Program.PublicReleaseVersion)]
+
 namespace ShipSimpleTray
 {
     internal static class NativeMethods
@@ -129,8 +133,8 @@ namespace ShipSimpleTray
         private const string RunValueName = "ShipSimple";
         private const string PrefRegistryPath = @"Software\ToughShip";
         private const string KeepInTrayValueName = "KeepInTray";
-        private const string TrayVersion = "3.7.0";
-        private const string PublicReleaseVersion = "1.0.0";
+        internal const string TrayVersion = "3.7.1";
+        internal const string PublicReleaseVersion = "1.0.1";
 
         [STAThread]
         private static int Main(string[] args)
