@@ -1,40 +1,10 @@
 import {formatMoney} from './quote-core.mjs';
 import {icon} from './counter-icons.mjs';
+import {activeCardPayment, CARD_TERMINALS, cardPaymentCanceled, cardPaymentWaiting} from './register-card-payments.mjs';
 
-export const CARD_TERMINALS=Object.freeze({
-  square:{name:'Square Terminal',brand:'Square',field:'squarePayment',state:'squareTerminal',key:'shipsimple-square-start-v1'},
-  stripe:{name:'Stripe Terminal',brand:'Stripe',field:'stripePayment',state:'stripeTerminal',key:'shipsimple-stripe-start-v1'}
-});
-const UUID=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
-const CLOSED=new Set(['canceled','cancelled']);
-const WAITING=new Set(['starting','pending','in_progress','cancel_requested']);
-
-export function readCardStart(){
-  for(const [provider,terminal] of Object.entries(CARD_TERMINALS)){
-    try{
-      const value=JSON.parse(sessionStorage.getItem(terminal.key)||'null');
-      if(UUID.test(value?.cartId||'')&&UUID.test(value?.requestId||'')&&Number.isSafeInteger(value?.expectedRevision)&&value.expectedRevision>=0)return {...value,provider};
-    }catch{}
-  }
-  return null;
-}
-
-export function saveCardStart(value,provider){
-  const key=CARD_TERMINALS[provider].key;
-  try{if(value)sessionStorage.setItem(key,JSON.stringify(value));else sessionStorage.removeItem(key);}catch{}
-}
-
-export function activeCardPayment(cart){
-  if(cart?.status!=='open')return null;
-  for(const [provider,{field}] of Object.entries(CARD_TERMINALS)){
-    const payment=cart[field];
-    if(payment?.id&&!CLOSED.has(payment.status))return {provider,payment};
-  }
-  return null;
-}
-
-export const cardPaymentWaiting=payment=>WAITING.has(payment?.status);
-export const cardPaymentCanceled=payment=>CLOSED.has(payment?.status);
+// Preserve the original helper imports for callers of the terminal panel.
+export {activeCardPayment, CARD_TERMINALS, cardPaymentCanceled, cardPaymentWaiting, readCardStart, saveCardStart}
+  from './register-card-payments.mjs';
 
 function el(tag,text,className){
   const node=document.createElement(tag);
@@ -50,6 +20,79 @@ function button(id,text,action,className,focus=id){
   control.dataset.registerFocus=focus;
   control.addEventListener('click',action);
   return control;
+}
+
+function renderUnavailableCard(store, register) {
+  const practice = !!store?.practice;
+  const recovery = !!(store?.restoreReviewRequired || store?.rescueReviewRequired || store?.restorePending);
+  const testOnly = register.stripeTerminal?.testOnly === true;
+  const held = register.cardPaymentInProgress === true;
+  const box = el('section', undefined, 'register-square-terminal register-card-missing');
+  const heading = el('h4', 'Card payment');
+  box.id = 'register-card-payment';
+  heading.id = 'register-card-title';
+  box.setAttribute('aria-labelledby', heading.id);
+  heading.prepend(icon('card', 22));
+  const text = held ? 'Check the original payment in Unfinished sales' : practice ? 'Unavailable in Practice'
+    : recovery ? 'Store recovery in progress' : testOnly ? 'Stripe test mode' : 'No reader';
+  const copy = el('div', undefined, 'register-card-copy');
+  copy.append(heading, el('p', text, 'register-card-unavailable'));
+  box.append(copy);
+  if (!held && !practice && !recovery) {
+    const openSetup = () => document.dispatchEvent(new CustomEvent('shipsimple:register-card-setup', {detail: {stripeTest: testOnly}}));
+    const setup = button('register-card-setup', testOnly ? 'Test' : 'Set up', openSetup, 'secondary-button', 'card:setup');
+    setup.setAttribute('aria-label', testOnly ? 'Open Stripe test setup' : 'Set up a card reader');
+    box.append(setup);
+  }
+  return box;
+}
+
+export function appendCardOptions(checkout, {cart, register, store, view, run, onRecover, cashPending}) {
+  const active = activeCardPayment(cart);
+  const choices = Object.keys(CARD_TERMINALS).filter(provider =>
+    !register.cardPaymentInProgress && register[CARD_TERMINALS[provider].state]?.available === true);
+  const hasItems = !!cart.lines?.length;
+  function panel(provider) {
+    const terminal = register[CARD_TERMINALS[provider].state];
+    return renderCardTerminal({
+      provider,
+      payment: active?.payment,
+      uncertain: !!view.provider && !active,
+      amountCents: cart.totalCents,
+      deviceName: terminal?.deviceName,
+      demo: terminal?.mode === 'demo',
+      showProvider: choices.length > 1,
+      hasItems,
+      canStart: hasItems && !cashPending && cart.status === 'open' && cart.totalCents > 0 && view.current(),
+      onStart: () => run(() => view.start(provider)),
+      onCheck: () => run(view.check),
+      onCancel: () => run(view.cancel),
+      onRecover: paymentId => run(() => onRecover(view, paymentId)),
+      onHoldSale: () => run(view.hold)
+    });
+  }
+  if (view.provider) {
+    checkout.append(panel(view.provider));
+    return;
+  }
+
+  const canceled = Object.values(CARD_TERMINALS).find(({field}) => cardPaymentCanceled(cart[field]));
+  if (canceled) {
+    checkout.append(el('p', canceled.brand + ' confirmed the card request was canceled. Choose a payment method when ready.', 'register-message'));
+  }
+  if (!choices.length) {
+    checkout.append(renderUnavailableCard(store, register));
+    return;
+  }
+  const cardOptions = el('div');
+  cardOptions.id = 'register-card-payment';
+  for (const provider of choices) cardOptions.append(panel(provider));
+  checkout.append(cardOptions);
+}
+
+export function showCardSending(provider) {
+  const status = document.getElementById('register-' + provider + '-status');
+  if (status) status.textContent = 'Sending payment to ' + CARD_TERMINALS[provider].brand;
 }
 
 export function renderSquareRecovery(onRecover,{idPrefix='register-square'}={}){

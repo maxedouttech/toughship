@@ -16,11 +16,11 @@ async page=>{
   await control('staff-entry-pin').fill('246810');
   await control('staff-entry-submit').click();
   await control('staff-entry-dialog').waitFor({state:'hidden'});
-  await control('station-register').click();
+  await page.locator('[data-ss3-workspace="register"]').click();
   const card=control('register-card-payment');
   await card.getByRole('heading',{name:'Card payment',exact:true}).waitFor();
   check(await page.getByRole('button',{name:'Open Stripe test setup',exact:true}).isVisible(),'Demo checkout shows the Stripe test setup action');
-  await page.getByText('Add a service or one-time charge',{exact:true}).click();
+  await control('register-dialog').locator('details').filter({has:control('register-service-name')}).locator('summary').click();
   await control('register-service-name').fill('Demo print charge');
   await control('register-service-price').fill('7.97');
   await page.getByRole('button',{name:'Add charge',exact:true}).click();
