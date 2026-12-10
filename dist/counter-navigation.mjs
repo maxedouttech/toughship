@@ -1,8 +1,8 @@
-import {initCommandPalette} from './command-palette-ui.mjs';
-import {initDialogHistory} from './dialog-history-ui.mjs';
-import {initCounterShell300} from './counter-shell-300.mjs';
-import {initScanRouter} from './scan-router-ui.mjs';
-import {initEasyModeUI} from './easy-mode-ui.mjs';
+import { initCommandPalette } from './command-palette-ui.mjs';
+import { initDialogHistory } from './dialog-history-ui.mjs';
+import { initCounterShell300 } from './counter-shell-300.mjs';
+import { initScanRouter } from './scan-router-ui.mjs';
+import { initEasyModeUI } from './easy-mode-ui.mjs';
 
 // Back must use the same entry points as the dock and Quick Jump. Some older
 // windows have two IDs in saved navigation trails.
@@ -69,11 +69,11 @@ export function counterDialogOpeners(actions) {
     'store-trial-dialog': actions.openStoreTrial,
     'ss3-how-do-i-dialog': actions.openHowDoI,
     'help-dialog': () => document.getElementById('help-button')?.click(),
-    'browser-helper-dialog': () => document.getElementById('browser-helper-button')?.click()
+    'browser-helper-dialog': () => document.getElementById('browser-helper-button')?.click(),
   };
 }
 
-export function counterModeActions({kiosk, easyMode, shell}) {
+export function counterModeActions({ kiosk, easyMode, shell }) {
   return {
     openKioskQueue: () => kiosk?.open(),
     openKioskTablet: () => kiosk?.openTablet(),
@@ -84,41 +84,62 @@ export function counterModeActions({kiosk, easyMode, shell}) {
     toggleEasyMode: () => easyMode?.toggleEasyMode(),
     isEasyMode: () => easyMode?.isEasyMode?.() === true,
     toggleFullFrame: () => shell?.toggleFullFrame(),
-    isFullFrame: () => shell?.isFullFrame?.() === true
+    isFullFrame: () => shell?.isFullFrame?.() === true,
   };
 }
 
-export function initCounterNavigation({api, getContext, announce, actions, kiosk, applyBoxPreset, startStoreTrial}) {
+export function initCounterNavigation({
+  api,
+  getContext,
+  announce,
+  actions,
+  kiosk,
+  applyBoxPreset,
+  startStoreTrial,
+}) {
   const openDropoffs = () => {
     const target = document.getElementById('station-returns') || document.getElementById('station-dropoffs');
     target?.click();
   };
-  const {openRegister, openShipmentHub, openMailboxes, openShreddingScale, openClosingChecklist} = actions;
+  const { openRegister, openShipmentHub, openMailboxes, openShreddingScale, openClosingChecklist } = actions;
   const scanner = initScanRouter({
-    api, getContext, openShipmentHub, openRegister, openMailboxes, openDropoffs, applyBoxPreset, announce
+    api,
+    getContext,
+    openShipmentHub,
+    openRegister,
+    openMailboxes,
+    openDropoffs,
+    applyBoxPreset,
+    announce,
   });
   const easyMode = initEasyModeUI({
     openShip: () => document.getElementById('station-new-shipment')?.click(),
-    openDropoffs, openRegister, openMailboxes,
+    openDropoffs,
+    openRegister,
+    openMailboxes,
     openShredding: openShreddingScale,
     openClosing: openClosingChecklist,
     openReset: () => document.getElementById('new-package')?.click(),
-    announce
+    announce,
   });
   const openScanBar = () => scanner?.openBar();
   const shell = initCounterShell300({
-    ...actions, getContext, openDropoffs, openScanBar,
+    ...actions,
+    getContext,
+    openDropoffs,
+    openScanBar,
     openKioskQueue: () => kiosk?.open(),
     openHelpGuide: () => easyMode?.openHowDoI(),
-    announce
+    announce,
   });
   const storeTrial = startStoreTrial();
   const commands = {
-    ...actions, ...counterModeActions({kiosk, easyMode, shell}),
+    ...actions,
+    ...counterModeActions({ kiosk, easyMode, shell }),
     openScanBar,
-    openStoreTrial: () => storeTrial?.open()
+    openStoreTrial: () => storeTrial?.open(),
   };
-  initCommandPalette({getContext, ...commands, announce});
-  initDialogHistory({openers: counterDialogOpeners(commands), announce});
+  initCommandPalette({ getContext, ...commands, announce });
+  initDialogHistory({ openers: counterDialogOpeners(commands), announce });
   return storeTrial;
 }
