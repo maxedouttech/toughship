@@ -7,6 +7,8 @@ import {createRetailReportsApi} from '../lib/retail-reports-api.mjs';
 import {createRegisterApi} from '../lib/register-api.mjs';
 import {PRIMARY_STATION_ID as A,SECONDARY_STATION_ID as B} from '../lib/station-context.mjs';
 import {staffPermission} from '../lib/staff-permissions.mjs';
+import {readTill} from '../lib/financial-queries.mjs';
+import {calculateDrawerCount, loadZReport} from '../dist/z-report-core.mjs';
 
 const own=patch=>({requestId:randomUUID(),...patch});
 const rules={products:{percent:'7.5'},packing:{percent:'7.5'},postage:{exempt:true},services:{exempt:true}};
@@ -28,6 +30,58 @@ async function fixture(items=[product()]){
 const range={from:'2099-03-01',to:'2099-03-31'};
 const sum=(rows,key)=>rows.reduce((total,row)=>total+row[key],0);
 const code=value=>error=>error.code===value;
+
+test('Z-report keeps station payments, current shift cash and saved close counts separate', async () => {
+  const f = await fixture();
+  const api = async (path, body, method) => {
+    assert.equal(method, 'GET');
+    assert.equal(body, undefined);
+    const url = new URL(path, 'http://localhost');
+    const query = Object.fromEntries(url.searchParams);
+    assert.equal(query.stationId, 'current');
+    if (url.pathname === '/api/register/till') return readTill(f.register, query, {session: f.a});
+    assert.equal(url.pathname, '/api/register/retail-reports');
+    assert.equal(query.kind, 'payments');
+    return f.report(query);
+  };
+  const shift = await f.register.openTill(own({openingCashCents: 5375}), f.a);
+  await f.register.openTill(own({openingCashCents: 1100}), f.b);
+  await f.pay(await f.cart({session: f.b, quantity: 3}), f.b);
+  const sale = await f.pay(await f.cart({quantity: 2}));
+  const refund = await f.refund(sale);
+  await f.register.moveCash(own({shiftId: shift.id, direction: 'out', amountCents: 300, reason: 'Bank deposit'}), f.a);
+  const {sales, drawer} = await loadZReport(api, A);
+  const net = sale.totalCents - refund.totalCents;
+  assert.equal(sales.summary.netCollectedCents, net);
+  assert.equal(sales.rows.find(row => row.method === 'cash').netCollectedCents, net);
+  assert.equal(drawer.openingFloatCents, 5375);
+  assert.equal(drawer.netCashSalesCents, net);
+  assert.equal(drawer.netMovementCents, -300);
+  const expected = 5375 + net - 300;
+  assert.equal(calculateDrawerCount(drawer).expectedDrawerCents, expected);
+  await f.register.closeTill(own({shiftId: shift.id, countedCashCents: expected - 15}), f.a);
+  const saved = await loadZReport(api, A);
+  assert.equal(saved.drawer.status, 'closed');
+  assert.equal(calculateDrawerCount(saved.drawer).varianceCents, -15);
+  f.setTime('2099-03-08T18:00:00Z');
+  assert.equal((await loadZReport(api, A)).drawer.status, 'none');
+});
+
+test('Z-report keeps valid partial results and rejects missing amounts or the wrong register', async () => {
+  const f = await fixture();
+  const payments = f.report({kind: 'payments', stationId: A});
+  const data = await loadZReport(async path => {
+    if (path.includes('/till')) throw Error('Cash management unavailable');
+    return payments;
+  }, A);
+  assert.equal(data.sales.summary.netCollectedCents, 0);
+  assert.equal(data.drawer, null);
+  assert.equal((await loadZReport(async () => payments, B)).sales, null);
+  delete payments.rows[0].netCollectedCents;
+  assert.equal((await loadZReport(async () => payments, A)).sales, null);
+  const unavailable = await loadZReport(async () => { throw Error('Offline'); }, A);
+  assert.deepEqual(unavailable, {sales: null, drawer: null});
+});
 
 test('reports reconcile frozen discounts tax and returns to cents without touching register state',async()=>{
  const f=await fixture(),cart=await f.cart({quantity:3,discount:10,service:125}),sale=await f.pay(cart),refund=await f.refund(sale),before=f.register.read(),journal=f.register.journal();

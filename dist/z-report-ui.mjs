@@ -1,5 +1,6 @@
 import {icon} from './counter-icons.mjs';
-import {CASH_DENOMINATIONS, calculateDrawerCount} from './z-report-core.mjs';
+import {CASH_DENOMINATIONS, calculateDrawerCount, loadZReport} from './z-report-core.mjs';
+import {privateViewCurrent, privateViewIdentity} from './private-view-scope.mjs';
 
 const el = (tag, text, cls) => {
   const n = document.createElement(tag);
@@ -50,7 +51,7 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
   const title = el('h2', 'End-of-Shift Z-Report & Drawer Counter');
   title.id = 'zr-title';
   title.tabIndex = -1;
-  titleWrap.append(title, el('p', 'Count bills & coins, compare against today’s recorded cash & card totals, and print a shift closeout slip.', 'zr-sub'));
+  titleWrap.append(title, el('p', 'Review today’s payments on this register. Count this drawer separately for the shift.', 'zr-sub'));
   brand.append(badge, titleWrap);
 
   const actions = el('div', undefined, 'zr-actions');
@@ -74,16 +75,13 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
   const floatRow = el('div', undefined, 'zr-float-row');
   const floatWrap = el('label', undefined, 'zr-field');
   const floatIn = el('input');
-  floatIn.type = 'number';
-  floatIn.step = '1';
-  floatIn.min = '0';
-  floatIn.value = '200';
-  floatWrap.append(el('span', 'Opening cash float ($)'), floatIn);
+  floatIn.readOnly = true;
+  floatWrap.append(el('span', 'Starting cash'), floatIn);
 
   const noteWrap = el('label', undefined, 'zr-field');
   const noteIn = el('input');
   noteIn.maxLength = 160;
-  noteIn.placeholder = 'Optional shift closeout note (e.g. Safe drop #2)';
+  noteIn.placeholder = 'Optional note';
   noteWrap.append(el('span', 'Shift note'), noteIn);
   floatRow.append(floatWrap, noteWrap);
 
@@ -96,6 +94,7 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
     const inp = el('input');
     inp.type = 'number';
     inp.min = '0';
+    inp.max = '100000';
     inp.step = '1';
     inp.placeholder = '0';
     inp.inputMode = 'numeric';
@@ -106,7 +105,9 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
     denomGrid.append(card);
   }
 
-  counterPane.append(el('h3', '1. Register Cash Count'), floatRow, denomGrid);
+  const countHint = el('p', '', 'zr-count-hint');
+  countHint.setAttribute('role', 'status');
+  counterPane.append(el('h3', 'Cash in this drawer'), floatRow, countHint, denomGrid);
 
   const sheet = el('div', undefined, 'zr-sheet');
   sheetPane.append(sheet);
@@ -114,9 +115,9 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
   dialog.append(header, workspace);
   document.body.append(dialog);
 
-  let salesData = null;
-  let paymentRows = [];
-  let reportNotice = '';
+  let snapshot;
+  let identity;
+  let generation = 0;
 
   function currentCounts() {
     const out = {};
@@ -125,15 +126,21 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
   }
 
   function render() {
-    const netCashSalesCents = paymentRows
-      .filter(r => String(r.method || r.label || '').toLowerCase().includes('cash'))
-      .reduce((sum, r) => sum + (Number.isSafeInteger(r.netCents) ? r.netCents : Number.isSafeInteger(r.totalCents) ? r.totalCents : 0), 0);
-
-    const calc = calculateDrawerCount({
-      counts: currentCounts(),
-      openingFloatCents: Math.round((Number(floatIn.value) || 0) * 100),
-      netCashSalesCents
-    });
+    const {sales, drawer} = snapshot || {};
+    const active = drawer?.status === 'open';
+    const closed = drawer?.status === 'closed';
+    const inputs = [...denomInputs.values()];
+    const invalid = inputs.some(input => !input.validity.valid);
+    const counted = closed || (!invalid && inputs.some(input => input.value !== ''));
+    const calc = calculateDrawerCount({...drawer, counts: currentCounts()});
+    floatIn.value = active || closed ? money(drawer.openingFloatCents) : '—';
+    printBtn.disabled = !snapshot || invalid || (!sales && !counted);
+    resetBtn.disabled = closed;
+    denomGrid.hidden = closed;
+    const hint = closed ? 'The saved closing count is shown on the report.'
+      : invalid ? 'Enter a whole number from 0 to 100,000 for each bill or coin.'
+      : 'Enter the number of each bill and coin. For an empty drawer, enter 0 in one box.';
+    if (hint !== countHint.textContent) countHint.textContent = hint;
 
     for (const line of calc.lines) {
       const subEl = denomTotals.get(line.key);
@@ -144,7 +151,7 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
     const state = getContext()?.state || {};
     const storeName = state.settings?.businessName || 'ToughShip Counter';
     const staffName = state.staff?.current?.name || 'Counter staff';
-    const stationName = state.station?.name || 'Main Register';
+    const stationName = state.station?.name || state.register?.station?.name || 'This register';
 
     const docHead = el('header', undefined, 'zr-doc-head');
     docHead.append(
@@ -154,12 +161,12 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
     );
     sheet.append(docHead);
 
-    if (reportNotice) {
-      sheet.append(el('p', reportNotice, 'zr-notice no-print'));
+    if (!snapshot) {
+      sheet.append(el('p', 'Checking this register’s sales and cash drawer…', 'zr-notice'));
+      return;
     }
-
-    if (salesData?.summary) {
-      const s = salesData.summary;
+    if (sales) {
+      const s = sales.summary;
       const salesSec = el('section', undefined, 'zr-sec');
       salesSec.append(el('h4', 'Today’s Register Totals'));
       const dl = el('dl', undefined, 'zr-dl');
@@ -167,32 +174,37 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
       addLine('Net sales (after refunds)', money(s.netSalesCents));
       addLine('Sales tax collected', money(s.netTaxCents));
       addLine('Total collected (after refunds)', money(s.netCollectedCents), 'zr-strong');
-      for (const p of paymentRows) {
-        const amt = Number.isSafeInteger(p.netCents) ? p.netCents : Number.isSafeInteger(p.totalCents) ? p.totalCents : 0;
-        addLine(`  ${p.label || p.method || 'Payment'}`, money(amt));
-      }
+      for (const p of sales.rows) addLine(p.method[0].toUpperCase() + p.method.slice(1), money(p.netCollectedCents));
       salesSec.append(dl);
       sheet.append(salesSec);
-    }
+    } else sheet.append(el('p', 'Sales totals unavailable. Reopen the report or ask a supervisor to check access.', 'zr-notice'));
 
     const drawerSec = el('section', undefined, 'zr-sec');
-    drawerSec.append(el('h4', 'Cash Drawer Reconciliation'));
+    drawerSec.append(el('h4', closed ? 'Most recent drawer closed today' : active ? 'Open drawer shift' : 'Cash count only'));
     const dl2 = el('dl', undefined, 'zr-dl');
     const add2 = (k, v, cls = '') => { const r = el('div', undefined, cls); r.append(el('dt', k), el('dd', v)); dl2.append(r); };
-    add2('Opening float', money(calc.openingFloatCents));
-    add2('Recorded net cash sales', money(calc.netCashSalesCents));
-    add2('Expected cash in drawer', money(calc.expectedDrawerCents), 'zr-strong');
-    add2(`Actual counted (${money(calc.billsCents)} bills + ${money(calc.coinsCents)} coins)`, money(calc.totalCountedCents), 'zr-strong');
-
-    const varText = calc.varianceStatus === 'balanced'
-      ? 'Balanced ($0.00)'
-      : `${calc.varianceStatus === 'over' ? 'OVER' : 'SHORT'} ${signedMoney(calc.varianceCents)}`;
-    add2('Drawer variance', varText, `zr-var zr-var-${calc.varianceStatus}`);
-    add2('Net cash deposit to safe (keep float)', money(calc.depositToSafeCents), 'zr-deposit');
+    if (active || closed) {
+      add2('Starting cash', money(calc.openingFloatCents));
+      add2('Cash sales less cash refunds', money(calc.netCashSalesCents));
+      add2('Cash added less cash removed', signedMoney(drawer.netMovementCents));
+      add2('Expected cash in drawer', money(calc.expectedDrawerCents), 'zr-strong');
+    } else {
+      drawerSec.append(el('p', drawer ? 'No open drawer shift. Check earlier counts in Cash Drawer.'
+        : 'Drawer totals unavailable. Reopen the report or ask a supervisor to check access.', 'zr-notice'));
+    }
+    add2(closed ? 'Saved closing count' : 'Cash counted', counted ? money(calc.totalCountedCents)
+      : invalid ? 'Check quantities' : 'Not counted', 'zr-strong');
+    if (counted && (active || closed)) {
+      const varText = calc.varianceStatus === 'balanced'
+        ? 'Balanced ($0.00)'
+        : `${calc.varianceStatus === 'over' ? 'OVER' : 'SHORT'} ${signedMoney(calc.varianceCents)}`;
+      add2('Drawer variance', varText, `zr-var zr-var-${calc.varianceStatus}`);
+      if (active) add2('Cash above starting amount', money(calc.depositToSafeCents), 'zr-deposit');
+    }
     drawerSec.append(dl2);
 
     const nonZero = calc.lines.filter(l => l.qty > 0);
-    if (nonZero.length) {
+    if (!closed && !invalid && nonZero.length) {
       const denomTbl = el('table', undefined, 'zr-denom-table');
       const dth = el('thead');
       const dhr = el('tr');
@@ -220,16 +232,20 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
     sheet.append(signoff);
   }
 
-  for (const inp of [floatIn, noteIn, ...denomInputs.values()]) {
+  for (const inp of [noteIn, ...denomInputs.values()]) {
     inp.addEventListener('input', render);
   }
-  resetBtn.addEventListener('click', () => {
+  function clearCount() {
     for (const inp of denomInputs.values()) inp.value = '';
     noteIn.value = '';
+  }
+  resetBtn.addEventListener('click', () => {
+    clearCount();
     render();
     announce?.('Cleared cash drawer counts.');
   });
   printBtn.addEventListener('click', () => {
+    if (!current()) return;
     document.body.dataset.printingZreport = 'true';
     document.body.dataset.zreportPaper = paperSel.value;
     const cleanup = () => {
@@ -242,26 +258,41 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
     setTimeout(cleanup, 2500);
   });
 
-  async function open() {
-    salesData = null;
-    paymentRows = [];
-    reportNotice = '';
-    if (!dialog.open) dialog.showModal();
-    render();
-    if (typeof api === 'function') {
-      try {
-        const [ov, pay] = await Promise.all([
-          api('/api/register/retail-reports?kind=overview', undefined, 'GET'),
-          api('/api/register/retail-reports?kind=payments', undefined, 'GET')
-        ]);
-        salesData = ov;
-        paymentRows = Array.isArray(pay?.rows) ? pay.rows : [];
-      } catch {
-        reportNotice = 'Live register totals require supervisor/owner report access — you can still count and print your cash drawer slip below.';
-      }
-      render();
+  function current() {
+    if (!dialog.open || !privateViewCurrent(getContext()?.state, identity)) {
+      dialog.close();
+      return false;
     }
+    return true;
+  }
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    generation++;
+    clearCount();
+    snapshot = null;
+    floatIn.value = '';
+    sheet.replaceChildren();
+    for (const sub of denomTotals.values()) sub.textContent = '';
+  });
+  for (const event of ['shipsimple:manager', 'shipsimple:state']) {
+    document.addEventListener(event, () => { if (dialog.open) current(); });
+  }
+
+  async function open() {
+    if (dialog.open) return current();
+    const version = ++generation;
+    const state = getContext()?.state;
+    const station = state?.station || state?.register?.station;
+    identity = privateViewIdentity(state);
+    clearCount();
+    snapshot = null;
+    dialog.showModal();
+    render();
     title.focus({ preventScroll: true });
+    const next = await loadZReport(api, station?.id || station?.stationId);
+    if (version !== generation || !current()) return false;
+    snapshot = next;
+    render();
     return true;
   }
 

@@ -2235,6 +2235,8 @@ const storeTools = initCounterStoreTools({
   openManager,
   announce,
   getActiveCartId: getActiveRegisterCartId,
+  openRegister,
+  openCarrierPickup: view => packageBoard.open({ view }).catch(error => announce(error.message)),
   openCarrierCloseout: openCarrierPaperwork,
   openZReport,
   openBackups,

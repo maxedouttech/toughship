@@ -4,6 +4,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {COUNTER_ICON_NAMES} from '../dist/counter-icons.mjs';
 import {evaluateClosingChecklist, isSameLocalDay} from '../dist/closing-checklist-core.mjs';
+import {loadClosingSnapshot} from '../dist/closing-checklist-ui.mjs';
+import {buildPackageBoard} from '../lib/package-board.mjs';
+import {createOperationsStore} from '../lib/operations.mjs';
 import {buildRepeatShipmentDraft, describeHeldDraft} from '../dist/repeat-shipment-core.mjs';
 import {addServiceToRegisterCart} from '../dist/shredding-scale-ui.mjs';
 
@@ -16,8 +19,7 @@ test('3.5 Guided End-of-Day Closing Checklist evaluates live store counts and re
     nowMs,
     openCartsCount: 2,
     tillOpen: true,
-    shipmentsWaitingCount: 3,
-    dropoffsWaitingCount: 1,
+    packageSummary: {readyForCarrierBoxes: 3, needsWorkBoxes: 1, unconfirmedLabelGroups: 0},
     lastBackupAt: nowMs - 36 * 60 * 60 * 1000,
     backupConfigured: true,
     checkedManualIds: [],
@@ -39,8 +41,7 @@ test('3.5 Guided End-of-Day Closing Checklist evaluates live store counts and re
     nowMs,
     openCartsCount: 0,
     tillOpen: false,
-    shipmentsWaitingCount: 0,
-    dropoffsWaitingCount: 0,
+    packageSummary: buildPackageBoard().summary,
     lastBackupAt: nowMs - 15 * 60 * 1000,
     backupConfigured: true,
     checkedManualIds: ['z_report'],
@@ -54,6 +55,55 @@ test('3.5 Guided End-of-Day Closing Checklist evaluates live store counts and re
   assert.equal(evaluateClosingChecklist({tillOpen: null}).steps[2].status, 'manual');
   assert.equal(isSameLocalDay(nowMs - 15 * 60 * 1000, nowMs), true);
   assert.equal(isSameLocalDay(nowMs - 48 * 60 * 60 * 1000, nowMs), false);
+});
+
+test('closing uses every physical box across days and keeps unchecked labels separate', async () => {
+  const now = Date.now();
+  const operations = await createOperationsStore({memory: true, now: () => now - 2 * 86400000});
+  for (const suffix of ['FIRST', 'SECOND']) {
+    await operations.saveIntake({
+      type: 'dropoff', customerName: 'Sample', staff: 'Alex', carrier: 'ups',
+      packageCount: 2, trackingNumbers: [suffix + '-A', suffix + '-B'],
+    });
+  }
+  const board = buildPackageBoard({operations: operations.read(), view: 'pickups', limit: 1, now});
+  assert.equal(board.records.length, 1);
+  assert.equal(board.hasMore, true);
+  const snapshot = await loadClosingSnapshot(async path => {
+    if (path === '/api/operations/packages?view=pickups&limit=1') return board;
+    if (path === '/api/register/carts') return {carts: [{status: 'open', lines: []}, {status: 'open', lines: [{}]}]};
+    if (path === '/api/register/state') return {till: {open: false}};
+    throw Error('Backup access unavailable');
+  });
+  const {steps} = evaluateClosingChecklist({...snapshot, checkedManualIds: ['carrier_handoff']});
+  assert.equal(steps[0].status, 'attention');
+  assert.equal(steps[0].actionId, 'open-pickups');
+  assert.match(steps[0].badge, /4 waiting/);
+  assert.equal(snapshot.openCartsCount, 1);
+  assert.equal(snapshot.tillOpen, false);
+  const packageSummary = {...buildPackageBoard().summary, unconfirmedLabelGroups: 1};
+  const labels = evaluateClosingChecklist({packageSummary}).steps[0];
+  assert.equal(labels.status, 'attention');
+  assert.equal(labels.actionId, 'open-labels');
+  assert.doesNotMatch(labels.badge, /waiting for carrier/);
+});
+
+test('missing, incomplete and malformed closing data cannot clear pickups or unpaid sales', async () => {
+  for (const api of [
+    async () => { throw Error('Disconnected'); },
+    async () => ({}),
+    async () => ({carts: [{}], summary: {readyForCarrierBoxes: 0}}),
+    async () => ({carts: [null], summary: buildPackageBoard().summary, incompleteShipmentHistory: true}),
+  ]) {
+    const snapshot = await loadClosingSnapshot(api);
+    const result = evaluateClosingChecklist({
+      ...snapshot, checkedManualIds: ['carrier_handoff', 'cash_drawer', 'z_report', 'daily_backup'],
+    });
+    assert.equal(result.allReady, false);
+    assert.equal(result.steps[0].status, 'attention');
+    assert.equal(result.steps[1].status, 'attention');
+    assert.equal(result.steps[0].allowManualCheck, false);
+  }
 });
 
 test('3.5 Repeat Shipment ("Ship Again") clones addresses, dimensions & contents while stripping old tracking/payments', () => {

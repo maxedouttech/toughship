@@ -1,5 +1,6 @@
 // ToughShip 3.5 Guided End-of-Day Store Closing Checklist UI
 import {icon} from './counter-icons.mjs';
+import {privateViewCurrent, privateViewIdentity} from './private-view-scope.mjs';
 import {evaluateClosingChecklist} from './closing-checklist-core.mjs';
 
 const el = (tag, text, cls) => {
@@ -30,15 +31,46 @@ function saveCheckedIds(ids) {
   } catch { /* ignore */ }
 }
 
+// Keep only the totals needed by the checklist. The package board summary covers
+// all pages, so requesting one record is enough even for a busy store.
+export async function loadClosingSnapshot(api) {
+  async function read(path) {
+    try {
+      return await api(path, undefined, 'GET');
+    } catch {
+      return null;
+    }
+  }
+  const [register, drafts, backup, board] = await Promise.all([
+    read('/api/register/state'),
+    read('/api/register/carts'),
+    read('/api/backups/status'),
+    read('/api/operations/packages?view=pickups&limit=1'),
+  ]);
+  const carts = drafts?.carts;
+  const validCarts = Array.isArray(carts) && carts.every(cart =>
+    (cart?.status === 'open' || cart?.status === 'draft') && Array.isArray(cart.lines)
+  );
+  const timestamp = backup?.latest?.createdAt ?? backup?.lastBackupAt ?? backup?.lastSuccessAt;
+  return {
+    openCartsCount: validCarts ? carts.filter(cart => cart.lines.length > 0).length : null,
+    tillOpen: typeof register?.till?.open === 'boolean' ? register.till.open : null,
+    packageSummary: board?.summary ?? null,
+    incompleteShipmentHistory: board?.incompleteShipmentHistory === true,
+    backupConfigured: Boolean(backup?.configured || backup?.folder || backup?.latest),
+    lastBackupAt: typeof timestamp === 'string' ? Date.parse(timestamp) : timestamp,
+  };
+}
+
 export function initClosingChecklistUI({
   api,
   getContext,
+  openCarrierPickup,
   openCarrierCloseout,
   openRegisterDrafts,
   openRegisterTill,
   openZReport,
   openBackups,
-  announce,
 } = {}) {
   if (document.getElementById('closing-checklist-dialog')) return null;
 
@@ -73,6 +105,7 @@ export function initClosingChecklistUI({
   const body = el('div', undefined, 'cc-body');
   const progressCard = el('section', undefined, 'cc-progress-card');
   const progressText = el('strong', 'Checking live store status…');
+  progressText.setAttribute('role', 'status');
   const progressTrack = el('div', undefined, 'cc-progress-track');
   const progressFill = el('div', undefined, 'cc-progress-fill');
   progressTrack.append(progressFill);
@@ -84,18 +117,14 @@ export function initClosingChecklistUI({
   dialog.append(head, body);
   document.body.append(dialog);
 
-  let latestSnapshot = {
-    openCartsCount: 0,
-    tillOpen: null,
-    shipmentsWaitingCount: 0,
-    dropoffsWaitingCount: 0,
-    lastBackupAt: null,
-    backupConfigured: false,
-  };
+  let latestSnapshot;
+  let refreshVersion = 0;
 
   function runAction(actionId) {
     dialog.close();
-    if (actionId === 'open-closeout') openCarrierCloseout?.();
+    if (actionId === 'open-pickups') openCarrierPickup('pickups');
+    else if (actionId === 'open-labels') openCarrierPickup('unconfirmed');
+    else if (actionId === 'open-closeout') openCarrierCloseout?.();
     else if (actionId === 'open-drafts') openRegisterDrafts?.();
     else if (actionId === 'open-till') openRegisterTill?.();
     else if (actionId === 'open-zreport') openZReport?.();
@@ -135,6 +164,12 @@ export function initClosingChecklistUI({
       goBtn.type = 'button';
       goBtn.addEventListener('click', () => runAction(step.actionId));
       right.append(goBtn);
+      if (step.id === 'carrier_handoff') {
+        const paperwork = el('button', 'Open Carrier Paperwork', 'secondary-button');
+        paperwork.type = 'button';
+        paperwork.addEventListener('click', () => runAction('open-closeout'));
+        right.append(paperwork);
+      }
 
       if (step.allowManualCheck) {
         const isChecked = checkedIds.includes(step.id);
@@ -168,60 +203,26 @@ export function initClosingChecklistUI({
   }
 
   async function refreshLive() {
-    progressText.textContent = 'Checking live cash drawer, open carts, pickups, and backups…';
-    const next = {
-      openCartsCount: 0,
-      tillOpen: null,
-      shipmentsWaitingCount: 0,
-      dropoffsWaitingCount: 0,
-      lastBackupAt: null,
-      backupConfigured: false,
-    };
+    const version = ++refreshVersion;
+    const identity = privateViewIdentity(getContext()?.state);
+    printBtn.disabled = true;
+    refreshBtn.disabled = true;
+    list.replaceChildren();
+    printFooter.replaceChildren();
+    progressFill.style.width = '0%';
+    progressCard.classList.remove('is-complete');
+    progressText.textContent = 'Checking packages, sales, cash drawer and backup…';
 
-    const [regRes, draftsRes, backupRes, opsRes, shipRes] = await Promise.allSettled([
-      api('/api/register/state', undefined, 'GET'),
-      api('/api/register/carts', undefined, 'GET'),
-      api('/api/backups/status', undefined, 'GET'),
-      api('/api/operations/intakes', undefined, 'GET'),
-      api('/api/shipments', undefined, 'GET'),
-    ]);
-
-    if (regRes.status === 'fulfilled' && regRes.value) {
-      if (typeof regRes.value.till?.open === 'boolean') next.tillOpen = regRes.value.till.open;
+    const next = await loadClosingSnapshot(api);
+    if (version !== refreshVersion || !dialog.open) return;
+    refreshBtn.disabled = false;
+    if (!privateViewCurrent(getContext()?.state, identity)) {
+      progressText.textContent = 'Sign-in changed. Refresh Status to check this register again.';
+      return;
     }
-    if (draftsRes.status === 'fulfilled' && draftsRes.value) {
-      const carts = Array.isArray(draftsRes.value.carts) ? draftsRes.value.carts : Array.isArray(draftsRes.value) ? draftsRes.value : [];
-      next.openCartsCount = carts.filter(c => c && (c.status === 'open' || c.status === 'draft') && (c.lines?.length > 0)).length;
-    }
-    if (backupRes.status === 'fulfilled' && backupRes.value) {
-      next.backupConfigured = Boolean(backupRes.value.configured || backupRes.value.folder || backupRes.value.latest);
-      const ts = backupRes.value.latest?.createdAt ?? backupRes.value.lastBackupAt ?? backupRes.value.lastSuccessAt ?? null;
-      if (Number.isFinite(ts)) next.lastBackupAt = ts;
-      else if (typeof ts === 'string' && Date.parse(ts)) next.lastBackupAt = Date.parse(ts);
-    }
-    const todayStart = new Date();
-    todayStart.setHours(0, 0, 0, 0);
-    const todayStartMs = todayStart.getTime();
-
-    if (opsRes.status === 'fulfilled' && opsRes.value) {
-      const intakes = Array.isArray(opsRes.value.intakes) ? opsRes.value.intakes : Array.isArray(opsRes.value) ? opsRes.value : [];
-      next.dropoffsWaitingCount = intakes.filter(r => {
-        const st = String(r?.status || '').toLowerCase();
-        return st === 'received' || st === 'held' || st === 'waiting_pickup';
-      }).length;
-    }
-    if (shipRes.status === 'fulfilled' && shipRes.value) {
-      const ships = Array.isArray(shipRes.value.shipments) ? shipRes.value.shipments : Array.isArray(shipRes.value) ? shipRes.value : [];
-      next.shipmentsWaitingCount = ships.filter(s => {
-        const created = Number(s?.createdAt || Date.parse(s?.createdAt || '') || 0);
-        const st = String(s?.status || '').toLowerCase();
-        return created >= todayStartMs && (st === 'purchased' || st === 'label_purchased' || st === 'completed');
-      }).length;
-    }
-
     latestSnapshot = next;
     render();
-    announce?.('End-of-day closing checklist refreshed.');
+    printBtn.disabled = false;
   }
 
   refreshBtn.addEventListener('click', () => void refreshLive());
@@ -238,7 +239,6 @@ export function initClosingChecklistUI({
 
   async function open() {
     if (!dialog.open) dialog.showModal();
-    render();
     await refreshLive();
   }
 

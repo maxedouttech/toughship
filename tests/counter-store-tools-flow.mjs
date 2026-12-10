@@ -90,6 +90,10 @@ async page => {
     const order = tools.map(([id]) => styles.indexOf('/' + id + '-ui.css'));
     check(order.every((index, i) => index >= 0 && (i === 0 || index > order[i - 1])), 'Opening tools backwards keeps the original stylesheet order');
 
+    const sessionPaths = ['/api/unlock', '/api/owner/activity', '/api/staff/sign-in', '/api/staff/sign-out'];
+    const businessWrites = () => writes.filter(path => !sessionPaths.includes(path));
+    check(!businessWrites().length, 'Opening and reopening store tools made no business writes');
+
     step = 'Scan a saved box on the shipping screen';
     const sample = {id: 'qa-carton', name: 'Test carton', unit: 'IN', length: 12, width: 9, height: 4};
     await tab.route('**/api/counter/presets/barcode?*', route => {
@@ -98,8 +102,23 @@ async page => {
       return route.fulfill({status: 200, json: {preset}});
     });
     const before = await box();
-    await scan('CARTON');
-    await tab.locator('#ss3-scan-toast').filter({hasText: 'Box 1 size applied'}).waitFor();
+    // A valid carton changes the shipment. Wait for its private autosave before
+    // auditing unrelated scans, regardless of how quickly this PC opens Register.
+    const claim = '/api/work-drafts/claim', save = '/api/work-drafts/save';
+    const posted = path => tab.waitForResponse(reply =>
+      new URL(reply.url()).pathname === path && reply.request().method() === 'POST');
+    const [claimReply, saveReply] = await Promise.all([
+      posted(claim), posted(save),
+      tab.locator('#ss3-scan-toast').filter({hasText: 'Box 1 size applied'}).waitFor(),
+      scan('CARTON')
+    ]);
+    const claimed = claimReply.request().postDataJSON();
+    const saved = saveReply.request().postDataJSON();
+    const {receipt} = await saveReply.json();
+    check(claimReply.ok() && saveReply.ok() && claimed.kind === 'shipment' && !claimed.draftId &&
+      saved.kind === 'shipment' && saved.draftId === claimed.requestId && saved.expectedRevision === 1 &&
+      receipt?.draftId === saved.draftId && receipt.revision === 2 && receipt.ownerStaffId === fixture.people[0].id,
+      'The scanned carton creates one new private shipment draft under the signed-in employee');
     const after = await box();
     check(after.slice(0, 3).join(',') === '12,9,4' && before.slice(3).join(',') === after.slice(3).join(','),
       'A real global scan uses the saved box dimensions and keeps the existing weight');
@@ -107,9 +126,8 @@ async page => {
     await tab.locator('#ss3-scan-toast').filter({hasText: 'Check Box 1'}).waitFor();
     check((await box()).join(',') === after.join(',') && !await tab.locator('#register-dialog').isVisible(),
       'An invalid box keeps the last measurements and does not fall through to retail');
-    const sessionPaths = ['/api/unlock', '/api/owner/activity', '/api/staff/sign-in', '/api/staff/sign-out'];
-    const businessWrites = () => writes.filter(path => !sessionPaths.includes(path));
-    check(!businessWrites().length, 'Opening tools and scanning saved boxes made no business writes');
+    check(businessWrites().join(',') === [claim, save].join(','),
+      'Only the valid carton was autosaved. No other draft or sale was changed');
 
     step = 'Open an empty Register from an unmatched barcode';
     // A fresh register creates its normal empty cart after the window first appears.
@@ -128,9 +146,17 @@ async page => {
     check(response.ok() && Object.keys(payload).length === 1 && Boolean(payload.requestId) &&
       cart.status === 'open' && cart.lines.length === 0 && cart.totalCents === 0,
       'Register created an empty, zero-dollar cart using only a request ID');
+    const draft = await tab.evaluate(async id => {
+      const {api} = await import('/connected.mjs');
+      return (await api('/api/work-drafts/' + encodeURIComponent(id), undefined, 'GET')).draft;
+    }, saved.draftId);
+    const savedBox = draft?.data?.packages?.[0];
+    check(draft?.status === 'active' && draft.revision === receipt.revision && draft.data.packages.length === 1 &&
+      ['length', 'width', 'height', 'weightLb', 'weightOz'].every((key, index) => savedBox[key] === after[index]),
+      'Opening Register preserves the saved shipment with its exact scanned dimensions and weight');
     const otherWrites = businessWrites();
-    check(otherWrites.length === 1 && otherWrites[0] === carts,
-      'The empty cart was the only write outside the session: ' + otherWrites.join(', '));
+    check(otherWrites.join(',') === [claim, save, carts].join(','),
+      'Register created only the empty cart after the shipment autosave: ' + otherWrites.join(', '));
     check(!errors.length && !blocked.length, 'No page errors or external requests');
     page.context().__lazyA04Result = {checks, passed: checks.length, failed: 0, errors, blocked};
   } catch (error) {

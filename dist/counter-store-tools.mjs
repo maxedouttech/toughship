@@ -12,6 +12,7 @@ export function initCounterStoreTools({
   announce,
   getActiveCartId,
   openRegister,
+  openCarrierPickup,
   openCarrierCloseout,
   openZReport,
   openBackups,
@@ -47,6 +48,7 @@ export function initCounterStoreTools({
     initClosingChecklistUI({
       api,
       getContext,
+      openCarrierPickup,
       openCarrierCloseout,
       openZReport,
       openBackups,

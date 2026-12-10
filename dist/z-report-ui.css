@@ -26,6 +26,8 @@
   #z-report-dialog .zr-header h2 { margin: 0; font-size: 20px; font-weight: 800; }
   #z-report-dialog .zr-sub { margin: 2px 0 0; font-size: 13px; color: var(--ui-muted); }
   #z-report-dialog .zr-actions { display: flex; align-items: center; gap: 8px; }
+  #z-report-dialog .zr-actions button { white-space: nowrap; }
+  #z-report-dialog .zr-count-hint { margin: 0 0 12px; font-size: 14px; color: var(--ui-muted); }
   #z-report-dialog .zr-paper-sel { min-height: 40px; margin: 0; font-size: 13px; width: auto; }
   #z-report-dialog .zr-workspace {
     flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
@@ -38,9 +40,10 @@
   }
   #z-report-dialog .zr-counter-pane h3 { margin: 0 0 12px; font-size: 15px; font-weight: 800; }
   #z-report-dialog .zr-float-row { display: grid; grid-template-columns: 0.65fr 1.35fr; gap: 10px; margin-bottom: 14px; }
-  #z-report-dialog .zr-field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; }
+  #z-report-dialog .zr-field { display: flex; min-width: 0; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; }
   #z-report-dialog .zr-field input { margin: 0; min-height: 42px; }
-  #z-report-dialog .zr-denom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #z-report-dialog .zr-denom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 8px; }
+  #z-report-dialog .zr-denom-grid[hidden] { display: none; }
   #z-report-dialog .zr-denom-row {
     display: grid; grid-template-columns: 1fr 78px 72px; align-items: center; gap: 8px;
     padding: 8px 10px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-bg);
@@ -50,8 +53,16 @@
   #z-report-dialog .zr-denom-sub { text-align: right; font-size: 13px; font-weight: 700; color: var(--ui-muted); font-variant-numeric: tabular-nums; }
   #z-report-dialog .zr-sheet-pane { background: #fff; color: #0f172a; }
   @media (max-width: 980px) {
-    #z-report-dialog .zr-workspace { grid-template-columns: 1fr; overflow: auto; }
-    #z-report-dialog .zr-denom-grid { grid-template-columns: 1fr; }
+    #z-report-dialog[open] { overflow-y: auto; }
+    #z-report-dialog .zr-header, #z-report-dialog .zr-actions { flex-wrap: wrap; }
+    #z-report-dialog .zr-workspace { grid-template-columns: minmax(0, 1fr); flex: none; overflow: visible; }
+  }
+  @media (max-width: 540px) {
+    #z-report-dialog .zr-header, #z-report-dialog .zr-workspace { padding: 12px; }
+    #z-report-dialog .zr-counter-pane, #z-report-dialog .zr-sheet-pane { padding: 10px; }
+    #z-report-dialog .zr-float-row { grid-template-columns: minmax(0, 1fr); }
+    #z-report-dialog .zr-denom-row { grid-template-columns: minmax(0, 1fr) 72px 66px; }
+    #z-report-dialog .zr-actions button { white-space: normal; }
   }
 }
 

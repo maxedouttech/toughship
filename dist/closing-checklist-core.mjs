@@ -1,5 +1,53 @@
 // ToughShip 3.5 Guided End-of-Day Closing Checklist — Pure Evaluation Core
-// Evaluates live store state across 5 everyday closing duties with zero guesswork.
+// Missing data must stay distinct from a confirmed zero.
+
+const countAvailable = n => Number.isSafeInteger(n) && n >= 0;
+
+function carrierCheck(summary, incomplete) {
+  const {readyForCarrierBoxes: ready, needsWorkBoxes: work, unconfirmedLabelGroups: unconfirmed} = summary ?? {};
+  if (![ready, work, unconfirmed].every(countAvailable)) {
+    return {
+      status: 'attention',
+      badge: 'Count unavailable',
+      detail: 'Refresh Status or open Carrier Pickup to check the packages still here.',
+      actionLabel: 'Open Carrier Pickup',
+      actionId: 'open-pickups',
+    };
+  }
+
+  // The board already deduplicates linked shipments and counts physical boxes across days.
+  // Unconfirmed labels describe groups, not additional boxes in the store.
+  const pending = ready + work;
+  const checkLabels = unconfirmed > 0 || incomplete;
+  const details = [];
+  if (ready) details.push(`${ready} ${ready === 1 ? 'box is' : 'boxes are'} ready for pickup.`);
+  if (work) details.push(`${work} ${work === 1 ? 'box needs' : 'boxes need'} a check before pickup.`);
+  if (unconfirmed) details.push(`Check whether ${unconfirmed} labeled ${unconfirmed === 1 ? 'shipment is' : 'shipments are'} here.`);
+  if (incomplete) details.push('Some shipment history is unavailable. Check the remaining labels before closing.');
+  if (!details.length) details.push('No checked-in boxes are waiting for a carrier.');
+  return {
+    status: pending || checkLabels ? 'attention' : 'ready',
+    badge: pending ? `${pending} waiting for carrier` : checkLabels ? 'Check labels' : 'No pending packages',
+    detail: details.join(' '),
+    actionLabel: pending || !checkLabels ? 'Open Carrier Pickup' : 'Review Saved Labels',
+    actionId: pending || !checkLabels ? 'open-pickups' : 'open-labels',
+  };
+}
+
+function unfinishedSales(count) {
+  if (!countAvailable(count)) {
+    return {
+      status: 'attention',
+      badge: 'Sales unavailable',
+      detail: 'Refresh Status or open Unfinished Sales to check this register.',
+    };
+  }
+  return {
+    status: count ? 'attention' : 'ready',
+    badge: count ? `${count} unpaid ${count === 1 ? 'sale' : 'sales'}` : 'No unpaid sales',
+    detail: count ? 'Review the unpaid sales on this register before closing.' : 'No unpaid sales remain on this register.',
+  };
+}
 
 export function isSameLocalDay(timestampMs, nowMs = Date.now()) {
   if (!Number.isFinite(timestampMs) || timestampMs <= 0) return false;
@@ -16,17 +64,15 @@ export function isSameLocalDay(timestampMs, nowMs = Date.now()) {
  */
 export function evaluateClosingChecklist({
   nowMs = Date.now(),
-  openCartsCount = 0,
+  openCartsCount = null,
   tillOpen = null,
-  shipmentsWaitingCount = 0,
-  dropoffsWaitingCount = 0,
+  packageSummary = null,
+  incompleteShipmentHistory = false,
   lastBackupAt = null,
   backupConfigured = false,
   checkedManualIds = [],
 } = {}) {
   const checkedSet = new Set(Array.isArray(checkedManualIds) ? checkedManualIds : []);
-  const handoffTotal = Math.max(0, Number(shipmentsWaitingCount) || 0) + Math.max(0, Number(dropoffsWaitingCount) || 0);
-  const openCarts = Math.max(0, Number(openCartsCount) || 0);
   const backedUpToday = isSameLocalDay(lastBackupAt, nowMs);
 
   const steps = [
@@ -35,33 +81,15 @@ export function evaluateClosingChecklist({
       stepNumber: 1,
       title: 'Carrier Pickup & End-of-Day Paperwork',
       iconName: 'truck',
-      status: checkedSet.has('carrier_handoff')
-        ? 'ready'
-        : handoffTotal === 0
-          ? 'ready'
-          : 'attention',
-      badge: checkedSet.has('carrier_handoff')
-        ? 'Checked off'
-        : handoffTotal === 0
-          ? 'No pending packages'
-          : `${handoffTotal} waiting for carrier`,
-      detail: handoffTotal === 0
-        ? 'No unhanded shipments or drop-offs found today. Verify your USPS/UPS/FedEx drivers picked up everything.'
-        : `${shipmentsWaitingCount} shipment${shipmentsWaitingCount === 1 ? '' : 's'} and ${dropoffsWaitingCount} drop-off${dropoffsWaitingCount === 1 ? '' : 's'} awaiting carrier handoff or SCAN manifest.`,
-      actionLabel: 'Open Carrier Paperwork',
-      actionId: 'open-closeout',
-      allowManualCheck: true,
+      ...carrierCheck(packageSummary, incompleteShipmentHistory),
+      allowManualCheck: false,
     },
     {
       id: 'unfinished_sales',
       stepNumber: 2,
-      title: 'Unfinished / Parked Register Sales',
+      title: 'Unfinished Sales on This Register',
       iconName: 'register',
-      status: openCarts === 0 ? 'ready' : 'attention',
-      badge: openCarts === 0 ? 'All clear (0 open)' : `${openCarts} unpaid ${openCarts === 1 ? 'cart' : 'carts'}`,
-      detail: openCarts === 0
-        ? 'No unpaid customer carts left open in the Register.'
-        : `Review or discard ${openCarts} parked unpaid cart${openCarts === 1 ? '' : 's'} so tonight’s totals are accurate.`,
+      ...unfinishedSales(openCartsCount),
       actionLabel: 'Review Unfinished Sales',
       actionId: 'open-drafts',
       allowManualCheck: false,
