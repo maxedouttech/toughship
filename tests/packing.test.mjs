@@ -49,6 +49,9 @@ test('two-box website completion charges packing once, persists one ticket and e
   const actual=await f.shipmentStore.get(saved.body.id);assert.equal(actual.packingLines[0].unitCostCents,95);assert.equal(actual.packingCostCents,null);
   assert.equal(JSON.stringify((await f.request('/api/shipments')).body).includes('packingCostCents'),false);
   const receipt=await f.request(`/api/shipments/${saved.body.id}/receipt`);assert.equal(receipt.status,200);assert.equal(receipt.body.paymentAttested,true);assert.equal(receipt.body.recipient.name,'QA Manual Customer');assert.equal(receipt.body.packages.length,2);assert.deepEqual(receipt.body.packages.map(box=>box.trackingNumber),['QA-BOX-1','QA-BOX-2']);
+  assert.equal(receipt.body.ticketNumber,payload.ticketNumber);
+  assert.equal(receipt.body.ticketLabel,'External receipt or ticket');
+  assert.match(receipt.body.paymentNotice,/original payment receipt/);
   for(const privateText of ['unitCost','lineCost','packingCost','carrierEstimate','carrierCharge','markup','flatFee','private-manual@example.test','2125550101','dataBase64','managerPin'])assert.equal(JSON.stringify(receipt.body).includes(privateText),false,privateText);
   assert.equal(f.counters.purchases,0);assert.equal(f.counters.prints,0);
   const report=buildReport({records:await f.shipmentStore.listAll()});assert.equal(report.totals.rowCount,1);assert.equal(report.totals.boxCount,2);assert.equal(report.totals.packingRevenueCents,975);assert.equal(report.totals.packingUnknownCostCount,1);assert.equal(report.rows[0].shippingCustomerChargeCents,1200);assert.match(reportToCsv(report),/Packing retail USD/);

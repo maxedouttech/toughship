@@ -203,7 +203,12 @@ function renderRecord(record){
   }
   const details=node('details',undefined,'ops-more');details.append(node('summary','Problems, saved shipment & history'));
   if(record.type==='shipment')renderLink(record,details);renderClaim(record,details);if(manager()&&record.type==='shipment')renderReconciliation(record,details);else if(record.type==='shipment')details.append(node('p','Ask the manager to review carrier bills, refunds or saved photos.','field-hint'));
-  const history=node('details');history.append(node('summary','Staff history'));for(const event of [...record.events].reverse())history.append(node('p',`${time(event.at)} · ${event.staff} · ${event.action.replaceAll('_',' ')}`));details.append(history);body.append(details);
+  const history=node('details');history.append(node('summary','Staff history'));
+  for(const event of [...record.events].reverse()){
+    const label=event.action==='silver_payment_staff_statement'?'Staff recorded payment':event.action.replaceAll('_',' ');
+    history.append(node('p',`${time(event.at)} · ${event.staff} · ${label}`));
+  }
+  details.append(history);body.append(details);
   if(focusSummary){dialog.scrollTop=0;title.focus({preventScroll:true});}
 }
 function renderReturnOptions(record){

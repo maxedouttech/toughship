@@ -1,6 +1,6 @@
 /** Paid website workflow checks are repeated in the worker; the local server owns payment. */
 export function websiteWorkflowStatus(value,carrier){
-  if(!value||value.carrier!==carrier||typeof value.workflowId!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(value.workflowId)||!Number.isInteger(value.revision)||value.revision<1||!['review','ready_to_buy'].includes(value.phase))throw Error('In ShipSimple, confirm the Silver payment and open the selected carrier’s Buy & print steps.');
+  if(!value||value.carrier!==carrier||typeof value.workflowId!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(value.workflowId)||!Number.isInteger(value.revision)||value.revision<1||!['review','ready_to_buy'].includes(value.phase))throw Error('In ToughShip, confirm the customer payment and open the selected carrier’s Buy & print steps.');
   const packageCount=value.packageCount,boxes=value.shipment?.packages;
   if(!Number.isInteger(packageCount)||packageCount<1||packageCount>20||Array.isArray(boxes)&&boxes.length!==packageCount||packageCount>1&&!Array.isArray(boxes)||!value.shipment)throw Error('The paid shipment box count is unclear. Return to ShipSimple and check it.');
   if(![null,'together','separate'].includes(value.shippingMode??null))throw Error('Check whether these boxes will be purchased together or separately in ShipSimple.');

@@ -33,6 +33,18 @@ const purchase=(f,w,extra={})=>action(f,w,'purchase',{purchaseConfirmed:true,act
 const printed=(f,w,extra={})=>action(f,w,'print',{printedBoxes:Array(w.packageCount).fill(true),labelSizeConfirmed:true,...extra});
 async function route(f,pathname,method='GET',body){let result,status;const res={writeHead(code){status=code;},end(data){result=JSON.parse(data);}};const handled=await f.service.handle({method},res,new URL(pathname,'http://127.0.0.1:4195'),{id:'test-session'},body);return{status,body:result,handled};}
 
+test('a reopened guide updates historical system wording and preserves the customer name and ticket',async()=>{
+  const f=await fixture();
+  const guide=await f.service.start(payload({recipientContact:{name:'Alex Silver',phone:'2125550123'},ticketNumber:'SILVER-99'}));
+  const message='A manager closed this paid workflow after checking every carrier label and the Silver refund or adjustment. No refund or void was submitted by ShipSimple. Carrier refunds are not assumed; check carrier billing.';
+  await f.jobs.update(guide.id,job=>{job.message=message;});
+  const {body:{workflow}}=await route(f,`/api/website-workflows/${guide.id}`);
+  assert.match(workflow.message,/customer refund or payment adjustment/);
+  assert.equal(workflow.recipientContact.name,'Alex Silver');
+  assert.equal(workflow.ticketNumber,'SILVER-99');
+  assert.equal((await f.jobs.get(guide.id)).message,message);
+});
+
 test('payment and exact protected retail total are required before a durable guide or helper packet exists',async()=>{
   const f=await fixture();
   await assert.rejects(f.service.start(payload({paymentConfirmed:false})),{code:'PAYMENT_REQUIRED'});
@@ -219,7 +231,7 @@ test('finished guided records and their frozen addresses remain compatible with 
   const saved=await backups.create(),bytes=await readFile(path.join(root,'Backup Copies',saved.filename)),backup=bytes.toString('utf8'),inspection=await backups.inspect({backup,passphrase});assert.equal(inspection.counts.shipments,1);assert.ok(!backup.includes('Customer Sender'));assert.ok(!backup.includes('Return Street'));assert.ok(!backup.includes(passphrase));assert.equal((await jobs.get(w.id)).websiteWorkflow.phase,'completed');
 });
 
-test('only a manager can close a paid partial group after carrier label and Silver reconciliation; tracking and frozen payment remain in history',async()=>{
+test('only a manager can close a paid partial group after reconciling carrier labels and the customer payment; tracking and frozen payment remain in history',async()=>{
   const f=await fixture(),p=payload({carrier:'usps',shipment:{...parcel,packages:Array.from({length:2},()=>Object.fromEntries(BOX_FIELDS.map(key=>[key,parcel[key]])))}});let w=await f.service.start(p);w=await review(f,w,{shippingMode:'separate'});w=await action(f,w,'purchase_box',{purchaseConfirmed:true,packageSequenceNumber:1,trackingNumber:'CANCELBOX1',actualCarrierCostUSD:'4.00'});
   const request={action:'cancel',expectedRevision:w.revision,accountChecked:true,labelsReconciled:true,silverRefundConfirmed:true,note:'Carrier label void checked and Silver adjustment completed.'};
   await assert.rejects(f.service.action(w.id,request),{code:'manager_required'});

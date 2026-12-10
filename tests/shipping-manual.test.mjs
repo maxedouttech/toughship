@@ -31,6 +31,31 @@ async function fixture(t,{shipmentStore=createMemoryShipmentStore(),flatFee='0.0
   await request('/api/session');return {request,store,shipmentStore,sideEffects:()=>sideEffects};
 }
 
+test('historical shipping guidance displays current wording without changing saved text or identifiers',async t=>{
+  const f=await fixture(t);
+  const ticket='SILVER-STORE-19',tracking='1Z-SILVER-19';
+  const {body:shipment}=await f.request('/api/shipments/manual',manual({ticketNumber:ticket,trackingNumber:tracking}));
+  const message='Carrier website purchase and every printed label confirmed by staff. Saved locally with the Silver ticket and customer receipt.';
+  const warnings=[
+    'Silver payment, carrier purchase, cost and physical printing are confirmed by staff. They are not verified by Silver or a carrier API.',
+    'Carrier charge differs from the estimate: estimate $5.00, returned charge $6.25. Reconcile this difference in Silver and the carrier account. Do not buy another label.',
+    'Carrier note for Silver Lane.',
+  ];
+  await f.shipmentStore.update(shipment.id,job=>{job.message=message;job.warnings=warnings;});
+  const {status,body}=await f.request(`/api/shipments/${shipment.id}`);
+  assert.equal(status,200);
+  assert.match(body.message,/receipt or ticket reference/);
+  assert.match(body.warnings[0],/original payment receipt/);
+  assert.match(body.warnings[1],/estimate \$5\.00, returned charge \$6\.25\. Check the difference/);
+  assert.equal(body.warnings[2],warnings[2]);
+  assert.equal(body.ticketNumber,ticket);
+  assert.equal(body.trackingNumber,tracking);
+  const saved=await f.shipmentStore.get(shipment.id);
+  assert.equal(saved.message,message);
+  assert.deepEqual(saved.warnings,warnings);
+  assert.equal(f.sideEffects(),0);
+});
+
 test('completed website records use protected markup and preserve staff reported cost separately from confirmed carrier charges',async t=>{
   const f=await fixture(t),result=await f.request('/api/shipments/manual',manual());
   assert.equal(result.status,200,JSON.stringify(result.body));assert.equal(result.body.status,'external_completed');assert.equal(result.body.source,'website');assert.equal(result.body.ticketNumber,'SILVER-123');
@@ -71,7 +96,7 @@ test('stable manual request IDs return the saved record after pricing changes an
   assert.equal((await f.shipmentStore.listAll()).length,1);assert.equal(f.sideEffects(),0);
 });
 
-test('concurrent completed website saves create one durable record and multiple packages may share a Silver ticket',async t=>{
+test('concurrent completed website saves create one durable record and multiple packages may share a ticket number',async t=>{
   const f=await fixture(t),payload=manual();
   const results=await Promise.all([f.request('/api/shipments/manual',payload),f.request('/api/shipments/manual',payload)]);
   assert.ok(results.some(result=>result.status===200));assert.ok(results.every(result=>result.status===200||result.body.code==='SHIPMENT_BUSY'));
@@ -79,7 +104,7 @@ test('concurrent completed website saves create one durable record and multiple 
   const second=await f.request('/api/shipments/manual',{...payload,requestId:randomUUID()});assert.equal(second.status,200);assert.notEqual(second.body.id,retry.body.id);assert.equal((await f.shipmentStore.listAll()).length,2);assert.equal(f.sideEffects(),0);
 });
 
-test('Silver ticket edits validate without truncation, preserve legacy references privately, and record an audit event',async t=>{
+test('ticket number edits validate without truncation, preserve legacy references privately, and record an audit event',async t=>{
   const f=await fixture(t),saved=await f.request('/api/shipments/manual',manual()),id=saved.body.id;
   await f.shipmentStore.update(id,record=>{record.payment.reference='PRIVATE-LEGACY-PAYMENT-REFERENCE';});
   for(const patch of [{ticketNumber:'X'.repeat(65)},{ticketNumber:123},{ticketNumber:'TICKET\nNEXT'},{}])assert.equal((await f.request(`/api/shipments/${id}/ticket`,patch)).status,400);
@@ -99,7 +124,7 @@ test('ticket history searches all saved jobs beyond the latest hundred and repor
   assert.equal((await f.request(`/api/shipments?ticket=${'x'.repeat(65)}`)).status,400);assert.equal(f.sideEffects(),0);
 });
 
-test('API preparations persist the explicit Silver ticket and reject an apartment or suite as the only street',async t=>{
+test('API preparations persist the entered ticket number and reject an apartment or suite as the only street',async t=>{
   const f=await fixture(t);const quoted=await f.request('/api/rates',parcel);assert.equal(quoted.status,200);const quoteId=quoted.body.quotes[0].id;
   const prepared=await f.request('/api/shipments/prepare',{quoteId,recipientContact,contentsAllowed:true,ticketNumber:'API-SILVER-456'});assert.equal(prepared.status,200,JSON.stringify(prepared.body));assert.equal(prepared.body.source,'api');assert.equal(prepared.body.ticketNumber,'API-SILVER-456');assert.equal((await f.shipmentStore.get(prepared.body.id)).ticketNumber,'API-SILVER-456');
   const shipment={origin,destination:{streetLines:['20 Example St','Apt 2'],city:'New York',state:'NY',postalCode:'10001',countryCode:'US'},weight:{pounds:2},contents:{kind:'goods',description:'Test goods',valueCents:0}};

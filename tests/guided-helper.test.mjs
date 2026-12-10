@@ -9,8 +9,8 @@ const packet=(extra={})=>({workflowId:'paid-workflow-1',revision:1,carrier:'ups'
 const fixture=(carrier,blocks)=>({pageUrl:'https://'+hosts[carrier]+'/confirm?account=PRIVATE#token',blocks});
 
 test('paid helper rejects carrier mismatch, invalid lifecycle and contradictory box counts',()=>{
-  assert.throws(()=>websiteWorkflowStatus(packet(),'usps'),/confirm the Silver payment/);
-  for(const phase of ['draft','unpaid','purchased','purchase_unknown','printed','completed'])assert.throws(()=>websiteWorkflowStatus(packet({phase}),'ups'),/Silver payment/);
+  assert.throws(()=>websiteWorkflowStatus(packet(),'usps'),/confirm the customer payment/);
+  for(const phase of ['draft','unpaid','purchased','purchase_unknown','printed','completed'])assert.throws(()=>websiteWorkflowStatus(packet({phase}),'ups'),/customer payment/);
   assert.throws(()=>websiteWorkflowStatus(packet({packageCount:3}),'ups'),/box count/);
   assert.throws(()=>websiteWorkflowStatus(packet({purchasedSequenceNumbers:[0]}),'ups'),/purchased box list/);
 });
@@ -69,7 +69,7 @@ async function workerFixture({value=packet(),failPaid=false,race=false}={}){
   globalThis.chrome={tabs:{query:async query=>query.url?[{id:2}]:[{id:1,url:'https://www.ups.com/ship'}],onRemoved:{addListener(){}}},scripting:{executeScript:async request=>{
     calls.push(request);
     if(request.world==='MAIN'){
-      if(request.args[0].includes('/helper?')){reads++;if(failPaid)throw Error('Confirm Silver payment first.');return [{result:{...value,...(race&&reads>1?{revision:2}:{})}}];}
+      if(request.args[0].includes('/helper?')){reads++;if(failPaid)throw Error('Confirm customer payment first.');return [{result:{...value,...(race&&reads>1?{revision:2}:{})}}];}
       return [{result:{workflow:{revision:2}}}];
     }
     const name=request.func.name;
@@ -81,9 +81,9 @@ async function workerFixture({value=packet(),failPaid=false,race=false}={}){
   return {calls,send:message=>new Promise(resolve=>listeners[0](message,{id:'guided-fixture'},resolve)),finish:()=>{delete globalThis.chrome;}};
 }
 
-test('background refuses carrier filling before durable Silver confirmation or after packet mismatch',async()=>{
+test('background refuses carrier filling before durable payment confirmation or after packet mismatch',async()=>{
   const fixture=await workerFixture({failPaid:true});
-  try{const result=await fixture.send({action:'website-fill',scope:'box',packageSequenceNumber:2});assert.equal(result.ok,false);assert.match(result.message,/Silver/);assert.equal(fixture.calls.filter(call=>call.world==='ISOLATED').length,0);}finally{fixture.finish();}
+  try{const result=await fixture.send({action:'website-fill',scope:'box',packageSequenceNumber:2});assert.equal(result.ok,false);assert.match(result.message,/customer payment/);assert.equal(fixture.calls.filter(call=>call.world==='ISOLATED').length,0);}finally{fixture.finish();}
   const mismatch=await workerFixture({value:packet({carrier:'usps'})});
   try{assert.equal((await mismatch.send({action:'website-fill',scope:'box',packageSequenceNumber:2})).ok,false);assert.equal(mismatch.calls.filter(call=>call.world==='ISOLATED').length,0);}finally{mismatch.finish();}
 });

@@ -6,7 +6,7 @@ import {easyPostApiFixture,createEasyPostFixture,liveKey,testKey,accountIds,pack
 
 const paid=job=>({paymentConfirmed:true,customerTotalCents:job.customerTotalCents,paymentReference:'TEST-SILVER-123'});
 
-test('Silver ticket entered at payment is saved before purchase and searchable without entering it again',async t=>{
+test('receipt or ticket number entered at payment is saved before purchase and searchable without entering it again',async t=>{
   const f=await easyPostApiFixture(t,{buyFailureAfterAccepted:true});await f.configure();const job=await f.prepare();
   const result=await f.request(`/api/shipments/${job.id}/purchase`,{...paid(job),ticketNumber:'SILVER-ONE-ENTRY-123'});
   assert.equal(result.body.status,'purchase_unknown');assert.equal(result.body.ticketNumber,'SILVER-ONE-ENTRY-123');assert.equal(f.buyCount(),1);
@@ -16,7 +16,7 @@ test('Silver ticket entered at payment is saved before purchase and searchable w
   const receipt=await f.request(`/api/shipments/${job.id}/receipt`);assert.equal(receipt.body.ticketNumber,'SILVER-ONE-ENTRY-123');assert.equal(f.buyCount(),1);
 });
 
-test('invalid Silver ticket fails before postage or a purchase hold, and omitted ticket retains the prepared reference',async t=>{
+test('invalid ticket number fails before postage or a purchase hold, and omitted ticket retains the prepared reference',async t=>{
   const f=await easyPostApiFixture(t);await f.configure();const job=await f.prepare({payload:{ticketNumber:'PREPARED-TICKET'}});
   for(const ticketNumber of ['x'.repeat(65),'bad\nreference']){const result=await f.request(`/api/shipments/${job.id}/purchase`,{...paid(job),ticketNumber});assert.equal(result.body.code,'INVALID_RECORD_FIELD');assert.equal(f.buyCount(),0);assert.equal(f.store.read().shippingHold,undefined);}
   const result=await f.request(`/api/shipments/${job.id}/purchase`,paid(job));assert.equal(result.body.status,'purchased');assert.equal(result.body.ticketNumber,'PREPARED-TICKET');assert.equal(f.buyCount(),1);

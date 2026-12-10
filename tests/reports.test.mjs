@@ -34,7 +34,7 @@ test('reports separate confirmed API differences, staff reported website amounts
   assert.equal(report.totals.paymentUnattestedCount, 1);
   assert.equal(report.totals.pendingCarrierEstimateCents, 3000);
   assert.equal(report.rows.find(row => row.source === 'website').carrierConfirmedChargeCents, null);
-  assert.match(report.notice, /not verification by Silver/);
+  assert.match(report.notice, /original payment receipt to verify them/);
   assert.match(report.notice, /not accounting profit/);
 });
 

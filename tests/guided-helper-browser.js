@@ -33,14 +33,14 @@ async page=>{
   // Existing popup fixture uses no local API; all runtime replies are synthetic.
   await page.addInitScript(()=>{window.__guidedMessages=[];window.__paid=true;window.chrome={runtime:{sendMessage:async message=>{
     window.__guidedMessages.push(message);
-    if(message.action==='website-status')return window.__paid?{ok:true,status:{carrier:'usps',packageCount:2,phase:'ready_to_buy',targets:[{scope:'box',packageSequenceNumber:2}],activeTarget:window.__paired?{scope:'box',packageSequenceNumber:2}:null}}:{ok:false,message:'Confirm customer payment in Silver before Buy & print.'};
+    if(message.action==='website-status')return window.__paid?{ok:true,status:{carrier:'usps',packageCount:2,phase:'ready_to_buy',targets:[{scope:'box',packageSequenceNumber:2}],activeTarget:window.__paired?{scope:'box',packageSequenceNumber:2}:null}}:{ok:false,message:'Confirm customer payment before Buy & print.'};
     if(message.action==='website-fill'){window.__paired=true;return {ok:true,message:'Paid Box 2 filled; nothing submitted.'};}
     if(message.action==='website-read')return {ok:true,message:'Tracking candidates sent. Return to ShipSimple to check and record Box 2.'};
     return {ok:false,message:'Prepare quotes in ShipSimple.'};
   }}};});
   await page.goto('http://127.0.0.1:4191/popup.html');await page.setViewportSize({width:390,height:1000});await page.waitForFunction(()=>!document.getElementById('mode-website').disabled);
   await page.locator('#mode-website').click();await page.waitForFunction(()=>!document.getElementById('fill').disabled);
-  assert((await page.locator('#prepared').innerText()).includes('Silver payment confirmed'),'Paid mode plainly identifies the Silver payment gate');
+  assert((await page.locator('#prepared').innerText()).includes('Customer payment recorded'),'Paid mode plainly identifies the customer payment requirement');
   assert(await page.locator('#target option').count()===1&&(await page.locator('#target option').innerText()).includes('Box 2'),'Already purchased Box 1 is absent and remaining Box 2 is explicit');
   assert((await page.locator('#fill').innerText()).includes('Box 2')&&await page.locator('#read').isDisabled(),'Paid mode requires filling the exact remaining box before reading tracking');
   await page.locator('#fill').click();await page.locator('#read').click();
@@ -48,6 +48,6 @@ async page=>{
   await page.locator('#print-guide').click();assert((await page.locator('#print-help').innerText()).includes('Zebra ZD421')&&(await page.locator('#print-help').innerText()).includes('Do not crop, shrink or stretch'),'Zebra instructions specify Windows driver, supported size and no label distortion');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Guided popup fits extension width without horizontal scrolling');
   await page.screenshot({path:'output/playwright/guided-helper-popup.png',fullPage:true});
-  await page.evaluate(()=>window.__paid=false);await page.locator('#refresh').click();assert(await page.locator('#fill').isDisabled()&&await page.locator('#read').isDisabled()&&(await page.locator('#status').innerText()).includes('Silver'),'Missing payment disables every guided carrier action');
+  await page.evaluate(()=>window.__paid=false);await page.locator('#refresh').click();assert(await page.locator('#fill').isDisabled()&&await page.locator('#read').isDisabled()&&(await page.locator('#status').innerText()).includes('customer payment'),'Missing payment disables every guided carrier action');
   return {passed:checks.length,checks};
 }
