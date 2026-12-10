@@ -2694,6 +2694,25 @@ function appendManualLabelActions(buttons, record, current) {
   }
 }
 
+function appendPostageRefundActions(buttons, record, current) {
+  const shipments = (record.fulfillments || []).filter(row => ['purchased', 'completed'].includes(row.status));
+  for (const [index, shipment] of shipments.entries()) {
+    const group = record.lines?.find(line =>
+      line.kind === 'shipping' && (line.shipping?.shipmentId || line.shipping?.manualId) === shipment.id
+    );
+    const name = group?.name || 'Shipment';
+    const label = shipments.length === 1 ? 'Label refund' : `Label refund · Shipment ${index + 1} · ${name}`;
+    const refund = action(label, () => run(async () => {
+      if (!current()) return;
+      const { openSavedShipment } = await import('./checkout.mjs');
+      if (!current()) return;
+      await openSavedShipment(shipment.id, { requireOpen: true, isCurrent: current, showRefund: true });
+    }));
+    refund.dataset.postageRefund = shipment.id;
+    buttons.append(refund);
+  }
+}
+
 function showRefundConfirmation(saved, refundProvider) {
   if (manualSale?.saleId === saved.saleId) {
     manualSale = null;
@@ -2886,6 +2905,7 @@ function renderReceipt(record, previousContext) {
   if (nativePrinter) appendReceiptDrawer(buttons, current);
   appendReceiptNavigation(buttons, record, previousContext, current);
   appendManualLabelActions(buttons, record, current);
+  appendPostageRefundActions(buttons, record, current);
   appendReceiptRefund(box, record, current);
   showContent(box);
 }

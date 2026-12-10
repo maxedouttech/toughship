@@ -39,12 +39,14 @@ const ZEBRA_BRAND_RE = /zebra|zdesigner|\bztc\b/i;
 const ZPL_DRIVER_RE = /\bZPL(?:2|II)?\b|ESC\/Label\s*ZPL/i;
 const EPL_DRIVER_RE = /\bEPL(?:2)?\b/i;
 
-const STAR_RE = /\bstar\b|futureprnt|starprnt|\btsp\s*(?:100|143|650|654|700|743|800|847)|mc-?print|mc-?label|\bmpop\b|\bsp700\b|\bbsc10\b|\bsm-[lst]\d{3}|\bmp-b\d{2}/i;
+const SEIKO_MP_MODEL_RE = /\bMP[- ]?B(20|21L|30L?)\b/i;
+
+const STAR_RE = /\bstar\b|futureprnt|starprnt|\btsp\s*(?:100|143|650|654|700|743|800|847)|mc-?print|mc-?label|\bmpop\b|\bsp700\b|\bbsc10\b|\bsm-[lst]\d{3}/i;
 const STAR_GRAPHIC_ONLY_RE = /\btsp\s*(?:100(?:II|III)?(?:U|LAN|BI|W|ECO|GT)?|143(?:II|III)?(?:U|LAN|BI|W|ECO|GT)?)\b(?!\s*IV)|futureprnt/i;
-const STAR_LINE_RE = /\btsp\s*(?:143IV|650|654|700|743|800|847)|mc-?print[23]|mc-?label[23]|\bmpop\b|\bsp700\b|\bsm-[lst]\d{3}|\bmp-b\d{2}|starprnt/i;
-const STAR_LABEL_RE = /mc-?label[23]|\btsp\s*(?:700|743|800|847)|\bsm-l300|\bmp-b30l/i;
+const STAR_LINE_RE = /\btsp\s*(?:143IV|650|654|700|743|800|847)|mc-?print[23]|mc-?label[23]|\bmpop\b|\bsp700\b|\bsm-[lst]\d{3}|starprnt/i;
+const STAR_LABEL_RE = /mc-?label[23]|\btsp\s*(?:700|743|800|847)|\bsm-l300/i;
 const STAR_ESCPOS_RE = /\bbsc10\b|\besc\/?pos\b/i;
-const STAR_58MM_RE = /mc-?print2|mc-?label2|\bmpop\b|\bsm-l200|\bsm-s230|\bmp-b20|\b58\s*mm\b/i;
+const STAR_58MM_RE = /mc-?print2|mc-?label2|\bmpop\b|\bsm-l200|\bsm-s230|\b58\s*mm\b/i;
 
 const EPSON_RE = /\bepson\b|\btm-[tmluphc]\d{2,4}|\bcw-c\d{4}|colorworks|labelworks|\blw-(?:px|z)/i;
 const EPSON_COLORWORKS_RE = /colorworks|\bcw-c\d{4}|\btm-c\d{4}/i;
@@ -79,7 +81,7 @@ function detectZebraModel(combined) {
 }
 
 function detectStarModel(combined) {
-  const match = /\b(mC-?Label[23]|mC-?Print[23]|mPOP|TSP\s*143IV|TSP\s*143III[A-Z]*|TSP\s*143II[A-Z]*|TSP\s*143[A-Z]*|TSP\s*100III[A-Z]*|TSP\s*100II[A-Z]*|TSP\s*100[A-Z]*|TSP\s*65[04]II?|TSP\s*700II?|TSP\s*743II?|TSP\s*800II?|TSP\s*847II?|SP700|BSC10|SM-[LST]\d{3}i?|MP-B\d{2}L?)\b/i.exec(combined);
+  const match = /\b(mC-?Label[23]|mC-?Print[23]|mPOP|TSP\s*143IV|TSP\s*143III[A-Z]*|TSP\s*143II[A-Z]*|TSP\s*143[A-Z]*|TSP\s*100III[A-Z]*|TSP\s*100II[A-Z]*|TSP\s*100[A-Z]*|TSP\s*65[04]II?|TSP\s*700II?|TSP\s*743II?|TSP\s*800II?|TSP\s*847II?|SP700|BSC10|SM-[LST]\d{3}i?)\b/i.exec(combined);
   if (!match) return null;
   const raw = match[1].replace(/\s+/g, '');
   if (/^mc-?label/i.test(raw)) return 'mC-Label' + raw.slice(-1);
@@ -150,6 +152,7 @@ export function classifyPrinter(raw = {}) {
   const portName = typeof raw.portName === 'string' ? raw.portName : '';
   const combined = `${name} ${driverName}`.trim();
 
+  const seikoModel = SEIKO_MP_MODEL_RE.exec(combined);
   const isVirtual = VIRTUAL_RE.test(combined) || VIRTUAL_PORT_RE.test(portName);
   const isGenericText = GENERIC_TEXT_RE.test(driverName) || GENERIC_TEXT_RE.test(name);
   const {dpi, reportedDpi, hasDpiConflict} = parseDpi(raw, combined, driverName);
@@ -178,6 +181,12 @@ export function classifyPrinter(raw = {}) {
     category = 'label';
     labelProtocol = hasZplDriver ? 'zpl' : 'windows-gdi';
     receiptProtocol = 'windows-gdi';
+  } else if (seikoModel) {
+    vendor = 'seiko';
+    vendorName = 'Seiko Instruments';
+    model = 'MP-B' + seikoModel[1].toUpperCase();
+    category = model.endsWith('L') ? 'hybrid' : 'receipt';
+    if (model.startsWith('MP-B2')) receiptPaperWidth = '58mm';
   } else if (STAR_RE.test(combined)) {
     vendor = 'star';
     vendorName = 'Star Micronics';

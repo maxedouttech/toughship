@@ -183,6 +183,30 @@ test('hardware classifier accurately detects Star, Epson, Zebra, Rollo, DYMO, Br
   }
 });
 
+test('Seiko MP-B queues use the Windows driver automatically and keep explicit language and paper choices', () => {
+  for (const [driverName, model, category, width] of [
+    ['SII MP-B20', 'MP-B20', 'receipt', '58mm'],
+    ['Seiko MP-B21L', 'MP-B21L', 'hybrid', '58mm'],
+    ['MP-B30', 'MP-B30', 'receipt', '80mm'],
+    ['Seiko Instruments mp-b30l', 'MP-B30L', 'hybrid', '80mm'],
+  ]) {
+    const queue = {name: 'Mobile counter', driverName, portName: 'USB004'};
+    const info = classifyPrinter(queue);
+    assert.equal(info.vendorName, 'Seiko Instruments');
+    assert.equal(info.model, model);
+    assert.equal(info.category, category);
+    assert.equal(info.isStar, false);
+    assert.equal(resolveReceiptPaperWidth('auto', queue), width);
+    assert.equal(resolveReceiptProtocol('auto', queue), 'windows-gdi');
+    assert.equal(resolveLabelProtocol('auto', queue), 'windows-gdi');
+    assert.equal(resolveDrawerProtocol('auto', queue), 'escpos');
+  }
+  const labeler = {name: 'SII MP-B30L', driverName: 'SII mobile driver'};
+  assert.equal(resolveReceiptPaperWidth('58mm', labeler), '58mm');
+  assert.equal(resolveReceiptProtocol('escpos', labeler), 'escpos');
+  assert.equal(resolveLabelProtocol('zpl', labeler), 'zpl');
+});
+
 test('Star Line, Star Graphic (TSP100 futurePRNT), Epson ESC/POS, and Windows GDI receipt builders generate spec-accurate payloads', () => {
   const sample = {
     businessName: 'ToughShip Pack & Mail',

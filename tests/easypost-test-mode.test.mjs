@@ -106,6 +106,11 @@ for(const dpi of [203,300])test(`test quotes, label and one local Zebra spool at
   assert.equal((await request('/api/shipments/prepare',{quoteId:selected.quoteId})).status>=400,true);
   assert.equal((await request(path+'label',{runId,quoteId:randomUUID()})).status,400);
   assert.equal((await request(path+'label',selected)).body.status,'ready');
+  const preview=await request(path+'preview/'+runId);
+  assert.equal(preview.status,200);
+  assert.equal(preview.cache,'no-store');
+  assert.equal(preview.body.kind,'test');
+  assert.equal(Buffer.from(preview.body.image,'base64').readUInt32BE(16),384);
   assert.equal((await request(path+'label',selected)).body.status,'ready');
   assert.equal((await request(path+'print',{runId})).status,400);
   const print={runId,confirmed:true};

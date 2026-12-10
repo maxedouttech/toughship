@@ -4,6 +4,8 @@ import {formatMoney} from './quote-core.mjs';
 import {validateSenderFields} from './sender-ui.mjs';
 import {openSavedShipment} from './checkout.mjs';
 import {WEBSITE_CARRIERS} from './website-carriers.mjs';
+import {labelPreviewButton} from './shipping-label-preview.mjs';
+import {privateViewIdentity,privateViewAllowed} from './private-view-scope.mjs';
 
 const $=id=>document.getElementById(id);
 const el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(css)n.className=css;return n;};
@@ -46,9 +48,25 @@ function carrierTools(workflow,{printing=false}={}){
 }
 function copyDetails(w){const s=w.shipment;return [`${WEBSITE_CARRIERS[w.carrier].name} · ${w.serviceName}`,`Quoted carrier total for all boxes: ${money(w.carrierEstimateCents)}`,`Recorded customer total: ${money(w.customerTotalCents)} · Receipt ${w.ticketNumber||'not recorded'}`,'STORE SHIPPING LOCATION',...lines(s.originDetails),...['CUSTOMER / SENDER — RETURN ADDRESS',...(s.sender?[s.sender.name,s.sender.phone,...lines(s.sender.address)]:['Use store return details'])],'SHIP TO / RECIPIENT',w.recipientContact?.name,w.recipientContact?.phone,s.destinationStreet,s.destinationStreet2,[s.destinationCity,s.destinationState,s.destination,s.country].filter(Boolean).join(' '),...boxData(s).map((b,i)=>`Box ${i+1}: ${b.weightLb||0} lb ${b.weightOz||0} oz · ${b.length} × ${b.width} × ${b.height} in${b.declaredValue?' · declared value USD '+b.declaredValue:''}`),`Ship date: ${s.shipDate}`,`Address type: ${s.addressType}`,`Signature: ${s.signature||'none'}`,s.contents?`Contents: ${s.contents}`:'',w.international?'INTERNATIONAL: complete all customs details on the carrier website. Check duties, restrictions and required documents.':''].filter(Boolean).join('\n');}
 
+function websitePreview(w) {
+  const s=w.shipment||w.manualShipping?.shipment||{},party=s.sender||s.originDetails?.contact||getContext().state?.settings?.origin?.contact||{},recipient=w.recipientContact||w.manualShipping?.recipientContact||s.recipientContact||{};
+  return labelPreviewButton({
+    count:w.packageCount||boxData(s).length,identity:()=>privateViewIdentity(getContext().state),
+    current:()=>dialog.open&&(current===w||pending===w)&&privateViewAllowed(getContext().state,{capability:'counter'}),
+    load:sequence=>{
+      const box=w.packages?.find(item=>item.sequenceNumber===sequence);
+      const recorded=box?.purchased||box?.trackingNumber||['completed','cancelled','purchase_unknown'].includes(w.phase);
+      return {sequence,kind:recorded?'details':'draft',service:w.serviceName,tracking:box?.trackingNumber,
+        returnTo:[party.name,party.company,...lines(s.sender?.address||s.originDetails||getContext().state?.settings?.origin)].filter(Boolean),
+        deliverTo:[recipient.name,recipient.company,s.destinationStreet,s.destinationStreet2,[s.destinationCity,s.destinationState,s.destination].filter(Boolean).join(' '),s.country].filter(Boolean),
+        note:'Open the original shipment on the carrier website to view its label artwork.'};
+    },
+  });
+}
 function renderPayment(){
   current=null;content.replaceChildren();$('website-guide-title').textContent='Take payment first in Register';
   const w=pending;content.append(quoteSummary(w,false),el('p','This shipment does not have a saved paid receipt yet. Open its Register sale, collect the customer’s actual payment, then choose Continue carrier website labels on the paid receipt.'));
+  content.append(websitePreview(w));
   content.append(button('Take payment in Register','website-open-register',async()=>{if(busy)return;const selected=getSelection();if(!selected||selected.fingerprint!==w.selectionFingerprint){error('The package or price changed. Close this guide and review the current shipping option before taking payment.');return;}const {openRegister}=await import('./register-ui.mjs');dialog.close();await openRegister({manualShipping:structuredClone(w.manualShipping)});},{primary:true}));
 }
 function header(w){
@@ -56,6 +74,7 @@ function header(w){
   $('website-guide-title').textContent=w.phase==='completed'?'Shipment finished':w.phase==='purchase_unknown'?'Check the carrier account first':stage===1?'2. Buy the carrier labels':'3. Print & check the labels';
   const steps=el('ol',undefined,'website-steps');['1 Check paid receipt','2 Buy on carrier website','3 Print & save'].forEach((text,i)=>{const item=el('li',text);if(i===stage)item.setAttribute('aria-current','step');steps.append(item);});content.append(steps,quoteSummary(w));
   const bought=w.packages.filter(b=>b.purchased||b.trackingNumber).length;
+  content.append(websitePreview(w));
   content.append(el('p',w.phase==='cancelled'?'WORKFLOW CLOSED — retained for manager review.':w.phase==='completed'?'Finished — this shipment is saved.':w.phase==='purchase_unknown'?'PURCHASE UNCERTAIN — do not buy another label.':bought===w.packageCount?'ALREADY BOUGHT — print or reprint these same labels.':bought?`${bought} of ${w.packageCount} box purchases recorded. Check the remaining box in carrier history before buying.`:'No purchase recorded yet. Check the carrier page / history before buying.',`website-step-status${bought===w.packageCount?' is-bought':''}`));
   if(w.message&&!['purchased','printed'].includes(w.phase))content.append(el('p',w.message));
 }

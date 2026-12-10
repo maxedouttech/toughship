@@ -1,4 +1,5 @@
 import {icon} from './counter-icons.mjs';
+import {labelPreviewButton} from './shipping-label-preview.mjs';
 import {formatMoney} from './quote-core.mjs';
 import {displayServiceName} from './service-label.mjs';
 import {privateViewAllowed,privateViewIdentity,privateViewCurrent} from './private-view-scope.mjs';
@@ -70,6 +71,11 @@ export function initEasyPostTest({api,getState,manager,anchor}){
   let stage='entry';
 
   function active(){return manager.open&&privateViewCurrent(getState(),ownerIdentity,owner);}
+  print.before(labelPreviewButton({
+    title:'Preview test label',count:1,identity:()=>ownerIdentity,
+    current:()=>visible&&active()&&stage==='label'&&!!run&&Date.now()<run.expiresAt,
+    load:(_box,signal)=>api(ROOT+'/preview/'+run.runId,undefined,'GET',{signal}),
+  }));
   function selectedQuote(){return run?.quotes.find(quote=>quote.id===selected);}
   function render(){
     entry.hidden=stage!=='entry';

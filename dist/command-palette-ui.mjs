@@ -500,9 +500,9 @@ export function initCommandPalette({
     {
       id: 'history',
       group: 'Shipping & Carrier Tools',
-      label: 'Saved Shipments & Label Reprints',
-      subtitle: 'Look up past shipments, reprint thermal labels or void postage',
-      keywords: 'history reprint void tracking past shipments labels',
+      label: 'Saved shipments, reprints & label refunds',
+      subtitle: 'Find a shipment by receipt or tracking number to reprint a label or request a postage refund',
+      keywords: 'history reprint void cancel refund postage tracking past shipments labels',
       shortcut: '',
       iconName: 'history',
       run: clickId('station-history')

@@ -139,3 +139,39 @@
     #checkout-dialog.saved-shipment-view .checkout-saved-payment-next .primary-button{width:100%}
   }
 }
+.history-job-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+@media (max-width: 650px) {
+  .history-job-actions { justify-content: flex-start; }
+}
+
+/* Counter label proof */
+dialog.shipping-preview-dialog{width:min(100% - 24px,560px);max-height:calc(100dvh - 40px);padding:clamp(16px,3vw,28px);background:var(--surface,#fff);color:var(--ink,#183538);overflow:auto;border:1px solid var(--border,#b7cbc7);border-radius:16px}
+.shipping-preview-dialog header{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.shipping-preview-dialog h2{margin:0}
+.shipping-preview-dialog header button{margin:0}
+.shipping-preview-dialog label{display:grid;gap:.35rem;margin:.75rem 0;font-weight:650}
+.shipping-preview-dialog .label-preview-note{margin:.75rem 0 1rem;line-height:1.45}
+.shipping-proof{margin:0;padding:clamp(12px,3vw,24px);background:var(--wash,#edf2ef);border:1px solid var(--border,#c4d1cc);border-radius:12px}
+.shipping-proof img,.label-proof-paper{display:block;width:min(100%,384px);height:auto;margin-inline:auto;background:white;border:1px solid #bac5c2;box-shadow:0 3px 10px #263d3912}
+.label-proof-paper{padding:20px 22px;color:#1c3334}
+.label-proof-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;border-bottom:2px solid #263b3b;padding-bottom:12px}
+.label-proof-top span{font-size:.85rem}
+.label-proof-address{margin-top:18px;overflow-wrap:anywhere}
+.label-proof-address small{display:block;letter-spacing:.08em;color:#536465;font-weight:700;font-size:.72rem;margin-bottom:5px}
+.label-proof-address:last-child{border-top:1px dashed #b3c0bd;padding-top:18px;font-size:1.13rem;line-height:1.4}
+.shipping-proof figcaption{margin-top:12px;text-align:center;overflow-wrap:anywhere}
+#checkout-dialog .shipping-preview-trigger{justify-self:start;width:auto;margin:3px 0}
+@media print{.shipping-preview-dialog{display:none!important}}
+#unused-postage-tools .checkbox-label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+#unused-postage-tools .checkbox-label input { margin: .12em 0 0; }

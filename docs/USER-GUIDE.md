@@ -1,6 +1,6 @@
 # ToughShip Counter operator guide
 
-**Windows v1.0.1 · build 3.7.1.** Use this guide at the counter. The screenshots show the fictional Maple & Main store in build 3.7.0. Your store name, equipment, permissions and available services may differ. [View the pictures on GitHub](https://github.com/maxedouttech/toughship/blob/main/docs/USER-GUIDE.md). For the first installation or a new register, start with the [Windows quick start](Windows-Quick-Start.txt) and [owner setup guide](SETUP-AND-API-KEYS.md).
+**Windows v1.0.1 · build 3.7.1.** The screenshots show ToughShip running a separate Maple & Main training store with sample customer and sales records. Your store name, equipment, permissions and shipping services may differ. [View this guide on GitHub](https://github.com/maxedouttech/toughship/blob/main/docs/USER-GUIDE.md). For the first installation or a new register, start with the [Windows quick start](Windows-Quick-Start.txt) and [owner setup guide](SETUP-AND-API-KEYS.md).
 
 [Ship a package](#ship-a-package) · [Ring up a sale](#ring-up-a-sale) · [Switch registers or reprint](#switch-registers-or-reprint) · [Take a return](#take-a-return) · [Mailboxes and pickups](#mailboxes-and-pickups) · [Close the day](#close-the-day)
 
@@ -31,6 +31,30 @@ The top bar has **Ship**, **Register**, **Drop-Offs**, **All Shipments** and **M
 If a customer steps aside **before checkout**, select **Hold Customer & Help Next** and wait for the confirmation. Choose **Resume customer** when they return. On a restored draft, choose **Check details & get current prices**. If the draft points to a saved shipment, open that record to continue.
 
 The owner can change which services appear under **Add / Remove Services**. That list filters services. Availability and pricing still depend on the carrier account and shipment. [View the service settings](images/06-easypost-services.png)
+
+### Coming in the next Windows release
+
+The following shortcuts are in the updated source. The v1.0.1 Windows download still uses **Shipment history → Open shipment → Cancel unused postage**.
+
+#### Preview a shipping label
+
+Choose **Preview label** while reviewing a shipment. Before you buy postage, the address proof shows what you entered for the sender and recipient. For a shipment with more than one box, use **Choose a box** to review each one.
+
+After purchase, open **Preview label** on the saved shipment to see the original carrier artwork when its format can be displayed. The on-screen image carries a preview watermark. Use the shipment’s print or reprint action for the physical label. If only shipping details are available for a carrier-website purchase, open the account that issued the label to see the original.
+
+![The actual label preview showing box 2 of 2, a five-pound Ground package, and the return and delivery addresses before purchase](images/27-label-preview.png)
+
+In EasyPost test mode, the owner can choose **Preview test label** after creating a test label.
+
+#### Request a refund for an unused shipping label
+
+1. Find the shipment in **Shipment history** and choose **Label refund**. You can also open its paid sale in **Register → Saved sales** and choose **Label refund**. A combined receipt has a choice for each purchased shipment.
+2. Unlock owner access. Check that every box is still at the store, check the original carrier account, and remove any printed labels. Pick the reason and choose **Send label refund request**. For a multi-box purchase, the button shows how many labels the request covers.
+3. To follow up, open **Shipment history → View postage refund requests → View refund status**. For EasyPost, choose **Check cancellation status** to read each box’s result. For postage bought on a carrier website, follow the link to the account that sold it. Direct MyDHL labels and untracked letter postage also need an original-account review.
+
+The carrier decides whether to credit the store. If you also owe the customer money, use the original sale receipt to refund their payment.
+
+![The actual owner review for a three-box postage refund, with the unused-label checks, reason and number of labels](images/26-postage-refund.png)
 
 ## Ring up a sale
 
@@ -81,9 +105,27 @@ The owner can change which services appear under **Add / Remove Services**. That
 
 ![Mailboxes and incoming packages](images/11-mailboxes.png)
 
-## Customer screens
+## Walk-in kiosk
 
-**Walk-In Line** lets staff load a customer’s check-in into the shipping form. Finish or hold the current shipment first. Select **Load into Ship Form** on the matching ticket, then check the customer’s details. A phone QR code needs the owner to enable the store’s phone kiosk and test it on the customer Wi-Fi. [View the walk-in line](images/14-walk-in-kiosk.png) · [View customer check-in](images/15-kiosk-tablet.png)
+Customers can enter delivery details while they wait. When they reach the counter, the clerk matches their ticket and opens the shipment with those details already filled in.
+
+1. **Open check-in.** At the register, select **Walk-In Line → Open Kiosk Tablet Screen**. For customers using their own phones, the owner can enable **Phone Wi-Fi QR**, test the link from a phone on the customer Wi-Fi, and print the counter sign. A customer checking in sees the customer form.
+
+   ![Customer enters a sender name and the recipient’s delivery address on the kiosk](images/15-kiosk-tablet.png)
+
+2. **Send the details.** The customer checks the delivery address, adds the contents or declared value if needed, chooses a preferred service speed, and selects **Send to Counter Clerk**. Staff will review service availability and the actual price at the counter. [See the package and service choices](images/23-kiosk-service.png)
+
+3. **Keep the ticket number.** A successful submission shows a number beginning with **K-**. The customer gives that number to the clerk. If there is no confirmation, the clerk can check the waiting line before the customer submits the form again.
+
+   ![The actual kiosk confirmation displays a K-number to give to the counter clerk](images/24-kiosk-ticket.png)
+
+4. **Call the matching ticket.** Staff open **Walk-In Line**, match the ticket and customer, then choose **Load into Ship Form**. If a shipment is already open, finish it or choose **Hold Customer & Help Next** first. The incoming customer stays in the waiting line until their details load.
+
+   ![The clerk’s walk-in line shows the waiting ticket and the Load into Ship Form button](images/14-walk-in-kiosk.png)
+
+5. **Finish at the counter.** Confirm the transferred names, address and service preference with the customer. Collect the return address, weigh and measure the packed boxes, review the rate, then take payment. [See the transferred shipping form](images/25-kiosk-loaded.png)
+
+## Customer display
 
 **Customer Display (Monitor 2)** shows the cart and customer total on a second screen. Use **Show rate options on customer display** when you want the customer to compare shipping prices. You can also request address confirmation on that display. [View the customer display](images/16-customer-display.png)
 

@@ -55,7 +55,7 @@ export function createEasyPostFixture(options={}){
       objects.set(root.id,{root,carrier,kind});return json(root);
     }
     const objectId=route.split('/')[2],entry=objects.get(objectId);
-    if(route.endsWith('/refund'))return json({refund_status:options.refunded?'refunded':'submitted'});
+    if(route.endsWith('/refund'))return json({id:route.split('/').at(-2),object:'Shipment',refund_status:options.refunded?'refunded':'submitted',...options.refundReply});
     if(!entry)throw Error('Unexpected synthetic provider URL '+target.pathname);
     if(route.endsWith('/buy')){
       buyCount++;if(options.buyGate)await options.buyGate;

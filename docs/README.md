@@ -5,7 +5,7 @@
 | Install the Windows app or add a counter PC | [Windows quick start](Windows-Quick-Start.txt) · [Store setup, accounts and equipment](SETUP-AND-API-KEYS.md) |
 | Train a cashier or look up a counter task | [Illustrated user guide](USER-GUIDE.md) · [Printable staff guide](Counter-Staff-Guide.txt) |
 | Connect shipping or use an existing carrier login | [EasyPost rates and labels](EasyPost-Setup.md) · [Carrier website quotes](Enter-Once-Carrier-Quotes.md) · [Buy and print on a carrier website](Guided-Buy-Print.md) |
-| Set up a printer, drawer or scale | [Label and receipt printing](zebra-printing.md) · [UPS labels on a 300 DPI Zebra](UPS-300-DPI.md) · [USB package scale](Mettler-USB-Scale.md) |
+| Check a hardware model or set up equipment | [Hardware compatibility by model and connection](Supported-Hardware.md) · [Label and receipt printing](zebra-printing.md) · [UPS labels on a 300 DPI Zebra](UPS-300-DPI.md) · [USB package scale](Mettler-USB-Scale.md) |
 | Share records across registers | [Connect registers](Two-Register-Plan.md) · [Set up automatic takeover](Automatic-Store-Backup.md) |
 | Back up or recover a store | [Recovery kit and restore test](Recovery-Kit-and-Test.md) · [Owner PIN recovery](Owner-Access-and-Recovery.md) |
 | Prepare the store for its first day or update it | [Store trial checklist](Deployment-Readiness-Checklist.md) · [Software updates](App-Updates.md) |

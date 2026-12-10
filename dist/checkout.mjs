@@ -2,6 +2,7 @@ import {privateViewIdentity,privateViewAllowed} from './private-view-scope.mjs';
 import {createCancellationPanel,cancellationTitle} from './cancellation-checks-ui.mjs';
 import {createTrackingPanel,openTrackingIssues} from './shipping-assistance-ui.mjs';
 import {printerChoice} from './printer-choice-core.mjs';
+import {closeLabelPreview,labelPreviewButton} from './shipping-label-preview.mjs';
 import {api,getContext,openManager,refreshConnectedState} from './connected.mjs';
 import {formatMoney,parseMoneyToCents} from './quote-core.mjs';
 import {packageCount,packageLabel,packageDetailsLines} from './packages-ui.mjs';
@@ -20,7 +21,7 @@ const NAMES={dhl:'DHL Express',fedex:'FedEx',ups:'UPS',usps:'USPS'};
 const STATUS={manual_recorded:'Saved carrier website record',website_in_progress:'Paid website shipment in progress',website_cancelled:'Closed by manager · carrier refund needs review',prepared:'Details checked · not purchased',purchasing:'Purchase in progress · do not buy again',purchased:'Postage purchased',external_completed:'Completed on carrier website · staff recorded',purchase_unknown:'Carrier account check required',purchase_rejected:'Label was not purchased',purchase_not_created:'Manager confirmed no shipment was created',handled_on_carrier:'Completed or resolved on carrier website',void_requested:'Void request needs carrier confirmation',voided:'Carrier confirmed void'};
 let dialog,historyDialog,job=null,quote=null,quoteGeneration=0,busy=false,stale=false,rows=[],printers=[],latestTest=null,testRequestId=null,setupBusy=false,buttonStates=new Map(),inlineManager=false,jobLoadSequence=0,paidSaleId=null,historySequence=0,historyOffset=0;
 const uncertainQuotes=new Set();
-const reprintIntents=new Map(),voidIntents=new Map(),labelToolUncertain=new Set();
+const reprintIntents=new Map(),voidIntents=new Map(),labelToolUncertain=new Set(),unconfirmedRefunds=new Set();
 const documentDownloads=new Set();
 function cancelDocumentDownloads(){for(const controller of documentDownloads)controller.abort();documentDownloads.clear();}
 let fastCash=null,fastCashActive=false,lastExplicitSelection='',pendingTaskResume=null;
@@ -157,6 +158,11 @@ function renderSavedSummary(value){
   total.append(node('span','Shipping & packing','checkout-saved-label'),node('strong',formatMoney(value.customerTotalCents)),node('span','Before register tax'));
   overview.append(service,total);
   summary.replaceChildren(overview);
+  summary.append(labelPreviewButton({
+    count:jobBoxCount(value),identity:checkoutIdentity,
+    current:()=>dialog.open&&checkoutAccess()&&job?.id===value.id,
+    load:(box,signal)=>api(`/api/shipments/${value.id}/label-preview/${box}`,undefined,'GET',{signal}),
+  }));
 
   if(boxes.length){
     const list=node('ul',undefined,'checkout-saved-boxes');list.setAttribute('aria-label',untracked?'Mailpiece details':'Boxes in this shipment');
@@ -187,6 +193,7 @@ function createCheckoutDialog(){
   dialog.append(template(`<div class="dialog-heading"><div><p class="eyebrow">SHIPPING DETAILS</p><h2 id="checkout-title">Check. Charge. Print.</h2></div><button type="button" class="close-button" id="checkout-close" aria-label="Close label review">Close</button></div><div id="checkout-error" class="notice amber" role="alert" hidden></div><div id="checkout-summary" class="checkout-summary"></div><form id="label-details-form" novalidate><p class="checkout-step">1 <strong>Check who receives the package</strong><span>The name, address and phone number must match the recipient.</span></p><div class="checkout-grid"><label>Recipient name<input id="recipient-name" maxlength="70" autocomplete="off" required></label><label>Company <span class="optional-label">optional</span><input id="recipient-company" maxlength="70" autocomplete="off"></label><label>Phone number<input id="recipient-phone" type="tel" maxlength="25" autocomplete="off" required></label><label>Email <span class="optional-label">required by some international services</span><input id="recipient-email" type="email" maxlength="100" autocomplete="off"></label></div><section id="checkout-customs" hidden><p class="checkout-step">2 <strong>Complete the international shipping details</strong><span>List what is inside. Use the real values from the quote. Ask a manager if you are unsure about customs or export requirements.</span></p><div id="customs-items"></div><button type="button" id="add-customs-item" class="text-button">+ Add another item</button><p id="customs-totals" class="field-hint"></p><div class="checkout-grid"><label>Reason for export<select id="export-reason"><option value="SALE">Sale</option><option value="GIFT">Gift</option><option value="RETURN">Return</option><option value="SAMPLE">Sample</option></select></label><label>Invoice number <span class="optional-label">blank uses saved job reference</span><input id="invoice-number" maxlength="30" autocomplete="off"></label><label class="span-two">Export statement or FTR exemption — ask a manager if unsure<input id="export-statement" maxlength="100" placeholder="Enter the actual applicable statement" autocomplete="off"></label><label class="span-two">Export filing number (AES ITN) or exemption <span class="optional-label">carrier requirements vary</span><input id="aes-itn" maxlength="100" autocomplete="off"></label></div><label class="checkbox-label"><input id="declaration-confirmed" type="checkbox"> I checked the customs declaration, actual value, export requirements, and recipient-paid import duties with the shipper.</label></section><label class="checkbox-label ordinary-parcel"><input id="ordinary-parcel" type="checkbox"> I checked the contents. This is an ordinary unrestricted parcel; no dangerous goods, batteries requiring special handling, alcohol, weapons or other restricted items are included.</label><button type="submit" id="prepare-shipment" class="primary-button full-width">Check details and continue →</button><p class="checkout-small">No label is bought at this step. Fix any missing details before taking payment.</p></form><section id="checkout-payment" hidden><p class="checkout-step">2 <strong>Take payment in the register</strong><span>Enter the amount below in the register and collect payment. Then check the box below.</span></p><div class="checkout-pay-total"><span>Customer total before register tax</span><strong id="checkout-pay-total"></strong><button type="button" id="checkout-copy-price" class="secondary-button">Copy shipping amount</button></div><details class="receipt-reference"><summary>Add the Receipt / external reference <span class="optional-label">optional</span></summary><label>Receipt or external reference<input id="payment-reference" maxlength="64" autocomplete="off"></label></details><label class="checkbox-label paid-confirmation"><input id="paid-in-silver" type="checkbox"><span id="paid-label"></span></label><button type="button" id="buy-label" class="primary-button full-width" disabled>Buy carrier label & print</button><p class="checkout-small">This button charges the store’s carrier account and sends the label to the Zebra printer. The linked register receipt must be paid before this action can continue.</p></section><section id="shipment-result" hidden></section>`));
   document.body.append(dialog);
   dialog.addEventListener('close',cancelDocumentDownloads);
+  dialog.addEventListener('close',closeLabelPreview);
   const sessionActions=node('div',undefined,'checkout-session-actions'),staffActions=node('div',undefined,'checkout-staff-actions');
   for(const[label,target]of [['Switch employee','staff-switch'],['Lock register','staff-lock']]){const control=node('button',label,'secondary-button');control.type='button';control.dataset.shippingSessionAction=target;control.addEventListener('click',()=>{if(!busy)$(target)?.click();});staffActions.append(control);}sessionActions.append(staffActions,$('checkout-close'));dialog.querySelector('.dialog-heading').append(sessionActions);
   const close=async()=>{if(busy){announce('The shipping action is finishing. Wait for its saved status.');return;}jobLoadSequence++;if(inlineManager){try{await api('/api/lock',{});inlineManager=false;await refreshConnectedState();}catch(error){setError('Manager access could not be locked. Keep this window open and try again.');return;}}dialog.close();$('recipient-name').value='';$('recipient-company').value='';$('recipient-phone').value='';$('recipient-email').value='';};
@@ -211,11 +218,11 @@ function createCheckoutDialog(){
 
 function createHistoryDialog(){
   historyDialog=document.createElement('dialog');historyDialog.id='history-dialog';historyDialog.className='history-dialog';historyDialog.setAttribute('aria-labelledby','history-title');
-  historyDialog.append(template(`<div class="dialog-heading"><div><p class="eyebrow">SAVED STORE RECORDS</p><h2 id="history-title">Shipment history</h2></div><button class="close-button" type="button" id="history-close" aria-label="Close shipment history">Close</button></div><p class="dialog-intro">Open a saved shipment to check its status, print the original label again, or review required documents. Reprinting never buys another label.</p><p id="history-message" role="status"></p><div id="shipment-history-list"></div><button type="button" id="refresh-history" class="secondary-button full-width">Refresh saved status</button>`));
+  historyDialog.append(template(`<div class="dialog-heading"><div><p class="eyebrow">SAVED STORE RECORDS</p><h2 id="history-title">Shipment history</h2></div><button class="close-button" type="button" id="history-close" aria-label="Close shipment history">Close</button></div><p class="dialog-intro">Find the shipment by name, tracking number or receipt. Open it to reprint a label, or choose Label refund for unused postage.</p><p id="history-message" role="status"></p><div id="shipment-history-list"></div><button type="button" id="refresh-history" class="secondary-button full-width">Refresh saved status</button>`));
   document.body.append(historyDialog);$('history-close').addEventListener('click',()=>{jobLoadSequence++;historyDialog.close();});historyDialog.addEventListener('cancel',()=>{jobLoadSequence++;});historyDialog.addEventListener('close',()=>{historySequence++;$('shipment-history-list').replaceChildren();});$('refresh-history').addEventListener('click',()=>loadHistory());
   const followUp=node('div',undefined,'history-search-actions');
   const trackingIssues=node('button','Tracking to review','secondary-button');trackingIssues.id='history-tracking-issues';trackingIssues.type='button';trackingIssues.addEventListener('click',()=>{historyDialog.close();if(!openTrackingIssues({openShipment:openTrackingAlert,backToShipments:openHistory}))announce('Sign in with your employee PIN before opening tracking.');});
-  const postageFollowUp=node('button','Postage cancellations','secondary-button');postageFollowUp.id='history-postage-follow-up';postageFollowUp.type='button';postageFollowUp.setAttribute('aria-pressed','false');
+  const postageFollowUp=node('button','View postage refund requests','secondary-button');postageFollowUp.id='history-postage-follow-up';postageFollowUp.type='button';postageFollowUp.setAttribute('aria-pressed','false');
   postageFollowUp.addEventListener('click',()=>{
     const enabled=$('history-status').value==='postage_cancellations';
     $('history-search').reset();$('history-status').value=enabled?'':'postage_cancellations';void loadHistory();
@@ -223,7 +230,7 @@ function createHistoryDialog(){
   followUp.append(trackingIssues,postageFollowUp);$('history-message').before(followUp);
   const search=node('form',undefined,'history-search');search.id='history-search';search.append(template(`<label>Find a shipment<input id="history-ticket" type="search" maxlength="160" autocomplete="off" placeholder="Customer, phone, tracking or receipt number"></label><details class="history-filters"><summary>Narrow by date, carrier or status</summary><div class="history-filter-grid"><label>First date<input id="history-from" type="date"></label><label>Last date<input id="history-to" type="date"></label><label>Carrier<select id="history-carrier"><option value="">All carriers</option><option value="fedex">FedEx</option><option value="ups">UPS</option><option value="usps">USPS</option><option value="dhl">DHL Express</option></select></label><label>Shipment status<select id="history-status"><option value="">All saved shipments</option>${Object.entries(STATUS).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label></div><p class="checkout-small">Dates use the store’s time zone. Searching does not contact a carrier.</p></details><div class="history-search-actions"><button type="submit" id="history-find" class="primary-button">Find shipments</button><button type="button" id="history-clear" class="secondary-button">Clear search</button></div>`));$('history-message').before(search);search.addEventListener('submit',event=>{event.preventDefault();loadHistory();});$('history-clear').addEventListener('click',()=>{search.reset();loadHistory();});
   const pages=node('nav',undefined,'history-page-actions');pages.setAttribute('aria-label','Shipment search pages');pages.append(template('<button type="button" id="history-previous" class="secondary-button" disabled>Previous shipments</button><span id="history-page-count" role="status"></span><button type="button" id="history-next" class="secondary-button" disabled>More shipments</button>'));$('refresh-history').before(pages);$('history-previous').addEventListener('click',()=>loadHistory({offset:Math.max(0,historyOffset-25)}));$('history-next').addEventListener('click',()=>loadHistory({offset:historyOffset+25}));
-  $('history-status').add(new Option('Postage cancellations','postage_cancellations'),1);
+  $('history-status').add(new Option('Postage refund requests','postage_cancellations'),1);
   search.addEventListener('input',()=>{historySequence++;historyOffset=0;$('shipment-history-list').replaceChildren();$('history-page-count').textContent='';$('history-message').textContent='Search changed. Choose Find shipments.';for(const id of ['history-next','history-previous'])$(id).disabled=true;for(const id of ['history-find','refresh-history'])$(id).disabled=false;});
   for(const eventName of ['shipsimple:state','shipsimple:staff'])document.addEventListener(eventName,()=>{if(context().state?.staff?.signInRequired){historySequence++;search.reset();$('shipment-history-list').replaceChildren();if(historyDialog.open)historyDialog.close();}});
 }
@@ -242,6 +249,20 @@ async function openCheckout(){
   $('checkout-title').textContent=fastCashActive?(context().state?.practice?'Practice payment & labels':'Take payment & print'):'Check. Charge. Print.';$('checkout-summary').replaceChildren(node('strong',`${NAMES[quote.carrier]} · ${displayServiceName(quote.serviceName)}`),node('span',`${[c.shipment.destinationStreet||'Street address required',c.shipment.destinationStreet2].filter(Boolean).join(', ')} · ${c.shipment.destinationCity}, ${c.shipment.destinationState} ${c.shipment.destination} · ${c.shipment.country}`),node('b',`${formatMoney(quote.totalCents)} customer total before register tax`));
   if(fastCashActive)$('checkout-summary').prepend(node('strong',$('recipient-name').value+' · '+$('recipient-phone').value));
   addBoxesSummary($('checkout-summary'),c.shipment);$('checkout-summary').append(node('span',`This total covers ${quote.packageCount>1?'all ':''}${packageLabel(quote.packageCount||packageCount())} and any selected packing.`,'group-price-label'));$('buy-label').textContent=(quote.packageCount||packageCount())>1?`Buy & print ${quote.packageCount||packageCount()} labels`:'Buy carrier label & print';
+  const originalQuote=quote.id,originalGeneration=quoteGeneration;
+  $('checkout-summary').append(labelPreviewButton({
+    count:quote.packageCount||packageCount(),identity:checkoutIdentity,
+    current:()=>dialog.open&&checkoutAccess()&&!stale&&quote?.id===originalQuote&&context().generation===originalGeneration,
+    load:sequence=>{
+      const s=c.shipment,origin=s.sender?.address||c.state.settings?.origin||{};
+      const returning=s.sender||origin.contact||{};
+      const box=s.packages?.[sequence-1]||s;
+      return {kind:'draft',sequence,service:displayServiceName(quote.serviceName),
+        box:{weight:{pounds:Number(box.weightLb||0)+Number(box.weightOz||0)/16}},
+        returnTo:[returning.name,returning.company,...(origin.streetLines||[]),[origin.city,origin.state,origin.postalCode].filter(Boolean).join(' '),origin.countryCode].filter(Boolean),
+        deliverTo:[$('recipient-name').value,$('recipient-company').value,s.destinationStreet,s.destinationStreet2,[s.destinationCity,s.destinationState,s.destination].filter(Boolean).join(' '),s.country].filter(Boolean)};
+    },
+  }));
   const quotedCustoms=quote.provider==='easypost'&&c.shipment.customs?.version===2;
   $('checkout-customs').hidden=c.shipment.country==='US'||quotedCustoms;$('customs-items').replaceChildren();
   if(quotedCustoms){const customs=c.shipment.customs,review=node('section',undefined,'checkout-customs-review');review.append(node('h3','Customs details included in this price'),node('p',`Signer: ${customs.signer} · Recipient pays import duties and taxes.`),node('p',`Export filing / exemption: ${customs.exportStatement}`));for(const box of customs.boxes){review.append(node('strong',`Box ${box.sequenceNumber}`));if(customs.reason==='DOCUMENTS')review.append(node('p','Documents only — no goods'));else for(const item of box.items)review.append(node('p',`${item.quantity} × ${item.description} · ${formatMoney((parseMoneyToCents(item.unitValue)||0)*Number(item.quantity))} total · HS ${item.hsCode} · made in ${item.countryOfManufacture}`));}review.append(node('p','To change these details, close this review, return to Boxes, and find fresh prices.','field-hint'));$('checkout-summary').append(review);}
@@ -313,7 +334,7 @@ async function loadHistory({offset=0}={}){
     const data=await api('/api/shipments?'+params,undefined,'GET');
     if(own!==historySequence||!historyDialog.open)return;
     const total=data.totalMatches??data.shipments.length;
-    $('history-message').textContent=data.shipping?.hold?'Purchases are on hold. Open the affected shipment and have a manager check the carrier account.':postageFollowUp?(total?'Open a shipment to review its cancellation. Check the carrier bill for any credit.':'No saved postage cancellations match.'):(total?`${total} saved shipment${total===1?'':'s'} found.`:'No shipments match. Check the spelling or clear the search.');
+    $('history-message').textContent=data.shipping?.hold?'Purchases are on hold. Open the affected shipment and have a manager check the carrier account.':postageFollowUp?(total?'Open a refund to see the carrier’s decision. Check the carrier bill for any credit.':'No postage refund requests match this search.'):(total?`${total} saved shipment${total===1?'':'s'} found.`:'No shipments match. Check the spelling or clear the search.');
     for(const saved of data.shipments){
       const card=node('article',undefined,'history-job'),info=node('div');
       info.append(node('strong',`${NAMES[saved.carrier]||'Carrier'} · ${saved.serviceName||'Shipment'}`));
@@ -322,7 +343,12 @@ async function loadHistory({offset=0}={}){
       info.append(node('span',`${new Date(saved.createdAt).toLocaleString(undefined,data.timeZone?{timeZone:data.timeZone}:{})} · ${packageLabel(jobBoxCount(saved))} · ${cancellationTitle(saved)||STATUS[saved.status]||saved.status}`),node('small',saved.kind==='untracked_postage'?`No tracking included · Postage reference ${saved.carrierReference||saved.id}`:saved.trackingNumber?`Tracking ${saved.trackingNumber}`:`Job ${saved.id}`));
       if(saved.storageStatus)info.append(node('strong','Protected record needs review · do not buy again','purchase-hold'));
       if(saved.receiptNumber||saved.ticketNumber)info.append(node('small',`Receipt / external ticket ${saved.receiptNumber||saved.ticketNumber}`));
-      const open=node('button','Open shipment','secondary-button');open.type='button';open.addEventListener('click',()=>loadJob(saved.id));card.append(info,open);$('shipment-history-list').append(card);
+      const open=node('button','Open shipment','secondary-button');open.type='button';open.addEventListener('click',()=>loadJob(saved.id));const actions=node('div',undefined,'history-job-actions');actions.append(open);
+      if(!saved.storageStatus&&['purchased','external_completed','manual_recorded','website_cancelled','void_requested','voided'].includes(saved.status)){
+        const label=['void_requested','voided'].includes(saved.status)?'View refund status':'Label refund';
+        actions.append(action(label,()=>loadJob(saved.id,{showRefund:true}),'secondary-button'));
+      }
+      card.append(info,actions);$('shipment-history-list').append(card);
     }
     $('history-page-count').textContent=total?`${offset+1}–${offset+data.shipments.length} of ${total}`:'';
     $('history-previous').disabled=offset===0;
@@ -338,7 +364,7 @@ async function openTrackingAlert(id){
   const panel=dialog.querySelector('.saved-tracking');if(!panel)return;panel.open=true;panel.style.scrollMarginTop=(dialog.querySelector('.dialog-heading').offsetHeight+16)+'px';panel.scrollIntoView({block:'start'});panel.querySelector('summary')?.focus({preventScroll:true});
 }
 
-async function loadJob(id,{requireOpen=false,isCurrent=()=>true,afterRead}={}){
+async function loadJob(id,{requireOpen=false,isCurrent=()=>true,afterRead,showRefund=false}={}){
   const interrupted=()=>Object.assign(new Error('Finish the shipment on screen, then open the saved shipment again.'),{status:409,code:'SHIPMENT_VIEW_BUSY'});
   if(busy){if(requireOpen)throw interrupted();return;}
   const sequence=++jobLoadSequence,identity=checkoutIdentity();
@@ -349,8 +375,19 @@ async function loadJob(id,{requireOpen=false,isCurrent=()=>true,afterRead}={}){
     if(!current()||afterRead&&await afterRead()!==true){if(requireOpen)throw interrupted();return;}
     if(['prepared','purchase_rejected','purchase_not_created'].includes(loaded.status))loaded.registerPayment=await readSavedPayment(loaded,current);
     if(!current()){if(requireOpen)throw interrupted();return;}
-    job=loaded;historyDialog.close();quote=null;paidSaleId=null;setError('');renderJob(job);if(!dialog.open)dialog.showModal();
+    unconfirmedRefunds.delete(id);job=loaded;historyDialog.close();quote=null;paidSaleId=null;setError('');renderJob(job);if(!dialog.open)dialog.showModal();if(showRefund)focusPostageRefund();
   }catch(error){if(current())announce(errorMessage(error));if(requireOpen)throw error;}
+}
+
+function focusPostageRefund(){
+  const panel=dialog.querySelector('#unused-postage-tools,.cancellation-check-panel,#postage-refund-status');
+  if(!panel)return;
+  if(panel.tagName==='DETAILS')panel.open=true;
+  const target=panel.querySelector('summary')||panel;
+  if(target===panel)target.tabIndex=-1;
+  panel.style.scrollMarginTop=(dialog.querySelector('.dialog-heading').offsetHeight+12)+'px';
+  panel.scrollIntoView({block:'start'});
+  target.focus({preventScroll:true});
 }
 
 function renderJob(value){
@@ -371,6 +408,7 @@ function renderJob(value){
     area.append(node('p',`The carrier reported ${formatMoney(job.carrierChargeCents)}. The estimate was ${formatMoney(job.carrierEstimateCents)}. Check the difference in the carrier account. The saved shipping and packing subtotal is ${formatMoney(job.customerTotalCents)} before register tax.${receiptHint}`,'notice amber'));
   }
   if(job.status==='purchased'&&here)renderPurchased(area);
+  if(job.status==='purchased')renderUnusedPostageTool(area,jobBoxCount(job));
   if(['purchasing','purchase_unknown'].includes(job.status)||context().state?.shipping?.hold?.id===job.id||job.status==='prepared'&&job.registerPayment?.fulfillmentStatus==='reserved')renderRecovery(area);
   if(job.status==='purchase_rejected')area.append(node('p',job.paymentSource==='shipsimple_register'?'The payment receipt stays saved. A manager must review the existing payment and rejected shipment before continuing. Do not charge the customer again.':'No automatic second purchase will be attempted. Review the saved shipment and any existing payment before continuing.','notice amber'));
   if(job.status==='prepared'){
@@ -381,8 +419,20 @@ function renderJob(value){
   if(job.status==='website_in_progress'){const resume=node('button','Continue buy & print','primary-button full-width');resume.type='button';const id=job.id;resume.addEventListener('click',()=>{dialog.close();document.dispatchEvent(new CustomEvent('shipsimple:website-resume',{detail:{id}}));});area.append(resume);}
   if(job.status==='website_cancelled')area.append(node('p','The manager closed this local workflow after recording carrier account and payment checks. This is not carrier confirmation of a void or refund. Check any pending carrier refunds separately.','notice amber'));
   if(job.status==='external_completed'){area.append(node('p',`Staff recorded payment and completion on the carrier website.${Number.isInteger(job.staffReportedCarrierCostCents)?` Carrier cost entered by staff: ${formatMoney(job.staffReportedCarrierCostCents)}.`:''} ToughShip did not buy or print this label. Use the carrier website for copies or cancellations.`,'notice'));const carrier=WEBSITE_CARRIERS[job.carrier];if(carrier){const reprint=node('a',`Open ${carrier.name} to reprint ${jobBoxCount(job)>1?'these existing labels':'this existing label'}`,'website-link full-width');reprint.id='website-reprint-link';reprint.href=carrier.url;reprint.target='_blank';reprint.rel='noopener noreferrer';area.append(reprint,node('p',`${carrier.history}. Match the saved tracking numbers shown above. Choose Print / Reprint for these same labels; do not choose Ship Again or buy new labels.`,'checkout-small'));}}
-  if(['external_completed','manual_recorded'].includes(job.status)){const manual=node('details',undefined,'job-tools');manual.append(node('summary','Cancel unused website postage'),node('p','Open the same carrier account or shipping program that made these labels. Check every original box and tracking number, then use its cancellation or refund option. For FedEx through FASCnet, return to the shipping tool used there. A local record is not a carrier refund.','checkout-next-step'));const account=WEBSITE_CARRIERS[job.carrier];if(account){const link=node('a','Open '+account.name+' account','website-link full-width');link.href=account.url;link.target='_blank';link.rel='noopener noreferrer';manual.append(link);}area.append(manual);}
-  if(['void_requested','voided','handled_on_carrier'].includes(job.status))area.append(node('p','Check the carrier account for the final shipment status and any billing adjustment. Do not attach a voided label.','notice amber'));
+  if(['external_completed','manual_recorded','website_cancelled'].includes(job.status)){const manual=node('details',undefined,'job-tools label-void');manual.id='unused-postage-tools';manual.append(node('summary','Label refund through the carrier website'),node('p','Open the same carrier account or shipping program that made these labels. Check every original box and tracking number, then use its cancellation or refund option. For FedEx through FASCnet, return to the shipping tool used there. A local record is not a carrier refund.','checkout-next-step'));const account=WEBSITE_CARRIERS[job.carrier];if(account){const link=node('a','Open '+account.name+' account','website-link full-width');link.href=account.url;link.target='_blank';link.rel='noopener noreferrer';manual.append(link);}area.append(manual);}
+  if(['void_requested','voided','handled_on_carrier'].includes(job.status)){
+    const note=node('p','Check the original carrier account for any postage credit. Refund the customer separately from the paid register receipt if needed.','notice amber');
+    if(!job.cancellation){
+      note.id='postage-refund-status';
+      const account=WEBSITE_CARRIERS[job.carrier];
+      if(account){
+        const link=node('a','Open '+account.name+' account','website-link');
+        link.href=account.url;link.target='_blank';link.rel='noopener noreferrer';
+        note.append(document.createTextNode(' '),link);
+      }
+    }
+    area.append(note);
+  }
   if(job.cancellation){const cancellation=createCancellationPanel(job,{api,getContext:context,onSaved:renderJob,openOwner:options=>{dialog.close();return openManager(options);},onOwnerUnlocked:()=>loadJob(value.id),isTaskCurrent:()=>job?.id===value.id&&jobLoadSequence===renderSequence});if(cancellation)area.append(cancellation);}
   if(['purchased','external_completed'].includes(job.status)){const receipt=node('button','View customer receipt','secondary-button full-width');receipt.type='button';receipt.id='customer-receipt-button';receipt.addEventListener('click',()=>document.dispatchEvent(new CustomEvent('shipsimple:receipt-open',{detail:{jobId:job.id}})));area.append(receipt);}
   renderTicket(area,{editable:!['purchasing','purchase_unknown'].includes(job.status)});
@@ -440,7 +490,31 @@ function renderTicket(area,{editable=true}={}){
 
 function checkbox(label){const wrapper=node('label',undefined,'checkbox-label');const input=document.createElement('input');input.type='checkbox';wrapper.append(input,node('span',label));return {wrapper,input};}
 function action(label,fn,css='secondary-button full-width'){const button=node('button',label,css);button.type='button';button.addEventListener('click',fn);return button;}
-async function jobAction(path,payload){if(busy)return;setError('');setBusy(true);try{const value=await api(`/api/shipments/${job.id}/${path}`,payload,'POST',{timeoutMs:120000});renderJob(value);if(path==='confirm'&&value.status==='purchased'&&value.physicalLabelConfirmed&&value.documentsConfirmed)document.dispatchEvent(new CustomEvent('shipsimple:job-saved',{detail:{jobId:value.id,job:value}}));await refreshConnectedState();renderJob(job);if(path==='print'&&payload.requestId)reprintIntents.delete(value.id);}catch(error){if(['print','void'].includes(path)&&(!error.status||error.status>=500)){labelToolUncertain.add(job.id);renderJob(job);}setError(errorMessage(error));}finally{setBusy(false);}}
+async function jobAction(path,payload){
+  if(busy)return;
+  const id=job.id,identity=checkoutIdentity();
+  setError('');setBusy(true);
+  const sequence=jobLoadSequence,current=()=>job?.id===id&&dialog.open&&checkoutAccess()&&checkoutIdentity()===identity&&jobLoadSequence===sequence;
+  try{
+    const value=await api(`/api/shipments/${id}/${path}`,payload,'POST',{timeoutMs:120000});
+    if(path==='print'&&payload.requestId)reprintIntents.delete(id);
+    if(!current())return;
+    renderJob(value);
+    if(path==='confirm'&&value.status==='purchased'&&value.physicalLabelConfirmed&&value.documentsConfirmed)
+      document.dispatchEvent(new CustomEvent('shipsimple:job-saved',{detail:{jobId:value.id,job:value}}));
+    await refreshConnectedState();
+    if(current())renderJob(job);
+  }catch(error){
+    if(!error.status||error.status>=500){
+      if(path==='void')unconfirmedRefunds.add(id);
+      if(path==='print')labelToolUncertain.add(id);
+    }
+    if(current()){
+      renderJob(job);
+      setError(errorMessage(error));
+    }
+  }finally{setBusy(false);}
+}
 
 function renderPurchased(area){
   if(job.kind==='untracked_postage'){renderUntrackedPostage(area);return;}
@@ -475,21 +549,27 @@ function renderSavedLabelTools(area,count){
   const selections=[],choices=node('fieldset',undefined,'label-box-choices');choices.append(node('legend',count>1?'Which boxes need another label?':'Saved label'));
   for(let sequenceNumber=1;sequenceNumber<=count;sequenceNumber++){const saved=job.packages?.find(box=>box.sequenceNumber===sequenceNumber),tracking=saved?.trackingNumber||(count===1?job.trackingNumber:null),choice=checkbox('Box '+sequenceNumber+(tracking?' · '+tracking:''));choice.input.dataset.reprintBox=String(sequenceNumber);choice.input.checked=count===1;selections.push({sequenceNumber,input:choice.input});choices.append(choice.wrapper);}details.append(choices);
   const checked=checkbox('I checked the printer and Windows queue. These copies are still needed.'),same=checkbox('The damaged copies are removed. These labels are for the same original boxes still in the store.'),reprint=action('Reprint selected saved label',()=>{const packageSequenceNumbers=selections.filter(row=>row.input.checked).map(row=>row.sequenceNumber),key=JSON.stringify(packageSequenceNumbers),prior=reprintIntents.get(job.id);if(!prior||prior.key!==key)reprintIntents.set(job.id,{key,requestId:crypto.randomUUID()});return jobAction('print',{confirmed:true,printerChecked:checked.input.checked,samePackageConfirmed:same.input.checked,packageSequenceNumbers,requestId:reprintIntents.get(job.id).requestId});},'primary-button full-width');reprint.id='saved-label-reprint';
-  const update=()=>{const amount=selections.filter(row=>row.input.checked).length;reprint.textContent=amount===1?'Reprint 1 saved label':'Reprint '+amount+' saved labels';reprint.disabled=!amount||!checked.input.checked||!same.input.checked||labelToolUncertain.has(job.id)||job.handedOver===true;};for(const input of [...selections.map(row=>row.input),checked.input,same.input])input.addEventListener('change',update);update();details.append(checked.wrapper,same.wrapper,reprint);
+  const update=()=>{const amount=selections.filter(row=>row.input.checked).length;reprint.textContent=amount===1?'Reprint 1 saved label':'Reprint '+amount+' saved labels';reprint.disabled=!amount||!checked.input.checked||!same.input.checked||labelToolUncertain.has(job.id)||unconfirmedRefunds.has(job.id)||job.handedOver===true;};for(const input of [...selections.map(row=>row.input),checked.input,same.input])input.addEventListener('change',update);update();details.append(checked.wrapper,same.wrapper,reprint);
   if(job.handedOver===true)details.append(node('p','This package was recorded as handed to the carrier. Use its tracking or receipt; do not attach another shipping label.','notice amber'));
   const refresh=action('Check saved label status',async()=>{if(busy)return;setBusy(true);try{const value=await api('/api/shipments/'+job.id,undefined,'GET');labelToolUncertain.delete(job.id);reprintIntents.delete(job.id);renderJob(value);setError('');}catch(error){setError(errorMessage(error));}finally{setBusy(false);}});refresh.id='saved-label-status';details.append(refresh);
   if(labelToolUncertain.has(job.id)){details.open=true;details.prepend(node('p','The last reply was interrupted. Check the saved status, printer and Windows queue before another copy. Nothing repeats automatically.','notice amber'));}
-  area.append(details);renderUnusedPostageTool(area,count);
+  area.append(details);
 }
 
 function renderUnusedPostageTool(area,count){
-  const controls=node('details',undefined,'job-tools manager-tools label-void');controls.id='unused-postage-tools';controls.append(node('summary','Cancel unused postage'));
+  const controls=node('details',undefined,'job-tools manager-tools label-void');controls.id='unused-postage-tools';controls.append(node('summary','Request a label refund'));
+  if(unconfirmedRefunds.has(job.id)){
+    const id=job.id;
+    controls.open=true;
+    controls.append(node('p','The reply was interrupted. Check the saved request before sending another or using these labels.','notice amber'),action('Check saved refund request',()=>loadJob(id,{showRefund:true})));
+    area.append(controls);return;
+  }
   if(job.kind==='untracked_postage'){controls.append(node('p','Automatic refunds are not supported for this letter or large-envelope postage. Ask the owner to check the original account policy. A misprinted label does not automatically create a refund.','notice amber'));area.append(controls);return;}
   if(job.carrier==='dhl'&&job.provider!=='easypost'){controls.append(node('p','DHL cancellation is handled in the MyDHL account or by DHL support. ToughShip cannot cancel a MyDHL label automatically. Check the shipment and billing there.','checkout-next-step'));const link=node('a','Open MyDHL account','website-link full-width');link.href=WEBSITE_CARRIERS.dhl.url;link.target='_blank';link.rel='noopener noreferrer';controls.append(link);area.append(controls);return;}
-  if(!context().state?.manager?.unlocked){controls.append(node('p','An owner checks unused postage before sending a cancellation request.','checkout-next-step'));renderInlineUnlock(controls);area.append(controls);return;}
-  controls.append(node('p',count>1?'This requests cancellation for the entire shipment and all '+count+' boxes. It does not refund the customer’s sale or restock items.':'This asks the carrier to cancel the saved postage. It does not refund the customer’s sale or restock items.','checkout-next-step'));
+  if(!context().state?.manager?.unlocked){controls.append(node('p','An owner checks unused postage before sending a cancellation request.','checkout-next-step'));renderInlineUnlock(controls,focusPostageRefund);area.append(controls);return;}
+  controls.append(node('p',count>1?'The refund request covers all '+count+' labels. The customer’s payment stays on the original receipt.':'This requests a postage credit from the carrier. The customer’s payment stays on the original receipt.','checkout-next-step'));
   const unused=checkbox(count>1?'All boxes are still in the store and have never been handed to a carrier.':'The box is still in the store and has never been handed to a carrier.'),account=checkbox('I checked the original carrier account and removed or destroyed every printed label.'),reasonLabel=node('label','Why is this postage unused?'),reason=node('select');reason.id='unused-postage-reason';for(const[value,label]of [['','Choose a reason'],['Customer cancelled before carrier pickup','Customer cancelled the shipment'],['Incorrect address before carrier pickup','The address needs to be changed'],['Incorrect service before carrier pickup','The shipping service needs to be changed'],['other','Another reason']]){const option=node('option',label);option.value=value;reason.append(option);}reasonLabel.append(reason);const otherLabel=node('label','Tell us the reason'),other=node('textarea');other.id='unused-postage-other-reason';other.maxLength=300;other.minLength=10;otherLabel.append(other);otherLabel.hidden=true;
-  const send=action('Request unused-postage cancellation',()=>{const text=reason.value==='other'?other.value.trim():reason.value,fingerprint=JSON.stringify({reason:text}),prior=voidIntents.get(job.id);if(!prior||prior.fingerprint!==fingerprint)voidIntents.set(job.id,{fingerprint,requestId:crypto.randomUUID()});return jobAction('void',{requestId:voidIntents.get(job.id).requestId,confirmed:true,unusedConfirmed:unused.input.checked,labelsRemovedConfirmed:account.input.checked,carrierAccountChecked:account.input.checked,reason:text});},'danger-button full-width');send.id='unused-postage-request';const update=()=>{otherLabel.hidden=reason.value!=='other';const text=reason.value==='other'?other.value.trim():reason.value;send.disabled=!unused.input.checked||!account.input.checked||text.length<10||labelToolUncertain.has(job.id)||job.handedOver===true;};for(const input of [unused.input,account.input,reason,other])input.addEventListener('input',update);update();controls.append(unused.wrapper,account.wrapper,reasonLabel,otherLabel,send,node('p','The carrier must approve the request. A pending request is not a confirmed cancellation or refund. Handle any customer refund separately from the original register receipt.','notice'));if(job.handedOver===true)controls.prepend(node('p','Carrier handover is already recorded. This cannot be treated as unused postage.','notice amber'));area.append(controls);
+  const send=action(count===1?'Send label refund request':'Request refund for all '+count+' labels',()=>{const text=reason.value==='other'?other.value.trim():reason.value,fingerprint=JSON.stringify({reason:text}),prior=voidIntents.get(job.id);if(!prior||prior.fingerprint!==fingerprint)voidIntents.set(job.id,{fingerprint,requestId:crypto.randomUUID()});return jobAction('void',{requestId:voidIntents.get(job.id).requestId,confirmed:true,unusedConfirmed:unused.input.checked,labelsRemovedConfirmed:account.input.checked,carrierAccountChecked:account.input.checked,reason:text});},'danger-button full-width');send.id='unused-postage-request';const update=()=>{otherLabel.hidden=reason.value!=='other';const text=reason.value==='other'?other.value.trim():reason.value;send.disabled=!unused.input.checked||!account.input.checked||text.length<10||labelToolUncertain.has(job.id)||job.handedOver===true;};for(const input of [unused.input,account.input,reason,other])input.addEventListener('input',update);update();controls.append(unused.wrapper,account.wrapper,reasonLabel,otherLabel,send,node('p','After sending, check the carrier’s response here. If you also owe the customer money, open the original payment receipt.','notice'));if(job.handedOver===true)controls.prepend(node('p','Carrier handover is already recorded. This cannot be treated as unused postage.','notice amber'));area.append(controls);
 }
 
 function renderUntrackedPostage(area){
@@ -499,15 +579,15 @@ function renderUntrackedPostage(area){
   if(!context().state?.manager?.unlocked){const tools=node('details',undefined,'job-tools');tools.append(node('summary','Owner: fix a spoiled or interrupted postage print'));renderInlineUnlock(tools);area.append(tools);return;}
   const details=node('details',undefined,'job-tools manager-tools');details.append(node('summary','Owner: recover a spoiled or interrupted postage print'),node('p','This prints the same purchased postage. It must never pay for a second mailpiece. Check and clear the Windows queue first. Every earlier copy must be spoiled or destroyed and never used.','notice amber'));
   const checked=checkbox('I checked and cleared the printer and Windows queue.'),unused=checkbox('Every earlier copy is spoiled or destroyed and has never been used as postage.'),label=node('label','Reason for printing this same postage again'),reason=node('textarea');reason.minLength=10;reason.maxLength=300;label.append(reason);let requestId=null;const print=action('Print this same original postage after owner checks',()=>{requestId??=crypto.randomUUID();return jobAction('print',{confirmed:true,printerChecked:checked.input.checked,originalNotUsed:unused.input.checked,reason:reason.value.trim(),requestId});});print.disabled=true;const update=()=>{print.disabled=!checked.input.checked||!unused.input.checked||reason.value.trim().length<10;};for(const input of [checked.input,unused.input,reason])input.addEventListener('input',update);details.append(checked.wrapper,unused.wrapper,label,print);area.append(details);
-  renderUnusedPostageTool(area,1);
+
 }
 
-function renderInlineUnlock(area){
+function renderInlineUnlock(area,afterUnlock){
   const panel=node('form',undefined,'manager-recovery');panel.append(node('h3','Unlock manager shipment actions'));
   const label=node('label','Manager PIN or passphrase'),input=document.createElement('input');input.type='password';input.autocomplete='current-password';input.maxLength=128;label.append(input);
   const submit=node('button','Unlock this shipment’s manager actions','primary-button full-width');submit.type='submit';
   panel.append(label,submit,node('p','Owner settings lock after 30 minutes without activity. Closing this window locks owner access.','checkout-small'));
-  panel.addEventListener('submit',async event=>{event.preventDefault();if(busy)return;setError('');setBusy(true);try{await api('/api/unlock',{pin:input.value});input.value='';inlineManager=true;await refreshConnectedState();renderJob(job);}catch(error){input.value='';setError(errorMessage(error));}finally{setBusy(false);}});
+  panel.addEventListener('submit',async event=>{event.preventDefault();if(busy)return;setError('');setBusy(true);try{await api('/api/unlock',{pin:input.value});input.value='';inlineManager=true;await refreshConnectedState();renderJob(job);afterUnlock?.();}catch(error){input.value='';setError(errorMessage(error));}finally{setBusy(false);}});
   area.append(panel);
 }
 

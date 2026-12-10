@@ -20,8 +20,9 @@ html[data-counter-shortcuts=true] .display-shortcut-help{display:block}
 .counter-number-pad .number-pad-clear{grid-column:1/-1;font-size:17px}
 .counter-number-pad button:disabled{opacity:.45;cursor:default}
 .counter-number-pad button:focus-visible,.display-preferences :focus-visible{outline:3px solid #a45a0a;outline-offset:3px}
-.counter-station .skip{top:10px;transform:translateY(-200%)}
-.counter-station .skip:focus{transform:none;background:#176b65;color:#fff}
+.counter-station .skip{top:10px}
+.counter-station .skip:not(:focus){clip-path:inset(50%);pointer-events:none}
+.counter-station .skip:focus{background:#176b65;color:#fff}
 @media screen{
 html[data-counter-large=true] body.counter-station{font-size:20px}
 html[data-counter-large=true] .counter-station :is(button,input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:20px!important;min-height:56px!important}

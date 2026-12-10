@@ -1,6 +1,6 @@
 # Set up a ToughShip store on Windows
 
-**Windows v1.0.1 · build 3.7.1.** Use this guide on the register PC. The illustrations are from build 3.7.0 with fictional data. The illustrated guides are available on GitHub. For offline setup instructions, open **docs/Windows-Quick-Start.txt** in the Windows installation folder.
+**Windows v1.0.1 · build 3.7.1.** Use this guide on the register PC. The screenshots show the real setup screens in a separate training store. For offline setup instructions, open **docs/Windows-Quick-Start.txt** in the Windows installation folder.
 
 [First register](#set-up-the-first-register) · [Additional registers](#connect-another-register) · [Shipping rates](#connect-shipping) · [Card payments](#connect-card-payments) · [Equipment](#choose-and-test-this-registers-equipment) · [Backups](#make-a-backup-and-test-recovery)
 
@@ -64,7 +64,7 @@ A successful setup test uses a simulated reader. Before taking customer cards, v
 
 ![Printer choices for one register](images/21-printer-routing.png)
 
-[Printer and drawer routing](zebra-printing.md) · [UPS on a 300 DPI Zebra](UPS-300-DPI.md) · [Mettler Toledo scale](Mettler-USB-Scale.md)
+[Supported hardware and connection types](Supported-Hardware.md) · [Printer and drawer routing](zebra-printing.md) · [UPS on a 300 DPI Zebra](UPS-300-DPI.md) · [Mettler Toledo scale](Mettler-USB-Scale.md)
 
 ## Optional customer email
 
@@ -76,7 +76,7 @@ Open **Store settings → Mailboxes & customers → Customer email → Owner ema
 2. Choose **Back up now**. Under **Keep an extra copy on another drive or cloud folder**, select the destination and choose **Save extra-copy folder**. Check the displayed status and last successful copy.
 3. Use **Test recovery safely** to check the saved backup in a temporary workspace. Before relying on it for a failed PC, also verify recovery on a separate test PC. A backup file alone does not provide automatic register takeover.
 
-![Backup settings and extra-copy status](images/22-backups-setup.png)
+![Backup setup form with the destination folder, password fields and daily backup option](images/22-backups-setup.png)
 
 ## Before opening for customers
 

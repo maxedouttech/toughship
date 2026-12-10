@@ -31,3 +31,25 @@ test('EasyPost void reads every current original tracker with optional tracking 
 });
 test('store recovery blocks cancellation before any tracking or refund request',async t=>{for(const flag of ['restoreReviewRequired','maintenanceRestorePending']){const f=await easyPostApiFixture(t,{purchaseMutation:tracking});await f.configure();const job=await f.prepare();assert.equal((await f.request(`/api/shipments/${job.id}/purchase`,{paymentConfirmed:true,customerTotalCents:job.customerTotalCents})).body.status,'purchased');await f.store.update(data=>{data[flag]=true;});const before=f.calls.length,result=await f.request(`/api/shipments/${job.id}/void`,review());assert.ok(result.status>=400,JSON.stringify({flag,result}));assert.match(result.body.code,/^RESTORE_/);assert.equal(f.calls.length,before,'Recovery must stop before reading carrier tracking or requesting a refund');assert.equal((await f.shipmentStore.get(job.id)).status,'purchased');assert.equal(f.calls.filter(c=>c.url.endsWith('/refund')).length,0);}});
 test('recovery becoming required during the tracker read prevents the cancellation effect and leaves its paid source intact',async t=>{for(const flag of ['restoreReviewRequired','maintenanceRestorePending']){let f,changeEnabled=false,changed;f=await easyPostApiFixture(t,{purchaseMutation:tracking,readMutation(){if(changeEnabled){changeEnabled=false;changed=f.store.update(data=>{data[flag]=true;});}}});await f.configure();const job=await f.prepare(),purchased=await f.request(`/api/shipments/${job.id}/purchase`,{paymentConfirmed:true,customerTotalCents:job.customerTotalCents});assert.equal(purchased.body.status,'purchased');const original=await f.shipmentStore.get(job.id),before=f.calls.length;changeEnabled=true;const result=await f.request(`/api/shipments/${job.id}/void`,review());await changed;assert.ok(result.status>=400,JSON.stringify({flag,result}));assert.match(result.body.code,/^RESTORE_/);assert.equal(f.store.read()[flag],true);assert.ok(f.calls.length>before,'The fixture must change recovery after a real synthetic tracker read begins');assert.equal(f.calls.filter(c=>c.url.endsWith('/refund')).length,0);const saved=await f.shipmentStore.get(job.id);assert.equal(saved.status,'purchased');assert.equal(saved.voidReview,undefined);assert.deepEqual(saved.payment,original.payment);assert.deepEqual(saved.labels,original.labels);}});
+test('EasyPost replies are bound to the original label; declines and mixed multi-box outcomes never become approved group refunds',async t=>{
+  for(const {reply,group,status,text} of [
+    {reply:{refund_status:'refunded'},group:false,status:'voided',text:/original label refunded/},
+    {reply:{refund_status:'refunded'},group:true,status:'void_requested',text:/first box/},
+    {reply:{refund_status:'rejected'},group:false,status:'void_requested',text:/was rejected/},
+    {reply:{refund_status:'not_applicable'},group:false,status:'void_requested',text:/does not apply/},
+    {reply:{refund_status:'refunded',id:'shp_different0001'},group:false,status:'void_requested',text:/did not confirm/},
+  ]){
+    const f=await easyPostApiFixture(t,{purchaseMutation:tracking,refundReply:reply});
+    await f.configure();
+    const job=await f.prepare({details:group?{...packageDetails,packages:boxes}:packageDetails});
+    const purchase=await f.request('/api/shipments/'+job.id+'/purchase',{paymentConfirmed:true,customerTotalCents:job.customerTotalCents});
+    assert.equal(purchase.body.status,'purchased');
+    const path='/api/shipments/'+job.id+'/void',input=review();
+    const first=await f.request(path,input),reopened=await f.request(path,input);
+    assert.equal(first.status,200);
+    assert.equal(first.body.status,status);
+    assert.match(first.body.message,text);
+    assert.equal(reopened.body.message,first.body.message);
+    assert.equal(f.calls.filter(call=>call.url.endsWith('/refund')).length,1);
+  }
+});

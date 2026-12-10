@@ -1,0 +1,38 @@
+{
+  "purpose": "Offline Zebra print-file preview",
+  "bundle": "zplkit.mjs",
+  "sha256": "ac31bbb0cd875319b887b3aa5e9d4b2a11209af04ddd1dbae1263bbe1eb6f35b",
+  "upstream": "https://github.com/ludwig-f/zplkit",
+  "assets": [
+    {
+      "name": "@zplkit/render",
+      "version": "0.3.0",
+      "resolved": "https://registry.npmjs.org/@zplkit/render/-/render-0.3.0.tgz",
+      "integrity": "sha512-1cJVQMopmR8AkMSFAPbIHpMp7KTocbI2MeBjHWH4cWAn8o0RO2PqyY8MNGjt2zs2Zf9zZD5zyTZGUsqFN6hCig=="
+    },
+    {
+      "name": "@zplkit/core",
+      "version": "2.3.0",
+      "resolved": "https://registry.npmjs.org/@zplkit/core/-/core-2.3.0.tgz",
+      "integrity": "sha512-NT7EMAm8NML5J6Ydc8TE2C2OifGlsxNuiVjWJ4f2l08PB5dzq2bLNVGG8QBa3sQGs7QDW9sxfPgG9AD9n8QgpA=="
+    },
+    {
+      "name": "bwip-js",
+      "version": "4.11.4",
+      "resolved": "https://registry.npmjs.org/bwip-js/-/bwip-js-4.11.4.tgz",
+      "integrity": "sha512-FOXnOQkinxog8FwxdnPB+8k2wRqwPnqXwxX37KcXOtMNW+9CinOkGv9MtIoRC4HX/UyogT0/9lIp6FDm2DcquQ=="
+    },
+    {
+      "name": "fflate",
+      "version": "0.8.4",
+      "resolved": "https://registry.npmjs.org/fflate/-/fflate-0.8.4.tgz",
+      "integrity": "sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ=="
+    }
+  ],
+  "build": {
+    "tool": "esbuild 0.25.12",
+    "entry": "export { parse } from '@zplkit/core';\nexport { layout, renderLabels } from '@zplkit/render';",
+    "flags": "--bundle --platform=browser --format=esm --minify --legal-comments=inline",
+    "patch": "In @zplkit/render/build/barcode.js insert throw new Error('Unsupported preview artwork'); at the start of drawPlaceholder, so invalid or unsupported barcodes produce the address-only fallback."
+  }
+}
