@@ -1,5 +1,4 @@
 import { saveCsv } from './local-file-download.mjs';
-import { registerOnlyCopy } from './record-scope-copy.mjs';
 import { staffNavigationAllows } from './staff-policy-core.mjs';
 import { resolveCatalogIdentifier } from './catalog-identifiers-core.mjs';
 import { refundedQuantity } from './refund-summary-core.mjs';
@@ -10,9 +9,8 @@ import { RECEIPT_MESSAGES, DEFAULT_RECEIPT_MESSAGE } from './message-defaults.mj
 import { watchSharedList } from './shared-refresh.mjs';
 import { api, getContext, openManager, refreshConnectedState } from './connected.mjs';
 import { reviewShipment } from './shipment-guards.mjs';
-import { formatMoney, parseMoneyToCents } from './quote-core.mjs';
+import { parseMoneyToCents } from './quote-core.mjs';
 import { getManualSelection, announce } from './app.mjs';
-import { displayServiceName } from './service-label.mjs';
 import { createLazyWorkspace } from './lazy-workspace.mjs';
 import {
   registerContext,
@@ -23,27 +21,13 @@ import {
   currentContextPayment,
   populateContextSources,
 } from './register-context-core.mjs';
-import { calculateSplitTender } from './register-split-tender-core.mjs';
 import { icon } from './counter-icons.mjs';
-import {
-  loadCatalogVisuals,
-  getCachedCatalogVisuals,
-  renderItemVisualInto,
-  renderCategoryVisualInto,
-} from './catalog-visuals-ui.mjs';
+import { loadCatalogVisuals } from './catalog-visuals-ui.mjs';
 import {
   parseDiscountPercent,
   previewLineDiscount,
   isDiscountableLine as coreDiscountableLine,
 } from './register-discount-core.mjs';
-import {
-  REGISTER_FAVORITES_LIMIT,
-  registerFavoritesKey,
-  readRegisterFavorites,
-  saveRegisterFavorites,
-  favoriteCatalogItems,
-  toggleRegisterFavorite,
-} from './register-favorites-core.mjs';
 import {
   REGISTER_SCAN_LIMIT,
   scanQueueBinding,
@@ -60,35 +44,12 @@ import { cashCountInputText } from './cash-denominations-core.mjs';
 import { privateViewIdentity } from './private-view-scope.mjs';
 import { activeCardPayment, CARD_TERMINALS, createRegisterCardPayments } from './register-card-payments.mjs';
 import { appendCardOptions, showCardSending } from './register-square-terminal-ui.mjs';
+import { action, el, empty, input, itemName, money, surface } from './register-controls-ui.mjs';
+import { createSaleLines } from './register-sale-lines-ui.mjs';
+import { createSaleProducts } from './register-sale-products-ui.mjs';
+import { createRegisterTenders } from './register-tenders-ui.mjs';
 
 const $ = id => document.getElementById(id);
-const el = (tag, text, css) => {
-  const n = document.createElement(tag);
-  if (text !== undefined) n.textContent = text;
-  if (css) n.className = css;
-  return n;
-};
-const action = (label, callback, css = 'secondary-button', accessibleLabel, focusKey) => {
-  const n = el('button', label, css);
-  n.type = 'button';
-  if (accessibleLabel) n.setAttribute('aria-label', accessibleLabel);
-  if (focusKey) n.dataset.registerFocus = focusKey;
-  n.addEventListener('click', callback);
-  return n;
-};
-const input = (label, id, { type = 'text', value = '', placeholder = '', max = 150 } = {}) => {
-  const wrap = el('label', label),
-    field = el('input');
-  field.id = id;
-  field.type = type;
-  field.value = value;
-  field.placeholder = placeholder;
-  field.maxLength = max;
-  field.autocomplete = 'off';
-  if (type === 'text') field.inputMode = 'text';
-  wrap.append(field);
-  return { wrap, field };
-};
 const requestId = () => crypto.randomUUID();
 let retailInventory, pendingInventoryUnlock;
 let initialized = false,
@@ -114,61 +75,10 @@ let initialized = false,
   currentView = 'sale',
   lastView = null;
 let redirectInitialSetup;
-let productCategory = '',
-  refreshSaleProducts = null,
-  refreshSaleReview = null,
+let refreshSaleReview = null,
   sharedCatalogPending = false,
   sharedCatalogSequence = 0;
 let activeCashCalculator = null;
-let productBrowse = { key: '', limit: 36, scroll: 0, columnScroll: 0 };
-const cartListViews = new Map();
-function cartListAnchor(list) {
-  const box = list.getBoundingClientRect(),
-    row = [...list.querySelectorAll('[data-cart-line-id]')].find(
-      node => node.getBoundingClientRect().bottom > box.top + 1
-    );
-  return row ? { id: row.dataset.cartLineId, offset: row.getBoundingClientRect().top - box.top } : null;
-}
-function rememberCartListView() {
-  const list = content?.querySelector('.register-lines[data-cart-id]');
-  if (!list || !list.getClientRects().length) return;
-  const id = list.dataset.cartId,
-    previous = cartListViews.get(id);
-  if (previous) {
-    previous.scroll = list.scrollTop;
-    previous.anchor = cartListAnchor(list);
-    cartListViews.delete(id);
-    cartListViews.set(id, previous);
-  }
-  while (cartListViews.size > 40) cartListViews.delete(cartListViews.keys().next().value);
-}
-const favoritePreferences = new Map();
-function stationFavorites() {
-  const stationId = state?.station?.id,
-    key = registerFavoritesKey(stationId) || 'current-window';
-  if (!favoritePreferences.has(key)) {
-    let storage;
-    try {
-      storage = localStorage;
-    } catch {}
-    const itemIds = readRegisterFavorites(storage, stationId);
-    favoritePreferences.set(key, {
-      stationId,
-      itemIds,
-      view: itemIds.length ? 'favorites' : 'all',
-      saved: true,
-    });
-  }
-  return favoritePreferences.get(key);
-}
-function keepStationFavorites(preferences, itemIds) {
-  preferences.itemIds = itemIds;
-  let storage;
-  try {
-    storage = localStorage;
-  } catch {}
-  preferences.saved = saveRegisterFavorites(storage, preferences.stationId, itemIds);
-}
 const ACTIVE_CART_KEY = 'shipsimple-active-register-cart-v1';
 let preferredCartId = null;
 const saleEntryDrafts = new Map();
@@ -693,6 +603,7 @@ const saleEntryFields = [
   'register-split-check',
   'register-split-reference',
   'register-split-cash',
+  'register-card-calculator-cash',
   'register-service-name',
   'register-service-price',
 ];
@@ -714,7 +625,7 @@ const saleEntryBinding = value =>
   ]);
 function captureSaleEntry() {
   if (!dialog?.open || !content?.getClientRects().length) return;
-  rememberCartListView();
+  saleLines.remember(content);
   if (currentView !== 'sale' || !cart || !content?.querySelector('.register-sale-workspace')) return;
   const binding = saleEntryBinding(cart),
     previous = saleEntryDrafts.get(cart.id),
@@ -730,7 +641,12 @@ function captureSaleEntry() {
         saleEntryFields.flatMap(id => ($(id) && content.contains($(id)) ? [[id, $(id).value]] : []))
       ),
     },
-    details: ['register-service-name', 'register-check-number', 'register-split-check'].map(id => ({
+    details: [
+      'register-service-name',
+      'register-check-number',
+      'register-split-check',
+      'register-card-calculator-cash',
+    ].map(id => ({
       id,
       open: $(id)
         ? $(id).closest('details')?.open === true
@@ -793,21 +709,6 @@ const categories = {
   postage: 'Shipping',
   services: 'Other services',
 };
-const money = value => formatMoney(Number.isSafeInteger(value) ? value : 0);
-function itemName(line) {
-  if (line.kind !== 'shipping') return line.name;
-  const original = /^(FEDEX|UPS|DHL|USPS)\s+(.+)$/i.exec(String(line.name || '')),
-    carrier =
-      { fedex: 'FedEx', ups: 'UPS', dhl: 'DHL', usps: 'USPS' }[
-        line.shipping?.carrier || original?.[1].toLowerCase()
-      ] || '',
-    service = displayServiceName(line.shipping?.serviceName || original?.[2] || line.name);
-  return (
-    (carrier && !service.toLowerCase().startsWith(carrier.toLowerCase()) ? carrier + ' ' : '') +
-    service +
-    (line.shipping?.manual ? ' · carrier website' : '')
-  );
-}
 const staffContext = () => staffAccess || getContext().state?.staff;
 const isManager = () => {
   const m = getContext().state?.manager,
@@ -1032,7 +933,7 @@ async function refreshSharedCatalog() {
       await cardUpdate;
       return;
     }
-    refreshSaleProducts?.();
+    saleProducts.refresh();
     if (review) refreshSaleReview?.(review);
   } catch (error) {
     if (error.code === 'REGISTER_CART_OTHER_STATION' && view.current()) {
@@ -1079,11 +980,6 @@ function stationRecovery(error) {
   );
   currentView = 'moved';
   showContent(box);
-}
-function surface(title) {
-  const box = el('section', undefined, 'register-surface');
-  if (title) box.append(el('h3', title));
-  return box;
 }
 async function load() {
   const [nextState] = await Promise.all([
@@ -1290,11 +1186,7 @@ async function newCart() {
   rememberCart(cart.id);
   receipt = null;
   pendingPayment = null;
-  const favorites = stationFavorites();
-  favorites.view = favoriteCatalogItems(state?.catalog?.items, favorites.itemIds).length
-    ? 'favorites'
-    : 'all';
-  productCategory = '';
+  saleProducts.resetCategory();
   renderSale();
   publishDisplay();
 }
@@ -1421,9 +1313,6 @@ async function payCart(tender) {
     throw error;
   }
 }
-function empty(text) {
-  return el('p', text, 'register-empty');
-}
 async function checkSavedPayment() {
   const attempt = pendingPayment;
   if (!attempt) return;
@@ -1456,26 +1345,6 @@ async function checkSavedPayment() {
   renderReceipt(saved);
   publishDisplay();
   paidEvent(saved);
-}
-function registerItemIcon(item) {
-  const name = String(item.name || '').toLowerCase();
-  return /tape/.test(name)
-    ? 'tape'
-    : /envelope|mailer/.test(name)
-      ? 'envelope'
-      : /stamp|postage/.test(name)
-        ? 'stamp'
-        : /bubble|cushion|wrap/.test(name)
-          ? 'cushioning'
-          : /box|carton/.test(name)
-            ? 'parcel'
-            : /print|copy|scan/.test(name)
-              ? 'printer'
-              : item.category === 'packing'
-                ? 'packing'
-                : item.category === 'services'
-                  ? 'tools'
-                  : 'store';
 }
 function showContent(node) {
   cardPayments.pause();
@@ -2151,91 +2020,6 @@ function discountEditor() {
   return box;
 }
 
-function splitPayment() {
-  const details = el('details', undefined, 'register-split-payment');
-  details.append(el('summary', 'Pay part by check and part in cash'));
-  if ((state.station?.effectiveRequireOpenTill ?? state.settings?.requireOpenTill) && !state.till?.open) {
-    details.append(
-      el(
-        'p',
-        'Open and count this register’s cash drawer before taking part of a payment in cash.',
-        'field-hint'
-      )
-    );
-    return details;
-  }
-  const form = el('form'),
-    check = input('Check amount ($)', 'register-split-check', { max: 14 }),
-    reference = input('Check number', 'register-split-reference', { max: 80 }),
-    cash = input('Cash received ($)', 'register-split-cash', { max: 14 }),
-    change = el('p', 'Enter both amounts to see the cash still needed and any change.', 'register-change'),
-    save = el('button', 'Finish split payment', 'secondary-button full-width');
-  save.type = 'submit';
-  check.field.inputMode = cash.field.inputMode = 'decimal';
-  function update() {
-    const checkCents = parseMoneyToCents(check.field.value.trim()),
-      cashCents = parseMoneyToCents(cash.field.value.trim());
-    if (checkCents === null || cashCents === null) {
-      change.textContent = 'Enter both amounts, such as 10.00.';
-      return;
-    }
-    if (checkCents > cart.totalCents) {
-      change.textContent = 'The check cannot be more than the sale total.';
-      return;
-    }
-    const remaining = cart.totalCents - checkCents - cashCents;
-    change.textContent =
-      remaining > 0 ? `${money(remaining)} more cash needed` : `Cash change to give: ${money(-remaining)}`;
-  }
-  check.field.addEventListener('input', update);
-  cash.field.addEventListener('input', update);
-  form.append(
-    check.wrap,
-    reference.wrap,
-    cash.wrap,
-    change,
-    el(
-      'p',
-      'Check the physical check using the store’s policy. Change is returned from the cash portion only.',
-      'field-hint'
-    ),
-    save
-  );
-  deliberateForm(form, save, event => {
-    if (!scanPaymentGuard()) return;
-    const checkCents = parseMoneyToCents(check.field.value.trim()),
-      cashCents = parseMoneyToCents(cash.field.value.trim());
-    if (
-      checkCents === null ||
-      cashCents === null ||
-      checkCents <= 0 ||
-      cashCents <= 0 ||
-      checkCents > cart.totalCents ||
-      checkCents + cashCents < cart.totalCents ||
-      !reference.field.value.trim()
-    ) {
-      notice('Enter a valid check amount and number, plus enough cash for the rest of the sale.', true);
-      (checkCents === null || checkCents <= 0 || checkCents > cart.totalCents
-        ? check.field
-        : !reference.field.value.trim()
-          ? reference.field
-          : cash.field
-      ).focus();
-      return;
-    }
-    run(() =>
-      finishPayment({
-        tenders: [
-          { method: 'check', amountCents: checkCents, reference: reference.field.value.trim() },
-          { method: 'cash', amountCents: cashCents },
-        ],
-      })
-    );
-  });
-  details.append(form);
-  return details;
-}
-
 async function reviewSharedSale() {
   const savedDraft = saleEntryDrafts.get(cart?.id),
     draft = savedDraft?.binding === saleEntryBinding(cart) ? savedDraft : null,
@@ -2311,37 +2095,35 @@ function canonicalRecordContext(record, options = pendingContext, previousContex
   ].filter(candidate => cartMatchesContext(record, registerContext(candidate)));
   return candidates.length === 1 ? candidates[0] : null;
 }
-function renderSale(previousContext) {
-  rememberCartListView();
-  cardPayments.reconcile(cart);
-  const discountFocus =
-    discountDraft && document.activeElement?.closest?.('#register-discount-editor')
-      ? {
-          id: document.activeElement.id,
-          start: document.activeElement.selectionStart,
-          end: document.activeElement.selectionEnd,
-        }
-      : null;
-  currentView = 'sale';
-  if (!cart) return;
-  if (cart.canClaim || (state.station?.sharedStore && !cart.stationId)) {
-    stationRecovery({
-      code: 'REGISTER_CART_OTHER_STATION',
-      cartId: cart.id,
-      stationId: null,
-      expectedRevision: cart.revision,
-    });
-    return;
-  }
-  pendingContext = canonicalRecordContext(cart, pendingContext, previousContext);
-  receipt = null;
-  const workspace = el('div', undefined, 'register-sale-workspace'),
-    layout = el('div', undefined, 'register-workspace'),
-    left = el('div', undefined, 'register-add-column'),
-    right = el('section', undefined, 'register-cart'),
-    saleItems = surface('This sale');
-  saleItems.classList.add('register-sale-items');
-  right.append(saleItems);
+
+const saleLines = createSaleLines({
+  isOpen: () => dialog.open,
+  setQuantity: (id, quantity) => run(() => mutate(`lines/${encodeURIComponent(id)}`, { quantity })),
+  removeShipping: shipmentId => run(() => mutate('remove-shipping', { shipmentId })),
+  isDiscountableLine,
+  openDiscount,
+});
+
+const saleProducts = createSaleProducts({
+  getRegister: () => state,
+  getCartId: () => cart.id,
+  addItem: itemId => run(() => mutate('lines', { itemId, quantity: 1 })),
+  acceptBarcode,
+  isVisible: tiles => dialog.open && currentView === 'sale' && content.contains(tiles),
+});
+
+const appendTenders = createRegisterTenders({
+  getTotal: () => cart.totalCents,
+  deliberateForm,
+  scanPaymentGuard,
+  notice,
+  clearNotice: warning => {
+    if (message.textContent === warning) notice('');
+  },
+  onPay: options => run(() => finishPayment(options)),
+});
+
+function appendSaleHeading(saleItems) {
   const cartHeading = saleItems.querySelector('h3'),
     itemCount = (cart.lines || []).reduce((total, line) => total + line.quantity, 0),
     count = el('span', `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`, 'register-item-count');
@@ -2362,6 +2144,9 @@ function renderSale(previousContext) {
   saleHeading.append(cartHeading, discountOpen);
   const editor = discountEditor();
   if (editor) saleItems.append(editor);
+}
+
+function appendSaleContext(saleItems, paymentContext) {
   const shipmentIdsInCart = [
     ...new Set(
       (cart.lines || []).filter(line => line.shipping?.shipmentId).map(line => line.shipping.shipmentId)
@@ -2375,7 +2160,6 @@ function renderSale(previousContext) {
         'register-context-note'
       )
     );
-  const paymentContext = registerContext(pendingContext || {});
   if (paymentContext && cartMatchesContext(cart, paymentContext)) {
     const contextNote = el(
       'p',
@@ -2398,6 +2182,9 @@ function renderSale(previousContext) {
         )
       );
   }
+}
+
+function appendSaleNavigation(workspace) {
   const toolbar = el('div', undefined, 'register-sale-toolbar register-no-print'),
     savedNote = el('p', 'Items stay saved when you close or change employee.', 'register-save-note'),
     saleActions = el('div', undefined, 'register-sale-navigation');
@@ -2408,352 +2195,11 @@ function renderSale(previousContext) {
   saleActions.append(unfinished, savedSales);
   toolbar.append(savedNote, saleActions);
   workspace.append(toolbar);
-  const products = surface('Add items'),
-    scan = el('form', undefined, 'register-barcode'),
-    search = input('Scan a barcode or find an item', 'register-search', {
-      placeholder: 'Scan barcode or type item name',
-    }),
-    find = el('button', 'Find item', 'secondary-button');
-  products.classList.add('register-add-items');
-  products.querySelector('h3').prepend(icon('barcode', 25));
-  find.type = 'submit';
-  scan.append(search.wrap, find);
-  const searchHint = el(
-    'p',
-    pendingContext?.returnFees
-      ? 'Scan or choose retail items here. They’ll go on the same receipt as the return fees.'
-      : 'Scan to add an item. If you type a name, choose the item below.',
-    'register-search-hint'
-  );
-  searchHint.id = 'register-search-hint';
-  search.field.setAttribute('aria-describedby', searchHint.id);
-  find.title = 'Search by item name, or add a matching barcode.';
-  products.append(scan, searchHint, scanQueuePanel());
-  const tiles = el('div', undefined, 'register-products'),
-    categoryNav = el('div', undefined, 'register-category-shortcuts'),
-    categoryLabel = el('label', 'More categories', 'register-category-filter'),
-    categorySelect = el('select'),
-    productResults = el('p', undefined, 'register-product-results'),
-    favoriteHelp = el('p', undefined, 'register-favorites-help'),
-    clearSearch = action(
-      'Clear search',
-      () => {
-        search.field.value = '';
-        search.field.dispatchEvent(new Event('input', { bubbles: true }));
-        search.field.focus();
-      },
-      'text-button register-clear-search'
-    ),
-    favorites = stationFavorites();
-  let choosingFavorites = false;
-  categoryNav.setAttribute('role', 'group');
-  categoryNav.setAttribute('aria-label', 'Browse items and favorites');
-  productResults.setAttribute('role', 'status');
-  favoriteHelp.setAttribute('role', 'status');
-  favoriteHelp.hidden = true;
-  clearSearch.hidden = true;
-  categorySelect.id = 'register-product-category';
-  categoryLabel.append(categorySelect);
-  const searchTools = el('div', undefined, 'register-search-tools');
-  searchTools.append(productResults, clearSearch);
-  products.append(categoryNav, categoryLabel, favoriteHelp, searchTools, tiles);
-  let catalog = [];
-  categorySelect.addEventListener('change', () => {
-    favorites.view = 'all';
-    productCategory = categorySelect.value;
-    showCategories();
-    showProducts(search.field.value);
-  });
-  function showCategories() {
-    categoryNav.replaceChildren();
-    const options = [...categorySelect.options].filter(option => option.value !== 'uncategorized');
-    if (categorySelect.querySelector('option[value=uncategorized]'))
-      options.push(categorySelect.querySelector('option[value=uncategorized]'));
-    categoryNav.hidden = !catalog.length;
-    if (favoriteCatalogItems(catalog, favorites.itemIds).length && !choosingFavorites) {
-      const choice = action(
-        'Favorites',
-        () => {
-          favorites.view = 'favorites';
-          productCategory = '';
-          categorySelect.value = '';
-          search.field.value = '';
-          showCategories();
-          showProducts();
-          categoryNav.querySelector('#register-favorites-view')?.focus({ preventScroll: true });
-        },
-        'register-category-choice register-favorites-view'
-      );
-      choice.id = 'register-favorites-view';
-      choice.prepend(el('span', '★', 'register-favorite-star'));
-      choice.querySelector('span').setAttribute('aria-hidden', 'true');
-      choice.setAttribute(
-        'aria-pressed',
-        String(favorites.view === 'favorites' && !productCategory && !search.field.value.trim())
-      );
-      categoryNav.append(choice);
-    }
-    for (const option of options.slice(0, 7)) {
-      const choice = action(
-        option.label,
-        () => {
-          favorites.view = 'all';
-          productCategory = option.value;
-          categorySelect.value = option.value;
-          showCategories();
-          showProducts(search.field.value);
-          [...categoryNav.querySelectorAll('.register-category-choice')]
-            .find(button => button.getAttribute('aria-pressed') === 'true')
-            ?.focus({ preventScroll: true });
-        },
-        'register-category-choice'
-      );
-      if (option.value && option.value !== 'uncategorized') {
-        const catObj = (state.catalog?.retailCategories || []).find(group => group.id === option.value);
-        if (catObj) {
-          const badge = el('span', undefined, 'cv-cat-pill-icon');
-          badge.setAttribute('aria-hidden', 'true');
-          renderCategoryVisualInto(badge, catObj, getCachedCatalogVisuals(), { iconSize: 15 });
-          choice.prepend(badge);
-        }
-      }
-      choice.setAttribute(
-        'aria-pressed',
-        String(
-          productCategory === option.value &&
-            (favorites.view !== 'favorites' || choosingFavorites || !!search.field.value.trim())
-        )
-      );
-      categoryNav.append(choice);
-    }
-    if (catalog.length) {
-      const edit = action(
-        choosingFavorites
-          ? 'Done choosing'
-          : favorites.itemIds.length
-            ? 'Edit favorites'
-            : 'Choose favorites',
-        () => {
-          choosingFavorites = !choosingFavorites;
-          favorites.view = choosingFavorites
-            ? 'all'
-            : favoriteCatalogItems(catalog, favorites.itemIds).length
-              ? 'favorites'
-              : 'all';
-          productCategory = '';
-          categorySelect.value = '';
-          search.field.value = '';
-          showCategories();
-          showProducts();
-          categoryNav.querySelector('#register-edit-favorites')?.focus({ preventScroll: true });
-        },
-        'secondary-button register-favorites-edit'
-      );
-      edit.id = 'register-edit-favorites';
-      edit.setAttribute('aria-pressed', String(choosingFavorites));
-      categoryNav.append(edit);
-    }
-  }
-  function updateProducts() {
-    catalog = (state.catalog?.items || []).filter(item => item.active !== false);
-    const activePins = favoriteCatalogItems(catalog, favorites.itemIds).map(item => item.id.toLowerCase());
-    if (
-      Array.isArray(state.catalog?.items) &&
-      JSON.stringify(activePins) !== JSON.stringify(favorites.itemIds)
-    )
-      keepStationFavorites(favorites, activePins);
-    if (!activePins.length && favorites.view === 'favorites') favorites.view = 'all';
-    const groups = (state.catalog?.retailCategories || []).filter(group =>
-      catalog.some(item => item.retailCategoryId === group.id)
-    );
-    if (
-      !groups.length ||
-      (productCategory &&
-        productCategory !== 'uncategorized' &&
-        !groups.some(group => group.id === productCategory))
-    )
-      productCategory = '';
-    categorySelect.replaceChildren(new Option('All items', ''));
-    for (const group of groups) categorySelect.append(new Option(group.name, group.id));
-    if (catalog.some(item => !item.retailCategoryId))
-      categorySelect.append(new Option('Uncategorized', 'uncategorized'));
-    categorySelect.value = productCategory;
-    categoryLabel.hidden = categorySelect.options.length <= 7;
-    showCategories();
-    showProducts(search.field.value);
-  }
-  refreshSaleProducts = updateProducts;
-  let browseKey = '';
-  const moreItems = action(
-    'Show more items',
-    () => {
-      productBrowse.limit = Math.min(500, productBrowse.limit + 36);
-      showProducts(search.field.value);
-    },
-    'secondary-button register-more-items',
-    'Show more items'
-  );
-  moreItems.id = 'register-show-more-items';
-  tiles.addEventListener(
-    'scroll',
-    () => {
-      if (tiles.isConnected && productBrowse.key === browseKey) productBrowse.scroll = tiles.scrollTop;
-    },
-    { passive: true }
-  );
-  left.addEventListener(
-    'scroll',
-    () => {
-      if (left.isConnected && productBrowse.key === browseKey) productBrowse.columnScroll = left.scrollTop;
-    },
-    { passive: true }
-  );
-  function showProducts(query = '') {
-    const text = query.trim().toLowerCase(),
-      favoritesOnly = favorites.view === 'favorites' && !text && !productCategory && !choosingFavorites,
-      key = JSON.stringify([cart.id, productCategory, text, favoritesOnly, choosingFavorites]);
-    if (productBrowse.key !== key) productBrowse = { key, limit: 36, scroll: 0, columnScroll: 0 };
-    browseKey = key;
-    const scroll = productBrowse.scroll;
-    tiles.replaceChildren();
-    const matching = (favoritesOnly ? favoriteCatalogItems(catalog, favorites.itemIds) : catalog).filter(
-        item =>
-          (!productCategory ||
-            (productCategory === 'uncategorized'
-              ? !item.retailCategoryId
-              : item.retailCategoryId === productCategory)) &&
-          (!text ||
-            item.name.toLowerCase().includes(text) ||
-            String(item.barcode || '')
-              .toLowerCase()
-              .includes(text) ||
-            (state.catalog?.identifierLookup?.codes || []).some(
-              row => row.itemId === item.id && row.code.toLowerCase().includes(text)
-            ))
-      ),
-      visible = Math.min(productBrowse.limit, matching.length);
-    for (const item of matching.slice(0, visible)) {
-      const chosen = favorites.itemIds.includes(item.id.toLowerCase()),
-        add = action(
-          '',
-          choosingFavorites
-            ? () => {
-                const next = toggleRegisterFavorite(catalog, favorites.itemIds, item.id);
-                if (next.full) {
-                  favoriteHelp.hidden = false;
-                  favoriteHelp.textContent =
-                    'Choose up to ' +
-                    REGISTER_FAVORITES_LIMIT +
-                    ' favorites. Remove a star before adding another.';
-                  return;
-                }
-                if (!next.changed) return;
-                keepStationFavorites(favorites, next.itemIds);
-                showCategories();
-                showProducts(search.field.value);
-                [...tiles.querySelectorAll('[data-favorite-id]')]
-                  .find(button => button.dataset.favoriteId === item.id)
-                  ?.focus({ preventScroll: true });
-              }
-            : () => run(() => mutate('lines', { itemId: item.id, quantity: 1 })),
-          'register-product' + (choosingFavorites ? ' register-favorite-choice' : '')
-        ),
-        picture = el('span', undefined, 'register-product-picture'),
-        copy = el('span', undefined, 'register-product-copy');
-      if (choosingFavorites) {
-        const star = el('span', chosen ? '★' : '☆', 'register-favorite-star');
-        star.setAttribute('aria-hidden', 'true');
-        picture.append(star);
-        add.dataset.favoriteId = item.id;
-        add.setAttribute('aria-pressed', String(chosen));
-        add.setAttribute(
-          'aria-label',
-          (chosen ? 'Remove ' : 'Add ') + item.name + (chosen ? ' from favorites' : ' to favorites')
-        );
-        copy.append(
-          el('strong', item.name),
-          el('small', chosen ? 'Saved favorite' : 'Choose as favorite', 'register-favorite-choice-label')
-        );
-      } else {
-        renderItemVisualInto(picture, item, getCachedCatalogVisuals(), { iconSize: 28 });
-        copy.append(el('strong', item.name), el('small', money(item.unitPriceCents)));
-      }
-      picture.setAttribute('aria-hidden', 'true');
-      add.dataset.registerFocus = 'item:' + item.id;
-      add.dataset.itemId = item.id;
-      if (!choosingFavorites) add.title = 'Add ' + item.name + ' · ' + money(item.unitPriceCents);
-      add.append(picture, copy);
-      tiles.append(add);
-    }
-    if (!matching.length)
-      tiles.append(
-        empty(
-          catalog.length
-            ? 'No matching item. Check the barcode or item name.'
-            : 'No products yet. The owner can add items in Items & stock.'
-        )
-      );
-    if (visible < matching.length) {
-      moreItems.textContent = 'Show ' + Math.min(36, matching.length - visible) + ' more items';
-      tiles.append(moreItems);
-    }
-    clearSearch.hidden = !text;
-    favoriteHelp.hidden = !choosingFavorites && favorites.saved;
-    favoriteHelp.textContent =
-      (choosingFavorites
-        ? 'Choose a star for items you sell often, then choose Done choosing. This does not add items to the sale. ' +
-          registerOnlyCopy('Your Favorites list') +
-          ''
-        : '') +
-      (!favorites.saved
-        ? ' Favorites are kept in this window, but this browser could not save them for next time.'
-        : '');
-    productResults.textContent = choosingFavorites
-      ? favorites.itemIds.length + ' of ' + REGISTER_FAVORITES_LIMIT + ' favorites chosen'
-      : visible < matching.length
-        ? 'Showing ' + visible + ' of ' + matching.length + ' items. Scroll down for more.'
-        : text
-          ? matching.length + ' matching item' + (matching.length === 1 ? '' : 's')
-          : favoritesOnly
-            ? matching.length + ' favorite' + (matching.length === 1 ? '' : 's') + ' on this register'
-            : matching.length > 36
-              ? matching.length + ' items'
-              : '';
-    tiles.scrollTop = scroll;
-  }
+  return unfinished;
+}
 
-  function submitSearch() {
-    const query = search.field.value.trim(),
-      exact = resolveCatalogIdentifier(state.catalog, query).status === 'matched';
-    if (!choosingFavorites && (exact || /^[0-9]{6,}$/.test(query))) {
-      if (acceptBarcode(query)) {
-        search.field.value = '';
-        search.field.dispatchEvent(new Event('input', { bubbles: true }));
-        search.field.focus();
-      }
-    } else {
-      showCategories();
-      showProducts(query);
-    }
-  }
-  scan.addEventListener('submit', event => {
-    event.preventDefault();
-    submitSearch();
-  });
-  search.field.addEventListener('keydown', event => {
-    if (event.key === 'Enter' && !event.isComposing) {
-      event.preventDefault();
-      submitSearch();
-    }
-  });
-  search.field.addEventListener('input', () => {
-    showCategories();
-    showProducts(search.field.value);
-  });
-  updateProducts();
-  left.append(products);
-  const extra = surface('Quick counter services (1-tap)'),
-    quickServices = el('div', undefined, 'register-quick-services');
+function appendQuickServices(extra) {
+  const quickServices = el('div', undefined, 'register-quick-services');
   quickServices.setAttribute('role', 'group');
   quickServices.setAttribute('aria-label', 'Quick counter services');
   const oneTapServices = [
@@ -2847,6 +2293,11 @@ function renderSale(previousContext) {
   shredTile.append(shredPic, shredCopy);
   quickServices.append(shredTile);
   extra.append(quickServices);
+}
+
+function appendCounterServices(left) {
+  const extra = surface('Quick counter services (1-tap)');
+  appendQuickServices(extra);
   const service = el('details'),
     serviceSummary = el('summary', 'Add a custom service or one-time price');
   service.append(serviceSummary);
@@ -2899,6 +2350,9 @@ function renderSale(previousContext) {
     toolActions.append(action('Sales & cash count', () => run(showReports)));
   tools.append(toolActions);
   extra.append(tools);
+}
+
+function appendDrawerStatus(left) {
   const drawer = el('section', undefined, 'register-drawer-status'),
     drawerCopy = el('div'),
     drawerOpen = state.till?.open === true;
@@ -2936,167 +2390,10 @@ function renderSale(previousContext) {
     drawer.append(drawerAction);
   } else if (needsDrawerCount) drawerCopy.append(el('span', 'Ask a supervisor to enter the starting cash.'));
   left.prepend(drawer);
-  if (cart.status && cart.status !== 'open' && cart.status !== 'draft')
-    saleItems.append(el('p', `Sale status: ${cart.status}`, 'register-status-pill'));
-  const lines = el('div', undefined, 'register-lines'),
-    listHelp = el('p', 'Items in this sale', 'register-list-help');
-  listHelp.id = 'register-list-help';
-  lines.dataset.cartId = cart.id;
-  lines.setAttribute('aria-describedby', listHelp.id);
-  lines.tabIndex = 0;
-  lines.setAttribute('role', 'region');
-  lines.setAttribute('aria-label', 'Items in this sale');
-  if (!cart.lines?.length) {
-    const noItems = el('div', undefined, 'register-cart-empty');
-    noItems.append(
-      icon('register', 42),
-      el('strong', 'Ready for the next customer'),
-      empty('Scan or choose an item to start. Shipping and packing are added from the shipment screen.')
-    );
-    lines.append(noItems);
-  }
-  for (const line of cart.lines || []) {
-    const row = el('div', undefined, 'register-line'),
-      details = el('div');
-    details.append(
-      el('strong', itemName(line)),
-      el('small', `${line.quantity} × ${money(line.unitPriceCents)}`)
-    );
-    row.append(details, el('span', money(line.subtotalCents), 'register-line-total'));
-    if (['shipping', 'packing', 'source'].includes(line.kind)) {
-      details.append(
-        el('small', line.kind === 'source' ? 'Linked service charge' : 'Linked shipment charge')
-      );
-      if (line.kind === 'shipping')
-        details.append(
-          action(
-            'Remove shipping from this sale',
-            () => run(() => mutate('remove-shipping', { shipmentId: line.shipping?.shipmentId })),
-            'text-button register-remove'
-          )
-        );
-      if (line.kind === 'source')
-        details.append(
-          action(
-            'Remove this service charge',
-            () => run(() => mutate(`lines/${encodeURIComponent(line.id)}`, { quantity: 0 })),
-            'text-button register-remove'
-          )
-        );
-    } else {
-      const qty = el('div', undefined, 'register-line-tools');
-      const qtyInput = document.createElement('input');
-      qtyInput.type = 'text';
-      qtyInput.inputMode = 'decimal';
-      qtyInput.className = 'register-qty-input';
-      qtyInput.value = String(line.quantity);
-      qtyInput.setAttribute('aria-label', 'Quantity for ' + itemName(line));
-      qtyInput.dataset.registerFocus = 'line:' + line.id + ':qty';
-      const commitQty = () => {
-        const parsed = Number(qtyInput.value.trim());
-        if (!Number.isFinite(parsed) || parsed < 0 || parsed > 1000000) {
-          qtyInput.value = String(line.quantity);
-          return;
-        }
-        const rounded = Math.round(parsed * 1000) / 1000;
-        if (rounded === line.quantity) {
-          qtyInput.value = String(line.quantity);
-          return;
-        }
-        run(() => mutate(`lines/${encodeURIComponent(line.id)}`, { quantity: rounded }));
-      };
-      qtyInput.addEventListener('keydown', event => {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          commitQty();
-        } else if (event.key === 'Escape') {
-          qtyInput.value = String(line.quantity);
-          qtyInput.blur();
-        }
-      });
-      qtyInput.addEventListener('change', commitQty);
-      qty.append(
-        action(
-          '−',
-          () =>
-            run(() =>
-              mutate(`lines/${encodeURIComponent(line.id)}`, { quantity: Math.max(0, line.quantity - 1) })
-            ),
-          'register-quantity',
-          'Decrease quantity for ' + itemName(line),
-          'line:' + line.id + ':less'
-        ),
-        qtyInput,
-        action(
-          '+',
-          () => run(() => mutate(`lines/${encodeURIComponent(line.id)}`, { quantity: line.quantity + 1 })),
-          'register-quantity',
-          'Increase quantity for ' + itemName(line),
-          'line:' + line.id + ':more'
-        ),
-        action(
-          'Remove',
-          () => run(() => mutate(`lines/${encodeURIComponent(line.id)}`, { quantity: 0 })),
-          'register-remove',
-          'Remove ' + itemName(line),
-          'line:' + line.id + ':remove'
-        )
-      );
-      const removeItem = qty.querySelector('.register-remove');
-      removeItem.textContent = '';
-      removeItem.append(icon('trash', 19));
-      removeItem.title = 'Remove ' + itemName(line);
-      details.append(qty);
-      if (line.unitDiscountCents)
-        details.append(
-          el(
-            'small',
-            `Discount: ${money(line.unitDiscountCents)} off each item · ${line.discount?.reason || ''}`,
-            'register-discount-note'
-          )
-        );
-      if (isDiscountableLine(line)) {
-        const discount = action(
-          line.unitDiscountCents ? 'Change discount' : 'Discount',
-          () => openDiscount(line.id),
-          'text-button register-line-discount',
-          'Discount ' + itemName(line),
-          'line:' + line.id + ':discount'
-        );
-        discount.dataset.discountLine = line.id;
-        discount.textContent = '';
-        discount.append(icon('edit', 19));
-        discount.title = (line.unitDiscountCents ? 'Change discount for ' : 'Discount ') + itemName(line);
-        qty.append(discount);
-      }
-    }
-    row.dataset.cartLineId = line.id;
-    lines.append(row);
-  }
-  const earlierList = cartListViews.get(cart.id),
-    lineIds = (cart.lines || []).map(line => line.id),
-    addedLine = earlierList && lineIds.some(id => !earlierList.lineIds.includes(id)),
-    listRestore = {
-      scroll: earlierList?.scroll || 0,
-      anchor: earlierList?.anchor ? { ...earlierList.anchor } : null,
-    },
-    listView = { ...listRestore, lineIds };
-  cartListViews.set(cart.id, listView);
-  lines.addEventListener(
-    'scroll',
-    () => {
-      if (
-        lines.isConnected &&
-        lines.getClientRects().length &&
-        cartListViews.get(lines.dataset.cartId) === listView
-      ) {
-        listView.scroll = lines.scrollTop;
-        listView.anchor = cartListAnchor(lines);
-      }
-    },
-    { passive: true }
-  );
-  saleItems.append(listHelp, lines);
+  return { needsDrawerCount, canCountDrawer };
+}
+
+function appendCheckout({ left, right, saleItems, unfinished, paymentContext, needsDrawerCount }) {
   const checkout = surface('Take payment');
   checkout.classList.add('register-checkout');
   right.append(checkout);
@@ -3142,135 +2439,16 @@ function renderSale(previousContext) {
   } else {
     showCards();
     if (cart.lines?.length) {
-      const payment = el('form', undefined, 'register-cash'),
-        tender = input('Cash received ($)', 'register-cash-received', { placeholder: '0.00', max: 14 });
-      tender.field.inputMode = 'decimal';
-      const change = el('p', 'Enter cash to see change.', 'register-change'),
-        pay = el('button', 'Finish cash sale', 'primary-button full-width');
-      pay.id = 'register-pay-cash';
-      pay.type = 'submit';
-      const paymentHeading = el('h4', 'Cash');
-      paymentHeading.prepend(icon('cash', 24));
-      payment.append(paymentHeading);
-      tender.field.addEventListener('input', () => {
-        const amount = parseMoneyToCents(tender.field.value.trim());
-        change.textContent =
-          amount === null
-            ? 'Enter an amount such as 20.00.'
-            : amount < cart.totalCents
-              ? `${money(cart.totalCents - amount)} still needed`
-              : `Change to give: ${money(amount - cart.totalCents)}`;
-        if (
-          amount !== null &&
-          amount >= cart.totalCents &&
-          message.textContent === 'Enter enough cash to cover the customer total.'
-        )
-          notice('');
+      appendTenders(checkout, {
+        allowCheck: state.paymentMethods?.includes('check'),
+        needsDrawerCount,
       });
-      const cashEntry = el('div', undefined, 'register-cash-entry'),
-        cashHelp = el('div', undefined, 'register-cash-help');
-      const setCashAmount = cents => {
-        tender.field.value = String(Math.trunc(cents / 100)) + '.' + String(cents % 100).padStart(2, '0');
-        tender.field.dispatchEvent(new Event('input', { bubbles: true }));
-        tender.field.focus();
-      };
-      const exactCash = action(
-        'Exact cash',
-        () => setCashAmount(cart.totalCents),
-        'secondary-button register-exact-cash'
-      );
-      exactCash.id = 'register-exact-cash';
-      const quickBills = el('div', undefined, 'register-quick-bills');
-      quickBills.setAttribute('role', 'group');
-      quickBills.setAttribute('aria-label', 'Quick cash bills');
-      for (const dollars of [5, 10, 20, 50, 100]) {
-        const bill = action(
-          '$' + dollars,
-          () => setCashAmount(dollars * 100),
-          'secondary-button register-quick-bill',
-          'Set cash received to $' + dollars
-        );
-        bill.dataset.cashBill = String(dollars);
-        quickBills.append(bill);
-      }
-      cashHelp.append(change, exactCash);
-      cashEntry.append(tender.wrap, cashHelp);
-      payment.append(cashEntry, quickBills, pay);
-      deliberateForm(payment, pay, event => {
-        if (!scanPaymentGuard()) return;
-        const tenderedCents = parseMoneyToCents(tender.field.value.trim());
-        if (tenderedCents === null || tenderedCents < cart.totalCents) {
-          notice('Enter enough cash to cover the customer total.', true);
-          tender.field.focus();
-          return;
-        }
-        run(() => finishPayment({ tenderType: 'cash', tenderedCents }));
-      });
-      checkout.append(payment);
-      const splitCalc = el('details');
-      splitCalc.className = 'register-split-helper';
-      splitCalc.append(el('summary', 'Split tender calculator (Cash + Card)'));
-      const splitBox = el('div', undefined, 'register-split-box'),
-        suggestedSplit = cart.totalCents > 200 ? (Math.floor(cart.totalCents / 2) / 100).toFixed(2) : '1.00',
-        splitCash = input('Cash portion ($)', 'register-split-cash', {
-          placeholder: suggestedSplit,
-          max: 14,
-        });
-      splitCash.field.inputMode = 'decimal';
-      const splitResult = el(
-        'p',
-        'Enter the cash portion to calculate the exact card balance.',
-        'field-hint'
-      );
-      splitCash.field.addEventListener('input', () => {
-        const c = parseMoneyToCents(splitCash.field.value.trim());
-        const res = calculateSplitTender({
-          totalCents: cart.totalCents,
-          cashCents: c === null ? 0 : c,
-          secondMethod: 'card',
-        });
-        splitResult.textContent = res.valid ? res.summary : res.reason;
-      });
-      splitBox.append(splitCash.wrap, splitResult);
-      splitCalc.append(splitBox);
-      checkout.append(splitCalc);
-      if (state.paymentMethods?.includes('check')) {
-        const checks = el('details');
-        checks.append(el('summary', 'Customer is paying by check'));
-        const checkForm = el('form'),
-          reference = input('Check number', 'register-check-number', { max: 80 }),
-          finish = el('button', 'Record check payment', 'secondary-button full-width');
-        finish.type = 'submit';
-        checkForm.append(
-          reference.wrap,
-          el(
-            'p',
-            'Accept and check the physical payment using the store’s policy. This records the check; it does not verify bank clearance.',
-            'field-hint'
-          ),
-          finish
-        );
-        deliberateForm(checkForm, finish, event => {
-          if (!scanPaymentGuard()) return;
-          if (!reference.field.value.trim()) {
-            notice('Enter the check number.', true);
-            reference.field.focus();
-            return;
-          }
-          run(async () => {
-            await finishPayment({
-              tenders: [
-                { method: 'check', amountCents: cart.totalCents, reference: reference.field.value.trim() },
-              ],
-            });
-          });
-        });
-        checks.append(checkForm);
-        checkout.append(checks, splitPayment());
-      }
     }
   }
-  layout.append(left, right);
+  return checkout;
+}
+
+function guardCashPayment(right, { needsDrawerCount, canCountDrawer }) {
   const cash = right.querySelector('.register-cash');
   if (needsDrawerCount && cash) {
     for (const control of cash.querySelectorAll('input,button')) control.disabled = true;
@@ -3288,6 +2466,9 @@ function renderSale(previousContext) {
       till.append(action('Enter starting cash', () => run(() => showTill()), 'secondary-button'));
     cash.before(till);
   }
+}
+
+function watchSaleReview(right, checkout) {
   refreshSaleReview = fresh => {
     if (cardPayments.locked(cart) || (!fresh.needsReview && !fresh.reviewRequired)) return;
     cart.needsReview = true;
@@ -3309,51 +2490,9 @@ function renderSale(previousContext) {
     ))
       submit.disabled = true;
   };
-  workspace.append(layout);
-  showContent(workspace);
-  const refreshListHelp = () => {
-    const overflow = lines.scrollHeight > lines.clientHeight + 2;
-    listHelp.textContent = overflow ? 'Scroll for more items.' : 'All items shown.';
-    listHelp.hidden = !lineIds.length;
-  };
-  queueMicrotask(() => {
-    if (
-      !dialog.open ||
-      !lines.isConnected ||
-      !lines.getClientRects().length ||
-      cartListViews.get(lines.dataset.cartId) !== listView
-    )
-      return;
-    lines.scrollTop = addedLine ? lines.scrollHeight : listRestore.scroll;
-    if (!addedLine && listRestore.anchor) {
-      const anchor = [...lines.querySelectorAll('[data-cart-line-id]')].find(
-        row => row.dataset.cartLineId === listRestore.anchor.id
-      );
-      if (anchor)
-        lines.scrollTop +=
-          anchor.getBoundingClientRect().top - lines.getBoundingClientRect().top - listRestore.anchor.offset;
-    }
-    listView.scroll = lines.scrollTop;
-    listView.anchor = cartListAnchor(lines);
-    refreshListHelp();
-  });
-  const browseSnapshot = {
-    key: productBrowse.key,
-    scroll: productBrowse.scroll,
-    columnScroll: productBrowse.columnScroll || 0,
-  };
-  queueMicrotask(() => {
-    if (
-      dialog.open &&
-      currentView === 'sale' &&
-      content.contains(tiles) &&
-      productBrowse.key === browseSnapshot.key
-    ) {
-      tiles.scrollTop = browseSnapshot.scroll;
-      left.scrollTop = browseSnapshot.columnScroll;
-    }
-  });
-  restoreSaleEntry();
+}
+
+function restoreDiscountFocus(discountFocus) {
   if (discountFocus?.id && discountDraft)
     queueMicrotask(() => {
       const field = $(discountFocus.id);
@@ -3363,6 +2502,62 @@ function renderSale(previousContext) {
           field.setSelectionRange(discountFocus.start, discountFocus.end);
       }
     });
+}
+
+function renderSale(previousContext) {
+  saleLines.remember(content);
+  cardPayments.reconcile(cart);
+  const discountFocus =
+    discountDraft && document.activeElement?.closest?.('#register-discount-editor')
+      ? {
+          id: document.activeElement.id,
+          start: document.activeElement.selectionStart,
+          end: document.activeElement.selectionEnd,
+        }
+      : null;
+  currentView = 'sale';
+  if (!cart) return;
+  if (cart.canClaim || (state.station?.sharedStore && !cart.stationId)) {
+    stationRecovery({
+      code: 'REGISTER_CART_OTHER_STATION',
+      cartId: cart.id,
+      stationId: null,
+      expectedRevision: cart.revision,
+    });
+    return;
+  }
+  pendingContext = canonicalRecordContext(cart, pendingContext, previousContext);
+  receipt = null;
+  const workspace = el('div', undefined, 'register-sale-workspace'),
+    layout = el('div', undefined, 'register-workspace'),
+    left = el('div', undefined, 'register-add-column'),
+    right = el('section', undefined, 'register-cart'),
+    saleItems = surface('This sale');
+  saleItems.classList.add('register-sale-items');
+  right.append(saleItems);
+  appendSaleHeading(saleItems);
+  const paymentContext = registerContext(pendingContext || {});
+  appendSaleContext(saleItems, paymentContext);
+  const unfinished = appendSaleNavigation(workspace);
+
+  const restoreProducts = saleProducts.append(left, { returnFees: pendingContext?.returnFees, scanQueuePanel });
+  appendCounterServices(left);
+  const drawer = appendDrawerStatus(left);
+  const restoreLines = saleLines.append(saleItems, cart);
+  const checkout = appendCheckout({
+    left, right, saleItems, unfinished, paymentContext, needsDrawerCount: drawer.needsDrawerCount,
+  });
+  layout.append(left, right);
+  guardCashPayment(right, drawer);
+  watchSaleReview(right, checkout);
+  workspace.append(layout);
+  showContent(workspace);
+
+  // Preserve the order of scroll restoration, field input events and deferred focus.
+  queueMicrotask(restoreLines);
+  restoreProducts();
+  restoreSaleEntry();
+  restoreDiscountFocus(discountFocus);
   cardPayments.schedule();
 }
 
@@ -3405,28 +2600,29 @@ async function openSavedReceipt(saleId, current, options, previousContext) {
   return true;
 }
 
-function appendReceiptActions(buttons, record, previousContext, current, nativePrinter) {
-  if (nativePrinter) {
-    let opening = false;
-    const drawer = action('Open drawer', async () => {
-      if (!current() || opening) return;
-      opening = true;
-      drawer.disabled = true;
-      try {
-        const result = await api('/api/printer-routing/kick-drawer', {});
-        const mode = result.drawerProtocol ? ' (' + result.drawerProtocol + ')' : '';
-        if (current()) notice('Cash drawer opened via ' + result.printerName + mode + '.');
-      } catch (error) {
-        if (current())
-          notice(error.message || 'Assign a receipt printer in Printers & Cash Drawer first.', true);
-      } finally {
-        opening = false;
-        if (current()) drawer.disabled = false;
-      }
-    });
-    drawer.id = 'register-kick-drawer';
-    buttons.append(drawer);
-  }
+function appendReceiptDrawer(buttons, current) {
+  let opening = false;
+  const drawer = action('Open drawer', async () => {
+    if (!current() || opening) return;
+    opening = true;
+    drawer.disabled = true;
+    try {
+      const result = await api('/api/printer-routing/kick-drawer', {});
+      const mode = result.drawerProtocol ? ' (' + result.drawerProtocol + ')' : '';
+      if (current()) notice('Cash drawer opened via ' + result.printerName + mode + '.');
+    } catch (error) {
+      if (current())
+        notice(error.message || 'Assign a receipt printer in Printers & Cash Drawer first.', true);
+    } finally {
+      opening = false;
+      if (current()) drawer.disabled = false;
+    }
+  });
+  drawer.id = 'register-kick-drawer';
+  buttons.append(drawer);
+}
+
+function appendReceiptNavigation(buttons, record, previousContext, current) {
   buttons.append(
     action('New sale', () => {
       if (current()) run(nextSale);
@@ -3470,6 +2666,9 @@ function appendReceiptActions(buttons, record, previousContext, current, nativeP
       })
     );
   }
+}
+
+function appendManualLabelActions(buttons, record, current) {
   const manualGroups = new Map(
     (record.lines || [])
       .filter(line => line.shipping?.manual)
@@ -3495,28 +2694,40 @@ function appendReceiptActions(buttons, record, previousContext, current, nativeP
   }
 }
 
-function renderReceipt(record, previousContext) {
-  currentView = 'receipt';
-  cardPayments.receiptOpened(record);
-  if (pendingPayment && record.payment?.status === 'paid' && record.cartId === pendingPayment.cartId)
-    pendingPayment = null;
-  pendingContext = canonicalRecordContext(record, pendingContext, previousContext);
-  recoverManualLink(record);
-  const box = surface(),
-    station = getContext().state?.station;
-  const current = receiptViewGuard(() => box.isConnected && currentView === 'receipt' && receipt === record);
-  const nativePrinter = nativeReceiptPrinterHere();
-  const buttons = savedReceipts.display(box, record, {
-    settings: {
-      businessName: getContext().state?.settings?.businessName,
-      receiptFooter: state?.settings?.receiptFooter,
-    },
-    stationId: station?.id,
-    nativePrinter,
-    dialog,
-    current,
-  });
-  appendReceiptActions(buttons, record, previousContext, current, nativePrinter);
+function showRefundConfirmation(saved, refundProvider) {
+  if (manualSale?.saleId === saved.saleId) {
+    manualSale = null;
+    if ($('station-manual-register'))
+      $('station-manual-register').textContent = 'Open register & take payment';
+  }
+  currentView = 'refund-confirmation';
+  const done = surface(refundProvider ? 'Card refund confirmed' : 'Cash refund saved');
+  done.append(
+    el(
+      'p',
+      refundProvider
+        ? `${refundProvider} confirmed ${money(saved.totalCents)} to the original card.`
+        : `Return ${money(saved.totalCents)} to the customer once.`,
+      'register-change'
+    ),
+    el('p', `Items: ${money(saved.subtotalCents)} · tax returned: ${money(saved.taxCents)}`),
+    el('p', saved.reason || 'Refund recorded'),
+    action(
+      'View updated receipt',
+      () =>
+        run(async () => {
+          await openSavedReceipt(
+            saved.saleId,
+            receiptViewGuard(() => done.isConnected && currentView === 'refund-confirmation')
+          );
+        }),
+      'primary-button'
+    )
+  );
+  showContent(done);
+}
+
+function appendReceiptRefund(box, record, current) {
   if (
     pendingRefund?.saleId === (record.id || record.saleId) &&
     record.refunds?.some(saved => saved.requestId === pendingRefund.requestId)
@@ -3563,38 +2774,7 @@ function renderReceipt(record, previousContext) {
     const saleId = record.id || record.saleId,
       path = `/api/register/sales/${encodeURIComponent(saleId)}/refunds`;
     const refundViewCurrent = () => current() && hasFinancialPermission('refunds');
-    const showCompleted = saved => {
-      if (manualSale?.saleId === saved.saleId) {
-        manualSale = null;
-        if ($('station-manual-register'))
-          $('station-manual-register').textContent = 'Open register & take payment';
-      }
-      currentView = 'refund-confirmation';
-      const done = surface(cardRefund ? 'Card refund confirmed' : 'Cash refund saved');
-      done.append(
-        el(
-          'p',
-          cardRefund
-            ? `${refundProvider} confirmed ${money(saved.totalCents)} to the original card.`
-            : `Return ${money(saved.totalCents)} to the customer once.`,
-          'register-change'
-        ),
-        el('p', `Items: ${money(saved.subtotalCents)} · tax returned: ${money(saved.taxCents)}`),
-        el('p', saved.reason || 'Refund recorded'),
-        action(
-          'View updated receipt',
-          () =>
-            run(async () => {
-              await openSavedReceipt(
-                saved.saleId,
-                receiptViewGuard(() => done.isConnected && currentView === 'refund-confirmation')
-              );
-            }),
-          'primary-button'
-        )
-      );
-      showContent(done);
-    };
+    const showCompleted = saved => showRefundConfirmation(saved, refundProvider);
     const pending = el('section', undefined, 'register-message register-no-print');
     pending.hidden = true;
     const checkRefund = operation =>
@@ -3680,8 +2860,36 @@ function renderReceipt(record, previousContext) {
       });
     }
   }
+}
+
+function renderReceipt(record, previousContext) {
+  currentView = 'receipt';
+  cardPayments.receiptOpened(record);
+  if (pendingPayment && record.payment?.status === 'paid' && record.cartId === pendingPayment.cartId)
+    pendingPayment = null;
+  pendingContext = canonicalRecordContext(record, pendingContext, previousContext);
+  recoverManualLink(record);
+  const box = surface(),
+    station = getContext().state?.station;
+  const current = receiptViewGuard(() => box.isConnected && currentView === 'receipt' && receipt === record);
+  const nativePrinter = nativeReceiptPrinterHere();
+  const buttons = savedReceipts.display(box, record, {
+    settings: {
+      businessName: getContext().state?.settings?.businessName,
+      receiptFooter: state?.settings?.receiptFooter,
+    },
+    stationId: station?.id,
+    nativePrinter,
+    dialog,
+    current,
+  });
+  if (nativePrinter) appendReceiptDrawer(buttons, current);
+  appendReceiptNavigation(buttons, record, previousContext, current);
+  appendManualLabelActions(buttons, record, current);
+  appendReceiptRefund(box, record, current);
   showContent(box);
 }
+
 async function showSales(query = '') {
   currentView = 'history';
   const anchor = content.firstElementChild,
@@ -4947,7 +4155,7 @@ export function initRegisterUI({ onInitialSetup } = {}) {
       refreshSharedCatalog();
   });
   document.addEventListener('shipsimple:catalog-visuals-updated', () => {
-    if (dialog?.open && currentView === 'sale') refreshSaleProducts?.();
+    if (dialog?.open && currentView === 'sale') saleProducts.refresh();
   });
   $('confirm-reset')?.addEventListener('click', () => {
     manualSale = null;
