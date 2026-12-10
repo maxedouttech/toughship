@@ -1,4 +1,5 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
   const origin=new URL(page.url()).origin,checks=[],errors=[],outside=[];
   const control=id=>page.locator('#'+id);
   const check=(passed,message)=>{if(!passed)throw Error(message);checks.push(message);};
@@ -16,7 +17,7 @@ async page=>{
   await control('staff-entry-pin').fill('246810');
   await control('staff-entry-submit').click();
   await control('staff-entry-dialog').waitFor({state:'hidden'});
-  await page.locator('[data-ss3-workspace="register"]').click();
+  await counterNav.open(page,'register');
   const card=control('register-card-payment');
   await card.getByRole('heading',{name:'Card payment',exact:true}).waitFor();
   check(await page.getByRole('button',{name:'Open Stripe test setup',exact:true}).isVisible(),'Demo checkout shows the Stripe test setup action');

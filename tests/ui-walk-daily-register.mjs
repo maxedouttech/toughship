@@ -1,4 +1,5 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
  const origin=new URL(page.url()).origin,context=page.context(),checks=[],errors=[],actions=[],ok=(value,label)=>{if(!value)throw Error(label);checks.push(label);};
  if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)||['4173','4174'].includes(new URL(origin).port))throw Error('Disposable daily fixture required');
  page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(10000);await page.setViewportSize({width:1366,height:900});
@@ -8,7 +9,7 @@ async page=>{
  const status=async()=>(await request('/api/qa-daily')).body;
  const root=page.locator('#register-dialog');context.__dailyRegisterResult={passed:0,checks,errors,actions};
  try{
-  await page.reload();await page.locator('#station-register').waitFor();await request('/api/unlock',{pin:'824691'});await page.evaluate(async()=>await(await import('/connected.mjs')).refreshConnectedState({invalidateQuotes:false}));await page.locator('#station-register').click();await root.waitFor();await ready();
+  await page.reload();await counterNav.dockButton(page,'register').waitFor();await request('/api/unlock',{pin:'824691'});await page.evaluate(async()=>await(await import('/connected.mjs')).refreshConnectedState({invalidateQuotes:false}));await counterNav.open(page,'register');await root.waitFor();await ready();
   if(await page.getByRole('button',{name:'New sale',exact:true}).count())await click('New sale');
   if(await page.locator('.register-lines .register-line').count())await click('Unfinished sales').then(()=>click('Start a new sale'));
   ok((await page.locator('#register-title').innerText()).includes('Register'),'Register has a plain readable title');
@@ -24,7 +25,7 @@ async page=>{
   await plus.focus();const topBefore=await root.evaluate(n=>n.scrollTop);await plus.press('Enter');await ready();ok(await plus.evaluate(n=>n===document.activeElement),'Quantity buttons keep keyboard focus after the sale updates');ok(Math.abs(await root.evaluate(n=>n.scrollTop)-topBefore)<=2,'Changing quantity does not jump the register scroll position');ok((await page.locator('.register-line').filter({hasText:'Sample retail tape'}).innerText()).includes('2 ×'),'Increase quantity updates the same line');
   await minus.click();await ready();ok((await page.locator('.register-line').filter({hasText:'Sample retail tape'}).innerText()).includes('1 ×'),'Decrease quantity updates the same line');
   await page.getByRole('button',{name:'Remove Sample retail tape',exact:true}).click();await ready();ok(await page.locator('.register-lines .register-line').count()===0,'Remove takes the product out without a payment');ok(await page.locator('#register-search').evaluate(n=>n===document.activeElement),'Removing a focused line returns to the next barcode entry');
-  await page.getByText('Add a service or one-time charge',{exact:true}).click();await page.getByRole('button',{name:'Add charge',exact:true}).click();ok(await page.locator('#register-service-name').evaluate(n=>n===document.activeElement),'Missing one-time charge details focus the name that needs filling');
+  await page.getByText('Add a custom service or one-time price',{exact:true}).click();await page.getByRole('button',{name:'Add charge',exact:true}).click();ok(await page.locator('#register-service-name').evaluate(n=>n===document.activeElement),'Missing one-time charge details focus the name that needs filling');
   await page.locator('#register-service-name').fill('Sample copy service');await page.getByRole('button',{name:'Add charge',exact:true}).click();ok(await page.locator('#register-service-price').evaluate(n=>n===document.activeElement),'A named charge without a valid price focuses its price field');
   await page.locator('#register-service-price').fill('2.00');await click('Add charge');ok((await page.locator('.register-lines').innerText()).includes('Sample copy service'),'A one-time charge adds with a plain description');
   await page.getByRole('button',{name:'Remove Sample copy service',exact:true}).click();await ready();

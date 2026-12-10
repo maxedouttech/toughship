@@ -1,4 +1,5 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
   const checks=[],errors=[],outside=[],origin=new URL(page.url()).origin;
   const check=(value,message)=>{if(!value)throw Error(message);checks.push(message);};
   await page.context().route('**/*',route=>{
@@ -17,7 +18,7 @@ async page=>{
     await control('staff-entry-pin').fill('246810');
     await control('staff-entry-submit').click();
     await control('staff-entry-dialog').waitFor({state:'hidden'});
-    await page.locator('[data-ss3-workspace="register"]').click();
+    await counterNav.open(page,'register');
     await control('register-square-start').waitFor({state:'visible'});
     check(await control('register-square-start').isDisabled(),'The card option is visible on an empty sale and cannot send a payment');
     await page.getByText('Add a custom service or one-time price',{exact:true}).click();
@@ -42,7 +43,7 @@ async page=>{
     check(await control('register-search').evaluate(element=>element.closest('.register-add-column').inert),'The cart is locked against item changes while awaiting Square');
 
     await page.reload();
-    await page.locator('[data-ss3-workspace="register"]').click();
+    await counterNav.open(page,'register');
     await control('register-square-status').filter({hasText:'Waiting for the customer'}).waitFor({state:'visible'});
     check(await control('register-square-check').isVisible(),'Reopening the register restores the original card request');
     await control('register-square-cancel').click();

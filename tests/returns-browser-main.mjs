@@ -1,11 +1,12 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
  const errorText=async(p=page)=>await p.locator('#rd-field-error').isVisible()?p.locator('#rd-field-error').innerText():p.locator('#rd-message').innerText();
  const context=page.context(),fixture=context.__returnsFixture,node=fixture?.nodes?.find(n=>n.kind==='front'),checks=[],errors=[],blocked=[];
  if(!fixture?.memoryOnly||!node||['4173','4174'].includes(String(node.port)))throw Error('Disposable returns fixture required');
  const ok=(value,message)=>{if(!value)throw Error(message);checks.push(message);},request=(path,payload)=>page.evaluate(async({path,payload})=>{const session=await fetch('/api/session').then(r=>r.json()),response=await fetch(path,{method:payload===undefined?'GET':'POST',headers:payload===undefined?{}:{'content-type':'application/json','x-csrf-token':session.csrfToken},...(payload===undefined?{}:{body:JSON.stringify(payload)})});return{status:response.status,body:await response.json()};},{path,payload}),stats=async()=>(await request('/api/qa-returns/status')).body;
  await context.route('**/*',route=>{const url=new URL(route.request().url());if(fixture.nodes.some(n=>n.origin===url.origin)||url.protocol==='data:')return route.continue();blocked.push(url.origin);return route.abort();});page.on('pageerror',error=>errors.push(error.message));page.setDefaultTimeout(10000);
  const dialog=page.locator('#returns-dialog'),idle=()=>page.waitForFunction(()=>document.getElementById('returns-dialog')?.getAttribute('aria-busy')!=='true');
- const open=async()=>{if(!await page.locator('#station-returns').isVisible())await page.locator('#fast-more-summary').click();await page.locator('#station-returns').click();await dialog.waitFor();await idle();},scan=async value=>{await page.locator('#rd-scan').fill(value);await page.locator('#rd-scan').press('Enter');await idle();};context.__returnsMain={passed:0,checks,errors,blocked};
+ const open=async()=>{await counterNav.open(page,'dropoffs');await dialog.waitFor();await idle();},scan=async value=>{await page.locator('#rd-scan').fill(value);await page.locator('#rd-scan').press('Enter');await idle();};context.__returnsMain={passed:0,checks,errors,blocked};
  try{
   await page.setViewportSize({width:1366,height:900});await page.goto(node.origin+'/');await page.locator('#station-returns').waitFor({state:'attached'});await open();const before=await stats();ok(before.returnAttempts===0,'Opening Returns explains choices without receiving a package');
   ok(await page.locator('#rd-label').isVisible()&&await page.locator('#rd-qr').isVisible()&&await page.locator('#rd-start-return').isVisible(),'Three clear choices distinguish labels, return codes and returns not started');

@@ -1,4 +1,5 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
  const context=page.context(),f=context.__ownerPinRecovery2412Fixture;
  if(!f?.memoryOnly||!f.actualTls||f.nodes.length!==3||f.nodes.some(row=>[4173,4174,4175].includes(Number(new URL(row.origin).port))))throw Error('Use the isolated original three-register fixture');
  const result={passed:0,failed:0,checks:[],controlledChecks:[],controlledPassed:0,errors:[],blocked:[],trace:[],observationOnly:f.before,softwareQualificationEligible:!f.before,actualFullApp:true,actualTls:true,memoryOnly:true,realStoreTouched:false};context.__ownerPinRecovery2412Result=result;
@@ -85,7 +86,7 @@ async page=>{
   ok(JSON.stringify(originalOwner)===JSON.stringify(afterOwner),'The original owner PIN still works and every owner credential, recovery and audit projection is unchanged after entry, cancellation and rejected recovery.');
   const final=await snapshot();
   ok(JSON.stringify(original)===JSON.stringify(final)&&await page.locator('#register-cash-received').inputValue()==='25.00','All recovery paths preserve exact original cart, inventory, staff, saved sales, drawer and unsaved cash-entry data.');
-  await page.locator('#register-dialog > .dialog-heading .close-button').click();await page.locator('#register-dialog').waitFor({state:'hidden'});await page.locator('#ss3-workspace-dock [data-ss3-workspace="register"]').click();await page.locator('#register-cash-received').waitFor();
+  await page.locator('#register-dialog > .dialog-heading .close-button').click();await page.locator('#register-dialog').waitFor({state:'hidden'});await counterNav.open(page,'register');await page.locator('#register-cash-received').waitFor();
   ok(await line.count()===1&&await page.locator('#register-cash-received').inputValue()==='25.00'&&JSON.stringify(await api('/api/register/carts/'+cart.id))===JSON.stringify(original.cart),'Ordinary register Close and its real counter entry recover the same unpaid sale and unsent cash typing after the whole recovery workflow.');
   ok(result.errors.length===0&&result.blocked.length===0&&ownerPosts.filter(path=>path==='/api/owner-security/recover').length===1,'The focused workflow has no uncaught script error, external request or duplicate recovery submission.');
   await page.screenshot({path:'output/playwright/'+f.label+'-final.png'});

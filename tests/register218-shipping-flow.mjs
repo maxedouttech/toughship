@@ -1,4 +1,5 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
  const home=page.context(),f=home.__shipping218Fixture,checks=[],errors=[],blocked=[],pages=[page],allowed=new Set(f.nodes.map(n=>n.origin)),ok=(v,s)=>{if(!v)throw Error(s);checks.push(s);};
  const protect=async ctx=>{ctx.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));await ctx.route('**/*',r=>allowed.has(new URL(r.request().url()).origin)?r.continue():(blocked.push(r.request().url()),r.abort()));};
  const call=async(p,path,body)=>{
@@ -72,7 +73,7 @@ async page=>{
   await checkout.getByRole('button',{name:'Lock register',exact:true}).click();await a.locator('#staff-entry-dialog').waitFor();
   phase='move the saved sale to the second register';
   await b.bringToFront();
-  await b.locator('#station-register').click();await idle(b);await b.getByRole('button',{name:'Unfinished sales',exact:true}).click();
+  await counterNav.open(b,'register');await idle(b);await b.getByRole('button',{name:'Unfinished sales',exact:true}).click();
   const moveRow=b.locator('[data-cart-id="'+firstCart.id+'"]');
   ok((await moveRow.innerText()).includes(f.nodes[0].name)&&(await moveRow.innerText()).includes('$120.00'),'Unfinished sales identifies the shipment by its source register and exact amount');
   await moveRow.getByRole('button',{name:'Move here',exact:true}).click();await b.locator('#register-cash-received').waitFor();
@@ -88,7 +89,7 @@ async page=>{
   ok((await stats()).buys===0&&(await call(b,'/api/register/sales')).body.sales.length===0,'Resuming a moved shipment never collects money, creates a second receipt or purchases labels');await a.locator('#checkout-close').click();
   phase='collect payment and print at the second register';
   await b.bringToFront();
-  await b.locator('#register-dialog .close-button').click();await b.locator('#staff-switch').click();await sign(b,'Shipping Alex','246810');await b.locator('#station-register').click();await idle(b);await b.locator('#register-cash-received').fill('150.00');await b.locator('#register-pay-cash').click();await b.locator('.register-receipt-header').waitFor();const proof=(await call(b,'/api/register/shipping/'+job.id+'/payment')).body;const receipt=(await call(b,'/api/register/sales/'+proof.saleId+'/receipt')).body;ok(proof.paid&&receipt.cartId===firstCart.id&&receipt.actor.name==='Shipping Alex'&&receipt.stationId===f.nodes[1].id&&receipt.totalCents===12000&&receipt.changeCents===3000,'Moved shipping receipt records the original sale, employee who actually takes cash, and exact $30 change');
+  await b.locator('#register-dialog .close-button').click();await b.locator('#staff-switch').click();await sign(b,'Shipping Alex','246810');await counterNav.open(b,'register');await idle(b);await b.locator('#register-cash-received').fill('150.00');await b.locator('#register-pay-cash').click();await b.locator('.register-receipt-header').waitFor();const proof=(await call(b,'/api/register/shipping/'+job.id+'/payment')).body;const receipt=(await call(b,'/api/register/sales/'+proof.saleId+'/receipt')).body;ok(proof.paid&&receipt.cartId===firstCart.id&&receipt.actor.name==='Shipping Alex'&&receipt.stationId===f.nodes[1].id&&receipt.totalCents===12000&&receipt.changeCents===3000,'Moved shipping receipt records the original sale, employee who actually takes cash, and exact $30 change');
   await b.getByRole('button',{name:'Continue shipping labels',exact:true}).click();await b.locator('#shipment-result').waitFor();const beforeBuy=await stats();ok(beforeBuy.buys===0&&beforeBuy.spools.length===0,'Saved payment and Continue labels do not charge the carrier until the explicit buy action');await b.getByRole('button',{name:'Buy & print 2 paid labels',exact:true}).click();await b.locator('#checkout-title').getByText('Postage purchased',{exact:true}).waitFor();
   const bought=await stats();ok(bought.buys===1&&bought.spools.length===2&&bought.spools.every(s=>s.station===f.nodes[1].id&&s.printerName==='Packing desk Zebra'),'One grouped purchase queues both synthetic labels only to the destination Zebra');ok(bought.jobs[0].packageCount===2&&bought.jobs[0].labels.length===2&&bought.jobs[0].trackingNumber,'Both original box labels and tracking numbers are retained on one saved shipment');
   const drawerCash=[];for(const p of pages){await call(p,'/api/unlock',{pin:'824691'});drawerCash.push((await call(p,'/api/register/till')).body.current.expectedCashCents);await call(p,'/api/lock',{});}ok(JSON.stringify(drawerCash)===JSON.stringify([5000,14000,1000]),'Only the collecting register drawer changes; other registers retain their own starting cash');

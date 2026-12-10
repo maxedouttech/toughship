@@ -1,4 +1,5 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
  const context=page.context(),origin=new URL(page.url()).origin,checks=[],errors=[],blocked=[],ok=(value,label)=>{if(!value)throw Error(label);checks.push(label);};
  if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)||['4173','4174'].includes(new URL(origin).port))throw Error('Use only the allocated mailbox-wall memory fixture');
  const request=async(path,payload)=>page.evaluate(async({path,payload})=>{const s=await fetch('/api/session').then(r=>r.json()),r=await fetch(path,{method:payload===undefined?'GET':'POST',headers:payload===undefined?{}:{'content-type':'application/json','x-csrf-token':s.csrfToken},...(payload===undefined?{}:{body:JSON.stringify(payload)})});return {status:r.status,body:await r.json()};},{path,payload});
@@ -6,11 +7,11 @@ async page=>{
  if(!initial.memoryOnly||initial.realStoreTouched||initial.empty)throw Error('Full canonical memory fixture proof missing');
  await context.route('**/*',route=>{if(new URL(route.request().url()).origin===origin)return route.continue();blocked.push(route.request().url());return route.abort();});page.on('pageerror',error=>errors.push(error.message));
  const dialog=page.locator('#ms-dialog'),wall=page.locator('#mw-wall'),door=number=>page.locator('#mw-grid [data-mailbox-id="'+info.boxes[number]+'"]'),apiIdle=async()=>page.waitForFunction(()=>document.getElementById('ms-dialog')?.getAttribute('aria-busy')!=='true'&&document.getElementById('mw-save')?.getAttribute('aria-busy')!=='true');
- const open=async()=>{if(!await page.locator('#station-mailboxes').isVisible())await page.locator('#fast-more-summary').click();await page.locator('#station-mailboxes').click();await wall.waitFor();await apiIdle();};
+ const open=async()=>{await counterNav.open(page,'mailboxes');await wall.waitFor();await apiIdle();};
  const back=async()=>{await page.getByRole('button',{name:'Back to mailboxes',exact:true}).click();await wall.waitFor();await apiIdle();};
  context.__mailboxWallResult={passed:0,checks,errors,blocked};
  try{
-  page.setDefaultTimeout(12000);await page.setViewportSize({width:1440,height:1000});await page.goto(origin+'/');await page.locator('#fast-more-summary').waitFor();await open();
+  page.setDefaultTimeout(12000);await page.setViewportSize({width:1440,height:1000});await page.goto(origin+'/');await open();
   ok(await page.locator('#mw-grid [data-mailbox-id]').count()===24,'Mailbox wall automatically contains every saved physical mailbox without arranging it first');
   ok((await door('001').innerText()).includes('001'),'Printed leading-zero mailbox numbers stay large and intact');
   const projection=await read(),byNumber=number=>projection.mailboxes.find(row=>row.id===info.boxes[number]);

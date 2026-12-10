@@ -1,9 +1,10 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
  const f=page.context().__pickupE09,checks=[],controlledChecks=[],errors=[],blocked=[],unexpectedResponses=[],contexts=[];let release=null,expectedDraftFailure=false;
  const ok=(value,label)=>{if(!value)throw Error(label);checks.push(label);},controlled=(value,label)=>{ok(value,label);controlledChecks.push(label);},control=path=>fetch(f.controlOrigin+path).then(response=>response.json());
  const helpers=async p=>{await p.evaluate(async()=>{const c=await import('./connected.mjs');window.__papi=(path,body)=>c.api(path,body,body===undefined?'GET':'POST');window.__prefresh=()=>c.refreshConnectedState({invalidateQuotes:false});});},sign=async(p,person)=>{await p.locator('#staff-entry-dialog').waitFor();await p.locator('#staff-entry-person').selectOption(person.id);await p.locator('#staff-entry-pin').fill(person.pin);await p.locator('#staff-entry-submit').click();await p.locator('#staff-entry-dialog').waitFor({state:'hidden'});},idle=p=>p.waitForFunction(()=>document.getElementById('mpb-dialog')?.getAttribute('aria-busy')!=='true'&&!document.getElementById('mpb-body')?.inert);
  async function openPackages(p) {
-  await p.locator('#ss3-workspace-dock [data-ss3-workspace="mailboxes"]').click();
+  await counterNav.open(p,'mailboxes');
   await p.locator('#ms-dialog').waitFor();
   await p.locator('#ms-tab-mailboxes').waitFor();
   await p.locator('#ms-tab-packages').click();

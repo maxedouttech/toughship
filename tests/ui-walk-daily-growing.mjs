@@ -1,4 +1,5 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
  const fixture=page.context().__growingRegisterFixture;if(!fixture?.memoryOnly||fixture.nodes.length!==3||fixture.nodes.some(n=>new URL(n.origin).port==='4173'))throw Error('Three disposable register origins required');
   const checks=[],errors=[],blocked=[],contexts=[],pages=[page],allowed=new Set(fixture.nodes.map(n=>n.origin)),ok=(value,label)=>{if(!value)throw Error(label);checks.push(label);};let interruptedReplies=0,pendingProjectionReads=0;const syncRequests=[];
  const protect=async context=>{context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));await context.route('**/*',route=>{const url=new URL(route.request().url());if(allowed.has(url.origin))return route.continue();blocked.push(url.href);return route.abort();});};
@@ -11,7 +12,7 @@ async page=>{
  page.context().__growingRegisterResult={passed:0,checks,errors,blocked};
  try{
   await protect(page.context());page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(10000);await page.setViewportSize({width:1440,height:1000});
-  for(let index=0;index<3;index++){if(index){const c=await page.context().browser().newContext({viewport:{width:1440,height:1000}});contexts.push(c);await protect(c);pages.push(await c.newPage());}const p=pages[index];await p.goto(fixture.nodes[index].origin+'/');await p.locator('#station-register').waitFor({state:'visible'});await unlock(p);await p.locator('#station-register').click();await ready(p);}
+  for(let index=0;index<3;index++){if(index){const c=await page.context().browser().newContext({viewport:{width:1440,height:1000}});contexts.push(c);await protect(c);pages.push(await c.newPage());}const p=pages[index];await p.goto(fixture.nodes[index].origin+'/');await counterNav.dockButton(p,'register').waitFor();await unlock(p);await counterNav.open(p,'register');await ready(p);}
   const [a,b,c]=pages;
   ok(await a.locator('#register-title').innerText()==='Register · Front counter'&&await b.locator('#register-title').innerText()==='Register · Packing desk'&&await c.locator('#register-title').innerText()==='Register · Side counter','All three register screens display their own recognizable names');
   ok(await a.locator('#register-drawer-status').isVisible()&&await a.getByRole('button',{name:'Start cash drawer shift',exact:true}).isVisible(),'Starting cash is visible on the ordinary register screen');

@@ -1,6 +1,7 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
  const context=page.context(),fixture=context.__returnsFixture,node=fixture.nodes.find(n=>n.kind==='front'),checks=[],dialog=page.locator('#returns-dialog'),ok=(value,message)=>{if(!value)throw Error(message);checks.push(message);};context.__returnsLayouts={passed:0,checks};
- const open=async()=>{if(!await page.locator('#station-returns').isVisible())await page.locator('#fast-more-summary').click();await page.locator('#station-returns').click();await dialog.waitFor();};
+ const open=async()=>{await counterNav.open(page,'dropoffs');await dialog.waitFor();};
  const fits=()=>dialog.evaluate(n=>{const rect=n.getBoundingClientRect(),visible=[...n.querySelectorAll('button,input,select,a')].filter(x=>x.getClientRects().length);return rect.left>=-1&&rect.right<=innerWidth+1&&n.scrollWidth<=n.clientWidth+2&&visible.every(x=>{const r=x.getBoundingClientRect();return r.left>=rect.left-2&&r.right<=rect.right+2;});});
  try{
   if(await dialog.isVisible())await page.locator('#rd-close').click();await page.goto(node.origin+'/');await page.locator('#station-returns').waitFor({state:'attached'});

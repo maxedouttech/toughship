@@ -1,4 +1,5 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
  const home=page.context(),f=home.__returns218Fixture;if(!f?.memoryOnly||f.nodes.length!==2)throw Error('Disposable two-register returns fixture required');
  const checks=[],controlledChecks=[],findings=[],blocked=[],errors=[],contexts=[];let other;
  const ok=(value,label)=>{if(!value)throw Error(label);checks.push(label);},controlled=(value,label)=>{if(!value)throw Error(label);controlledChecks.push(label);};
@@ -8,8 +9,8 @@ async page=>{
  const stats=async()=> (await call(page,'/api/qa-returns/status')).body;
  const idle=async p=>p.waitForFunction(()=>![...document.querySelectorAll('dialog[open]')].some(n=>n.getAttribute('aria-busy')==='true'));
  const signIn=async(p,name,pin)=>{await p.locator('#staff-entry-dialog').waitFor();await p.locator('#staff-entry-person').selectOption({label:name});await p.locator('#staff-entry-pin').fill(pin);await p.locator('#staff-entry-submit').click();await p.locator('#staff-entry-dialog').waitFor({state:'hidden'});await idle(p);};
- const openReturns=async p=>{await p.locator('#station-returns').click();await p.locator('#returns-dialog').waitFor();await idle(p);};
- const openRegister=async p=>{await p.locator('#station-register').click();await p.locator('#register-dialog').waitFor();await idle(p);};
+ const openReturns=async p=>{await counterNav.open(p,'dropoffs');await p.locator('#returns-dialog').waitFor();await idle(p);};
+ const openRegister=async p=>{await counterNav.open(p,'register');await p.locator('#register-dialog').waitFor();await idle(p);};
  const startDrawer=async(p,amount)=>{await openRegister(p);await p.getByRole('button',{name:/^Start cash drawer/}).click();await p.locator('#register-till-opening').fill(amount);await p.locator('#register-till-opening').locator('xpath=ancestor::form').getByRole('button',{name:/Start cash drawer/}).click();await idle(p);await p.getByRole('button',{name:'Back to sale',exact:true}).click();await idle(p);await p.keyboard.press('Escape');};
  const refresh=async p=>p.evaluate(async()=>await(await import('/connected.mjs')).refreshConnectedState({invalidateQuotes:false}));
  try{

@@ -23,6 +23,7 @@ export const QA_FILES = Object.freeze([
   // QA execution and pinned inventories
   'scripts/qa/toolchain.mjs',
   'scripts/qa/runner.mjs',
+  'scripts/qa/counter-navigation.mjs',
   'scripts/qa/provision.mjs',
   'scripts/qa/read-browser-version.ps1',
   'tools/qa/package.json',

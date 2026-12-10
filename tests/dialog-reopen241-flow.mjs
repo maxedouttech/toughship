@@ -117,7 +117,7 @@ async page=>{
   // its cart. The cash entry is unsaved typing, not cash received by the store.
   await page.evaluate(async cartId=>await(await import('/register-ui.mjs')).openRegister({cartId}),cart.id);
   await page.locator('#register-cash-received').waitFor();await idle('register-dialog');await page.locator('#register-cash-received').fill('25.00');
-  await trace('register-dialog','#register-content','register');await sameTurn('register-dialog','station-register','register');
+  await trace('register-dialog','#register-content','register');await sameTurn('register-dialog','#ss3-workspace-dock [data-ss3-workspace="register"]','register');
   ok(await nativeCloseObserved('register'),'The register receives a trusted native close while its real counter entry has already reopened the original unpaid sale.');
   await page.locator('#register-cash-received').waitFor();await idle('register-dialog');
   const sameLine=page.locator('#register-dialog .register-line').filter({has:page.locator('[data-discount-line="'+original.cart.lines[0].id+'"]')});

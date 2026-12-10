@@ -1,4 +1,5 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
  const home=page.context(),f=home.__register217Fixture;if(!f?.memoryOnly||f.nodes.length!==3||f.nodes.some(n=>['4173','4174'].includes(new URL(n.origin).port)))throw Error('Three disposable origins required');
  const checks=[],controlledChecks=[],findings=[],errors=[],blocked=[],contexts=[],pages=[page],allowed=new Set(f.nodes.map(n=>n.origin)),stickyTotals=[];
  const ok=(value,label)=>{if(!value)throw Error(label);checks.push(label);},control=(value,label)=>{if(!value)throw Error(label);controlledChecks.push(label);};
@@ -9,7 +10,7 @@ async page=>{
  const stats=async()=> (await call(page,'/api/qa-register217/status')).body;
  const idle=async p=>p.waitForFunction(()=>![...document.querySelectorAll('dialog[open]')].some(n=>n.getAttribute('aria-busy')==='true'));
  const signIn=async(p,name,pin)=>{await p.locator('#staff-entry-dialog').waitFor();await p.locator('#staff-entry-person').selectOption({label:name});await p.locator('#staff-entry-pin').fill(pin);await p.locator('#staff-entry-submit').click();await p.locator('#staff-entry-dialog').waitFor({state:'hidden'});await idle(p);};
- const open=async p=>{if(!await p.locator('#register-dialog').isVisible())await p.locator('#station-register').click();await p.locator('#register-dialog').waitFor();await idle(p);};
+ const open=async p=>{if(!await p.locator('#register-dialog').isVisible())await counterNav.open(p,'register');await p.locator('#register-dialog').waitFor();await idle(p);};
  const startCash=async(p,amount)=>{await p.getByRole('button',{name:/^Start cash drawer/}).click();await p.locator('#register-till-opening').fill(amount);await p.locator('#register-till-opening').locator('xpath=ancestor::form').getByRole('button',{name:/Start cash drawer/}).click();await idle(p);await p.getByRole('button',{name:'Back to sale',exact:true}).click();await idle(p);};
  const drafts=async p=>{await p.getByRole('button',{name:'Unfinished sales',exact:true}).click();await p.locator('#register-unfinished-sales').waitFor();await idle(p);};
  const resume=async(p,id)=>{await p.locator('[data-cart-id="'+id+'"]').getByRole('button',{name:/^(Move here|Continue sale|Continue here)$/}).click();await idle(p);};

@@ -1,10 +1,26 @@
 async page=>{
  const f=page.context().__privateP1Fixture,checks=[],errors=[],blocked=[];const result={passed:0,failed:0,checks,controlledChecks:[],errors,blocked,actualFullApp:true,memoryOnly:true,realStoreTouched:false};page.context().__privateP1Result=result;
  const ok=(value,label,controlled=false)=>{if(!value)throw Error(label);checks.push(label);result.passed=checks.length;if(controlled)result.controlledChecks.push(label);};
- const api=(path,payload)=>page.evaluate(async({path,payload})=>(await import('/connected.mjs')).api(path,payload,payload===undefined?'GET':'POST'),{path,payload}),refresh=()=>page.evaluate(async()=>await(await import('/connected.mjs')).refreshConnectedState({invalidateQuotes:false}));
+ const api=(path,payload)=>page.evaluate(async({path,payload})=>(await import('/connected.mjs')).api(path,payload,payload===undefined?'GET':'POST'),{path,payload});
+ // The polling counter can change identity while this test refreshes after an
+ // intentional switch. Retry only the read. Never repeat a staff or item write.
+ async function refresh(expected) {
+   await page.waitForFunction(async expected => {
+     const {refreshConnectedState, getContext} = await import('/connected.mjs');
+     try { await refreshConnectedState({invalidateQuotes:false}); }
+     catch (error) {
+       if (error.code === 'COUNTER_REPLY_SCOPE_CHANGED') return false;
+       throw error;
+     }
+     const state=getContext().state;
+     if (expected?.employee) return state.staff.current?.id === expected.employee;
+     if (expected?.owner) return state.manager.unlocked === true;
+     return true;
+   },expected,{polling:100,timeout:12000});
+ }
  async function sign(person){await page.locator('#staff-entry-dialog').waitFor();await page.locator('#staff-entry-person').selectOption(person.id);await page.locator('#staff-entry-pin').fill(person.pin);await page.locator('#staff-entry-submit').click();await page.locator('#staff-entry-dialog').waitFor({state:'hidden'});}
- async function direct(person){await api('/api/staff/sign-in',{staffId:person.id,pin:person.pin});await refresh();}
- async function owner(){await api('/api/unlock',{pin:f.ownerPin});await refresh();}
+ async function direct(person){await api('/api/staff/sign-in',{staffId:person.id,pin:person.pin});await refresh({employee:person.id});}
+ async function owner(){await api('/api/unlock',{pin:f.ownerPin});await refresh({owner:true});}
  async function idle(id){await page.waitForFunction(id=>document.getElementById(id)?.getAttribute('aria-busy')!=='true',id);}
  async function inventory(){await page.evaluate(()=>document.getElementById('station-inventory').click());await page.locator('#ri-search').waitFor();await idle('retail-inventory-dialog');}
  async function staffSetup(){await page.evaluate(()=>document.getElementById('manager-staff').click());await page.locator('#staff-body').getByRole('button',{name:'Add a person',exact:true}).waitFor();await idle('staff-dialog');}

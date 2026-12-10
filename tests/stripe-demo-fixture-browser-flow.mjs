@@ -1,4 +1,5 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
   const origin=new URL(page.url()).origin,checks=[],errors=[],outside=[];
   const control=id=>page.locator('#'+id);
   const button=name=>control('register-dialog').getByRole('button',{name,exact:true});
@@ -19,7 +20,7 @@ async page=>{
   await control('staff-entry-pin').fill('246810');
   await control('staff-entry-submit').click();
   await control('staff-entry-dialog').waitFor({state:'hidden'});
-  await page.locator('[data-ss3-workspace="register"]').click();
+  await counterNav.open(page,'register');
   async function addCharge(name,total){
     await text('Add a custom service or one-time price').click();
     await control('register-service-name').fill(name);

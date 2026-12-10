@@ -1,4 +1,5 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
  const ctx=page.context(),f=ctx.__registerRoomierFixture,result={passed:0,controlledPassed:0,failed:0,checks:[],controlledChecks:[],errors:[],blocked:[],geometry:[],actualFullApp:true,memoryOnly:true,realStoreTouched:false};ctx.__registerRoomierResult=result;
  const ok=(value,label)=>{if(!value)throw Error(label);result.passed++;result.checks.push(label);};
  await ctx.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin===f.origin||url.protocol==='data:')return route.continue();result.blocked.push(url.origin);return route.abort();});page.on('pageerror',e=>result.errors.push(e.message));page.setDefaultTimeout(12000);
@@ -12,7 +13,7 @@ async page=>{
   ok(geometry.rows.length===count&&geometry.rows.every(({row,name,unit,total,tools})=>name&&unit&&total&&tools&&row.height<=(large?190:165)&&unit.top-name.bottom<=14&&unit.top>=name.bottom-1&&tools.top-Math.max(unit.bottom,total.bottom)<=18&&row.bottom-tools.bottom<=18),'The '+count+'-item sale keeps each name, price and controls together at '+width+'px '+theme+' '+(large?'large':'standard'));
  };
  try{
-  await page.setViewportSize({width:1180,height:768});await page.goto(f.origin+'/');await page.locator('#staff-entry-dialog').waitFor();ok(await page.locator('#staff-entry-dialog').isVisible(),'Employee PIN is still required before opening the roomier register');await sign(0);await page.locator('#station-register').click();await page.locator('#register-dialog').waitFor();await idle();
+  await page.setViewportSize({width:1180,height:768});await page.goto(f.origin+'/');await page.locator('#staff-entry-dialog').waitFor();ok(await page.locator('#staff-entry-dialog').isVisible(),'Employee PIN is still required before opening the roomier register');await sign(0);await counterNav.open(page,'register');await page.locator('#register-dialog').waitFor();await idle();
   ok((await page.locator('#register-session-context').innerText()).includes(f.people[0].name),'The register clearly names the signed-in employee');
   ok((await page.locator('#register-drawer-status').innerText()).includes('A starting cash count is optional here.'),'An optional starting count is presented as a choice rather than blocking cash sales');
   await page.locator('#register-open-drawer-count').click();await idle();await page.locator('#register-till-opening').fill('50.00');await page.getByRole('button',{name:'Start cash drawer shift',exact:true}).click();await idle();await page.getByRole('button',{name:'Back to sale',exact:true}).click();await idle();

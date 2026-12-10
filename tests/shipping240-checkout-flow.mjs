@@ -10,8 +10,7 @@ async page=>{
   await register.locator('#staff-entry-dialog').waitFor({state:'hidden'});
  }
  async function openHistory(register,query,record){
-  await register.locator('#fast-more-summary').click();
-  await register.locator('#station-history').click();
+  await home.counterNavigation.open(register, 'history');
   await register.locator('#history-ticket').fill(query);
   await register.locator('#history-find').click();
   await register.locator('.history-job').filter({hasText:record}).getByRole('button',{name:'Open shipment',exact:true}).click();

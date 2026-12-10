@@ -1,4 +1,5 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
  const home=page.context(),f=home.__cashCalculatorFixture,label=home.__cashCalculatorLabel,result={actualFullApp:true,actualTls:true,memoryOnly:true,realStoreTouched:false,passed:0,failed:0,checks:[],controlledChecks:[],errors:[],blocked:[],posts:[],closingRequests:[]};home.__cashCalculatorResult=result;
  if(!f?.memoryOnly||f.nodes.length!==3||f.nodes.some(n=>[4173,4174,4175].includes(Number(new URL(n.origin).port))))throw Error('The reviewed disposable three-register fixture is required.');
  const ok=(value,text,controlled=false)=>{if(!value)throw Error(text);result.passed++;result.checks.push(text);if(controlled)result.controlledChecks.push(text);};
@@ -19,7 +20,7 @@ async page=>{
  });
  await page.route('**/api/register/till/request/*',route=>{if(failLookup){failLookup=false;return route.abort('failed');}return route.fallback();});
  try{
-  await sign(f.people[0]);await page.locator('#station-register').click();await idle();await page.locator('[data-item-id="'+f.items[0].id+'"]').click();await idle();
+  await sign(f.people[0]);await counterNav.open(page,'register');await idle();await page.locator('[data-item-id="'+f.items[0].id+'"]').click();await idle();
   result.cartId=await page.evaluate(async()=>(await import('/register-ui.mjs')).getActiveRegisterCartId());const unfinished=await call('/api/register/carts/'+result.cartId);result.originalCart=JSON.stringify(unfinished);
   ok(await page.locator('#register-pay-cash').isDisabled()&&await page.locator('#register-cash-received').isDisabled()&&await page.locator('#register-exact-cash').isDisabled(),'A required count blocks entering cash while the drawer is closed.');
   await page.getByRole('button',{name:'Enter starting cash',exact:true}).click();await idle();await page.locator('#register-till-opening').fill('50.00');await page.getByRole('button',{name:'Start cash drawer shift',exact:true}).click();await idle();const drawer=await call('/api/register/till');result.shiftId=drawer.current.id;

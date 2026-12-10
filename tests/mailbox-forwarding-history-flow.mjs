@@ -1,4 +1,5 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
   const context=page.context(),fixture=context.__mailbox253Fixture;
   const result={passed:0,failed:0,checks:[],errors:[],blocked:[],actualFullApp:true,memoryOnly:true,realStoreTouched:false};
   context.__mailbox253Result=result;
@@ -14,13 +15,8 @@ async page=>{
   const button=(name,scope=dialog)=>scope.getByRole('button',{name,exact:typeof name==='string'});
   const resultIds=()=>rows.evaluateAll(items=>items.map(item=>item.dataset.forwardingId));
   const loaded=()=>dialog.locator('#me-forwarding-results[aria-busy=false]').waitFor();
-  async function tool(id){
-    const shortcut=page.locator('#'+id);
-    if(!await shortcut.isVisible())await page.locator('#fast-more-summary').click();
-    await shortcut.click();
-  }
   async function openHistory(){
-    await tool('station-mailboxes');
+    await counterNav.open(page,'mailboxes');
     await page.locator('#ms-tab-extras').click();
     await dialog.locator('#me-tab-forwarding').click();
     await loaded();
@@ -36,7 +32,8 @@ async page=>{
   }
   async function back(){await button('Back to forwarding').click();await loaded();}
   async function openFromHeld(record){
-    await tool('station-mail-services');
+    await counterNav.open(page,'mailboxes');
+    await page.locator('#ms-tab-packages').click();
     const packageSearch=page.locator('#ms-package-search');
     await packageSearch.fill(record.tracking);
     await packageSearch.press('Enter');

@@ -1,10 +1,11 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
  const f=page.context().__address234Fixture,checks=[],errors=[],outside=[],TRACK='123456789012',TRACK2='123456789013',PAYLOAD='1002826010780003801700'+TRACK,PAYLOAD2='1002826010780003801700'+TRACK2;const ok=(pass,label)=>{if(!pass)throw Error(label);checks.push(label);};const result={actualFullApp:true,memoryOnly:true,realStoreTouched:false,checks,errors,outside};page.context().__returnscan234Result=result;
  const call=(path,payload)=>page.evaluate(async({path,payload})=>await(await import('/connected.mjs')).api(path,payload,payload===undefined?'GET':'POST'),{path,payload});
  const scan=async value=>{await page.locator('#rd-scan').fill(value);await page.locator('#rd-scan').press('Enter');};
  page.on('pageerror',e=>errors.push(e.message));
  try{
-  await page.locator('#station-returns').click();await page.locator('#rd-label').click();
+  await counterNav.open(page,'dropoffs');await page.locator('#rd-label').click();
   await scan(']C0'+PAYLOAD);ok(await page.locator('#rd-boxes li').count()===1&&await page.locator('#rd-carrier').inputValue()==='fedex'&&(await page.locator('#rd-boxes').innerText()).includes(TRACK),'A full AIM-prefixed FedEx scan adds its extracted tracking number and selects FedEx');
   ok(/Compare the 12-digit tracking number/.test(await page.locator('#rd-message').innerText()),'A decoded full barcode clearly asks staff to compare its human tracking number');
   await scan(TRACK);ok(await page.locator('#rd-boxes li').count()===1&&/already in this return/.test(await page.locator('#rd-field-error').innerText()),'Scanning the human number after its full barcode never adds a duplicate box');

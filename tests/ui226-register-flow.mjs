@@ -1,4 +1,5 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
  const ctx=page.context(),f=ctx.__ui226RegisterFixture,result={passed:0,controlledPassed:0,failed:0,checks:[],controlledChecks:[],errors:[],blocked:[],geometry:[],actualFullApp:true,memoryOnly:true,realStoreTouched:false};ctx.__ui226RegisterResult=result;
  const ok=(value,label)=>{if(!value)throw Error(label);result.passed++;result.checks.push(label);};
  await ctx.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin===f.origin||url.protocol==='data:')return route.continue();result.blocked.push(url.origin);return route.abort();});page.on('pageerror',error=>result.errors.push(error.message));page.setDefaultTimeout(12000);
@@ -7,7 +8,7 @@ async page=>{
  const current=async()=>{const id=await page.evaluate(async()=>await(await import('/register-ui.mjs')).getActiveRegisterCartId());return call('/api/register/carts/'+id);};
  const change=async action=>{const response=page.waitForResponse(r=>new URL(r.url()).pathname.startsWith('/api/register/carts/')&&r.request().method()==='POST');await action();await response;await idle();};
  try{
-  await page.setViewportSize({width:1366,height:900});await page.goto(f.origin+'/');await page.locator('#staff-entry-dialog').waitFor();ok(await page.locator('#staff-entry-dialog').isVisible(),'The register still requires the employee PIN before work');await sign(0);await page.locator('#station-register').click();await page.locator('#register-dialog').waitFor();await idle();
+  await page.setViewportSize({width:1366,height:900});await page.goto(f.origin+'/');await page.locator('#staff-entry-dialog').waitFor();ok(await page.locator('#staff-entry-dialog').isVisible(),'The register still requires the employee PIN before work');await sign(0);await counterNav.open(page,'register');await page.locator('#register-dialog').waitFor();await idle();
   ok((await page.locator('#register-title').textContent()).includes('Register')&&(await page.locator('#register-session-context').innerText()).includes(f.people[0].name),'The register clearly identifies this counter and the signed-in employee');
   ok(await page.locator('.register-add-items>h3').innerText()==='Add items'&&(await page.locator('.register-sale-heading>h3').innerText()).includes('This sale')&&await page.locator('.register-checkout>h3').innerText()==='Take payment'&&await page.locator('#register-search').isVisible(),'Items, the sale list and payment have distinct labeled panes with scanning immediately available');
   await page.locator('#register-open-drawer-count').click();await idle();await page.locator('#register-till-opening').fill('50.00');await page.getByRole('button',{name:'Start cash drawer shift',exact:true}).click();await idle();await page.getByRole('button',{name:'Back to sale',exact:true}).click();await idle();

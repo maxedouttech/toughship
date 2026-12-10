@@ -10,7 +10,12 @@ async page=>{
  await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin===f.origin||u.protocol==='data:')return route.continue();result.blocked.push(u.origin);return route.abort();});
  const visible=async selector=>await page.locator(selector).count()>0&&await page.locator(selector).first().isVisible();
  const more=async()=>{if(!await page.locator('#fast-more-tools').evaluate(n=>n.open))await page.locator('#fast-more-summary').click();};
- async function openTool(id){
+ async function openTool(id, scope){
+  if (id !== 'contents-review-history') {
+   await page.context().counterNavigation.open(page, id);
+   if (id === 'mailboxes' && scope === 'incoming-packages') await page.locator('#ms-tab-packages').click();
+   return;
+  }
   const trigger=page.locator('#'+id),inside=await trigger.evaluate(n=>!!n.closest('#fast-more-tools'));
   if(inside)await more();else if(await page.locator('#fast-more-tools').evaluate(n=>n.open))await page.locator('#fast-more-summary').click();
   const disclosures=trigger.locator('xpath=ancestor::details');
@@ -119,7 +124,7 @@ async page=>{
   await close.click();await dialog.waitFor({state:'hidden'});
  }
  async function managerHome(){
-  if(!await visible('#manager-dialog'))await openTool('settings-button');
+  if(!await visible('#manager-dialog'))await openTool('settings');
   await page.waitForFunction(()=>document.getElementById('unlock-pin')?.getClientRects().length||document.getElementById('manager-settings')?.getClientRects().length);
   if(await visible('#unlock-pin')){await page.locator('#unlock-pin').fill(f.ownerPin);await page.locator('#manager-dialog').getByRole('button',{name:'Unlock settings',exact:true}).click();}
   await page.locator('#settings-search').waitFor();
@@ -162,7 +167,7 @@ async page=>{
   await page.locator('#rd-label').click();const scan='SYNTHETIC unsaved tracking';await page.locator('#rd-scan').fill(scan);
   for(const person of [f.people[1],f.people[0]]){
    await page.locator('#rd-switch').click();await page.locator('#staff-entry-person').waitFor();await page.locator('#staff-entry-person').selectOption(person.id);await page.locator('#staff-entry-pin').fill(person.pin);await page.locator('#staff-entry-submit').click();await page.locator('#staff-entry-dialog').waitFor({state:'hidden'});await idle();
-   if(!await visible('#returns-dialog'))await openTool('station-returns');
+   if(!await visible('#returns-dialog'))await openTool('dropoffs');
    await page.locator('#rd-scan').waitFor();await page.waitForFunction(name=>document.getElementById('rd-current-employee')?.textContent==='Signed in: '+name,person.name);
    ok(await page.locator('#rd-current-employee').isVisible()&&await page.locator('#rd-scan').inputValue()===scan,'Switching to '+person.name+' refreshes the returns header and keeps the unfinished tracking entry without receiving a package.');
   }
@@ -171,7 +176,7 @@ async page=>{
  async function recover(scope,error){
   finding(scope,'navigation-failed',{message:error.message});await screenshot('navigation-failure-'+result.findings.length,{width:page.viewportSize().width,theme:'current'}).catch(()=>{});
   // Reload only the owned synthetic page; do not programmatically bypass any modal's leave handler.
-  await page.goto(f.origin+'/');await page.locator('#station-new-shipment').waitFor();
+  await page.goto(f.origin+'/');await page.locator('#ss3-workspace-dock').waitFor({state:'attached'});
   if(await visible('#staff-entry-dialog')){await page.locator('#staff-entry-person').selectOption(f.people[0].id);await page.locator('#staff-entry-pin').fill(f.people[0].pin);await page.locator('#staff-entry-submit').click();await page.locator('#staff-entry-dialog').waitFor({state:'hidden'});}
  }
  try{
@@ -203,7 +208,7 @@ async page=>{
    }
    ok(await page.locator('#counter-cart-panel').isHidden()&&await page.locator('#cs-cart-shortcut').isVisible(),'An empty register sale stays out of the shipping form while its header shortcut remains available at '+value.width+'px.');
    await inspect('shipping-counter','main',null,value,{capture:true});
-   await more();await inspect('more-tools','#cs-tools-content',null,value,{capture:value.width===1366||value.width===620});await page.locator('#fast-more-summary').click();
+   await page.locator('#ss3-more-tools-trigger').click();await inspect('more-tools','#ss3-more-menu',null,value,{capture:value.width===1366||value.width===620});await page.keyboard.press('Escape');
   }
   await variant(variants[0]);await managerHome();
   const catalog=await page.evaluate(async()=>{const navigation=(await import('/settings-navigation.mjs')).initSettingsNavigation();return {groups:navigation.groups.map(({id,title})=>({id,title})),tasks:navigation.tasks()};});
@@ -240,25 +245,25 @@ async page=>{
   await variant(variants[0]);
   await closeDialog('manager-dialog','#manager-close');
   const tools=[
-   ['station-register','register-dialog','button.close-button','register'],
-   ['station-returns','returns-dialog','#rd-close','returns'],
-   ['station-inventory','retail-inventory-dialog','#ri-close','items-and-stock'],
-   ['station-stocktake','stocktake-dialog','#st-close','stock-counts'],
-   ['station-customers','ca-dialog','#ca-close','customer-accounts'],
-   ['station-mailboxes','ms-dialog','#ms-close','mailboxes'],
-   ['station-mail-services','ms-dialog','#ms-close','incoming-packages'],
-   ['station-packages','package-board-dialog','#pkg-close','packages-in-store'],
-   ['station-pickups','package-board-dialog','#pkg-close','carrier-pickups'],
-   ['station-reports','reports-hub-dialog','#rh-close','reports'],
-   ['station-devices','device-check-dialog','#dc-close','printers-and-equipment'],
-   ['station-postage-prices','postage-prices-dialog','#postage-prices-close','postage-prices'],
-   ['station-utilities','cu-dialog','#cu-close','labels-and-tools'],
-   ['station-setup-guide','setup-guide-dialog','#sg-close','setup-guide'],
+   ['register','register-dialog','button.close-button','register'],
+   ['dropoffs','returns-dialog','#rd-close','returns'],
+   ['inventory','retail-inventory-dialog','#ri-close','items-and-stock'],
+   ['stocktake','stocktake-dialog','#st-close','stock-counts'],
+   ['customers','ca-dialog','#ca-close','customer-accounts'],
+   ['mailboxes','ms-dialog','#ms-close','mailboxes'],
+   ['mailboxes','ms-dialog','#ms-close','incoming-packages'],
+   ['packages-board','package-board-dialog','#pkg-close','packages-in-store'],
+   ['pickup','package-board-dialog','#pkg-close','carrier-pickups'],
+   ['reports','reports-hub-dialog','#rh-close','reports'],
+   ['devices','device-check-dialog','#dc-close','printers-and-equipment'],
+   ['postage-prices','postage-prices-dialog','#postage-prices-close','postage-prices'],
+   ['utilities','cu-dialog','#cu-close','labels-and-tools'],
+   ['setup-guide','setup-guide-dialog','#sg-close','setup-guide'],
    ['contents-review-history','contents-reviews-dialog',null,'saved-contents-reviews']
   ];
   for(const [trigger,id,knownClose,scope]of tools){
    try{
-    await variant(variants[0]);await openTool(trigger);await page.locator('#'+id).waitFor();const close=await resolvedClose(id,knownClose);
+    await variant(variants[0]);await openTool(trigger,scope);await page.locator('#'+id).waitFor();const close=await resolvedClose(id,knownClose);
     if(scope==='returns')await inspectReturnsIdentity();
     for(const value of variants){await variant(value);await inspect(scope,'#'+id,close,value,{capture:value.width===1366||value.width===620});}
     await closeDialog(id,close);

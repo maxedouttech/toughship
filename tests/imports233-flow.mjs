@@ -1,4 +1,5 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
  const f=page.context().__imports233Fixture,result={actualFullApp:true,actualTls:true,memoryOnly:true,realStoreTouched:false,passed:0,failed:0,controlledPassed:0,checks:[],controlledChecks:[],controlledTransport:[],errors:[],blocked:[],geometry:[]};page.context().__imports233Result=result;
  const ok=(v,label,controlled=false)=>{if(!v)throw Error(label);result.passed++;result.checks.push(label);if(controlled){result.controlledPassed++;result.controlledChecks.push(label);}};
  const browser=page.context().browser(),contexts=[page.context()],pages=[page];page.context().__imports233Contexts=[];
@@ -9,14 +10,13 @@ async page=>{
  const sign=async(p,person)=>{await p.locator('#staff-entry-dialog').waitFor();await p.locator('#staff-entry-person').selectOption(person.id);await p.locator('#staff-entry-pin').fill(person.pin);await p.locator('#staff-entry-submit').click();await p.locator('#staff-entry-dialog').waitFor({state:'hidden'});};
  const idle=p=>p.waitForFunction(()=>![...document.querySelectorAll('dialog[open]')].some(n=>n.getAttribute('aria-busy')==='true'));
  const unlock=async p=>{await must(p,'/api/unlock',{pin:f.ownerPin});await refresh(p);};
- const more=async p=>{if(!await p.locator('#fast-more-tools').evaluate(n=>n.open))await p.locator('#fast-more-summary').click();};
  const closeTools=async p=>{for(const id of ['#ri-close','#ci-close','#manager-close'])if(await p.locator(id).isVisible())await p.locator(id).click();};
- const inventory=async p=>{await closeTools(p);await unlock(p);await more(p);await p.locator('#station-inventory').click();await p.locator('#ri-search').waitFor();await idle(p);};
+ const inventory=async p=>{await closeTools(p);await unlock(p);await counterNav.open(p,'inventory');await p.locator('#ri-search').waitFor();await idle(p);};
  const importView=async p=>{if(await p.locator('#ri-show-all-items').isVisible())await p.locator('#ri-show-all-items').click();if(!await p.locator('#ri-manage-tools').evaluate(n=>n.open))await p.locator('#ri-manage-tools summary').click();await p.locator('#ri-import').click();await p.locator('#ri-import-file').waitFor();};
  const headers=['item_id','item_name','category','selling_price','barcode','track_stock','stock_quantity','low_stock_at','unit_cost','active','retail_category'],csv=rows=>[headers.join(','),...rows.map(row=>headers.map(k=>'"'+String(row[k]??'').replaceAll('"','""')+'"').join(','))].join('\r\n');
  const uploadItems=async(p,rows)=>{await importView(p);await p.locator('#ri-import-file').setInputFiles({name:'synthetic-shared-inventory.csv',mimeType:'text/csv',buffer:Buffer.from(csv(rows))});await p.locator('#ri-review-import').click();await p.locator('#ri-import-review-items').waitFor();await idle(p);};
  const itemEdit=async(p,line,fields,{save=true}={})=>{await p.locator('#ri-import-edit-'+line).click();await p.locator('#ri-import-edit-name').waitFor();for(const[k,v]of Object.entries(fields))await p.locator('#ri-import-edit-'+k).fill(v);if(save){await p.locator('#ri-import-edit-save').click();await idle(p);}};
- const contacts=async p=>{await closeTools(p);await unlock(p);await more(p);await p.locator('#settings-button').click();await p.locator('#settings-search').waitFor();await p.locator('#settings-search').fill('import customer contacts');await p.locator('#settings-task-customer-import').click();await p.locator('#ci-file').waitFor();await idle(p);};
+ const contacts=async p=>{await closeTools(p);await unlock(p);await counterNav.open(p,'settings');await p.locator('#settings-search').waitFor();await p.locator('#settings-search').fill('import customer contacts');await p.locator('#settings-task-customer-import').click();await p.locator('#ci-file').waitFor();await idle(p);};
  const uploadContacts=async(p,text)=>{await p.locator('#ci-file').setInputFiles({name:'synthetic-shared-contacts.csv',mimeType:'text/csv',buffer:Buffer.from(text)});await p.getByText('File ready. Preview it before saving.',{exact:true}).waitFor();await p.locator('#ci-preview-file').click();await p.locator('#ci-preview').waitFor();await idle(p);};
  const lock=async p=>{await must(p,'/api/staff/lock',{});await refresh(p);await p.locator('#staff-entry-dialog').waitFor();};
  const privateDrafts=(p,kind)=>must(p,'/api/work-drafts/list?kind='+kind);

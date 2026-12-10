@@ -1,3 +1,4 @@
+import {storeDate} from '../lib/store-date.mjs';
 // Three trusted station identities share real memory-only mail/register services.
 // This does not simulate pairing/TLS or physical printers; no installed store is read.
 import {once} from 'node:events';
@@ -27,7 +28,8 @@ export async function createAuditMailFixture(){
  await mail.saveSettings({staff:'Synthetic setup',storage:{configured:true,initialCents:0,dailyCents:0,freeDays:0},signatureRequired:false});
  const extrasRaw=await createMailServicesExtrasStore({memory:true}),extraInfo={leaseIds:[],packageIds:[]};
  if(process.env.AUDIT270_MAIL_MODE?.startsWith('extras')){
-  const startDate=new Date().toISOString().slice(0,10),expiry=new Date(Date.now()+365*86400000).toISOString().slice(0,10),free=await mail.saveRatePlan({staff:'Synthetic setup',name:'Synthetic explicit free one-day',size:'Small',periodUnit:'days',periodCount:1,amountCents:0,enabled:true});
+  const zone=store.read().settings.origin.timeZone, now=Date.now();
+  const startDate=storeDate(now,zone),expiry=storeDate(now+365*86400000,zone),free=await mail.saveRatePlan({staff:'Synthetic setup',name:'Synthetic explicit free one-day',size:'Small',periodUnit:'days',periodCount:1,amountCents:0,enabled:true});
   for(const [i,mailbox]of [box,otherBox].entries()){
    const {lease}=await mail.createLease({requestId:randomUUID(),staff:'Synthetic setup',mailboxId:mailbox.id,ratePlanId:free.id,startDate,customer:{name:'Synthetic forwarding '+i,phone:'2095550101',email:'synthetic@example.test',address:'10 Synthetic Customer Lane'},occupants:['Synthetic Occupant'],authorizedPickup:['Pickup Delegate'],authorizationConfirmed:true});extraInfo.leaseIds.push(lease.id);
    await mail.saveCompliance(lease.id,{staff:'Synthetic setup',reason:'Synthetic document reference checklist only',agreement:{acknowledged:true,reference:'SYNTHETIC-AGREEMENT',date:startDate},identity:{reviewConfirmed:true,form1583Reference:'SYNTHETIC-FORM',form1583Date:startDate,primaryExpiry:expiry,secondaryExpiry:expiry}});

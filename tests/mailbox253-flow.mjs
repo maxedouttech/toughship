@@ -1,9 +1,10 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
  const context=page.context(),f=context.__mailbox253Fixture,result={passed:0,failed:0,controlledPassed:0,checks:[],errors:[],blocked:[],palettes:[],actualFullApp:true,memoryOnly:true,realStoreTouched:false};context.__mailbox253Result=result;
  const ok=(v,label)=>{if(!v)throw Error(label);result.passed++;result.checks.push(label);};
  await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin===f.origin||u.protocol==='data:')return route.continue();result.blocked.push(u.origin);return route.abort();});page.on('pageerror',e=>result.errors.push(e.message));page.setDefaultTimeout(10000);
  const call=(path,payload)=>page.evaluate(async({path,payload})=>await(await import('/connected.mjs')).api(path,payload,payload===undefined?'GET':'POST'),{path,payload}),stats=()=>call('/api/mailbox253/status'),wall=()=>page.locator('#mw-wall'),door=n=>page.locator('#mw-grid [data-mailbox-id="'+f.info.boxes[n]+'"]');
- async function open(){if(!await page.locator('#station-mailboxes').isVisible())await page.locator('#fast-more-summary').click();await page.locator('#station-mailboxes').click();await wall().waitFor();}
+ async function open(){await counterNav.open(page,'mailboxes');await wall().waitFor();}
  async function back(){await page.getByRole('button',{name:'Back to mailboxes',exact:true}).click();await wall().waitFor();}
  const palette=()=>page.locator('#mw-grid .mw-door').evaluateAll(nodes=>{
   const rgb=s=>(s.match(/[\d.]+/g)||[]).map(Number).slice(0,3),mix=(a,b,t)=>a.map((x,i)=>x*t+b[i]*(1-t)),lum=c=>c.map(n=>{n/=255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4;}).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0),ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};

@@ -5,6 +5,7 @@ import {randomUUID} from 'node:crypto';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {inspectQaToolchain,qaHash,qaPath,requireQa} from './toolchain.mjs';
+import {counterBrowserProbe} from './counter-navigation.mjs';
 import {requireTestStorageScope,testChildEnvironment,testNodeArguments} from '../../lib/test-storage-scope.mjs';
 
 const run=promisify(execFile),extract=stdout=>{const m=stdout.match(/### Result\s*\r?\n([^\r\n]+)/);return m?JSON.parse(m[1]):null;};
@@ -37,7 +38,7 @@ export async function createQaRunner(importUrl,{environment=process.env}={}){
    await current();await mkdir(path.join(runRoot,'tmp'),{recursive:true});await qaPath(sourceRoot,runRelative);await writeFile(config,JSON.stringify({browser:{browserName:'chromium',isolated:false,userDataDir:path.join(runRoot,'profile-'+qaHash(session)),launchOptions:{headless:true,executablePath:snapshot.executable}}}));
    let result;try{
     result=await raw(session,adapted,options);requireQa(!result.stdout.includes('### Error'),'Pinned QA browser did not open.');
-    const probe=await raw(session,['run-code','async page=>({version:page.context().browser().version()})'],options),readback=extract(probe.stdout);requireQa(readback?.version===snapshot.identity.browser.version,'Actual launched QA browser differs from the pinned/explicit executable.');
+    const probe=await raw(session,['run-code',counterBrowserProbe],options),readback=extract(probe.stdout);requireQa(readback?.version===snapshot.identity.browser.version,'Actual launched QA browser differs from the pinned/explicit executable.');
     row.opened=true;row.closed=false;row.browserVersion=readback.version;return result;
    }catch(error){try{const closed=await raw(session,['close'],options);row.closed=!closed.stdout.includes('### Error');if(row.closed)await clean();}catch{}throw error;}
   }

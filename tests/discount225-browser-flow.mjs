@@ -1,4 +1,5 @@
 async page=>{
+ const counterNav = page.context().counterNavigation;
  const ctx=page.context(),f=ctx.__discount225Fixture,checks=[],controlledChecks=[],errors=[],blocked=[],geometry=[];
  if(!f?.memoryOnly||!f.requireStaffIdentity||[4173,4174,4175].includes(f.port))throw Error('Disposable strict-PIN fixture required');
  const ok=(v,label,controlled=false)=>{if(!v)throw Error(label);(controlled?controlledChecks:checks).push(label);},report=()=>({passed:checks.length,controlledPassed:controlledChecks.length,checks,controlledChecks,failed:0,errors,blocked,geometry,memoryOnly:true,actualFullApp:true,realStoreTouched:false});
@@ -9,7 +10,7 @@ async page=>{
  const change=async action=>{const response=page.waitForResponse(r=>new URL(r.url()).pathname.startsWith('/api/register/carts/')&&r.request().method()==='POST');await action();await response;await idle();};
  const discount=async()=>{await page.locator('[data-discount-line]').filter({has:page.locator(':scope')}).first().click();await page.locator('#register-discount-item').waitFor();};
  try{
-  await page.setViewportSize({width:1366,height:900});await page.goto(f.origin+'/');await sign(0);await page.locator('#station-register').click();await page.locator('#register-dialog').waitFor();await idle();
+  await page.setViewportSize({width:1366,height:900});await page.goto(f.origin+'/');await sign(0);await counterNav.open(page,'register');await page.locator('#register-dialog').waitFor();await idle();
   ok(await page.locator('#register-discount-open').isVisible(),'Discount is a visible action beside This sale');ok(await page.locator('#register-discount-open').isDisabled(),'An empty sale does not offer an unusable discount');
   await change(()=>page.locator('.register-product').filter({hasText:f.items[0].name}).click());for(let n=0;n<2;n++)await change(()=>page.getByRole('button',{name:'Increase quantity for '+f.items[0].name,exact:true}).click());{const current=await currentCart();await call('/api/register/carts/'+current.id+'/source',{requestId:crypto.randomUUID(),expectedRevision:current.revision,sourceType:'mail-services',sourceId:f.lockedSourceId});await page.evaluate(async id=>await(await import('/register-ui.mjs')).openRegister({cartId:id}),current.id);await idle();}
   await page.getByText('Add a service or one-time charge',{exact:true}).click();await page.locator('#register-service-name').fill('Synthetic printing service');await page.locator('#register-service-price').fill('1.00');await change(()=>page.getByRole('button',{name:'Add charge',exact:true}).click());
