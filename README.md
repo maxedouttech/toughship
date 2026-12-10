@@ -1,32 +1,54 @@
+<p align="center"><a href="https://toughship.io/"><img src="https://raw.githubusercontent.com/maxedouttech/toughship/main/docs/images/toughship-counter-banner.png" alt="ToughShip — shipping, sales and mailboxes. The register cart beside a packing bench." width="100%"></a></p>
+
 # ToughShip Counter
 
-ToughShip is a Windows 11 counter app for pack-and-ship stores. Staff can price a shipment, take payment for shipping and retail items on one sale, issue a receipt, and manage mailbox rentals and packages awaiting pickup.
+**An open-source Windows register for independent pack-and-ship stores.**
 
-**[Download ToughShip for Windows](https://github.com/maxedouttech/toughship/releases/latest)** · [Set up your store](https://github.com/maxedouttech/toughship/blob/main/docs/SETUP-AND-API-KEYS.md) · [Use the counter](https://github.com/maxedouttech/toughship/blob/main/docs/USER-GUIDE.md)
+A customer brings in two boxes and buys a roll of tape. With ToughShip, your clerk can compare shipping prices, add packing and retail items, take one payment, and give the customer one receipt. The same Windows 11 app keeps track of mailbox renters, prepaid returns, and packages waiting behind the counter.
 
-## Install on Windows 11
+**[See the counter in action](https://toughship.io/demo)**  ·  **[Download for Windows 11](https://github.com/maxedouttech/toughship/releases/latest)**  ·  **[Check your hardware](https://toughship.io/hardware)**
 
-1. Open the download link above. Under **Assets**, choose the **ToughShip-Setup** file ending in **.exe**. The current release is **v1.0.1**, shown inside the app as **build 3.7.1**.
-2. Run the installer and open **ToughShip Counter**. The Windows release includes its own Node.js runtime. The v1.0.1 installer and app launcher are unsigned. The release includes a SHA-256 checksum for each download.
-3. For a new store, choose **Set up our first register**. If this PC is joining a store that already uses ToughShip, choose **This PC joins an existing store** and use the connection file from the main PC. [Windows quick start](docs/Windows-Quick-Start.txt)
+## From the lobby to a shipping label
 
-The illustrated guides above are online. For offline setup instructions, open **docs/Windows-Quick-Start.txt** in the installation folder.
+1. **The customer checks in.** On a lobby tablet, they enter the delivery address and get a ticket number. The clerk opens that ticket with the address already filled in.
+2. **The clerk weighs the boxes.** Add the weight and size of each box, then compare prices with your store’s markup. A connected EasyPost account can return eligible rates and issue labels. Staff can also enter prices from their carrier websites.
+3. **The customer pays once.** Add packing, tape, or other merchandise to the shipping sale. After payment, buy the postage and print a label for each box. If a receipt jams, reopen the sale and print the original receipt again.
 
-For a portable copy, download the **ToughShip-Windows** ZIP from the same release. Extract the whole ZIP to a permanent folder, open the extracted **ShipSimple** folder, and double-click **ToughShip.exe**.
+<p align="center">
+  <a href="https://toughship.io/demo#kiosk-ticket"><img src="https://raw.githubusercontent.com/maxedouttech/toughship/main/docs/images/24-kiosk-ticket.png" width="245" alt="Customer kiosk showing ticket K-2204"></a>
+  <a href="https://toughship.io/demo#kiosk-handoff"><img src="https://raw.githubusercontent.com/maxedouttech/toughship/main/docs/images/25-kiosk-loaded.png" width="465" alt="Clerk’s shipping form with the delivery information from K-2204"></a>
+</p>
 
-## At the counter
+**[Watch a customer check in and follow their ticket to the clerk’s screen →](https://toughship.io/demo#kiosk)**
 
-| To do this | Start here |
+## What else happens at your counter?
+
+| When someone needs to… | What your staff can do |
 | --- | --- |
-| Compare shipping prices and prepare labels | Enter the sender, recipient, and boxes in the shipping screen. Staff can enter prices from carrier websites. Automatic rates and labels through EasyPost require a configured account and eligible services. [EasyPost setup](https://github.com/maxedouttech/toughship/blob/main/docs/EasyPost-Setup.md) |
-| Finish a sale or print another receipt | Use the register for shipping, products, and service charges. Reprint a saved receipt from the completed sale. [Counter guide](https://github.com/maxedouttech/toughship/blob/main/docs/USER-GUIDE.md) |
-| Connect a payment reader, printer, or scale | Set up the equipment for the register that will use it. Test it on that PC before serving customers. [Equipment and account setup](https://github.com/maxedouttech/toughship/blob/main/docs/SETUP-AND-API-KEYS.md) |
-| Find mailbox, backup, or multi-register instructions | [Browse the guides by task](https://github.com/maxedouttech/toughship/blob/main/docs/README.md) |
+| Drop off a prepaid return | Scan each box, print a drop-off receipt, and add any printing or packing fees to the customer’s sale. |
+| Renew a mailbox or collect a package | Find the renter on the mailbox wall, take a renewal payment, or record who collected a held package. |
+| Finish a sale at another register | Open the unpaid sale on another connected PC and pick up where the first clerk stopped. Each register keeps its own drawer and printer. |
+| Close the store | Count each drawer, review the day’s sales, and check the store backup. Store records stay on your PCs. |
 
-![Shipping workspace in the ToughShip Windows app](https://raw.githubusercontent.com/maxedouttech/toughship/main/docs/images/02-ship-counter.png)
+[Explore the register, mailbox wall, and other workspaces](https://toughship.io/demo#workspaces) · [Read the illustrated staff guide](https://github.com/maxedouttech/toughship/blob/main/docs/USER-GUIDE.md)
 
-## Releases and development
+## Try it on your PC
 
-The [release notes](https://github.com/maxedouttech/toughship/releases), [changelog](https://github.com/maxedouttech/toughship/blob/main/CHANGELOG.md), and [build 3.7.1 validation report](https://github.com/maxedouttech/toughship/blob/v1.0.1/docs/Validation-Report-3.7.1.md) cover changes, software checks, and the equipment and live-account checks that remain for the store.
+1. Get **ToughShip-Setup-v1.0.1.exe** from the [latest Windows release](https://github.com/maxedouttech/toughship/releases/latest). It includes the runtime. The app shows **build 3.7.1**.
+2. Open **ToughShip Counter**. Choose **Set up our first register** for a new store, or **This PC joins an existing store** if another register already runs ToughShip.
+3. To try a sale, press **Ctrl+K**, type **practice**, and open **Practice / Training Mode**. When you’re ready to connect your own equipment, follow the [store and equipment setup guide](https://github.com/maxedouttech/toughship/blob/main/docs/SETUP-AND-API-KEYS.md).
 
-For source setup and tests, see [Contributing](https://github.com/maxedouttech/toughship/blob/main/CONTRIBUTING.md). For Windows packaging, see the [release workflow](https://github.com/maxedouttech/toughship/blob/main/scripts/release/README.md). ToughShip uses the [MIT License](LICENSE). Bundled components have their own [third-party notices](THIRD-PARTY-NOTICES.md). Report security concerns through the [security policy](https://github.com/maxedouttech/toughship/blob/main/SECURITY.md).
+ToughShip is open source under the [MIT License](LICENSE). Postage, payment processing, and hardware are separate costs.
+
+<details>
+<summary><strong>Portable ZIP, checksums, and offline instructions</strong></summary>
+
+The release also includes **ToughShip-Windows-v1.0.1.zip**. Extract the entire ZIP to a permanent folder, open **ShipSimple**, and run **ToughShip.exe**. The v1.0.1 installer and launcher are unsigned. Both downloads have a SHA-256 checksum on the release page. The [Windows quick start](docs/Windows-Quick-Start.txt) is included at `docs/Windows-Quick-Start.txt` for offline use.
+
+</details>
+
+## Documentation and development
+
+[All guides](https://github.com/maxedouttech/toughship/blob/main/docs/README.md) · [Release notes](https://github.com/maxedouttech/toughship/releases) · [Changelog](https://github.com/maxedouttech/toughship/blob/main/CHANGELOG.md) · [What was tested in v1.0.1](https://github.com/maxedouttech/toughship/blob/v1.0.1/docs/Validation-Report-3.7.1.md)
+
+[Contributing](https://github.com/maxedouttech/toughship/blob/main/CONTRIBUTING.md) · [Windows packaging](https://github.com/maxedouttech/toughship/blob/main/scripts/release/README.md) · [Third-party notices](THIRD-PARTY-NOTICES.md) · [Security policy](https://github.com/maxedouttech/toughship/blob/main/SECURITY.md)
