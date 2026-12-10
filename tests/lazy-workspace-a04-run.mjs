@@ -5,9 +5,10 @@ import {verifyBrowserSummary} from '../scripts/release/release-proof.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import net from 'node:net';
-const reports=process.argv.includes('--reports');
-const evidenceName=reports?'reports-workspace':'lazy-workspace-a04';
-const flowFile=reports?'tests/reports-workspace-flow.mjs':'tests/lazy-workspace-a04-flow.mjs';
+let evidenceName='lazy-workspace-a04';
+if(process.argv.includes('--reports')) evidenceName='reports-workspace';
+else if(process.argv.includes('--store-tools')) evidenceName='counter-store-tools';
+const flowFile='tests/'+evidenceName+'-flow.mjs';
 const qa=await createQaRunner(import.meta.url),session='lazy-a04-'+randomUUID(),summary={toolchain:qa.evidence,realStoreTouched:false,memoryOnly:true,actualFullApp:true,actualTls:true,performanceAcceptance:false,startedAt:new Date().toISOString()};let fixture,opened=false;
 const cli=async(args,label)=>{let r;try{r=await qa.exec(session,args,{timeout:180000,maxBuffer:16*1024*1024});}catch(error){if(!error.stdout)throw error;r={stdout:error.stdout,stderr:error.stderr||''};}if(label)await writeFile('output/playwright/'+evidenceName+'-'+label+'.log',r.stdout+r.stderr);return r.stdout;};
 try{
