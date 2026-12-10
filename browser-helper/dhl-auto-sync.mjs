@@ -1,3 +1,4 @@
+import {requireCounterTab} from './quote-entry-protocol.mjs';
 import {carrierForUrl} from './rate-parser.mjs';
 import {readDhlPackageDetails} from './dhl-package-import.mjs';
 import {readDhlQuoteDetails} from './dhl-quote-import.mjs';
@@ -8,7 +9,7 @@ export function createDhlAutoSync({requestAt,chromeApi=globalThis.chrome,now=Dat
   const active=new Map(),starting=new Map();
   const names={dhl:'DHL',fedex:'FedEx',ups:'UPS',usps:'USPS'};
   const base='/api/helper/box-sync/';
-  const counterTab=async expected=>{const tabs=await chromeApi.tabs.query({url:'http://127.0.0.1:4173/*'});if(tabs.length!==1||expected!==undefined&&tabs[0].id!==expected)throw Error('Keep the same single ShipSimple counter tab open in this browser. Automatic filling has stopped.');return tabs[0].id;};
+  const counterTab = expectedId => requireCounterTab(chromeApi.tabs, expectedId);
   const isActive=binding=>active.get(binding.carrier)===binding;
   const statusFor=tab=>{const carrier=carrierForUrl(tab?.url),binding=active.get(carrier);return {enabled:!!binding&&binding.tabId===tab.id,available:!!carrier,otherTabActive:!!binding&&binding.tabId!==tab.id,connectedCarriers:[...active.values()].filter(item=>item.expiresAt>now()&&item.includeRates).map(item=>item.carrier),...(binding?.tabId===tab.id?{expiresAt:binding.expiresAt,...(binding.includeRates?{includeRates:true}:{})}:{})};};
   const stop=async binding=>{

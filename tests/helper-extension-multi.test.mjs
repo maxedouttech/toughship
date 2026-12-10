@@ -39,7 +39,7 @@ test('isolated-world functions stay self contained and never click, submit, fetc
 test('background binds only complete grouped fills and passes exact target and coverage to capture',async()=>{
  const snapshot={snapshotId:'mock-group',expiresAt:Date.now()+600000,shipment:{customReturnAddress:true,packages:[{weightLb:'2'},{weightLb:'7'}]}},calls=[],listeners=[];
  const returnWarning='Enter/check store ship-from and customer return address separately on carrier website.';let complete=false;const coverage={packageCount:2,matchedSequenceNumbers:[2]};
- globalThis.chrome={tabs:{query:async query=>query.url?[{id:2}]:[{id:1,url:'https://cns.usps.com/label-manager'}],onRemoved:{addListener(){}}},scripting:{executeScript:async request=>{
+ globalThis.chrome={tabs:{query:async query=>query.url?[{id:2,url:'http://127.0.0.1:4173/'}]:[{id:1,url:'https://cns.usps.com/label-manager'}],onRemoved:{addListener(){}}},scripting:{executeScript:async request=>{
   calls.push(request);
   if(request.world==='MAIN')return [{result:request.args[0]==='/api/helper/package'?snapshot:{message:'Captured'} }];
   return [{result:request.func.name==='fillQuoteFields'?{filled:['Box 2 weight'],complete,coverage,message:'Filled'}:{blocks:['USPS Ground Advantage Final total USD 8.50'],pageUrl:'https://cns.usps.com/label-manager',complete,coverage,message:returnWarning}}];
@@ -58,14 +58,14 @@ test('background binds only complete grouped fills and passes exact target and c
 test('new helper announces separate-sender capability before any carrier fields can be filled',async()=>{
  const listeners=[],requests=[],snapshot={snapshotId:'sender-capability',expiresAt:Date.now()+600000,shipment:{customReturnAddress:true,weightLb:'2'}};
  const originalFetch=globalThis.fetch,originalLocation=globalThis.location;let carrierExecutions=0;
- globalThis.location={origin:'http://127.0.0.1:4173'};
+ globalThis.location=new URL('http://127.0.0.1:4173/');
  globalThis.fetch=async(path,options)=>{
   requests.push({path,options});
   if(path==='/api/session')return new Response(JSON.stringify({csrfToken:'fixture-token'}),{headers:{'Content-Type':'application/json'}});
   if(path==='/api/helper/package?senderSafety=separate-v1')return new Response(JSON.stringify(snapshot),{headers:{'Content-Type':'application/json'}});
   return new Response(JSON.stringify({error:'Reload or update ShipSimple Carrier Helper to version 0.2.1.'}),{status:409,headers:{'Content-Type':'application/json'}});
  };
- globalThis.chrome={tabs:{query:async query=>query.url?[{id:2}]:[{id:1,url:'https://cns.usps.com/label-manager'}],onRemoved:{addListener(){}}},scripting:{executeScript:async request=>{
+ globalThis.chrome={tabs:{query:async query=>query.url?[{id:2,url:'http://127.0.0.1:4173/'}]:[{id:1,url:'https://cns.usps.com/label-manager'}],onRemoved:{addListener(){}}},scripting:{executeScript:async request=>{
   if(request.world==='MAIN')return [{result:await request.func(...request.args)}];
   carrierExecutions++;assert.equal(request.args[0].customReturnAddress,true);
   return [{result:{filled:['Box 1 weight'],complete:true,message:'Enter/check store ship-from and customer return address separately on carrier website.'}}];
@@ -75,6 +75,13 @@ test('new helper announces separate-sender capability before any carrier fields 
   assert.equal((await send({action:'fill'})).ok,true);assert.equal(carrierExecutions,1);
   assert.deepEqual(requests.map(request=>request.path),['/api/session','/api/helper/package?senderSafety=separate-v1']);
   assert.equal(requests[1].options.method,'GET');assert.equal(requests[1].options.body,undefined);
+  // The tab can navigate after the tabs query but before the main-world script starts.
+  globalThis.location = new URL('http://127.0.0.1:4173/customer-display.html');
+  const changedPage = await send({action:'fill'});
+  assert.equal(changedPage.ok, false);
+  assert.match(changedPage.message, /Open the local ToughShip register/);
+  assert.equal(requests.length, 2);
+  assert.equal(carrierExecutions, 1);
  }finally{globalThis.fetch=originalFetch;if(originalLocation===undefined)delete globalThis.location;else globalThis.location=originalLocation;delete globalThis.chrome;}
 });
 

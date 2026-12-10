@@ -66,7 +66,7 @@ test('guided isolated-world functions never click, submit, print, download, fetc
 
 async function workerFixture({value=packet(),failPaid=false,race=false}={}){
   const listeners=[],calls=[];let reads=0;
-  globalThis.chrome={tabs:{query:async query=>query.url?[{id:2}]:[{id:1,url:'https://www.ups.com/ship'}],onRemoved:{addListener(){}}},scripting:{executeScript:async request=>{
+  globalThis.chrome={tabs:{query:async query=>query.url?[{id:2,url:'http://127.0.0.1:4173/'}]:[{id:1,url:'https://www.ups.com/ship'}],onRemoved:{addListener(){}}},scripting:{executeScript:async request=>{
     calls.push(request);
     if(request.world==='MAIN'){
       if(request.args[0].includes('/helper?')){reads++;if(failPaid)throw Error('Confirm customer payment first.');return [{result:{...value,...(race&&reads>1?{revision:2}:{})}}];}

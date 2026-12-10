@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
 const packages=[{weightLb:2.5,weightOz:0,length:10.08,width:5.55,height:5.47},{weightLb:2.5,weightOz:0,length:10.08,width:5.55,height:5.47}];
-async function fixture({carrierUrl='https://mydhl.express.dhl/us/en/home.html#/shipment-type',readError,appTabs=1}={}){
+async function fixture({carrierUrl='https://mydhl.express.dhl/us/en/home.html#/shipment-type',readError,registerUrls=['http://127.0.0.1:4173/']}={}){
   const calls=[],listeners=[];
-  globalThis.chrome={tabs:{query:async query=>query.url?Array.from({length:appTabs},(_,index)=>({id:index+10})):[{id:1,url:carrierUrl}],onRemoved:{addListener(){}}},scripting:{executeScript:async request=>{
+  globalThis.chrome={tabs:{query:async query=>query.url?registerUrls.map((url,index)=>({id:index+10,url})):[{id:1,url:carrierUrl}],onRemoved:{addListener(){}}},scripting:{executeScript:async request=>{
     calls.push(request);
     if(request.world==='ISOLATED')return [{result:readError?{error:readError,packages:[]}:{carrier:'dhl',pageUrl:'https://mydhl.express.dhl/us/en/home.html',packages}}];
     if(request.args[0]==='/api/helper/package')throw Error('No prepared shipment.');
@@ -35,7 +35,29 @@ test('other carriers cannot invoke DHL import and no external data is captured o
 });
 
 test('a single local counter tab is required and import errors do not claim success',async()=>{
-  for(const count of [0,2]){const run=await fixture({appTabs:count});try{const result=await run.send({action:'read-package'});assert.equal(result.ok,false);assert.match(result.message,count===0?/127.0.0.1:4173/:/one ShipSimple counter tab/);assert.equal(run.calls.filter(call=>call.world==='MAIN').length,0);}finally{run.finish();}}
+  const local = 'http://127.0.0.1:4173';
+  const display = local + '/customer-display.html';
+  const kiosk = local + '/kiosk.html';
+  const outside = ['http://localhost:4173/', 'http://127.0.0.1:4215/', 'https://www.ups.com/', undefined];
+  for (const [registerUrls, error] of [
+    [[], /Open the ToughShip register/],
+    [[display, kiosk, ...outside], /Open the ToughShip register/],
+    [[local + '/', display, local + '/index.html'], /one ToughShip register/]
+  ]) {
+    const run = await fixture({registerUrls});
+    try {
+      const result = await run.send({action:'read-package'});
+      assert.equal(result.ok, false);
+      assert.match(result.message, error);
+      assert.equal(run.calls.filter(call => call.world === 'MAIN').length, 0);
+    } finally { run.finish(); }
+  }
+  const run = await fixture({registerUrls:[display, local + '/index.html?release=3.7.1', kiosk, ...outside]});
+  try {
+    assert.equal((await run.send({action:'read-package'})).ok, true);
+    const localCalls = run.calls.filter(call => call.world === 'MAIN');
+    assert.deepEqual(localCalls.map(call => call.target.tabId), [11]);
+  } finally { run.finish(); }
 });
 
 test('DHL measurement reader is self-contained, read-only, bounded and excludes address/credential reads',async()=>{

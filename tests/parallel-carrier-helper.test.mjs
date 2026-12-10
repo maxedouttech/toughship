@@ -13,7 +13,7 @@ const flush=()=>new Promise(resolve=>setTimeout(resolve,25));
 function fixture({protocolVersion=2,comparisonReady=true,delayStart}={}){
   let clock=1000,counterIds=[20],number=0,state={protocolVersion,comparisonReady,draftId:'draft-a',connections:[],lease:null,pending:null};
   const calls=[],scripts=[],onConnect=event(),onUpdated=event(),onRemoved=event();
-  const chromeApi={runtime:{id:'helper',onConnect},tabs:{query:async()=>counterIds.map(id=>({id})),onUpdated,onRemoved},scripting:{executeScript:async request=>{scripts.push(request);return [{documentId:'document-'+request.target.tabId,result:request.args?.[0]?.mode==='watch'?{watching:true}:{packages:boxes}}];}}};
+  const chromeApi={runtime:{id:'helper',onConnect},tabs:{query:async()=>counterIds.map(id=>({id,url:'http://127.0.0.1:4173/'})).concat({id:50,url:'http://127.0.0.1:4173/customer-display.html'}),onUpdated,onRemoved},scripting:{executeScript:async request=>{scripts.push(request);return [{documentId:'document-'+request.target.tabId,result:request.args?.[0]?.mode==='watch'?{watching:true}:{packages:boxes}}];}}};
   const latest=()=>{const last=state.connections.at(-1);state.lease=last?.lease||null;state.pending=last?.pending||null;};
   const requestAt=async(id,path,payload)=>{
     calls.push({id,path,payload});

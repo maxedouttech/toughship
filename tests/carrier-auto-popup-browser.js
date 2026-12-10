@@ -19,13 +19,15 @@ async page=>{
   });
   for(const [carrier,name]of Object.entries({dhl:'DHL Express',fedex:'FedEx',ups:'UPS',usps:'USPS'})){
     await page.goto('http://127.0.0.1:4191/popup.html?testCarrier='+carrier);await page.waitForFunction(()=>!document.getElementById('auto-prices').disabled);
+    assert(await page.locator('#auto-prices').isHidden(),carrier+' legacy price capture stays out of the main workflow');
+    await page.locator('#legacy-summary').click();
     assert((await page.locator('#package-import-heading').textContent()).includes(name),carrier+' popup names its actual carrier');
-    assert((await page.locator('#auto-prices-label').textContent())==='Compare '+name+' prices with our 20% markup',carrier+' price opt-in describes comparison and markup');
+    assert((await page.locator('#auto-prices-label').textContent())==='Include visible '+name+' prices'&&(await page.locator('#auto-price-help').textContent()).includes('saved markup'),carrier+' price opt-in leaves markup to store settings');
     if(carrier==='ups'||carrier==='usps')assert((await page.locator('#auto-price-help').textContent()).includes('still needs a store check'),carrier+' honestly identifies pending signed-in-screen acceptance');
     assert(await page.locator('#read-package').isHidden(),carrier+' fixture hides unsupported manual package import');
     assert(!await page.locator('#auto-prices').isChecked(),carrier+' automatic prices start off');
     assert((await page.locator('#auto-connected').textContent()).includes('(1 of 4)'),carrier+' popup lists another connection without blocking this carrier');
-    assert((await page.locator('#auto-compare-help').textContent()).includes('once in each carrier tab'),carrier+' explains the one-time per-tab permission');
+    assert(await page.locator('#enter-once-carrier').inputValue()===carrier,carrier+' optional access selector initially targets this carrier');
     await page.locator('#auto-prices').check();
     assert(await page.locator('#auto-fill').isChecked()&&await page.evaluate(()=>window.__popupMessages.at(-1).includeRates===true),carrier+' price opt-in connects the current tab');
     assert((await page.locator('#auto-fill-status').textContent()).includes(name),carrier+' running status names the actual carrier');
@@ -40,6 +42,8 @@ async page=>{
     assert((await page.locator('#auto-connected').textContent()).includes('(1 of 4)'),carrier+' stopping current tab leaves the other carrier connected');
   }
   await page.goto('http://127.0.0.1:4191/popup.html?testCarrier=usps&all=yes');await page.waitForFunction(()=>!document.getElementById('auto-prices').disabled);
+  assert((await page.locator('#legacy-summary').innerText()).includes('Manage active USPS connection'),'An existing connection is identified before opening optional controls');
+  await page.locator('#legacy-summary').click();
   assert((await page.locator('#auto-connected').textContent())==='Connected for prices: DHL Express, FedEx, UPS, USPS (4 of 4).','Reopening the helper lists all four active price connections');
   assert(await page.locator('#auto-prices').isChecked()&&(await page.locator('#auto-fill-status').textContent()).includes('every box match'),'Reopened price connection explains common shipment validation');
   await page.setViewportSize({width:390,height:1100});

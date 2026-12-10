@@ -5,8 +5,7 @@ import {websiteWorkflowStatus,checkWebsiteFillPage,fillWebsiteAddressFields,read
 import {readDhlPackageDetails} from './dhl-package-import.mjs';
 import {createDhlAutoSync} from './dhl-auto-sync.mjs';
 import {createQuoteRunner} from './quote-runner.mjs';
-import {isCounterUrl,validQuoteEntryAction,validQuoteRunnerCheck} from './quote-entry-protocol.mjs';
-const APP='http://127.0.0.1:4173';
+import {isCounterUrl,requireCounterTab,validQuoteEntryAction,validQuoteRunnerCheck} from './quote-entry-protocol.mjs';
 const bindings=createTabBindings();
 const websiteBindings=new Map();
 const autoSync=createDhlAutoSync({requestAt:appRequestAt});
@@ -14,7 +13,7 @@ const quoteRunner=createQuoteRunner({requestAt:appRequestAt,autoSync});
 
 // Runs only in the exact local counter's MAIN world. Its CSRF token remains there.
 async function localRequest(path,body){
-  if(location.origin!=='http://127.0.0.1:4173')throw Error('Open the local ShipSimple counter.');
+  if (location.origin !== 'http://127.0.0.1:4173' || !['/', '/index.html'].includes(location.pathname)) throw Error('Open the local ToughShip register.');
   const allowed=['/api/helper/package','/api/helper/capture','/api/helper/box-import'];
   const websiteRead=/^\/api\/website-workflows\/helper\?carrier=(?:dhl|fedex|ups|usps)&capability=website-label-v1$/.test(path)&&body===undefined;
   const websiteCapture=/^\/api\/website-workflows\/[a-zA-Z0-9_-]{1,100}\/capture$/.test(path)&&body!==undefined;
@@ -27,8 +26,18 @@ async function localRequest(path,body){
   const response=await fetch(endpoint,{method:body===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',headers:body===undefined?{}:{'Content-Type':'application/json','X-CSRF-Token':session.csrfToken,'X-ShipSimple-Browser-Release':document.querySelector('meta[name="shipsimple-release"]')?.content||'','X-ShipSimple-Helper-Protocol':'1'},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
   const result=await response.json();if(!response.ok){if(path==='/api/helper/box-import'&&response.status===404)throw Error('Update the local ShipSimple Windows app to version 1.9.0, then reopen it and try copying the DHL boxes again.');throw Error(result.error||'ShipSimple could not confirm this helper action.');}return result;
 }
-async function appRequest(path,body){const tabs=await chrome.tabs.query({url:APP+'/*'});if(!tabs.length)throw Error('Keep ShipSimple open at http://127.0.0.1:4173 in one tab in this browser, then try again.');if(tabs.length!==1)throw Error('Keep one ShipSimple counter tab open so the shipment cannot be confused.');const [result]=await chrome.scripting.executeScript({target:{tabId:tabs[0].id},world:'MAIN',func:localRequest,args:body===undefined?[path]:[path,body]});if(result?.error)throw Error('ShipSimple could not confirm this helper action.');return result.result;}
-async function appRequestAt(tabId,path,body){const tabs=await chrome.tabs.query({url:APP+'/*'});if(tabs.length!==1||tabs[0].id!==tabId)throw Error('Keep the same single ShipSimple counter tab open. Automatic filling has stopped.');const [result]=await chrome.scripting.executeScript({target:{tabId},world:'MAIN',func:localRequest,args:body===undefined?[path]:[path,body]});if(result?.error)throw Error('ShipSimple could not confirm automatic filling.');return result.result;}
+function appRequest(path, body) {
+  return appRequestAt(undefined, path, body);
+}
+async function appRequestAt(expectedId, path, body) {
+  const tabId = await requireCounterTab(chrome.tabs, expectedId);
+  const [result] = await chrome.scripting.executeScript({
+    target: {tabId}, world: 'MAIN', func: localRequest,
+    args: body === undefined ? [path] : [path, body]
+  });
+  if (result?.error) throw Error('ToughShip could not confirm this helper action.');
+  return result.result;
+}
 async function runWebsite(message,tab,carrier){
   const workflow=await appRequest('/api/website-workflows/helper?carrier='+carrier+'&capability=website-label-v1');
   const status=websiteWorkflowStatus(workflow,carrier),binding=websiteBindings.get(tab.id);

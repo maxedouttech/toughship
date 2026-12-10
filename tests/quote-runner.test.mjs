@@ -18,7 +18,7 @@ function fixture({grant=true,grantedOrigins,count=2,unsupported=[],adapterMessag
   const state={protocolVersion:2,comparisonReady:true,draftId,connections:[]};
   const requestAt=async(id,path)=>{calls.push({id,path});assert.equal(id,10);if(path.includes('quote-entry')){await beforePlan?.();if(!valid)throw Error('PRIVATE BACKEND ERROR');return structuredClone(plan);}return structuredClone(state);};
   const autoSync={stop:async tab=>{stops.push(tab.id);return {ok:true};},start:async(tab,options)=>{const carrier=carriers.find(id=>urls[id]===tab.url);starts.push({tab:tab.id,carrier,options});state.connections.push({carrier,lease:{id:carrier},pending:{state:'quote',carrier,packageCount:count}});return {ok:true,autoStatus:{enabled:true}};},receipt:async()=>null};
-  const chromeApi={permissions:{contains:async options=>{assert.ok(options.origins.length>0&&options.origins.every(origin=>ENTER_ONCE_ORIGINS.includes(origin)));permissionChecks.push(options.origins);afterPermission?.({invalidate(){valid=false;}});return permissions&&(!grantedOrigins||options.origins.every(origin=>grantedOrigins.includes(origin)));}},tabs:{onUpdated,onRemoved,query:async query=>{if(typeof query.url==='string')return [...tabs.values()].filter(tab=>tab.id===10);return [...tabs.values()].filter(tab=>query.url.some(pattern=>tab.url.startsWith(pattern.replace('*',''))));},get:async id=>{if(!tabs.has(id))throw Error('closed');return {...tabs.get(id)};},create:async options=>{created.push(options);const id=100+created.length,tab={id,url:options.url,status:'complete'};tabs.set(id,tab);return tab;}},scripting:{executeScript:async request=>{
+  const chromeApi={permissions:{contains:async options=>{assert.ok(options.origins.length>0&&options.origins.every(origin=>ENTER_ONCE_ORIGINS.includes(origin)));permissionChecks.push(options.origins);afterPermission?.({invalidate(){valid=false;}});return permissions&&(!grantedOrigins||options.origins.every(origin=>grantedOrigins.includes(origin)));}},tabs:{onUpdated,onRemoved,query:async query=>{if(typeof query.url==='string')return [...tabs.values()].filter(tab=>tab.url.startsWith(query.url.replace('*','')));return [...tabs.values()].filter(tab=>query.url.some(pattern=>tab.url.startsWith(pattern.replace('*',''))));},get:async id=>{if(!tabs.has(id))throw Error('closed');return {...tabs.get(id)};},create:async options=>{created.push(options);const id=100+created.length,tab={id,url:options.url,status:'complete'};tabs.set(id,tab);return tab;}},scripting:{executeScript:async request=>{
     const tab=tabs.get(request.target.tabId),documentId=tab.documentId||'doc-'+tab.id,carrier=carriers.find(id=>tab.url===urls[id])||carriers.find(id=>safeQuoteUrl(tab.url,id));if(request.target.documentIds)assert.equal(request.target.documentIds[0],documentId,'scripts stay bound to the current exact carrier document');scripts.push({carrier,request,planReads:calls.filter(call=>call.path.includes('quote-entry')).length});await beforeScript?.({carrier,request,invalidate(){valid=false;},onUpdated,tabs});
     if(request.args?.[1]?.phase==='fill'){
       if(carrier==='dhl'&&dhlFillProgress-->0)return [{documentId,result:{state:'progress',stage:'address-details',complete:false}}];
@@ -36,6 +36,25 @@ function fixture({grant=true,grantedOrigins,count=2,unsupported=[],adapterMessag
   return {runner,calls,scripts,stops,starts,created,permissionChecks,tabs,onUpdated,onRemoved,plan,state,filled,submitted,invalidate(){valid=false;},permissions(value){permissions=value;},advance(ms){time+=ms;}};
 }
 const start=(run,carrier)=>run.runner.start({action:'quote-all-start',requestId,planId,draftId,...(carrier?{carrier}:{})},10);
+
+test('automatic quotes require the original register even with customer-facing screens open', async () => {
+  const local = 'http://127.0.0.1:4173';
+  const run = fixture();
+  run.tabs.set(70, {id:70, url:local + '/customer-display.html'});
+  run.tabs.set(71, {id:71, url:local + '/kiosk.html'});
+  assert.equal((await start(run, 'ups')).ok, true);
+  await settle();
+  assert.equal(run.starts.length, 1);
+  for (const extraRegister of [false, true]) {
+    const other = fixture();
+    other.tabs.set(70, {id:70, url:local + '/kiosk.html'});
+    if (extraRegister) other.tabs.set(71, {id:71, url:local + '/index.html'});
+    else other.tabs.delete(10);
+    assert.equal((await start(other, 'ups')).ok, false);
+    assert.equal(other.calls.length, 0);
+    assert.equal(other.scripts.length, 0);
+  }
+});
 
 test('all four quote forms run concurrently for unequal boxes, then strict captures prove copied',async()=>{
   const run=fixture(),started=await start(run);assert.equal(started.ok,true);assert.equal(started.status.phase,'running');await settle();

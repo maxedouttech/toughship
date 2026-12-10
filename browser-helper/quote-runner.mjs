@@ -3,7 +3,7 @@ import {advanceCarrierQuote} from './quote-form-tools.mjs';
 import {advanceDhlQuickQuote} from './dhl-quote-form.mjs';
 import {readDhlQuoteDetails} from './dhl-quote-import.mjs';
 import {readCarrierQuoteDetails} from './carrier-quote-import.mjs';
-import {COUNTER_ORIGIN,ENTER_ONCE_ORIGINS,quoteEntryOrigins,isCounterUrl,publicQuoteEntryStatus} from './quote-entry-protocol.mjs';
+import {ENTER_ONCE_ORIGINS,quoteEntryOrigins,requireCounterTab,publicQuoteEntryStatus} from './quote-entry-protocol.mjs';
 
 const CARRIERS=['dhl','fedex','ups','usps'],NAMES={dhl:'DHL',fedex:'FedEx',ups:'UPS',usps:'USPS'};
 const adapterMessage=(value,fallback)=>{const message=typeof value==='string'?value.normalize('NFKC').trim():'';return message.length>0&&message.length<=240&&!/[\u0000-\u001f\u007f-\u009f<>]/.test(message)?message:fallback;};
@@ -33,7 +33,7 @@ export function createQuoteRunner({requestAt,autoSync,chromeApi=globalThis.chrom
     for(const carrier of current.selectedCarriers)current.states.set(carrier,{state:'stopped',message});
     await Promise.allSettled([...current.bindings.values()].map(binding=>stopBinding(binding,message)));
   };
-  const counter=async expected=>{const tabs=await chromeApi.tabs.query({url:COUNTER_ORIGIN+'/*'});if(tabs.length!==1||tabs[0].id!==expected||tabs[0].url&&!isCounterUrl(tabs[0].url))throw Error('counter');return expected;};
+  const counter = expectedId => requireCounterTab(chromeApi.tabs, expectedId);
   const fetchPlan=async current=>{
     if(run!==current||current.stopped||current.expiresAt<=now())throw Error('stopped');
     await counter(current.counterTabId);

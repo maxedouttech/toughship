@@ -4,6 +4,17 @@ const carrierOrigins=Object.freeze({dhl:Object.freeze(ENTER_ONCE_ORIGINS.slice(0
 export function quoteEntryOrigins(carrier){return carrier===undefined?[...ENTER_ONCE_ORIGINS]:Object.hasOwn(carrierOrigins,carrier)?[...carrierOrigins[carrier]]:[];}
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,plan=/^[a-f0-9]{48}$/;
 export function isCounterUrl(value){try{const url=new URL(value);return url.origin===COUNTER_ORIGIN&&!url.username&&!url.password&&['/','/index.html'].includes(url.pathname);}catch{return false;}}
+export async function requireCounterTab(tabs, expectedId) {
+  const localTabs = await tabs.query({url: COUNTER_ORIGIN + '/*'});
+  const registers = localTabs.filter(tab => isCounterUrl(tab.url));
+  if (!registers.length) throw Error('Open the ToughShip register at ' + COUNTER_ORIGIN + ' in this browser.');
+  if (registers.length > 1) throw Error('Keep one ToughShip register tab open. You can leave the kiosk and customer display open.');
+  const tabId = registers[0].id;
+  if (!Number.isInteger(tabId) || (expectedId !== undefined && expectedId !== tabId)) {
+    throw Error('The original register tab changed. Open the shipment there and try again.');
+  }
+  return tabId;
+}
 export function validQuoteEntryAction(message){
   if(!message||typeof message!=='object'||Array.isArray(message)||!['quote-all-start','quote-all-status','quote-all-stop','quote-all-ping'].includes(message.action)||!uuid.test(message.requestId))return false;
   const scoped=Object.hasOwn(message,'carrier');
