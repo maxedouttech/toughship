@@ -1,5 +1,35 @@
 import {icon} from './counter-icons.mjs';
 import {buildBatchHoldDigest, buildPickupAlertMessage} from './mailbox-notify-core.mjs';
+import {privateViewAllowed, privateViewCurrent, privateViewIdentity} from './private-view-scope.mjs';
+
+const PAGE_SIZE = 100;
+const access = {capability: 'counter'};
+
+export function pickupEmailStatus(dashboard) {
+  const settings = dashboard?.settings;
+  if (typeof settings?.connected !== 'boolean' || typeof settings.sendingEnabled !== 'boolean') {
+    return 'Email status unavailable';
+  }
+  if (!settings.connected) return 'Email not connected';
+  if (!settings.sendingEnabled) return 'Email sending paused';
+  return dashboard.testOnly || settings.testOnly ? 'Email in test mode' : 'Email connected';
+}
+
+export async function pickupAlertPage(api, offset = 0) {
+  const [data, email] = await Promise.all([
+    api('/api/operations/shipment-hub?stageGroup=customer_pickup&limit=' + PAGE_SIZE + '&offset=' + offset, undefined, 'GET'),
+    api('/api/notifications', undefined, 'GET').catch(() => null),
+  ]);
+  if (data?.stageGroup !== 'customer_pickup' || !Array.isArray(data.records) ||
+      data.offset !== offset || !Number.isSafeInteger(data.total) || data.total < 0 ||
+      data.records.some(row => row?.stageGroup !== 'customer_pickup' || !row.inStore)) {
+    throw Error('Could not verify the waiting packages.');
+  }
+  return {
+    records: data.records, offset, total: data.total, hasMore: data.hasMore, email: pickupEmailStatus(email),
+    ...(data.incompleteCustomerPickup ? {incomplete: true} : {})
+  };
+}
 
 const el = (tag, text, cls) => {
   const n = document.createElement(tag);
@@ -41,7 +71,7 @@ export function initPickupAlertsUI({ api, getContext = () => ({}), announce } = 
   const closeBtn = el('button', '×', 'close-button');
   closeBtn.type = 'button';
   closeBtn.setAttribute('aria-label', 'Close pickup alerts');
-  closeBtn.addEventListener('click', () => dialog.close());
+  closeBtn.addEventListener('click', close);
   head.append(titleBox, closeBtn);
 
   const controls = el('div', undefined, 'pa-controls');
@@ -58,29 +88,72 @@ export function initPickupAlertsUI({ api, getContext = () => ({}), announce } = 
   }
   tmplWrap.append(el('span', 'Message template'), tmplSel);
 
-  const digestBtn = el('button', 'Copy daily hold digest', 'secondary-button');
+  const digestBtn = el('button', 'Copy pickup list', 'secondary-button');
   digestBtn.type = 'button';
   digestBtn.id = 'pa-copy-digest';
-  const smtpBtn = el('button', 'Store Email (SMTP)', 'secondary-button');
+  const smtpBtn = el('button', 'Open customer email', 'secondary-button');
   smtpBtn.type = 'button';
   smtpBtn.id = 'pa-open-smtp';
-  smtpBtn.title = 'Open the store’s encrypted SMTP Email Center to send automated pickup emails';
+  smtpBtn.title = 'Choose a saved package and review the email before sending.';
   smtpBtn.addEventListener('click', () => {
-    dialog.close();
-    const trigger = document.getElementById('ca-notifications') || document.getElementById('manager-notifications');
-    if (trigger) trigger.click();
-    else document.dispatchEvent(new CustomEvent('shipsimple:notifications-open', {detail: {kind: 'package'}}));
+    if (!current(view)) return;
+    const trigger = document.getElementById('ca-notifications');
+    if (!trigger || trigger.disabled) {
+      statusLine.textContent = 'Customer email is unavailable for this sign-in.';
+      return;
+    }
+    close();
+    trigger.click();
   });
   controls.append(tmplWrap, digestBtn, smtpBtn);
 
   const statusLine = el('p', '', 'bf-req-line');
+  statusLine.setAttribute('role', 'status');
+  const pages = el('div', undefined, 'pa-controls');
   const listWrap = el('div', undefined, 'bf-results');
 
-  dialog.append(head, controls, statusLine, listWrap);
+  dialog.append(head, controls, statusLine, pages, listWrap);
   document.body.append(dialog);
 
-  let records = [];
-  let smtpConnected = false;
+  let view = null;
+  let expiry;
+  const state = () => getContext()?.state;
+  const current = own => !!own && view === own && dialog.open && document.body.dataset.hubOffline !== 'true' &&
+    privateViewCurrent(state(), own.identity, access);
+
+  function clear() {
+    clearTimeout(expiry);
+    view = null;
+    listWrap.replaceChildren();
+    pages.replaceChildren();
+    statusLine.textContent = '';
+    digestBtn.disabled = true;
+    tmplSel.disabled = true;
+    dialog.removeAttribute('aria-busy');
+  }
+
+  function close() {
+    clear();
+    if (dialog.open) dialog.close();
+  }
+
+  function checkSession() {
+    if (!view) return;
+    if (!current(view)) return close();
+    clearTimeout(expiry);
+    const until = state()?.staff?.current?.expiresAt;
+    if (Number.isFinite(until)) expiry = setTimeout(checkSession, Math.max(1, until - Date.now()));
+  }
+
+  async function copy(own, text, success) {
+    if (!current(own)) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (current(own)) announce?.(success);
+    } catch {
+      if (current(own)) statusLine.textContent = 'Unable to copy. Allow clipboard access or select the text and copy it.';
+    }
+  }
 
   function storeInfo() {
     const settings = getContext()?.state?.settings || {};
@@ -91,11 +164,19 @@ export function initPickupAlertsUI({ api, getContext = () => ({}), announce } = 
   }
 
   function render() {
+    const own = view;
+    if (!current(own) || !own.page) return;
+    const {records, total, offset, hasMore, email, incomplete} = own.page;
     listWrap.replaceChildren();
-    const agedCount = records.filter(r => (Number(r.ageDays) || 0) >= 7).length;
-    statusLine.textContent = records.length
-      ? `${records.length} customer hold${records.length === 1 ? '' : 's'} waiting on shelf · ${agedCount} waiting 7+ days`
-      : 'No customer packages are waiting for pickup right now.';
+    pages.replaceChildren();
+    const range = total > PAGE_SIZE && records.length ? ' · Showing ' + (offset + 1) + '–' + (offset + records.length) : '';
+    const count = incomplete ? 'Partial list. Older holds are not shown here. Check Incoming packages.' :
+      total ? total + (total === 1 ? ' package waiting' : ' packages waiting') : 'No packages waiting for pickup';
+    statusLine.textContent = count + range + ' · ' + email;
+    digestBtn.textContent = offset || hasMore || incomplete ? 'Copy this page' : 'Copy pickup list';
+    digestBtn.disabled = tmplSel.disabled = !records.length;
+    if (offset) pageButton('Previous packages', Math.max(0, offset - PAGE_SIZE));
+    if (hasMore) pageButton('Next packages', offset + PAGE_SIZE);
 
     const info = storeInfo();
     for (const row of records) {
@@ -117,32 +198,21 @@ export function initPickupAlertsUI({ api, getContext = () => ({}), announce } = 
         `${row.packageCount || 1} pkg`,
         row.carrier ? row.carrier.toUpperCase() : '',
         row.shelf ? `Shelf ${row.shelf}` : '',
-        row.ageDays === 0 ? 'Arrived today' : row.ageDays ? `Waiting ${row.ageDays} days` : ''
+        row.ageDays === 0 ? 'Arrived today' : row.ageDays === 1 ? 'Waiting 1 day' : row.ageDays ? `Waiting ${row.ageDays} days` : ''
       ].filter(Boolean).join(' · ');
       left.append(el('strong', row.customerName || 'Customer'), el('small', metaParts, 'bf-sub'));
 
       const btns = el('div', undefined, 'bf-badges');
       const copySms = el('button', 'Copy SMS', 'primary-button bf-use-btn');
       copySms.type = 'button';
-      copySms.addEventListener('click', () => {
-        navigator.clipboard?.writeText(msg.smsText).then(() => {
-          copySms.textContent = 'Copied!';
-          setTimeout(() => { copySms.textContent = 'Copy SMS'; }, 1600);
-          announce?.(`Copied pickup SMS for ${row.customerName}.`);
-        }, () => {});
-      });
+      copySms.addEventListener('click', () => copy(own, msg.smsText, 'Pickup message copied.'));
 
       const mailLink = el('a', 'Email draft', 'secondary-button bf-use-btn');
       mailLink.href = `mailto:?subject=${encodeURIComponent(msg.subject)}&body=${encodeURIComponent(msg.emailBody)}`;
-      const sendSmtpBtn = el('button', smtpConnected ? 'Send via SMTP' : 'Queue SMTP', 'secondary-button bf-use-btn');
-      sendSmtpBtn.type = 'button';
-      sendSmtpBtn.addEventListener('click', () => {
-        dialog.close();
-        document.dispatchEvent(new CustomEvent('shipsimple:notifications-open', {detail: {kind: 'package', query: row.customerName || ''}}));
-        const fallback = document.getElementById('ca-notifications') || document.getElementById('manager-notifications');
-        if (fallback && !document.getElementById('notifications-dialog')?.open) fallback.click();
+      mailLink.addEventListener('click', event => {
+        if (!current(own)) event.preventDefault();
       });
-      btns.append(copySms, sendSmtpBtn, mailLink);
+      btns.append(copySms, mailLink);
       top.append(left, btns);
 
       const preview = el('p', msg.smsText, 'bf-sub');
@@ -153,33 +223,65 @@ export function initPickupAlertsUI({ api, getContext = () => ({}), announce } = 
 
   tmplSel.addEventListener('change', render);
   digestBtn.addEventListener('click', () => {
-    const info = storeInfo();
-    const digest = buildBatchHoldDigest({ records, ...info });
-    navigator.clipboard?.writeText(digest).then(() => {
-      digestBtn.textContent = 'Digest copied!';
-      setTimeout(() => { digestBtn.textContent = 'Copy daily hold digest'; }, 1800);
-      announce?.('Copied daily customer hold digest.');
-    }, () => {});
+    if (!current(view) || !view.page) return;
+    const {records, total, offset, incomplete} = view.page;
+    const prefix = (incomplete ? 'Partial list. Older packages omitted.\n' : '') +
+      (total > records.length ? 'Page ' + (1 + offset / PAGE_SIZE) + ' of ' + Math.ceil(total / PAGE_SIZE) + '\n' : '');
+    void copy(view, prefix + buildBatchHoldDigest({records, ...storeInfo()}), 'Pickup list copied.');
   });
 
-  async function open() {
+  function pageButton(label, offset) {
+    const button = el('button', label, 'secondary-button');
+    button.type = 'button';
+    button.addEventListener('click', () => load(offset));
+    pages.append(button);
+  }
+
+  async function load(offset) {
+    if (!privateViewAllowed(state(), access) || document.body.dataset.hubOffline === 'true') {
+      close();
+      announce?.('Sign in on a connected register to check pickup alerts.');
+      return false;
+    }
+    clear();
+    const own = view = {identity: privateViewIdentity(state())};
     if (!dialog.open) dialog.showModal();
+    checkSession();
+    dialog.scrollTop = 0;
+    dialog.setAttribute('aria-busy', 'true');
     statusLine.textContent = 'Checking waiting customer holds…';
     try {
-      const [data, notifRes] = await Promise.all([
-        api('/api/operations/shipment-hub?stageGroup=customer_pickup&limit=100', undefined, 'GET'),
-        api('/api/notifications/dashboard', undefined, 'GET').catch(() => null),
-      ]);
-      smtpConnected = Boolean(notifRes?.settings?.connected && notifRes?.settings?.sendingEnabled);
-      smtpBtn.textContent = smtpConnected ? 'Store Email: Connected' : 'Configure Store Email (SMTP)';
-      records = Array.isArray(data?.records) ? data.records : [];
+      const page = await pickupAlertPage(api, offset);
+      if (!current(own)) return false;
+      if (!privateViewCurrent(await api('/api/session', undefined, 'GET'), own.identity, access)) {
+        if (own === view) close();
+        return false;
+      }
+      if (!current(own)) return false;
+      own.page = page;
       render();
-    } catch (error) {
-      statusLine.textContent = error.message || 'Could not load customer holds right now.';
+    } catch {
+      if (!current(own)) return false;
+      statusLine.textContent = 'Could not check waiting packages. Check your register connection and try again.';
+      pageButton('Try again', offset);
+      if (offset) pageButton('First page', 0);
+    } finally {
+      if (view === own) dialog.removeAttribute('aria-busy');
     }
     return true;
   }
 
-  instance = { open, close: () => dialog.close(), dialog };
+  function open() {
+    tmplSel.value = 'auto';
+    return load(0);
+  }
+  dialog.addEventListener('close', () => { if (!dialog.open) clear(); });
+  for (const name of ['shipsimple:state', 'shipsimple:manager']) document.addEventListener(name, checkSession);
+  for (const name of ['shipsimple:staff-needed', 'shipsimple:staff-entry']) document.addEventListener(name, close);
+  document.addEventListener('shipsimple:staff', event => {
+    if (view && event.detail && !privateViewCurrent({...state(), staff: event.detail}, view.identity, access)) close();
+    else checkSession();
+  });
+  instance = {open, close, dialog};
   return instance;
 }

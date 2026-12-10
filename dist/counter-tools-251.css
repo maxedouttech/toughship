@@ -42,6 +42,29 @@
     gap: 12px;
     margin-bottom: 12px;
   }
+  #pickup-alerts-dialog .bf-field,
+  #pickup-alerts-dialog select {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #pickup-alerts-dialog .bf-card {
+    padding-block: 14px;
+    border-top: 1px solid var(--ui-border);
+    overflow-wrap: anywhere;
+  }
+  #pickup-alerts-dialog :is(.bf-card-top, .bf-badges) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  #pickup-alerts-dialog .bf-card-top > div:first-child {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  #pickup-alerts-dialog p.bf-sub { margin: 10px 0 0; }
   #box-fitter-dialog::backdrop,
   #quote-sheet-dialog::backdrop {
     background: rgba(15, 23, 42, 0.54);
