@@ -107,13 +107,30 @@ async page => {
     await tab.locator('#ss3-scan-toast').filter({hasText: 'Check Box 1'}).waitFor();
     check((await box()).join(',') === after.join(',') && !await tab.locator('#register-dialog').isVisible(),
       'An invalid box keeps the last measurements and does not fall through to retail');
-    await scan('RETAILITEM');
-    await tab.locator('#register-dialog').waitFor();
+    const sessionPaths = ['/api/unlock', '/api/owner/activity', '/api/staff/sign-in', '/api/staff/sign-out'];
+    const businessWrites = () => writes.filter(path => !sessionPaths.includes(path));
+    check(!businessWrites().length, 'Opening tools and scanning saved boxes made no business writes');
+
+    step = 'Open an empty Register from an unmatched barcode';
+    // A fresh register creates its normal empty cart after the window first appears.
+    // Wait for both the response and the completed sale view before auditing writes.
+    const carts = '/api/register/carts';
+    const [response] = await Promise.all([
+      tab.waitForResponse(reply => new URL(reply.url()).pathname === carts && reply.request().method() === 'POST'),
+      scan('RETAILITEM')
+    ]);
+    const payload = response.request().postDataJSON();
+    const result = await response.json();
+    const cart = result.cart || result;
+    await tab.locator('#register-dialog[open]:not([aria-busy="true"]) .register-item-count').filter({hasText: /^0 items$/}).waitFor();
     check((await tab.locator('#ss3-scan-toast').textContent()).includes('Opening Register for RETAILITEM'),
       'An unmatched code opens Register without claiming it was added');
-    const sessionPaths = ['/api/unlock', '/api/owner/activity', '/api/staff/sign-in', '/api/staff/sign-out'];
-    const otherWrites = writes.filter(path => !sessionPaths.includes(path));
-    check(!otherWrites.length, 'Opening tools and scanning made no business writes ' + otherWrites.join(', '));
+    check(response.ok() && Object.keys(payload).length === 1 && Boolean(payload.requestId) &&
+      cart.status === 'open' && cart.lines.length === 0 && cart.totalCents === 0,
+      'Register created an empty, zero-dollar cart using only a request ID');
+    const otherWrites = businessWrites();
+    check(otherWrites.length === 1 && otherWrites[0] === carts,
+      'The empty cart was the only write outside the session: ' + otherWrites.join(', '));
     check(!errors.length && !blocked.length, 'No page errors or external requests');
     page.context().__lazyA04Result = {checks, passed: checks.length, failed: 0, errors, blocked};
   } catch (error) {
