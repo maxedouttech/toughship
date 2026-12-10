@@ -65,6 +65,22 @@ The app requires Node.js 22 or later. Use the pinned Windows runtime for tests a
 
 The [3.7.0 maintainability review](docs/implementation/Codebase-Review-3.7.0.md) records the changes and how to verify them.
 
+### Checkout and register rules
+
+The [register screen](dist/register-ui.mjs) connects [item browsing](dist/register-sale-products-ui.mjs), [cart lines](dist/register-sale-lines-ui.mjs) and [tender entry](dist/register-tenders-ui.mjs). Route reprints through the existing saved receipt. A calculator can preview an amount without changing a tender or sending a payment.
+
+The [register engine](lib/register.mjs) authorizes, deduplicates and commits each transaction. Calculations for [prices and tax](lib/register-pricing.mjs), [tenders and stock reservations](lib/register-payment-rules.mjs), [refunds](lib/register-refunds.mjs) and [cash drawers](lib/register-drawer.mjs) can be tested without opening a store.
+
+### Adding a protected record
+
+1. Define the path, version, byte limit and validator in the owning feature. For a new single-file business record, register its envelope and validator in [portable records](lib/portable-records.mjs). Keep cross-record consistency checks in [backups](lib/backups.mjs), where the entire snapshot is available.
+2. Use the same family ID and path in [capacity reporting](lib/capacity-registry.mjs). Review its [staff permission and private reply policy](lib/staff-permissions.mjs) and its [register notification and replication rules](lib/business-route-effects.mjs). Data recovery and live change notifications are separate paths.
+3. Add the route to the [record policy test](tests/portable-record-policy.test.mjs). Include an encrypted restore and spare-register test for the new data, including a rejected invalid record. The [claims recovery test](tests/claims-portable.test.mjs) shows these cases.
+
+### Changing a browser workflow
+
+Within the pinned Playwright runner, use `page.context().counterNavigation.open(page, 'register')` to follow the visible navigation and wait for the workspace. For a second register, retain the helper from the original test context and pass the second page. For a controlled test that holds the initial request, pass `{waitForReady: false}` and assert the pending state explicitly. Preserve checks of hidden controls when the test is specifically verifying a permission.
+
 ---
 
 ## Pull Request Checklist

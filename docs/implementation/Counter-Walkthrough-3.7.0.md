@@ -1,4 +1,4 @@
-# Counter walkthrough and remaining refactors
+# Counter walkthrough and refactor verification
 
 December 9, 2026 · ToughShip / ShipSimple · internal version 3.7.0 · local branch `refactor/counter-maintainability`
 
@@ -49,7 +49,7 @@ From the repository root, run these one at a time in PowerShell. Use the bundled
 .\runtime\node.exe scripts\test-safety\launch.mjs tests\lazy-workspace-a04-run.mjs --store-tools
 ```
 
-## What is still worth refactoring
+## Five refactors identified during the walkthrough
 
 The static scan during the walkthrough covered 579 top-level production modules in `dist` and `lib`. Sixteen exceeded 50,000 bytes and 365 contained at least one line of 500 or more characters. Function spans below include nested functions. These measurements help locate review effort. They do not measure correctness.
 
@@ -58,6 +58,30 @@ The static scan during the walkthrough covered 579 top-level production modules 
 3. **Separate register rules from persistence.** [createRegister](../../lib/register.mjs) spans about 4,416 lines. Start with read-only calculations. Keep authorization, retries and saving a sale together until cross-register tests cover each proposed boundary.
 4. **Keep route permissions and record storage rules together.** [createApi](../../lib/api.mjs) spans about 4,060 lines. A new record type should come with a check covering permissions, capacity, backup, restore and replication. The claims defect illustrates what happens when one path is omitted.
 5. **Improve readability in small batches.** Start with [mail services](../../dist/mail-services-ui.mjs) and [retail inventory](../../dist/retail-inventory-ui.mjs). Separate formatting from behavioral changes so reviewers can see the functional differences.
+
+### Changes made after the walkthrough
+
+| Area | Change | What to check when editing it |
+| --- | --- | --- |
+| Browser navigation | Browser tests now open the visible workspace, menu item or command through [one navigation helper](../../scripts/qa/counter-navigation.mjs). It accepts the page for the intended register. | Exercise the second register after a handoff. When an employee change closes a private window, reopen it as the new employee. |
+| Sale screen | The register assembles its product list, sale lines and tender controls from separate views. The cash calculator and the real split payment have distinct amount fields. | Scan several items, take a split payment, switch employees and reprint the saved receipt. Check the original payment count. |
+| Register rules | Price, tax, refund, drawer and tender calculations have their own modules. The register engine still checks the employee and stock when it saves each transaction. | Exercise a repeated checkout request, a rejected refund and a drawer handoff. |
+| Permissions and recovery | The API uses the staff module’s private-response rules. Backups and spare registers use the same [portable record definitions](../../lib/portable-records.mjs) for 20 types of business record. | Restore an encrypted backup, reject a malformed record and compare the spare register’s state. |
+| Mailboxes and inventory | Mailbox rental calculations and inventory import review have named modules. Formatting changes are in a separate commit so the functional changes can be reviewed on their own. | Reopen an older forwarding request. Review changes to an existing item's price or stock before importing it. |
+
+See the [developer guide](../../CONTRIBUTING.md) for the source files and test entry points.
+
+#### End-to-end checks of the refactor
+
+The full Node suite passed 4,202 tests with zero failures, cancellations or skips. The release runner verified that the application, test files and QA tooling stayed identical throughout that run. Release preflight also passed, including syntax checks for 712 production files. Local evidence is in `output/refactor-counter-5-20261209/verified-node.json` and `final-preflight.json` in the same folder.
+
+- The daily counter walkthrough passed 107 checks across shipping, checkout and layout. Five completed receipts identified the signed-in employee. A grouped shipment queued two test labels, and an unrelated unfinished sale remained saved. Browser screenshots covered desktop, large text, dark mode and 200% zoom.
+- Reprinting a 58 mm or 80 mm receipt on another register generated zero write requests. Switching employees preserved the original cashier, amount and payment. The [receipt handoff](../../tests/register-receipt-handoff-browser-flow.mjs) passed 35 checks.
+- The unfinished shipment workflow passed 51 checks, including a lost save response and a destination register with an existing draft. Multi-box checkout passed another 36. Both used isolated register processes.
+- Retail comparisons passed 50 checks and customer history passed 63. The report tests checked privacy after an employee switch, totals, unrelated records and local device settings.
+- Inventory imports passed 41 checks across three paired registers. A barcode kept its leading zeros, the original employee could resume their corrected import after locking, and the other registers kept their own printers and unfinished work.
+- The forwarding test reopened an older request after an employee change. Cancelling the request kept its packages in the store's custody. Scanner input passed 46 checks and employee permissions passed 76.
+- The EasyPost test generated a simulated print job. Square and Stripe used test fixtures. Paper output, drawer movement and live card processing still need a store trial.
 
 ## Before a store trial
 
