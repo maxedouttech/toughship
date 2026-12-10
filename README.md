@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://toughship.io"><strong>Website (toughship.io)</strong></a> ·
   <a href="https://toughship.io/features.html"><strong>All Features</strong></a> ·
-  <a href="https://github.com/maxedouttech/toughship/releases/download/v1.0.0/ToughShip-Setup-v1.0.0.exe"><strong>Download Installer (.exe)</strong></a> ·
+  <a href="https://github.com/maxedouttech/toughship/releases/download/v1.0.1/ToughShip-Setup-v1.0.1.exe"><strong>Download Installer (.exe)</strong></a> ·
   <a href="docs/USER-GUIDE.md"><strong>User Guide</strong></a> ·
   <a href="docs/SETUP-AND-API-KEYS.md"><strong>API Keys Guide</strong></a> ·
   <a href="mailto:max@maxedout.tech"><strong>Contact (max@maxedout.tech)</strong></a>
@@ -20,7 +20,7 @@
 
 ---
 
-> **Local demo build:** `v1.0.1` (build `3.7.1`) · **Published release:** `v1.0.0` (build `3.7.0`) · **Website:** [toughship.io](https://toughship.io) · **License:** [MIT](LICENSE) · **Contact:** [max@maxedout.tech](mailto:max@maxedout.tech) · **Runtime:** Node.js 22+ (bundled signed Windows runtime `v24.22.1`)
+> **Published release:** [v1.0.1](https://github.com/maxedouttech/toughship/releases/tag/v1.0.1) (build `3.7.1`) · **Website:** [toughship.io](https://toughship.io) · **License:** [MIT](LICENSE) · **Contact:** [max@maxedout.tech](mailto:max@maxedout.tech) · **Runtime:** Node.js 22+ (bundled signed Windows runtime `v24.22.1`)
 
 **ToughShip** is free, MIT open-source counter software built for independent pack-and-ship, mailbox, and postal retail stores. It combines multi-carrier shipping, a full retail register (cash, check, split tender, Stripe Terminal, Square Terminal), mailbox rentals & CMRA tracking, notary/shredding/quick services, customer A/R billing, and end-of-day store closing in one fast local application that keeps running even when the internet blips.
 
@@ -86,18 +86,18 @@
 ### Print, Hardware & Windows Deployment
 - **Universal Label, Receipt & Cash Drawer Printing:** Works smoothly with **Zebra** (all ZPL models at 203/300 DPI), **Star Micronics** (TSP100/TSP143 futurePRNT Graphic Mode, TSP143IV/TSP650II/TSP700II/TSP800II/mC-Print/mC-Label/mPOP Star Line & Star Raster), **Epson** (TM-T88/T20/m30/U220 ESC/POS, TM-L90/TM-L100 label+receipt, ColorWorks CW-C4000/C6000/C6500/TM-C3500/C7500), **Rollo**, **DYMO 4XL/5XL**, **Brother QL/TD**, **MUNBYN**, and any physical Windows printer via native Win32 RAW + GDI (`StartDocW`) spooling — supporting `80mm` & `58mm` rolls, auto-detected Star/ESC-POS RJ-11 cash drawer kick, carrier-native 4×6 ZPL & PNG labels, packing bench work slips, invoices, manifests, and Z-Reports.
 - **USB HIDPOS Scales & Auto-Discovered Windows Printers:** Guided **Printers & Equipment** verification and dedicated **Printers & Cash Drawer** routing with live vendor/protocol detection and 1-click test prints.
-- **Native Windows Tray Launcher, Clean Exit & One-Click OTA Updates:** Zero-console Windows launcher (`ToughShip.exe`) with single-instance protection, Win32 Job Object lifecycle guarantees (closing the last ToughShip window cleanly exits both the tray and `node.exe` automatically — with an optional *"Keep running in tray when window closes"* toggle for always-on/multi-register PCs), automatic GitHub Releases update detection, SHA-256 checksum verification, and 1-click silent in-place upgrades via the Inno Setup 6 Windows installer (`ToughShip-Setup-v1.0.0.exe`).
+- **Native Windows Tray Launcher, Clean Exit & One-Click OTA Updates:** Zero-console Windows launcher (`ToughShip.exe`) with single-instance protection, Win32 Job Object lifecycle guarantees (closing the last ToughShip window cleanly exits both the tray and `node.exe` automatically — with an optional *"Keep running in tray when window closes"* toggle for always-on/multi-register PCs), automatic GitHub Releases update detection, SHA-256 checksum verification, and 1-click silent in-place upgrades via the Inno Setup 6 Windows installer.
 
 ---
 
 ## Quick Start
 
 ### Option 1: Install on Windows 11 (Recommended `.exe` Installer)
-1. Download and double-click **`ToughShip-Setup-v1.0.0.exe`** (`27.9 MB`) from [GitHub Releases](https://github.com/maxedouttech/toughship/releases/latest) — no `.cmd` scripts, Node.js installation, or terminal required.
+1. Download and double-click **`ToughShip-Setup-v1.0.1.exe`** from [GitHub Releases](https://github.com/maxedouttech/toughship/releases/latest) — no `.cmd` scripts, Node.js installation, or terminal required.
 2. Follow the Windows Setup Wizard (creates **ToughShip Counter** Start Menu & Desktop icons, optional quiet system-tray startup, and launches `ToughShip.exe` automatically).
 3. ToughShip opens at `http://127.0.0.1:4173/` and walks you through the illustrated **Setup Guide** (store info, owner PIN, staff PINs, tax rules, and optional EasyPost / hardware setup).
 
-> **Prefer a portable ZIP?** Extract **`ToughShip-Windows-v1.0.0.zip`** into a permanent folder (e.g., `C:\ToughShip`) and double-click **`ToughShip.exe`**.  
+> **Prefer a portable ZIP?** Extract **`ToughShip-Windows-v1.0.1.zip`** into a permanent folder (e.g., `C:\ToughShip`), open the extracted **ShipSimple** folder, and double-click **`ToughShip.exe`**.<br />
 > **Closing & 1-Click Updates:** Closing the last ToughShip window exits both the app and its local server cleanly (with an optional system-tray toggle if you want it running in the background). When a new release is published, ToughShip shows an **`↑ Update`** pill at the top to download, verify SHA-256, and install silently in one click without touching your store data. See [App Updates & Clean Exit](docs/App-Updates.md).  
 > **Questions or store onboarding help?** Email **[max@maxedout.tech](mailto:max@maxedout.tech)**.
 

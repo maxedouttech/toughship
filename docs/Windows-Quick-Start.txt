@@ -5,8 +5,9 @@ Built Like a Tank. Easy as a Tap. (MIT Open Source)
 1. Put ToughShip on the PC
    RECOMMENDED: Run ToughShip-Setup-v1.0.1.exe to install ToughShip Counter
    with Desktop & Start Menu icons and optional system-tray startup.
-   PORTABLE ZIP: Extract the whole ShipSimple-Windows-3.7.1.zip into a
-   permanent folder (for example, C:\ToughShip) and double-click ToughShip.exe.
+   PORTABLE ZIP: Extract the entire downloaded ZIP into a
+   permanent folder (for example, C:\ToughShip). Open the extracted ShipSimple folder
+   and double-click ToughShip.exe.
    Use the same Windows account each day. Keep the complete folder; do not run
    from inside the ZIP.
 
