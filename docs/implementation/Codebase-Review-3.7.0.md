@@ -2,7 +2,7 @@
 
 Reviewed GitHub `main` at `5ba7a676`. The app uses internal version 3.7.0 and public release version 1.0.0. Both identifiers are intentional and live in [app-version.mjs](../../lib/app-version.mjs).
 
-All five planned refactors are implemented on the local branch `refactor/counter-maintainability`. They cover receipt reprinting, opening Reports on demand, mailbox backup compatibility, cash-drawer permissions and workflow tests. [Final workflow checks](#final-workflow-checks)
+The local branch `refactor/counter-maintainability` contains two rounds of work. The [December 7 checks](#december-7-workflow-checks) cover receipt reprinting, Reports, mailbox backups, drawer permissions and workflow tests. The [December 9 follow-up](#december-9-follow-up) covers register access, card payments, startup, readability and shared utilities.
 
 ## Where a developer spends the most effort
 
@@ -74,7 +74,7 @@ The dock and Quick Jump use the keyboard handler’s shortcut assignments. **Alt
 
 In an isolated copy, changing receipt and drawer wording still passed. The tests caught a broken keyboard action, a missing printed item, a printed total that was off by one cent, and a cart emptied during transfer. Historical backup fixtures and Windows release files retain their byte-level checks.
 
-## Final workflow checks
+## December 7 workflow checks
 
 On December 7, 2026 the complete Node suite passed all 4,141 tests with zero failures, cancellations or skips. The release runner verified the runtime, source, tests and QA tools across the run. Windows preflight verified the bundled runtime signature and checked 693 JavaScript files. The six Chromium workflows below passed 225 checks.
 
@@ -88,5 +88,39 @@ On December 7, 2026 the complete Node suite passed all 4,141 tests with zero fai
 | Reports | 18 browser checks covered opening Reports from the counter, employee changes and returning from a report. |
 
 These runs used disposable local store records, simulated printers and test payments. They did not use store devices or process live payments.
+
+## December 9 follow-up
+
+This pass started at `d164971`. The [formatting commit](#readability) is separate from the behavior changes so reviewers can inspect permissions and payment recovery without reading a large indentation diff.
+
+| Area | Change and verification |
+| --- | --- |
+| [Register permissions](../../lib/register.mjs) | The 50 operations that used a table of argument positions now follow the existing `moveCash` pattern. Each names its session and declares access at entry. A comparison against the starting revision checked all 50 with a revoked register, 36 write paths with restricted permissions and eight catalog writes without owner access. Rejected requests left the synthetic records unchanged. |
+| [Card payments](../../dist/register-card-payments.mjs) | The controller tracks the original cart, request, amount and employee when a reader reply is delayed. A late failure after a staff switch can no longer clear a pending request. [Tests](../../tests/register-card-payments.test.mjs) also cover a retry after a reload, payment confirmation during cancellation and resuming owner review with staff PINs disabled. |
+| [Counter startup](../../dist/counter-store-tools.mjs) | Shipment reports, printer routing, carrier bills, mailbox renewals and the closing checklist load on demand. The [navigation map](../../dist/counter-navigation.mjs) keeps the 62 Back destinations. The static module graph from `counter.mjs` went from 221 to 220 modules and from 3,005,002 to 2,991,086 source bytes with LF line endings. This measures import scope only. |
+| Shared output and services | [Store dates](../../lib/store-date.mjs) serve 11 modules. Ten report exports use [CSV helpers](../../lib/report-csv.mjs) that protect formula prefixes even after leading whitespace. Three printouts share [HTML escaping](../../dist/print-text.mjs). In [API composition](../../lib/api.mjs), 36 services share a per-instance loader. Shutdown and backup checks can tell which services were started without initializing the rest. |
+
+### Readability
+
+Commit `676660e` expands dense statements and templates. Across `dist/counter.mjs`, `dist/register-ui.mjs`, `lib/api.mjs` and `lib/register.mjs`, the number of lines longer than 300 characters fell from 508 to zero. The formatting pass checked syntax trees and formatting consistency. The register engine still owns the transaction boundaries for stock and payments.
+
+### Counter checks
+
+The [store tools workflow](../../tests/counter-store-tools-flow.mjs) opens tools in reverse order and checks that a delayed load cannot pull a clerk away from shipping. Scanning a saved carton applies its dimensions to Box 1 and preserves the weight. A malformed preset leaves the last measurements intact. An unmatched scan from shipping opens Register. On a fresh register this creates one empty cart with a zero total.
+
+At 1366 × 768, sign-in, a scanned retail item, printer routing and End of Day were checked in light and dark themes. The closing checklist now reports an inactive drawer as **No open shift**. The lowest measured status badge contrast was 6.37:1 in light mode and 7.50:1 in dark mode.
+
+The final Node run passed 4,158 tests with no failures, cancellations or skips. The runner checked that the application, tests and QA tooling stayed unchanged throughout the run. The 12 local Chromium workflows passed 357 checks across this pass. Counts below use one passing run of each workflow.
+
+| Workflows | Checks |
+| --- | ---: |
+| Square, simulated Stripe and disconnected Stripe | 23 + 10 + 10 |
+| Receipt handoff, employee access and purchasing | 35 + 61 + 27 |
+| Unfinished shipments, private shipment reports and mailbox pickup | 51 + 30 + 33 |
+| Reports, workspace recovery and store tools | 18 + 33 + 26 |
+
+An overlapping run returned HTTP 503 once on the background register sync request. The three-register pickup rerun completed without that response. The separate recovery test also passed on repeat. The cause of the transient error was not established.
+
+Windows preflight checked 700 JavaScript files and the bundled runtime signature. For a fresh local ZIP, the archive checksum matched the sidecar and all 1,257 payload files matched the packaging sources by SHA-256. The application itself remains unsigned. Testing used disposable records and simulated devices and payments. The installed counter and demo remained untouched.
 
 For a new contribution, the [developer guide](../../CONTRIBUTING.md) maps a feature to its entry points and shows how to run tests with disposable store data.

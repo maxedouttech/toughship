@@ -37,6 +37,13 @@ The app requires Node.js 22 or later. Use the pinned Windows runtime for tests a
 # Run the full Node suite with the same isolation
 .\runtime\node.exe scripts/test-safety/launch.mjs --test --test-concurrency=4 "tests/*.test.mjs"
 
+# Open tools in different orders, then scan a box preset
+.\runtime\node.exe scripts/test-safety/launch.mjs tests/lazy-workspace-a04-run.mjs --store-tools
+
+# Exercise simulated reader payments without contacting a payment provider
+.\runtime\node.exe scripts/test-safety/launch.mjs tests/square-terminal-browser-run.mjs
+.\runtime\node.exe scripts/test-safety/launch.mjs tests/stripe-demo-register-browser-run.mjs --fixture
+
 # Check the files included in the Windows release
 .\runtime\node.exe scripts/release/preflight-check.mjs
 ```
@@ -45,13 +52,15 @@ The app requires Node.js 22 or later. Use the pinned Windows runtime for tests a
 
 | If you are changing… | Start here |
 | --- | --- |
-| A button, screen or menu | [Counter startup](dist/counter.mjs) connects feature modules in `dist/` to the page. These files are edited directly. For a deferred workspace, follow its [loader](dist/lazy-workspace.mjs) and [employee and register identity checks](dist/private-view-scope.mjs). |
+| A button, screen or menu | [Counter startup](dist/counter.mjs) connects feature modules in `dist/` to the page. Edit these files directly. [Navigation](dist/counter-navigation.mjs) maps shortcuts and Back actions. [Store tools](dist/counter-store-tools.mjs) shows how to use the [workspace loader](dist/lazy-workspace.mjs) and reserve stylesheet order. |
+| An employee permission | Pass the named session to `runRegisterOperation` in the [register engine](lib/register.mjs). Set the read or write scope and declare the permission where the operation begins. Keep [access checks](tests/staff-permissions-r07.test.mjs) for employee changes during a save. |
+| Square or Stripe checkout | The [payment controller](dist/register-card-payments.mjs) owns requests, polling, cancellation and recovery. The [terminal panel](dist/register-square-terminal-ui.mjs) displays them. [Controller tests](tests/register-card-payments.test.mjs) simulate delays, retries, staff switches and owner review. |
 | A register sale, refund or report | [Register HTTP handlers](lib/register-api.mjs) call the [register engine](lib/register.mjs). [Financial queries](lib/financial-queries.mjs) read bounded pages of history. Both report paths use the same [financial reporting rules](lib/register-report.mjs). |
 | A customer copy of a paid sale | [Register receipt display](dist/register-receipt-ui.mjs) presents the saved sale and handles printing on the current PC. [Printer routing](lib/printer-routing.mjs) handles direct receipt-printer jobs. Run the [two-register receipt test](tests/register-receipt-handoff-browser-flow.mjs) with `tests/register217-browser-run.mjs --receipt-handoff` through the test launcher above. |
 | Adding or removing cash from a drawer | Start with `moveCash` in the [register engine](lib/register.mjs). Check the permission, employee and drawer at the time the movement is saved. A retry of the same request must leave one movement on the original register. |
 | Backing up mailbox packages | The [mail services module](lib/mail-services.mjs) defines the record’s path, format, size limit and validator. The [backup service](lib/backups.mjs) checks links to staff, pickup records and register receipts before activating a restore. The [restore tests](tests/mail-pickup-bundle-portable.test.mjs) cover both historical and current records. |
 | A shipping or store operation | Trace the endpoint in [API composition](lib/api.mjs) to its domain module. [The HTTP server](server.mjs) owns the request and station boundary. [Store-wide report handlers](lib/store-reports-api.mjs) show how to recheck access after an asynchronous read. |
-| A downloadable report | Build its rows and validate the data in the owning feature. Use [local file downloads](dist/local-file-download.mjs) to hand the finished file to the browser. The feature owns permission checks and the lifetime of any private preview. |
+| A downloadable report | Build rows in the owning feature, using [store dates](lib/store-date.mjs) and the matching [report CSV layout](lib/report-csv.mjs). Keep accounting exports and reimportable templates separate. Recheck access before handing the file to [local file downloads](dist/local-file-download.mjs). |
 | A Windows package | [Release content](scripts/release/release-content.json) defines what ships. Use the [release workflow](scripts/release/README.md) for package verification and install checks. |
 
 The [3.7.0 maintainability review](docs/implementation/Codebase-Review-3.7.0.md) records the changes and how to verify them.
