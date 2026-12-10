@@ -68,7 +68,9 @@ export function initOperations(){
   const managerChanged=()=>{const unlocked=manager();if(previousManager&&!unlocked){viewGeneration++;document.querySelectorAll('[data-ops-manager]').forEach(element=>element.remove());if(dialog.open&&currentView==='settings')renderSettings();else if(dialog.open&&currentView==='record'){if(recordForView)renderRecord(recordForView);else body.replaceChildren(node('p','Manager access ended. Open the record again to continue.'),button('Back to today',openToday,'text-button'));}}previousManager=unlocked;};
   document.addEventListener('shipsimple:manager',managerChanged);document.addEventListener('shipsimple:state',managerChanged);setInterval(managerChanged,500);
   document.addEventListener('shipsimple:job-saved',async event=>{const jobId=event.detail?.jobId||event.detail?.job?.id;if(!activeIntake||!jobId)return;const intakeId=activeIntake.id,revision=activeRevision;try{const result=await api(`/api/operations/intakes/${intakeId}/link`,{shipmentId:jobId,staff:staff()});if(activeIntake?.id===intakeId&&activeRevision===revision){activeIntake=result.record;updateActive();}announce('Saved shipment connected to this package record and receipt reference.');}catch(error){announce(`Shipment saved. Intake link needs attention: ${error.message}`);}});
-  loadSummary().catch(()=>{});
+  // A PIN screen has no counter access. The records view also loads its own
+  // current summary when opened after sign-in.
+  if(privateViewAllowed(getContext().state,{capability:'counter'}))loadSummary().catch(()=>{});
 }
 function ensure(){if(!initialized)initOperations();if(!initialized){announce('Counter records are available in the local Windows app.');return false;}return true;}
 export async function openToday(){if(!ensure())return;currentView='today';show('Today’s packages');renderList(false);}

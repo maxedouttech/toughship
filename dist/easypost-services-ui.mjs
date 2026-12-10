@@ -1,5 +1,6 @@
 // ToughShip 3.6 EasyPost Shipping Services Manager UI (Add / Remove Services on Prices & Payment)
 import {icon} from './counter-icons.mjs';
+import {privateViewAllowed, privateViewIdentity} from './private-view-scope.mjs';
 import {
   EASYPOST_SERVICE_CARRIERS,
   listServicesForCarrier,
@@ -372,15 +373,30 @@ export function initEasyPostServicesUI({api, getContext, openManager, announce} 
     if (!dialog.open) dialog.showModal();
   }
 
-  mountButtons();
-  void loadEasyPostServices(api).then(cfg => {
-    applyServicesToManualCards(cfg);
-    document.dispatchEvent(new CustomEvent('shipsimple:easypost-services-updated', {detail: cfg}));
-  });
-  document.addEventListener('shipsimple:state', () => {
+  // The initial page may be a PIN screen. Load the store list after sign-in
+  // and ignore replies for a previous employee or superseded configuration.
+  let loadedFor = null;
+  function syncServices() {
     mountButtons();
+    const state = getContext?.()?.state;
+    const identity = state?.register && privateViewAllowed(state, {capability: 'counter'})
+      ? privateViewIdentity(state) : null;
     applyServicesToManualCards(cachedConfig);
-  });
+    if (identity === loadedFor) return;
+    loadedFor = identity;
+    if (!identity) return;
+    const previous = cachedConfig;
+    void api('/api/easypost-services', undefined, 'GET').then(data => {
+      if (loadedFor !== identity || cachedConfig !== previous) return;
+      const cfg = setCachedEasyPostServices(data);
+      applyServicesToManualCards(cfg);
+      document.dispatchEvent(new CustomEvent('shipsimple:easypost-services-updated', {detail: cfg}));
+    }).catch(() => {
+      if (loadedFor === identity) loadedFor = null;
+    });
+  }
+  syncServices();
+  document.addEventListener('shipsimple:state', syncServices);
 
   return {open, close: () => dialog.close(), dialog};
 }

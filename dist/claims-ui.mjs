@@ -106,17 +106,20 @@ export function initClaimsUI({ api, getContext = () => ({}), announce } = {}) {
   const searchInput = el('input');
   searchInput.type = 'search';
   searchInput.id = 'clm-search';
+  searchInput.setAttribute('aria-label', 'Search claims by number, tracking or customer');
   searchInput.placeholder = 'Search claim #, tracking #, customer, or carrier claim #…';
   searchInput.maxLength = 120;
 
   const statusFilter = el('select');
   statusFilter.id = 'clm-status-filter';
+  statusFilter.setAttribute('aria-label', 'Claim status');
   for (const [val, lbl] of [['', 'All statuses'], ['open', 'Open claims only'], ...Object.entries(STATUS_LABELS)]) {
     statusFilter.append(new Option(lbl, val));
   }
 
   const carrierFilter = el('select');
   carrierFilter.id = 'clm-carrier-filter';
+  carrierFilter.setAttribute('aria-label', 'Carrier');
   for (const [val, lbl] of [['', 'All carriers'], ...Object.entries(CARRIER_LABELS)]) {
     carrierFilter.append(new Option(lbl, val));
   }
@@ -458,6 +461,8 @@ export function initClaimsUI({ api, getContext = () => ({}), announce } = {}) {
 
   async function open(options = {}) {
     if (signedOut()) return false;
+    const staff = ctx().staff;
+    exportBtn.hidden = Boolean(staff?.enabled && !staff.ownerUnlocked && !staff.permissions?.includes('reports'));
     const identity = privateViewIdentity(ctx());
     if (view && view.identity !== identity) {
       searchInput.value = '';

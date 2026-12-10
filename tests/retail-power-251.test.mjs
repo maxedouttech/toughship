@@ -6,10 +6,22 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 import {calculateClaimDeadline, createClaimsStore} from '../lib/claims.mjs';
+import {createClaimsApi} from '../lib/claims-api.mjs';
 import {analyzeBoxMetrics, recommendBoxes} from '../dist/box-fitter-core.mjs';
 import {formatQuoteSheetText} from '../dist/quote-sheet-ui.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+test('Claims API honors explicit memory mode and refuses an unconfigured disk store', async () => {
+  const api = createClaimsApi({
+    memory: true,
+    store: {get directory() { throw new Error('Memory mode accessed the disk location'); }}
+  });
+  const engine = await api.getStore();
+  assert.equal(engine.list().total, 0);
+  assert.equal(await api.getStore(), engine);
+  await assert.rejects(createClaimsApi({store: {}}).getStore(), {code: 'STORAGE_DIRECTORY_REQUIRED'});
+});
 
 test('Carrier Claims Manager calculates carrier filing deadlines, persists encrypted claims, updates payouts, and exports formula-safe CSV', async () => {
   const fedexLost = calculateClaimDeadline('fedex', 'lost', '2026-11-01');
@@ -70,11 +82,11 @@ test('Carrier Claims Manager calculates carrier filing deadlines, persists encry
     const onDisk = readFileSync(path.join(tmp, 'claims', 'state.protected.json'), 'utf8');
     assert.ok(!onDisk.includes('1Z999AA10123456784'), 'Tracking number must be encrypted at rest');
 
-    const store2 = await createClaimsStore({
-      directory: path.join(tmp, 'claims'),
+    const store2 = await createClaimsApi({
+      store: {directory: tmp},
       restrictPermissions: false,
       now: () => Date.parse('2026-11-29T18:00:00Z')
-    });
+    }).getStore();
     const listed = store2.list({ status: 'open' });
     assert.equal(listed.total, 1);
     assert.equal(listed.summary.totalPayoutReceivedCents, 18500);

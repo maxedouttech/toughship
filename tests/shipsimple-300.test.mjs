@@ -166,7 +166,7 @@ test('3.0 Built-in node:sqlite WAL Index rebuilds, ranks exact/prefix/substring 
         {id: 'hold-1', boxNumber: '104', recipientName: 'Taylor Brooks', shelf: 'B2', status: 'holding', receivedAt: 5000},
       ],
       claims: [
-        {id: 'clm-1', carrier: 'ups', trackingNumber: '1Z999AA10123456784', customerName: 'Alex Morgan', reason: 'damaged', status: 'filed', updatedAt: 6000},
+        {id: 'clm-1', claimCode: 'CLM-20261130-001', carrierClaimNumber: 'UPS-77881', carrier: 'ups', trackingNumber: '1Z999AA10123456784', customerName: 'Alex Morgan', reason: 'damaged', status: 'filed', updatedAt: 6000},
       ],
     });
     assert.equal(stats.engine, 'node:sqlite');
@@ -176,6 +176,8 @@ test('3.0 Built-in node:sqlite WAL Index rebuilds, ranks exact/prefix/substring 
     const exactTracking = idx.search('1Z999AA10123456784');
     assert.equal(exactTracking.length, 2);
     assert.equal(exactTracking[0].code, '1Z999AA10123456784');
+    assert.equal(idx.search('CLM-20261130-001')[0].id, 'clm-1');
+    assert.equal(idx.search('UPS-77881')[0].id, 'clm-1');
 
     const byName = idx.search('Morgan');
     assert.ok(byName.length >= 2);
