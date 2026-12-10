@@ -47,6 +47,11 @@ test('3.5 Guided End-of-Day Closing Checklist evaluates live store counts and re
   });
   assert.equal(done.readyCount, 5);
   assert.equal(done.allReady, true);
+  // An inactive drawer could be unopened or previously closed. Neither proves a count.
+  const drawer = done.steps.find(step => step.id === 'cash_drawer');
+  assert.doesNotMatch(drawer.detail, /already counted/i);
+  assert.equal(drawer.actionId, 'open-till');
+  assert.equal(evaluateClosingChecklist({tillOpen: null}).steps[2].status, 'manual');
   assert.equal(isSameLocalDay(nowMs - 15 * 60 * 1000, nowMs), true);
   assert.equal(isSameLocalDay(nowMs - 48 * 60 * 60 * 1000, nowMs), false);
 });

@@ -72,13 +72,13 @@ export function evaluateClosingChecklist({
       title: 'Count & Close Cash Drawer Shift',
       iconName: 'cash',
       status: tillOpen === false ? 'ready' : tillOpen === true ? 'attention' : (checkedSet.has('cash_drawer') ? 'ready' : 'manual'),
-      badge: tillOpen === false ? 'Drawer shift closed' : tillOpen === true ? 'Drawer still open' : 'Check drawer',
+      badge: tillOpen === false ? 'No open shift' : tillOpen === true ? 'Drawer still open' : 'Check drawer',
       detail: tillOpen === false
-        ? 'This register’s cash drawer shift is already counted and closed.'
+        ? 'There is no cash drawer shift to close on this register.'
         : tillOpen === true
           ? 'Cash drawer shift is still open. Count bills & coins and record the closing count before locking up.'
           : 'Open the Cash Drawer screen to verify whether a shift count is needed tonight.',
-      actionLabel: 'Count & Close Cash Drawer',
+      actionLabel: tillOpen === false ? 'View Cash Drawer' : 'Count & Close Cash Drawer',
       actionId: 'open-till',
       allowManualCheck: tillOpen === null,
     },

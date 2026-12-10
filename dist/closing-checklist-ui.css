@@ -182,6 +182,19 @@
     color: #075985;
   }
 
+  /* The counter theme gives dialog text a light foreground in dark mode. */
+  html[data-counter-theme="dark"] #closing-checklist-dialog .cc-badge.is-ready {
+    background: #14513f;
+  }
+
+  html[data-counter-theme="dark"] #closing-checklist-dialog .cc-badge.is-attention {
+    background: #714410;
+  }
+
+  html[data-counter-theme="dark"] #closing-checklist-dialog .cc-badge.is-manual {
+    background: #19476e;
+  }
+
   #closing-checklist-dialog .cc-step-actions {
     display: flex;
     align-items: center;
