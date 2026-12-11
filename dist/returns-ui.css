@@ -37,6 +37,15 @@ html[data-counter-theme=dark] #returns-dialog,html[data-counter-theme=dark] .rd-
   body.cs-shell #returns-dialog .rd-network{padding:22px}
  }
  body.cs-shell #returns-dialog[data-compact=true] .rd-grid{grid-template-columns:minmax(0,1fr);gap:0}
+ /* App zoom narrows the dialog before viewport media queries take effect. */
+ html body.counter-station.cs-shell.ss3-fullframe-mode dialog#returns-dialog.rd-dialog[open]{
+  width:calc(100vw / var(--rd-zoom,1))!important;
+  height:calc(100dvh / var(--rd-zoom,1))!important;
+ }
+ body.ss3-fullframe-mode #returns-dialog[data-compact=true] .ss3-dialog-switcher{position:static;flex-wrap:wrap}
+ body.cs-shell #returns-dialog[data-compact=true] .rd-head{position:static;flex-wrap:wrap;gap:12px;padding:16px 20px}
+ body.cs-shell #returns-dialog[data-compact=true] .rd-heading-copy{flex:1 0 100%;max-width:100%}
+ body.cs-shell #returns-dialog[data-compact=true] .rd-head-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 @media screen{html[data-counter-large=true] body.cs-shell #returns-dialog .rd-field{font-size:19px}html[data-counter-large=true] body.cs-shell #returns-dialog :is(.rd-muted,.rd-history-results span){font-size:18px}html[data-counter-large=true] body.cs-shell #returns-dialog :is(.rd-button,.rd-head-actions .rd-button,.rd-boxes .rd-button,.rd-field input,.rd-field select,.rd-body form>input){font-size:20px;min-height:56px}}
