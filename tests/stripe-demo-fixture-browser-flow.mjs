@@ -31,6 +31,12 @@ async page=>{
   const simulate=button('Simulate card payment');
   await simulate.waitFor();
   check(await simulate.isVisible(),'Checkout labels the reader action as a simulation');
+  await text('Cash + Card calculator (estimate only)').click();
+  await control('register-card-calculator-cash').fill('2.00');
+  check((await control('register-dialog').locator('.register-split-helper').innerText()).includes(
+    '$5.77 would remain. No cash has been recorded. Pay by card uses the full $7.77.'
+  ) && !(await control('register-cash-received').inputValue()),
+  'The estimate leaves cash blank and explains the full amount sent to the simulated reader.');
   await simulate.click();
   await settled();
   await control('register-stripe-check').waitFor();

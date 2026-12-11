@@ -4,7 +4,9 @@ import { resolveCatalogIdentifier } from './catalog-identifiers-core.mjs';
 import { refundedQuantity } from './refund-summary-core.mjs';
 import { requestActionApproval } from './action-approval-ui.mjs';
 import { clearReceiptPaper } from './receipt-paper.mjs';
-import { createRegisterReceiptUI, receiptCardProvider } from './register-receipt-ui.mjs';
+import {
+  createRegisterReceiptUI, receiptCardProvider, receiptRefundLabel, receiptTenderLabel,
+} from './register-receipt-ui.mjs';
 import { RECEIPT_MESSAGES, DEFAULT_RECEIPT_MESSAGE } from './message-defaults.mjs';
 import { watchSharedList } from './shared-refresh.mjs';
 import { api, getContext, openManager, refreshConnectedState } from './connected.mjs';
@@ -48,6 +50,7 @@ import { action, el, empty, input, itemName, money, surface } from './register-c
 import { createSaleLines } from './register-sale-lines-ui.mjs';
 import { createSaleProducts } from './register-sale-products-ui.mjs';
 import { createRegisterTenders } from './register-tenders-ui.mjs';
+import { createRegisterRefundRequest, selectedRefundLines } from './register-refund-request.mjs';
 
 const $ = id => document.getElementById(id);
 const requestId = () => crypto.randomUUID();
@@ -67,7 +70,6 @@ let initialized = false,
   displayChannel = null,
   manualSale = null,
   pendingPayment = null,
-  pendingRefund = null,
   pendingTill = null,
   pendingResume = null,
   staffAccess = null,
@@ -623,13 +625,29 @@ const saleEntryBinding = value =>
     value.totalCents,
     value.taxCents,
   ]);
-function captureSaleEntry() {
+function fieldPosition(field) {
+  return { id: field.id, start: field.selectionStart, end: field.selectionEnd };
+}
+function restoreFieldPosition(saved) {
+  if (!saved || !dialog.open) return;
+  const field = $(saved.id);
+  if (!field || field.disabled || !content.contains(field)) return;
+  field.focus({ preventScroll: true });
+  if (Number.isInteger(saved.start)) field.setSelectionRange(saved.start, saved.end);
+}
+function captureSaleEntry(event) {
+  if (event?.type === 'focusout' &&
+      !saleEntryFields.includes(event.target.id) && !event.target.closest('#register-discount-editor')) return;
   if (!dialog?.open || !content?.getClientRects().length) return;
   saleLines.remember(content);
   if (currentView !== 'sale' || !cart || !content?.querySelector('.register-sale-workspace')) return;
   const binding = saleEntryBinding(cart),
     previous = saleEntryDrafts.get(cart.id),
-    kept = previous?.binding === binding ? previous : null;
+    kept = previous?.binding === binding ? previous : null,
+    field = event?.type === 'focusout' ? event.target : document.activeElement;
+  if (event?.type === 'focusout' && !kept) return;
+  if (discountDraft && field?.id && field.closest('#register-discount-editor'))
+    discountDraft.focus = fieldPosition(field);
   saleEntryDrafts.delete(cart.id);
   saleEntryDrafts.set(cart.id, {
     cartId: cart.id,
@@ -652,7 +670,7 @@ function captureSaleEntry() {
         ? $(id).closest('details')?.open === true
         : kept?.details.find(saved => saved.id === id)?.open === true,
     })),
-    focus: saleEntryFields.includes(document.activeElement?.id) ? document.activeElement.id : null,
+    focus: saleEntryFields.includes(field?.id) ? fieldPosition(field) : kept?.focus,
     scroll: dialog.scrollTop,
     paneScrolls: Object.fromEntries(
       ['.register-checkout', '.register-add-column'].map(selector => [
@@ -684,7 +702,15 @@ function restoreSaleEntry() {
     const pane = content.querySelector(selector);
     if (pane) pane.scrollTop = scroll;
   }
-  if (draft.focus && dialog.open) $(draft.focus)?.focus({ preventScroll: true });
+  restoreFieldPosition(draft.focus);
+}
+function focusProductSearch() {
+  if (
+    currentView !== 'sale' || !paymentViewCurrent(registerStaffBinding()) ||
+    pendingPayment || cardPayments.locked(cart) || discountDraft ||
+    (document.activeElement !== document.body && document.activeElement !== dialog)
+  ) return;
+  $('register-search')?.focus({ preventScroll: true });
 }
 export function setRegisterCartPreference(reader) {
   preferredCartId = typeof reader === 'function' ? reader : null;
@@ -1116,6 +1142,7 @@ async function approvedFinancial(path, own, action, sourceId, lineId, payload) {
   } catch (error) {
     if (error.code !== 'REGISTER_APPROVAL_REQUIRED') throw error;
     const { approvalId: ignored, ...actionPayload } = body;
+    own.awaitingApproval = true;
     own.approvalId = await requestActionApproval({
       api,
       getContext,
@@ -1124,50 +1151,21 @@ async function approvedFinancial(path, own, action, sourceId, lineId, payload) {
       lineId,
       actionPayload,
     });
+    own.awaitingApproval = false;
     return api(path, { ...actionPayload, approvalId: own.approvalId });
   }
 }
-async function saveRefund(record, payload) {
-  const saleId = record.id || record.saleId,
-    fingerprint = JSON.stringify({ saleId, ...payload }),
-    binding = registerStaffBinding();
-  if (pendingRefund && pendingRefund.fingerprint !== fingerprint)
-    throw new Error('Check the earlier refund in Saved sales before changing its items or amount.');
-  pendingRefund ??= { saleId, fingerprint, requestId: requestId() };
-  const own = pendingRefund,
-    current = () => pendingRefund === own && paymentViewCurrent(binding);
-  try {
-    const result = await approvedFinancial(
-      `/api/register/sales/${encodeURIComponent(saleId)}/refunds`,
-      own,
-      'refund',
-      saleId,
-      null,
-      payload
-    );
-    if (!current())
-      throw Error(
-        'The employee changed. The original refund must be checked in Saved sales before money is returned.'
-      );
-    pendingRefund = null;
-    return result;
-  } catch (error) {
-    if (!current()) throw error;
-    try {
-      const response = await api(
-          `/api/register/sales/${encodeURIComponent(saleId)}/refund-request/${encodeURIComponent(own.requestId)}`,
-          undefined,
-          'GET'
-        ),
-        known = response.refund;
-      if (known && current()) {
-        pendingRefund = null;
-        return known;
-      }
-    } catch {}
-    throw error;
-  }
-}
+const refundRequest = createRegisterRefundRequest({
+  requestId,
+  submit: (own, payload) => approvedFinancial(
+    `/api/register/sales/${encodeURIComponent(own.saleId)}/refunds`,
+    own, 'refund', own.saleId, null, payload
+  ),
+  read: async (saleId, id) => (await api(
+    `/api/register/sales/${encodeURIComponent(saleId)}/refund-request/${encodeURIComponent(id)}`,
+    undefined, 'GET'
+  )).refund,
+});
 async function mutate(route, payload) {
   if (cardPayments.locked(cart)) throw Error('Finish checking the card payment before changing this sale.');
   const result = await api(`/api/register/carts/${encodeURIComponent(cart.id)}/${route}`, {
@@ -1198,7 +1196,8 @@ async function nextSale({ returnTo } = {}) {
   pendingContext = returnTo === 'returns' ? { returnTo } : null;
   paidCallback = null;
   paidCallbackContext = null;
-  return newCart();
+  await newCart();
+  focusProductSearch();
 }
 async function returnToCurrentSale(previousContext, current = () => true) {
   if (!current()) return;
@@ -1360,6 +1359,7 @@ function showContent(node) {
         settings: 'Choose approved tax rates, payment options and receipt wording.',
         till: 'Start or count the cash in this register’s drawer.',
         drafts: 'Unfinished sales stay saved. Choose where to continue.',
+        history: 'Find a paid receipt, reprint it or review a refund.',
         moved: 'This saved sale is now at another register.',
         receipt: 'View the saved payment and customer receipt.',
       }[currentView] || 'Add items, check the total, then take payment.';
@@ -2494,14 +2494,7 @@ function watchSaleReview(right, checkout) {
 
 function restoreDiscountFocus(discountFocus) {
   if (discountFocus?.id && discountDraft)
-    queueMicrotask(() => {
-      const field = $(discountFocus.id);
-      if (field && !field.disabled) {
-        field.focus({ preventScroll: true });
-        if (typeof field.setSelectionRange === 'function' && Number.isInteger(discountFocus.start))
-          field.setSelectionRange(discountFocus.start, discountFocus.end);
-      }
-    });
+    queueMicrotask(() => restoreFieldPosition(discountFocus));
 }
 
 function renderSale(previousContext) {
@@ -2509,12 +2502,8 @@ function renderSale(previousContext) {
   cardPayments.reconcile(cart);
   const discountFocus =
     discountDraft && document.activeElement?.closest?.('#register-discount-editor')
-      ? {
-          id: document.activeElement.id,
-          start: document.activeElement.selectionStart,
-          end: document.activeElement.selectionEnd,
-        }
-      : null;
+      ? fieldPosition(document.activeElement)
+      : discountDraft?.focus;
   currentView = 'sale';
   if (!cart) return;
   if (cart.canClaim || (state.station?.sharedStore && !cart.stationId)) {
@@ -2561,7 +2550,9 @@ function renderSale(previousContext) {
   cardPayments.schedule();
 }
 
-const savedReceipts = createRegisterReceiptUI({ el, action, money, itemName, summary, api, notice });
+const savedReceipts = createRegisterReceiptUI({
+  el, action, money, itemName, summary, api, notice, onRefundPage: refundRequest.receiptOpened,
+});
 
 function receiptViewGuard(visible) {
   const binding = registerStaffBinding();
@@ -2747,11 +2738,6 @@ function showRefundConfirmation(saved, refundProvider) {
 }
 
 function appendReceiptRefund(box, record, current) {
-  if (
-    pendingRefund?.saleId === (record.id || record.saleId) &&
-    record.refunds?.some(saved => saved.requestId === pendingRefund.requestId)
-  )
-    pendingRefund = null;
   const refundable = (record.lines || []).some(line => line.quantity > refundedQuantity(record, line.id));
   if (hasFinancialPermission('refunds') && !refundable)
     box.append(
@@ -2781,7 +2767,7 @@ function appendReceiptRefund(box, record, current) {
       item.field.max = String(remaining);
       item.field.step = '1';
       refund.append(item.wrap);
-      fields.push({ id: line.id, input: item.field });
+      fields.push({ id: line.id, input: item.field, remaining });
     }
     const restockLabel = el('label', undefined, 'checkbox-label'),
       restock = el('input');
@@ -2853,17 +2839,15 @@ function appendReceiptRefund(box, record, current) {
         () =>
           run(async () => {
             if (!refundViewCurrent()) return;
-            const lines = fields
-              .map(({ id, input }) => ({ lineId: id, quantity: Number(input.value) }))
-              .filter(line => line.quantity > 0);
+            const lines = selectedRefundLines(fields);
             if (!lines.length || !note.field.value.trim())
               throw new Error('Choose an available item quantity and enter the refund reason.');
-            const saved = await saveRefund(record, {
+            const saved = await refundRequest.save(record, {
               lines,
               reason: note.field.value.trim(),
               restock: restock.checked,
               method: cardRefund ? 'card' : 'cash',
-            });
+            }, refundViewCurrent);
             if (!refundViewCurrent()) return;
             if (cardRefund && saved.status) renderPending(saved);
             else showCompleted(saved);
@@ -2910,22 +2894,26 @@ function renderReceipt(record, previousContext) {
   showContent(box);
 }
 
-async function showSales(query = '') {
-  currentView = 'history';
-  const anchor = content.firstElementChild,
-    current = receiptViewGuard(() => currentView === 'history' && content.firstElementChild === anchor);
-  let result;
-  try {
-    result = await api(
-      '/api/register/sales' + (query ? '?query=' + encodeURIComponent(query) : ''),
-      undefined,
-      'GET'
-    );
-  } catch (error) {
-    if (current()) throw error;
-    return;
-  }
+// Keep the visible sale and scanner active until a replacement list is ready.
+async function readRegisterList(path) {
+  const anchor = content.firstElementChild, view = currentView;
+  const current = receiptViewGuard(() => currentView === view && content.firstElementChild === anchor);
   if (!current()) return;
+  try {
+    const result = await api(path, undefined, 'GET');
+    return current() ? result : null;
+  } catch (error) {
+    if (!current()) return;
+    if (view === 'sale') focusProductSearch();
+    if (view === 'opening-list') anchor.textContent = 'The list could not be opened. Close Register and try again.';
+    throw error;
+  }
+}
+async function showSales(query = '') {
+  const result = await readRegisterList(
+    '/api/register/sales?compact=1' + (query ? '&query=' + encodeURIComponent(query) : '')
+  );
+  if (!result) return;
   const box = surface('Saved sales');
   const visible = receiptViewGuard(() => box.isConnected && currentView === 'history');
   const search = el('form', undefined, 'register-barcode');
@@ -2955,14 +2943,12 @@ async function showSales(query = '') {
   const list = el('div', undefined, 'register-sales-list');
   for (const sale of result.sales || []) {
     const row = el('div', undefined, 'register-sale-row'),
-      description = el('div');
-    description.append(
-      el('strong', (sale.receiptNumber || sale.id) + ' · ' + money(sale.totalCents)),
-      el(
-        'small',
-        new Date(sale.createdAt).toLocaleString() + (sale.stationName ? ' · ' + sale.stationName : '')
-      )
-    );
+      description = el('div'),
+      tender = receiptTenderLabel(sale),
+      refund = receiptRefundLabel(sale, money);
+    description.append(el('strong', [sale.receiptNumber || sale.id, money(sale.totalCents), tender].filter(Boolean).join(' · ')));
+    if (refund) description.append(el('strong', refund, 'register-refund-status'));
+    description.append(el('small', [new Date(sale.createdAt).toLocaleString(), sale.stationName].filter(Boolean).join(' · ')));
     row.append(
       description,
       action('Open receipt', () => run(() => openSavedReceipt(sale.id, visible)))
@@ -2977,12 +2963,13 @@ async function showSales(query = '') {
       if (visible()) run(() => returnToCurrentSale(undefined, visible));
     })
   );
+  currentView = 'history';
   showContent(box);
 }
 async function showDrafts() {
-  currentView = 'drafts';
-  const result = await api('/api/register/handoffs', undefined, 'GET'),
-    box = surface('Unfinished sales'),
+  const result = await readRegisterList('/api/register/handoffs');
+  if (!result) return;
+  const box = surface('Unfinished sales'),
     drafts = (result.carts || []).filter(value => value.lines?.length);
   box.id = 'register-unfinished-sales';
   const intro = el('div', undefined, 'register-drafts-intro'),
@@ -3090,6 +3077,7 @@ async function showDrafts() {
     action('Start a new sale', () => run(nextSale))
   );
   box.append(navigation);
+  currentView = 'drafts';
   showContent(box);
 }
 
@@ -3170,6 +3158,7 @@ async function saveTill(operation, payload) {
         'The employee changed. Check the original saved cash drawer action before moving cash again.'
       );
     pendingTill = null;
+    document.dispatchEvent(new CustomEvent('shipsimple:till-changed'));
     return result;
   } catch (error) {
     if (!current()) throw error;
@@ -3182,6 +3171,7 @@ async function saveTill(operation, payload) {
         collection = { open: 'tillShifts', close: 'tillClosures', movements: 'cashMovements' }[operation];
       if (current() && saved.collection === collection && saved.record?.requestId === own.requestId) {
         pendingTill = null;
+        document.dispatchEvent(new CustomEvent('shipsimple:till-changed'));
         return saved.record;
       }
     } catch {}
@@ -3965,7 +3955,7 @@ export function initRegisterUI({ onInitialSetup } = {}) {
     staffActions.append(button);
   }
   heading.insertBefore(staffActions, heading.lastChild);
-  for (const event of ['input', 'change']) content.addEventListener(event, captureSaleEntry);
+  for (const event of ['input', 'change', 'focusout']) content.addEventListener(event, captureSaleEntry);
   content.addEventListener('toggle', captureSaleEntry, true);
   document.addEventListener('shipsimple:suspend-task', event => {
     if (event.detail?.dialogId !== 'register-dialog' || !dialog.open) return;
@@ -4217,17 +4207,18 @@ export async function openRegister(options = {}) {
       }[options.returnTo] || 'Close';
     closeButton.setAttribute('aria-label', closeButton.textContent);
   }
-  if (
+  const saleEntry =
     !options.cartId &&
     !options.saleId &&
     !options.newSale &&
     !options.settings &&
     !options.till &&
     !options.drafts &&
+    !options.history &&
     !options.shipmentId &&
     !options.manualShipping &&
-    !options.sourceId
-  ) {
+    !options.sourceId;
+  if (saleEntry) {
     const preferred = preferredCartId?.(),
       selected =
         cardPayments.pendingCartId ||
@@ -4249,19 +4240,22 @@ export async function openRegister(options = {}) {
   paidCallback = !options.saleId && typeof options.onPaid === 'function' ? options.onPaid : null;
   paidCallbackContext = paidCallback ? callbackPaymentContext(options) : null;
   if (options.saleId) currentView = 'opening-receipt';
+  if (options.history || options.drafts) currentView = 'opening-list';
   const opening = empty('Opening the register…');
   content.replaceChildren(opening);
   showRegisterDialog();
-  const receiptOpening = options.saleId
+  const privateOpening = options.saleId || options.history || options.drafts
     ? receiptViewGuard(() => opening.isConnected && pendingContext === options)
     : null;
   await run(async () => {
     await load();
     armManagerExpiry();
+    if (privateOpening && !privateOpening()) return;
     if (options.saleId) {
-      if (await openSavedReceipt(options.saleId, receiptOpening, options, previousContext)) publishDisplay();
+      if (await openSavedReceipt(options.saleId, privateOpening, options, previousContext)) publishDisplay();
       return;
     }
+    if (options.history) return showSales();
     if (options.sources) {
       const current = () => pendingContext === options && dialog.open && paymentViewCurrent(groupBinding),
         check = () => {
@@ -4505,6 +4499,7 @@ export async function openRegister(options = {}) {
     renderSale(previousContext);
     publishDisplay();
   });
+  if (saleEntry) focusProductSearch();
 }
 export function getActiveRegisterCartId() {
   const s = getContext().state,

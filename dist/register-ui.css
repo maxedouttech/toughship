@@ -130,6 +130,7 @@
   #register-dialog .register-card-unavailable{background:var(--ui-soft,#edf3f1);color:var(--ui-muted,#536974);font-size:13px;line-height:1.5;margin:18px 0 0;padding:12px 14px;border:1px solid var(--ui-border,#c7d6d2)}
   #register-dialog .register-context-note{font-size:15px;line-height:1.5;background:var(--ui-soft,#edf3f1);color:var(--ui-text,#223746);border-color:var(--ui-border,#c7d6d2)}
   #register-dialog .register-empty,#register-dialog .register-sale-row small{color:var(--ui-muted,#536974)}
+  #register-dialog .register-sales-list .register-refund-status{display:block;margin-top:4px}
   #register-dialog .register-drafts-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding:0 0 20px;margin-bottom:4px}
   #register-dialog .register-drafts-intro p{margin:0 0 7px;line-height:1.5;color:var(--ui-muted,#536974)}
   #register-dialog .register-drafts-lead{font-size:18px;font-weight:750;color:var(--ui-text,#223746)!important}
@@ -250,7 +251,7 @@ html[data-counter-theme=dark] .register-dialog .register-discount-editor{backgro
  #register-dialog .register-drawer-status{padding:12px 15px;margin:14px 0;border-radius:12px;background:var(--ui-raised);box-shadow:none}
  #register-dialog .register-drawer-status strong{font-size:15px;margin:0 0 3px}
  #register-dialog .register-drawer-status span{font-size:12px;line-height:1.4}
- #register-dialog .register-drawer-status>button{font-size:13px;min-height:42px;padding:8px 11px;max-width:190px}
+ #register-dialog .register-drawer-status>button{font-size:13px;min-height:42px;padding:8px 11px;max-width:100%;flex-shrink:0}
  #register-dialog .register-add-column>.register-surface:not(.register-add-items)>h3{font-size:17px;color:var(--ui-text)}
  #register-dialog .register-add-column>.register-surface:not(.register-add-items) summary{font-size:15px}
  #register-dialog .register-more-tools{margin:14px 0 0;padding:10px 0 0;border-top:1px solid var(--ui-border)}
@@ -272,7 +273,7 @@ html[data-counter-theme=dark] .register-dialog .register-discount-editor{backgro
  #register-dialog .register-cash-entry>button{flex:none;min-height:52px;padding:10px 13px;font-size:14px;white-space:nowrap}
  #register-dialog .register-cash input{font-size:23px;font-weight:700;min-height:54px}
  #register-dialog .register-cash .register-change{margin:0 0 12px;font-size:17px}
- #register-dialog .register-quick-bills{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 12px}
+ #register-dialog .register-quick-bills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
  #register-dialog .register-quick-bill{min-height:44px;padding:8px 4px;font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}
  #register-dialog .register-qty-input{width:56px;min-height:44px;padding:6px 4px;text-align:center;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;border:1px solid var(--ui-border);border-radius:8px;background:var(--ui-surface);color:var(--ui-text)}
  #register-dialog #register-pay-cash{font-size:19px;min-height:55px;border-radius:11px;font-weight:800;box-shadow:0 3px 0 #123d3333}
