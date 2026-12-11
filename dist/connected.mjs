@@ -42,7 +42,15 @@ async function api(path,payload,method='POST',options={}){
   const {response,body}=await requestLocalJson(()=>fetch(path,{method,credentials:'same-origin',cache:'no-store',headers:payload!==undefined?{'Content-Type':'application/json','X-CSRF-Token':state?.csrfToken||''}:{},body:payload!==undefined?JSON.stringify(payload):undefined,signal:options.signal?AbortSignal.any([options.signal,AbortSignal.timeout(Math.min(options.timeoutMs||45000,path.startsWith('/api/backups/')?600000:120000))]):AbortSignal.timeout(Math.min(options.timeoutMs||45000,path.startsWith('/api/backups/')?600000:120000))}),{mutating:!['GET','HEAD'].includes(method),signal:options.signal});
   const fullSessionReply=body.app==='shipsimple'||/^\/api\/(session|setup|settings|unlock|lock|providers\/easypost|carriers\/(fedex|ups|dhl|usps))$/.test(path);
   if(fullSessionReply&&!counterReplyScopeCurrent(replyScope,state))throw counterReplyScopeError({mutating});
-  if(!response.ok){if(counterReplyScopeCurrent(replyScope,state,'owner')&&[401,403].includes(response.status)&&(body.code==='manager_locked'||/_OWNER_REQUIRED$/.test(body.code||'')))revokeOwnerAccess();const error=new Error(body.error||'ToughShip could not complete this action.');error.fields=body.fields;error.code=body.code;error.status=response.status;if(body.code==='REGISTER_CART_OTHER_STATION')for(const key of ['cartId','stationId','stationName','expectedRevision'])error[key]=body[key];if(['STAFF_SIGN_IN_REQUIRED','STAFF_SETUP_REQUIRED'].includes(error.code))queueMicrotask(()=>{if(counterReplyScopeCurrent(replyScope,state,'staff'))document.dispatchEvent(new CustomEvent('shipsimple:staff-needed'));});throw error;}
+  if(!response.ok){
+    if(counterReplyScopeCurrent(replyScope,state,'owner')&&[401,403].includes(response.status)&&(body.code==='manager_locked'||/_OWNER_REQUIRED$/.test(body.code||'')))revokeOwnerAccess();
+    const error=new Error(body.error||'ToughShip could not complete this action.');
+    error.fields=body.fields;error.code=body.code;error.status=response.status;
+    if(body.code==='REGISTER_CART_OTHER_STATION')for(const key of ['cartId','stationId','stationName','expectedRevision'])error[key]=body[key];
+    if(body.code==='REGISTER_SHIPPING_PAYMENT_REVIEW')error.shipmentId=body.shipmentId;
+    if(['STAFF_SIGN_IN_REQUIRED','STAFF_SETUP_REQUIRED'].includes(error.code))queueMicrotask(()=>{if(counterReplyScopeCurrent(replyScope,state,'staff'))document.dispatchEvent(new CustomEvent('shipsimple:staff-needed'));});
+    throw error;
+  }
   if(fullSessionReply)requireCounterSession(body,{mutating});
   const staffId=response.headers.get('X-ShipSimple-Staff'),expiresAt=Number(response.headers.get('X-ShipSimple-Staff-Until'));
   if(counterReplyScopeCurrent(replyScope,state,'staff')&&staffId&&state?.staff?.current?.id===staffId&&Number.isSafeInteger(expiresAt)&&expiresAt>state.staff.current.expiresAt){state.staff.current.expiresAt=expiresAt;document.dispatchEvent(new CustomEvent('shipsimple:staff-activity',{detail:{staffId,expiresAt}}));}
@@ -202,11 +210,13 @@ function renderSelected(){
 
 function automaticReady(){if(shipmentDraftReviewRequired||!state||!automatic||document.querySelector('dialog[open]'))return false;let today;try{const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:state.settings.origin?.timeZone||'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(part=>[part.type,part.value]));today=`${parts.year}-${parts.month}-${parts.day}`;}catch{return false;}return automaticShipmentReady(shipmentPayload(),state,{addressReviewRequired:deliveryAddressNeedsReview()||Object.keys(addressUnitReviewErrors()).length>0,today});}
 function pollPause(signal){return new Promise((resolve,reject)=>{const stop=()=>{clearTimeout(timer);reject(signal.reason||new DOMException('Aborted','AbortError'));},timer=setTimeout(()=>{signal.removeEventListener('abort',stop);resolve();},350);if(signal.aborted)stop();else signal.addEventListener('abort',stop,{once:true});});}
-async function findRates({quiet=false}={}){
+async function findRates({quiet=false,retry=false}={}){
   if(!state||!automatic||shipmentDraftReviewRequired||quiet&&!automaticReady())return;
   const units=addressUnitReviewErrors();if(Object.keys(units).length){if(!quiet){announce('Check the apartment / suite for the changed address first.');$(Object.keys(units)[0]+'-review-keep')?.focus();}return;}
   if(!quiet&&!validateSenderFields({show:true,focus:true}).valid){announce('Finish the highlighted customer and return-address fields first.');return;}
-  const payload=shipmentPayload(),key=JSON.stringify(payload);if(controller&&!controller.signal.aborted&&activeRateFingerprint===key||search&&Date.now()<search.expiresAt&&search.fingerprint===key)return;
+  const payload=shipmentPayload(),key=JSON.stringify(payload);
+  if(controller&&!controller.signal.aborted&&activeRateFingerprint===key)return;
+  if(!retry&&search&&Date.now()<search.expiresAt&&search.fingerprint===key)return;
   if(!state.settings.configured){if(!quiet)openManager();return;}
   if(!quiet)clearErrors();invalidate();const requestGeneration=generation,own=new AbortController();controller=own;activeRateFingerprint=key;setSearching(true);$('automatic-results').hidden=false;$('rates-error').hidden=true;$('rate-message').textContent='Checking connected carriers. Prices appear as each carrier replies…';
   if(!quiet){$('rates-title').focus({preventScroll:true});$('automatic-results').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});}
@@ -226,7 +236,12 @@ async function findRates({quiet=false}={}){
   finally{if(generation===requestGeneration){controller=null;setSearching(false);}}
 }
 autoQuotes=createAutoQuoteScheduler({ready:automaticReady,getKey:fingerprint,run:()=>findRates({quiet:true}),delay:600});
-$('package-form').addEventListener('submit',event=>{if(!state||!automatic)return;shipmentDraftReviewRequired=false;setShipmentDraftReview(false);event.preventDefault();event.stopImmediatePropagation();findRates();},true);
+$('package-form').addEventListener('submit',event=>{
+  if(!state||!automatic)return;
+  shipmentDraftReviewRequired=false;setShipmentDraftReview(false);
+  event.preventDefault();event.stopImmediatePropagation();
+  findRates({retry:event.submitter?.id==='station-retry-prices'});
+},true);
 function sourceChanged(){if(state&&automatic){const key=fingerprint();if(controller&&!controller.signal.aborted&&activeRateFingerprint===key||search?.fingerprint===key&&Date.now()<search.expiresAt)return;invalidate();autoQuotes.schedule();}}
 document.addEventListener('shipsimple:boxes-changed',sourceChanged);
 document.addEventListener('shipsimple:packaging-changed',sourceChanged);

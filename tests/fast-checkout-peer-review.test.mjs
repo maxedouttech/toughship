@@ -33,6 +33,67 @@ async function readerCheckoutFixture(){
  await register.configure(own({expectedRevision:0,taxRules:rules}));const fast=createFastCheckout({store,security,getRegister:async()=>register,verifyQuote,verifyShipment,withShipmentLock:(_id,action)=>action(),assertPreparedCurrent:()=>true,now});return {register,fast,job,session,signOut(){allowed=false;},begin:()=>fast.execute({action:'begin',shipmentId:job.id},session)};
 }
 
+test('reopening a paid quote keeps its original packing, receipt and payment proof',async t=>{
+ const f=await easyPostApiFixture(t,{useRealRegister:true});
+ await f.configure();
+ await f.request('/api/register/settings',own({expectedRevision:0,taxRules:rules}));
+ const items=['box-a','box-b'].map(id=>({id,name:'Synthetic '+id,unitPriceCents:275,enabled:true}));
+ assert.equal((await f.request('/api/packing/catalog',{expectedRevision:0,items})).status,200);
+ const original={packingLines:[{itemId:'box-a',quantity:1}],packingCatalogRevision:1,expectedCustomerTotalCents:12275};
+ const job=await f.prepare({payload:original});
+ const checkout=payload=>f.request('/api/register/shipping-checkout',payload);
+ const start=await checkout({action:'begin',shipmentId:job.id});
+ const paid=await checkout(command(job,start.body));
+ assert.equal(paid.status,200,JSON.stringify(paid.body));
+ const payment=async()=>(await f.request('/api/register/shipping/'+job.id+'/payment')).body;
+ const proof=await payment();
+ assert.equal(proof.paid,true);
+ assert.equal(proof.saleId,paid.body.receipt.id);
+ const before=await f.shipmentStore.get(job.id),sales=(await f.request('/api/register/sales')).body;
+ const prepare=patch=>f.request('/api/shipments/prepare',{
+  quoteId:job.quoteId,recipientContact:packageDetails.recipientContact,contentsAllowed:true,...original,...patch,
+ });
+ const again=await prepare({});
+ assert.equal(again.status,200);assert.equal(again.body.id,job.id);
+ for(const patch of [
+  {packingLines:[{itemId:'box-a',quantity:2}],expectedCustomerTotalCents:12550},
+  {packingLines:[{itemId:'box-b',quantity:1}]},
+  {packingLines:[],expectedCustomerTotalCents:12000},
+ ]){
+  const changed=await prepare(patch);
+  assert.equal(changed.status,409);
+  assert.equal(changed.body.code,'REGISTER_SHIPPING_PAYMENT_REVIEW');
+  assert.equal(changed.body.shipmentId,job.id);
+  assert.deepEqual(await f.shipmentStore.get(job.id),before);
+  assert.deepEqual(await payment(),proof);
+ }
+ assert.deepEqual((await f.request('/api/register/sales')).body,sales);
+ assert.equal(f.buyCount(),0);assert.equal(f.prints(),0);
+});
+
+test('register payments and packing edits serialize in either order, including equal-price changes',async()=>{
+ const pay=(f,cart)=>f.register.pay(cart.id,own({
+  expectedRevision:cart.revision,tenderType:'cash',tenderedCents:cart.totalCents,
+ }),f.session);
+ const f=await readerCheckoutFixture(),first=await f.begin();
+ const [sale,edit]=await Promise.all([
+  pay(f,first.cart),f.register.withUnpaidShipmentEdit(f.job,()=>assert.fail('edited after payment')),
+ ]);
+ assert.equal(edit,null);
+ assert.equal(f.register.shippingPayment(f.job).saleId,sale.id);
+
+ const g=await readerCheckoutFixture(),second=await g.begin();
+ const update=g.register.withUnpaidShipmentEdit(g.job,async()=>{
+  await Promise.resolve();
+  g.job.packingLines=[{itemId:'free-box',name:'Synthetic box',quantity:1,unitPriceCents:0,lineTotalCents:0}];
+  return g.job;
+ });
+ await assert.rejects(pay(g,second.cart),{code:'REGISTER_SHIPPING_PRICE_CHANGED'});
+ assert.equal((await update).id,g.job.id);
+ assert.deepEqual(g.register.snapshot().sales,{});
+ assert.deepEqual(g.register.snapshot().fulfillments,{});
+});
+
 test('quick shipping reuses its exact unfinished cart without requesting a full financial projection',async()=>{
  const f=await readerCheckoutFixture();f.register.read=()=>{throw Error('A full financial projection must not be requested');};const first=await f.begin(),again=await f.begin();assert.equal(first.cart.id,again.cart.id);assert.equal(again.cart.totalCents,12000);assert.equal(Object.keys(f.register.snapshot().carts).length,1);assert.equal(Object.keys(f.register.snapshot().sales).length,0);
 });
@@ -45,6 +106,7 @@ test('quick shipping opens the existing Stripe payment without offering a second
  }), f.session, {
   binding: {connectionId: randomUUID(), deviceId: 'tmr_FixtureA', locationId: 'tml_FixtureA'},
  });
+ assert.equal(await f.register.withUnpaidShipmentEdit(f.job,()=>assert.fail('changed a card reservation')),null);
  const view = await f.begin();
  assert.equal(view.cart.id, original.cart.id);
  assert.equal(view.phase, 'review');
