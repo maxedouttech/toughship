@@ -2,7 +2,8 @@ import {getContext,openManager} from './connected.mjs';
 import {getCarrierComparisonQuotes,getManualSelection,clearQuotes,copyText,announce,validateCounterFields,manualCarrierPackagingCompatible} from './app.mjs';
 import {formatMoney} from './quote-core.mjs';
 import {initSenderSection,validateSenderFields} from './sender-ui.mjs';
-import {packageLabel,packageDetailsLines} from './packages-ui.mjs';
+import {packageLabel,packageDetailsLines,getPackageInputs,packageField} from './packages-ui.mjs';
+import {computeNextCounterStep} from './easy-mode-core.mjs';
 import {COUNTER_PROFILE,isCounterCarrierActive,carrierPortal} from './counter-profile.mjs';
 import {displayServiceName} from './service-label.mjs';
 import {deliveryAddressNeedsReview} from './shipping-assistance-ui.mjs';
@@ -40,8 +41,12 @@ function checkAddresses(){
     ($(`${field}-review-keep`)?.getClientRects().length?$(`${field}-review-keep`):$(field))?.focus();
     announce(sender.message||'Finish the customer’s name, phone and return address.');return false;
   }
+  let missing=null;for(const[id,message]of requiredAddressFields()){const input=$(id);if(input&&!input.value.trim()){fieldError(input,message);missing??=input;}}
+  if(missing){setStep(0);missing.focus();announce('Finish the highlighted address fields.');return false;}return true;
+}
+function requiredAddressFields(){
   const northAmerican=['US','CA'].includes($('country').value);
-  const required=[
+  return [
     ['counter-sender-name','Enter the customer’s full name.'],['counter-sender-phone','Enter the customer’s phone number.'],
     ['counter-sender-zip','Enter the return ZIP code.'],['counter-sender-city','Enter the return city.'],
     ['counter-sender-state','Enter the return state.'],['counter-sender-street','Enter the return street address.'],
@@ -49,9 +54,52 @@ function checkAddresses(){
     ...(northAmerican?[['destination','Enter the destination postal code.']]:[]),['destinationCity','Enter the delivery city.'],
     ...(northAmerican?[['destinationState','Enter the destination state or province.']]:[]),['destinationStreet','Enter the delivery street address.'],
   ];
-  let missing=null;for(const[id,message]of required){const input=$(id);if(input&&!input.value.trim()){fieldError(input,message);missing??=input;}}
-  if(missing){setStep(0);missing.focus();announce('Finish the highlighted address fields.');return false;}return true;
 }
+
+function readGuide(){
+  const ctx=getContext();
+  const missing=activeStep===0 && requiredAddressFields().find(([id])=>$(id) && !$(id).value.trim());
+  return computeNextCounterStep({
+    step:activeStep+1,
+    missingAddress:missing && {id:missing[0],message:missing[1]},
+    boxes:activeStep===1 ? getPackageInputs() : [],
+    automatic:Boolean(ctx.state && ctx.automatic),
+    hasSelectedQuote:Boolean(selectedQuote()),
+  });
+}
+
+function focusGuideTarget(guide){
+  const automatic=Boolean(getContext().state && getContext().automatic);
+  const candidates=activeStep===0 ? [$(guide.focusId),$('counter-sender-name')] :
+    activeStep===1 ? [guide.focusId && packageField(guide.focusId),$('weightLb')] :
+    [guide.action==='payment' && $(automatic?'review-label':'station-manual-register'),
+     $('station-payment-summary'),$('station-retry-prices'),$(automatic?'rates-title':'carriers-title')];
+  const target=candidates.find(field=>field && !field.disabled && field.getClientRects().length) || $('station-step-'+(activeStep+1));
+  if(target.tabIndex<0)target.tabIndex=-1;
+  target.focus({preventScroll:true});
+  // Leave the instruction above the first field, clear of the sticky dock.
+  const coach=$('ss3-next-step-bar');
+  if(target.id==='counter-sender-name' && coach?.getClientRects().length){
+    const margin=parseFloat(getComputedStyle(coach).scrollMarginTop)||0;
+    const bottom=target.getBoundingClientRect().bottom-coach.getBoundingClientRect().top+margin;
+    if(bottom<window.innerHeight-12){coach.scrollIntoView({block:'start'});return;}
+  }
+  target.scrollIntoView({block:'center'});
+}
+
+export const shipmentGuide={
+  read:readGuide,
+  focus(){focusGuideTarget(readGuide());},
+  advance(){
+    const guide=readGuide();
+    if(guide.action==='boxes'){
+      if(checkAddresses()){setStep(1);focusGuideTarget(readGuide());}
+    }else if(guide.action==='prices'){
+      if(!$('station-find-prices').hidden)$('station-find-prices').click();
+      else if(checkAddresses() && checkBoxes())next.click();
+    }else focusGuideTarget(guide);
+  },
+};
 function focusInvalid(field){
   if(!field)return;
   setStep(addresses.contains(field)?0:1);
@@ -85,6 +133,7 @@ function setStep(index,{focus=false}={}){
   back.hidden=index!==1;next.hidden=index===2||index===1&&automatic;
   next.textContent=index===0?'Continue to boxes':'Continue to prices';
   $('station-find-prices').hidden=index!==1||!automatic;
+  document.dispatchEvent(new CustomEvent('shipsimple:shipment-step'));
   if(focus){
     const target=$(index===0?'customer-sender-title':index===1?'cs-box-title':automatic?'rates-title':'carriers-title');
     if(target){target.tabIndex=-1;target.focus({preventScroll:true});}

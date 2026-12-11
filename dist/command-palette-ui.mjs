@@ -43,6 +43,8 @@ export function scoreCommand(cmd, rawQuery) {
 
 export function initCommandPalette({
   getContext = () => ({}),
+  shipmentDrafts,
+  openDropoffs,
   openShipmentHub,
   openClaims,
   openBoxFitter,
@@ -205,10 +207,10 @@ export function initCommandPalette({
       group: 'Everyday Counter',
       label: 'Drop-Offs & Prepaid Returns',
       subtitle: 'Scan UPS, FedEx, USPS, DHL drop-offs & Amazon QR returns',
-      keywords: 'dropoff drop off ups fedex usps dhl prepaid receipt return amazon qr intake',
+      keywords: 'dropoff drop off ups fedex usps dhl receive prepaid receipt return amazon qr code label happy returns intake',
       shortcut: counterShortcuts.dropoff,
       iconName: 'return',
-      run: () => clickId('station-returns')() || clickId('station-dropoffs')()
+      run: openDropoffs
     },
     {
       id: 'mailboxes',
@@ -248,11 +250,14 @@ export function initCommandPalette({
       permission: 'counter',
       group: 'Everyday Counter',
       label: 'Hold Current Customer & Help Next (Saved Drafts)',
-      subtitle: 'Park the current shipment to help the next customer, or resume a held draft',
+      subtitle: 'Save the current shipment and clear the form for the next customer',
       keywords: 'hold park pause draft saved drafts resume next customer save for later',
       shortcut: '',
       iconName: 'clock',
-      run: () => clickId('hold-customer-btn')() || clickId('shipment-drafts-toggle')()
+      unavailable: () => !shipmentDrafts?.canHold() || !!document.querySelector('dialog[open]:not(#command-palette-dialog)'),
+      disabledHint: 'Enter shipment details on Ship before holding a customer.',
+      announcesResult: true,
+      run: () => shipmentDrafts.hold()
     },
     {
       id: 'closing-checklist',
@@ -415,16 +420,6 @@ export function initCommandPalette({
       shortcut: '',
       iconName: 'cash',
       run: () => openPostagePrices?.() || clickId('station-postage-prices')()
-    },
-    {
-      id: 'return',
-      group: 'Shipping & Carrier Tools',
-      label: 'Receive Prepaid Return / Amazon QR Code',
-      subtitle: 'Check in customer returns and charge optional print or packing fees',
-      keywords: 'amazon return qr label prepaid happy returns',
-      shortcut: '',
-      iconName: 'return',
-      run: clickId('station-returns')
     },
     {
       id: 'pickup',
@@ -927,12 +922,20 @@ export function initCommandPalette({
   input.autocomplete = 'off';
   input.placeholder = 'Search screens, tools, or switches (kiosk, notary, dark)…';
   input.setAttribute('aria-label', 'Search counter commands');
-  const escHint = el('kbd', 'Esc', 'cmd-esc');
+  input.setAttribute('role', 'combobox');
+  input.setAttribute('aria-controls', 'cmd-palette-list');
+  input.setAttribute('aria-autocomplete', 'list');
+  input.setAttribute('aria-expanded', 'false');
+  const escHint = el('button', 'Esc', 'cmd-esc');
+  escHint.type = 'button';
+  escHint.setAttribute('aria-label', 'Close Quick Jump (Esc)');
+  escHint.addEventListener('click', () => dialog.close());
   inputRow.append(input, escHint);
 
   const list = el('div', undefined, 'cmd-list');
   list.id = 'cmd-palette-list';
   list.setAttribute('role', 'listbox');
+  list.setAttribute('aria-label', 'Counter commands');
 
   const footer = el('footer', undefined, 'cmd-footer');
   const shortcutHint = el('span');
@@ -985,6 +988,19 @@ export function initCommandPalette({
     return base;
   }
 
+  function selectOption(index, scroll = true) {
+    const item = document.getElementById('cmd-option-' + index);
+    if (!item) return;
+    activeIndex = index;
+    const previous = list.querySelector('.is-active');
+    previous?.classList.remove('is-active');
+    previous?.setAttribute('aria-selected', 'false');
+    item.classList.add('is-active');
+    item.setAttribute('aria-selected', 'true');
+    input.setAttribute('aria-activedescendant', item.id);
+    if (scroll) item.scrollIntoView({block: 'nearest'});
+  }
+
   function render() {
     const q = input.value.trim();
     const all = getActiveCommands();
@@ -998,6 +1014,7 @@ export function initCommandPalette({
 
     if (activeIndex >= filtered.length) activeIndex = 0;
     list.replaceChildren();
+    input.removeAttribute('aria-activedescendant');
 
     if (!filtered.length) {
       list.append(el('p', 'No matching actions. Try "kiosk", "notary", "dark mode", "easypost", "printer", or "close".', 'cmd-empty'));
@@ -1005,21 +1022,27 @@ export function initCommandPalette({
     }
 
     let lastGroup = '';
-    let activeNode = null;
     filtered.forEach((cmd, idx) => {
       if (!q && cmd.group !== lastGroup) {
         lastGroup = cmd.group;
-        list.append(el('div', cmd.group, 'cmd-group-label'));
+        const group = el('div', cmd.group, 'cmd-group-label');
+        group.setAttribute('aria-hidden', 'true');
+        list.append(group);
       }
-      const item = el('button', undefined, 'cmd-item' + (idx === activeIndex ? ' is-active' : ''));
+      const item = el('button', undefined, 'cmd-item');
+      item.id = 'cmd-option-' + idx;
+      item.tabIndex = -1;
       item.type = 'button';
       item.role = 'option';
-      item.setAttribute('aria-selected', String(idx === activeIndex));
+      item.setAttribute('aria-selected', 'false');
+      const disabled = cmd.unavailable?.();
+      if (disabled) item.setAttribute('aria-disabled', 'true');
       item.dataset.cmdId = cmd.id;
       const left = el('span', undefined, 'cmd-item-left');
       const textWrap = el('span', undefined, 'cmd-item-text');
       textWrap.append(el('strong', cmd.label, 'cmd-item-title'));
-      if (cmd.subtitle) textWrap.append(el('small', cmd.subtitle, 'cmd-item-sub'));
+      const subtitle = disabled ? cmd.disabledHint : cmd.subtitle;
+      if (subtitle) textWrap.append(el('small', subtitle, 'cmd-item-sub'));
       left.append(icon(cmd.iconName || 'tools', 18), textWrap);
       item.append(left);
 
@@ -1033,35 +1056,39 @@ export function initCommandPalette({
       if (cmd.shortcut) right.append(el('kbd', cmd.shortcut));
       if (right.childNodes.length) item.append(right);
 
-      item.addEventListener('mouseenter', () => {
-        activeIndex = idx;
-        for (const n of list.querySelectorAll('.cmd-item')) {
-          n.classList.toggle('is-active', n === item);
-          n.setAttribute('aria-selected', String(n === item));
-        }
+      item.addEventListener('mousedown', event => event.preventDefault());
+      item.addEventListener('pointermove', () => {
+        if (idx !== activeIndex) selectOption(idx, false);
       });
       item.addEventListener('click', () => execute(cmd));
       list.append(item);
-      if (idx === activeIndex) activeNode = item;
     });
-    activeNode?.scrollIntoView({ block: 'nearest' });
+    selectOption(activeIndex);
   }
 
   function execute(cmd) {
-    if (!cmd || !available(cmd)) return;
+    if (!cmd || isLocked() || !available(cmd)) return;
+    if (cmd.unavailable?.()) {
+      render();
+      announce?.(cmd.disabledHint);
+      return;
+    }
     dialog.close();
     try {
-      cmd.run?.();
-      if (!cmd.badge) announce?.(`Opened ${cmd.label}.`);
-    } catch {}
+      const result = cmd.run?.();
+      if (!cmd.badge && !cmd.announcesResult && result !== false) announce?.(`Opened ${cmd.label}.`);
+    } catch (error) {
+      announce?.(error.message || 'Unable to run this command.');
+    }
   }
 
   function open() {
     if (isLocked()) return false;
     input.value = '';
     activeIndex = 0;
-    render();
     if (!dialog.open) dialog.showModal();
+    input.setAttribute('aria-expanded', 'true');
+    render();
     input.focus();
     return true;
   }
@@ -1073,16 +1100,22 @@ export function initCommandPalette({
       dialog.close();
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
-      if (filtered.length) { activeIndex = (activeIndex + 1) % filtered.length; render(); }
+      if (filtered.length) selectOption((activeIndex + 1) % filtered.length);
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      if (filtered.length) { activeIndex = (activeIndex - 1 + filtered.length) % filtered.length; render(); }
+      if (filtered.length) selectOption((activeIndex - 1 + filtered.length) % filtered.length);
     } else if (e.key === 'Enter') {
       e.preventDefault();
       execute(filtered[activeIndex]);
     }
   });
 
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+  });
+  document.addEventListener('shipsimple:staff-entry', () => dialog.close());
   dialog.addEventListener('click', e => {
     if (e.target === dialog) dialog.close();
   });

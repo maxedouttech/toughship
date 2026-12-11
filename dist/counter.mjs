@@ -56,7 +56,7 @@ import { initCounterTools } from './counter-tools.mjs';
 import { initSenderSection, getSenderInput, validateSenderFields, senderLines } from './sender-ui.mjs';
 import { createAddressFields, addressUnitReviewErrors } from './address-fields.mjs';
 import { initWebsiteWorkflow } from './website-workflow.mjs';
-import { initSimpleCounter } from './simple-counter.mjs';
+import { initSimpleCounter, shipmentGuide } from './simple-counter.mjs';
 import { initStocktake } from './stocktake-ui.mjs';
 import {
   initRegisterUI,
@@ -1128,7 +1128,7 @@ initContentsReviews({
   refreshContext: refreshConnectedState,
   announce,
 });
-initShipmentDraftUI({
+const shipmentDrafts = initShipmentDraftUI({
   api,
   getContext,
   onAnnounce: announce,
@@ -2213,6 +2213,7 @@ const shipmentHub = initShipmentHubUI({
 });
 initCounterGuidance({ getContext, openSavedShipments: openHistory, openDevices: () => deviceTools.open() });
 initShiftKpiBar({
+  api,
   getContext,
   openRegister,
   openCustomerAccounts: options => customers.open(options),
@@ -2245,6 +2246,7 @@ const storeTools = initCounterStoreTools({
 // Keep each destination's options in one place. The scanner passes search terms,
 // while a dock button or history entry opens the same destination without a query.
 const storeTrial = initCounterNavigation({
+  shipmentGuide,
   api,
   getContext,
   announce,
@@ -2272,6 +2274,7 @@ const storeTrial = initCounterNavigation({
     }),
   actions: {
     ...storeTools,
+    shipmentDrafts,
     openRegister,
     openBackups,
     openInventory,

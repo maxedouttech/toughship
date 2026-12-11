@@ -1,6 +1,6 @@
 // ToughShip 3.3 Day-1 Clerk Easy Mode UI — Quick-Start Strip, Live Next-Step Coach & "How Do I...?" Helper
 import {icon} from './counter-icons.mjs';
-import {EVERYDAY_SCENARIOS, computeNextCounterStep} from './easy-mode-core.mjs';
+import {EVERYDAY_SCENARIOS} from './easy-mode-core.mjs';
 
 const EASY_MODE_KEY = 'shipsimple-330-easy-mode';
 
@@ -12,7 +12,7 @@ function el(tag, text, cls) {
 }
 
 export function initEasyModeUI({
-  openShip,
+  shipmentGuide,
   openDropoffs,
   openRegister,
   openMailboxes,
@@ -43,9 +43,7 @@ export function initEasyModeUI({
 
   function runAction(key) {
     if (key === 'ship') {
-      openShip?.();
-      document.getElementById('package')?.scrollIntoView({block: 'start'});
-      document.getElementById('counter-sender-name')?.focus({preventScroll: true});
+      focusShipment();
     } else if (key === 'dropoffs') {
       openDropoffs?.();
     } else if (key === 'register') {
@@ -86,6 +84,24 @@ export function initEasyModeUI({
   qsHead.append(qsHeadActions);
 
   const qsGrid = el('div', undefined, 'qs3-grid');
+  qsGrid.id = 'qs3-jobs';
+  const jobsToggle = el('button', 'Hide jobs', 'qs3-mini-btn');
+  jobsToggle.type = 'button';
+  jobsToggle.setAttribute('aria-controls', qsGrid.id);
+  jobsToggle.setAttribute('aria-expanded', 'true');
+  qsHeadActions.prepend(jobsToggle);
+  function setJobsVisible(visible) {
+    qsGrid.hidden = !visible;
+    jobsToggle.textContent = visible ? 'Hide jobs' : 'Show jobs';
+    jobsToggle.setAttribute('aria-expanded', String(visible));
+    quickStart.classList.toggle('qs3-collapsed', !visible);
+  }
+  jobsToggle.addEventListener('click', () => setJobsVisible(qsGrid.hidden));
+  function focusShipment() {
+    if (document.querySelector('dialog[open]')) return;
+    if (easyMode) setJobsVisible(false);
+    shipmentGuide?.focus();
+  }
   const cards = [
     {key: 'ship', iconName: 'parcel', title: 'Ship a Package', desc: 'Weigh, pick a price & print label'},
     {key: 'dropoffs', iconName: 'return', title: 'Drop-Off / Return', desc: 'Amazon, UPS, FedEx or USPS label'},
@@ -124,44 +140,17 @@ export function initEasyModeUI({
   coachCta.type = 'button';
   coachBar.append(coachLeft, coachCta);
 
-  let currentStep = null;
   coachCta.addEventListener('click', () => {
-    if (!currentStep) return;
-    if (currentStep.action === 'register') {
-      runAction('register');
-      return;
-    }
-    if (currentStep.action === 'prices') {
-      const submitBtn = document.querySelector('#package-form button[type="submit"]');
-      if (submitBtn) {
-        submitBtn.scrollIntoView({behavior: 'smooth', block: 'center'});
-        submitBtn.focus({preventScroll: true});
-      }
-      return;
-    }
-    const target = document.getElementById(currentStep.focusId);
-    if (target) {
-      target.scrollIntoView({behavior: 'smooth', block: 'center'});
-      target.focus({preventScroll: true});
-    }
+    setJobsVisible(false);
+    shipmentGuide?.advance();
   });
 
   function refreshCoach() {
-    const priceContent = document.getElementById('price-content');
-    const hasSelectedQuote = Boolean(priceContent && !priceContent.hidden);
-    currentStep = computeNextCounterStep({
-      senderName: document.getElementById('counter-sender-name')?.value || '',
-      destinationPostal: document.getElementById('destination')?.value || '',
-      weightLb: document.getElementById('weightLb')?.value || 0,
-      weightOz: document.getElementById('weightOz')?.value || 0,
-      length: document.getElementById('length')?.value || 0,
-      width: document.getElementById('width')?.value || 0,
-      height: document.getElementById('height')?.value || 0,
-      hasSelectedQuote,
-    });
-    coachTitle.textContent = currentStep.title;
-    coachDesc.textContent = currentStep.instruction;
-    coachCta.textContent = currentStep.ctaLabel;
+    const currentStep = shipmentGuide?.read();
+    if (!currentStep) return;
+    if (coachTitle.textContent !== currentStep.title) coachTitle.textContent = currentStep.title;
+    if (coachDesc.textContent !== currentStep.instruction) coachDesc.textContent = currentStep.instruction;
+    if (coachCta.textContent !== currentStep.ctaLabel) coachCta.textContent = currentStep.ctaLabel;
     dotEls.forEach((dot, i) => {
       dot.classList.toggle('is-done', i + 1 < currentStep.step);
       dot.classList.toggle('is-now', i + 1 === currentStep.step);
@@ -177,21 +166,11 @@ export function initEasyModeUI({
     mainShell.prepend(quickStart, coachBar);
   }
 
-  // Watch form fields live to keep the step-by-step coach accurate
-  const watchedIds = ['counter-sender-name', 'destination', 'weightLb', 'weightOz', 'length', 'width', 'height'];
-  for (const id of watchedIds) {
-    const node = document.getElementById(id);
-    if (!node) continue;
-    node.addEventListener('input', refreshCoach);
-    node.addEventListener('change', refreshCoach);
-  }
-  const priceNode = document.getElementById('price-content');
-  if (priceNode) {
-    const obs = new MutationObserver(refreshCoach);
-    obs.observe(priceNode, {attributes: true, attributeFilter: ['hidden']});
-  }
-  document.addEventListener('shipsimple:state', refreshCoach);
-  document.addEventListener('shipsimple:scale-weight', () => setTimeout(refreshCoach, 50));
+  // The station publishes after updating the visible panels, including on draft restore.
+  document.addEventListener('shipsimple:shipment-step', refreshCoach);
+  document.getElementById('package-form')?.addEventListener('change', refreshCoach);
+  document.getElementById('station-new-shipment')?.addEventListener('click', focusShipment);
+  document.getElementById('confirm-reset')?.addEventListener('click', () => requestAnimationFrame(focusShipment));
 
   // 3. Plain-English "How Do I...?" Helper Dialog
   const dialog = el('dialog');
@@ -264,6 +243,7 @@ export function initEasyModeUI({
 
   return {
     openHowDoI,
+    focusShipment,
     refreshCoach,
     isEasyMode: () => easyMode,
     toggleEasyMode,

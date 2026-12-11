@@ -46,7 +46,11 @@ export function initShipmentDraftUI({api,getContext=()=>({}),onAnnounce=()=>{},c
   else if(phase==='unsaved'||phase==='conflict')actions.append(button('Show latest draft',()=>void run(()=>loadDrafts({review:true})),{primary:true}));
   else if(phase==='unavailable')actions.append(button('Check saved drafts',()=>{messageText='';void run(()=>loadDrafts());},{primary:true}));
   if(restored&&!current()?.pending&&!current()?.blocked&&phase!=='conflict')actions.append(button('Check details & get current prices',()=>{restored=false;messageText='';reviewRecoveredShipment();render();},{primary:true}));
-  if((current()?.draft||dirty)&&!current()?.blocked&&!linkedOffer){const holdBtn=button('Hold Customer & Help Next',()=>void run(holdCustomerAndNext));holdBtn.id='shipment-draft-hold-next';actions.append(holdBtn);}
+  if(canHold()){
+   const holdBtn=button('Hold Customer & Help Next',hold);
+   holdBtn.id='shipment-draft-hold-next';
+   actions.append(holdBtn);
+  }
   if(current()?.draft)actions.append(button('Discard draft',()=>{confirmDiscard=current().draft;render();},{destructive:true}));
   const offered=drafts.filter(row=>row.id!==current()?.draft?.id);
   for(const row of offered){const item=node('div',undefined,'shipment-draft-row'),description=node('div');item.dataset.draftId=row.id;let when;try{when=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(row.updatedAt));}catch{when='Earlier';}const label=row.label||heldLabels.get(row.id)||(row.data?describeHeldDraft(row.data):null)||(row.expired?'Older unfinished shipment':'Held customer shipment');description.append(node('strong',label),node('span',`${when} · ${row.stationName||'This store'}`));item.append(description,button(row.stationId&&row.stationId!==context().state?.station?.id?'Continue here':'Resume customer',()=>void run(()=>switchDraft(row)),{primary:!current()?.draft}),button('Discard',()=>{confirmDiscard=row;render();},{destructive:true}));list.append(item);}
@@ -79,7 +83,7 @@ export function initShipmentDraftUI({api,getContext=()=>({}),onAnnounce=()=>{},c
  }
  async function resolvePending(){
   const seq=generation,key=liveKey(),action=current()?.pending?.action;try{await client.recover();}catch(error){if(error.status!==404)throw error;await client.retry();}if(!isCurrent(seq,key))return false;
-  if(['complete','discard'].includes(action)){savedShipmentId=null;linkedOffer=null;dirty=false;restored=false;phase='idle';messageText='';suspended.delete(person.id);if(action==='discard'){applying=true;try{clearShipmentDraftInput();finishShipmentDraftRestore({recovered:false});}finally{applying=false;}}savedFingerprint=fingerprint(capture());render();return true;}
+  if(['complete','discard'].includes(action)){completion=null;savedShipmentId=null;linkedOffer=null;dirty=false;restored=false;phase='idle';messageText='';suspended.delete(person.id);if(action==='discard'){applying=true;try{clearShipmentDraftInput();finishShipmentDraftRestore({recovered:false});}finally{applying=false;}}savedFingerprint=fingerprint(capture());render();return true;}
   const row=current()?.draft;if(row?.data){savedFingerprint=fingerprint(row.data);dirty=fingerprint(capture())!==savedFingerprint;}else dirty=hasShipmentDraftWork(capture());phase=dirty?'editing':'saved';messageText='';if(!dirty)suspended.delete(person.id);else schedule();render();return true;
  }
  async function saveNow(){
@@ -101,13 +105,25 @@ export function initShipmentDraftUI({api,getContext=()=>({}),onAnnounce=()=>{},c
  function restoreAllowed(){const result=canRestore(context());if(result===false||typeof result==='string'){announce(typeof result==='string'?result:'Finish or reopen the saved shipment before continuing another draft. Your saved draft is kept.');return false;}return true;}
  function apply(data){applying=true;try{savedShipmentId=data.pendingSavedShipmentId||null;suspendShipmentDraftPrices();const warnings=applyShipmentDraftInput(data,{recovered:true});finishShipmentDraftRestore({recovered:true});restored=true;messageText=warnings.join(' ');return capture();}finally{applying=false;}}
  function startNewAfterLinked(){if(!linkedOffer)return;const row=linkedOffer.row||current()?.draft;if(row&&!drafts.some(item=>item.id===row.id)){const {data:privateData,...metadata}=row;drafts.unshift(metadata);}client.reset();savedShipmentId=null;linkedOffer=null;completion=null;applying=true;try{clearShipmentDraftInput();finishShipmentDraftRestore({recovered:false});}finally{applying=false;}savedFingerprint='';dirty=false;restored=false;phase='idle';messageText='Ready for a new shipment. The earlier saved shipment is kept.';render();}
+ function canHold(){
+  return Boolean(person && !destroyed && (current()?.draft || dirty) && !current()?.blocked &&
+   !linkedOffer && !confirmDiscard && !overwriteOffer && !unsavedOffer && !releaseEditor && !completion);
+ }
+ function hold(){
+  if(!canHold() || !restoreAllowed())return false;
+  // An autosave may still be writing the last field when Quick Jump opens.
+  return afterCurrent(holdCustomerAndNext);
+ }
  async function holdCustomerAndNext(){
+  if(!canHold() || !restoreAllowed())return false;
   const seq=generation,key=liveKey();
   const captured=capture();
   const label=describeHeldDraft(captured);
   if(dirty||!current()?.draft){const ok=await saveNow();if(!ok||!isCurrent(seq,key))return false;}
   const held=current()?.draft;
-  if(held){heldLabels.set(held.id,label);if(!drafts.some(item=>item.id===held.id)){const {data:privateData,...metadata}=held;drafts.unshift({...metadata,label});}}
+  if(!held || !canHold() || !restoreAllowed())return false;
+  heldLabels.set(held.id,label);
+  if(!drafts.some(item=>item.id===held.id)){const {data:privateData,...metadata}=held;drafts.unshift({...metadata,label});}
   client.reset();savedShipmentId=null;linkedOffer=null;completion=null;applying=true;
   try{clearShipmentDraftInput();finishShipmentDraftRestore({recovered:false});}finally{applying=false;}
   savedFingerprint='';dirty=false;restored=false;phase='idle';
@@ -169,12 +185,34 @@ export function initShipmentDraftUI({api,getContext=()=>({}),onAnnounce=()=>{},c
  for(const event of ['shipsimple:boxes-changed','shipsimple:packing-changed','shipsimple:contents-screening','shipsimple:address-filled','shipsimple:sender-intake','shipsimple:carrier-quotes-changed'])listen(document,event,changed);
  listen(document,'shipsimple:shipment-draft-review',event=>{if(!applying&&!event.detail?.required){restored=false;render();}});
  listen(document,'shipsimple:shared-update',event=>{if((event.detail?.domains||[]).some(domain=>['all','work-drafts'].includes(domain))&&person&&!task&&!dirty)void run(()=>loadDrafts());});
- listen(document,'shipsimple:job-saved',event=>{const id=event.detail?.jobId;if(!id||!person||!current()?.draft)return;completion=id;void afterCurrent(async()=>{if(completion!==id)return;savedShipmentId=id;dirty=true;await saveNow();if(completion!==id)return;try{await client.complete({kind:'shipment',id});}catch(error){if([400,404,409].includes(error.status)){linkedOffer={data:capture(),row:current()?.draft,missing:false};client.reset();dirty=false;phase='saved';messageText='';render();return;}throw error;}dirty=false;savedShipmentId=null;savedFingerprint=fingerprint(capture());phase='idle';messageText='';restored=false;suspended.delete(person.id);render();});});
- const reset=document.getElementById('confirm-reset');if(reset)listen(reset,'click',()=>{const seq=generation,key=liveKey(),target=client;clearTimeout(timer);if(!person)return;confirmDiscard=null;void afterCurrent(async()=>{if(target.current().pending)await resolvePending();if(!isCurrent(seq,key))return;if(target.current().draft)await target.discard();if(!isCurrent(seq,key))return;dirty=false;savedFingerprint='';phase='idle';restored=false;savedShipmentId=null;linkedOffer=null;messageText='';suspended.delete(person.id);render();});});
+ listen(document,'shipsimple:job-saved',event=>{
+  const id=event.detail?.jobId;
+  if(!id||!person||!current()?.draft)return;
+  const seq=generation,key=liveKey(),target=client;
+  completion=id;
+  const sameShipment=()=>isCurrent(seq,key)&&completion===id;
+  void afterCurrent(async()=>{
+   if(!sameShipment())return;
+   savedShipmentId=id;dirty=true;
+   await saveNow();
+   if(!sameShipment())return;
+   try{await target.complete({kind:'shipment',id});}
+   catch(error){
+    if(!sameShipment())return;
+    if(![400,404,409].includes(error.status))throw error;
+    linkedOffer={data:capture(),row:current()?.draft,missing:false};
+    target.reset();dirty=false;phase='saved';messageText='';render();return;
+   }
+   if(!sameShipment())return;
+   completion=null;dirty=false;savedShipmentId=null;savedFingerprint=fingerprint(capture());
+   phase='idle';messageText='';restored=false;suspended.delete(person.id);render();
+  });
+ });
+ const reset=document.getElementById('confirm-reset');if(reset)listen(reset,'click',()=>{const seq=generation,key=liveKey(),target=client;clearTimeout(timer);if(!person)return;confirmDiscard=null;void afterCurrent(async()=>{if(target.current().pending)await resolvePending();if(!isCurrent(seq,key))return;if(target.current().draft)await target.discard();if(!isCurrent(seq,key))return;dirty=false;savedFingerprint='';phase='idle';restored=false;completion=null;savedShipmentId=null;linkedOffer=null;messageText='';suspended.delete(person.id);render();});});
  listen(window,'beforeunload',event=>{if(person&&(dirty||current()?.pending)){remember();event.preventDefault();event.returnValue='';}});
  listen(document,'visibilitychange',()=>{if(document.hidden&&person&&dirty&&!task)void run(saveNow);});
  // Initial signed-in typing belongs to this employee. Do not erase it merely
  // because the module was attached after the rest of the counter initialized.
  const initial=identityOf(context().state?.staff);if(initial){person=initial;client=createWorkDraftClient({api,kind:'shipment',identity:liveKey});client.setFlushHandler(saveNow);void run(()=>loadDrafts());}else{applying=true;try{clearShipmentDraftInput();finishShipmentDraftRestore({recovered:false});}finally{applying=false;}}
- render();return {flush,refresh:()=>run(()=>loadDrafts()),status:()=>({phase,dirty,restored,draftId:current()?.draft?.id||null}),destroy(){destroyed=true;clearTimeout(timer);releaseEditor?.();client?.reset();for(const stop of listeners)stop();for(const[el,wasInert]of linkedInert)el.inert=wasInert;linkedInert.clear();section.remove();suspended.clear();}};
+ render();return {flush,canHold,hold,refresh:()=>run(()=>loadDrafts()),status:()=>({phase,dirty,restored,draftId:current()?.draft?.id||null}),destroy(){destroyed=true;clearTimeout(timer);releaseEditor?.();client?.reset();for(const stop of listeners)stop();for(const[el,wasInert]of linkedInert)el.inert=wasInert;linkedInert.clear();section.remove();suspended.clear();}};
 }

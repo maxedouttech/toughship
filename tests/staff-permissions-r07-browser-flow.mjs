@@ -25,6 +25,11 @@ async page=>{
     ok(footer.includes('Alt+3 Register') === counter, label + ': Quick Jump lists the Register shortcut only when available');
     await search.fill('register');
     ok(await p.locator('#cmd-palette-list [data-cmd-id="register"]').isVisible() === counter, label + ': Quick Jump reflects counter access');
+    for (const alias of ['drop-off', 'return', 'Amazon QR code']) {
+      await search.fill(alias);
+      const returns = p.locator('#cmd-palette-list [data-cmd-id="dropoff"], #cmd-palette-list [data-cmd-id="return"]');
+      ok(await returns.count() === Number(counter), label + ': ' + alias + ' uses one Returns action and the counter grant');
+    }
     await search.fill('reports');
     ok(await p.locator('#cmd-palette-list [data-cmd-id="reports"]').isVisible() === reports, label + ': Quick Jump reflects Reports access');
     await p.keyboard.press('Escape');

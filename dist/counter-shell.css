@@ -370,7 +370,7 @@ html:root body.counter-station.cs-shell .cs-primary-nav>.station-nav-button .cw-
   display:flex;flex-wrap:wrap;align-items:end;gap:6px 12px;
  }
  html:root body.counter-station.cs-shell.fast-counter .cs-address-extras>.fast-delivery-country{
-  display:block;flex:0 1 160px;min-width:130px;margin:0;
+  display:block;flex:0 1 13em;min-width:min(100%, 160px);margin:0;
  }
  html:root body.counter-station.cs-shell.fast-counter .cs-address-extras>.counter-contact-extras{min-width:0;margin:0}
  html:root body.counter-station.cs-shell.fast-counter .cs-address-extras>.counter-contact-extras[open]{flex-basis:100%}
