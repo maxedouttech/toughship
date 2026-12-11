@@ -28,6 +28,9 @@ On a development PC or a separate Windows user account, run `.\runtime\node.exe 
 # Open tools in different orders, then scan a box preset
 .\runtime\node.exe scripts/test-safety/launch.mjs tests/lazy-workspace-a04-run.mjs --store-tools
 
+# Check Easy Mode, Quick Jump, draft recovery, live cart counts and Large Text
+.\runtime\node.exe scripts/test-safety/launch.mjs tests/lazy-workspace-a04-run.mjs --counter-workflows
+
 # Exercise simulated reader payments without contacting a payment provider
 .\runtime\node.exe scripts/test-safety/launch.mjs tests/square-terminal-browser-run.mjs
 .\runtime\node.exe scripts/test-safety/launch.mjs tests/stripe-demo-register-browser-run.mjs --fixture
