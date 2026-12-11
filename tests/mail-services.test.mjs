@@ -8,6 +8,25 @@ import {createMailServices,calculateRentalPeriod,calculateStorageFee,initialMail
 import {createMailServicesStore,validateMailServicesSnapshot,MAIL_SERVICES_FORMAT} from '../lib/mail-services-store.mjs';
 import {createMailServicesApi} from '../lib/mail-services-api.mjs';
 import {createMemoryStore} from '../lib/store.mjs';
+import {rentalPeriod} from '../dist/mailbox-rental.mjs';
+
+test('the displayed rental subtotal uses the same month ends and cents as the saved charge', () => {
+  const monthly={periodUnit:'months',periodCount:1,amountCents:3100};
+  for(const [plan,start,until,end,amount] of [
+    [monthly,'2026-12-11','','2027-01-11',3100],
+    [monthly,'2026-12-11','2026-12-21','2026-12-21',1000],
+    [monthly,'2026-01-31','','2026-02-28',3100],
+    [monthly,'2028-01-31','','2028-02-29',3100],
+    [{periodUnit:'days',periodCount:2,amountCents:101},'2026-10-31','2026-11-01','2026-11-01',51],
+  ]){
+    const shown=rentalPeriod(plan,start,until);
+    assert.equal(shown.amountCents,amount);
+    assert.equal(shown.endDate,end);
+    assert.deepEqual(shown,calculateRentalPeriod(plan,start,until));
+  }
+  assert.throws(()=>rentalPeriod(monthly,'2026-12-11','2026-12-11'));
+  assert.throws(()=>rentalPeriod(monthly,'2026-12-11','2027-01-12'));
+});
 
 let clock=Date.UTC(2026,9,27,20);
 const memory=async options=>createMailServices(await createMailServicesStore({memory:true}),{now:()=>clock,timeZone:()=> 'America/Los_Angeles',...options});

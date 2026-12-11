@@ -3,6 +3,90 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {createMailbox218Fixture} from './register218-mailbox-fixture.mjs';
 import {linkCurrentRentalPayments} from '../dist/mail-services-ui.mjs';
+import {rentalPeriod,rentalReview} from '../dist/mailbox-rental.mjs';
+
+test('an intake keeps its original tenant across retries and refuses a reassigned mailbox', async t => {
+  const f = await setup(t), [clerk, owner] = f.clients;
+  await owner.ok('/api/unlock', {pin:f.metadata.ownerPin});
+  const {ratePlan} = await owner.ok('/api/mail-services/rate-plans', {
+    name:'Synthetic complimentary month',size:'Small',periodUnit:'months',periodCount:1,
+    amountCents:0,enabled:true,staff:'QA',
+  });
+  const rent = name => owner.ok('/api/mail-services/leases', {
+    ...rental(f), ratePlanId:ratePlan.id, customer:{name,email:name+'@example.test'},
+  });
+  const {lease} = await rent('Alpha');
+  const route = '/api/mail-services/packages';
+  const intake = {
+    requestId:randomUUID(),kind:'mailbox',mailboxId:f.metadata.boxId,expectedLeaseId:lease.id,
+    customerName:'Alpha',carrier:'ups',trackingNumber:'SYNTHETIC-FIRST',shelf:'C1',
+  };
+  const original = (await clerk.ok(route,intake)).package;
+  await clerk.ok(route+'/'+original.id+'/pickup', {
+    requestId:randomUUID(),pickedUpBy:'Alpha',identityChecked:true,
+  });
+  await owner.ok('/api/mail-services/leases/'+lease.id+'/close',{reason:'Synthetic reassignment'});
+  const replacement = (await rent('Beta')).lease;
+  const before = f.mailStore.snapshot();
+  const retry = (await clerk.ok(route,intake)).package;
+  assert.equal(retry.id,original.id);
+  assert.equal(retry.leaseId,lease.id);
+  const changed = await clerk.call(route,{...intake,expectedLeaseId:replacement.id});
+  assert.equal(changed.body.code,'MAIL_SERVICE_REQUEST_CHANGED');
+  const next = {...intake,requestId:randomUUID(),trackingNumber:'SYNTHETIC-NEXT'};
+  for (const expectedLeaseId of [lease.id,undefined]) {
+    const rejected = await clerk.call(route,{...next,expectedLeaseId});
+    assert.equal(rejected.status,409);
+    assert.equal(rejected.body.code,'MAILBOX_RENTAL_CHANGED');
+  }
+  assert.deepEqual(f.mailStore.snapshot(),before);
+  const saved = (await clerk.ok(route,{...next,expectedLeaseId:replacement.id,customerName:'Beta'})).package;
+  assert.equal(saved.customerName,'Beta');
+  assert.equal(saved.leaseId,replacement.id);
+});
+
+test('a revised plan requires a fresh price review for new rentals and renewals', async t => {
+  const f = await setup(t), [clerk, owner] = f.clients;
+  await owner.ok('/api/unlock',{pin:f.metadata.ownerPin});
+  const update = async amountCents => (await owner.ok('/api/mail-services/rate-plans', {
+    id:f.metadata.planId,name:'Small monthly',size:'Small',periodUnit:'months',periodCount:1,
+    amountCents,enabled:true,staff:'QA',
+  })).ratePlan;
+  const route = '/api/mail-services/leases';
+  const startDate = '2026-12-11', prorateUntilDate = '2026-12-21';
+  const review = plan => rentalReview(plan,rentalPeriod(plan,startDate,prorateUntilDate));
+  const original = await update(3100);
+  const first = {...rental(f),startDate,prorateUntilDate,expectedPeriod:review(original)};
+  assert.equal(first.expectedPeriod.amountCents,1000);
+  const revised = await update(6200), before = f.mailStore.snapshot();
+  const stale = await clerk.call(route,first);
+  assert.equal(stale.body.code,'RENTAL_PRICE_CHANGED');
+  assert.equal(stale.status,409);
+  assert.deepEqual(f.mailStore.snapshot(),before);
+  const accepted = {...first,expectedPeriod:review(revised)};
+  const {charge,lease} = await clerk.ok(route,accepted);
+  assert.equal(charge.amountCents,2000);
+  const cart = await sourceCart(clerk,charge.id);
+  await clerk.ok('/api/register/carts/'+cart.id+'/pay',{
+    requestId:randomUUID(),expectedRevision:cart.revision,tenderedCents:2000,
+  });
+  const detail = await clerk.ok(route+'/'+lease.id);
+  await linkCurrentRentalPayments((path,payload)=>clerk.ok(path,payload),detail,'QA');
+  const renewal = {
+    requestId:randomUUID(),ratePlanId:revised.id,startDate:prorateUntilDate,
+    expectedPeriod:rentalReview(revised,rentalPeriod(revised,prorateUntilDate)),
+  };
+  const changed = await update(3100), after = f.mailStore.snapshot();
+  assert.equal((await clerk.ok(route,accepted)).charge.id,charge.id);
+  const renew = route+'/'+lease.id+'/renew';
+  assert.equal((await clerk.call(renew,renewal)).body.code,'RENTAL_PRICE_CHANGED');
+  assert.deepEqual(f.mailStore.snapshot(),after);
+  renewal.expectedPeriod = rentalReview(changed,rentalPeriod(changed,prorateUntilDate));
+  const fresh = await clerk.ok(renew,renewal);
+  assert.equal(fresh.charge.amountCents,3100);
+  await update(6200);
+  assert.equal((await clerk.ok(renew,renewal)).charge.id,fresh.charge.id);
+});
 function client(origin){const cookies=new Map();let csrf;return {async call(route,payload){const r=await fetch(origin+route,{method:payload===undefined?'GET':'POST',headers:{cookie:[...cookies].map(([k,v])=>k+'='+v).join('; '),...(payload===undefined?{}:{origin,'content-type':'application/json','x-csrf-token':csrf})},...(payload===undefined?{}:{body:JSON.stringify(payload)})});for(const raw of r.headers.getSetCookie()){const pair=raw.split(';')[0],at=pair.indexOf('=');cookies.set(pair.slice(0,at),pair.slice(at+1));}const body=await r.json();if(route==='/api/session')csrf=body.csrfToken;return {status:r.status,body};},async ok(route,payload){const r=await this.call(route,payload);assert.equal(r.status,200,route+' '+JSON.stringify(r.body));return r.body;}};}
 async function setup(t){const f=await createMailbox218Fixture();t.after(()=>f.close());const clients=f.nodes.map(n=>client(n.origin));for(const[c,i]of clients.map((c,i)=>[c,i])){await c.ok('/api/session');assert.equal((await c.call('/api/mail-services')).status,401);await c.ok('/api/staff/sign-in',{staffId:f.metadata.people[i].id,pin:f.metadata.people[i].pin});await c.ok('/api/register/till/open',{requestId:randomUUID(),openingCashCents:1000*(i+1)});}return {...f,clients};}
 const rental=f=>({requestId:randomUUID(),staff:'Forged legacy operator',mailboxId:f.metadata.boxId,ratePlanId:f.metadata.planId,startDate:'2026-10-30',customer:{name:'SYNTHETIC shared tenant',phone:'2095550123',email:'tenant@example.test',address:'901 Synthetic Street'},occupants:[],authorizedPickup:[],authorizationConfirmed:true});
