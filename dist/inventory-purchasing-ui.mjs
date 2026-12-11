@@ -3,7 +3,7 @@ import {recordSaved} from './record-scope-copy.mjs';
 import {purchasingSearchControls,purchasingPageControls,purchasingListPath} from './purchasing-list-ui.mjs';
 import {createPurchasingProductPicker} from './purchasing-selection-ui.mjs';
 import {createPurchasingQuantity} from './purchasing-quantity-ui.mjs';
-import {countSummary} from './purchasing-quantity-core.mjs';
+import {countSummary,deliveryLineSummary} from './purchasing-quantity-core.mjs';
 import {watchSharedList} from './shared-refresh.mjs';
 import {refreshConnectedState} from './connected.mjs';
 const el=(tag,text,className)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(className)node.className=className;return node;};
@@ -53,7 +53,24 @@ export function initInventoryPurchasing({api,getContext,listenForOpen=true}={}){
   function orderForm(data,existing={},resumeRequestId){begin('orders');ownerOnScreen=!!data.owner;if(data.capabilities?.canDraft===false)throw Error('This employee can count approved deliveries. A stock manager can prepare orders.');if(!data.suppliers.some(row=>row.active)){append(el('p','An active supplier is needed first. Ask the owner to add one under Suppliers.','ip-note'),button('Open suppliers',()=>run(showSuppliers),true));return;}if(!data.catalog.length){append(el('p','Add a product in Items & stock and turn on stock counting before creating an order.','ip-note'));return;}
     const form=el('form',undefined,'ip-form ip-panel');form.append(el('h3',existing.id?'Edit draft order '+existing.number:'New stock-order draft'),el('p','Scan or find a product, then enter how many to order. Cases use only quantities already approved for that product.','ip-note'));const supplier=field('Supplier','order-supplier',{options:[['','Choose a supplier'],...data.suppliers.filter(row=>row.active).map(row=>[row.id,row.name])],value:existing.supplierId||'',required:true}),lines=el('div',undefined,'ip-lines'),rows=[];let sequence=0;form.append(supplier.wrap,lines);
     function addLine(value={}){const index=sequence++,row=el('div',undefined,'ip-fast-order-line'),reference=el('div',undefined,'ip-preferred-reference'),counts=createPurchasingQuantity({id:'ip-line-quantity-'+index,catalog:{items:data.catalog,identifierLookup:data.identifierLookup},itemId:value.itemId,value:value.quantityEvidence,quantity:value.quantity??1}),cost=data.owner?field('Cost per individual item ($)','line-cost-'+index,{value:Number.isInteger(value.unitCostCents)?(value.unitCostCents/100).toFixed(2):'',max:11}):null;
-      const picker=createPurchasingProductPicker({id:'ip-line-search-'+index,catalog:{items:data.catalog,identifierLookup:data.identifierLookup},value:value.itemId,onSelect(item,resolution){counts.setItem(item.id,{resolution});showReference(item.id);dirty=true;counts.focus();}}),record={row,item:picker,counts,cost};
+      // Typing in the picker clears its current value before the next selection.
+      // Remember the product that the visible price was entered for.
+      let selectedItemId = value.itemId;
+      const picker = createPurchasingProductPicker({
+        id:'ip-line-search-'+index, catalog:{items:data.catalog,identifierLookup:data.identifierLookup},
+        value:value.itemId,
+        onSelect(item,resolution) {
+          if (cost && selectedItemId && item.id !== selectedItemId && cost.input.value !== '') {
+            cost.input.value = '';
+            note('The product changed. Enter the new unit cost before approving this order.');
+          }
+          selectedItemId = item.id;
+          counts.setItem(item.id,{resolution});
+          showReference(item.id);
+          dirty = true;
+          counts.focus();
+        }
+      }), record={row,item:picker,counts,cost};
       function showReference(itemId){reference.replaceChildren();const preferred=(data.preferredSupplierItems||[]).find(pref=>pref.itemId===itemId&&pref.active),savedSupplier=preferred&&data.suppliers.find(row=>row.id===preferred.supplierId&&row.active);reference.hidden=!savedSupplier;if(!savedSupplier)return;reference.append(el('p','Preferred: '+savedSupplier.name+(preferred.reference?' · SKU '+preferred.reference:'')));if(!supplier.input.value&&rows.length===1)supplier.input.value=savedSupplier.id;else if(supplier.input.value!==savedSupplier.id)reference.append(button('Use this supplier',()=>{supplier.input.value=savedSupplier.id;dirty=true;}));}
       row.append(picker.wrap,counts.wrap);if(cost){cost.input.inputMode='decimal';cost.input.placeholder='Owner enters actual unit cost';row.append(cost.wrap);}const actions=el('div',undefined,'ip-actions');actions.append(button('Remove item',()=>{row.remove();rows.splice(rows.indexOf(record),1);dirty=true;}));row.append(reference,actions);rows.push(record);lines.append(row);showReference(value.itemId);if(value.quantityRaw)counts.restore(value.quantityRaw);if(busy)lock(true);}
     for(const value of existing.lines?.length?existing.lines:[{}])addLine(value);const add=button('Add another product',()=>{addLine();dirty=true;rows.at(-1)?.item.focus();}),memo=field('Order note — optional','order-note',{type:'textarea',value:existing.note,max:500}),save=button('Save draft',null,true),actions=el('div',undefined,'ip-actions');save.type='submit';actions.append(save,button('Cancel',()=>leave(()=>run(showList))));form.append(add,memo.wrap,data.owner?el('p','Unit costs are per individual item. Leave unknown costs blank; 0.00 means the supplier actually charges nothing.','ip-small'):el('p','The owner enters costs and approves this draft.','ip-small'),actions);const request=requestFor(resumeRequestId);descriptor={kind:'order',recordId:existing.id||null,revision:existing.revision??null,requestId:request.id,read:()=>({supplierId:supplier.input.value,note:memo.input.value,lines:rows.map(row=>({itemId:row.item.value,quantityRaw:row.counts.raw()}))})};
@@ -61,25 +78,105 @@ export function initInventoryPurchasing({api,getContext,listenForOpen=true}={}){
   async function showDetail(id){const seq=begin('orders'),data=ownerData(await call('/orders/'+id,undefined,'GET'));if(seq!==generation||!dialog.open)return;descriptor={kind:'detail',recordId:id,revision:data.order.revision};renderDetail(data);}
   function renderDetail(data){const order=data.order,panel=el('section',undefined,'ip-panel');panel.append(el('h3',`Order ${order.number} · ${order.supplier.name}`),el('p',statusName(order.status),'ip-badge'));if(order.note)panel.append(el('p',order.note));const table=el('table',undefined,'ip-table'),thead=el('thead'),tr=el('tr');for(const label of ['Item','Ordered','Usable received','Still needed',...(data.owner?['Unit cost']:[])])tr.append(el('th',label));thead.append(tr);table.append(thead);const tbody=el('tbody');for(const line of order.lines){const row=el('tr');for(const value of [line.name,line.quantity,line.receivedQuantity,line.remainingQuantity,...(data.owner?[line.unitCostCents===null?'Not entered':money(line.unitCostCents)]:[])])row.append(el('td',value));tbody.append(row);}table.append(tbody);const scroll=el('div',undefined,'ip-table-scroll');scroll.append(table);panel.append(scroll);if(data.owner&&order.approval)panel.append(el('p',`Approved planned cost: ${money(order.approval.totalCostCents)} · cost of usable items only is added to delivery reports.`,'ip-small'));append(panel);
     if(order.status==='draft'){const actions=el('div',undefined,'ip-actions');actions.append(button('Edit draft',()=>run(async()=>{const list=ownerData(await call('',undefined,'GET'));orderForm(list,order);})));if(data.owner){const approval=check('I reviewed the order quantities and actual unit costs. This saves a local plan; I will contact the supplier separately.','approve-review'),approve=button('Approve order',()=>run(async()=>{if(!approval.input.checked)throw Error('Review the quantities and unit costs, then check the approval box.');const response=await call('/orders/'+order.id+'/approve',approvalRequest({expectedRevision:order.revision,confirmed:true}));await showDetail(response.order.id);note('Approved locally. Contact the supplier using your usual method.');}),true),approvalRequest=requestFor();append(approval.wrap);actions.append(approve);}else append(el('p','The owner must enter supplier costs and approve this draft.','ip-note'));append(actions);}
-    else if(order.pendingReceiptId){const pending=data.receipts.find(row=>row.id===order.pendingReceiptId),section=el('section',undefined,'ip-panel ip-attention');section.append(el('h3','Finish saving the last delivery'),el('p','A count was already saved. Recover that same count before receiving anything else.'),button('Finish saving delivery',()=>run(async()=>{const saved=await call('/receipts/'+pending.id+'/recover',{});updated();await showDetail(saved.order.id);note(saved.receipts.find(row=>row.id===pending.id)?.status==='posted'?'The original delivery is saved. Stock was added once.':'The pending count was cancelled. No stock was added.');}),true));if(data.owner&&pending.status==='posting'){const reason=field('Why should this pending count be cancelled?','pending-cancel-reason',{max:300,required:true}),request=requestFor();section.append(reason.wrap,button('Cancel pending count',()=>run(async()=>{if(!reason.input.reportValidity())return;const saved=await call('/receipts/'+pending.id+'/cancel',request({reason:reason.input.value.trim()}));updated();await showDetail(saved.order.id);note(saved.receipts.find(row=>row.id===pending.id)?.status==='posted'?'This delivery had already added stock. Its original count is kept.':'Pending count cancelled. No usable stock was added.');})));}append(section);}
+    else if(order.pendingReceiptId){const pending=data.receipts.find(row=>row.id===order.pendingReceiptId),section=el('section',undefined,'ip-panel ip-attention');section.append(el('h3','Finish saving the last delivery'),el('p','A count was already saved. Recover that same count before receiving anything else.'),button('Finish saving delivery',()=>run(async()=>{const saved=await call('/receipts/'+pending.id+'/recover',{});await showDeliveryResult(saved,pending.id);}),true));if(data.owner&&pending.status==='posting'){const reason=field('Why should this pending count be cancelled?','pending-cancel-reason',{max:300,required:true}),request=requestFor();section.append(reason.wrap,button('Cancel pending count',()=>run(async()=>{if(!reason.input.reportValidity())return;const saved=await call('/receipts/'+pending.id+'/cancel',request({reason:reason.input.value.trim()}));await showDeliveryResult(saved,pending.id);})));}append(section);}
     else if(['approved','partially_received'].includes(order.status))receivingForm(data);
-    if(data.receipts.length){const history=el('section',undefined,'ip-panel');history.append(el('h3','Counted deliveries'));for(const receipt of data.receipts){const row=el('article',undefined,'ip-delivery');row.append(el('h4',new Date(receipt.receivedAt).toLocaleString()+' · '+statusName(receipt.status)));for(const line of receipt.items){const original=order.lines.find(item=>item.itemId===line.itemId);row.append(el('p',(original?.name||'Saved item')+' · '+(line.quantityEvidence?countSummary(line.quantityEvidence,{status:receipt.status}):line.quantity+' usable'+(receipt.status==='posted'?' added':'')+' · '+line.damagedQuantity+' damaged, not added')+(data.owner?' · '+money(line.unitCostCents)+' each':'')));}if(receipt.note)row.append(el('p',receipt.note));history.append(row);}append(history);}
+    if (data.receipts.length) {
+      const history = el('section',undefined,'ip-panel');
+      history.append(el('h3','Counted deliveries'));
+      for (const receipt of data.receipts) history.append(deliveryCard(receipt,order,data.owner));
+      append(history);
+    }
     if(data.owner&&!order.pendingReceiptId&&!['received','cancelled'].includes(order.status)){const cancel=el('details',undefined,'ip-panel');cancel.append(el('summary',order.status==='draft'?'Cancel this draft':'Cancel the remaining order'));const reason=field('Reason for cancellation','cancel-reason',{required:true,max:300}),request=requestFor();cancel.append(reason.wrap,el('p','History and usable stock already received are kept. This does not contact the supplier.','ip-small'),button('Cancel remaining order',()=>run(async()=>{if(!reason.input.reportValidity())return;await call('/orders/'+order.id+'/cancel',request({expectedRevision:order.revision,reason:reason.input.value.trim()}));await showDetail(order.id);note('Remaining order cancelled. Received inventory and delivery history were kept.');})));append(cancel);}append(button('Back to stock orders',()=>leave(()=>run(showList))));
   }
   function receivingForm(data,resumeRequestId,restored){const order=data.order,form=el('form',undefined,'ip-form ip-panel'),rows=[];form.append(el('h3','Count a delivery'),el('p','Count everything that arrived. Damaged items are part of that total and are subtracted before stock is added.','ip-note'));const catalog={items:data.catalog,identifierLookup:data.identifierLookup},remaining=order.lines.filter(row=>row.remainingQuantity>0),scanner=createPurchasingProductPicker({id:'ip-receive-find',catalog,allowedIds:remaining.map(row=>row.itemId),onSelect(item,resolution){const record=rows.find(row=>row.line.itemId===item.id);if(record){if(resolution?.kind==='case')record.counts.setItem(item.id,{resolution});record.counts.focus();record.row.scrollIntoView({block:'center'});}}});form.append(scanner.wrap);
     for(const[index,line]of remaining.entries()){const row=el('section',undefined,'ip-fast-receive-line'),counts=createPurchasingQuantity({id:'ip-receive-'+index,catalog,itemId:line.itemId,receiving:true});row.append(el('h4',line.name+' · '+line.remainingQuantity+' individual '+(line.remainingQuantity===1?'item':'items')+' still needed'),counts.wrap);if(line.supplierReference)row.append(el('p','Supplier SKU: '+line.supplierReference,'ip-small'));rows.push({line,row,counts});form.append(row);const prior=restored?.items?.find(value=>value.itemId===line.itemId);if(prior?.quantityRaw)counts.restore(prior.quantityRaw);else if(prior){const usable=String(prior.quantity??''),damaged=String(prior.damagedQuantity??'0');counts.restore({mode:'units',arrivedUnits:/^\d+$/.test(usable)&&/^\d+$/.test(damaged)?String(Number(usable)+Number(damaged)):'',damagedUnits:damaged});}}
     const memo=field('Delivery / shortage note — optional','receive-note',{type:'textarea',value:restored?.note||'',max:500}),confirmed=check('I checked all items that arrived, the damaged items and the individual units to add.','count-reviewed'),save=button('Save counted delivery',null,true),request=requestFor(resumeRequestId);save.id='ip-save-delivery';save.type='button';form.append(memo.wrap,confirmed.wrap,save);descriptor={kind:'receiving',recordId:order.id,revision:order.revision,requestId:request.id,read:()=>({note:memo.input.value,items:rows.map(row=>({itemId:row.line.itemId,quantityRaw:row.counts.raw()}))})};form.addEventListener('input',event=>{if(event.target!==confirmed.input)confirmed.input.checked=false;});form.addEventListener('change',event=>{if(event.target!==confirmed.input)confirmed.input.checked=false;});form.addEventListener('submit',event=>{event.preventDefault();note('Check the count, then choose Save counted delivery. Scanning cannot save stock.',true);});
-    save.addEventListener('click',()=>{if(busy||!form.reportValidity())return;run(async()=>{if(!confirmed.input.checked)throw Error('Check the confirmation after counting everything that arrived and all damaged items.');const items=rows.map(row=>{const quantityEvidence=row.counts.evidence();if(quantityEvidence.arrivedUnits>row.line.remainingQuantity)throw Error(row.line.name+': the total that arrived exceeds the outstanding order. Review the count.');return {itemId:row.line.itemId,quantityEvidence};}),payload=request({expectedRevision:order.revision,items,note:memo.input.value.trim(),countedConfirmed:true});pendingDelivery={requestId:request.id,orderId:order.id,staffId:currentStaff()?.id||null,payload};keepDeliveryPointer(pendingDelivery);try{const saved=await call('/orders/'+order.id+'/receive',payload);clearDeliveryPointer();updated();await showDetail(saved.order.id);note('Delivery saved. Damaged items were excluded and the usable individual items were added once.');}catch(error){if(error.code==='PURCHASING_VIEW_CHANGED')throw error;pendingDelivery.definitiveRefusal=error.status>=400&&error.status<500;await showDeliveryRecovery(error.message);}});});append(form);}
+    save.addEventListener('click',()=>{
+      if (busy || !form.reportValidity()) return;
+      run(async()=>{
+        if (!confirmed.input.checked) throw Error('Check the confirmation after counting everything that arrived and all damaged items.');
+        const items = rows.map(row=>{
+          const quantityEvidence = row.counts.evidence();
+          if (quantityEvidence.arrivedUnits > row.line.remainingQuantity) throw Error(row.line.name+': the total that arrived exceeds the outstanding order. Review the count.');
+          return {itemId:row.line.itemId,quantityEvidence};
+        });
+        const payload = request({expectedRevision:order.revision,items,note:memo.input.value.trim(),countedConfirmed:true});
+        pendingDelivery = {requestId:request.id,orderId:order.id,staffId:currentStaff()?.id||null,payload};
+        keepDeliveryPointer(pendingDelivery);
+        await submitDelivery(pendingDelivery);
+      });
+    });
+    append(form);
+  }
+
+  async function submitDelivery(original) {
+    let saved;
+    try {
+      saved = await call('/orders/'+original.orderId+'/receive',original.payload);
+    } catch (error) {
+      if (error.code === 'PURCHASING_VIEW_CHANGED') throw error;
+      original.definitiveRefusal = error.status >= 400 && error.status < 500;
+      return showDeliveryRecovery(error.message);
+    }
+    return showDeliveryResult(saved,original.requestId);
+  }
+
+  function deliveryCard(receipt,order,includeCosts=false) {
+    const row = el('article',undefined,'ip-delivery');
+    row.append(el('h4',new Date(receipt.receivedAt).toLocaleString()+' · '+statusName(receipt.status)));
+    for (const line of receipt.items) {
+      const item = order.lines?.find(item=>item.itemId===line.itemId);
+      const price = includeCosts ? ' · '+money(line.unitCostCents)+' each' : '';
+      row.append(el('p',(item?.name||'Saved item')+' · '+deliveryLineSummary(line,receipt.status)+price));
+    }
+    if (receipt.note) row.append(el('p',receipt.note));
+    return row;
+  }
+
+  // A settled receipt is authoritative even if loading the latest order fails.
+  // Keep the result on screen and make Refresh order a read-only operation.
+  async function showDeliveryResult(data,receiptId) {
+    const receipt = data.receipt || data.receipts.find(row=>row.id===receiptId);
+    if (!receipt || !['posted','cancelled'].includes(receipt.status)) {
+      return showDeliveryRecovery('Check the original count before receiving more stock.');
+    }
+    if (deliveryPointer()?.requestId === receiptId) clearDeliveryPointer();
+    const order = data.order, token = begin('orders');
+    descriptor = {kind:'delivery-result',recordId:order.id};
+    const message = receipt.status === 'posted'
+      ? 'Delivery saved. Damaged items were excluded. Stock was updated once.'
+      : 'Delivery cancelled. No stock was added.';
+    const panel = el('section',undefined,'ip-panel');
+    panel.append(el('h3',message),deliveryCard(receipt,order),
+      button('Refresh order',()=>run(refresh),true));
+    append(panel);
+    updated();
+    await refresh();
+
+    async function refresh() {
+      let latest;
+      try {
+        latest = ownerData(await call('/orders/'+order.id,undefined,'GET'));
+      } catch (error) {
+        if (error.code === 'PURCHASING_VIEW_CHANGED' || token !== generation || !dialog.open) return;
+        note('The latest order could not be loaded. Choose Refresh order to check it again.',true);
+        return;
+      }
+      if (token !== generation || !dialog.open) return;
+      renderDetailAfterRead(latest);
+      note(message);
+    }
+  }
   const DELIVERY_POINTER='shipsimple-original-receiving-v1';
   function keepDeliveryPointer(value){try{sessionStorage.setItem(DELIVERY_POINTER,JSON.stringify({version:1,requestId:value.requestId,orderId:value.orderId,staffId:value.staffId}));}catch{}}
   function clearDeliveryPointer(){pendingDelivery=null;try{sessionStorage.removeItem(DELIVERY_POINTER);}catch{}}
   function deliveryPointer(){if(pendingDelivery)return pendingDelivery;try{const value=JSON.parse(sessionStorage.getItem(DELIVERY_POINTER)||'null');if(value?.version===1&&[value.requestId,value.orderId].every(id=>/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id))&&(!value.staffId||value.staffId===currentStaff()?.id))return value;}catch{}return null;}
   async function showDeliveryRecovery(reason){const original=deliveryPointer();if(!original)return;const token=begin('orders');descriptor={kind:'delivery-recovery',recordId:original.orderId,requestId:original.requestId};const panel=el('section',undefined,'ip-panel ip-receipt-recovery');panel.append(el('h3','Check the original delivery'),el('p','The reply was interrupted. Check this same delivery before entering another count.','ip-note'));if(reason)panel.append(el('p',reason,'ip-small'));append(panel);let found;
     try{found=await call('/receipts/'+original.requestId,undefined,'GET');}catch(error){if(error.status!==404)throw error;}if(token!==generation||!dialog.open)return;
-    if(found){const receipt=found.receipt;panel.append(el('p','Counted by '+receipt.staff+' · '+new Date(receipt.receivedAt).toLocaleString(),'ip-small'));for(const line of receipt.items)panel.append(el('p',line.quantityEvidence?countSummary(line.quantityEvidence,{status:receipt.status}):line.quantity+' usable added · '+line.damagedQuantity+' damaged, not added'));
-      if(receipt.status==='posted'||receipt.status==='cancelled'){panel.append(el('strong',receipt.status==='posted'?'The original delivery is saved. Stock was added once.':'The original pending count was cancelled. No stock was added.'),button('Open saved order',()=>run(async()=>{clearDeliveryPointer();await showDetail(original.orderId);}),true));}
-      else panel.append(button('Finish saving this original delivery',()=>run(async()=>{const result=await call('/receipts/'+original.requestId+'/recover',{});clearDeliveryPointer();updated();await showDetail(result.order.id);note('The original delivery is saved. No second count was created.');}),true));
-    }else{panel.append(el('p','No saved delivery was found with this original request.'));if(original.payload&&!original.definitiveRefusal&&original.staffId===currentStaff()?.id){const review=check('I checked the original quantities above. Retry this exact count once.','retry-original-delivery');for(const line of original.payload.items)if(line.quantityEvidence)panel.append(el('p',countSummary(line.quantityEvidence)));panel.append(review.wrap,button('Retry this same counted delivery',()=>run(async()=>{if(!review.input.checked)throw Error('Review the exact original count before retrying.');await call('/orders/'+original.orderId+'/receive',original.payload);clearDeliveryPointer();updated();await showDetail(original.orderId);note('The original counted delivery is saved once.');}),true));}else panel.append(el('p',original.definitiveRefusal?'The original request was refused and no saved count was found. Review the latest order and enter a fresh count.':'The earlier typed count is unavailable in this window. Open the latest order and count the actual delivery again.','ip-small'));panel.append(button('Open latest order',()=>run(async()=>{clearDeliveryPointer();await showDetail(original.orderId);}),!original.payload||!!original.definitiveRefusal));}
+    if(found){const receipt=found.receipt;panel.append(el('p','Counted by '+receipt.staff,'ip-small'),deliveryCard(receipt,found.order));
+      if(receipt.status==='posted'||receipt.status==='cancelled'){panel.append(el('strong',receipt.status==='posted'?'The original delivery is saved. Stock was added once.':'The original pending count was cancelled. No stock was added.'),button('Open saved order',()=>run(()=>showDeliveryResult(found,original.requestId)),true));}
+      else panel.append(button('Finish saving this original delivery',()=>run(async()=>{const result=await call('/receipts/'+original.requestId+'/recover',{});await showDeliveryResult(result,original.requestId);}),true));
+    }else{panel.append(el('p','No saved delivery was found with this original request.'));if(original.payload&&!original.definitiveRefusal&&original.staffId===currentStaff()?.id){const review=check('I checked the original quantities above. Retry this exact count once.','retry-original-delivery');for(const line of original.payload.items)if(line.quantityEvidence)panel.append(el('p',countSummary(line.quantityEvidence)));panel.append(review.wrap,button('Retry this same counted delivery',()=>run(async()=>{if(!review.input.checked)throw Error('Review the exact original count before retrying.');await submitDelivery(original);}),true));}else panel.append(el('p',original.definitiveRefusal?'The original request was refused and no saved count was found. Review the latest order and enter a fresh count.':'The earlier typed count is unavailable in this window. Open the latest order and count the actual delivery again.','ip-small'));panel.append(button('Open latest order',()=>run(async()=>{clearDeliveryPointer();await showDetail(original.orderId);}),!original.payload||!!original.definitiveRefusal));}
     panel.append(button('Check saved delivery again',()=>run(()=>showDeliveryRecovery())));}
 
 
@@ -103,7 +200,7 @@ export function initInventoryPurchasing({api,getContext,listenForOpen=true}={}){
         if(prior&&(!saved.recordId||prior.order.revision!==saved.revision||prior.order.status!=='draft')){renderDetailAfterRead(prior);note('This order already saved or changed while you were away. '+suspendedSummary(saved)+' Check its current details before making another change.');suspended=null;return;}
         if(saved.recordId&&!prior)throw Error('The saved order is unavailable. Your draft is kept; check the current stock orders.');
         const values=saved.values||{};orderForm(data,{...(prior?.order||{}),supplierId:values.supplierId||prior?.order.supplierId||'',note:values.note||'',lines:values.lines?.map(line=>({itemId:line.itemId,quantity:line.quantity,quantityRaw:line.quantityRaw}))||[]},saved.requestId);
-      }else if(['receiving','detail'].includes(saved.kind)&&saved.recordId){
+      }else if(['receiving','detail','delivery-result'].includes(saved.kind)&&saved.recordId){
         const detail=ownerData(await call('/orders/'+saved.recordId,undefined,'GET'));renderDetailAfterRead(detail);
         if(saved.kind==='receiving'&&saved.values){if(detail.order.revision!==saved.revision||detail.order.pendingReceiptId||!['approved','partially_received'].includes(detail.order.status)){note('The saved order changed. '+suspendedSummary(saved)+' Check the latest remaining quantities and count again before adding stock.',true);suspended=null;return;}
           const form=body.querySelector('#ip-save-delivery')?.closest('form');form?.remove();receivingForm(detail,saved.requestId,saved.values);document.getElementById('ip-count-reviewed').checked=false;}

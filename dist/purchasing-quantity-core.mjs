@@ -12,4 +12,28 @@ export function purchasingCount(value){
  }
  if(damagedUnits>arrivedUnits)fail('Damaged items are part of the delivery. They cannot exceed all items that arrived.');const usableUnits=arrivedUnits-damagedUnits;if(value.usableUnits!==undefined&&value.usableUnits!==usableUnits)fail('Review the usable individual-item total after subtracting damage.');return {...result,usableUnits};
 }
-export function countSummary(value,{status='preview'}={}){const count=purchasingCount(value);return count.arrivedUnits+' arrived · '+count.damagedUnits+' damaged · '+count.usableUnits+(status==='posted'?' added':status==='cancelled'?' not added':' to add');}
+// A pending post or cancellation may already have reached the register.
+// Until the receipt is settled, the number added is unknown, even for zero-cost items.
+export function deliveryStockResult(status, usableUnits) {
+  if (status === 'posted') return { confirmation: 'posted', addedUnits: usableUnits };
+  if (status === 'cancelled') return { confirmation: 'cancelled', addedUnits: 0 };
+  return { confirmation: 'pending', addedUnits: null };
+}
+
+function usableSummary(usableUnits, status) {
+  if (status === 'preview') return usableUnits + ' to add';
+  const result = deliveryStockResult(status, usableUnits);
+  if (result.confirmation === 'pending') return usableUnits + ' usable · stock update pending';
+  if (result.confirmation === 'cancelled') return usableUnits + ' not added';
+  return result.addedUnits + ' added';
+}
+
+export function countSummary(value, { status = 'preview' } = {}) {
+  const count = purchasingCount(value);
+  return count.arrivedUnits + ' arrived · ' + count.damagedUnits + ' damaged · ' + usableSummary(count.usableUnits, status);
+}
+
+export function deliveryLineSummary(line, status) {
+  if (line.quantityEvidence) return countSummary(line.quantityEvidence, { status });
+  return usableSummary(line.quantity, status) + ' · ' + line.damagedQuantity + ' damaged, not added';
+}

@@ -18,6 +18,38 @@ import {isPortableBusinessRecord,checkPortableBusinessEnvelope,createBackupServi
 import {staffPermission} from '../lib/staff-permissions.mjs';
 import {isReadOnlyBusinessRequest,storeNetworkChangeDomains,continuityRequestEffects} from '../lib/business-route-effects.mjs';
 
+test('a recount or autosave cannot replace the unfinished editor of another product', async()=>{
+ const f = await fixture({items:2}), [a,b] = f.register.catalog().items;
+ let session = await f.count(await f.start(false),a,3);
+ const path = '/'+session.id;
+ const editor = async(item,quantityText)=>({
+  itemId:item.id,quantityText,stockFingerprint:(await f.call(path+'/item/'+item.id)).stockFingerprint
+ });
+ const saveEditor = editor=>f.call('/editor',request({...f.input(session),editor}));
+ const unfinished = await editor(b,'7');
+ session = await saveEditor(unfinished);
+ const denied = {code:'STOCKTAKE_EDITOR_UNSAVED'};
+ await assert.rejects(f.count(session,a,4),denied);
+ await assert.rejects(saveEditor(await editor(a,'4')),denied);
+ await assert.rejects(f.call('/post',request({...f.input(session),confirmed:true})),denied);
+ const reopened = await f.call(path);
+ assert.deepEqual(reopened.editor,unfinished);
+ assert.equal(reopened.revision,session.revision);
+ assert.equal(reopened.rows[0].quantity,3);
+ assert.equal((await f.call(path+'/review')).canPost,false);
+ session = await saveEditor(await editor(b,'0'));
+ await assert.rejects(f.count(session,a,4),denied);
+ session = await f.count(session,b,0);
+ assert.equal(session.editor,null);
+ session = await f.count(session,a,4);
+ assert.deepEqual(session.rows.map(row=>row.quantity),[4,0]);
+ session = await saveEditor(unfinished);
+ session = await saveEditor(null);
+ session = await f.count(session,a,5);
+ assert.equal((await f.call(path+'/review')).canPost,true);
+ assert.deepEqual(f.register.catalog().items.map(row=>row.stockQuantity),[10,10]);
+});
+
 const request=extra=>({requestId:randomUUID(),...extra});
 const cipher=()=>{const key=randomBytes(32);return {id:'synthetic-stocktake-e05-aes',async encrypt(clear){const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',key,iv);return Buffer.concat([iv,c.update(clear),c.final(),c.getAuthTag()]).toString('base64');},async decrypt(raw){const b=Buffer.from(raw,'base64'),d=createDecipheriv('aes-256-gcm',key,b.subarray(0,12));d.setAuthTag(b.subarray(-16));return Buffer.concat([d.update(b.subarray(12,-16)),d.final()]).toString();}};};
 async function directory(t){const prefix=path.join(os.tmpdir(),'shipsimple-stocktake-e05-'),dir=await mkdtemp(prefix);t.after(async()=>{assert.equal(path.dirname(dir),path.resolve(os.tmpdir()));assert.ok(path.resolve(dir).startsWith(prefix));await rm(dir,{recursive:true,force:true});});return dir;}

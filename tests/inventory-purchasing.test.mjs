@@ -27,6 +27,74 @@ test('local supplier → approved order → partial and full counted deliveries 
   const f=await orderFixture(),first=receive(f,4,1),partial=await f.call('/orders/'+f.order.id+'/receive',first);assert.equal(partial.status,200,JSON.stringify(partial));assert.equal(partial.order.status,'partially_received');assert.equal(partial.order.lines[0].remainingQuantity,6);assert.equal(f.register.catalog().items[0].stockQuantity,6);assert.equal(f.register.catalog({manager:true}).items[0].unitCostCents,700);assert.equal(f.register.catalog().items[0].unitPriceCents,599);assert.equal(f.register.catalog().revision,2);assert.equal(partial.receipts[0].proof.totalAcceptedCostCents,492);
   const count=f.register.journal().length;assert.equal((await f.call('/orders/'+f.order.id+'/receive',first)).status,200);assert.equal(f.register.journal().length,count);assert.equal((await f.call('/orders/'+f.order.id+'/receive',{...first,items:[{itemId:f.catalog.id,quantity:5,damagedQuantity:0}]})).code,'PURCHASING_REQUEST_CHANGED');f.order=partial.order;const full=await f.call('/orders/'+f.order.id+'/receive',receive(f,6));assert.equal(full.order.status,'received');assert.equal(f.register.catalog().items[0].stockQuantity,12);assert.equal(Object.keys(f.register.read().inventoryReceipts).length,2);assert.equal(validateInventoryPurchasingLinks({inventoryPurchasing:f.storage.snapshot(),registerState:f.register.read()}),true);await assert.rejects(f.register.update(state=>{Object.values(state.inventoryReceipts)[0].items[0].quantity=3;}),{code:'REGISTER_STORAGE_UNAVAILABLE'});await assert.rejects(f.storage.update(state=>{state.receipts[0].note='rewritten';}),{code:'PURCHASING_STORAGE_UNAVAILABLE'});
 });
+test('delivery exports separate counts from settled stock and retain the approved supplier', async()=>{
+  const f = await orderFixture(), path = '/orders/'+f.order.id;
+  const post = f.register.receiveInventory, cancel = f.register.cancelInventoryReceipt;
+  const readRows = async()=>{
+    const csv = await f.call('/export/receipts');
+    assert.equal(csv.status,200);
+    // Fixture values have no embedded quotes, commas or line breaks.
+    const [header,...rows] = csv.csvText.trim().split('\r\n').map(row=>row.slice(1,-1).split('","'));
+    return rows.map(values=>Object.fromEntries(header.map((key,i)=>[key,values[i]])));
+  };
+  function check(row,status,confirmation,units,accepted,amount) {
+    assert.equal(row.Status,status);
+    assert.equal(row['Stock confirmation'],confirmation);
+    assert.equal(row.Supplier,f.order.approval.supplier.name);
+    assert.equal(row['Usable counted'],units);
+    assert.equal(row['Usable added'],accepted);
+    assert.equal(row['Unit cost cents'],'123');
+    assert.equal(row['Accepted cost cents'],amount);
+  }
+
+  const interrupted = async()=>{throw Error('ISOLATED interrupted before register write');};
+  f.register.receiveInventory = interrupted;
+  await assert.rejects(f.call(path+'/receive',receive(f,3,1)),/ISOLATED interrupted/);
+  const id = f.storage.snapshot().receipts[0].id;
+  check((await readRows())[0],'posting','pending','3','','');
+  f.register.cancelInventoryReceipt = interrupted;
+  await assert.rejects(f.call('/receipts/'+id+'/cancel',request({reason:'ISOLATED wrong box'})),/ISOLATED interrupted/);
+  check((await readRows())[0],'voiding','pending','3','','');
+
+  f.register.cancelInventoryReceipt = cancel;
+  f.register.receiveInventory = post;
+  const resolved = await f.call('/receipts/'+id+'/recover',{});
+  f.order = resolved.order;
+  const posted = await f.call(path+'/receive',receive(f,2,1));
+  assert.equal(posted.status,200);
+  assert.equal((await f.call('/suppliers',request({id:f.supplier.id,expectedRevision:0,name:'Renamed supplier',active:true}))).status,200);
+  const [cancelled,added] = await readRows();
+  check(cancelled,'cancelled','cancelled','3','0','0');
+  check(added,'posted','posted','2','2','246');
+  for (const row of [cancelled,added]) {
+    const proof = f.register.lookupInventoryReceipt({receiptId:row['Delivery ID']});
+    assert.equal(proof.totalAcceptedCostCents,Number(row['Accepted cost cents']));
+    assert.equal(row['Damaged not added'],'1');
+  }
+  assert.equal(f.register.catalog().items[0].stockQuantity,4);
+  assert.equal(posted.order.lines[0].receivedQuantity,2);
+  assert.ok((await f.call('/export/orders')).csvText.includes('"ISOLATED Supplies"'));
+});
+
+test('replacing a draft product leaves the cost unknown until an explicit zero or positive cost is saved',async()=>{
+  const f = await fixture(), replacement = {...f.catalog,id:randomUUID(),name:'ISOLATED other product'};
+  await f.register.saveCatalog(request({expectedRevision:f.register.catalog().revision,items:[f.catalog,replacement]}));
+  const {supplier} = await f.call('/suppliers',request({name:'ISOLATED supplier',active:true}));
+  const {order} = await f.call('/orders',request({supplierId:supplier.id,lines:[{itemId:f.catalog.id,quantity:2,unitCostCents:125}]}));
+  const path = '/orders/'+order.id;
+  const change = (revision,unitCostCents)=>f.call('/orders',request({id:order.id,expectedRevision:revision,supplierId:supplier.id,
+    lines:[{itemId:replacement.id,quantity:2,unitCostCents}]}));
+  const approve = expectedRevision=>f.call(path+'/approve',request({expectedRevision,confirmed:true}));
+  await change(order.revision,null);
+  const reopened = (await f.call(path)).order;
+  assert.equal(reopened.lines[0].itemId,replacement.id);
+  assert.equal(reopened.lines[0].unitCostCents,null);
+  assert.equal((await approve(reopened.revision)).code,'PURCHASING_COST_REQUIRED');
+  const reviewed = await change(reopened.revision,0);
+  assert.equal((await f.call(path)).order.lines[0].unitCostCents,0);
+  assert.equal((await approve(reviewed.order.revision)).order.approval.totalCostCents,0);
+});
+
 test('unit costs must be explicitly set, quantities counted and approved snapshots cannot be edited or over-received',async()=>{
   const f=await fixture(),s=await f.call('/suppliers',request({name:'ISOLATED supplier'})),draft=await f.call('/orders',request({supplierId:s.supplier.id,lines:[{itemId:f.catalog.id,quantity:3}]}));assert.equal(draft.order.lines[0].unitCostCents,null);assert.equal((await f.call('/orders/'+draft.order.id+'/approve',request({expectedRevision:0,confirmed:true}))).code,'PURCHASING_COST_REQUIRED');assert.equal((await f.call('/orders/'+draft.order.id+'/receive',request({countedConfirmed:true}))).code,'PURCHASING_CHANGED');
   const updated=await f.call('/orders',request({id:draft.order.id,expectedRevision:0,supplierId:s.supplier.id,lines:[{itemId:f.catalog.id,quantity:3,unitCostCents:0}]})),approved=await f.call('/orders/'+draft.order.id+'/approve',request({expectedRevision:updated.order.revision,confirmed:true}));assert.equal(approved.order.approval.totalCostCents,0);assert.equal((await f.call('/orders',request({id:draft.order.id,expectedRevision:approved.order.revision,supplierId:s.supplier.id,lines:[{itemId:f.catalog.id,quantity:1}]}))).code,'PURCHASING_ORDER_LOCKED');assert.equal((await f.call('/orders/'+draft.order.id+'/receive',request({expectedRevision:approved.order.revision,items:[{itemId:f.catalog.id,quantity:3,damagedQuantity:1}],countedConfirmed:true}))).code,'PURCHASING_OVER_RECEIPT');assert.equal(f.register.catalog().items[0].stockQuantity,2);

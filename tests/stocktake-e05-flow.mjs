@@ -35,6 +35,62 @@ async page=>{
   const [a,b,c]=pages;let releaseHeld,enteredHeld;const heldReady=new Promise(resolve=>enteredHeld=resolve),heldGate=new Promise(resolve=>releaseHeld=resolve);let holdFirst=true;await a.context().route('**/api/stocktakes/list*',async route=>{if(!holdFirst)return route.continue();holdFirst=false;const response=await route.fetch();enteredHeld();await heldGate;return route.fulfill({response});});await counterNav.open(a,'stocktake',{waitForReady:false});await heldReady;ok(await a.locator('#stocktake-dialog').getAttribute('aria-busy')==='true','Controlled old employee count list is held before its reply',true);await lock(a);await sign(a,f.people[1]);await open(a);ok(await a.locator('#st-start').isVisible()&&!await a.locator('#st-close').isDisabled(),'Replacement employee immediately opens a working count screen before the old reply settles',true);releaseHeld();await a.waitForTimeout(250);ok(await a.locator('#st-start').isVisible()&&!await a.locator('#st-close').isDisabled()&&(await own(a)).length===0,'Late old reply cannot clear the new view, change its busy state or expose the previous employee counts',true);await a.context().unroute('**/api/stocktakes/list*');await a.locator('#st-close').click();await lock(a);await sign(a,f.people[0]);await unlock(a);await unlock(b);await unlock(c);let catalog=await must(a,'/api/register/catalog?costs=1');const added=Array.from({length:27},(_,i)=>({id:crypto.randomUUID(),name:'Synthetic cycle count '+String(i+4).padStart(2,'0'),barcode:'000E05B'+i,category:'products',unitPriceCents:100,trackStock:true,stockQuantity:40,reorderPoint:0,active:true}));catalog=await must(a,'/api/register/catalog',{requestId:crypto.randomUUID(),expectedRevision:catalog.revision,expectedCatalogFingerprint:catalog.fingerprint,items:[...catalog.items,...added],retailCategories:catalog.retailCategories});const items=catalog.items;ok(items.length===30,'Thirty real shared catalog products are available to the count');
   await open(a);ok(await a.locator('#st-start').isVisible()&&await a.locator('#st-owner-recovery').isVisible(),'Count entry has one clear start action and a separate owner recovery action');await a.locator('#st-start').click();await a.locator('#st-search').waitFor();await idle(a);const original=(await own(a))[0];
   await find(a,items[0]);ok((await own(a))[0].countedItems===0,'Scanning selects the product without assuming a physical quantity or updating inventory');await a.locator('#st-quantity').fill('35');await a.locator('#st-quantity').press('Enter');await idle(a);await a.locator('#st-selected-panel').waitFor({state:'hidden'});ok((await must(c,'/api/register/catalog')).items[0].stockQuantity===40,'Enter saves a physical count only; another register still has unchanged stock');
+  await find(a,items[1]);
+  await a.locator('#st-quantity').fill('7');
+  await a.locator('#st-review').click();
+  await idle(a);
+  await a.locator('#st-review-recount-'+items[0].id).click();
+  await idle(a);
+  ok(await a.locator('#st-quantity').inputValue()==='7' &&
+    (await a.locator('#st-selected-name').innerText())===items[1].name &&
+    (await a.locator('#st-status').innerText()).includes('Save the current count'),
+    'Recounting the first item returns to the unfinished quantity for the second product');
+  await a.locator('#st-close').click();
+  await a.locator('#stocktake-dialog').waitFor({state:'hidden'});
+  await open(a);
+  await continueCount(a,original.id);
+  const heldReview = await must(a,'/api/stocktakes/'+original.id+'/review');
+  ok(await a.locator('#st-quantity').inputValue()==='7' &&
+    heldReview.session.editor.itemId===items[1].id && !heldReview.canPost,
+    'Reopening keeps the unfinished product and posting stays blocked until it is resolved');
+  const eraseThenRecount=()=>a.evaluate(id=>{
+    const quantity=document.querySelector('#st-quantity');
+    quantity.value='';
+    quantity.dispatchEvent(new Event('input',{bubbles:true}));
+    document.getElementById('st-recount-'+id).click();
+  },items[0].id);
+  const delayedPath='**/api/stocktakes/'+original.id+'/item/'+items[0].id;
+  let releaseItem,startedItem;
+  const waiting=new Promise(resolve=>startedItem=resolve),release=new Promise(resolve=>releaseItem=resolve);
+  await a.route(delayedPath,async route=>{
+    const response=await route.fetch();
+    startedItem();
+    await release;
+    await route.fulfill({response});
+  },{times:1});
+  await eraseThenRecount();
+  await waiting;
+  try{await a.locator('#st-quantity').fill('8');}finally{releaseItem();}
+  await idle(a);
+  ok(await a.locator('#st-quantity').inputValue()==='8'&&
+    (await a.locator('#st-selected-name').innerText())===items[1].name,
+    'Typing during a delayed recount lookup keeps the current product and new quantity',true);
+  await eraseThenRecount();
+  await idle(a);
+  const switched=await must(a,'/api/stocktakes/'+original.id+'/review');
+  ok((await a.locator('#st-selected-name').innerText())===items[0].name&&!switched.session.editor,
+    'Erasing the quantity then immediately switching clears the old saved editor');
+  await a.locator('#st-quantity').fill('35');
+  await a.locator('#st-save-count').click();
+  await idle(a);
+  const recounted=await must(a,'/api/stocktakes/'+original.id+'/review');
+  ok(await a.locator('#st-selected-panel').isHidden()&&recounted.rows.length===1&&
+    recounted.rows[0].itemId===items[0].id&&recounted.rows[0].quantity===35,
+    'The next recount saves without restoring the erased quantity on the other product');
+  await find(a,items[1]);
+  await a.locator('#st-quantity').fill('7');
+  await a.locator('#st-clear-typed').click();
+  await idle(a);
   for(const item of items.slice(1))await count(a,item,35);ok((await a.locator('#st-progress').innerText()).includes('30 products counted'),'Staff count thirty products through the same scan-and-quantity workspace');ok((await own(c)).find(s=>s.id===original.id).countedItems===30,'All three registers see the same acknowledged count progress for the original employee');
   await must(a,'/api/lock',{});await refresh(a);await a.locator('#st-review').click();await a.locator('#st-reviewed').waitFor();await idle(a);ok(await a.locator('#st-post').isDisabled()&&await a.locator('#st-owner-pin').isVisible(),'Review clearly requires fresh owner approval before stock can be posted');await a.locator('#st-owner-pin').fill(f.ownerPin);await a.locator('#st-owner-approve').click();await idle(a);ok(!await a.locator('#st-reviewed').isChecked()&&await a.locator('#st-post').isDisabled(),'Owner PIN approval never silently checks the stock-change confirmation');await a.locator('#st-reviewed').check();await a.locator('#st-post').click();await a.locator('#st-done').waitFor();await idle(a);const shared=await must(c,'/api/register/catalog');ok(shared.items.every(i=>i.stockQuantity===35),'One explicit posting updates the thirty counts throughout the shared store');ok((await own(b)).find(s=>s.id===original.id).status==='posted','The finished count result is shared as posted');
   await a.locator('#st-done').click();await a.locator('#st-start').waitFor();await idle(a);await a.locator('#st-blind').check();await a.locator('#st-start').click();await a.locator('#st-search').waitFor();await idle(a);const partial=(await own(a)).find(s=>s.status==='counting');await find(a,items[0]);ok(!(await a.locator('#st-selected-stock').innerText()).includes('35'),'Optional blind count hides the saved stock number');await a.locator('#st-quantity').fill('17');await a.waitForFunction(()=>document.querySelector('#st-status')?.textContent.includes('Typed quantity saved securely'));ok((await must(a,'/api/stocktakes/'+partial.id)).editor.quantityText==='17','Typed quantity is acknowledged privately before switching employees');await lock(a);ok(!await a.locator('#st-quantity').count()&&!(await a.locator('body').innerText()).includes('17 individual units'),'Lock immediately clears private count fields from the page');await sign(a,f.people[1]);await open(a);ok((await own(a)).length===0&&!await a.locator('#st-continue-'+partial.id).count(),'Replacement employee cannot list or resume the original employee’s count');await a.locator('#st-close').click();await lock(a);await sign(a,f.people[0]);await open(a);await continueCount(a,partial.id);ok(await a.locator('#st-quantity').inputValue()==='17','Fresh original employee sign-in restores the acknowledged typed quantity');
