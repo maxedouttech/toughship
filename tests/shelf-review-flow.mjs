@@ -13,6 +13,7 @@ async page => {
     (errors.push('External request'), r.abort()));
   page.setDefaultTimeout(9000);
   page.on('pageerror', e => errors.push(e.message));
+  let release;
   try {
     await page.setViewportSize({width:1366, height:950});
     await byId('staff-entry-person').selectOption({label:'Sample Alex'});
@@ -65,20 +66,41 @@ async page => {
     await ready();
     check(requests.length === 3 && requests[2].requestId === requests[1].requestId && await count() === 2,
       'Retrying an unrecorded copy keeps its original ID');
-    await page.setViewportSize({width:375, height:750});
-    check(await dialog.evaluate(d => [d,d.querySelector('.psl-body'),d.querySelector('.psl-result')].every(n =>
-      n.scrollWidth <= n.clientWidth + 1)), 'Small screen has no horizontal overflow');
+    for (const width of [375,320]) {
+      await page.setViewportSize({width, height:750});
+      if (width === 320) await page.evaluate(() => document.documentElement.dataset.counterTheme = 'dark');
+      check(await dialog.evaluate(d => [d,d.querySelector('.psl-body'),d.querySelector('.psl-result')].every(n =>
+        n.scrollWidth <= n.clientWidth + 1)), 'No horizontal overflow at ' + width + ' pixels');
+    }
+    let held;
+    const gate = new Promise(resolve => { release = resolve; });
+    const responseReady = new Promise(resolve => { held = resolve; });
+    await page.route('**/api/package-shelf-labels/jobs/*', async r => {
+      const response = await r.fetch();
+      held(response.status());
+      await gate;
+      await r.fulfill({response});
+    }, {times:1});
+    await again.click();
+    check(await responseReady === 200 && await dialog.getAttribute('aria-busy') === 'true' &&
+      await print.evaluate(node => !!node.closest('[inert]')) && !await again.count(),
+      'A pending status check makes the old actions inert and removes them from keyboard navigation');
     await page.evaluate(async () => {
       const c = await import('/connected.mjs');
       await c.api('/api/unlock', {pin:'824691'});
       await c.refreshConnectedState({invalidateQuotes:false});
     });
     await dialog.waitFor({state:'hidden'});
+    const finished = page.waitForResponse(r => r.url().includes('/api/package-shelf-labels/jobs/'));
+    release();
+    await finished;
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     check(!await dialog.locator('img').count() && !(await dialog.textContent()).includes('SYNTHETIC CUSTOMER'),
-      'Access change removes the private image and package details');
+      'A late success after an access change cannot restore the private image or package details');
     check(!errors.length, 'No page errors or outside requests ' + errors.join(' '));
     return checks;
   } catch (error) {
+    release?.();
     await page.screenshot({path:'output/playwright/shelf-review-failure.png'});
     throw error;
   }
