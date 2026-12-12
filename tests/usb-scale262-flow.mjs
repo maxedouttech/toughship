@@ -85,8 +85,12 @@ async page=>{
   ok(await addShred.isDisabled(),'Out-of-range manual ounces cannot be charged.');
   await ounces.fill('8');
   ok(await addShred.isEnabled()&&(await addShred.innerText()).includes('$10.43'),'Clerks can enter manual weight while the scale has no new reading.');
+  const minimum=quick.getByLabel('Minimum ($)');
+  await minimum.fill('20');
   await closeQuick.click();await openQuick();
   ok(await addShred.isDisabled()&&await pounds.inputValue()===''&&await ounces.inputValue()==='','A previous bin weight is cleared when reopening Quick Services.');
+  await pounds.fill('4');
+  ok(await tare.inputValue()==='0'&&Number(await minimum.inputValue())===5&&(await addShred.innerText()).includes('$5.96'),'A new job starts with its own empty bin and minimum, without the prior override.');
   await closeQuick.click();await send({weight:1250});
   ok(await use(0).isDisabled()&&await use(1).isDisabled()&&await page.locator('#weightLb').inputValue()==='5'&&
      await page.evaluate(async()=>{const m=await import('/packages-ui.mjs');return m.packageField('packages.1.weightLb').value==='2';}),

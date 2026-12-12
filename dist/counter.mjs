@@ -1378,7 +1378,7 @@ inventorySetup.type = 'button';
 inventorySetup.addEventListener('click', () => openInventory());
 $('manager-lock')?.before(inventorySetup);
 initRetailTagBatches({ api, getContext, onPrinterSetup: () => networkTools.openPrinterSetup() });
-const utilities = initCounterUtilities({ api, getContext, openRegister, openInventory }),
+const utilities = initCounterUtilities({ api, getContext, getActiveCartId: getActiveRegisterCartId, openRegister, openInventory }),
   toolsButton = node('button', 'Labels & tools', 'station-nav-button');
 toolsButton.id = 'station-utilities';
 toolsButton.type = 'button';

@@ -43,7 +43,7 @@ export function initCounterStoreTools({
   );
 
   // Quick Services listens for scale readings even while its dialog is closed.
-  const services = initShreddingScaleUI({ api, getActiveCartId, openRegister, announce });
+  const services = initShreddingScaleUI({ api, getContext, getActiveCartId, openRegister, announce });
   document.addEventListener('shipsimple:open-shredding-scale', event => services?.open(event.detail || {}));
   const checklist = deferredTool('closing-checklist', 'Close the Store', ({ initClosingChecklistUI }) =>
     initClosingChecklistUI({
