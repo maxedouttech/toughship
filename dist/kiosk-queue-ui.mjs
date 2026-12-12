@@ -2,6 +2,7 @@
 import {icon} from './counter-icons.mjs';
 import {renderQrSvg} from './qr-svg-core.mjs';
 import {privateViewAllowed, privateViewIdentity} from './private-view-scope.mjs';
+import {hasShipmentDraftWork} from './shipment-draft-core.mjs';
 
 function el(tag, text, cls) {
   const n = document.createElement(tag);
@@ -39,7 +40,7 @@ export function kioskShipmentFields({sender, recipient, package: parcel}) {
 }
 
 // Check both before reserving and after the reply. The clerk may have moved on.
-export function kioskTransferProblem(entry, field = id => document.getElementById(id)) {
+export function kioskTransferProblem(entry, field = id => document.getElementById(id), getShipmentDraft) {
   const fields = kioskShipmentFields(entry);
   for (const [id, value] of Object.entries(fields)) {
     const target = field(id);
@@ -56,7 +57,14 @@ export function kioskTransferProblem(entry, field = id => document.getElementByI
     return value && value !== defaults[id];
   });
   const hasBox = ['weightLb', 'weightOz', 'length', 'width', 'height'].some(id => Number(field(id)?.value) > 0);
-  if (occupied || hasBox) return 'A shipment is already open. Finish it or choose Hold Customer & Help Next before loading this ticket. The ticket is still waiting.';
+  // Draft work also includes extra boxes, packing items, customs and manual prices.
+  let hasDraft = false;
+  try {
+    hasDraft = getShipmentDraft && hasShipmentDraftWork(getShipmentDraft());
+  } catch {
+    return 'The current shipment could not be checked. Review it first. This ticket is still waiting.';
+  }
+  if (occupied || hasBox || hasDraft) return 'A shipment is already open. Finish it or choose Hold Customer & Help Next before loading this ticket. The ticket is still waiting.';
   return '';
 }
 
@@ -88,7 +96,7 @@ export async function transferKioskTicket({api, id, current, check = kioskTransf
   }
 }
 
-export function initKioskQueueUI({api, getContext, onLoadEntry, announce} = {}) {
+export function initKioskQueueUI({api, getContext, getShipmentDraft, onLoadEntry, announce} = {}) {
   if (document.getElementById('kiosk-queue-dialog')) return null;
 
   const css = el('link');
@@ -148,29 +156,42 @@ export function initKioskQueueUI({api, getContext, onLoadEntry, announce} = {}) 
   dialog.append(head, layout, printTent);
   document.body.append(dialog);
 
-  printTentBtn.disabled = true;
+  lanToggleBtn.disabled = printTentBtn.disabled = true;
   qrBox.hidden = urlText.hidden = true;
   let lanEnabled = false;
 
   lanToggleBtn.addEventListener('click', async () => {
+    const employee = activeEmployee();
+    if (!employee || changingLan || !dialog.open || ticketBusy) return;
+    changingLan = true;
+    const request = ++requestNumber;
+    const current = () => request === requestNumber && employee === activeEmployee() && dialog.open;
     lanToggleBtn.disabled = true;
     try {
       const res = await api('/api/kiosk/lan', {enabled: !lanEnabled});
+      if (!current()) return;
       lanEnabled = res?.lan?.enabled === true;
       announce?.(lanEnabled
         ? `Phone Wi-Fi Kiosk active on isolated port ${res.lan.port}.`
         : 'Phone Wi-Fi Kiosk stopped.');
-      await refresh();
     } catch (error) {
+      if (!current()) return;
+      lanToggleBtn.disabled = false;
       announce?.(error.message || 'Unlock Owner settings first to toggle Phone Wi-Fi Kiosk.');
       lanHint.textContent = error.message || 'Owner PIN required to start/stop Phone Wi-Fi Kiosk.';
+      return;
     } finally {
-      lanToggleBtn.disabled = false;
+      changingLan = false;
+      if (!current()) void refresh({silent: true});
     }
+    await refresh();
   });
 
   function renderQr(currentKioskUrl) {
     // A loopback URL would send a customer's phone to itself.
+    const storeName = getContext?.()?.state?.settings?.businessName || 'ToughShip Counter';
+    if (currentKioskUrl && !printTentBtn.disabled && urlText.textContent === currentKioskUrl &&
+        printTent.firstElementChild?.textContent === storeName.toUpperCase()) return;
     printTentBtn.disabled = true;
     qrBox.hidden = urlText.hidden = !currentKioskUrl;
     printTent.replaceChildren();
@@ -184,7 +205,6 @@ export function initKioskQueueUI({api, getContext, onLoadEntry, announce} = {}) 
       lanHint.textContent = 'Could not create the QR code. Open the tablet screen instead.';
       return;
     }
-    const storeName = getContext?.()?.state?.settings?.businessName || 'ToughShip Counter';
     printTent.replaceChildren(
       el('p', storeName.toUpperCase()),
       el('h1', 'Skip the Wait — Express Check-In'),
@@ -216,14 +236,188 @@ export function initKioskQueueUI({api, getContext, onLoadEntry, announce} = {}) 
 
   function activeEmployee() {
     const state = getContext()?.state;
-    if (!state?.register || document.body.dataset.staffEntryRequired === 'true') return null;
+    if (!state?.register || document.body.dataset.hubOffline === 'true' || document.body.dataset.staffEntryRequired === 'true') return null;
     return privateViewAllowed(state, {capability: 'counter'}) ? privateViewIdentity(state) : null;
   }
   let identity = null;
   let requestNumber = 0;
-  let takingTicket = false;
+  const rows = new Map();
+  let confirming = null;
+  let ticketBusy = false;
+  let changingLan = false;
+
+  function resetLine() {
+    confirming = null;
+    rows.clear();
+    listBody.replaceChildren();
+    transferMessage.textContent = '';
+    transferMessage.hidden = true;
+  }
+
+  function showProblem(problem) {
+    transferMessage.textContent = problem;
+    transferMessage.hidden = !problem;
+    if (problem) transferMessage.scrollIntoView({block: 'nearest'});
+  }
+
+  function cancelClear(restore = true) {
+    if (!confirming || ticketBusy) return;
+    const {actions, load, clear} = confirming;
+    confirming = null;
+    actions.replaceChildren(load, clear);
+    if (restore) clear.focus();
+  }
+
+  dialog.addEventListener('cancel', event => {
+    if (confirming && !ticketBusy) {
+      event.preventDefault();
+      cancelClear();
+    }
+  });
+
+  function setBusy(busy) {
+    ticketBusy = busy;
+    refreshBtn.disabled = busy;
+    lanToggleBtn.disabled = busy || changingLan;
+    // Preserve keyboard focus on the active button while the request runs.
+    for (const button of listBody.querySelectorAll('button')) {
+      if (busy) button.setAttribute('aria-disabled', 'true');
+      else button.removeAttribute('aria-disabled');
+    }
+  }
+
+  async function changeTicket(entry, current, button, remove) {
+    if (!current() || ticketBusy || !button.isConnected) return;
+    const check = ticket => kioskTransferProblem(ticket, undefined, getShipmentDraft);
+    const problem = remove ? '' : check(entry);
+    showProblem(problem);
+    if (problem) return;
+    if (!remove) cancelClear(false);
+    requestNumber++; // Discard reads already in flight, not actions on the displayed rows.
+    setBusy(true);
+    const label = button.textContent;
+    button.textContent = remove ? 'Clearing…' : 'Loading…';
+    try {
+      if (remove) {
+        await api('/api/kiosk/queue/' + encodeURIComponent(entry.id), {}, 'DELETE');
+        if (!current()) return;
+        const row = rows.get(entry.id).row;
+        if (row.contains(document.activeElement)) {
+          refreshBtn.disabled = false;
+          refreshBtn.focus();
+        }
+        row.remove();
+        rows.delete(entry.id);
+        confirming = null;
+        announce?.('Cleared walk-in ticket ' + entry.ticket + '.');
+        return;
+      }
+      const result = await transferKioskTicket({api, id: entry.id, current, check});
+      if (!result || !current()) return;
+      dialog.close();
+      onLoadEntry?.(result.entry);
+      announce?.(result.confirmed
+        ? `Loaded walk-in ticket ${entry.ticket} into the Ship form.`
+        : `Shipment filled. If ticket ${entry.ticket} reappears, clear it. Do not load it again.`);
+    } catch (error) {
+      if (current()) showProblem(error.message || (remove
+        ? 'Could not clear kiosk ticket. Check the line before trying again.'
+        : 'Could not load ticket. Wait 30 seconds and try again.'));
+    } finally {
+      button.textContent = label;
+      setBusy(false);
+      void refresh({silent: true});
+    }
+  }
+
+  function ticketRow(entry) {
+    const employee = activeEmployee();
+    const row = el('article', undefined, 'kq-row');
+    const current = () => dialog.open && row.isConnected && employee === activeEmployee();
+    const info = el('div');
+    const top = el('div');
+    top.append(el('span', entry.ticket, 'kq-ticket'), el('strong', `${entry.sender.name} → ${entry.recipient.name}`));
+    const addr = `${entry.recipient.street1}${entry.recipient.street2 ? ' ' + entry.recipient.street2 : ''}, ${entry.recipient.city}, ${entry.recipient.state} ${entry.recipient.postalCode} (${entry.recipient.country})`;
+    const extra = [
+      entry.sender.email ? `Sender email: ${entry.sender.email}` : '',
+      entry.package?.contents ? `Contents: ${entry.package.contents}` : '',
+      entry.package?.declaredValue ? `Value: $${entry.package.declaredValue}` : '',
+      entry.package?.servicePref ? `Preference: ${entry.package.servicePref}` : '',
+    ].filter(Boolean).join(' · ');
+    info.append(top, el('p', addr, 'kq-meta'));
+    if (extra) info.append(el('p', extra, 'kq-meta'));
+
+    const actions = el('div', undefined, 'kq-row-actions');
+    row.append(info, actions);
+    if (entry.reserved) {
+      actions.append(el('span', 'Loading at a register…', 'kq-meta'));
+      return row;
+    }
+
+    const load = el('button', 'Load into Ship Form', 'primary-button');
+    const clear = el('button', 'Clear', 'secondary-button');
+    load.type = clear.type = 'button';
+    load.setAttribute('aria-label', 'Load into Ship Form — ticket ' + entry.ticket);
+    clear.setAttribute('aria-label', 'Clear ticket ' + entry.ticket);
+    load.addEventListener('click', () => changeTicket(entry, current, load, false));
+    clear.addEventListener('click', () => {
+      if (!current() || ticketBusy || !clear.isConnected) return;
+      cancelClear(false);
+      showProblem('');
+      const prompt = el('strong', `Remove ticket ${entry.ticket} for ${entry.sender.name} from the line?`, 'kq-question');
+      const keep = el('button', 'Keep in line', 'secondary-button');
+      const confirm = el('button', 'Remove ticket ' + entry.ticket, 'secondary-button kq-remove');
+      keep.type = confirm.type = 'button';
+      keep.setAttribute('aria-label', 'Keep in line — ticket ' + entry.ticket);
+      keep.addEventListener('click', () => cancelClear());
+      confirm.addEventListener('click', () => changeTicket(entry, current, confirm, true));
+      confirming = {row, actions, load, clear};
+      actions.replaceChildren(prompt, keep, confirm);
+      keep.focus();
+    });
+    actions.append(load, clear);
+    return row;
+  }
+
+  // Most polls leave the line unchanged. Keep the real buttons (and focus)
+  // when someone joins the line or another register takes a different ticket.
+  function renderLine(entries) {
+    const focused = listBody.contains(document.activeElement) && document.activeElement;
+    const ids = new Set(entries.map(entry => entry.id));
+    for (const [id, {row}] of rows) {
+      if (ids.has(id)) continue;
+      row.remove();
+      rows.delete(id);
+    }
+    if (!entries.length) {
+      listBody.replaceChildren(el('p', 'No customers waiting. New check-ins will appear here automatically.', 'kq-meta'));
+    } else {
+      if (!rows.size) listBody.replaceChildren();
+      for (const [index, entry] of entries.entries()) {
+        const key = JSON.stringify(entry);
+        const existing = rows.get(entry.id);
+        if (existing?.key !== key) {
+          const row = ticketRow(entry);
+          existing?.row.remove();
+          rows.set(entry.id, {row, key});
+        }
+        const {row} = rows.get(entry.id);
+        if (listBody.children[index] !== row) listBody.insertBefore(row, listBody.children[index] ?? null);
+      }
+    }
+    if (confirming && !confirming.row.isConnected) confirming = null;
+    if (focused && document.activeElement !== focused) {
+      if (focused.isConnected) focused.focus({preventScroll: true});
+      else {
+        refreshBtn.focus();
+        showProblem('This ticket changed or left the line. Check the updated list.');
+      }
+    }
+  }
+
   dialog.addEventListener('close', () => {
-    if (takingTicket) requestNumber++;
+    // A post-claim count can still update the badge after the dialog closes.
+    if (!dialog.open) resetLine();
   });
   function syncEmployee() {
     const next = activeEmployee();
@@ -231,16 +425,19 @@ export function initKioskQueueUI({api, getContext, onLoadEntry, announce} = {}) 
     identity = next;
     requestNumber++;
     if (dialog.open) dialog.close();
-    listBody.replaceChildren();
+    resetLine();
+    lanEnabled = false;
+    lanToggleBtn.disabled = true;
+    lanHint.textContent = 'Checking phone access…';
     renderQr(null);
-    transferMessage.hidden = true;
     document.dispatchEvent(new CustomEvent('shipsimple:kiosk-queue-count', {detail: {count: 0}}));
     if (identity) void refresh({silent: true});
   }
   async function refresh({silent = false} = {}) {
-    if (takingTicket) return null;
+    if (ticketBusy || changingLan) return null;
     const employee = activeEmployee();
     if (!employee) return null;
+    if (!silent && !listBody.children.length) listBody.append(el('p', 'Checking the line…', 'kq-meta'));
     const request = ++requestNumber;
     const current = () => employee === activeEmployee() && request === requestNumber;
     try {
@@ -249,6 +446,7 @@ export function initKioskQueueUI({api, getContext, onLoadEntry, announce} = {}) 
       const entries = Array.isArray(data?.entries) ? data.entries : [];
       document.dispatchEvent(new CustomEvent('shipsimple:kiosk-queue-count', {detail: {count: entries.length}}));
 
+      lanToggleBtn.disabled = false;
       lanEnabled = data?.lan?.enabled === true;
       lanToggleBtn.replaceChildren(icon('international', 17), el('span', lanEnabled ? `Phone Wi-Fi QR: ON (:${data.lan.port})` : 'Enable Phone Wi-Fi QR'));
       const phoneUrl = lanEnabled && data.lanUrls?.[0];
@@ -258,94 +456,16 @@ export function initKioskQueueUI({api, getContext, onLoadEntry, announce} = {}) 
           : 'Use the tablet screen here. To print a sign for phones, the owner must first enable Phone Wi-Fi QR.';
       renderQr(phoneUrl);
 
-      if (!dialog.open && silent) return entries.length;
-      listBody.replaceChildren();
-      if (!entries.length) {
-        listBody.append(el('p', 'No customers waiting. New check-ins will appear here automatically.', 'kq-meta'));
-        return 0;
-      }
-
-      for (const entry of entries) {
-        const row = el('article', undefined, 'kq-row');
-        const info = el('div');
-        const top = el('div');
-        top.append(el('span', entry.ticket, 'kq-ticket'), el('strong', `${entry.sender.name} → ${entry.recipient.name}`));
-        const addr = `${entry.recipient.street1}${entry.recipient.street2 ? ' ' + entry.recipient.street2 : ''}, ${entry.recipient.city}, ${entry.recipient.state} ${entry.recipient.postalCode} (${entry.recipient.country})`;
-        const extra = [
-          entry.sender.email ? `Sender email: ${entry.sender.email}` : '',
-          entry.package?.contents ? `Contents: ${entry.package.contents}` : '',
-          entry.package?.declaredValue ? `Value: $${entry.package.declaredValue}` : '',
-          entry.package?.servicePref ? `Preference: ${entry.package.servicePref}` : '',
-        ].filter(Boolean).join(' · ');
-        info.append(top, el('p', addr, 'kq-meta'));
-        if (extra) info.append(el('p', extra, 'kq-meta'));
-
-        const actions = el('div', undefined, 'kq-row-actions');
-        if (entry.reserved) {
-          actions.append(el('span', 'Loading at a register…', 'kq-meta'));
-          row.append(info, actions);
-          listBody.append(row);
-          continue;
-        }
-        const loadBtn = el('button', 'Load into Ship Form', 'primary-button');
-        loadBtn.type = 'button';
-        loadBtn.addEventListener('click', async () => {
-          if (!current() || takingTicket || loadBtn.disabled) return;
-          const problem = kioskTransferProblem(entry);
-          transferMessage.textContent = problem;
-          transferMessage.hidden = !problem;
-          if (problem) {
-            transferMessage.scrollIntoView({block: 'nearest'});
-            return;
-          }
-          takingTicket = true;
-          loadBtn.disabled = true;
-          try {
-            const result = await transferKioskTicket({
-              api, id: entry.id, current: () => current() && dialog.open
-            });
-            if (!result || !current() || !dialog.open) return;
-            dialog.close();
-            onLoadEntry?.(result.entry);
-            announce?.(result.confirmed
-              ? `Loaded walk-in ticket ${entry.ticket} into the Ship form.`
-              : `Shipment filled. If ticket ${entry.ticket} reappears, clear it. Do not load it again.`);
-          } catch (error) {
-            loadBtn.disabled = false;
-            if (current() && dialog.open) {
-              transferMessage.hidden = false;
-              transferMessage.textContent = error.message || 'Could not load ticket. Wait 30 seconds and try again.';
-              transferMessage.scrollIntoView({block: 'nearest'});
-            }
-          } finally {
-            takingTicket = false;
-            void refresh({silent: true});
-          }
-        });
-
-        const dismissBtn = el('button', 'Clear', 'secondary-button');
-        dismissBtn.type = 'button';
-        dismissBtn.addEventListener('click', async () => {
-          if (!current() || takingTicket || dismissBtn.disabled) return;
-          dismissBtn.disabled = true;
-          try {
-            await api(`/api/kiosk/queue/${encodeURIComponent(entry.id)}`, {}, 'DELETE');
-            if (employee !== activeEmployee()) return;
-            void refresh();
-          } catch (error) {
-            dismissBtn.disabled = false;
-            if (employee === activeEmployee()) announce?.(error.message || 'Could not clear kiosk ticket.');
-          }
-        });
-
-        actions.append(loadBtn, dismissBtn);
-        row.append(info, actions);
-        listBody.append(row);
-      }
+      if (dialog.open) renderLine(entries);
       return entries.length;
     } catch {
       if (current() && dialog.open) {
+        const focused = listBody.contains(document.activeElement);
+        resetLine();
         renderQr(null);
+        lanToggleBtn.disabled = true;
+        lanHint.textContent = 'Refresh to check phone access.';
+        if (focused) refreshBtn.focus();
         listBody.replaceChildren(el('p', 'Could not check the walk-in line. Refresh to try again.', 'kq-meta'));
       }
       return null;
