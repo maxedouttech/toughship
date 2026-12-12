@@ -8,6 +8,7 @@ import { initEasyPostServicesUI } from './easypost-services-ui.mjs';
 export function initCounterStoreTools({
   api,
   getContext,
+  getCustomerRates,
   openManager,
   announce,
   getActiveCartId,
@@ -59,7 +60,7 @@ export function initCounterStoreTools({
   );
 
   // Both keep shipping quotes in sync on the main screen.
-  initCustomerDisplayRates({ getContext, announce });
+  initCustomerDisplayRates({ getContext, getCustomerRates, announce });
   const easyPost = initEasyPostServicesUI(settings);
   return {
     openPrinterRouting: () => printers.open(),

@@ -72,9 +72,13 @@ function renderAddressConfirm(value){
 
 function renderRateOptions(value){
   if(typeof value.requestId!=='string'||!value.requestId.trim()||!Array.isArray(value.options)||!value.options.length)return;
+  const requestId=value.requestId.slice(0,80);
+  const expiresAt=Number.isFinite(value.expiresAt)?value.expiresAt:null;
+  if(expiresAt!==null&&expiresAt<=Date.now())return;
   clearTimeout(idleTimer);idleTimer=null;
+  if(expiresAt!==null)idleTimer=setTimeout(resetToIdle,expiresAt-Date.now());
   activeConfirmId=null;
-  activeRatesId=value.requestId.slice(0,80);
+  activeRatesId=requestId;
   $('display-business').textContent=typeof value.businessName==='string'&&value.businessName.trim()?value.businessName.slice(0,100):'Welcome';
   $('display-idle').hidden=true;
   $('display-sale').hidden=true;
@@ -84,7 +88,7 @@ function renderRateOptions(value){
   ratesSection.hidden=false;
   if($('rates-sub')){
     const dest=typeof value.destinationSummary==='string'&&value.destinationSummary.trim()?`Shipping to ${value.destinationSummary.trim().slice(0,120)} · `:'';
-    $('rates-sub').textContent=`${dest}Tap a shipping option below to select it.`;
+    $('rates-sub').textContent=`${dest}Prices shown before any applicable sales tax.`;
   }
   const grid=$('rates-grid');
   const resultEl=$('rates-result');
@@ -115,7 +119,8 @@ function renderRateOptions(value){
     price.textContent=money(opt.totalCents);
     card.append(carrier,service,eta,price);
     card.addEventListener('click',()=>{
-      if(!activeRatesId)return;
+      if(activeRatesId!==requestId)return;
+      if(expiresAt!==null&&expiresAt<=Date.now()){resetToIdle();return;}
       for(const btn of grid.querySelectorAll('.rate-choice-card')){
         btn.classList.toggle('is-selected',btn===card);
         btn.disabled=true;
@@ -136,13 +141,17 @@ function renderRateOptions(value){
         resultEl.textContent=`Selected ${reply.carrierName} ${reply.serviceName} (${money(reply.totalCents)}) — letting the clerk know!`;
       }
       clearTimeout(idleTimer);
-      idleTimer=setTimeout(resetToIdle,25000);
+      idleTimer=setTimeout(resetToIdle,expiresAt===null?25000:Math.min(25000,expiresAt-Date.now()));
     });
     grid.append(card);
   }
 }
 
 function render(value){
+  if(value?.schema==='shipsimple-display-rates-cancel-v1'){
+    if(activeRatesId&&value.requestId===activeRatesId)resetToIdle();
+    return;
+  }
   if(value?.schema==='shipsimple-display-idle'){resetToIdle();return;}
   if(value?.schema==='shipsimple-display-address-confirm-v1'){renderAddressConfirm(value);return;}
   if(value?.schema==='shipsimple-display-rates-v1'){renderRateOptions(value);return;}

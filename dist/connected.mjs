@@ -1,5 +1,6 @@
 import './release-client.mjs';
-import {applyStoreSettings,packageData,copyText,announce,clearQuotes,invalidateManualQuoteDrafts,setShipmentDraftReview} from './app.mjs';
+import {applyStoreSettings,packageData,copyText,announce,clearQuotes,invalidateManualQuoteDrafts,setShipmentDraftReview,getCarrierComparisonQuotes} from './app.mjs';
+import {customerRateOptions} from './customer-display-rates-core.mjs';
 import {requestLocalJson} from './local-api-response.mjs';
 import {isCounterSession,requireCounterSession,managerUnlockViewIdentity,captureManagerUnlockReply,isCurrentManagerUnlockReply,captureCounterReplyScope,counterReplyScopeCurrent,counterReplyScopeError,preserveCounterSessionActivity} from './counter-session-core.mjs';
 import {initOwnerActivity} from './owner-activity.mjs';
@@ -168,12 +169,53 @@ function refreshState(){
 }
 
 function renderHealth(statuses){$('carrier-health').replaceChildren();for(const item of (statuses||[]).filter(value=>isCounterCarrierActive(value.id))){const box=document.createElement('div');box.className=`carrier-health-item ${item.status}`;box.append(text('strong',NAMES[item.id]),text('span',item.message));const link=document.createElement('a');link.href=carrierPortal(item.id)?.url||LINKS[item.id];link.target='_blank';link.rel='noopener noreferrer';link.textContent='Carrier website ↗';box.append(link);$('carrier-health').append(box);}}
+function visibleRates(data){
+  const serviceConfig=getCachedEasyPostServices();
+  const carrierEligible=data.quotes.filter(q=>isCounterCarrierActive(q.carrier));
+  const eligible=carrierEligible.filter(q=>isEasyPostQuoteEnabled(q,serviceConfig)).map(retailQuote);
+  return {eligible,hiddenByServices:carrierEligible.length-eligible.length,shown:filterCarrierRates(eligible,rateFilters)};
+}
+
+function currentCustomerOptions(){
+  if(!state?.settings?.configured||shipmentDraftReviewRequired||state.staff?.signInRequired||document.body.dataset.staffEntryRequired==='true')return [];
+  if(automatic&&(!search||search.fingerprint!==fingerprint()||!(search.expiresAt>Date.now())))return [];
+  const quotes=automatic?visibleRates(search).shown:getCarrierComparisonQuotes().filter(q=>isCounterCarrierActive(q.carrier));
+  return customerRateOptions(quotes,{automatic,selectedId:selected?.id});
+}
+
+// Keep shipment and employee identifiers local. Only options may go to a customer.
+export function getCustomerRates(){
+  const options=currentCustomerOptions();
+  const scope=captureCounterReplyScope(state),version=generation,mode=automatic;
+  const packing=getPackingSelection().fingerprint,shipment=fingerprint();
+  const isCurrent=()=>version===generation&&mode===automatic&&counterReplyScopeCurrent(scope,state,'staff')
+    &&shipment===fingerprint()&&packing===getPackingSelection().fingerprint
+    &&JSON.stringify(options)===JSON.stringify(currentCustomerOptions());
+  async function select(optionId, beginSelection){
+    const option=options.find(q=>q.optionId===optionId);
+    if(!option||!isCurrent())return false;
+    const button=automatic
+      ?Array.from($('rate-options').children).find(card=>card.dataset.quote===optionId)?.querySelector('.select-quote')
+      :$('select-'+option.carrier);
+    if(!button||button.matches(':disabled'))return false;
+    if(automatic){
+      const quote=search.quotes.find(q=>q.id===optionId);
+      return selectRate(quote,button,verified=>isCurrent()&&verified.environment==='production'
+        &&verified.id===optionId&&verified.carrier===option.carrier&&verified.serviceName===quote.serviceName
+        &&verified.totalCents===option.totalCents&&retailQuote(verified).totalCents===option.totalCents
+        &&verified.expiresAt>Date.now()&&beginSelection());
+    }
+    if(!beginSelection())return false;
+    button.click();
+    return currentCustomerOptions().some(q=>q.selected&&q.optionId===optionId&&q.totalCents===option.totalCents);
+  }
+  return {options,isCurrent,select};
+}
+
 function renderRates(data){
   renderHealth(data.carriers);$('rate-options').replaceChildren();
   recordDiscoveredEasyPostQuotes(data.quotes);
-  const serviceConfig=getCachedEasyPostServices();
-  const carrierEligible=data.quotes.filter(q=>isCounterCarrierActive(q.carrier));
-  const eligible=carrierEligible.filter(q=>isEasyPostQuoteEnabled(q,serviceConfig)).map(retailQuote),hiddenByServices=carrierEligible.length-eligible.length,shown=filterCarrierRates(eligible,rateFilters),lowest=Math.min(...shown.map(q=>q.totalCents));$('rate-filters').hidden=!eligible.length;
+  const {eligible,shown,hiddenByServices}=visibleRates(data),lowest=Math.min(...shown.map(q=>q.totalCents));$('rate-filters').hidden=!eligible.length;
   const pending=data.completed===false;
   $('rates-error').hidden=true;
   $('rate-message').textContent=data.quotes.length?`${shown.length} of ${eligible.length} option${eligible.length===1?'':'s'} for all ${packageLabel(data.packageCount||packageCount())} · ${rateFilters.sort==='fastest'?'fastest available carrier estimate first':'lowest customer price first'} · valid for 15 minutes${hiddenByServices?` · ${hiddenByServices} hidden by store service list`:''}${pending?' · still checking other carriers':''}`:pending?'Checking connected carriers. Prices appear as each carrier replies…':'No automatic prices returned. Check the carrier messages below.';
@@ -191,10 +233,27 @@ function renderRates(data){
 }
 document.addEventListener('shipsimple:easypost-services-updated',()=>{if(search&&automatic)renderRates(search);});
 
-async function selectRate(quote,button){
+async function selectRate(quote,button,accept=()=>true){
   if(!search||search.fingerprint!==fingerprint()||Date.now()>=quote.expiresAt){invalidate();announce('Find fresh rates for this package before selecting a price.');return;}
   button.disabled=true;const requestGeneration=generation,requestFingerprint=fingerprint(),requestId=search.requestId,sequence=++selectionSequence,packing=getPackingSelection();
-  try{const verified=quote.environment==='sandbox'?quote:await api('/api/quote',{id:quote.id,packingLines:packing.packingLines,packingCatalogRevision:packing.catalogRevision});if(generation!==requestGeneration||fingerprint()!==requestFingerprint||search?.requestId!==requestId||selectionSequence!==sequence||packing.fingerprint!==getPackingSelection().fingerprint||!automatic)return;selected=verified;renderSelected();document.dispatchEvent(new CustomEvent('shipsimple:rate-picked',{detail:{quoteId:verified.id,generation:requestGeneration,sequence}}));document.querySelectorAll('.rate-option').forEach(card=>card.classList.toggle('chosen',card.dataset.quote===quote.id));$('step-three').classList.add('active');announce(quote.environment==='sandbox'?'Sandbox test rate selected. Customer charging is disabled.':`${NAMES[quote.carrier]} selected. Customer price ${formatMoney(retailQuote(verified).totalCents)}, before register tax.`);if(matchMedia('(max-width:650px)').matches)$('price-title').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}catch(error){if(generation!==requestGeneration||selectionSequence!==sequence)return;alertError(error);if(error.code==='STALE_QUOTE')invalidate();}finally{button.disabled=false;}
+  try{
+    const verified=quote.environment==='sandbox'?quote:await api('/api/quote',{id:quote.id,packingLines:packing.packingLines,packingCatalogRevision:packing.catalogRevision});
+    if(generation!==requestGeneration||fingerprint()!==requestFingerprint||search?.requestId!==requestId
+      ||selectionSequence!==sequence||packing.fingerprint!==getPackingSelection().fingerprint||!automatic||!accept(verified))return false;
+    selected=verified;
+    renderSelected();
+    document.dispatchEvent(new CustomEvent('shipsimple:rate-picked',{detail:{quoteId:verified.id,generation:requestGeneration,sequence}}));
+    document.querySelectorAll('.rate-option').forEach(card=>card.classList.toggle('chosen',card.dataset.quote===quote.id));
+    $('step-three').classList.add('active');
+    announce(quote.environment==='sandbox'?'Sandbox test rate selected. Customer charging is disabled.':`${NAMES[quote.carrier]} selected. Customer price ${formatMoney(retailQuote(verified).totalCents)}, before register tax.`);
+    if(matchMedia('(max-width:650px)').matches)$('price-title').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+    return true;
+  }catch(error){
+    if(generation!==requestGeneration||selectionSequence!==sequence)return false;
+    alertError(error);
+    if(error.code==='STALE_QUOTE')invalidate();
+    return false;
+  }finally{button.disabled=false;}
 }
 function renderSelected(){
   if(!selected)return;const q=retailQuote(selected);

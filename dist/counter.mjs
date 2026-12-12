@@ -41,6 +41,7 @@ import './helper.mjs';
 import {
   api,
   getContext,
+  getCustomerRates,
   getConnectionAccess,
   refreshConnectedState,
   invalidatePackage,
@@ -209,6 +210,7 @@ function initialize() {
   $('destination-details').after(save);
   initCustomerAddressConfirm({
     getContext,
+    getCustomerRates,
     getPackageSummary: () => {
       try {
         const n = packageCount();
@@ -2165,7 +2167,7 @@ initFindAnything({
 });
 const claimsManager = initClaimsUI({ api, getContext, announce });
 const boxFitter = initBoxFitterUI({ getContext, announce });
-const quoteSheet = initQuoteSheetUI({ getContext, announce });
+const quoteSheet = initQuoteSheetUI({ getContext, getCustomerRates, announce });
 const customsInvoice = initCustomsInvoiceUI({ getContext, announce });
 const storeAnalytics = initStoreAnalyticsUI({ api, getContext, onUnlock: () => openManager(), announce });
 const pickupAlerts = initPickupAlertsUI({ api, getContext, announce });
@@ -2215,6 +2217,7 @@ initShiftKpiBar({
 const kioskQueue = initKioskQueueUI({
   api,
   getContext,
+  getShipmentDraft: manual.getShipmentDraftInput,
   onLoadEntry: () => {
     document.getElementById('package')?.scrollIntoView({ block: 'start' });
   },
@@ -2225,6 +2228,7 @@ const openZReport = () => zReport.open();
 const storeTools = initCounterStoreTools({
   api,
   getContext,
+  getCustomerRates,
   openManager,
   announce,
   getActiveCartId: getActiveRegisterCartId,

@@ -6,7 +6,7 @@
 
 const $ = id => document.getElementById(id);
 
-export function initCustomerAddressConfirm({ getContext, getPackageSummary, announce } = {}) {
+export function initCustomerAddressConfirm({ getContext, getCustomerRates, getPackageSummary, announce } = {}) {
   const anchor = document.querySelector('.customer-save-row');
   if (!anchor || $('send-address-confirm')) return null;
 
@@ -59,9 +59,8 @@ export function initCustomerAddressConfirm({ getContext, getPackageSummary, anno
     const businessName = getContext?.()?.state?.settings?.businessName || 'ToughShip Counter';
     const cityState = [city, state].filter(Boolean).join(', ');
     const cityStateZip = [cityState, postal].filter(Boolean).join(' ').trim();
-    const serviceEl = $('selected-service');
-    const carrierEl = $('selected-carrier');
-    const serviceSummary = [carrierEl?.textContent?.trim(), serviceEl?.textContent?.trim()].filter(Boolean).join(' · ');
+    const selected = getCustomerRates?.().options.find(option => option.selected);
+    const serviceSummary = [selected?.carrierName, selected?.serviceName].filter(Boolean).join(' · ');
     const declaredRaw = $('declaredValue')?.value?.trim() || '';
     const declaredNum = Number(declaredRaw.replace(/[$,\s]/g, ''));
     const declaredValueSummary = declaredRaw && Number.isFinite(declaredNum) && declaredNum > 0
@@ -90,10 +89,13 @@ export function initCustomerAddressConfirm({ getContext, getPackageSummary, anno
     };
   };
 
+  const retirePending = () => { if (pendingRequest) clearConfirmation(); };
+  document.addEventListener('shipsimple:display-rates-request', retirePending);
   if (typeof BroadcastChannel === 'function') {
     channel = new BroadcastChannel('shipsimple-customer-display');
     channel.addEventListener('message', event => {
       const msg = event.data;
+      if (msg?.schema === 'shipsimple-display-rates-v1') return retirePending();
       if (msg?.schema === 'shipsimple-display-ready' && pendingRequest) {
         try { channel.postMessage(pendingRequest); } catch {}
         return;

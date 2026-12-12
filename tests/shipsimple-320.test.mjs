@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-import {buildCustomerRateCards} from '../dist/customer-display-rates-core.mjs';
+import {buildCustomerRateCards, customerRateOptions} from '../dist/customer-display-rates-core.mjs';
 import {calculateShreddingPrice, calculateQuickService} from '../dist/shredding-scale-core.mjs';
 import {
   buildMailboxRenewalBatch,
@@ -13,6 +13,30 @@ import {
 } from '../lib/mailbox-renewal-batch.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+test('Customer estimates only use fresh, reviewed, packing-inclusive prices from the current quote mode', () => {
+  const rate = {
+    id: 'q-2day', carrier: 'fedex', serviceName: 'FEDEX_2_DAY', environment: 'production',
+    baseCents: 1000, totalCents: 1550, deliveryDays: 2, pricingBasis: 'account', markupPercent: '20',
+    shippingCustomerTotalCents: 1200, packingTotalCents: 350, expiresAt: 2000,
+  };
+  const automatic = customerRateOptions([
+    rate, {...rate, expiresAt: 1000}, {...rate, environment: 'sandbox'}, {...rate, totalCents: null},
+  ], {automatic: true, now: 1000, selectedId: rate.id});
+  assert.deepEqual(automatic, [{
+    optionId: rate.id, carrier: 'fedex', carrierName: 'FedEx', serviceName: 'FedEx 2Day',
+    totalCents: 1550, deliveryDays: 2, deliveryText: 'Est. 2 business days', expiresAt: 2000, selected: true,
+  }]);
+  const quote = {...rate, valid: true, customerTotalCents: 1790, selected: true};
+  const manual = customerRateOptions([
+    quote, {...quote, valid: false}, {...quote, expiresAt: 999}, {...quote, customerTotalCents: null},
+  ], {automatic: false, now: 1000});
+  assert.equal(manual.length, 1);
+  assert.equal(manual[0].selected, true);
+  assert.equal(manual[0].optionId, 'manual-fedex');
+  assert.equal(buildCustomerRateCards(manual)[0].totalCents, 1790);
+  assert.doesNotMatch(JSON.stringify(manual), /baseCents|account|markup|shippingCustomerTotalCents|1000|1550/);
+});
 
 test('3.2 Customer Display Rate Cards pick Best Value & Fastest cleanly with zero wholesale leakage', () => {
   const cards = buildCustomerRateCards([
@@ -25,6 +49,9 @@ test('3.2 Customer Display Rate Cards pick Best Value & Fastest cleanly with zer
 
   assert.equal(cards.length, 4);
   assert.equal(cards[0].badge, 'Best Value');
+  const one = buildCustomerRateCards(cards, {maxCards:1});
+  assert.equal(one.length, 1);
+  assert.equal(one[0].badge, '');
   assert.equal(cards[0].totalCents, 1240);
   assert.equal(cards[cards.length - 1].badge, 'Fastest');
   assert.equal(cards[cards.length - 1].totalCents, 6490);
