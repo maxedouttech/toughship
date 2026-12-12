@@ -27,12 +27,35 @@ async page=>{
   await expandCount();ok(!await page.locator('#register-cash-calculator').evaluate(n=>n.open),'Bills & coins starts collapsed and the manual count remains available');
   await count().fill('12.34');await note().fill('SYNTHETIC keep this closing note');await expandCalculator();const postsBeforeCalculator=result.posts.length;ok(await page.locator('#register-cash-calculator input').count()===13,'Thirteen clearly labelled bill and coin quantities are available');
   ok(await page.getByLabel('Number of $1.00 bills',{exact:true}).count()===1&&await page.getByLabel('Number of $1.00 coins',{exact:true}).count()===1,'The one-dollar bill and coin have distinct clear labels');
+  const use=page.locator('#register-cash-use-total'),comparison=page.locator('#register-cash-comparison');
+  ok(await use.isDisabled(),'A blank worksheet cannot overwrite a typed count');
+  await quantity('bill-1').fill('0');
+  ok(await use.isEnabled(),'An explicit zero remains a valid count');
   await quantity('bill-20').fill('3');await quantity('bill-1').fill('2');await quantity('coin-25').fill('7');await quantity('coin-100').fill('1');await quantity('coin-1').fill('4');
+  ok(await page.locator('#register-cash-bill-total').innerText()==='$62.00'&&
+    await page.locator('#register-cash-coin-total').innerText()==='$2.79','Separate bill and coin subtotals reflect entered quantities');
   ok(await page.locator('#register-cash-calculator-total').innerText()==='$64.79','Mixed bills and coins display the exact dollar total');ok(await count().inputValue()==='12.34'&&await note().inputValue()==='SYNTHETIC keep this closing note','Typing calculator quantities does not replace the manual count or note');
   await quantity('coin-1').press('Enter');ok(result.closingRequests.length===0,'Quantity-field Enter does not submit a closing count',true);
+  ok(await quantity('coin-5').evaluate(n=>n===document.activeElement),'Enter advances to the next quantity');
+  await quantity('coin-5').press('Shift+Enter');
+  ok(await quantity('coin-1').evaluate(n=>n===document.activeElement),'Shift and Enter return to the previous quantity');
   await page.locator('#register-cash-use-total').focus();await page.locator('#register-cash-use-total').press('Enter');ok(await count().inputValue()==='64.79'&&await note().inputValue()==='SYNTHETIC keep this closing note'&&await count().evaluate(n=>document.activeElement===n),'Native Use Enter copies only the amount, keeps the note and focuses the existing count');ok(result.closingRequests.length===0&&result.posts.length===postsBeforeCalculator,'Calculator typing and Use send no POST, closing request or money action',true);
   await quantity('coin-25').fill('1.5');ok(await page.locator('#register-cash-use-total').isDisabled()&&await count().inputValue()==='64.79','A fractional quantity shows an error without replacing the count');await quantity('coin-25').fill('7');
   await quantity('bill-100').fill('10001');ok(await page.locator('#register-cash-use-total').isDisabled()&&await count().inputValue()==='64.79','An over-limit quantity cannot replace the amount');await quantity('bill-100').fill('');
+  await quantity('coin-25').fill('8');
+  await page.locator('#register-cash-calculator > summary').click();
+  ok(await comparison.isVisible()&&(await comparison.innerText()).includes('$64.79')&&(await comparison.innerText()).includes('$65.04'),
+    'A revised worksheet leaves a visible comparison beside the original count when collapsed');
+  await expandCalculator();
+  await quantity('coin-25').fill('7');
+  ok(await comparison.isHidden(),'Returning to the same total clears the difference');
+  await count().fill('64.00');
+  ok(await comparison.isVisible()&&(await comparison.innerText()).includes('$64.00'),'Editing the manual amount updates the comparison');
+  await page.setViewportSize({width:1366,height:1040});
+  await page.locator('#register-cash-calculator').evaluate(n=>n.scrollIntoView({block:'center'}));
+  ok(await comparison.evaluate(n=>n.getBoundingClientRect().right<=document.querySelector('#register-cash-calculator').getBoundingClientRect().left),
+    'The wide layout keeps the entered count and worksheet side by side');
+  await page.screenshot({path:'output/playwright/cash-bills-review.png'});
   await call('/api/register/state');await refresh();ok(await quantity('bill-20').inputValue()==='3','A normal same-PIN activity refresh preserves calculator typing',true);
   result.geometry=[];for(const[theme,width]of [['light',1366],['dark',1366],['dark',520]]){
    await page.setViewportSize({width,height:950});await page.evaluate(theme=>document.documentElement.dataset.counterTheme=theme,theme);

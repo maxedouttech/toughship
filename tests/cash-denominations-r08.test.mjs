@@ -1,9 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CASH_COUNT_MAX_CENTS,USD_CASH_DENOMINATIONS,cashDenominationTotal,cashCountInputText} from '../dist/cash-denominations-core.mjs';
+import {CASH_COUNT_MAX_CENTS,USD_CASH_DENOMINATIONS,cashDenominationBreakdown,cashDenominationTotal,cashCountInputText} from '../dist/cash-denominations-core.mjs';
 import {parseMoneyToCents} from '../dist/quote-core.mjs';
 const empty=()=>USD_CASH_DENOMINATIONS.map(()=>'');
 const at=(values,id,value)=>{values[USD_CASH_DENOMINATIONS.findIndex(row=>row.id===id)]=value;return values;};
+
+test('bill and coin subtotals distinguish dollar coins and share the exact cash limit',()=>{
+  const values=at(at(at(empty(),'bill-1','2'),'coin-100','3'),'coin-1','7');
+  assert.deepEqual(cashDenominationBreakdown(values),{billCents:200,coinCents:307,totalCents:507});
+  assert.equal(cashDenominationTotal(values),507);
+  assert.throws(()=>cashDenominationBreakdown(at(at(empty(),'coin-1','1'),'bill-100','10000')),
+    {code:'CASH_DENOMINATION_INVALID',index:7});
+});
 
 test('USD cash table has thirteen immutable, distinct bill and coin identities',()=>{
   assert.equal(USD_CASH_DENOMINATIONS.length,13);assert.equal(new Set(USD_CASH_DENOMINATIONS.map(row=>row.id)).size,13);

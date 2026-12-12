@@ -3374,6 +3374,7 @@ async function showTill(shiftId) {
         state?.till?.open === true &&
         state.till.shiftId === current.id;
       nextCashCalculator = createCashDenominationCalculator({
+        countField: count.field,
         isCurrent: calculatorCurrent,
         blockedReason: () =>
           busy
@@ -3392,6 +3393,7 @@ async function showTill(shiftId) {
       closeForm.append(
         count.wrap,
         nextCashCalculator.element,
+        nextCashCalculator.comparison,
         note.wrap,
         el(
           'p',

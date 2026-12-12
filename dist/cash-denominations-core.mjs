@@ -11,9 +11,9 @@ export class CashDenominationError extends Error{
   constructor(message,index=null){super(message);this.name='CashDenominationError';this.code='CASH_DENOMINATION_INVALID';this.index=index;}
 }
 
-export function cashDenominationTotal(values){
+export function cashDenominationBreakdown(values){
   if(!Array.isArray(values)||values.length!==USD_CASH_DENOMINATIONS.length)throw new CashDenominationError('Use the bills and coins listed in this calculator.');
-  let total=0;
+  let total=0,billCents=0;
   for(let index=0;index<values.length;index++){
     const property=Object.getOwnPropertyDescriptor(values,String(index));
     if(!property||!Object.hasOwn(property,'value')||typeof property.value!=='string')throw new CashDenominationError('Enter a whole number of bills or coins.',index);
@@ -22,8 +22,13 @@ export function cashDenominationTotal(values){
     const quantity=text?Number(text):0,line=quantity*USD_CASH_DENOMINATIONS[index].cents;
     if(!Number.isSafeInteger(line)||line>CASH_COUNT_MAX_CENTS||!Number.isSafeInteger(total+line)||total+line>CASH_COUNT_MAX_CENTS)throw new CashDenominationError('This total is above the cash-count limit. Check the quantities.',index);
     total+=line;
+    if(USD_CASH_DENOMINATIONS[index].kind==='bill')billCents+=line;
   }
-  return total;
+  return {billCents,coinCents:total-billCents,totalCents:total};
+}
+
+export function cashDenominationTotal(values){
+  return cashDenominationBreakdown(values).totalCents;
 }
 
 export function cashCountInputText(cents){
