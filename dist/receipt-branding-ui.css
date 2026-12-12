@@ -4,3 +4,9 @@
 html[data-counter-theme=dark] .receipt-branding-settings{background:#20353b;border-color:#52696f;color:#e5eeef}html[data-counter-theme=dark] body.counter-station .receipt-branding-settings .rb-preview{background:#fff;color:#354f57;border-color:#9cb4bc}html[data-counter-theme=dark] body.counter-station .receipt-branding-settings .rb-error{color:#ffd6a3!important}
 @media(max-width:620px){.receipt-branding-settings{padding:16px}.rb-actions{flex-direction:column}.rb-actions button{width:100%}}
 @media print{.receipt-logo{max-width:2in;max-height:.8in;margin-bottom:.12in}html[data-receipt-paper="4x6"] .receipt-logo,.register-dialog[data-paper="4x6"] .receipt-logo{max-width:1.8in;max-height:.65in}}
+.receipt-branding-settings :is(.rb-error,.rb-status):empty { display:none; }
+@media screen and (max-height:830px) {
+  .receipt-branding-settings .rb-preview { padding:10px; gap:6px; min-height:96px; }
+  .receipt-branding-settings .rb-actions { margin-top:10px; }
+  .receipt-branding-settings :is(.rb-status,.rb-error) { margin:8px 0; line-height:1.35; }
+}

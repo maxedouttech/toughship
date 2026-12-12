@@ -1,3 +1,4 @@
+import {privateViewAllowed,privateViewIdentity} from './private-view-scope.mjs';
 // Receipt artwork stays local. Only bounded PNG pixels reach the store.
 const MAX_FILE=5*1024*1024,MAX_PNG=32*1024;
 const el=(tag,text,css)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(css)node.className=css;return node;};
@@ -13,19 +14,137 @@ export function initReceiptBranding({api,getContext}={}){
   const panel=el('section',undefined,'receipt-branding-settings');panel.id='receipt-branding-settings';panel.append(el('h3','Receipt logo'),el('p','Add your logo to the top of register and shipment receipts.','rb-copy'));
   const preview=el('div',undefined,'rb-preview');preview.id='receipt-logo-preview';preview.setAttribute('aria-label','Receipt logo preview');const file=el('input');file.id='receipt-logo-file';file.type='file';file.accept='image/png,image/jpeg';file.hidden=true;file.setAttribute('aria-label','Choose receipt logo image');
   const actions=el('div',undefined,'rb-actions'),choose=el('button','Choose image','secondary-button'),save=el('button','Save logo','primary-button'),remove=el('button','Remove logo','secondary-button'),reload=el('button','Use saved logo','secondary-button');choose.id='receipt-logo-choose';save.id='receipt-logo-save';remove.id='receipt-logo-remove';reload.id='receipt-logo-reload';for(const button of [choose,save,remove,reload])button.type='button';reload.hidden=true;actions.append(choose,save,remove,reload);
-  const hint=el('p','PNG or JPG, up to 5 MB. A dark logo on white works best for black-and-white receipts.','rb-help'),status=el('p',undefined,'rb-status'),error=el('p',undefined,'rb-error');status.id='receipt-logo-status';status.setAttribute('role','status');error.id='receipt-logo-error';error.setAttribute('role','alert');error.hidden=true;panel.append(preview,file,actions,hint,status,error);settings.append(panel);
-  let saved=null,draft=undefined,busy=false,generation=0,expiryTimer,lastOwner=false;
-  const owner=()=>{const value=getContext()?.state?.manager;return value?.unlocked===true&&(!Number.isFinite(value.expiresAt)||value.expiresAt>Date.now());};
-  const current=sequence=>sequence===generation&&owner();
-  function render(){const allowed=owner(),logo=draft===undefined?saved?.logo:draft;choose.disabled=busy||!allowed;file.disabled=choose.disabled;save.disabled=busy||!allowed||!saved||draft===undefined;remove.disabled=busy||!allowed||!saved||!logo;reload.disabled=busy||!allowed;preview.replaceChildren();if(safeLogo(logo)){const image=createReceiptLogo(logo);image.className='rb-logo';preview.append(image,el('span',draft===undefined?'Saved receipt logo':'Preview — choose Save logo to use it.'));}else preview.append(el('span','No logo. Receipts show your business name.'));panel.setAttribute('aria-busy',String(busy));}
-  function clear(){generation++;saved=null;draft=undefined;busy=false;file.value='';error.hidden=true;error.textContent='';status.textContent='';reload.hidden=true;clearTimeout(expiryTimer);render();}
-  function fail(e){error.textContent=e?.message||'The logo could not be saved. Please try again.';error.hidden=false;if(e?.status===409)reload.hidden=false;}
-  async function load(){if(!owner())return clear();const sequence=++generation;busy=true;error.hidden=true;render();try{const value=await api('/api/receipt-branding',undefined,'GET');if(!current(sequence))return;saved=value;draft=undefined;reload.hidden=true;status.textContent=value.logo?'This logo is used on your receipts.':'Adding a logo is optional.';}catch(e){if(current(sequence))fail(e);}finally{if(current(sequence)){busy=false;render();}}}
-  async function commit(logo){if(busy||!owner()||!saved)return;const sequence=++generation;busy=true;error.hidden=true;render();try{const value=await api('/api/receipt-branding',{expectedRevision:saved.revision,logo});if(!current(sequence))return;saved=value;draft=undefined;reload.hidden=true;status.textContent=value.logo?'Logo saved. New receipt views and printouts will use it.':'Logo removed. Receipts will show your business name.';}catch(e){if(current(sequence))fail(e);}finally{if(current(sequence)){busy=false;render();}}}
-  choose.addEventListener('click',()=>file.click());save.addEventListener('click',()=>commit(draft));remove.addEventListener('click',()=>commit(null));reload.addEventListener('click',()=>load());
-  file.addEventListener('change',async()=>{const selected=file.files?.[0];file.value='';if(!selected||busy||!owner())return;const sequence=++generation;busy=true;error.hidden=true;status.textContent='Preparing logo preview…';render();try{const value=await prepareReceiptLogo(selected);if(!current(sequence))return;draft=value;status.textContent='Preview ready. Choose Save logo to use it on receipts.';}catch(e){if(current(sequence))fail(e);}finally{if(current(sequence)){busy=false;render();}}});
-  function sync(){const allowed=owner();if(!allowed){lastOwner=false;clear();return;}if(!lastOwner){lastOwner=true;load();}clearTimeout(expiryTimer);const until=getContext()?.state?.manager?.expiresAt;if(Number.isFinite(until))expiryTimer=setTimeout(sync,Math.max(0,Math.min(until-Date.now()+5,2147483647)));}
-  for(const name of ['shipsimple:manager','shipsimple:state'])document.addEventListener(name,sync);
-  document.addEventListener('click',event=>{if(event.target.closest?.('#settings-category-store,#settings-card-store')&&owner()&&!busy&&draft===undefined)load();});
-  sync();return {reload:load};
+  const hint=el('p','PNG or JPG, up to 5 MB. A dark logo on white works best for black-and-white receipts.','rb-help'),status=el('p',undefined,'rb-status'),error=el('p',undefined,'rb-error');status.id='receipt-logo-status';status.setAttribute('role','status');error.id='receipt-logo-error';error.setAttribute('role','alert');error.hidden=true;panel.append(preview,file,actions,error,status,hint);settings.append(panel);
+  let saved=null,draft,busy=false,generation=0,expiryTimer,identity=null,needsReload=false;
+  const owner=()=>{
+    const state=getContext()?.state;
+    return document.body.dataset.staffEntryRequired!=='true'&&document.body.dataset.hubOffline!=='true'&&
+      privateViewAllowed(state,{owner:true,allowOwnerSetup:true});
+  };
+  const current=sequence=>sequence===generation&&owner()&&identity===privateViewIdentity(getContext()?.state);
+  function render(){
+    const pending=draft!==undefined,logo=pending?draft:saved?.logo;
+    const locked=busy||!owner();
+    choose.disabled=file.disabled=locked||!saved||needsReload;
+    save.disabled=choose.disabled||!pending;
+    remove.disabled=locked||needsReload||!saved||!logo;
+    remove.textContent=pending?'Discard preview':'Remove logo';
+    reload.hidden=!needsReload;
+    reload.disabled=locked;
+    reload.textContent=saved?'Load current logo':'Retry loading';
+    preview.replaceChildren();
+    if(safeLogo(logo)){
+      const image=createReceiptLogo(logo);
+      image.className='rb-logo';
+      preview.append(image,el('span',pending?'Unsaved preview':'Saved receipt logo'));
+    }else preview.append(el('span',!saved?'Receipt logo preview':'No logo. Receipts show your business name.'));
+    panel.setAttribute('aria-busy',String(busy));
+  }
+  function clearError(){
+    error.hidden=true;
+    error.textContent='';
+  }
+  function clear(){
+    generation++;
+    identity=saved=null;
+    draft=undefined;
+    busy=needsReload=false;
+    file.value='';
+    clearError();
+    status.textContent='';
+    clearTimeout(expiryTimer);
+    render();
+  }
+  function fail(e,writing){
+    const uncertain=writing&&(!e?.status||e.status>=500);
+    if(uncertain||e?.status===409||!saved)needsReload=true;
+    if(uncertain)status.textContent='Check the current logo before trying again.';
+    else if(needsReload)status.textContent=saved?'Load the current logo before making changes.':'Try loading the saved logo again.';
+    else status.textContent=draft!==undefined?'The previous preview is still selected.':'No changes have been made.';
+    error.textContent=uncertain?'The receipt logo change could not be confirmed.':e?.message||'The logo could not be saved. Please try again.';
+    error.hidden=false;
+  }
+  async function run(label,action,{writing=false}={}){
+    if(busy||!current(generation))return;
+    const sequence=++generation;
+    busy=true;
+    clearError();
+    status.textContent=label;
+    render();
+    try{await action(sequence);}
+    catch(e){if(current(sequence))fail(e,writing);}
+    finally{
+      if(current(sequence)){
+        busy=false;
+        render();
+        if(!error.hidden)error.scrollIntoView({block:'nearest'});
+      }
+      else if(sequence===generation)sync();
+    }
+  }
+  function load(){
+    return run('Loading receipt logo…',async sequence=>{
+      const value=await api('/api/receipt-branding',undefined,'GET');
+      if(!current(sequence))return;
+      saved=value;
+      needsReload=false;
+      draft=undefined;
+      status.textContent=value.logo?'This logo is used on your receipts.':'Adding a logo is optional.';
+    });
+  }
+  function commit(logo){
+    if(!saved||needsReload||logo===undefined)return;
+    return run(logo?'Saving logo…':'Removing logo…',async sequence=>{
+      const value=await api('/api/receipt-branding',{expectedRevision:saved.revision,logo});
+      if(!current(sequence))return;
+      saved=value;
+      draft=undefined;
+      status.textContent=value.logo?'Logo saved. New receipt views and printouts will use it.':'Logo removed. Receipts will show your business name.';
+    },{writing:true});
+  }
+  choose.addEventListener('click',()=>file.click());
+  save.addEventListener('click',()=>commit(draft));
+  remove.addEventListener('click',()=>{
+    if(busy||needsReload||!current(generation))return;
+    if(draft===undefined)return commit(null);
+    draft=undefined;
+    clearError();
+    status.textContent='Preview discarded. Your saved receipt settings are unchanged.';
+    render();
+    choose.focus();
+  });
+  reload.addEventListener('click',load);
+  file.addEventListener('change',()=>{
+    const selected=file.files?.[0];
+    file.value='';
+    if(!selected||!saved||needsReload)return;
+    run('Preparing logo preview…',async sequence=>{
+      const value=await prepareReceiptLogo(selected);
+      if(!current(sequence))return;
+      draft=value;
+      status.textContent='Choose Save logo to use this preview on receipts.';
+    });
+  });
+  function sync(){
+    if(!owner())return clear();
+    const state=getContext().state,key=privateViewIdentity(state);
+    if(key!==identity){
+      clear();
+      identity=key;
+      load();
+    }
+    clearTimeout(expiryTimer);
+    const until=Math.min(...[state.manager?.expiresAt,state.staff?.current?.expiresAt].filter(Number.isFinite));
+    if(Number.isFinite(until))expiryTimer=setTimeout(sync,Math.max(0,Math.min(until-Date.now()+5,2147483647)));
+  }
+  for(const name of ['shipsimple:manager','shipsimple:state','shipsimple:staff'])document.addEventListener(name,sync);
+  document.addEventListener('shipsimple:staff-entry',event=>{
+    if(event.detail?.required||event.detail?.locking)clear();
+    else sync();
+  });
+  document.addEventListener('click',event=>{
+    if(event.target.closest?.('#settings-category-store,#settings-card-store,#settings-task-receipt-logo')&&owner()&&!busy&&draft===undefined)load();
+  });
+  sync();
+  return {reload:load};
 }
