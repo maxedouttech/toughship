@@ -41,7 +41,7 @@ export function initCustomerAccounts({api,getContext,openRegister,openMessages}=
     tabs.append(messages);
   }
   const alert=node('p',undefined,'ca-error');alert.id='ca-error';alert.hidden=true;alert.tabIndex=-1;alert.setAttribute('role','alert');const notice=node('p',undefined,'ca-notice');notice.id='ca-notice';notice.hidden=true;notice.setAttribute('role','status');const content=node('div');content.id='ca-content';const printSheet=node('article',undefined,'ca-print-sheet');printSheet.id='ca-print-sheet';printSheet.hidden=true;const leavePanel=node('section',undefined,'ca-leave');leavePanel.id='ca-leave';leavePanel.hidden=true;leavePanel.setAttribute('role','alert');leavePanel.append(node('h3','Keep your unfinished changes?'),node('p',windowScopeCopy()+' Keep editing, or discard them before leaving.'));const keepEditing=button('Keep editing',()=>{leavePanel.hidden=true;pendingLeave=null;if(lastEdited?.isConnected)lastEdited.focus({preventScroll:true});},'ca-button ca-primary'),discardChanges=button('Discard changes',()=>{const next=pendingLeave;dirty=false;pendingLeave=null;leavePanel.hidden=true;Promise.resolve(next?.()).catch(error);});leavePanel.append(keepEditing,discardChanges);dialog.append(heading,identity,tabs,alert,notice,leavePanel,content,printSheet);document.body.append(dialog);
-  let state=null,options=null,busy=false,generation=0,currentView='customers',currentId=null,managerTimer=null,accessTimer=null,staffAccess=null,buttonStates=new Map(),trustedActor=false,dirty=false,pendingLeave=null,lastEdited=null,formDescriptor=null,suspendedTask=null,suspending=false,restoring=false;
+  let state=null,options=null,busy=false,generation=0,currentView='customers',currentId=null,managerTimer=null,accessTimer=null,staffAccess=null,controlStates=new Map(),trustedActor=false,dirty=false,pendingLeave=null,lastEdited=null,formDescriptor=null,suspendedTask=null,suspending=false,restoring=false;
   const local=()=>!!getContext()?.state;
   const staffContext=()=>staffAccess||getContext()?.state?.staff;
   const manager=()=>{const access=getContext()?.state?.manager;return state?.manager===true&&staffContext()?.ownerUnlocked!==false&&access?.unlocked===true&&(!Number.isFinite(access.expiresAt)||access.expiresAt>Date.now());};
@@ -58,11 +58,25 @@ export function initCustomerAccounts({api,getContext,openRegister,openMessages}=
   function error(value){alert.textContent=value?.message||String(value);alert.hidden=false;alert.focus();}
   function syncActor(){const person=staffContext()?.current?.name;signedIn.textContent=person?'Signed in: '+person:'';signedIn.hidden=!person;const access=staffContext(),name=access?.current?.name||(access?.ownerUnlocked?'Owner':access?.enabled===false?'Counter':'');if(name){staff.input.value=name.slice(0,40);identity.hidden=true;trustedActor=true;}else{if(trustedActor)staff.input.value='';identity.hidden=false;trustedActor=false;}}
   function actor(){syncActor();const value=staff.input.value.trim();if(!value){staff.input.focus();throw Error('Enter your initials or name before saving.');}return value;}
-  function lock(value){busy=value;dialog.setAttribute('aria-busy',String(value));if(value){buttonStates=new Map([...dialog.querySelectorAll('button')].map(value=>[value,value.disabled]));for(const item of buttonStates.keys())item.disabled=true;}else{for(const[item,disabled]of buttonStates)if(item.isConnected)item.disabled=disabled;buttonStates.clear();}}
+  function freezeControls(selector){
+    for(const control of dialog.querySelectorAll(selector)){
+      if(!controlStates.has(control))controlStates.set(control,control.disabled);
+      control.disabled=true;
+    }
+  }
+  function lock(value){
+    busy=value;dialog.setAttribute('aria-busy',String(value));
+    if(value){freezeControls('button');return;}
+    for(const [control,disabled] of controlStates)if(control.isConnected)control.disabled=disabled;
+    controlStates.clear();
+  }
   async function run(work){if(busy||!local())return;clearError();lock(true);try{await work();}catch(value){error(value);}finally{lock(false);if(!canUse())expireAccess();}}
   async function call(path,payload,method='POST'){
     if(!local())throw Error('Open the installed Windows app to use local customer records.');
     if(!canUse())throw Error('Sign in to see customer records.');
+    // Previews remain editable and invalidate on input. A submitted write must
+    // keep the reviewed fields and permission unchanged until its reply.
+    if(busy&&method==='POST'&&!path.endsWith('/preview'))freezeControls('input,select,textarea');
     const response=await api('/api/customer-accounts'+path,payload,method);
     if(method==='POST'&&(path==='/invoices'||path.endsWith('/resume')||path.endsWith('/void')))
       document.dispatchEvent(new CustomEvent('shipsimple:account-balances-changed'));
@@ -120,13 +134,65 @@ export function initCustomerAccounts({api,getContext,openRegister,openMessages}=
     actions.append(button('History',()=>history.open(customer.id)),button('Open customer',()=>run(()=>showCustomer(customer.id)),'ca-button ca-primary'));
     card.append(copy,actions);return card;
   }
+  async function loadDirectory(sequence,path,showFinder){
+    let response;
+    try{response=await call(path,undefined,'GET');}
+    catch(value){
+      if(!same(sequence))return;
+      // Retain the exact query and Find control after an interrupted search.
+      showFinder();
+      throw value;
+    }
+    if(!same(sequence))return;
+    state=response;
+    showFinder(response);
+    return response;
+  }
   async function showCustomers(query=''){
     const sequence=begin('customers');if(!local()){localOnly();return;}
-    const response=await call('?view=customers'+(query?'&query='+encodeURIComponent(query):''),undefined,'GET');if(!same(sequence))return;state=response;
-    finder('Find a saved customer',button('+ Add a customer',()=>customerForm(),'ca-button ca-primary'),searchBox('Customer name, phone, email or company','customer-search',showCustomers,query));
+    const response=await loadDirectory(sequence,'?view=customers'+(query?'&query='+encodeURIComponent(query):''),()=>{
+      finder('Find a saved customer',button('+ Add a customer',()=>customerForm(),'ca-button ca-primary'),searchBox('Customer name, phone, email or company','customer-search',showCustomers,query));
+    });
+    if(!response)return;
     records(query?'Matching customers':'Saved customers',response.customers||[],customerCard,query?'No matching customer. Check the name or phone number.':'No customers saved yet. Ask permission, then choose Add a customer.');
   }
-  function customerForm(customer=null,{requestId:draftRequestId}={}){begin('customer-form');const box=panel(customer?'Edit customer details':'Add a customer','Save only the details the customer agreed to keep for future visits and invoices.'),form=node('form',undefined,'ca-form'),fields={};for(const[key,label,type,max]of [['name','Customer’s full name','text',100],['company','Company — optional','text',100],['phone','Phone — optional','tel',30],['email','Email — optional','email',150],['address','Billing address — optional','textarea',350]]){fields[key]=field(label,'customer-'+key,{type,max,value:customer?.[key]||'',required:key==='name'});form.append(fields[key].label);}const consent=checkbox(recordConsent('these details for future visits and invoices',getContext()?.state),'customer-consent');consent.input.required=true;const save=node('button','Save customer','ca-button ca-primary');save.type='submit';form.append(consent.label,save);const requestId=draftRequestId||crypto.randomUUID();formDescriptor={view:'customer-form',customer:customer?structuredClone(customer):null,requestId};form.addEventListener('submit',event=>{event.preventDefault();run(async()=>{const value=Object.fromEntries(Object.entries(fields).map(([key,value])=>[key,value.input.value.trim()]));const response=await call('/customers',{requestId,staff:actor(),...value,consentConfirmed:consent.input.checked,...(customer?{id:customer.id,expectedRevision:customer.revision}:{})});await showCustomer(response.customer.id);});});box.append(form);content.append(button('Back to customers',()=>leave(()=>showCustomers()),'ca-button ca-back'),box);}
+  function customerForm(customer=null,{requestId:draftRequestId}={}){
+    begin('customer-form');
+    const box=panel(customer?'Edit customer details':'Add a customer','Save only the details the customer agreed to keep for future visits and invoices.');
+    const form=node('form',undefined,'ca-form'),fields={};
+    const inputs=[
+      ['name','Customer’s full name','text',100],
+      ['company','Company — optional','text',100],
+      ['phone','Phone — optional','tel',30],
+      ['email','Email — optional','email',150],
+      ['address','Billing address — optional','textarea',350],
+    ];
+    for(const [key,label,type,max] of inputs){
+      fields[key]=field(label,'customer-'+key,{type,max,value:customer?.[key]||'',required:key==='name'});
+      form.append(fields[key].label);
+    }
+    const consent=checkbox(recordConsent('these details for future visits and invoices',getContext()?.state),'customer-consent');
+    consent.input.required=true;
+    const save=node('button','Save customer','ca-button ca-primary');
+    save.type='submit';form.append(consent.label,save);
+    const requestId=draftRequestId||crypto.randomUUID();
+    formDescriptor={view:'customer-form',customer:customer?structuredClone(customer):null,requestId};
+    form.addEventListener('input',event=>{
+      if(restoring||event.target===consent.input||!consent.input.checked)return;
+      consent.input.checked=false;
+      status('Customer details changed. Confirm permission for these details before saving.');
+    });
+    consent.input.addEventListener('change',()=>{if(!restoring&&consent.input.checked)status('');});
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      run(async()=>{
+        const value=Object.fromEntries(Object.entries(fields).map(([key,value])=>[key,value.input.value.trim()]));
+        const response=await call('/customers',{requestId,staff:actor(),...value,consentConfirmed:consent.input.checked,...(customer?{id:customer.id,expectedRevision:customer.revision}:{})});
+        await showCustomer(response.customer.id);
+      });
+    });
+    box.append(form);content.append(button('Back to customers',()=>leave(()=>showCustomers()),'ca-button ca-back'),box);
+  }
   async function showCustomer(id){const sequence=begin('customer');const response=await call('/customers/'+encodeURIComponent(id),undefined,'GET');if(!same(sequence))return;currentId=id;const customer=response.customer,box=panel(customer.name);box.append(badge(customer.active?'Permission saved for '+recordScope(getContext()?.state).place:'No new work for this customer',!customer.active));facts(box,[['Company',customer.company],['Phone',customer.phone],['Email',customer.email],['Billing address',customer.address]]);const actions=node('div',undefined,'ca-actions'),invoice=button('Create an invoice',()=>invoiceForm(id),'ca-button ca-primary');invoice.disabled=!customer.active;actions.append(invoice,button('View account statement',()=>run(()=>showStatement(id))),button('Edit customer',()=>customerForm(customer)));box.append(actions);content.append(button('Back to customers',()=>showCustomers(),'ca-button ca-back'),box);const list=panel('This customer’s invoices');for(const invoice of response.invoices||[])list.append(invoiceCard(invoice));if(!response.invoices?.length)empty(list,'No invoices for this customer.');content.append(list);
     if(customer.active&&canArchive()){
       const archive=node('details',undefined,'ca-panel ca-archive');
@@ -171,9 +237,12 @@ export function initCustomerAccounts({api,getContext,openRegister,openMessages}=
     content.append(section);
   }
   async function showInvoices(query=''){
-    const sequence=begin('invoices','invoices'),response=await call(query?'?query='+encodeURIComponent(query):'',undefined,'GET');if(!same(sequence))return;state=response;
-    renderAgingSummary(response.aging);
-    finder('Find an invoice',button('+ Create an invoice',()=>invoiceForm(),'ca-button ca-primary'),searchBox('Invoice number or customer name','invoice-search',showInvoices,query));
+    const sequence=begin('invoices','invoices');
+    const response=await loadDirectory(sequence,query?'?query='+encodeURIComponent(query):'',data=>{
+      if(data)renderAgingSummary(data.aging);
+      finder('Find an invoice',button('+ Create an invoice',()=>invoiceForm(),'ca-button ca-primary'),searchBox('Invoice number or customer name','invoice-search',showInvoices,query));
+    });
+    if(!response)return;
     records(query?'Matching invoices':'Saved invoices',response.invoices||[],invoiceCard,query?'No matching invoices. Try the invoice number or customer name.':'No invoices saved yet. Choose Create an invoice to get started.');
   }
   function lineTable(parent,lines){const scroll=node('div',undefined,'ca-table-scroll');scroll.tabIndex=0;const table=node('table',undefined,'ca-table'),head=node('thead'),row=node('tr');for(const label of ['Item / service','Qty','Before tax','Tax','Total'])row.append(node('th',label));head.append(row);const body=node('tbody');for(const line of lines){const row=node('tr');for(const text of [line.name,line.quantity,money(line.subtotalCents),money(line.taxCents),money(line.totalCents)])row.append(node('td',text));body.append(row);}table.append(head,body);scroll.append(table);parent.append(scroll);}
