@@ -2,9 +2,81 @@ import {resolveCatalogIdentifier} from './catalog-identifiers-core.mjs';
 const el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(css)n.className=css;return n;};
 /** Selection only: scanning never posts stock or invents a case quantity. */
 export function createPurchasingProductPicker({id,catalog,value='',onSelect,allowedIds}={}){
- const items=(catalog?.items||[]).filter(row=>row.trackStock&&['products','packing'].includes(row.category)&&(!allowedIds||allowedIds.includes(row.id))),wrap=el('section',undefined,'ip-product-picker'),label=el('label','Scan a barcode or find a product','ip-field'),input=el('input'),selected=el('p',undefined,'ip-small'),list=el('div',undefined,'ip-product-results');input.id=id;input.type='search';input.autocomplete='off';input.placeholder='Scan barcode or type an item name';input.setAttribute('aria-label','Scan a barcode or find a product');input.setAttribute('aria-controls',id+'-results');list.id=id+'-results';list.setAttribute('role','group');list.setAttribute('aria-label','Matching stock products');selected.setAttribute('role','status');let itemId=value,active=0,shown=[];
- function set(id,{resolution=null,notify=false}={}){const item=items.find(row=>row.id===id);itemId=item?.id||'';selected.textContent=item?'Selected: '+item.name+(resolution?.kind==='case'?' · approved case of '+resolution.unitsPerScan+' individual items':''):'Choose a saved stock product.';if(item){input.value=item.name;list.replaceChildren();}if(notify&&item)onSelect?.(item,resolution);}
- function render(){const query=input.value.trim().toLowerCase();list.replaceChildren();shown=[];if(!query)return;const resolved=resolveCatalogIdentifier({items,identifierLookup:catalog?.identifierLookup},input.value.trim());if(resolved.status==='matched'){const item=items.find(row=>row.id===resolved.itemId);if(item)shown.push({item,resolution:resolved});}else if(resolved.status==='blocked'){selected.textContent=resolved.message;return;}
- const words=query.split(/\s+/).filter(Boolean);for(const item of items)if(!shown.some(row=>row.item.id===item.id)&&words.every(word=>[item.name,item.barcode,...(catalog?.identifierLookup?.codes||[]).filter(row=>row.itemId===item.id).map(row=>row.code)].join(' ').toLowerCase().includes(word)))shown.push({item,resolution:null});shown=shown.slice(0,12);active=Math.min(active,Math.max(0,shown.length-1));for(const[rowIndex,row]of shown.entries()){const button=el('button',row.item.name+(row.resolution?.kind==='case'?' · case of '+row.resolution.unitsPerScan:''),'ip-button');button.type='button';button.dataset.productId=row.item.id;button.addEventListener('click',()=>set(row.item.id,{resolution:row.resolution,notify:true}));button.addEventListener('keydown',event=>{if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();const buttons=[...list.querySelectorAll('button')];buttons[(rowIndex+(event.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length]?.focus();}else if(event.key==='Escape'){list.replaceChildren();input.focus();}});list.append(button);}if(!shown.length)list.append(el('p','No stock product matches. Ask the owner to check its saved barcode or choose a different item.','ip-small'));}
- input.addEventListener('focus',()=>input.select());input.addEventListener('input',()=>{itemId='';selected.textContent='Choose a product from the matching list.';active=0;render();});input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();event.stopPropagation();render();const exact=resolveCatalogIdentifier({items,identifierLookup:catalog?.identifierLookup},input.value.trim());if(exact.status==='matched')set(exact.itemId,{resolution:exact,notify:true});else if(shown.length===1)set(shown[0].item.id,{resolution:shown[0].resolution,notify:true});else list.querySelector('button')?.focus();}else if(event.key==='ArrowDown'){event.preventDefault();list.querySelector('button')?.focus();}else if(event.key==='Escape'){event.preventDefault();list.replaceChildren();}});label.append(input);wrap.append(label,selected,list);set(value);return {wrap,input,get value(){return itemId;},set,focus:()=>input.focus()};
+ const items=(catalog?.items||[]).filter(row=>row.trackStock&&['products','packing'].includes(row.category)&&(!allowedIds||allowedIds.includes(row.id)));
+ const wrap=el('section',undefined,'ip-product-picker'),label=el('label','Scan a barcode or find a product','ip-field');
+ const input=el('input'),selected=el('p',undefined,'ip-small'),list=el('div',undefined,'ip-product-results');
+ input.id=id;input.type='search';input.autocomplete='off';input.placeholder='Scan barcode or type an item name';
+ input.setAttribute('aria-label','Scan a barcode or find a product');
+ input.setAttribute('aria-controls',id+'-results');
+ list.id=id+'-results';list.setAttribute('role','group');list.setAttribute('aria-label','Matching stock products');
+ selected.setAttribute('role','status');
+ let itemId=value;
+ const codeLabel=item=>item.barcode?'Barcode '+item.barcode:'No barcode saved';
+ function set(id,{resolution=null,notify=false}={}){
+  const item=items.find(row=>row.id===id);
+  itemId=item?.id||'';
+  selected.textContent=item?'Selected: '+item.name+' · '+codeLabel(item)+
+   (resolution?.kind==='case'?' · approved case of '+resolution.unitsPerScan+' individual items':''):'Choose a saved stock product.';
+  if(item){input.value=item.name;list.replaceChildren();}
+  if(notify&&item)onSelect?.(item,resolution);
+ }
+ function render(){
+  const text=input.value.trim();
+  list.replaceChildren();
+  if(!text)return [];
+  // Resolve against the full catalog before restricting a delivery to its
+  // outstanding items. A different product's barcode can be a substring.
+  const resolved=resolveCatalogIdentifier(catalog,text);
+  if(resolved.status==='blocked'){selected.textContent=resolved.message;return [];}
+  let matches;
+  const knownCode=resolved.status==='not_found'&&catalog?.identifierLookup?.codes?.some(row=>row.code===text);
+  if(resolved.status==='matched'||knownCode){
+   const item=items.find(row=>row.id===resolved.itemId);
+   if(!item){
+    selected.textContent=allowedIds?'This barcode is not on the remaining order. Check the product and order number.':'This barcode is not for a stocked product.';
+    return [];
+   }
+   matches=[{item,resolution:resolved}];
+  }else{
+   const words=text.toLowerCase().split(/\s+/);
+   matches=[];
+   for(const item of items){
+    const codes=(catalog?.identifierLookup?.codes||[]).filter(row=>row.itemId===item.id).map(row=>row.code);
+    const searchable=[item.name,item.barcode,...codes].join(' ').toLowerCase();
+    if(words.every(word=>searchable.includes(word)))matches.push({item,resolution:null});
+    if(matches.length===12)break;
+   }
+  }
+  for(const [index,{item,resolution}] of matches.entries()){
+   const button=el('button',item.name,'ip-button');
+   button.append(el('span',codeLabel(item)+(resolution?.kind==='case'?' · case of '+resolution.unitsPerScan:''),'ip-product-code'));
+   button.type='button';button.dataset.productId=item.id;
+   button.addEventListener('click',()=>set(item.id,{resolution,notify:true}));
+   button.addEventListener('keydown',event=>{
+    if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+     event.preventDefault();
+     const buttons=list.querySelectorAll('button');
+     buttons[(index+(event.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length]?.focus();
+    }else if(event.key==='Escape'){
+     event.preventDefault();list.replaceChildren();input.focus();
+    }
+   });
+   list.append(button);
+  }
+  if(!matches.length)list.append(el('p','No stock product matches. Ask the owner to check its saved barcode or choose a different item.','ip-small'));
+  return matches;
+ }
+ input.addEventListener('focus',()=>input.select());
+ input.addEventListener('input',()=>{itemId='';selected.textContent='Choose a product from the matching list.';render();});
+ input.addEventListener('keydown',event=>{
+  if(event.key==='Enter'){
+   event.preventDefault();event.stopPropagation();
+   if(itemId){onSelect?.(items.find(row=>row.id===itemId),null);return;}
+   const matches=render();
+   if(matches.length===1)set(matches[0].item.id,{resolution:matches[0].resolution,notify:true});
+   else list.querySelector('button')?.focus();
+  }else if(event.key==='ArrowDown'){event.preventDefault();list.querySelector('button')?.focus();}
+  else if(event.key==='Escape'&&list.childElementCount){event.preventDefault();list.replaceChildren();}
+ });
+ label.append(input);wrap.append(label,selected,list);set(value);return {wrap,input,get value(){return itemId;},set,focus:()=>input.focus()};
 }

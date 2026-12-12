@@ -12,7 +12,7 @@ export const EVERYDAY_SCENARIOS = Object.freeze([
   {
     id: 'ship',
     title: 'Customer wants to ship a box or envelope',
-    summary: 'Follow the 4 steps: 1) Enter who & where, 2) Weigh & measure the packed box, 3) Pick the carrier price they want, 4) Take payment in Register.',
+    summary: 'Enter both addresses, weigh and measure each box, then choose a service and review payment on Prices & payment.',
     actionLabel: 'Start a Shipment',
     actionKey: 'ship',
     iconName: 'parcel',
@@ -20,7 +20,7 @@ export const EVERYDAY_SCENARIOS = Object.freeze([
   {
     id: 'retail',
     title: 'Customer is buying boxes, tape, copies, or paying a bill',
-    summary: 'Open Register to scan items or tap quick buttons. You can take Cash, Card, or Split Cash + Card — nothing is charged until you press Finish.',
+    summary: 'Open Register to scan items or tap quick buttons. Choose Cash or Card for the full balance. The cash and card calculator only estimates amounts. It does not record cash or reduce the card charge.',
     actionLabel: 'Open Register',
     actionKey: 'register',
     iconName: 'register',
@@ -59,71 +59,34 @@ export const EVERYDAY_SCENARIOS = Object.freeze([
   },
 ]);
 
-/**
- * Computes the single clearest plain-English next action for a clerk on the Ship screen.
- */
-export function computeNextCounterStep({
-  destinationPostal = '',
-  senderName = '',
-  weightLb = 0,
-  weightOz = 0,
-  length = 0,
-  width = 0,
-  height = 0,
-  hasSelectedQuote = false,
-} = {}) {
-  const hasDest = String(destinationPostal ?? '').trim().length >= 3;
-  const hasSender = String(senderName ?? '').trim().length >= 1;
-  const totalWeight = (Number(weightLb) || 0) + (Number(weightOz) || 0) / 16;
-  const hasDims = (Number(length) || 0) > 0 && (Number(width) || 0) > 0 && (Number(height) || 0) > 0;
-
-  if (!hasDest) {
-    return {
-      step: 1,
-      totalSteps: 3,
-      title: 'Step 1 of 3: Enter where the package is going',
-      instruction: hasSender
-        ? 'Great start! Now enter the destination ZIP / postal code (or tap Walk-In Line if the customer already typed it).'
-        : 'Type the sender’s name and destination ZIP code — or tap Walk-In Line if the customer checked in on the tablet.',
-      ctaLabel: 'Jump to Address',
-      focusId: hasSender ? 'destination' : 'counter-sender-name',
-      action: 'focus',
-    };
+// Follow the visible station step. Values alone cannot tell which panel is active.
+export function computeNextCounterStep({step = 1, missingAddress, boxes = [], automatic, hasSelectedQuote} = {}) {
+  const guide = (title, instruction, ctaLabel, action, focusId) => ({
+    step, totalSteps: 3, title: `Step ${step} of 3 · ${title}`, instruction, ctaLabel, action, focusId,
+  });
+  if (step === 1) {
+    return missingAddress
+      ? guide('Addresses', missingAddress.message, 'Go to field', 'focus', missingAddress.id)
+      : guide('Addresses', 'Check the sender and recipient details before weighing the boxes.', 'Continue to boxes', 'boxes');
   }
-
-  if (totalWeight <= 0 || !hasDims) {
-    return {
-      step: 2,
-      totalSteps: 3,
-      title: 'Step 2 of 3: Weigh & measure the packed box',
-      instruction: totalWeight <= 0
-        ? 'Put the packed box on the scale (or type its pounds & ounces), then enter Length × Width × Height in inches.'
-        : 'Weight is in! Now enter the box’s outside Length, Width, and Height in inches.',
-      ctaLabel: totalWeight <= 0 ? 'Enter Weight' : 'Enter Box Size',
-      focusId: totalWeight <= 0 ? 'weightLb' : 'length',
-      action: 'focus',
-    };
+  if (step === 2) {
+    for (const [index, box] of boxes.entries()) {
+      const field = Number(box.weightLb) * 16 + Number(box.weightOz) > 0
+        ? ['length', 'width', 'height'].find(key => !(Number(box[key]) > 0))
+        : 'weightLb';
+      if (!field) continue;
+      const weight = field === 'weightLb';
+      return guide('Boxes', weight ? `Weigh box ${index + 1} or enter pounds and ounces.` :
+        `Enter the outside ${field} of box ${index + 1} in inches.`, weight ? 'Enter weight' : 'Enter size',
+        'focus', `packages.${index}.${field}`);
+    }
+    return guide('Boxes', 'Check packaging and any customs details before comparing prices.',
+      automatic ? 'Find prices' : 'Continue to prices', 'prices');
   }
-
-  if (!hasSelectedQuote) {
-    return {
-      step: 3,
-      totalSteps: 3,
-      title: 'Step 3 of 3: Compare & choose a shipping price',
-      instruction: 'Package details look good! Tap Continue to shipping prices and pick the carrier speed the customer wants.',
-      ctaLabel: 'Go to Prices',
-      focusId: 'carriers-title',
-      action: 'prices',
-    };
+  if (hasSelectedQuote) {
+    return guide('Prices & payment', 'Review the selected service and total, then check payment status.',
+      'Review payment', 'payment');
   }
-
-  return {
-    step: 3,
-    totalSteps: 3,
-    title: 'Ready! Ring up in Register & print label',
-    instruction: 'Price is chosen! Open Register to take cash or card from the customer, then print the shipping label.',
-    ctaLabel: 'Open Register',
-    focusId: 'station-register',
-    action: 'register',
-  };
+  return guide('Prices & payment', automatic ? 'Compare available services and select a shipping price.' :
+    'Enter the carrier website cost and select the service for this shipment.', 'Go to prices', 'compare');
 }

@@ -13,6 +13,7 @@ import {isReadOnlyBusinessRequest,continuityRequestEffects,storeNetworkChangeDom
 import {createInventoryPurchasingApi} from '../lib/inventory-purchasing-api.mjs';
 import {createInventoryPurchasingStore} from '../lib/inventory-purchasing-store.mjs';
 import {createRegisterApi} from '../lib/register-api.mjs';
+import {createRegisterRefundRequest} from '../dist/register-refund-request.mjs';
 import {mkdtemp,rm} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -151,6 +152,40 @@ test('changing the signed-in employee or disconnecting the register during a cas
   }
 });
 const grant=(f,action,sourceId,payload,lineId=null,extra={})=>f.register.grantActionApproval(own({action,sourceId,lineId,actionPayload:payload,approverStaffId:f.lead.id,pin:'123456',...extra}),f.session);
+
+test('an expired cash refund approval allows a fresh review and exactly one payout', async () => {
+  const f = await financialFixture();
+  const sale = await f.register.pay(f.cart.id, own({expectedRevision:f.cart.revision,tenderedCents:2000}), f.session);
+  const payload = {
+    lines: [{lineId: sale.lines[0].id, quantity: 1}], reason: 'Synthetic return', method: 'cash', restock: true,
+  };
+  const reviews = [];
+  const controller = createRegisterRefundRequest({
+    requestId: randomUUID,
+    async submit(attempt, value) {
+      const body = {...value, requestId: attempt.requestId};
+      if (!attempt.approvalId) {
+        await assert.rejects(f.register.refund(sale.id, body, f.session), {code: 'REGISTER_APPROVAL_REQUIRED'});
+        const review = await grant(f, 'refund', sale.id, body);
+        reviews.push(review.id);
+        attempt.approvalId = review.id;
+        if (reviews.length === 1) f.advance(120000);
+      }
+      return f.register.refund(sale.id, {...body, approvalId: attempt.approvalId}, f.session);
+    },
+    read: async () => null,
+  });
+  await assert.rejects(controller.save(sale, payload, () => true), {code: 'REGISTER_APPROVAL_CHANGED', status: 409});
+  assert.equal(Object.keys(f.register.read().refunds).length, 0);
+  assert.equal(f.register.read().catalog.items[0].stockQuantity, 8);
+  const saved = await controller.save(sale, payload, () => true);
+  assert.equal(new Set(reviews).size, 2);
+  assert.equal(saved.approvalId, reviews[1]);
+  assert.equal(saved.totalCents, 1000);
+  assert.equal(Object.keys(f.register.read().refunds).length, 1);
+  assert.equal(f.register.read().catalog.items[0].stockQuantity, 9);
+  validateRegisterState(f.register.read());
+});
 
 test('legacy people, owner overrides and actor bytes stay unchanged before explicit opt-in',async()=>{const f=await permissionFixture(),s=await f.sign(f.counter);assert.throws(()=>f.service.authorize(s,'refunds'),{code:'STAFF_PERMISSION_DENIED'});s.managerUnlocked=true;assert.equal(f.service.authorize(s,'refunds').ownerApproved,true);assert.equal(f.storage.read().settings.permissionPolicy,undefined);await assert.rejects(f.add('Not migrated','bookkeeper'),{code:'STAFF_POLICY_REQUIRED'});});
 test('explicit migration revokes sessions and separates jobs; settings unlock cannot grant business powers',async()=>{const f=await permissionFixture(),s=await f.sign(f.counter);await f.policy();assert.equal(f.service.publicState(s).current,null);const book=await f.add('Synthetic Books','bookkeeper'),b=await f.sign(book);assert.equal(f.service.authorize(b,'reports').role,'bookkeeper');b.managerUnlocked=true;for(const permission of ['refunds','discounts','catalog','counter','cash_management','cost_view'])assert.throws(()=>f.service.authorize(b,permission),{code:'STAFF_PERMISSION_DENIED'});assert.equal(f.service.authorize(b,'owner').kind,'owner');await assert.rejects(f.service.configure(f.owner,own({enabled:false,autoLockMinutes:0,expectedRevision:f.storage.read().settings.revision})),{code:'STAFF_POLICY_SIGN_IN_REQUIRED'});});

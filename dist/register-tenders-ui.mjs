@@ -75,7 +75,7 @@ export function createRegisterTenders({ getTotal, deliberateForm, scanPaymentGua
   function cardBalanceCalculator() {
     const splitCalc = el('details');
     splitCalc.className = 'register-split-helper';
-    splitCalc.append(el('summary', 'Split tender calculator (Cash + Card)'));
+    splitCalc.append(el('summary', 'Cash + Card calculator (estimate only)'));
     const splitBox = el('div', undefined, 'register-split-box'),
       suggestedSplit = getTotal() > 200 ? (Math.floor(getTotal() / 2) / 100).toFixed(2) : '1.00',
       splitCash = input('Cash portion ($)', 'register-card-calculator-cash', {
@@ -86,9 +86,10 @@ export function createRegisterTenders({ getTotal, deliberateForm, scanPaymentGua
     splitCash.field.inputMode = 'decimal';
     const splitResult = el(
       'p',
-      'Enter the cash portion to calculate the exact card balance.',
+      'Enter a cash amount to estimate the balance. Pay by card uses the full sale total.',
       'field-hint'
     );
+    splitResult.setAttribute('role', 'status');
     splitCash.field.addEventListener('input', () => {
       const c = parseMoneyToCents(splitCash.field.value.trim());
       const res = calculateSplitTender({

@@ -8,6 +8,9 @@ import {createMailServicesApi} from '../lib/mail-services-api.mjs';
 import {createMailServicesStore} from '../lib/mail-services-store.mjs';
 import {createMemoryStore} from '../lib/store.mjs';
 import {renewalWorklist} from '../lib/mail-services-extras.mjs';
+import {createMailServices} from '../lib/mail-services.mjs';
+import {buildMailboxWall} from '../lib/mailbox-wall.mjs';
+import {rentalStatus} from '../dist/mailbox-rental.mjs';
 import {testCipher} from './cluster-update-r04-fixture.mjs';
 
 const subscriptionId='SyntheticSubscription',locationId='SyntheticLocation',customerId='SyntheticCustomer',planId='SyntheticVariation',invoiceId='SyntheticInvoice';
@@ -39,6 +42,30 @@ test('owner links existing Square billing after explicit matching consent, reads
   const box=await service.saveMailbox({number:'101',size:'Small',active:true,staff:'QA'}),plan=await service.saveRatePlan({name:'Small monthly',size:'Small',periodUnit:'months',periodCount:1,amountCents:2500,enabled:true,staff:'QA'});
   const {lease,charge}=await service.createLease({requestId:randomUUID(),staff:'QA',mailboxId:box.id,ratePlanId:plan.id,startDate:'2026-11-06',customer:{name:'Synthetic Tenant',email:'tenant@example.test'}});
   await service.confirmChargePayment(charge.id,{staff:'QA',saleId:randomUUID()});
+  const checkDates = linked => {
+    for (const today of ['2026-12-05',endDate,'2026-12-07']) {
+      const due = !linked && today >= endDate;
+      const atDate = createMailServices(raw,{now:()=>Date.parse(today+'T20:00:00Z')});
+      const list = atDate.dashboard().leases.find(row=>row.id===lease.id);
+      const detail = atDate.leaseDetail(lease.id).lease;
+      const status = rentalStatus(list,today);
+      assert.deepEqual(status,rentalStatus(detail,today));
+      assert.equal(status.due,due);
+      assert.equal(status.attention,due);
+      assert.equal(status.dateLabel,linked?'Recorded end date':'Renewal due');
+      if (linked) assert.equal(status.label,'Square billing linked');
+      const wall = buildMailboxWall(atDate.snapshot(),{today});
+      assert.equal(wall.summary.renewalDue,Number(due));
+      assert.equal(wall.summary.renewalSoon,Number(!linked && today < endDate));
+      assert.equal(renewalWorklist(atDate.snapshot(),[],{today,daysAhead:0}).rows.length,Number(due));
+      const review = rentalStatus({...detail,paymentReviewRequired:true},today);
+      assert.equal(review.label,'Payment needs review');
+      assert.equal(review.attention,true);
+      assert.equal(review.due,false);
+      assert.equal(rentalStatus({...list,due:false},today).due,false);
+    }
+  };
+  checkDates(false);
   const route='/api/mail-services/leases/'+lease.id+'/square-billing';
   const call=async(action='',payload,controller=api)=>{
     const session={managerUnlocked:owner,counterPermissionCheckNow:()=>({kind:'owner',authenticated:true,name:'Synthetic Owner'})};
@@ -74,6 +101,7 @@ test('owner links existing Square billing after explicit matching consent, reads
   assert.deepEqual((await call('-link',input)).link,link);
   assert.equal(sent.length,requestCount);
   assert.equal(service.leaseDetail(lease.id).lease.squareBillingLinked,true);
+  checkDates(true);
   assert.doesNotMatch(JSON.stringify(service.leaseDetail(lease.id)),/SyntheticSubscription|Synthetic signed consent/);
   assert.equal(renewalWorklist(service.snapshot(),[],{today:endDate}).rows.length,0);
   await assert.rejects(service.renewLease(lease.id,{requestId:randomUUID(),staff:'QA'}),{code:'RENTAL_SQUARE_BILLING_LINKED'});
@@ -103,6 +131,7 @@ test('owner links existing Square billing after explicit matching consent, reads
   assert.equal((await call('-unlink',unlink)).link.unlinked.status,'CANCELED');
   assert.deepEqual((await call('-unlink',unlink)).link.unlinked.requestId,unlink.requestId);
   assert.equal((await call()).link,null);
+  checkDates(false);
   assert.equal(service.leaseDetail(lease.id).lease.endDate,endDate);
   assert.equal(service.snapshot().charges.length,1);
   assert.equal(service.snapshot().leases[0].squareBilling.length,1);

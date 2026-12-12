@@ -28,9 +28,10 @@ async page=>{
   s=await stats();ok(s.contacts.length===1,'A failed save leaves the existing address book intact');
   await page.locator('.people-recipient .cs-address-lookup > summary').click();
   await page.locator('#counter-customer-search').fill('Synthetic Checkbox');await page.locator('#counter-customer-search-suggestions [role=option]').first().waitFor();await page.locator('#counter-customer-search').press('ArrowDown');await page.locator('#counter-customer-search').press('Enter');
+  await page.waitForFunction(()=>document.getElementById('counter-recipient-name').value==='Synthetic Checkbox Recipient');
   ok(await page.locator('#counter-recipient-name').inputValue()==='Synthetic Checkbox Recipient'&&await page.locator('#destinationStreet').inputValue()==='451 Example Lane'&&!await consent().isChecked(),'The saved recipient can be chosen again without inheriting new consent');
   await consent().check();await saved();await page.locator('#destinationStreet2').fill('Suite 4');ok(!await consent().isChecked()&&(await status().innerText())==='','Editing the apartment or suite clears the saved indication too');
-  await recipient('Synthetic Reset Recipient');await consent().check();await saved();await page.locator('#station-new-shipment').click();await page.locator('#reset-dialog').waitFor();await page.locator('#confirm-reset').click();
+  await recipient('Synthetic Reset Recipient');await consent().check();await saved();await page.locator('#new-package').click();await page.locator('#reset-dialog').waitFor();await page.locator('#confirm-reset').click();
   ok(!await consent().isChecked()&&(await status().innerText())===''&&await page.locator('#counter-recipient-name').inputValue()==='','New shipment clears the name and the recipient-save checkbox together');
   await recipient('Synthetic Delayed Recipient');let armed=true,held=false;
   await context.route('**/api/counter/contacts',async route=>{if(route.request().method()!=='POST'||!armed)return route.continue();armed=false;const response=await route.fetch();held=true;await new Promise(resolve=>releaseHeld=resolve);await route.fulfill({response});});

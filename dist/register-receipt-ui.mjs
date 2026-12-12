@@ -4,6 +4,19 @@ import {RECEIPT_PAPER_OPTIONS,savedReceiptPaper,saveReceiptPaper,installReceiptP
 import {registerOnlyCopy} from './record-scope-copy.mjs';
 import {refundedTotalCents} from './refund-summary-core.mjs';
 
+export function receiptTenderLabel(record) {
+  const methods = record.methods ?? record.tenders?.map(tender => tender.method) ?? [];
+  const labels = { cash: 'Cash', check: 'Check', card: 'Card' };
+  return [...new Set(methods)].map(method => labels[method] || 'Other').join(' + ');
+}
+
+export function receiptRefundLabel(record, money) {
+  const returned = record.refundedTotalCents ?? refundedTotalCents(record);
+  if (!returned) return '';
+  const label = returned === record.totalCents ? 'Fully refunded' : 'Partially refunded';
+  return label + ' · ' + money(returned);
+}
+
 export function receiptCardProvider(record){
   if(record.payment?.provider==='stripe')return 'Stripe';
   if(record.payment?.provider==='square'||record.tenders?.some(tender=>tender.method==='card'))return 'Square';
@@ -11,7 +24,7 @@ export function receiptCardProvider(record){
 }
 
 // A saved receipt can be read or printed without reopening its checkout.
-export function createRegisterReceiptUI({el,action,money,itemName,summary,api,notice}){
+export function createRegisterReceiptUI({el,action,money,itemName,summary,api,notice,onRefundPage}){
   const thermalJobs=new Set();
   const brandedRecords=new WeakSet();
 
@@ -35,6 +48,8 @@ export function createRegisterReceiptUI({el,action,money,itemName,summary,api,no
     if(Number.isFinite(record.createdAt))header.append(el('p',new Date(record.createdAt).toLocaleString()));
     if(record.actor?.name)header.append(el('p','Handled by: '+record.actor.name));
     header.append(el('span',record.payment?.status==='paid'?'PAID':'Saved sale','register-status-pill'));
+    const refund = receiptRefundLabel(record, money);
+    if (refund) header.append(el('strong', refund, 'register-no-print register-refund-status'));
     return header;
   }
 
@@ -158,10 +173,11 @@ export function createRegisterReceiptUI({el,action,money,itemName,summary,api,no
     const history=el('section');
     history.append(el('h3','Refunds already recorded'));
     if(record.refundPage)history.append(el('p',`${record.refundSummary.count} saved refunds · ${money(refundedTotalCents(record))} returned in total`,'field-hint'));
-    function append(rows){
-      for(const saved of rows)history.append(el('p',`${money(saved.totalCents)} · ${new Date(saved.createdAt).toLocaleString()} · ${saved.reason||'Refund'}`));
+    function append(page){
+      onRefundPage?.(page);
+      for(const saved of page.refunds||[])history.append(el('p',`${money(saved.totalCents)} · ${new Date(saved.createdAt).toLocaleString()} · ${saved.reason||'Refund'}`));
     }
-    append(record.refunds||[]);
+    append(record);
     if(record.refundPage?.hasMore){
       let offset=record.refundPage.nextOffset,loading=false;
       const more=action('Show more saved refunds',async()=>{
@@ -171,7 +187,7 @@ export function createRegisterReceiptUI({el,action,money,itemName,summary,api,no
           const page=await read(record.id||record.saleId,{refundOffset:offset,refundHead:record.refundPage.sourceHead});
           if(!current())return;
           more.remove();
-          append(page.refunds||[]);
+          append(page);
           offset=page.refundPage?.nextOffset;
           if(page.refundPage?.hasMore)history.append(more);
         }catch(error){

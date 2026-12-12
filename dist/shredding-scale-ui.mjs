@@ -1,5 +1,8 @@
 // ToughShip 3.5.1 Grandpa-Simple Quick Services (Notary, Passport, Fax, Scan, Copy) & USB Scale Shredding UI
 import {icon} from './counter-icons.mjs';
+import {createServiceHandoff} from './service-cart.mjs';
+import {parseMoneyToCents} from './quote-core.mjs';
+import {privateViewIdentity, privateViewCurrent} from './private-view-scope.mjs';
 import {calculateShreddingPrice, calculateQuickService, QUICK_SERVICE_PRESETS} from './shredding-scale-core.mjs';
 
 function el(tag, text, cls) {
@@ -22,44 +25,9 @@ const PRESET_VISUALS = {
   copy_bw: {iconName: 'printer', color: 'slate', shortLabel: 'Copy / Print'},
 };
 
-/**
- * Adds a service charge directly to the active open Register cart (or creates one cleanly)
- * using the canonical POST /api/register/carts/:id/service endpoint with expectedRevision & requestId.
- */
-export async function addServiceToRegisterCart({api, getActiveCartId, name, amountCents} = {}) {
-  const cleanName = String(name || 'Counter Service').trim().slice(0, 100);
-  const cents = Math.round(Number(amountCents));
-  if (!cleanName || !Number.isSafeInteger(cents) || cents <= 0) {
-    throw new Error('Enter a service name and a price greater than $0.00.');
-  }
-  let cart = null;
-  const candidateId = typeof getActiveCartId === 'function' ? getActiveCartId() : null;
-  if (candidateId) {
-    try {
-      const existing = await api(`/api/register/carts/${encodeURIComponent(candidateId)}`, undefined, 'GET');
-      if (existing && (existing.status === 'open' || existing.status === 'draft')) {
-        cart = existing;
-      }
-    } catch { /* fall back to creating a fresh open cart */ }
-  }
-  if (!cart) {
-    const created = await api('/api/register/carts', {requestId: crypto.randomUUID()});
-    cart = created?.cart || created;
-  }
-  if (!cart?.id) {
-    throw new Error('Could not start a Register sale. Sign in and open Register first.');
-  }
-  const updated = await api(`/api/register/carts/${encodeURIComponent(cart.id)}/service`, {
-    expectedRevision: cart.revision,
-    requestId: crypto.randomUUID(),
-    name: cleanName,
-    amountCents: cents,
-    taxCategory: 'services',
-  });
-  return updated?.cart || updated || cart;
-}
+export {addServiceToRegisterCart} from './service-cart.mjs';
 
-export function initShreddingScaleUI({api, getActiveCartId, openRegister, announce} = {}) {
+export function initShreddingScaleUI({api, getContext, getActiveCartId, openRegister, announce} = {}) {
   if (document.getElementById('shredding-scale-dialog')) return null;
 
   const css = el('link');
@@ -168,7 +136,7 @@ export function initShreddingScaleUI({api, getActiveCartId, openRegister, announ
   rateInput.id = 'ss-svc-rate';
   rateInput.type = 'number';
   rateInput.min = '0';
-  rateInput.step = '0.25';
+  rateInput.step = '0.01';
   rateInput.value = (QUICK_SERVICE_PRESETS[0].defaultRateCents / 100).toFixed(2);
   rateWrap.append(rateInput);
 
@@ -194,30 +162,33 @@ export function initShreddingScaleUI({api, getActiveCartId, openRegister, announ
   const lbLabel = el('label', 'Weight (lb)');
   const lbInput = el('input');
   lbInput.id = 'ss-shred-lb';
-  lbInput.type = 'number'; lbInput.min = '0'; lbInput.step = '0.1'; lbInput.value = '10';
+  lbInput.type = 'number'; lbInput.min = '0'; lbInput.step = 'any'; lbInput.placeholder = '0';
   lbLabel.append(lbInput);
 
   const ozLabel = el('label', 'Ounces (oz)');
   const ozInput = el('input');
   ozInput.id = 'ss-shred-oz';
-  ozInput.type = 'number'; ozInput.min = '0'; ozInput.max = '15.9'; ozInput.step = '0.1'; ozInput.value = '0';
+  ozInput.type = 'number'; ozInput.min = '0'; ozInput.max = '15.9999'; ozInput.step = 'any'; ozInput.placeholder = '0';
   ozLabel.append(ozInput);
 
   const tareLabel = el('label', 'Empty bin weight (lb)');
   const tareInput = el('input');
-  tareInput.type = 'number'; tareInput.min = '0'; tareInput.step = '0.5'; tareInput.value = '0';
+  tareInput.type = 'number'; tareInput.min = '0'; tareInput.step = 'any'; tareInput.defaultValue = '0';
   tareLabel.append(tareInput);
 
   const minLabel = el('label', 'Minimum ($)');
   const minInput = el('input');
-  minInput.type = 'number'; minInput.min = '0'; minInput.step = '0.50'; minInput.value = '5.00';
+  minInput.type = 'number'; minInput.min = '0'; minInput.step = '0.01'; minInput.defaultValue = '5.00'; minInput.required = true;
   minLabel.append(minInput);
 
   shredRow.append(lbLabel, ozLabel, tareLabel, minLabel);
 
+  const scaleHelp = 'Place the bin on the USB scale and choose Read Scale, or enter the displayed weight above.';
+  const scaleStatus = el('p', scaleHelp, 'ss-scale-status');
+  scaleStatus.setAttribute('role', 'status');
   const shredBar = el('div', undefined, 'ss-total-bar');
   const shredSummary = el('div', '', 'ss-bar-copy');
-  const shredTotal = el('strong', '$14.90');
+  const shredTotal = el('strong', '$0.00');
   const shredActions = el('div', undefined, 'ss-actions');
   const pullScaleBtn = el('button', undefined, 'secondary-button');
   pullScaleBtn.type = 'button';
@@ -225,11 +196,11 @@ export function initShreddingScaleUI({api, getActiveCartId, openRegister, announ
   const addShredBtn = el('button', undefined, 'primary-button ss-big-add');
   addShredBtn.type = 'button';
   addShredBtn.id = 'ss-add-shred-btn';
-  addShredBtn.append(icon('cart', 19), el('span', 'Add Shredding — $14.90'));
+  addShredBtn.append(icon('cart', 19), el('span', 'Add Shredding'));
   shredActions.append(pullScaleBtn, addShredBtn);
   shredBar.append(shredSummary, shredTotal, shredActions);
 
-  shredCard.append(shredH, shredRow, shredBar);
+  shredCard.append(shredH, shredRow, scaleStatus, shredBar);
 
   body.append(statusMsg, svcCard, shredCard);
   dialog.append(head, body);
@@ -238,17 +209,51 @@ export function initShreddingScaleUI({api, getActiveCartId, openRegister, announ
   let lastShred = null;
   let lastSvc = null;
   let submitting = false;
+  let handoff, viewer;
+  const current = () => dialog.open && privateViewCurrent(getContext()?.state, viewer);
+  dialog.addEventListener('cancel', event => {
+    if (submitting) event.preventDefault();
+  });
+  for (const event of ['shipsimple:state', 'shipsimple:staff', 'shipsimple:manager']) {
+    document.addEventListener(event, () => {
+      if (dialog.open && !current()) {
+        resetWeight();
+        handoff = null;
+        dialog.close();
+      }
+    });
+  }
+  let scaleApplied = false;
+
+  function resetWeight() {
+    lbInput.value = ozInput.value = '';
+    scaleApplied = false;
+    scaleStatus.textContent = scaleHelp;
+  }
 
   function renderShred() {
+    const error = !lbInput.validity.valid ? 'Enter a nonnegative weight in pounds.'
+      : !ozInput.validity.valid ? 'Enter ounces from 0 to less than 16.'
+      : !tareInput.validity.valid ? 'Check the empty bin weight.'
+      : !minInput.validity.valid || parseMoneyToCents(minInput.value) === null ? 'Enter a minimum in dollars and cents. Use 0 for no minimum.'
+      : '';
+    if (error) {
+      lastShred = null;
+      shredSummary.textContent = error;
+      shredTotal.textContent = '—';
+      addShredBtn.querySelector('span').textContent = 'Add Shredding';
+      addShredBtn.disabled = true;
+      return;
+    }
     lastShred = calculateShreddingPrice({
       pounds: Number(lbInput.value) || 0,
       ounces: Number(ozInput.value) || 0,
       tareLb: Number(tareInput.value) || 0,
-      minimumCents: Math.round((Number(minInput.value) || 0) * 100),
+      minimumCents: parseMoneyToCents(minInput.value),
     });
     shredSummary.textContent = lastShred.billableLb > 0
       ? `${lastShred.billableLb} lb @ ${money(lastShred.rateCentsPerLb)}/lb${lastShred.minimumApplied ? ' (minimum applied)' : ''}`
-      : 'Put box on the scale or type the pounds above.';
+      : lastShred.grossLb > 0 ? 'Weight must exceed the empty bin weight.' : 'Enter the weight to see the charge.';
     shredTotal.textContent = money(lastShred.totalCents);
     addShredBtn.querySelector('span').textContent = `Add Shredding (${money(lastShred.totalCents)}) to Sale →`;
     addShredBtn.disabled = submitting || lastShred.totalCents <= 0;
@@ -260,67 +265,87 @@ export function initShreddingScaleUI({api, getActiveCartId, openRegister, announ
     for (const [id, btn] of presetButtons) {
       btn.setAttribute('aria-pressed', String(id === selectedPresetId));
     }
-    lastSvc = calculateQuickService({
-      presetId: selectedPresetId,
-      quantity: Math.max(1, Number(qtyInput.value) || 1),
-      unitRateCents: Math.round((Number(rateInput.value) || 0) * 100),
-    });
+    const quantity = Number(qtyInput.value);
+    const unitRateCents = parseMoneyToCents(rateInput.value);
+    if (!/^\d+$/.test(qtyInput.value) || quantity < 1 || quantity > 500 ||
+        !unitRateCents || !Number.isSafeInteger(quantity * unitRateCents)) {
+      lastSvc = null;
+      svcSummary.textContent = 'Enter a quantity of 1–500 and a positive rate with up to two decimal places.';
+      svcTotal.textContent = '—';
+      addSvcBtn.querySelector('span').textContent = 'Add service';
+      addSvcBtn.disabled = true;
+      return;
+    }
+    lastSvc = calculateQuickService({presetId: selectedPresetId, quantity, unitRateCents});
     svcSummary.textContent = `${lastSvc.lineName} · ${money(lastSvc.unitRateCents)} each`;
     svcTotal.textContent = money(lastSvc.totalCents);
     addSvcBtn.querySelector('span').textContent = `Add ${preset.name} (${money(lastSvc.totalCents)}) to Sale →`;
     addSvcBtn.disabled = submitting || lastSvc.totalCents <= 0;
   }
 
-  for (const inp of [lbInput, ozInput, tareInput, minInput]) inp.addEventListener('input', renderShred);
+  for (const inp of [lbInput, ozInput]) inp.addEventListener('input', () => {
+    scaleApplied = false;
+    scaleStatus.textContent = scaleHelp;
+    renderShred();
+  });
+  for (const inp of [tareInput, minInput]) inp.addEventListener('input', renderShred);
   for (const inp of [qtyInput, rateInput]) inp.addEventListener('input', renderSvc);
 
-  document.addEventListener('shipsimple:scale-weight', event => {
-    if (!dialog.open) return;
-    if (Number.isFinite(event?.detail?.pounds)) lbInput.value = String(event.detail.pounds);
-    if (Number.isFinite(event?.detail?.ounces)) ozInput.value = String(event.detail.ounces);
-    renderShred();
-    showStatus(`Loaded scale weight: ${lbInput.value} lb ${ozInput.value} oz.`);
-  });
-
+  // Ask the register's live scale for one fresh reading. The package form
+  // may contain a typed or restored weight for a different customer.
   pullScaleBtn.addEventListener('click', () => {
-    const shipLb = document.getElementById('weightLb')?.value;
-    const shipOz = document.getElementById('weightOz')?.value;
-    if (shipLb || shipOz) {
-      lbInput.value = shipLb || '0';
-      ozInput.value = shipOz || '0';
-      renderShred();
-      showStatus(`Loaded ${lbInput.value} lb ${ozInput.value} oz from counter scale.`);
+    if (submitting || !dialog.open) return;
+    let reading;
+    document.dispatchEvent(new CustomEvent('shipsimple:request-shredding-weight', {
+      detail: {accept: value => {reading = value;}},
+    }));
+    if (reading) {
+      lbInput.value = String(reading.pounds);
+      ozInput.value = String(reading.ounces);
+      scaleApplied = true;
+      scaleStatus.textContent = `USB scale read ${reading.pounds} lb ${reading.ounces} oz. Check the display and empty bin weight before adding.`;
     } else {
-      showStatus('Put the bin on your USB scale, or type the pounds in the box above.');
+      if (scaleApplied) resetWeight();
+      scaleStatus.textContent = 'No new steady USB weight. Lift the bin and set it back down, or enter the weight manually.';
     }
+    renderShred();
   });
 
   async function submitCharge({name, amountCents}) {
-    if (submitting) return;
+    if (submitting || !current()) return;
+    const submit = handoff;
     submitting = true;
+    dialog.setAttribute('aria-busy', 'true');
+    body.inert = closeBtn.disabled = true;
     addSvcBtn.disabled = true;
     addShredBtn.disabled = true;
     showStatus(`Adding ${name} (${money(amountCents)}) to Register…`);
     try {
-      const cart = await addServiceToRegisterCart({api, getActiveCartId, name, amountCents});
+      const cart = await submit({name, amountCents});
+      if (!current() || handoff !== submit) return;
       showStatus(`Added ${name} (${money(amountCents)}) to Register!`);
       dialog.close();
       openRegister?.({cartId: cart.id});
     } catch (error) {
+      if (!current() || handoff !== submit) return;
       showStatus(error?.message || 'Could not add this service to the Register. Please sign in and try again.', true);
     } finally {
       submitting = false;
+      body.inert = closeBtn.disabled = false;
+      dialog.setAttribute('aria-busy', 'false');
       renderSvc();
       renderShred();
     }
   }
 
   addShredBtn.addEventListener('click', () => {
+    renderShred();
     if (!lastShred || lastShred.totalCents <= 0) return;
     void submitCharge({name: lastShred.lineName, amountCents: lastShred.totalCents});
   });
 
   addSvcBtn.addEventListener('click', () => {
+    renderSvc();
     if (!lastSvc || lastSvc.totalCents <= 0) return;
     void submitCharge({name: lastSvc.lineName, amountCents: lastSvc.totalCents});
   });
@@ -330,6 +355,17 @@ export function initShreddingScaleUI({api, getActiveCartId, openRegister, announ
 
   return {
     open(options = {}) {
+      if (submitting) return;
+      if (!dialog.open) {
+        viewer = privateViewIdentity(getContext()?.state);
+        handoff = createServiceHandoff({api, getActiveCartId, current});
+        resetWeight();
+        tareInput.value = tareInput.defaultValue;
+        minInput.value = minInput.defaultValue;
+        selectedPresetId = QUICK_SERVICE_PRESETS[0].id;
+        qtyInput.value = '1';
+        rateInput.value = (QUICK_SERVICE_PRESETS[0].defaultRateCents / 100).toFixed(2);
+      }
       if (options?.presetId && presetButtons.has(options.presetId)) {
         selectedPresetId = options.presetId;
         const p = QUICK_SERVICE_PRESETS.find(x => x.id === selectedPresetId);

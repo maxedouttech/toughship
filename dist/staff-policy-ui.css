@@ -114,6 +114,17 @@ body[data-staff-job-only="true"] :is(#ss3-workspace-dock [data-ss3-workspace],.s
 .staff-access-selection h4{margin:0;font-size:1em}
 .staff-access-selection .staff-access-badge{background:var(--access-raised);font-weight:700}
 .staff-access-granted{margin:8px 0 0;padding:0;list-style:none}
+.staff-access-changes:not(:empty),
+.staff-access-required{
+  margin-block:10px;
+  font-size:.87em;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
+.staff-access-changes p,.staff-access-required p{margin:3px 0}
+.staff-access-changes strong{color:var(--access-primary)}
+.staff-access-required .staff-button{margin-top:6px}
+#staff-dialog .staff-access-editor [hidden]{display:none!important}
 .staff-access-editor{
   min-width:0;
   padding:15px;

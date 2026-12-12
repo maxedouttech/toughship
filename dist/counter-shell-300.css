@@ -25,9 +25,22 @@
   }
 
   /* Avoid double top-navigation clutter when the unified 3.x Workspace Dock is active */
-  body.ss3-unified-nav .cs-toolbar-band .cs-primary-nav,
+  body.ss3-unified-nav .cs-toolbar-band .cs-primary-nav:not([data-workspace]),
+  body.ss3-unified-nav .cs-toolbar-band .cs-primary-nav[data-workspace="standard"],
+  body.ss3-unified-nav .cs-toolbar-band .cs-primary-nav > :is(#station-new-shipment, #station-returns, #station-register),
   body.ss3-unified-nav #shipment-hub-open {
     display: none !important;
+  }
+  /* Keep the original specialty actions reachable when a workspace moves them
+     out of Tools & setup. The unified dock already has the three shared tasks. */
+  body.ss3-unified-nav #counter-shell-topbar .cs-primary-nav:is([data-workspace="shipping"], [data-workspace="retail"]) {
+    grid-template-columns: minmax(0, 210px);
+  }
+  @media (min-width: 800px) and (max-width: 1399px) {
+    body.ss3-unified-nav #counter-shell-topbar .cs-toolbar-band:has(.cs-primary-nav[data-workspace]:not([data-workspace="standard"])) {
+      grid-row: 3;
+      grid-column: 1 / -1;
+    }
   }
   body.ss3-unified-nav .cs-toolbar-band .cs-toolbar {
     justify-content: flex-end;
@@ -40,11 +53,13 @@
     color: #fff;
     z-index: 1100;
   }
-  body.ss3-unified-nav #package {
+  body.ss3-unified-nav #package,
+  body.ss3-unified-nav #ss3-next-step-bar {
     scroll-margin-top: calc(var(--ss3-dock-offset, 56px) + 12px);
   }
   @media (min-width: 1301px) and (min-height: 821px) {
-    body.ss3-unified-nav #package {
+    body.ss3-unified-nav #package,
+    body.ss3-unified-nav #ss3-next-step-bar {
       scroll-margin-top: calc(var(--ss3-dock-offset, 56px) + var(--cs-header-height, 155px) + 12px);
     }
   }
@@ -494,25 +509,6 @@
     display: block;
     font-size: 14px;
     margin-bottom: 3px;
-  }
-
-  #ss3-scan-toast .ss3-toast-actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 8px;
-    flex-wrap: wrap;
-  }
-
-  #ss3-scan-toast button {
-    min-height: 36px;
-    padding: 5px 12px;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    background: rgba(255, 255, 255, 0.14);
-    color: #fff;
-    font-size: 12.5px;
-    font-weight: 650;
-    cursor: pointer;
   }
 
   /* Keep the store header clear of the sticky task bar. On short screens

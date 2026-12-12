@@ -1,5 +1,5 @@
 import {icon} from './counter-icons.mjs';
-import {privateViewIdentity} from './private-view-scope.mjs';
+import {privateViewCurrent, privateViewIdentity} from './private-view-scope.mjs';
 
 const CARRIER_NAMES = { fedex: 'FedEx', ups: 'UPS', usps: 'USPS', dhl: 'DHL Express' };
 const el = (tag, text, cls) => {
@@ -157,11 +157,19 @@ export function initShipmentHubUI({
   searchWrap.append(el('span', 'Search shipments', 'sr-only'), icon('search', 18));
   const searchInput = el('input');
   searchInput.id = 'nx-search';
+  searchInput.setAttribute('aria-label', 'Search shipments');
   searchInput.type = 'search';
   searchInput.maxLength = 150;
   searchInput.autocomplete = 'off';
   searchInput.placeholder = 'Search customer, tracking #, destination, shelf, or reference…';
   searchWrap.append(searchInput);
+  const receiveBtn = btn('Receive drop-off', () => {
+    if (!viewCurrent() || !dropoff || dropoff.tracking !== searchInput.value.trim()) return;
+    const prefill = dropoff;
+    dialog.close();
+    openDropoffs(prefill);
+  });
+  receiveBtn.id = 'nx-receive-scan';
 
   const carrierPills = el('div', undefined, 'nx-carrier-pills');
   carrierPills.setAttribute('role', 'group');
@@ -247,6 +255,8 @@ export function initShipmentHubUI({
   let selectedKey = null;
   let busy = false;
   let generation = 0;
+  let manifestSequence = 0;
+  let dropoff = null;
   let searchTimer = null;
   let viewIdentity = null;
 
@@ -261,6 +271,16 @@ export function initShipmentHubUI({
   }
   syncAccess();
 
+  function viewCurrent() {
+    return dialog.open && !signedOut() && privateViewCurrent(context(), viewIdentity, {capability: 'counter'});
+  }
+
+  function setDropoff(prefill) {
+    dropoff = prefill && openDropoffs && prefill.tracking === searchInput.value.trim() ? prefill : null;
+    if (dropoff) searchWrap.after(receiveBtn);
+    else receiveBtn.remove();
+  }
+
   function setStatus(msg, isError = false) {
     statusBar.textContent = msg || '';
     statusBar.hidden = !msg;
@@ -269,12 +289,18 @@ export function initShipmentHubUI({
 
   function clearPrivate() {
     generation++;
+    manifestSequence++;
+    if (manifestDialog.open) manifestDialog.close();
+    manifestBody.replaceChildren();
+    setDropoff(null);
     busy = false;
     viewIdentity = null;
     state = null;
     selectedKey = null;
     clearTimeout(searchTimer);
     searchInput.value = '';
+    stageTabs.replaceChildren();
+    carrierPills.replaceChildren();
     tbody.replaceChildren();
     kpiGrid.replaceChildren();
     inspector.replaceChildren();
@@ -298,7 +324,7 @@ export function initShipmentHubUI({
         limit: '60'
       });
       const data = await api('/api/operations/shipment-hub?' + params.toString(), undefined, 'GET');
-      if (own !== generation || !dialog.open || signedOut()) return false;
+      if (own !== generation || !viewCurrent()) return false;
       state = data;
       if (!keepSelection || !state.records.some(r => r.key === selectedKey)) {
         selectedKey = state.records[0]?.key || null;
@@ -306,7 +332,7 @@ export function initShipmentHubUI({
       render();
       return true;
     } catch (error) {
-      if (own === generation && dialog.open && !signedOut()) {
+      if (own === generation && viewCurrent()) {
         setStatus(error.message || 'Shipment Hub could not load right now.', true);
       }
       return false;
@@ -333,15 +359,20 @@ export function initShipmentHubUI({
   }
 
   async function openManifest() {
-    if (signedOut()) return;
+    if (!viewCurrent()) return;
+    const request = ++manifestSequence;
+    const view = generation;
+    const current = () => request === manifestSequence && view === generation && viewCurrent();
     setStatus('Building End-of-Day Carrier Handover Manifest…');
     try {
       const qs = carrier ? '?carrier=' + encodeURIComponent(carrier) : '';
       const data = await api('/api/operations/shipment-hub/manifest' + qs, undefined, 'GET');
+      if (!current()) return;
       setStatus('');
       renderManifestSheet(data);
       if (!manifestDialog.open) manifestDialog.showModal();
     } catch (error) {
+      if (!current()) return;
       setStatus(error.message || 'Could not generate the carrier manifest right now.', true);
     }
   }
@@ -570,6 +601,7 @@ export function initShipmentHubUI({
     if ((s.tracking?.exceptions || 0) > 0 || stageGroup === 'exceptions') {
       tabs.splice(2, 0, ['exceptions', 'Exceptions / Delays', s.tracking?.exceptions || 0]);
     }
+    if (stageGroup === 'all') tabs.unshift(['all', 'All stages', s.totalActive + s.completed.total]);
     for (const [id, label, count] of tabs) {
       const tab = el('button', undefined, 'nx-tab' + (id === 'exceptions' ? ' nx-tab-exception' : ''));
       tab.type = 'button';
@@ -639,6 +671,7 @@ export function initShipmentHubUI({
             carrier = '';
             kind = '';
             searchInput.value = '';
+            setDropoff(null);
             offset = 0;
             void refresh();
           })
@@ -945,6 +978,8 @@ export function initShipmentHubUI({
   }
 
   searchInput.addEventListener('input', () => {
+    manifestSequence++;
+    setDropoff(null);
     clearTimeout(searchTimer);
     offset = 0;
     searchTimer = setTimeout(() => void refresh(), 180);
@@ -963,8 +998,7 @@ export function initShipmentHubUI({
   for (const ev of ['shipsimple:state', 'shipsimple:staff', 'shipsimple:staff-entry']) {
     document.addEventListener(ev, () => {
       syncAccess();
-      const next = privateViewIdentity(context());
-      if (dialog.open && (signedOut() || (viewIdentity && next !== viewIdentity))) {
+      if (dialog.open && !viewCurrent()) {
         clearPrivate();
         dialog.close();
       }
@@ -972,20 +1006,26 @@ export function initShipmentHubUI({
   }
 
   dialog.addEventListener('close', () => {
-    clearTimeout(searchTimer);
+    if (!dialog.open) clearPrivate();
   });
 
   async function open(options = {}) {
     if (signedOut()) return false;
     viewIdentity = privateViewIdentity(context());
+    if (!privateViewCurrent(context(), viewIdentity, {capability: 'counter'})) return false;
     if (options.stageGroup) stageGroup = options.stageGroup;
     if (options.carrier !== undefined) carrier = options.carrier;
     if (options.kind !== undefined) kind = options.kind;
     if (options.query !== undefined) searchInput.value = options.query;
+    kindSelect.value = kind;
+    setDropoff(options.dropoff);
     offset = 0;
     if (!dialog.open) dialog.showModal();
-    title.focus({ preventScroll: true });
-    return refresh({ keepSelection: false });
+    if (options.query) searchInput.select();
+    else title.focus({ preventScroll: true });
+    const loaded = await refresh({ keepSelection: false });
+    if (loaded && options.manifest) await openManifest();
+    return loaded;
   }
 
   instance = { open, refresh, close: () => dialog.close(), dialog };

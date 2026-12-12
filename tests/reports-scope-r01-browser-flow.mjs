@@ -4,6 +4,35 @@ async page=>{
  const hold=csv=>{let accepted,release;const value={csv,ready:new Promise(resolve=>accepted=resolve),held:new Promise(resolve=>release=resolve),accepted:()=>accepted(),release:()=>release()};gate=value;return value;},blobs=()=>page.evaluate(()=>window.__scopeBlobs),text=()=>page.locator('#reports-hub-dialog').innerText();
  try{
   await page.setViewportSize({width:1366,height:900});await page.goto(f.origin+'/');await page.locator('#staff-entry-person').selectOption(f.people[0].id);await page.locator('#staff-entry-pin').fill(f.people[0].pin);await page.locator('#staff-entry-submit').click();await page.locator('#staff-entry-dialog').waitFor({state:'hidden'});ok(true,'The full app starts with an actual employee PIN');
+  const z=page.locator('#z-report-dialog'),guard=z.locator('.zr-discard'),bills=z.locator('.zr-denom-row input'),note=z.getByPlaceholder('Optional note');
+  const zButton=name=>z.getByRole('button',{name,exact:true});
+  const openCount=async()=>{
+    await page.evaluate(()=>document.dispatchEvent(new CustomEvent('shipsimple:zreport-open')));
+    await z.waitFor();
+    await z.getByText('Checking this register’s sales and cash drawer…',{exact:true}).waitFor({state:'hidden'});
+  };
+  await openCount();
+  await bills.nth(0).fill('1');await bills.nth(2).fill('4');await note.fill('Synthetic shift note');
+  await zButton('Back to counter').click();await guard.waitFor();await zButton('Keep counting').click();
+  ok(await bills.nth(0).inputValue()==='1'&&await bills.nth(2).inputValue()==='4'&&await note.inputValue()==='Synthetic shift note'&&(await z.locator('.zr-sheet').innerText()).includes('$180.00'),'Keep counting preserves the $180 drawer count and note');
+  await page.keyboard.press('Escape');await guard.waitFor();await page.keyboard.press('Escape');
+  ok(await z.isVisible()&&!await guard.isVisible()&&await bills.nth(2).inputValue()==='4','Escape can dismiss the warning without erasing a count');
+  await zButton('Clear count').click();await guard.waitFor();await zButton('Discard count').click();
+  ok(await z.isVisible()&&await bills.nth(0).inputValue()===''&&await note.inputValue()==='','Confirmed Clear count clears both fields without leaving the drawer');
+  await bills.first().fill('0');
+  await z.evaluate(dialog=>{
+    window.__countBacks=0;
+    dialog.dispatchEvent(new CustomEvent('shipsimple:request-back',{cancelable:true,detail:{confirm(){window.__countBacks++;dialog.close();}}}));
+  });
+  await guard.waitFor();await zButton('Discard count').click();await z.waitFor({state:'hidden'});
+  ok(await page.evaluate(()=>window.__countBacks===1),'A deliberate zero count guards history navigation and confirmation returns exactly once');
+  await openCount();await note.fill('Synthetic private note');await zButton('Back to counter').click();await guard.waitFor();
+  await call('/api/staff/lock',{});await refresh();await z.waitFor({state:'hidden'});
+  await page.waitForFunction(()=>!document.querySelector('#z-report-dialog input[placeholder="Optional note"]').value);
+  ok(!await guard.isVisible()&&await z.locator('.zr-sheet').textContent()==='','A staff lock clears the private count and warning without asking for a decision');
+  await signIn(f.people[0]);await page.locator('#staff-entry-dialog').waitFor({state:'hidden'});
+  await openCount();await zButton('Back to counter').click();await z.waitFor({state:'hidden'});
+  ok(!await guard.isVisible(),'An untouched drawer closes directly');
   await page.evaluate(()=>{window.__scopeBlobs=0;const original=URL.createObjectURL;URL.createObjectURL=function(...args){window.__scopeBlobs++;return original.apply(this,args);};const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(...args){if(this.download?.startsWith('ShipSimple-')){window.__scopeDownload=this.download;return;}return click.apply(this,args);};});await open();ok((await text()).includes(f.people[0].name),'The original movement report contains the saved original employee name');
   let h=hold(true),before=await blobs();await page.locator('#rh-download').click();await h.ready;ok(h.body.csv.includes(f.people[0].name)&&!h.body.csv.includes('77777'),'The genuine accepted CSV contains employee provenance and excludes owner costs');await signIn(f.people[0]);h.release();await idle();await pause(80);
   if(f.baseline){result.baselineSamePersonBlob=await blobs()-before;ok(result.baselineSamePersonBlob===1,'Baseline repro: an earlier accepted employee CSV becomes a Blob after the same person enters a fresh PIN');await page.screenshot({path:'output/playwright/reports-scope-r01-baseline.png'});return result;}

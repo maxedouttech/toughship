@@ -111,15 +111,55 @@ async page => {
     await page.locator('#register-dialog[open]').waitFor();
     await page.locator('#register-search').waitFor();
     check(await page.locator('#register-search').isVisible(), 'Alt+3 opens the register ready for a scan.');
+    await page.keyboard.type('tape');
+    check(await page.locator('#register-search').inputValue() === 'tape',
+      'Typing immediately after Alt+3 searches the catalog.');
+    await page.locator('#register-dialog .close-button').first().click();
+    await dock.locator('[data-ss3-workspace="register"]').click();
+    await page.locator('#register-search').waitFor();
+    check(await page.locator('#register-search').evaluate(node => document.activeElement === node && node.value === 'tape'),
+      'The dock restores search text and keyboard focus.');
     await startTill(page, '50.00');
     await startTill(packingPage, '20.00');
     await register(page, {newSale: true});
     const search = page.locator('#register-search');
-    await search.fill('QA217-TAPE');
-    await search.press('Enter');
+    const interruptList = async (name, path, barcode) => {
+      const match = url => url.pathname === path && (name !== 'Saved sales' || url.searchParams.get('compact') === '1');
+      const service = page.locator('#register-service-name');
+      await service.evaluate(node => { node.closest('details').open = true; });
+      await service.fill('Synthetic unfinished entry');
+      await page.route(match, route => route.fulfill({
+        status: 503, json: {error: 'Synthetic list interrupted'},
+      }), {times: 1});
+      await page.locator('#register-dialog').getByRole('button', {name, exact: true}).click();
+      await page.locator('#register-message').filter({hasText: 'Synthetic list interrupted'}).waitFor();
+      check(await service.inputValue() === 'Synthetic unfinished entry' &&
+        await search.evaluate(node => document.activeElement === node), name + ' failure keeps the sale usable and refocuses search.');
+      await page.keyboard.type(barcode);
+      await page.keyboard.press('Enter');
+    };
+    await interruptList('Saved sales', '/api/register/sales', 'QA217-TAPE');
     await page.locator('.register-grand dd').getByText('$10.00', {exact: true}).waitFor();
-    await search.fill('QA217-PACK');
-    await search.press('Enter');
+    const cash = page.locator('#register-cash-received');
+    await cash.fill('15.00');
+    await cash.evaluate(node => node.setSelectionRange(1, 2));
+    await page.locator('#register-dialog').getByRole('button', {name: 'Saved sales', exact: true}).click();
+    await page.getByRole('button', {name: 'Back to sale', exact: true}).click();
+    await cash.waitFor();
+    const restored = await cash.evaluate(node => [document.activeElement.id, node.value, node.selectionStart, node.selectionEnd]);
+    check(JSON.stringify(restored) === JSON.stringify(['register-cash-received', '15.00', 1, 2]),
+      'Back to sale retains the original cash entry and selection. Observed ' + JSON.stringify(restored));
+    await page.locator('#register-discount-open').click();
+    const discount = page.locator('#register-discount-value');
+    await discount.fill('12');
+    await discount.evaluate(node => node.setSelectionRange(1, 1));
+    await page.locator('#register-dialog').getByRole('button', {name: 'Saved sales', exact: true}).click();
+    await page.getByRole('button', {name: 'Back to sale', exact: true}).click();
+    await discount.waitFor();
+    check(await discount.evaluate(node => document.activeElement === node && node.value === '12' &&
+      node.selectionStart === 1 && node.selectionEnd === 1), 'A discount draft also gets its caret back.');
+    await page.locator('#register-discount-editor .register-discount-heading').getByRole('button', {name: 'Cancel', exact: true}).click();
+    await interruptList('Unfinished sales', '/api/register/handoffs', 'QA217-PACK');
     await page.locator('.register-grand dd').getByText('$12.00', {exact: true}).waitFor();
     const state = await status();
     const savedCart = Object.values(state.register.carts).find(cart => cart.stationId === front.id &&
@@ -159,7 +199,9 @@ async page => {
     check(before.mutations.filter(row => row.path.endsWith('/pay')).length === 1, 'Exactly one payment request was issued.');
     await printReceipt(packingPage, sale, '80mm');
     check(!await packingPage.locator('#register-print-80mm').isVisible(), 'The paired register offers its local print dialog without a shortcut to the hub printer.');
-    await page.locator('#register-dialog').getByRole('button', {name: 'Saved sales', exact: true}).click();
+    await register(page, {history: true});
+    check((await page.locator('.register-sale-row').filter({hasText: sale.receiptNumber}).innerText()).includes('Cash'),
+      'Direct history opens the saved receipt list with tender, without creating a cart.');
     await page.locator('#register-sale-search').fill(sale.receiptNumber);
     await page.locator('#register-sale-search').press('Enter');
     await page.locator('.register-sale-row').filter({hasText: sale.receiptNumber}).getByRole('button', {name: 'Open receipt'}).click();
@@ -187,6 +229,20 @@ async page => {
       page.waitForTimeout(10000).then(() => { throw Error('Did not receive the historical receipt read.'); })
     ]);
     check(!await page.locator('#register-print-receipt').isVisible(), 'Receipt actions wait for the saved sale.');
+    const historyTab = await page.context().newPage();
+    await historyTab.goto(front.origin);
+    let deliverList;
+    const listReady = new Promise(resolve => { deliverList = resolve; });
+    await historyTab.route(url => url.pathname === '/api/register/sales' && url.searchParams.get('compact') === '1',
+      async route => {
+        const response = await route.fetch();
+        deliverList(() => route.fulfill({response}));
+      });
+    const loadingHistory = register(historyTab, {history: true});
+    const releaseList = await Promise.race([
+      listReady,
+      page.waitForTimeout(10000).then(() => { throw Error('Did not receive the compact history read.'); })
+    ]);
     const employeeTab = await page.context().newPage();
     await employeeTab.goto(front.origin);
     await register(employeeTab, {cartId: fixture.faultCart.id});
@@ -197,6 +253,11 @@ async page => {
       return state.staff?.current?.name;
     });
     check(activeName === 'Sample Blair', 'The original tab observes the new employee before the delayed response arrives.');
+    await historyTab.evaluate(async () => (await import('/connected.mjs')).refreshConnectedState({invalidateQuotes: false}));
+    await releaseList();
+    await loadingHistory;
+    check(!await historyTab.locator('.register-sales-list').count(), 'A delayed history reply is discarded after a staff change.');
+    await historyTab.close();
     await deliver();
     await opening;
     await page.unroute(receiptPath);

@@ -4,3 +4,57 @@
 
 @media screen{body.cs-shell #stocktake-dialog{padding:0;overflow:auto;max-height:calc(100dvh - 24px);background:var(--ui-bg);color:var(--ui-text)}body.cs-shell #stocktake-dialog>.st-head{top:0;margin:0!important;isolation:isolate;background:var(--ui-soft);border-color:var(--ui-border)}body.cs-shell #stocktake-dialog>.st-foot{margin:0;padding:18px 28px;background:var(--ui-surface);box-shadow:0 -6px 18px #102e3a08;border-top:1px solid var(--ui-border)}body.cs-shell #stocktake-dialog .st-body{padding:28px}body.cs-shell #stocktake-dialog .st-body button{font-size:inherit}body.cs-shell #stocktake-dialog .st-quantity input{font-size:34px;font-weight:800}body.cs-shell #stocktake-dialog .st-primary{background:var(--ui-primary);border-color:var(--ui-primary);color:var(--ui-primary-text,#fff)}}
 @media(max-width:760px){body.cs-shell #stocktake-dialog .st-body,body.cs-shell #stocktake-dialog>.st-foot{padding:16px}}
+
+.st-count-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.st-count-toolbar .st-progress { padding: 0; }
+.st-find-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+.st-find-form .st-field, .st-find-form input, .st-find-results, .st-find-results > button {
+  min-width: 0;
+}
+.st-find-results:empty { display: none; }
+.st-find-results .st-button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+}
+.st-barcode {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.st-find-results .st-barcode { grid-column: 1; }
+.st-find-results .st-button, .st-barcode, .st-selected { overflow-wrap: anywhere; }
+.st-counted, .st-replacement {
+  background: var(--ui-soft,#eef5ef);
+  border-radius: 9px;
+  padding: 8px 12px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.st-counted { grid-area: 1 / 2 / 3 / 3; }
+.st-replacement { margin: 0; border-inline-start: 4px solid var(--ui-primary,#176d70); }
+.st-editor {
+  display: grid;
+  min-width: 0;
+  gap: 9px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ui-border,#cbdad4);
+}
+.st-editor .st-actions { gap: 8px; }
+.st-editor .st-actions button { flex: 1 1 195px; }
+.st-editor input { scroll-margin-block: 165px; }
+#st-selected-panel .st-quantity { margin-top: 4px; }
+@media (max-width: 460px) {
+  .st-find-form, .st-find-results .st-button { grid-template-columns: minmax(0, 1fr); }
+  .st-counted { grid-area: auto; justify-self: start; }
+}

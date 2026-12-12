@@ -7,11 +7,11 @@ const displayStatus=box=>visualStatus(box)==='renewal_soon'?'Renewal soon':box.s
 const clone=value=>structuredClone(value);
 
 /** Host inside the existing mail-services dialog. Reading or arranging never changes rentals. */
-export function createMailboxWall({api,getContext,getStaff=()=>'',onOpenBox,onOpenLease,onSetup,onDirty,onSaved,onRefresh,onError,onBusy}={}){
+export function createMailboxWall({api,getContext,getStaff=()=>'',onOpenBox,onOpenLease,onSetup,onDirty,onSaved,onRefresh,onError,onBusy,initialSearch}={}){
  if(typeof api!=='function')throw new TypeError('The mailbox wall needs the local counter connection.');
  const stylesheet=element('link');stylesheet.rel='stylesheet';stylesheet.href=new URL('./mailbox-wall-ui.css',import.meta.url).href;document.head.append(stylesheet);
  const root=element('section',undefined,'mw-wall');root.id='mw-wall';root.setAttribute('aria-labelledby','mw-heading');
- let projection=null,draft=null,selection=0,query='',filter='all',busy=false,disposed=false,epoch=0,stale=false,ownerTimer,requestProof=null;
+ let projection=null,draft=null,selection=0,query=initialSearch?.query||'',filter=initialSearch?.filter||'all',busy=false,disposed=false,epoch=0,stale=false,ownerTimer,requestProof=null;
  const owner=()=>{const state=getContext?.()?.state,access=state?.manager;return access?.unlocked===true&&(!Number.isFinite(access.expiresAt)||access.expiresAt>Date.now())&&state?.staff?.ownerUnlocked!==false&&state?.staff?.signInRequired!==true;};
  const alive=token=>!disposed&&token===epoch;
  const boxMap=()=>new Map((projection?.mailboxes||[]).map(box=>[box.id,box]));
@@ -42,10 +42,30 @@ export function createMailboxWall({api,getContext,getStaff=()=>'',onOpenBox,onOp
  }
  function match(box){const term=query.trim().toLocaleLowerCase('en-US'),text=[box.number,box.size,box.customerName].join(' ').toLocaleLowerCase('en-US');return (!term||text.includes(term))&&(filter==='all'||filter==='attention'&&box.needsAttention||filter==='rented'&&!!box.leaseId||filter==='renewal_soon'&&visualStatus(box)==='renewal_soon'||filter===box.status);}
  const firstMatch=()=>root.querySelector('#mw-grid .mw-door:not(.mw-muted):not(:disabled)');
+ function focusDoor(door){
+  if(!door)return;
+  door.focus({preventScroll:true});
+  door.scrollIntoView({block:'center',inline:'nearest'});
+ }
+ root.addEventListener('keydown',event=>{
+  if(busy||draft||event.defaultPrevented||event.isComposing||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  const door=event.target.closest('.mw-door');
+  if(!door||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+  const doors=[...root.querySelectorAll('#mw-grid .mw-door:not(.mw-muted):not(:disabled)')];
+  const index=doors.indexOf(door);
+  if(index<0)return;
+  event.preventDefault();
+  const next=event.key==='Home'?0:event.key==='End'?doors.length-1:index+(event.key==='ArrowRight'?1:-1);
+  focusDoor(doors[next]);
+ });
  function resetSearch(){query='';filter='all';renderSearch();renderGrid();root.querySelector('#mw-search')?.focus();}
  function renderSearch(){const controls=root.querySelector('#mw-filters');if(!controls)return;controls.replaceChildren();controls.hidden=!!draft;
   const searchLabel=element('label','Find a mailbox or customer'),search=element('input');search.id='mw-search';search.type='search';search.autocomplete='off';search.maxLength=120;search.placeholder='Mailbox number or customer name';search.value=query;search.setAttribute('aria-describedby','mw-match-count');searchLabel.htmlFor=search.id;searchLabel.append(search);search.addEventListener('input',()=>{query=search.value;renderGrid();});
-  search.addEventListener('keydown',event=>{if(event.key!=='Enter'||event.isComposing||!query.trim()||busy||draft)return;const door=firstMatch();if(!door)return;event.preventDefault();door.focus({preventScroll:true});door.scrollIntoView({block:'nearest',inline:'nearest'});});
+  search.addEventListener('keydown',event=>{
+   if(event.key!=='Enter'||event.isComposing||busy||draft)return;
+   event.preventDefault();
+   focusDoor(firstMatch());
+  });
   const filterLabel=element('label','Show me'),select=element('select');select.id='mw-status-filter';for(const[key,label]of Object.entries(labels))select.append(new Option(label,key));select.value=filter;filterLabel.htmlFor=select.id;filterLabel.append(select);select.addEventListener('change',()=>{filter=select.value;renderGrid();});controls.append(searchLabel,filterLabel);
  }
  function renderArrangement(){const panel=root.querySelector('#mw-arrangement');if(!panel)return;panel.hidden=!draft;if(!draft){panel.replaceChildren();return;}
@@ -63,18 +83,21 @@ export function createMailboxWall({api,getContext,getStaff=()=>'',onOpenBox,onOp
  function renderGrid(){const grid=root.querySelector('#mw-grid'),count=root.querySelector('#mw-match-count');if(!grid||!projection)return;const map=boxMap(),slots=order(),columns=draft?.columns||projection.layout.columns||5;grid.style.setProperty('--mw-columns',String(columns));grid.replaceChildren();let matched=0;
   slots.forEach((id,index)=>{const box=map.get(id);if(!box){const space=draft?button('Blank space',()=>choose(index),undefined,'mw-gap'):element('div',undefined,'mw-gap mw-gap-readonly');space.dataset.slotIndex=String(index);if(draft){space.setAttribute('aria-pressed',String(selection===index));space.setAttribute('aria-label','Blank space, position '+(index+1));}else space.setAttribute('aria-hidden','true');grid.append(space);return;}
    const matches=match(box),tone=visualStatus(box),statusText=displayStatus(box);if(matches)matched++;const door=button('',()=>{if(draft){choose(index);return;}if(box.leaseId&&onOpenLease)onOpenLease(box.leaseId,box);else onOpenBox?.(box);},undefined,'mw-door mw-'+tone);door.dataset.mailboxId=box.id;door.dataset.slotIndex=String(index);door.dataset.status=box.status;door.dataset.visualStatus=tone;door.classList.toggle('mw-muted',!draft&&!matches);if(draft)door.setAttribute('aria-pressed',String(selection===index));else door.disabled=box.active===false;
+   if(box.leaseId)door.dataset.leaseId=box.leaseId;
+   // Keep the physical layout, but tab only through highlighted doors.
+   if(!draft&&!matches)door.tabIndex=-1;
    const face=element('span',undefined,'mw-door-face'),number=element('strong',box.number,'mw-number'),slot=element('span',undefined,'mw-mail-slot'),keyhole=element('span',undefined,'mw-keyhole');slot.setAttribute('aria-hidden','true');keyhole.setAttribute('aria-hidden','true');face.append(slot,number,keyhole);
    const size=element('span',box.size,'mw-size'),status=element('span',statusText,'mw-status');door.append(face,size,status);if(box.customerName)door.append(element('span',box.customerName,'mw-customer'));
-   if(box.endDate&&['renewal_due','rented'].includes(box.status))door.append(element('span',(tone==='renewal_soon'?'Renewal soon · ':box.status==='renewal_due'?'Renewal due · ':'Renewal ')+box.endDate,'mw-renewal'+(tone==='renewal_soon'?' mw-renewal-soon':'')));
+   if(box.endDate&&['renewal_due','rented'].includes(box.status))door.append(element('span',(box.squareBillingLinked?'Square · recorded end ':tone==='renewal_soon'?'Renewal soon · ':box.status==='renewal_due'?'Renewal due · ':'Renewal ')+box.endDate,'mw-renewal'+(tone==='renewal_soon'?' mw-renewal-soon':'')));
    if(Number.isSafeInteger(box.waitingCount)&&box.waitingCount>0)door.append(element('span',box.waitingCount+' package'+(box.waitingCount===1?'':'s')+' waiting','mw-waiting'));
-   const extra=box.waitingCount>0?', '+box.waitingCount+' package'+(box.waitingCount===1?'':'s')+' waiting':'';door.setAttribute('aria-label','Mailbox '+box.number+', '+box.size+', '+statusText+(box.customerName?', '+box.customerName:'')+(box.endDate&&['renewal_due','rented'].includes(box.status)?', renewal '+box.endDate:'')+extra+(draft?', select to arrange':''));grid.append(door);
+   const extra=box.waitingCount>0?', '+box.waitingCount+' package'+(box.waitingCount===1?'':'s')+' waiting':'';door.setAttribute('aria-label','Mailbox '+box.number+', '+box.size+', '+statusText+(box.customerName?', '+box.customerName:'')+(box.endDate&&['renewal_due','rented'].includes(box.status)?(box.squareBillingLinked?', Square billing linked, recorded end date ':', renewal ')+box.endDate:'')+extra+(draft?', select to arrange':''));grid.append(door);
   });
   const filtered=!!query.trim()||filter!=='all';
   if(count){
    if(draft)count.textContent='Select a mailbox below or use the list above.';
    else if(!filtered)count.textContent=projection.mailboxes.length+' mailbox'+(projection.mailboxes.length===1?'':'es')+' · Choose one to open it.';
    else if(!matched)count.textContent='No mailboxes match. Change the search or clear the filters.';
-   else count.textContent=matched+' matching mailbox'+(matched===1?'':'es')+' highlighted.'+(query.trim()&&firstMatch()?' Press Enter in the search box to jump to the first match.':'');
+   else count.textContent=matched+' matching mailbox'+(matched===1?'':'es')+' highlighted.'+(firstMatch()?' Press Enter in the search box to jump to the first match. Use the left and right arrows to move between matches.':'');
   }
   root.querySelector('#mw-clear-search')?.toggleAttribute('hidden',!!draft||!filtered);
   root.querySelector('#mw-arrange')?.toggleAttribute('hidden',!!draft||!owner());applyBusy();

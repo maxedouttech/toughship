@@ -49,13 +49,24 @@ function unfinishedSales(count) {
   };
 }
 
-export function isSameLocalDay(timestampMs, nowMs = Date.now()) {
+export function closingDay(timestampMs, timeZone) {
+  return new Intl.DateTimeFormat('sv-SE', {timeZone, year: 'numeric', month: '2-digit', day: '2-digit'}).format(timestampMs);
+}
+
+export function closingScope(state, nowMs = Date.now()) {
+  const station = state?.station || state?.register?.station;
+  const stationId = station?.id || station?.stationId;
+  const timeZone = state?.settings?.origin?.timeZone || 'America/Los_Angeles';
+  const mode = state?.practice ? 'practice:' + (state.practice.id || 'local') : 'store';
+  return {
+    timeZone, day: closingDay(nowMs, timeZone), stationName: station?.name || 'This register',
+    key: stationId ? 'shipsimple-closing-checks-v2:' + mode + ':' + stationId : null,
+  };
+}
+
+export function isSameLocalDay(timestampMs, nowMs = Date.now(), timeZone) {
   if (!Number.isFinite(timestampMs) || timestampMs <= 0) return false;
-  const a = new Date(timestampMs);
-  const b = new Date(nowMs);
-  return a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate();
+  return closingDay(timestampMs, timeZone) === closingDay(nowMs, timeZone);
 }
 
 /**
@@ -64,6 +75,7 @@ export function isSameLocalDay(timestampMs, nowMs = Date.now()) {
  */
 export function evaluateClosingChecklist({
   nowMs = Date.now(),
+  timeZone,
   openCartsCount = null,
   tillOpen = null,
   packageSummary = null,
@@ -73,7 +85,9 @@ export function evaluateClosingChecklist({
   checkedManualIds = [],
 } = {}) {
   const checkedSet = new Set(Array.isArray(checkedManualIds) ? checkedManualIds : []);
-  const backedUpToday = isSameLocalDay(lastBackupAt, nowMs);
+  const backedUpToday = lastBackupAt <= nowMs && isSameLocalDay(lastBackupAt, nowMs, timeZone);
+  const drawerChecked = tillOpen === null && checkedSet.has('cash_drawer');
+  const backupChecked = !backedUpToday && checkedSet.has('daily_backup');
 
   const steps = [
     {
@@ -99,13 +113,14 @@ export function evaluateClosingChecklist({
       stepNumber: 3,
       title: 'Count & Close Cash Drawer Shift',
       iconName: 'cash',
-      status: tillOpen === false ? 'ready' : tillOpen === true ? 'attention' : (checkedSet.has('cash_drawer') ? 'ready' : 'manual'),
-      badge: tillOpen === false ? 'No open shift' : tillOpen === true ? 'Drawer still open' : 'Check drawer',
+      status: tillOpen === false || drawerChecked ? 'ready' : tillOpen === true ? 'attention' : 'manual',
+      badge: tillOpen === false ? 'No open shift' : tillOpen === true ? 'Drawer still open' : drawerChecked ? 'Checked manually' : 'Check drawer',
       detail: tillOpen === false
         ? 'There is no cash drawer shift to close on this register.'
         : tillOpen === true
           ? 'Cash drawer shift is still open. Count bills & coins and record the closing count before locking up.'
-          : 'Open the Cash Drawer screen to verify whether a shift count is needed tonight.',
+          : drawerChecked ? 'A clerk confirmed the drawer. Live shift status is unavailable.'
+            : 'Open the Cash Drawer screen to verify whether a shift count is needed tonight.',
       actionLabel: tillOpen === false ? 'View Cash Drawer' : 'Count & Close Cash Drawer',
       actionId: 'open-till',
       allowManualCheck: tillOpen === null,
@@ -116,8 +131,8 @@ export function evaluateClosingChecklist({
       title: 'Daily Z-Report & Sales Totals',
       iconName: 'chart',
       status: checkedSet.has('z_report') ? 'ready' : 'manual',
-      badge: checkedSet.has('z_report') ? 'Reviewed / Printed' : 'Review & print',
-      detail: 'Print or save today’s Z-Report so cash, card, check, and tax totals are archived for bookkeeping.',
+      badge: checkedSet.has('z_report') ? 'Checked manually' : 'Review & print',
+      detail: 'Review the daily totals and print or save the Z-Report for bookkeeping.',
       actionLabel: 'Open Daily Z-Report',
       actionId: 'open-zreport',
       allowManualCheck: true,
@@ -127,15 +142,13 @@ export function evaluateClosingChecklist({
       stepNumber: 5,
       title: 'Daily Encrypted Store Backup',
       iconName: 'backup',
-      status: backedUpToday ? 'ready' : (checkedSet.has('daily_backup') ? 'ready' : 'attention'),
-      badge: backedUpToday
-        ? 'Backed up today'
-        : backupConfigured
-          ? 'No backup yet today'
-          : 'Backup check needed',
+      status: backedUpToday || backupChecked ? 'ready' : 'attention',
+      badge: backedUpToday ? 'Backed up today' : backupChecked ? 'Checked manually'
+        : backupConfigured ? 'No backup yet today' : 'Backup check needed',
       detail: backedUpToday
-        ? `Latest encrypted backup verified at ${new Date(lastBackupAt).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})}.`
-        : 'Run a fresh encrypted backup before turning off the counter PC (Owner PIN required).',
+        ? `Latest encrypted backup completed at ${new Date(lastBackupAt).toLocaleTimeString([], {timeZone, hour: 'numeric', minute: '2-digit'})}.`
+        : backupChecked ? 'A clerk confirmed the backup. The app could not verify a backup for today.'
+          : 'Run an encrypted backup before shutting down, or confirm it manually after checking the saved copy.',
       actionLabel: 'Open Backups',
       actionId: 'open-backups',
       allowManualCheck: !backedUpToday,
@@ -145,6 +158,7 @@ export function evaluateClosingChecklist({
   const readyCount = steps.filter(s => s.status === 'ready').length;
   const attentionCount = steps.filter(s => s.status === 'attention').length;
   const allReady = readyCount === steps.length;
+  const manualCount = steps.filter(s => s.allowManualCheck && s.status === 'ready').length;
 
   return {
     steps,
@@ -153,7 +167,7 @@ export function evaluateClosingChecklist({
     attentionCount,
     allReady,
     summaryText: allReady
-      ? 'All 5 end-of-day closing checks are complete. Ready to print sign-off and lock up!'
+      ? `All 5 closing checks complete · ${manualCount} confirmed manually`
       : `${readyCount} of ${steps.length} closing checks ready — finish the remaining items below before closing.`,
   };
 }

@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {calculateClaimDeadline, createClaimsStore} from '../lib/claims.mjs';
 import {createClaimsApi} from '../lib/claims-api.mjs';
 import {analyzeBoxMetrics, recommendBoxes} from '../dist/box-fitter-core.mjs';
-import {formatQuoteSheetText} from '../dist/quote-sheet-ui.mjs';
+import {estimateStamp, formatQuoteSheetText} from '../dist/quote-sheet-ui.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -143,6 +143,10 @@ test('Customer Quote Sheet formats customer-facing prices cleanly and 2.51.0 CSS
   });
   assert.ok(txt.includes('Maple & Main Shipping — Shipping Estimate'));
   assert.ok(txt.includes('UPS Ground'));
+  assert.doesNotMatch(txt, /UPS UPS|FedEx FedEx/);
+  const timeZone = 'America/Los_Angeles', generatedAt = Date.parse('2026-01-01T03:17:00Z');
+  assert.deepEqual(estimateStamp(generatedAt, timeZone), {date:'Dec 31, 2025', ref:'EST-20251231-1917'});
+  assert.match(formatQuoteSheetText({generatedAt, timeZone}), /Date: Dec 31, 2025/);
   assert.ok(txt.includes('$18.40'));
   assert.ok(!txt.includes('markup') && !txt.includes('wholesale'), 'Quote sheet never leaks wholesale cost or markup');
 

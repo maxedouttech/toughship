@@ -7,6 +7,7 @@ import path from 'node:path';
 import {createCustomerAccounts,allocateInvoiceInstallment,initialCustomerAccountsState,COUNTER_SERVICES,validateCustomerAccountsRegisterLinks} from '../lib/customer-accounts.mjs';
 import {createCustomerAccountsStore,validateCustomerAccountsSnapshot,MAX_CUSTOMER_ACCOUNTS_PROTECTED_BYTES} from '../lib/customer-accounts-store.mjs';
 import {createCustomerAccountsApi} from '../lib/customer-accounts-api.mjs';
+import {createLegacyFinancialReader} from '../lib/financial-reader.mjs';
 import {createRegisterStore} from '../lib/register-store.mjs';
 import {createMemoryStore} from '../lib/store.mjs';
 
@@ -29,6 +30,172 @@ async function fixture({unitPriceCents=100,productTax='10',trackStock=false,inve
   const pay=async charge=>payCart(await cartFor(charge));
   return {accounts,register,storage,customer,invoice,payment,cartFor,payCart,pay,advance:ms=>clock+=ms,now:()=>clock};
 }
+
+test('invoice review follows the exact customer revision and permits only the original successful retry',async()=>{
+  const f=await fixture({inventory:true,trackStock:true});
+  const other=await f.accounts.saveCustomer(customerInput({company:'Second company',address:'Second address'}));
+  const input={requestId:randomUUID(),staff:'QA',customerId:f.customer.id,items:[{catalogItemId:itemId,quantity:1}]};
+  const preview=await f.accounts.previewInvoice(input),payload={...input,expectedOptionsFingerprint:preview.optionsFingerprint};
+  assert.equal(preview.customer.name,other.name);
+  await assert.rejects(f.accounts.createInvoice({...payload,customerId:other.id}),{code:'ACCOUNT_PRICES_CHANGED'});
+  const edit=await f.accounts.saveCustomer(customerInput({id:f.customer.id,expectedRevision:f.customer.revision,name:'Corrected customer',address:'New address'}));
+  await assert.rejects(f.accounts.createInvoice(payload),/customer.*Review the invoice/);
+  assert.equal(f.accounts.snapshot().invoices.length,0);
+  assert.equal(f.register.catalog().items[0].stockQuantity,100);
+  const reviewed=await f.accounts.previewInvoice(input);
+  const confirmed={...input,expectedOptionsFingerprint:reviewed.optionsFingerprint};
+  const issued=await f.accounts.createInvoice(confirmed);
+  assert.equal(issued.customer.address,edit.address);
+  await f.accounts.saveCustomer(customerInput({id:edit.id,expectedRevision:edit.revision,name:'Later name'}));
+  assert.deepEqual(await f.accounts.createInvoice(confirmed),issued);
+  await assert.rejects(f.accounts.createInvoice(payload),{code:'ACCOUNT_REQUEST_CHANGED'});
+  assert.equal(f.accounts.snapshot().invoices.length,1);
+  assert.equal(f.register.catalog().items[0].stockQuantity,99);
+});
+
+test('invoice write rechecks billing identity when a customer edit is ahead of it in the storage queue',async()=>{
+  const f=await fixture();
+  const input={requestId:randomUUID(),staff:'QA',customerId:f.customer.id,items:[{catalogItemId:itemId,quantity:1}]};
+  const preview=await f.accounts.previewInvoice(input);
+  const original=f.storage.update;
+  let edit;
+  f.storage.update=mutator=>{
+    f.storage.update=original;
+    edit=f.accounts.saveCustomer(customerInput({id:f.customer.id,expectedRevision:f.customer.revision,address:'Changed in queue'}));
+    return original(mutator);
+  };
+  await assert.rejects(f.accounts.createInvoice({...input,expectedOptionsFingerprint:preview.optionsFingerprint}),{code:'ACCOUNT_CHANGED'});
+  assert.equal((await edit).address,'Changed in queue');
+  assert.equal(f.accounts.read().invoices.length,0);
+});
+
+function dashboardApi(f,openReader){
+  const api=createCustomerAccountsApi({store:createMemoryStore(),security:{assertMutation(){},rateLimit(){}},now:f.now,
+    getTaxRules:()=>({configured:true,revision:1,taxRules:f.register.publicState().settings.taxRules}),
+    getCatalog:()=>f.register.catalog(),
+    customerAccountsStore:f.storage,getFinancialReader:openReader});
+  const request=async (suffix,payload)=>{
+    let body;
+    const res={writeHead(status){assert.equal(status,200);},end(text){body=JSON.parse(text);}};
+    await api.handle({method:payload?'POST':'GET'},res,new URL('http://localhost/api/customer-accounts'+suffix),{},payload);
+    return body;
+  };
+  return {api,get:suffix=>request(suffix),post:(suffix,payload)=>request(suffix,payload)};
+}
+
+test('a pending card refund blocks invoice balances but not customer search, job lookup or service quotes',async()=>{
+  const f=await fixture({inventory:true}),invoice=await f.invoice(),charge=await f.payment(invoice.id,272),sale=await f.pay(charge);
+  await f.accounts.confirmChargePayment(charge.id,{staff:'QA',saleId:sale.id});
+  const other=await f.accounts.saveCustomer(customerInput({name:'Other name',phone:'(415) 555-1234'}));
+  await f.accounts.archiveCustomer(other.id,{requestId:randomUUID(),staff:'QA',reason:'Archived contact'});
+  const job={serviceId:'print-bw',pages:2,copies:1};
+  const preview=await f.accounts.previewService(job);
+  const savedJob=await f.accounts.createServiceCharge({...job,requestId:randomUUID(),staff:'QA',expectedOptionsFingerprint:preview.optionsFingerprint});
+  const before=f.accounts.read(),state=f.register.read();
+  state.sales[sale.id].payment.provider='square';
+  state.carts[sale.cartId].squareRefund={status:'pending',record:{lines:[{lineId:sale.lines[0].id,quantity:1}]}};
+  let readerCount=0;
+  const {get,post,api}=dashboardApi(f,async()=>{
+    readerCount++;
+    return createLegacyFinancialReader({state});
+  });
+  await assert.rejects(get(''),{code:'REGISTER_CARD_REFUND_ACTIVE'});
+  await assert.rejects(get('?query=missing'),{code:'REGISTER_CARD_REFUND_ACTIVE'});
+  await assert.rejects(get('/summary'),{code:'REGISTER_CARD_REFUND_ACTIVE'});
+  assert.equal((await api.publicState({})).balancesUnavailable,true);
+  const originalReads=readerCount;
+  const access=await get('?view=access');
+  assert.deepEqual(Object.keys(access).sort(),['asOf','manager']);
+  const matches=await get('?query=4155551234&view=customers');
+  assert.deepEqual(Object.keys(matches).sort(),['asOf','customers','manager']);
+  assert.deepEqual(matches.customers.map(row=>[row.id,row.active]),[[other.id,false]]);
+  assert.equal((await get('?view=customers&query=Synthetic%20Customer')).customers[0].id,f.customer.id);
+  const services=await get('?view=services');
+  assert.deepEqual(Object.keys(services).sort(),['asOf','jobs','manager','pricingRevision','services']);
+  assert.deepEqual(services.jobs.map(row=>row.id),[savedJob.id]);
+  assert.equal(services.pricingRevision,before.settings.revision);
+  assert.equal((await get('/options')).taxConfigured,true);
+  assert.equal((await post('/services/preview',job)).preview.totalCents,54);
+  await assert.rejects(get('?view=unknown'),{code:'ACCOUNT_INVALID_VIEW'});
+  assert.equal(readerCount,originalReads);
+  assert.deepEqual(f.accounts.read(),before);
+});
+
+test('invoice list, filtered aging, station and A/R use current receipts even when confirmation was interrupted',async()=>{
+  const f=await fixture({inventory:true}),invoice=await f.invoice(),charge=await f.payment(invoice.id,272);
+  const scans=[];
+  const {get,api}=dashboardApi(f,async options=>{
+    const reader=await f.register.financialSnapshot(options);
+    return {...reader,scan(map,opts){scans.push([map,opts.pageSize]);return reader.scan(map,opts);}};
+  });
+  const check=async (due,status)=>{
+    const before=f.accounts.snapshot(),register=f.register.read();
+    const dashboard=await get(''),filtered=await get('?query=missing'),pill=await get('/summary'),station=await api.publicState({});
+    assert.deepEqual([dashboard.invoices[0].balanceCents,dashboard.invoices[0].paymentStatus],[due,status]);
+    assert.equal(filtered.invoices.length,0);
+    assert.equal(filtered.aging.totalOpenCents,due);
+    for(const summary of [dashboard.summary,pill,station]){
+      assert.equal(summary.balanceCents,due);
+      assert.equal(summary.unpaidInvoiceCount,due?1:0);
+      assert.equal(Object.hasOwn(summary,'customers'),false);
+    }
+    assert.deepEqual(f.accounts.snapshot(),before);
+    assert.deepEqual(f.register.read(),register);
+  };
+  await check(272,'unpaid');
+  scans.length=0;
+  const sale=await f.pay(charge);
+  await check(0,'paid');
+  assert.deepEqual(scans,[['sales',100],['refunds',100]]);
+  assert.equal(f.accounts.read().charges[0].status,'pending');
+  await f.accounts.confirmChargePayment(charge.id,{staff:'QA',saleId:sale.id});
+  await check(0,'paid');
+  await f.register.refund(sale.id,{requestId:randomUUID(),lines:[{lineId:sale.lines[0].id,quantity:1}],method:'cash',reason:'QA'});
+  await check(272,'unpaid');
+  assert.equal(f.accounts.read().charges[0].status,'paid');
+  assert.equal((await f.accounts.invoiceDetail(invoice.id)).invoice.balanceCents,272);
+});
+
+test('one bounded register pass attributes a mixed receipt and its refunds to the selected invoice lines only',async()=>{
+  const f=await fixture(),first=await f.invoice(),second=await f.invoice();
+  const a=await f.payment(first.id,100),b=await f.payment(second.id,272);
+  let cart=await f.cartFor(a);
+  cart=await f.register.addSource(cart.id,{requestId:randomUUID(),expectedRevision:cart.revision,sourceType:'customer-accounts',sourceId:b.id});
+  cart=await f.register.addService(cart.id,{requestId:randomUUID(),expectedRevision:cart.revision,name:'Other work',amountCents:50,taxCategory:'services'});
+  const sale=await f.payCart(cart),scans=[];
+  const {get}=dashboardApi(f,async options=>{
+    const reader=await f.register.financialSnapshot(options);
+    return {...reader,scan(map,opts){scans.push(map);return reader.scan(map,{...opts,pageSize:1});}};
+  });
+  const refund=async line=>f.register.refund(sale.id,{requestId:randomUUID(),lines:[{lineId:line.id,quantity:1}],method:'cash',reason:'QA'});
+  await refund(sale.lines.find(line=>!line.sourceId));
+  const firstRead=await get('');
+  assert.equal(firstRead.summary.balanceCents,172);
+  assert.deepEqual(scans,['sales','refunds']);
+  await refund(sale.lines.find(line=>line.sourceId===b.id));
+  const dashboard=await get('');
+  assert.equal(dashboard.invoices.find(row=>row.id===first.id).balanceCents,172);
+  assert.equal(dashboard.invoices.find(row=>row.id===second.id).balanceCents,272);
+  assert.equal(dashboard.aging.totalOpenCents,444);
+  assert.deepEqual(scans,['sales','refunds','sales','refunds']);
+});
+
+test('an expired register read cannot serve a cached balance or prevent station startup',async()=>{
+  const f=await fixture(),invoice=await f.invoice(),charge=await f.payment(invoice.id,272);
+  await f.pay(charge);
+  let expired=false;
+  const stale=()=>{if(expired)throw Object.assign(Error('Register changed'),{code:'REGISTER_READER_SOURCE_CHANGED'});};
+  const {get,api}=dashboardApi(f,async options=>{
+    const reader=await f.register.financialSnapshot(options);
+    return {...reader,checkCurrent(){stale();return reader.checkCurrent();}};
+  });
+  assert.equal((await get('/summary')).balanceCents,0);
+  expired=true;
+  await assert.rejects(get(''),{code:'REGISTER_READER_SOURCE_CHANGED'});
+  const summary=await api.publicState({});
+  assert.equal(summary.balancesUnavailable,true);
+  assert.equal(summary.balanceCents,null);
+});
 
 test('customer accounts start without invented prices and require explicit protected or memory storage',async()=>{
   await assert.rejects(createCustomerAccountsStore(),{code:'STORAGE_DIRECTORY_REQUIRED'});const storage=await createCustomerAccountsStore({memory:true}),accounts=createCustomerAccounts(storage);assert.deepEqual(accounts.snapshot(),initialCustomerAccountsState());assert.equal(accounts.publicState().servicesConfigured,false);await assert.rejects(accounts.previewService({serviceId:'print-bw',pages:1,copies:1}),error=>error.code==='ACCOUNT_SERVICE_UNAVAILABLE');

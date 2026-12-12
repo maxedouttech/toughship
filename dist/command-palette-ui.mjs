@@ -26,12 +26,14 @@ function normalizeSearch(value) {
 
 export function scoreCommand(cmd, rawQuery) {
   const q = normalizeSearch(rawQuery);
-  if (!q) return 1;
+  if (!q) return String(rawQuery || '').trim() ? 0 : 1;
+  const shortcut = normalizeSearch(cmd.shortcut);
+  if (shortcut && shortcut.replace(/ /g, '') === q.replace(/ /g, '')) return 6;
   const label = normalizeSearch(cmd.label);
   const subtitle = normalizeSearch(cmd.subtitle || '');
   const group = normalizeSearch(cmd.group || '');
   const keywords = normalizeSearch(cmd.keywords || '');
-  const hay = `${label} ${subtitle} ${group} ${keywords}`;
+  const hay = `${label} ${subtitle} ${group} ${keywords} ${shortcut}`;
   const hayCompact = hay.replace(/\s+/g, '');
   const parts = q.split(/\s+/).filter(Boolean);
   if (!parts.every(p => hay.includes(p) || hayCompact.includes(p))) return 0;
@@ -43,6 +45,8 @@ export function scoreCommand(cmd, rawQuery) {
 
 export function initCommandPalette({
   getContext = () => ({}),
+  shipmentDrafts,
+  openDropoffs,
   openShipmentHub,
   openClaims,
   openBoxFitter,
@@ -175,7 +179,7 @@ export function initCommandPalette({
       keywords: 'pos checkout pay cash card cart sale ring up till',
       shortcut: counterShortcuts.register,
       iconName: 'register',
-      run: () => openRegister?.() || clickId('station-register')()
+      run: openRegister ?? clickId('station-register')
     },
     {
       id: 'notary-shredding',
@@ -205,10 +209,10 @@ export function initCommandPalette({
       group: 'Everyday Counter',
       label: 'Drop-Offs & Prepaid Returns',
       subtitle: 'Scan UPS, FedEx, USPS, DHL drop-offs & Amazon QR returns',
-      keywords: 'dropoff drop off ups fedex usps dhl prepaid receipt return amazon qr intake',
+      keywords: 'dropoff drop off ups fedex usps dhl receive prepaid receipt return amazon qr code label happy returns intake',
       shortcut: counterShortcuts.dropoff,
       iconName: 'return',
-      run: () => clickId('station-returns')() || clickId('station-dropoffs')()
+      run: openDropoffs
     },
     {
       id: 'mailboxes',
@@ -248,11 +252,14 @@ export function initCommandPalette({
       permission: 'counter',
       group: 'Everyday Counter',
       label: 'Hold Current Customer & Help Next (Saved Drafts)',
-      subtitle: 'Park the current shipment to help the next customer, or resume a held draft',
+      subtitle: 'Save the current shipment and clear the form for the next customer',
       keywords: 'hold park pause draft saved drafts resume next customer save for later',
       shortcut: '',
       iconName: 'clock',
-      run: () => clickId('hold-customer-btn')() || clickId('shipment-drafts-toggle')()
+      unavailable: () => !shipmentDrafts?.canHold() || !!document.querySelector('dialog[open]:not(#command-palette-dialog)'),
+      disabledHint: 'Enter shipment details on Ship before holding a customer.',
+      announcesResult: true,
+      run: () => shipmentDrafts.hold()
     },
     {
       id: 'closing-checklist',
@@ -307,7 +314,7 @@ export function initCommandPalette({
       keywords: 'kiosk qr sign tent card print counter check in poster',
       shortcut: '',
       iconName: 'printer',
-      run: () => printKioskQrSign?.() || openKioskQueue?.()
+      run: printKioskQrSign ?? openKioskQueue
     },
     {
       id: 'display',
@@ -414,17 +421,7 @@ export function initCommandPalette({
       keywords: 'postage prices rates stamps flat rate usps reference chart',
       shortcut: '',
       iconName: 'cash',
-      run: () => openPostagePrices?.() || clickId('station-postage-prices')()
-    },
-    {
-      id: 'return',
-      group: 'Shipping & Carrier Tools',
-      label: 'Receive Prepaid Return / Amazon QR Code',
-      subtitle: 'Check in customer returns and charge optional print or packing fees',
-      keywords: 'amazon return qr label prepaid happy returns',
-      shortcut: '',
-      iconName: 'return',
-      run: clickId('station-returns')
+      run: openPostagePrices ?? clickId('station-postage-prices')
     },
     {
       id: 'pickup',
@@ -444,7 +441,7 @@ export function initCommandPalette({
       keywords: 'eod handover scan closeout driver manifest scan form',
       shortcut: '',
       iconName: 'printer',
-      run: async () => { if (await openShipmentHub?.()) setTimeout(() => document.getElementById('nx-print-manifest')?.click(), 220); }
+      run: () => openShipmentHub?.({manifest: true})
     },
     {
       id: 'carrier-paperwork',
@@ -537,7 +534,7 @@ export function initCommandPalette({
       keywords: 'retail inventory items products photos pictures icons colors catalog barcodes prices stock',
       shortcut: '',
       iconName: 'store',
-      run: () => openInventory?.() || clickId('station-inventory')()
+      run: openInventory ?? clickId('station-inventory')
     },
     {
       id: 'stocktake',
@@ -547,7 +544,7 @@ export function initCommandPalette({
       keywords: 'stocktake count stock inventory audit cycle count shelves',
       shortcut: '',
       iconName: 'stock',
-      run: () => openStocktake?.() || clickId('station-stocktake')()
+      run: openStocktake ?? clickId('station-stocktake')
     },
     {
       id: 'purchasing',
@@ -753,7 +750,7 @@ export function initCommandPalette({
       keywords: 'devices equipment hardware usb scale scanner stripe square terminal test printer',
       shortcut: '',
       iconName: 'scale',
-      run: () => openDevices?.() || clickId('station-devices')()
+      run: openDevices ?? clickId('station-devices')
     },
     {
       id: 'staff-clock',
@@ -763,7 +760,7 @@ export function initCommandPalette({
       keywords: 'time clock clock in clock out break staff employee shift sign out switch user',
       shortcut: '',
       iconName: 'clock',
-      run: () => openStaffClock?.() || clickId('station-staff')()
+      run: openStaffClock ?? clickId('station-staff')
     },
     {
       id: 'staff-setup',
@@ -783,7 +780,7 @@ export function initCommandPalette({
       keywords: 'owner settings setup markup tax printer stripe square easypost logo pin',
       shortcut: '',
       iconName: 'settings',
-      run: () => openOwnerSettings?.() || clickId('settings-button')()
+      run: openOwnerSettings ?? clickId('settings-button')
     },
     {
       id: 'backups',
@@ -823,7 +820,7 @@ export function initCommandPalette({
       keywords: 'health support diagnostics readiness checklist trial check store',
       shortcut: '',
       iconName: 'check',
-      run: () => openOwnerHealth?.() || openReadiness?.()
+      run: openOwnerHealth ?? openReadiness
     },
     {
       id: 'counter-workspace',
@@ -853,7 +850,7 @@ export function initCommandPalette({
       keywords: 'setup guide wizard onboarding first time getting started walkthrough',
       shortcut: '',
       iconName: 'practice',
-      run: () => openSetupGuide?.() || clickId('station-setup-guide')()
+      run: openSetupGuide ?? clickId('station-setup-guide')
     },
     {
       id: 'how-do-i',
@@ -925,19 +922,29 @@ export function initCommandPalette({
   input.id = 'cmd-palette-input';
   input.type = 'search';
   input.autocomplete = 'off';
-  input.placeholder = 'Search screens, tools, or switches (kiosk, notary, dark)…';
+  input.placeholder = 'Search tools or shortcuts…';
   input.setAttribute('aria-label', 'Search counter commands');
-  const escHint = el('kbd', 'Esc', 'cmd-esc');
+  input.setAttribute('role', 'combobox');
+  input.setAttribute('aria-controls', 'cmd-palette-list');
+  input.setAttribute('aria-autocomplete', 'list');
+  input.setAttribute('aria-expanded', 'false');
+  const escHint = el('button', 'Esc', 'cmd-esc');
+  escHint.type = 'button';
+  escHint.setAttribute('aria-label', 'Close Quick Jump (Esc)');
+  escHint.addEventListener('click', () => dialog.close());
   inputRow.append(input, escHint);
 
   const list = el('div', undefined, 'cmd-list');
   list.id = 'cmd-palette-list';
   list.setAttribute('role', 'listbox');
+  list.setAttribute('aria-label', 'Counter commands');
 
   const footer = el('footer', undefined, 'cmd-footer');
-  const shortcutHint = el('span');
+  const count = el('span', '', 'cmd-count');
+  count.setAttribute('role', 'status');
+  const shortcutHint = el('span', '', 'cmd-shortcuts');
   const hintLabels = {ship: 'Ship', hub: 'All Shipments', register: 'Register', dropoff: 'Drop-Offs', 'box-fitter': 'Box Fitter'};
-  footer.append(el('span', '↑↓ Move · Enter Open'), shortcutHint);
+  footer.append(el('span', '↑↓ Move · Enter Open'), count, shortcutHint);
 
   dialog.append(inputRow, list, footer);
   document.body.append(dialog);
@@ -955,7 +962,7 @@ export function initCommandPalette({
     const toolsRoot = document.getElementById('cs-tools-content');
     if (toolsRoot) {
       for (const btn of toolsRoot.querySelectorAll('button[id]')) {
-        if (btn.disabled || btn.dataset.staffHidden === 'true') continue;
+        if (btn.matches(':disabled,[hidden]') || btn.dataset.staffHidden === 'true') continue;
         const text = (btn.querySelector('.ss-icon-label')?.textContent || btn.textContent || '').replace(/\s+/g, ' ').trim();
         const norm = normalizeSearch(text);
         if (!norm || seenLabels.has(norm)) continue;
@@ -978,26 +985,46 @@ export function initCommandPalette({
           keywords: `${text} ${btn.id.replace(/[-_]+/g, ' ')} ${btn.title || ''}`,
           shortcut: '',
           iconName: 'tools',
-          run: () => btn.click()
+          run: () => {
+            if (!btn.isConnected || btn.matches(':disabled,[hidden]') || btn.dataset.staffHidden === 'true') return false;
+            btn.click();
+          }
         });
       }
     }
     return base;
   }
 
+  function selectOption(index, scroll = true) {
+    const item = document.getElementById('cmd-option-' + index);
+    if (!item) return;
+    activeIndex = index;
+    const previous = list.querySelector('.is-active');
+    previous?.classList.remove('is-active');
+    previous?.setAttribute('aria-selected', 'false');
+    item.classList.add('is-active');
+    item.setAttribute('aria-selected', 'true');
+    input.setAttribute('aria-activedescendant', item.id);
+    if (scroll) item.scrollIntoView({block: 'nearest'});
+  }
+
   function render() {
     const q = input.value.trim();
     const all = getActiveCommands();
-    shortcutHint.textContent = all.filter(cmd => Object.hasOwn(hintLabels, cmd.id) && cmd.shortcut)
-      .map(cmd => cmd.shortcut + ' ' + hintLabels[cmd.id]).join(' · ');
+    const shortcuts = all.filter(cmd => Object.hasOwn(hintLabels, cmd.id) && cmd.shortcut)
+      .sort((a, b) => a.shortcut.localeCompare(b.shortcut));
+    shortcutHint.hidden = !!q || !shortcuts.length;
+    shortcutHint.replaceChildren(...shortcuts.map(cmd => el('span', cmd.shortcut + ' ' + hintLabels[cmd.id])));
     filtered = all
       .map((c, order) => ({ c, order, score: scoreCommand(c, q) }))
       .filter(x => x.score > 0)
       .sort((a, b) => (b.score - a.score) || (a.order - b.order))
       .map(x => x.c);
 
+    count.textContent = filtered.length === 1 ? '1 action' : filtered.length + ' actions';
     if (activeIndex >= filtered.length) activeIndex = 0;
     list.replaceChildren();
+    input.removeAttribute('aria-activedescendant');
 
     if (!filtered.length) {
       list.append(el('p', 'No matching actions. Try "kiosk", "notary", "dark mode", "easypost", "printer", or "close".', 'cmd-empty'));
@@ -1005,21 +1032,27 @@ export function initCommandPalette({
     }
 
     let lastGroup = '';
-    let activeNode = null;
     filtered.forEach((cmd, idx) => {
       if (!q && cmd.group !== lastGroup) {
         lastGroup = cmd.group;
-        list.append(el('div', cmd.group, 'cmd-group-label'));
+        const group = el('div', cmd.group, 'cmd-group-label');
+        group.setAttribute('aria-hidden', 'true');
+        list.append(group);
       }
-      const item = el('button', undefined, 'cmd-item' + (idx === activeIndex ? ' is-active' : ''));
+      const item = el('button', undefined, 'cmd-item');
+      item.id = 'cmd-option-' + idx;
+      item.tabIndex = -1;
       item.type = 'button';
       item.role = 'option';
-      item.setAttribute('aria-selected', String(idx === activeIndex));
+      item.setAttribute('aria-selected', 'false');
+      const disabled = cmd.unavailable?.();
+      if (disabled) item.setAttribute('aria-disabled', 'true');
       item.dataset.cmdId = cmd.id;
       const left = el('span', undefined, 'cmd-item-left');
       const textWrap = el('span', undefined, 'cmd-item-text');
       textWrap.append(el('strong', cmd.label, 'cmd-item-title'));
-      if (cmd.subtitle) textWrap.append(el('small', cmd.subtitle, 'cmd-item-sub'));
+      const subtitle = disabled ? cmd.disabledHint : cmd.subtitle;
+      if (subtitle) textWrap.append(el('small', subtitle, 'cmd-item-sub'));
       left.append(icon(cmd.iconName || 'tools', 18), textWrap);
       item.append(left);
 
@@ -1033,62 +1066,74 @@ export function initCommandPalette({
       if (cmd.shortcut) right.append(el('kbd', cmd.shortcut));
       if (right.childNodes.length) item.append(right);
 
-      item.addEventListener('mouseenter', () => {
-        activeIndex = idx;
-        for (const n of list.querySelectorAll('.cmd-item')) {
-          n.classList.toggle('is-active', n === item);
-          n.setAttribute('aria-selected', String(n === item));
-        }
+      item.addEventListener('mousedown', event => event.preventDefault());
+      item.addEventListener('pointermove', () => {
+        if (idx !== activeIndex) selectOption(idx, false);
       });
       item.addEventListener('click', () => execute(cmd));
       list.append(item);
-      if (idx === activeIndex) activeNode = item;
     });
-    activeNode?.scrollIntoView({ block: 'nearest' });
+    selectOption(activeIndex);
   }
 
-  function execute(cmd) {
-    if (!cmd || !available(cmd)) return;
+  async function execute(cmd) {
+    if (!cmd || isLocked() || !available(cmd)) return;
+    if (cmd.unavailable?.()) {
+      render();
+      announce?.(cmd.disabledHint);
+      return;
+    }
     dialog.close();
     try {
-      cmd.run?.();
-      if (!cmd.badge) announce?.(`Opened ${cmd.label}.`);
-    } catch {}
+      const result = await cmd.run?.();
+      if (!isLocked() && !cmd.badge && !cmd.announcesResult && result !== false) announce?.(`Opened ${cmd.label}.`);
+    } catch (error) {
+      if (!isLocked()) announce?.(error?.message || 'Unable to run this command.');
+    }
   }
 
   function open() {
     if (isLocked()) return false;
     input.value = '';
     activeIndex = 0;
-    render();
     if (!dialog.open) dialog.showModal();
+    input.setAttribute('aria-expanded', 'true');
+    render();
     input.focus();
     return true;
   }
 
   input.addEventListener('input', () => { activeIndex = 0; render(); });
   input.addEventListener('keydown', e => {
+    if (e.isComposing) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       dialog.close();
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
-      if (filtered.length) { activeIndex = (activeIndex + 1) % filtered.length; render(); }
+      if (filtered.length) selectOption((activeIndex + 1) % filtered.length);
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      if (filtered.length) { activeIndex = (activeIndex - 1 + filtered.length) % filtered.length; render(); }
+      if (filtered.length) selectOption((activeIndex - 1 + filtered.length) % filtered.length);
     } else if (e.key === 'Enter') {
       e.preventDefault();
       execute(filtered[activeIndex]);
     }
   });
 
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    input.value = '';
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+  });
+  document.addEventListener('shipsimple:staff-entry', () => dialog.close());
   dialog.addEventListener('click', e => {
     if (e.target === dialog) dialog.close();
   });
 
   document.addEventListener('keydown', e => {
-    if (isLocked()) return;
+    if (isLocked() || e.defaultPrevented || e.isComposing) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       if (dialog.open) dialog.close();
@@ -1107,7 +1152,7 @@ export function initCommandPalette({
       const cmd = commands.find(command => command.shortcut === shortcut);
       if (cmd) {
         e.preventDefault();
-        execute(cmd);
+        if (!e.repeat) void execute(cmd);
       }
     }
   });

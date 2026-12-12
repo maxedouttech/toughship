@@ -26,7 +26,22 @@ export function initImportedLabels({api,getContext}={}){
  async function run(action,scope=view){if(busy||!current(scope))return;const token={scope,id:++sequence};runToken=token;setBusy(true);try{await action(scope);}catch(error){if(current(scope)&&runToken===token){message(error.message||'The result could not be confirmed. Check the earlier saved label before trying another copy.',{error:true});if(pending.has(scope.owner))render(scope);}}finally{if(current(scope)&&runToken===token){runToken=null;setBusy(false);}}}
  function remember(scope,note){const bytes=JSON.stringify(note).length;let total=bytes;for(const [key,value]of pending)if(key!==scope.owner)total+=value.bytes;if(bytes>MAX_BYTES||total>MAX_BYTES||!pending.has(scope.owner)&&pending.size>=MAX_PENDING)throw Error('Earlier label results still need checking in this window. Check those saved labels before another import.');pending.set(scope.owner,{...note,bytes});return pending.get(scope.owner);}
  function forget(scope,note){if(pending.get(scope.owner)===note)pending.delete(scope.owner);}
- async function refreshList(scope){const result=await call('',undefined,'GET');if(!current(scope))return false;state=result;return true;}
+ async function refreshList(scope){
+  let result;
+  try{result=await call('',undefined,'GET');}
+  catch{
+   if(!current(scope))return false;
+   // A failed list read never undoes an accepted upload or print. Keep the
+   // returned preview, retire the old print controls and retry only the GET.
+   scope.listError=true;
+   render(scope);
+   const outcome=saved?(saved.requiresQueueCheck?'Check the printer before requesting another copy. ':'Showing the last confirmed label. '):'';
+   message(outcome+'Saved labels could not be loaded. Refresh the list to continue.',{error:true});
+   return false;
+  }
+  if(!current(scope))return false;
+  scope.listError=false;state=result;return true;
+ }
  dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault();});dialog.addEventListener('close',()=>{if(!dialog.open)cleanup();});
  function printerCopy(){if(state?.printer?.restoreReviewRequired)return 'A manager must review restored records before labels can be imported or printed.';if(state?.printer?.held)return 'Finish the current shipping purchase before printing an existing label.';if(!state?.printer?.ready)return 'A manager must finish the 4 × 6 Zebra setup and physical printer test before printing.';return 'Zebra is ready. Use 4 × 6 labels.';}
  const caption=v=>({ready:'Ready to print',queued:'Sent to Windows — check printer',unknown:'Check printer before another copy',failed:'Print needs attention',printing:'Sending to Windows'}[v]||'Check saved result');
@@ -42,18 +57,101 @@ export function initImportedLabels({api,getContext}={}){
   const note=pending.get(scope.owner);
   if(note){const panel=el('section',undefined,'il-choice');panel.append(el('h3',note.kind==='upload'?'Check your earlier label':'Check your earlier print result'),el('p','The earlier reply was not confirmed here. Check the saved original first. Nothing retries automatically.','il-copy'),button(note.kind==='upload'?'Check earlier saved label':'Check earlier print result',()=>run(s=>recover(s,note),scope)));
    if(note.retryAllowed){let checked;if(note.kind==='print'){const label=el('label',undefined,'il-check');checked=el('input');checked.type='checkbox';label.append(checked,el('span','I checked the Windows queue and physical labels. Finish only the original print request.'));panel.append(label);}const retry=button(note.kind==='upload'?'Retry saving the same file':'Retry original print request',()=>run(async s=>{if(checked&&!checked.checked)return;const result=await call(note.kind==='upload'?'':'/'+note.labelId+'/print',note.payload);if(current(s))await accept(s,note,result);},scope));retry.disabled=!!checked;checked?.addEventListener('change',()=>retry.disabled=!checked.checked);panel.append(retry);}body.append(panel);}
-  const choice=el('label',undefined,'il-choice'),file=el('input');file.id='il-file';file.type='file';file.accept='.pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg';file.disabled=!!note;choice.hidden=!!saved;choice.append(el('span','1. Choose the label file'),file,el('p','Portrait 4 × 6 PDF, PNG or JPEG · up to 2 MB · up to 8 PDF label pages','il-muted'));
-  const heldFile=files.get(scope.owner);if(heldFile&&!note&&!saved)choice.append(button('Continue with '+heldFile.name,()=>prepare(heldFile,scope)));
-  file.addEventListener('change',()=>{const selected=file.files?.[0];if(!selected)return;if(selected.size>2*1024*1024){file.value='';message('Choose a label file smaller than 2 MB.',{error:true});return;}if(!files.has(scope.owner)&&files.size>=MAX_PENDING){file.value='';message('Finish the earlier label files in this window before starting another.',{error:true});return;}files.set(scope.owner,selected);prepare(selected,scope);});body.append(choice,el('p',printerCopy(),'il-copy'),status);
+  if(scope.listError){
+   const retry=button('Refresh saved labels',()=>run(async s=>{
+    if(await refreshList(s)){message('Saved labels refreshed. No additional copy was requested.');render(s);}
+   },scope));
+   body.append(status,retry);retry.id='il-refresh';
+   if(saved)renderSaved(scope);
+   if(busy)setBusy(true);
+   return;
+  }
+  const choice=el('section',undefined,'il-choice'),file=el('input'),label=el('label');
+  file.id='il-file';file.type='file';file.accept='.pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg';
+  file.disabled=!!note;choice.hidden=!!saved;
+  label.append(el('span','1. Choose the label file'),file);
+  choice.append(label,el('p','Portrait 4 × 6 PDF, PNG or JPEG · up to 2 MB · up to 8 PDF label pages','il-muted'));
+  const heldFile=files.get(scope.owner);
+  if(heldFile&&!note&&!saved){
+   choice.append(button('Continue with '+heldFile.name,()=>prepare(heldFile,scope)),button('Clear selected file',()=>{
+    if(!current(scope)||busy)return;
+    files.delete(scope.owner);message('');render(scope);document.getElementById('il-file')?.focus();
+   }));
+  }
+  file.addEventListener('change',()=>{
+   if(!current(scope)||busy)return;
+   const selected=file.files?.[0];
+   files.delete(scope.owner);
+   if(!selected){message('');render(scope);return;}
+   if(selected.size>2*1024*1024||files.size>=MAX_PENDING){
+    render(scope);
+    message(selected.size>2*1024*1024?'Choose a label file no larger than 2 MB.':'Finish the earlier label files in this window before starting another.',{error:true});
+    document.getElementById('il-file')?.focus();return;
+   }
+   files.set(scope.owner,selected);prepare(selected,scope);
+  });
+  body.append(choice,el('p',printerCopy(),'il-copy'),status);
   if(saved)renderSaved(scope);
   const recent=el('section',undefined,'il-recent');recent.append(el('h3','Recently saved labels'));const list=el('div',undefined,'il-recent-list');
-  const fillRecent=query=>{if(!current(scope))return;list.replaceChildren();const matches=(state?.labels||[]).filter(item=>item.filename.toLocaleLowerCase().includes(query.toLocaleLowerCase()));for(const item of matches.slice(0,10)){const open=button('',()=>run(async s=>{const result=await call('/'+item.id,undefined,'GET');if(!current(s))return;saved=result;message('Saved label opened. No postage has been bought and nothing has printed.');render(s);},scope));open.append(el('strong',item.filename),el('span',`${item.pageCount} ${item.pageCount===1?'label':'labels'} · ${caption(item.status)}`));list.append(open);}if(!list.children.length)list.append(el('p',query?'No saved label matches that file name.':'Saved labels will appear here.','il-muted'));if(matches.length>10)list.append(el('p',`Showing 10 of ${matches.length}. Enter a file name to find an older label.`,'il-muted'));};
-  if(state?.labels?.length>10){const label=el('label',undefined,'il-search'),search=el('input');search.id='il-search';search.type='search';search.maxLength=120;label.append(el('span','Find a saved label by file name'),search);search.addEventListener('input',()=>fillRecent(search.value.trim()));recent.append(label);}fillRecent('');recent.append(list);body.append(recent);if(busy)setBusy(true);
+  function fillRecent(){
+   if(!current(scope))return;
+   list.replaceChildren();
+   const query=scope.search?.trim().toLocaleLowerCase()||'';
+   const matches=(state?.labels||[]).filter(item=>item.filename.toLocaleLowerCase().includes(query));
+   for(const item of matches.slice(0,10)){
+    const open=button('',()=>run(async s=>{
+     let result;
+     try{result=await call('/'+item.id,undefined,'GET');}
+     catch(error){
+      if(current(s)){saved=null;render(s);}
+      throw error;
+     }
+     if(!current(s))return;
+     saved=result;message('Saved label opened. No postage has been bought and nothing has printed.');render(s);
+     body.querySelector('.il-result h3')?.focus();
+    },scope));
+    open.append(el('strong',item.filename),el('span',`${item.pageCount} ${item.pageCount===1?'label':'labels'} · ${caption(item.status)}`));list.append(open);
+   }
+   if(!matches.length)list.append(el('p',query?'No saved label matches that file name.':'Saved labels will appear here.','il-muted'));
+   if(matches.length>10)list.append(el('p',`Showing 10 of ${matches.length}. Enter a file name to find an older label.`,'il-muted'));
+  }
+  if(state?.labels?.length>1||scope.search){
+   const find=el('label',undefined,'il-search'),search=el('input');
+   search.id='il-search';search.type='search';search.maxLength=120;search.value=scope.search||'';
+   find.append(el('span','Find a saved label by file name'),search);
+   search.addEventListener('input',()=>{scope.search=search.value;fillRecent();});
+   search.addEventListener('keydown',event=>{
+    if(event.isComposing||!['ArrowDown','Enter'].includes(event.key))return;
+    event.preventDefault();event.stopPropagation();
+    const matches=list.querySelectorAll('button');
+    if(event.key==='Enter'&&matches.length===1)matches[0].click();
+    else matches[0]?.focus();
+   });
+   recent.append(find);
+  }
+  fillRecent();recent.append(list);body.append(recent);if(busy)setBusy(true);
  }
- function prepare(file,scope){return run(async s=>{message('Preparing your label…');const prepared=await prepareImportedLabel(file,{dpi:state?.printer?.dpi||203});if(!current(s))return;const requestId=crypto.randomUUID(),note=remember(s,{kind:'upload',labelId:requestId,requestId,payload:{requestId,...prepared}}),result=await call('',note.payload);if(current(s))await accept(s,note,result);},scope);}
+ function prepare(file,scope){
+  return run(async s=>{
+   message('Preparing your label…');
+   let prepared;
+   try{prepared=await prepareImportedLabel(file,{dpi:state?.printer?.dpi||203});}
+   catch(error){
+    if(current(s)){
+     files.delete(s.owner);render(s);
+    }
+    throw error;
+   }
+   if(!current(s))return;
+   const requestId=crypto.randomUUID();
+   const note=remember(s,{kind:'upload',labelId:requestId,requestId,payload:{requestId,...prepared}});
+   const result=await call('',note.payload);
+   if(current(s))await accept(s,note,result);
+  },scope);
+ }
  function renderSaved(scope){
   const record=saved,section=el('section',undefined,'il-result'),preview=el('div',undefined,'il-label-pages');
-  const forReturn=typeof scope.onMatched==='function',matching=forReturn&&!pending.has(scope.owner)&&record.status!=='printing',matchInputs=[];
+  const forReturn=typeof scope.onMatched==='function',matching=forReturn&&!scope.listError&&!pending.has(scope.owner)&&record.status!=='printing',matchInputs=[];
   const savedMatches=scope.returnMatch?.id===record.id?scope.returnMatch.pages:[];
   function useMatches(){
    if(!matching||!current(scope)||busy||pending.has(scope.owner))return false;
@@ -86,6 +184,7 @@ export function initImportedLabels({api,getContext}={}){
    preview.append(figure);
   }
   const details=el('div');details.append(el('h3',forReturn?'2. Check and match each label':'2. Check the label'),el('p',record.filename),el('p','Check the address, barcode and every page. The complete page prints at 4 × 6 inches without stretching or cropping.'));
+  details.querySelector('h3').tabIndex=-1;
   if(matching)details.append(el('p','Scan or type the tracking number under each preview. Check the number on every page.','il-muted'),el('h3','3. Print or go back to the return'));
   if(record.status!=='ready')details.append(el('p',record.status==='queued'?'Sent to the Windows queue. Check the physical labels before attaching them.':record.status==='printing'?'This group is being sent to Windows. Wait for the result before requesting another copy.':'The last print result needs attention. Check the Windows queue and every physical label. Nothing retries automatically.','il-note-strong'));
   const needsCheck=record.requiresQueueCheck===true;let checked;
@@ -97,7 +196,7 @@ export function initImportedLabels({api,getContext}={}){
     if(pending.has(s.owner))throw Error('Check the earlier saved result before another print.');if(needsCheck&&!checked.checked)throw Error('Check the Windows queue and printer before making another copy.');
     const requestId=crypto.randomUUID(),note=remember(s,{kind:'print',labelId:record.id,requestId,payload:{requestId,confirmed:true,reprint:needsCheck,printerChecked:checked?.checked===true}}),answer=await call('/'+record.id+'/print',note.payload);if(current(s))await accept(s,note,answer);
    },scope);
-  },'il-button il-primary');print.id='il-print';const blocked=()=>!state?.printer?.ready||record.status==='printing'||pending.has(scope.owner)||needsCheck&&!checked?.checked;print.disabled=blocked();checked?.addEventListener('change',()=>print.disabled=blocked());
+  },'il-button il-primary');print.id='il-print';const blocked=()=>scope.listError||!state?.printer?.ready||record.status==='printing'||pending.has(scope.owner)||needsCheck&&!checked?.checked;print.disabled=blocked();checked?.addEventListener('change',()=>print.disabled=blocked());
   const actions=el('div',undefined,'il-actions');actions.append(print);
   if(matching){
    const use=button(savedMatches.length?'Back to return with these matches':'Use these matches without printing',()=>{if(useMatches())dialog.close();});

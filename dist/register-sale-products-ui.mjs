@@ -85,7 +85,7 @@ export function createSaleProducts({ getRegister, getCartId, addItem, acceptBarc
     const products = surface('Add items'),
       scan = el('form', undefined, 'register-barcode'),
       search = input('Scan a barcode or find an item', 'register-search', {
-        placeholder: 'Scan barcode or type item name',
+        placeholder: 'Barcode or item name',
       }),
       find = el('button', 'Find item', 'secondary-button');
     products.classList.add('register-add-items');
@@ -182,6 +182,7 @@ export function createSaleProducts({ getRegister, getCartId, addItem, acceptBarc
           },
           'register-category-choice'
         );
+        choice.dataset.categoryValue = option.value;
         if (option.value && option.value !== 'uncategorized') {
           const catObj = (getRegister().catalog?.retailCategories || []).find(group => group.id === option.value);
           if (catObj) {
@@ -229,6 +230,8 @@ export function createSaleProducts({ getRegister, getCartId, addItem, acceptBarc
       }
     }
     function updateProducts() {
+      const focused = document.activeElement;
+      const restoreButton = products.contains(focused) && focused.tagName === 'BUTTON';
       catalog = (getRegister().catalog?.items || []).filter(item => item.active !== false);
       const activePins = favoriteCatalogItems(catalog, favorites.itemIds).map(item => item.id.toLowerCase());
       if (
@@ -240,32 +243,42 @@ export function createSaleProducts({ getRegister, getCartId, addItem, acceptBarc
       const groups = (getRegister().catalog?.retailCategories || []).filter(group =>
         catalog.some(item => item.retailCategoryId === group.id)
       );
-      if (
-        !groups.length ||
-        (productCategory &&
-          productCategory !== 'uncategorized' &&
-          !groups.some(group => group.id === productCategory))
-      )
-        productCategory = '';
       categorySelect.replaceChildren(new Option('All items', ''));
       for (const group of groups) categorySelect.append(new Option(group.name, group.id));
       if (catalog.some(item => !item.retailCategoryId))
         categorySelect.append(new Option('Uncategorized', 'uncategorized'));
+      // The last uncategorized item can be assigned to a group at another station.
+      if (![...categorySelect.options].some(option => option.value === productCategory)) productCategory = '';
       categorySelect.value = productCategory;
       categoryLabel.hidden = categorySelect.options.length <= 7;
       showCategories();
       showProducts(search.field.value);
+      // A shared catalog or artwork update replaces the buttons under the clerk's cursor.
+      if (focused === categorySelect && categoryLabel.hidden) {
+        // A smaller catalog moves every remaining category onto the shortcut row.
+        const activeChoice = categoryNav.querySelector('.register-category-choice[aria-pressed="true"]');
+        (categoryNav.hidden || !activeChoice ? search.field : activeChoice).focus();
+      } else if (restoreButton && document.activeElement !== focused) {
+        const { itemId, categoryValue } = focused.dataset;
+        const target = [...products.querySelectorAll('button')].find(button =>
+          itemId ? button.dataset.itemId === itemId :
+          categoryValue !== undefined ? button.dataset.categoryValue === categoryValue :
+          focused.id && button.id === focused.id
+        );
+        (target || search.field).focus();
+      }
     }
     refreshProducts = updateProducts;
     let browseKey = '';
     const moreItems = action(
       'Show more items',
       () => {
+        const firstNew = productBrowse.limit;
         productBrowse.limit += PAGE_SIZE;
         showProducts(search.field.value);
+        tiles.querySelectorAll('[data-item-id]')[firstNew]?.focus();
       },
-      'secondary-button register-more-items',
-      'Show more items'
+      'secondary-button register-more-items'
     );
     moreItems.id = 'register-show-more-items';
     tiles.addEventListener(

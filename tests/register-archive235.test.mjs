@@ -6,6 +6,7 @@ import path from 'node:path';
 import os from 'node:os';
 import {createRegisterStore,REGISTER_FORMAT} from '../lib/register-store.mjs';
 import {createPrinterRoutingApi} from '../lib/printer-routing.mjs';
+import {readSales, readSaleReceipt} from '../lib/financial-queries.mjs';
 import {receiptPrinterFixture} from './receipt-reprint-fixture.mjs';
 import {REGISTER_CHECKPOINT_V3_FORMAT,registerHistoryDigest,registerProtectedDigest,readRegisterCheckpoint,writeRegisterCheckpoint,buildRegisterCheckpoint,createRegisterPortableSeal,validateRegisterHistoryRecords,materializeRegisterCheckpoint,validateRegisterCheckpoint} from '../lib/register-history.mjs';
 import {REGISTER_ARCHIVE_FORMAT,REGISTER_ARCHIVE_LIMITS,readRegisterArchiveEntries,buildRegisterArchiveBlock,registerArchiveReference,validateRegisterArchiveFamily,validateRegisterEvent,assertRegisterArchiveCapacity} from '../lib/register-archive.mjs';
@@ -33,6 +34,23 @@ test('owner archive preserves original receipts, raw bytes, open sale and idempo
  const cp=await readRegisterCheckpoint({directory:f.directory,cipher:f.secure});assert.equal(cp.version,3);assert.equal(cp.entries.length,0);assert.equal(cp.historyActions[0].actor.staffId,actor.staffId);assert.equal(cp.historyActions[0].stationId,stationId);for(const record of originals)assert.equal(registerProtectedDigest(await readFile(path.join(f.directory,'events',record.data.id+'.protected.json'))),record.protectedSha256);
  const reopened=await createRegisterStore(f.options);assert.deepEqual(reopened.read(),before);assert.equal(reopened.cart(cart.id).status,'open');await sale(reopened);assert.deepEqual(await reopened.archiveHistory(input,guard),result);await assert.rejects(reopened.archiveHistory({...input,stationName:'Different register'},guard),{code:'REGISTER_ARCHIVE_REQUEST_CONFLICT'});assert.equal(Object.keys(reopened.read().sales).length,4);
  const next=await reopened.archiveHistory(archiving(),guard);assert.equal(next.archivedActions,3);const twice=await createRegisterStore(f.options);assert.equal(twice.historyArchiveStatus().archivedJournalActions,originals.length+3);assert.equal(twice.historyArchiveStatus().journalActions,0);
+});
+
+test('compact sale rows retain tender and full refund totals across archival and reopen', async t => {
+  const f = await fixture(t, {sales: 1}), original = f.receipts[0];
+  await f.register.refund(original.id, request({
+    lines: [{lineId: original.lines[0].id, quantity: 1}], reason: 'Synthetic archive refund',
+  }));
+  const receipt = await readSaleReceipt(f.register, original.id);
+  await f.register.archiveHistory(archiving(), guard);
+  const reopened = await createRegisterStore(f.options);
+  const result = await readSales(reopened, {compact: true, query: original.receiptNumber});
+  assert.equal(result.sales.length, 1);
+  assert.equal(result.sales[0].id, original.id);
+  assert.equal(result.sales[0].totalCents, original.totalCents);
+  assert.equal(result.sales[0].refundedTotalCents, original.totalCents);
+  assert.deepEqual(result.sales[0].methods, ['cash']);
+  assert.deepEqual(await readSaleReceipt(reopened, original.id), receipt);
 });
 
 test('a reopened archive reprints the original cash receipt without a new payment, refund, or drawer pulse', async t => {

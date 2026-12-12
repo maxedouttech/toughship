@@ -1,5 +1,5 @@
 // ToughShip 3.0 Global Hardware Barcode Wedge & Scan-Anything Router
-import {classifyBarcode} from './scan-router-core.mjs';
+import {classifyBarcode, scanDestination} from './scan-router-core.mjs';
 import {privateViewCurrent, privateViewIdentity} from './private-view-scope.mjs';
 
 function isEditableTarget(target) {
@@ -14,7 +14,6 @@ export function initScanRouter({
   openShipmentHub,
   openRegister,
   openMailboxes,
-  openDropoffs,
   applyBoxPreset,
   announce,
 } = {}) {
@@ -70,7 +69,7 @@ export function initScanRouter({
   document.body.append(toast);
 
   let toastTimer = null;
-  function showToast(title, detail, actions = []) {
+  function showToast(title, detail) {
     clearTimeout(toastTimer);
     toast.replaceChildren();
     const h = document.createElement('strong');
@@ -78,116 +77,62 @@ export function initScanRouter({
     const p = document.createElement('div');
     p.textContent = detail;
     toast.append(h, p);
-    if (actions.length) {
-      const row = document.createElement('div');
-      row.className = 'ss3-toast-actions';
-      for (const act of actions) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = act.label;
-        b.addEventListener('click', () => {
-          toast.hidden = true;
-          act.onClick?.();
-        });
-        row.append(b);
-      }
-      toast.append(row);
-    }
     toast.hidden = false;
     toastTimer = setTimeout(() => { toast.hidden = true; }, 6500);
   }
 
+  let scanSequence = 0;
+  function openBar() {
+    if (document.querySelector('dialog[open]')) return;
+    scanSequence++;
+    bar.hidden = false;
+    input.focus();
+    input.select();
+  }
+
   async function routeScan(rawValue) {
     const info = classifyBarcode(rawValue);
-    if (info.kind === 'unknown' && !info.normalized) return;
+    const destination = scanDestination(info);
+    if (!destination) return;
     const identity = privateViewIdentity(getContext?.()?.state);
-    const current = () => !getContext || privateViewCurrent(getContext()?.state, identity, {capability: 'counter'});
+    const own = ++scanSequence;
+    const current = () => own === scanSequence && !document.querySelector('dialog[open]') &&
+      (!getContext || privateViewCurrent(getContext()?.state, identity, {capability: 'counter'}));
     if (!current()) return;
 
     bar.hidden = true;
     input.value = '';
-
-    if (info.kind === 'tracking') {
-      // Check fast SQLite / API lookup first if available
-      let fastMatches = [];
+    livePreview.textContent = scanHint;
+    toast.hidden = true;
+    if (info.kind === 'retail' && applyBoxPreset) {
+      // A box preset belongs to the shipment. Never apply it to a hidden
+      // shipment or fall through to retail after a rejected application.
+      let preset;
       try {
-        const res = await api?.('/api/search/fast?q=' + encodeURIComponent(info.normalized), undefined, 'GET');
-        fastMatches = Array.isArray(res?.results) ? res.results : [];
-      } catch { /* fallback cleanly */ }
+        const result = await api?.('/api/counter/presets/barcode?value=' + encodeURIComponent(info.normalized), undefined, 'GET');
+        preset = result?.preset;
+      } catch { /* Unmatched codes still open the register for lookup. */ }
       if (!current()) return;
-
-      const existing = fastMatches.find(r => r.kind === 'shipment' || r.kind === 'intake');
-      if (existing) {
-        showToast(
-          `${info.carrierName} ${info.normalized} found`,
-          existing.subtitle || 'Opening matching record in Shipment Hub.',
-          [
-            {label: 'Open Drop-Off Intake', onClick: () => openDropoffs?.({tracking: info.normalized, carrier: info.carrier})},
-          ],
-        );
-        openShipmentHub?.({search: info.normalized});
-      } else {
-        showToast(
-          `New ${info.carrierName} Barcode`,
-          `${info.normalized} — routing to Shipment Hub & Drop-Off lookup.`,
-          [
-            {label: 'Receive Drop-Off', onClick: () => openDropoffs?.({tracking: info.normalized, carrier: info.carrier})},
-            {label: 'Search Hub', onClick: () => openShipmentHub?.({search: info.normalized})},
-          ],
-        );
-        openShipmentHub?.({search: info.normalized});
-      }
-      announce?.(`Scanned ${info.carrierName} tracking ${info.normalized}.`);
-      return;
-    }
-
-    if (info.kind === 'mailbox') {
-      showToast(info.label, 'Opening Mailboxes to box #' + info.boxNumber);
-      openMailboxes?.({search: info.boxNumber});
-      announce?.(`Opening Mailbox ${info.boxNumber}.`);
-      return;
-    }
-
-    if (info.kind === 'receipt') {
-      showToast('Receipt Lookup', `Opening Register for ${info.normalized}`);
-      openRegister?.({search: info.normalized});
-      announce?.(`Opening receipt ${info.normalized}.`);
-      return;
-    }
-
-    if (info.kind === 'retail') {
-      // A box preset belongs to the shipment. Never change a hidden shipment
-      // from the register or treat a failed box application as a retail scan.
-      if (!document.querySelector('dialog[open]') && applyBoxPreset) {
-        let preset;
+      if (preset) {
         try {
-          const result = await api?.('/api/counter/presets/barcode?value=' + encodeURIComponent(info.normalized), undefined, 'GET');
-          preset = result?.preset;
-        } catch { /* Unmatched codes still open the register for lookup. */ }
-        if (!current() || document.querySelector('dialog[open]')) return;
-        if (preset) {
-          try {
-            const message = applyBoxPreset(preset);
-            showToast('Box 1 size applied', message);
-            announce?.(message);
-          } catch (error) {
-            showToast('Check Box 1', error.message);
-            announce?.(error.message);
-          }
-          return;
+          const message = applyBoxPreset(preset);
+          showToast('Box 1 size applied', message);
+          announce?.(message);
+        } catch (error) {
+          showToast('Check Box 1', error.message);
+          announce?.(error.message);
         }
+        return;
       }
-
-      showToast(info.label, `Opening Register for ${info.normalized}.`, [
-        {label: 'Search Shipment Hub', onClick: () => openShipmentHub?.({search: info.normalized})},
-      ]);
-      openRegister?.({scanCode: info.normalized});
-      announce?.(`Opening Register for ${info.normalized}.`);
-      return;
     }
 
-    showToast('General Barcode Lookup', `Searching Shipment Hub for ${info.normalized}`);
-    openShipmentHub?.({search: info.normalized});
+    const {target, options} = destination;
+    const lookup = options.productLookup || info.normalized;
+    const message = target === 'hub' ? `Searching Shipments for ${lookup}.`
+      : target === 'mailboxes' ? `Opening Mailbox ${lookup}.` : `Opening Register for ${lookup}.`;
+    showToast(info.label, message);
+    announce?.(message);
+    return {register: openRegister, mailboxes: openMailboxes, hub: openShipmentHub}[target]?.(options);
   }
 
   input.addEventListener('input', () => {
@@ -209,16 +154,36 @@ export function initScanRouter({
   let wedgeLastTime = 0;
   let wedgeTimer = null;
 
+  let scanOwner = privateViewIdentity(getContext?.()?.state);
+  function syncOwner(event) {
+    const next = privateViewIdentity(getContext?.()?.state);
+    if (scanOwner === next && !event.detail?.locking && document.body.dataset.staffEntryRequired !== 'true') return;
+    scanOwner = next;
+    scanSequence++;
+    wedgeBuffer = '';
+    input.value = '';
+    livePreview.textContent = scanHint;
+    bar.hidden = true;
+    clearTimeout(toastTimer);
+    toast.hidden = true;
+    toast.replaceChildren();
+  }
+  for (const event of ['shipsimple:staff', 'shipsimple:staff-entry', 'shipsimple:state']) {
+    document.addEventListener(event, syncOwner);
+  }
+
   document.addEventListener('keydown', event => {
+    if (document.querySelector('dialog[open]')) {
+      wedgeBuffer = '';
+      return;
+    }
     if (event.key === 'Escape' && !bar.hidden) {
       closeBar();
       return;
     }
     if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !isEditableTarget(event.target)) {
       event.preventDefault();
-      bar.hidden = false;
-      input.focus();
-      input.select();
+      openBar();
       return;
     }
 
@@ -251,11 +216,7 @@ export function initScanRouter({
   }, true);
 
   return {
-    openBar() {
-      bar.hidden = false;
-      input.focus();
-      input.select();
-    },
+    openBar,
     routeScan,
   };
 }

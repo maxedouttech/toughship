@@ -1,4 +1,9 @@
 /* Packing at the counter stays separate from the owner's price list. */
+.packing-manager-dialog:has(.packing-discard-panel:not([hidden])) #packing-catalog-form { display:none!important; }
+.packing-discard-panel { margin:18px 24px 28px; padding:20px; border:1px solid var(--ui-border,#c8d8d7); border-radius:12px; background:var(--ui-soft,#eff6f7); overflow:auto; }
+.packing-discard-panel h3 { margin:0; }
+.packing-discard-panel button { margin:8px 10px 0 0; }
+#packing-catalog-rows [aria-invalid=true] { border-color:var(--ui-danger,#b42318); }
 .packing-section{border:1px solid var(--ui-border,var(--line,#d4dfdf));border-radius:16px;margin:22px 0 14px;padding:0 18px;background:var(--ui-surface,var(--white,#fff))}
 .packing-section>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;padding:18px 0;font-weight:750;list-style:none}
 .packing-section>summary::-webkit-details-marker{display:none}

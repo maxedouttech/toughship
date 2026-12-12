@@ -1,1 +1,72 @@
-.pricing-dialog{width:min(1120px,96vw);max-width:1120px;max-height:94vh;padding:28px;color:#213c47;border:1px solid #b9ced3;border-radius:16px;background:#f4f7f8}.pricing-dialog h2{font-size:30px;margin:0}.pricing-intro{font-size:17px;line-height:1.65;color:#4e6975;margin:18px 0 24px}.pricing-list{display:grid;gap:18px}.pricing-rule{padding:22px;border:1px solid #c5d7dd;border-radius:12px;background:#fff}.pricing-fields{display:grid;grid-template-columns:1fr 2fr;gap:18px}.pricing-dialog label{display:block;font-size:16px;font-weight:700}.pricing-dialog input,.pricing-dialog select{font:inherit;width:100%;min-height:52px;margin-top:8px;padding:12px;border:1px solid #91aeb9;border-radius:8px;background:#fff;color:#203d49}.pricing-dialog .pricing-check{display:flex;align-items:center;gap:10px;margin-top:18px}.pricing-check input{width:22px;min-height:22px;margin:0}.pricing-actions{display:flex;gap:14px;margin:22px 0}.pricing-dialog button{font-size:16px;min-height:48px}.pricing-shortcut{padding:22px 0;border-top:1px solid #c5d7dd}.pricing-shortcut h3{font-size:21px}.pricing-dialog .field-hint{line-height:1.6}@media(max-width:700px){.pricing-fields{grid-template-columns:1fr}.pricing-dialog{padding:20px}.pricing-actions{flex-direction:column}}
+.pricing-dialog {
+  width: min(1120px,96vw);
+  max-width: 1120px;
+  max-height: 94vh;
+  padding: 28px;
+  color: var(--ui-text,#213c47);
+  border: 1px solid var(--ui-border,#b9ced3);
+  border-radius: 16px;
+  background: var(--ui-bg,#f4f7f8);
+}
+.pricing-dialog h2 { font-size: 30px; margin: 0; }
+.pricing-intro { font-size: 17px; line-height: 1.6; color: var(--ui-muted,#4e6975); margin: 18px 0; }
+.pricing-list { display: grid; gap: 18px; }
+.pricing-rule {
+  padding: 20px;
+  min-width: 0;
+  border: 1px solid var(--ui-border,#c5d7dd);
+  border-radius: 12px;
+  background: var(--ui-surface,#fff);
+}
+.pricing-fields { display: grid; grid-template-columns: 1fr 2fr; gap: 18px; }
+.pricing-dialog label { display: block; min-width: 0; font-size: 16px; font-weight: 700; }
+.pricing-dialog input, .pricing-dialog select {
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid #91aeb9;
+  border-radius: 8px;
+  background: var(--ui-surface,#fff);
+  color: var(--ui-text,#203d49);
+}
+.pricing-dialog .pricing-check { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.pricing-check input { width: 22px; min-height: 22px; margin: 0; }
+.pricing-actions, .pricing-rule-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.pricing-actions { margin: 20px 0; }
+.pricing-rule-heading { justify-content: space-between; margin-bottom: 12px; }
+.pricing-rule-heading h3 { margin: 0; }
+.pricing-dialog button { font-size: 16px; min-height: 48px; }
+.pricing-shortcut { padding: 22px 0; border-top: 1px solid var(--ui-border,#c5d7dd); }
+.pricing-shortcut h3 { font-size: 21px; }
+.pricing-dialog .field-hint { line-height: 1.6; }
+#pricing-dialog .pricing-example {
+  border-inline-start: 4px solid var(--ui-primary,#176e70);
+  padding: 10px 14px;
+  margin-bottom: 0;
+  background: var(--ui-soft,#f4f7f8);
+  color: var(--ui-text,#203d49);
+  font-weight: 600;
+}
+#pricing-dialog .pricing-invalid, #pricing-dialog input[aria-invalid=true] {
+  border-color: var(--ui-danger,#b42318) !important;
+  color: var(--ui-danger,#b42318) !important;
+}
+#pricing-dialog .pricing-leave button { margin: 8px 10px 0 0; }
+#pricing-dialog [hidden] { display: none !important; }
+@media (min-width: 920px) {
+  body.cs-shell dialog#pricing-dialog .pricing-fields {
+    grid-template-columns: repeat(6,minmax(0,1fr));
+    gap: 14px 18px;
+  }
+  #pricing-dialog .pricing-fields > label { grid-column: span 2; }
+  #pricing-dialog .pricing-fields > label:nth-child(2) { grid-column: span 4; }
+}
+@media (max-width: 700px) {
+  .pricing-fields { grid-template-columns: minmax(0,1fr); }
+  .pricing-dialog, .pricing-rule { padding: 14px; }
+  .pricing-actions { flex-direction: column; align-items: stretch; }
+  .pricing-actions button { white-space: normal; }
+}

@@ -1,5 +1,7 @@
 import {icon} from './counter-icons.mjs';
 import {PADDING_LEVELS, recommendBoxes} from './box-fitter-core.mjs';
+import {applySavedBoxPreset} from './box-barcodes-ui.mjs';
+import {privateViewCurrent, privateViewIdentity} from './private-view-scope.mjs';
 
 const el = (tag, text, cls) => {
   const n = document.createElement(tag);
@@ -49,7 +51,7 @@ export function initBoxFitterUI({ getContext = () => ({}), announce } = {}) {
   closeBtn.addEventListener('click', () => dialog.close());
   head.append(titleBox, closeBtn);
 
-  const intro = el('p', 'Enter the unpacked item size and protection level. ToughShip finds the tightest fitting box and compares UPS/FedEx (÷139) and USPS (÷166) dimensional weight before you pack.', 'dialog-intro');
+  const intro = el('p', 'Compare estimated dimensional weights. Saved sizes are outside measurements. Check the inside fit and measure the packed box before getting rates.', 'dialog-intro');
 
   const form = el('div', undefined, 'bf-controls');
   const mkNum = (label, id, placeholder) => {
@@ -59,7 +61,8 @@ export function initBoxFitterUI({ getContext = () => ({}), announce } = {}) {
     inp.type = 'number';
     inp.min = '0.1';
     inp.max = '120';
-    inp.step = '0.5';
+    inp.step = 'any';
+    inp.inputMode = 'decimal';
     inp.placeholder = placeholder;
     wrap.append(el('span', label), inp);
     return { wrap, inp };
@@ -68,8 +71,13 @@ export function initBoxFitterUI({ getContext = () => ({}), announce } = {}) {
   const fL = mkNum('Item Length (in)', 'bf-length', '10');
   const fW = mkNum('Item Width (in)', 'bf-width', '8');
   const fH = mkNum('Item Height (in)', 'bf-height', '4');
-  const fWt = mkNum('Actual Weight (lb)', 'bf-weight', '3');
+  const fWt = mkNum('Item weight (lb, optional)', 'bf-weight', '3');
   fWt.inp.min = '0';
+  const fields = [fL, fW, fH, fWt];
+  const targetWrap = el('label', 'Apply size to', 'bf-field');
+  const target = el('select');
+  target.id = 'bf-target';
+  targetWrap.append(target);
 
   const padWrap = el('label', undefined, 'bf-field bf-pad-field');
   const padSel = el('select');
@@ -82,42 +90,73 @@ export function initBoxFitterUI({ getContext = () => ({}), announce } = {}) {
 
   const dimsRow = el('div', undefined, 'bf-dims-grid');
   dimsRow.append(fL.wrap, fW.wrap, fH.wrap, fWt.wrap);
-  form.append(dimsRow, padWrap);
+  const options = el('div', undefined, 'bf-options');
+  options.append(padWrap, targetWrap);
+  const hint = el('p', 'Item weight is for comparison only. Applying a size replaces packaging and clears any scanned box charge. Packed weight stays unchanged.', 'bf-hint');
+  hint.id = 'bf-hint';
+  fWt.inp.setAttribute('aria-describedby', hint.id);
+  form.append(dimsRow, options, hint);
 
   const reqLine = el('p', '', 'bf-req-line');
+  reqLine.setAttribute('role', 'status');
   const results = el('div', undefined, 'bf-results');
 
   dialog.append(head, intro, form, reqLine, results);
   document.body.append(dialog);
 
-  function applyBox(box) {
-    const len = document.getElementById('length');
-    const wid = document.getElementById('width');
-    const hgt = document.getElementById('height');
-    if (len && wid && hgt) {
-      len.value = String(box.length);
-      wid.value = String(box.width);
-      hgt.value = String(box.height);
-      for (const field of [len, wid, hgt]) {
-        field.dispatchEvent(new Event('input', { bubbles: true }));
-        field.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-      if (fWt.inp.value && Number(fWt.inp.value) > 0) {
-        const wLb = document.getElementById('weightLb');
-        if (wLb && !wLb.value) {
-          wLb.value = String(fWt.inp.value);
-          wLb.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-      }
+  const state = () => getContext()?.state;
+  const rows = () => [...document.querySelectorAll('#package-boxes > .package-box')];
+  const name = row => row.querySelector('legend')?.textContent || row.id;
+  const presetsNow = () => state()?.counter?.boxPresets || [];
+  let identity, packageRows, stockSnapshot;
+  function applyBox(box, preset) {
+    if (!dialog.open) return;
+    if (!privateViewCurrent(state(), identity)) {
       dialog.close();
-      announce?.(`Applied ${box.length} × ${box.width} × ${box.height} in box to Box 1.`);
-      len.focus();
+      return;
     }
+    const row = packageRows.find(candidate => candidate.id === target.value);
+    if (!row || !row.isConnected || rows().some((current, i) => packageRows[i] !== current) || rows().length !== packageRows.length) {
+      showTargets();
+      renderResults();
+      reqLine.textContent = 'The shipment boxes changed. Choose the correct box and review the size again.';
+      return;
+    }
+    if (stockSnapshot !== JSON.stringify(presetsNow())) {
+      renderResults();
+      reqLine.textContent = 'Saved boxes changed. Check the latest recommendations before applying a size.';
+      return;
+    }
+    try {
+      // Reuse the normal size-only rules, including carrier stock approval and
+      // removal of a previous barcode charge even when dimensions are equal.
+      const choice = preset || {...box, unit:'IN'};
+      const message = applySavedBoxPreset(row, choice, {state:state()});
+      dialog.close();
+      announce?.(message);
+      row.querySelector('#length,[data-box-field="length"]')?.focus();
+    } catch (error) {
+      reqLine.textContent = error.message;
+      reqLine.scrollIntoView({block:'nearest'});
+    }
+  }
+
+  function showTargets() {
+    packageRows = rows();
+    target.replaceChildren(...packageRows.map(row => new Option(name(row), row.id)));
   }
 
   function renderResults() {
     results.replaceChildren();
-    const presets = getContext()?.state?.counter?.boxPresets || [];
+    const invalid = fields.find(({inp}) => !inp.validity.valid);
+    if (invalid) {
+      reqLine.textContent = invalid === fWt
+        ? 'Enter an optional item weight from 0 to 120 lb.'
+        : 'Use dimensions from 0.1 to 120 inches.';
+      return;
+    }
+    const presets = presetsNow();
+    stockSnapshot = JSON.stringify(presets);
     const out = recommendBoxes({
       itemLength: fL.inp.value,
       itemWidth: fW.inp.value,
@@ -132,13 +171,14 @@ export function initBoxFitterUI({ getContext = () => ({}), announce } = {}) {
       return;
     }
 
-    reqLine.textContent = `Minimum interior box size needed: ${out.required.length}" × ${out.required.width}" × ${out.required.height}" (${out.required.paddingLabel})`;
+    reqLine.textContent = `Interior space needed with padding · ${out.required.length} × ${out.required.width} × ${out.required.height} in`;
 
     const cards = [...out.matches];
     if (out.customExact) cards.push(out.customExact);
 
     for (let i = 0; i < cards.length; i++) {
       const box = cards[i];
+      const preset = box.source === 'store' ? presets.find(value => value.id === box.id) : null;
       const m = box.metrics;
       const card = el('div', undefined, 'bf-card' + (i === 0 ? ' is-best' : ''));
 
@@ -148,17 +188,22 @@ export function initBoxFitterUI({ getContext = () => ({}), announce } = {}) {
       if (i === 0 && box.source !== 'custom') badges.append(el('span', 'Best Fit', 'bf-badge bf-badge-best'));
       if (box.source === 'store') badges.append(el('span', 'Store Box', 'bf-badge bf-badge-store'));
       if (box.source === 'custom') badges.append(el('span', 'Custom Cut', 'bf-badge'));
-      nameWrap.append(badges, el('strong', box.name), el('small', `L+Girth: ${m.lengthPlusGirth}" · Volume: ${m.volumeCuIn.toLocaleString()} in³`, 'bf-sub'));
+      const size = preset || box;
+      const measurements = `${size.length} × ${size.width} × ${size.height} in`;
+      nameWrap.append(badges, el('strong', box.name));
+      if (preset) nameWrap.append(el('span', measurements, 'bf-size'));
+      nameWrap.append(el('small', `Length + girth ${m.lengthPlusGirth}" · Volume ${m.volumeCuIn.toLocaleString()} in³`, 'bf-sub'));
 
       const useBtn = el('button', 'Use this box', i === 0 ? 'primary-button bf-use-btn' : 'secondary-button bf-use-btn');
       useBtn.type = 'button';
-      useBtn.addEventListener('click', () => applyBox(box));
+      useBtn.setAttribute('aria-label', 'Use this box · ' + box.name + ' · ' + measurements);
+      useBtn.addEventListener('click', () => applyBox(box, preset));
       top.append(nameWrap, useBtn);
 
       const dimRow = el('div', undefined, 'bf-dim-row');
       dimRow.append(
         el('span', `UPS / FedEx DIM: ${m.upsFedexDimLb} lb${m.dimTriggerUpsFedex ? ' (higher than actual)' : ''}`, m.dimTriggerUpsFedex ? 'bf-dim-pill is-warn' : 'bf-dim-pill'),
-        el('span', m.uspsDimLb ? `USPS DIM: ${m.uspsDimLb} lb` : 'USPS: Actual weight (<1 cu ft)', 'bf-dim-pill')
+        el('span', m.uspsDimLb ? `USPS DIM: ${m.uspsDimLb} lb` : 'USPS: Actual weight (≤1 cu ft)', 'bf-dim-pill')
       );
 
       card.append(top, dimRow);
@@ -169,12 +214,24 @@ export function initBoxFitterUI({ getContext = () => ({}), announce } = {}) {
     }
   }
 
-  for (const field of [fL.inp, fW.inp, fH.inp, fWt.inp, padSel]) {
-    field.addEventListener('input', renderResults);
-    field.addEventListener('change', renderResults);
+  // A second render on blur would remove the button between pointerdown and click.
+  for (const {inp} of fields) inp.addEventListener('input', renderResults);
+  padSel.addEventListener('change', renderResults);
+  for (const event of ['shipsimple:state','shipsimple:staff','shipsimple:manager']) {
+    document.addEventListener(event, () => {
+      if (identity && !privateViewCurrent(state(), identity)) {
+        for (const {inp} of fields) inp.value = '';
+        padSel.value = 'fragile';
+        results.replaceChildren();
+        if (dialog.open) dialog.close();
+        identity = null;
+      }
+    });
   }
 
   function open() {
+    identity = privateViewIdentity(state());
+    showTargets();
     if (!dialog.open) dialog.showModal();
     renderResults();
     fL.inp.focus();

@@ -29,6 +29,12 @@ async page=>{
   const cart=control('register-dialog');
   const saleTotal=cart.locator('.register-session-total');
   check((await saleTotal.innerText()).includes('$7.97'),'The demo has an unfinished sale');
+  await cart.getByText('Cash + Card calculator (estimate only)', {exact:true}).click();
+  await control('register-card-calculator-cash').fill('2.00');
+  check((await cart.locator('.register-split-helper').innerText()).includes(
+    '$5.97 would remain. No cash has been recorded. Pay by card uses the full $7.97.'
+  ) && !(await control('register-cash-received').inputValue()),
+  'With no reader connected, the calculator only estimates a balance.');
   check(await cart.getByText('Customer is paying by check',{exact:true}).isVisible()&&
     await cart.getByRole('button',{name:/^Pay (?:by card|with Square|with Stripe)$/}).count()===0,
     'Cash and Check stay available, and the demo has no live card charge action');

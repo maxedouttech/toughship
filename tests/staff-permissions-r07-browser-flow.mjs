@@ -25,6 +25,11 @@ async page=>{
     ok(footer.includes('Alt+3 Register') === counter, label + ': Quick Jump lists the Register shortcut only when available');
     await search.fill('register');
     ok(await p.locator('#cmd-palette-list [data-cmd-id="register"]').isVisible() === counter, label + ': Quick Jump reflects counter access');
+    for (const alias of ['drop-off', 'return', 'Amazon QR code']) {
+      await search.fill(alias);
+      const returns = p.locator('#cmd-palette-list [data-cmd-id="dropoff"], #cmd-palette-list [data-cmd-id="return"]');
+      ok(await returns.count() === Number(counter), label + ': ' + alias + ' uses one Returns action and the counter grant');
+    }
     await search.fill('reports');
     ok(await p.locator('#cmd-palette-list [data-cmd-id="reports"]').isVisible() === reports, label + ': Quick Jump reflects Reports access');
     await p.keyboard.press('Escape');
@@ -150,6 +155,40 @@ async page=>{
   const accessBadge=staffDialog.locator('.staff-access-selection .staff-access-badge');
   ok(!await printerPermission.isChecked()&&!await customerPermission.isChecked()&&await accessBadge.innerText()==='Job defaults',
     'Extra counter permissions start off and the editor shows job defaults');
+  const task=key=>staffDialog.locator('#staff-staff-permission-'+key);
+  const restore=staffDialog.getByRole('button',{name:'Restore saved access',exact:true});
+  const warning=staffDialog.locator('.staff-access-required');
+  const changed=staffDialog.locator('.staff-access-changes');
+  const role=staffDialog.locator('#staff-role');
+  const originalRole=await role.inputValue();
+  const originalName=await page.locator('#staff-name').inputValue();
+  await page.locator('#staff-name').fill(originalName+' pending edit');
+  await role.selectOption('inventory_manager');
+  ok(await changed.getByText('Adding',{exact:true}).isVisible() &&
+    await changed.getByText('Removing',{exact:true}).isVisible() &&
+    (await changed.innerText()).includes('Inventory manager'),'Choosing a new job shows both added and removed permissions');
+  await task('inventory_receive').uncheck();
+  ok(await warning.isVisible() && (await warning.innerText()).includes('Count approved deliveries') &&
+    !(await staffDialog.locator('.staff-access-granted').innerText()).includes('Prepare stock orders'),
+    'The editor warns when stock orders cannot be opened with the selected tasks');
+  await staffDialog.getByText('Change allowed tasks',{exact:true}).click();
+  await warning.evaluate(node=>node.scrollIntoView({block:'center'}));
+  await page.screenshot({path:'output/playwright/staff-permissions-r07-changes.png',animations:'disabled'});
+  await warning.getByRole('button').click();
+  ok(await task('inventory_receive').evaluate(node=>node===document.activeElement&&!node.checked),
+    'Review required tasks focuses the missing permission without granting it');
+  ok(await task('inventory_receive').evaluate(node=>{
+    const box=node.getBoundingClientRect();
+    return document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)===node;
+  }),'The required task is visible below the fixed staff header');
+  await customerPermission.check();
+  ok((await warning.innerText()).includes('Archive customers') && !await task('counter').isChecked(),
+    'Dependent customer tasks explain the missing counter access');
+  await restore.click();
+  ok(await role.inputValue()===originalRole && await task('counter').isChecked() &&
+    await warning.isHidden() && await changed.innerText()==='' && await page.locator('#staff-name').inputValue()===originalName+' pending edit',
+    'Restoring saved access recovers the original job without discarding name edits');
+  await page.locator('#staff-name').fill(originalName);
   await printerPermission.check();
   await customerPermission.check();
   ok(await accessBadge.innerText()==='Custom access','Editing the extra permissions shows custom access immediately');
@@ -163,6 +202,12 @@ async page=>{
   await page.screenshot({path:'output/playwright/staff-permissions-r07-editor.png'});
   await page.locator('#staff-person-save').click();
   await staffDialog.getByRole('button',{name:'Edit '+f.people[1].name,exact:true}).waitFor();
+  await staffDialog.getByRole('button',{name:'Edit '+f.people[1].name,exact:true}).click();
+  await role.selectOption('bookkeeper');
+  await restore.click();
+  ok(await role.inputValue()===originalRole && await printerPermission.isChecked() && await customerPermission.isChecked() &&
+    await task('reports').isChecked() && await accessBadge.innerText()==='Custom access',
+    'Restore saved access recovers an existing custom permission set instead of the default for its job');
   await lock(second);await sign(second,f.people[1]);
   const newGrants=await api(second,'/api/staff/state');
   await checkNavigation(second, {counter:true,reports:true}, 'Cashier with an explicit Reports grant');

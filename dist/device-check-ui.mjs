@@ -18,10 +18,44 @@ export function initDeviceCheck({api,getContext,openPrinterSetup,openDrawer,open
  const station=()=>getContext()?.state?.station||{id:'local',name:'This register'};
  const access=()=>{const s=getContext()?.state,c=s?.staff?.current;return !!s&&!s.staff?.signInRequired&&!!c&&(!Number.isFinite(c.expiresAt)||c.expiresAt>Date.now());};
  function status(text,error=false){message.textContent=text||'';message.hidden=!text;message.classList.toggle('dc-error',error);}
- function remembered(kind){try{const value=JSON.parse(localStorage.getItem(STORAGE)||'{}')[station().id]?.[kind];return Number.isSafeInteger(value)&&value>0?value:null;}catch{return null;}}
- function remember(kind){try{let data=JSON.parse(localStorage.getItem(STORAGE)||'{}');if(!data||typeof data!=='object'||Array.isArray(data))data={};data[station().id]={...(data[station().id]||{}),[kind]:Date.now()};localStorage.setItem(STORAGE,JSON.stringify(data));}catch{}}
- function lastCheck(kind){const at=remembered(kind);return at?'Last confirmed on this PC: '+new Date(at).toLocaleString():'No check confirmed on this PC yet.';}
- function passed(kind,text){if(!access()||station().id!==shownStation)return;remember(kind);show('home');status(text);}
+ function checks(){
+  try {
+   const data=JSON.parse(localStorage.getItem(STORAGE)||'{}');
+   return data && typeof data==='object' && !Array.isArray(data) ? data : {};
+  } catch {return {};}
+ }
+ function remember(kind){
+  try {
+   const data=checks(),id=station().id;
+   const record={...data[id],[kind]:Date.now()};
+   if(kind==='receipt')record.receiptPaper=savedReceiptPaper(id);
+   data[id]=record;
+   localStorage.setItem(STORAGE,JSON.stringify(data));
+   return true;
+  } catch {return false;}
+ }
+ function lastCheck(kind){
+  const id=station().id,record=checks()[id],at=record?.[kind];
+  if(!Number.isSafeInteger(at)||at<=0)return 'No check confirmed on this PC yet.';
+  if(kind==='receipt' && record.receiptPaper!==savedReceiptPaper(id))return 'Test the current receipt paper size before using it.';
+  return 'Last confirmed on this PC: '+new Date(at).toLocaleString();
+ }
+ function currentCheck(kind){
+  return dialog.open && view===kind && access() && station().id===shownStation &&
+   counterReplyScopeCurrent(shownEmployee,getContext()?.state,'staff');
+ }
+ function backToChecks(kind){
+  show('home');
+  const target=document.getElementById('dc-test-'+kind);
+  target?.focus({preventScroll:true});
+  target?.scrollIntoView({block:'nearest'});
+ }
+ function passed(kind,text){
+  if(!currentCheck(kind))return;
+  const recorded=remember(kind);
+  backToChecks(kind);
+  status(recorded?text:'Check complete. This PC could not save the check date.',!recorded);
+ }
  function choice(name,kind,picture,copy,label){const card=el('section',undefined,'dc-card'),h=el('h3');h.append(icon(picture,32),document.createTextNode(name));const last=el('p',lastCheck(kind),'dc-last-check');last.dataset.check=kind;card.append(h,el('p',copy,'dc-help'));if(kind==='zebra'){const selected=el('p',getContext()?.state?.shipping?.printerName||'No label printer chosen yet.','dc-device-name');selected.id='dc-zebra-name';card.append(selected);}card.append(last);const start=button(label,()=>kind==='scale'?document.dispatchEvent(new CustomEvent('shipsimple:test-usb-scale')):show(kind),true);start.id='dc-test-'+kind;card.append(start);body.append(card);}
  function cardReaders(){
   const card=el('section',undefined,'dc-card'),heading=el('h3');
@@ -57,7 +91,16 @@ export function initDeviceCheck({api,getContext,openPrinterSetup,openDrawer,open
   body.append(card);
  }
  function steps(part,lines){const list=el('ol',undefined,'dc-steps');for(const line of lines)list.append(el('li',line));part.append(list);}
- function panel(titleText,picture){const section=el('section',undefined,'dc-step'),h=el('h3');h.append(icon(picture,34),document.createTextNode(titleText));const back=button('Back to equipment',()=>show('home'));back.id='dc-back';section.append(back,h);body.append(section);return section;}
+ function panel(titleText,picture){
+  const section=el('section',undefined,'dc-step'),h=el('h3');
+  h.append(icon(picture,34),document.createTextNode(titleText));
+  h.tabIndex=-1;
+  const back=button('Back to equipment',()=>backToChecks(view));
+  back.id='dc-back';
+  section.append(back,h);body.append(section);
+  if(dialog.open)h.focus({preventScroll:true});
+  return section;
+ }
  function help(part,text){part.querySelector('.dc-trouble')?.remove();const p=el('p',text,'dc-trouble');p.setAttribute('role','status');part.append(p);}
  function zebraSampleAllowed(){
   const state=getContext()?.state;
@@ -104,11 +147,44 @@ export function initDeviceCheck({api,getContext,openPrinterSetup,openDrawer,open
    body.append(el('p','These are checks you do yourself. Test again after changing equipment.','dc-footnote'));
    const scale=el('details',undefined,'dc-scale');scale.append(el('summary','Other scales or manual weight entry'),el('p','For a scale without supported USB HIDPOS readings, type the weight shown on its display. A scale that types like a keyboard can fill the reading box after you click it.'),button('Enter a weight manually',()=>{if(!access())return;dialog.close();import('./operations.mjs').then(m=>m.openScaleReading());}));body.append(scale);
   }else if(view==='scanner'){
-   intro.textContent='Check that your scanner reads a product barcode correctly.';const part=panel('Test your scanner','barcode');steps(part,['Click the scan box below.','Scan a product barcode.','Compare the number here with the number printed below the barcode.']);
-   const label=el('label','Scan here','dc-field'),input=el('input');input.id='dc-scanner-input';input.maxLength=120;input.autocomplete='off';input.spellcheck=false;label.append(input);const read=el('p','Waiting for your scan…','dc-scan-result');read.id='dc-scan-result';read.setAttribute('role','status');
-   const match=button('The numbers match',()=>passed('scanner','Scanner check saved.'),true);match.id='dc-scanner-confirm';match.disabled=true;
-   const update=()=>{const value=input.value.trim(),valid=value.length>0&&value.length<=120&&!/[\u0000-\u001f\u007f]/u.test(value);read.textContent=valid?'Scanned number: '+value:'Waiting for your scan…';match.disabled=!valid;};input.addEventListener('input',update);input.addEventListener('keydown',event=>{event.stopPropagation();if(event.key==='Enter'){event.preventDefault();update();}});
-   part.append(label,read,match,button('It did not work',()=>{input.value='';update();help(part,'Check that the scanner is plugged in. Click Scan here and try another barcode. If it still will not read, ask the person who set up this PC.');}));requestAnimationFrame(()=>{if(dialog.open&&view==='scanner')input.focus({preventScroll:true});});
+   intro.textContent='Check that your scanner reads a product barcode correctly.';
+   const part=panel('Test your scanner','barcode');
+   steps(part,['Scan a product barcode in the box below.','Compare the result with the number on the product.','Scan again to replace the number, or confirm the match.']);
+   const label=el('label','Scan here','dc-field'),input=el('input');
+   input.id='dc-scanner-input';
+   // The extra character detects oversized scans instead of approving a truncated code.
+   input.maxLength=121;input.autocomplete='off';input.spellcheck=false;
+   label.append(input);
+   const read=el('p',undefined,'dc-scan-result');
+   read.id='dc-scan-result';read.setAttribute('role','status');
+   input.setAttribute('aria-describedby',read.id);
+   const match=button('The numbers match',()=>{if(update())passed('scanner','Scanner check saved.');},true);
+   match.id='dc-scanner-confirm';
+   function update(){
+    const value=input.value.trim();
+    const invalid=input.value.length>120 || /[\u0000-\u001f\u007f]/u.test(value);
+    read.textContent=invalid?'Scan one barcode of up to 120 characters.':value?'Scanned number: '+value:'Waiting for your scan…';
+    input.setAttribute('aria-invalid',String(invalid));
+    match.disabled=invalid || !value;
+    if(value)part.querySelector('.dc-trouble')?.remove();
+    return !match.disabled;
+   }
+   input.addEventListener('input',update);
+   input.addEventListener('keydown',event=>{
+    event.stopPropagation();
+    if(event.key==='Enter'&&!event.isComposing){
+     event.preventDefault();
+     update();
+     input.select();
+    }
+   });
+   part.append(label,read,match,button('It did not work',()=>{
+    input.value='';update();
+    help(part,'Check that the scanner is plugged in. Scan another barcode. If it still will not read, ask the person who set up this PC.');
+    input.focus();
+   }));
+   update();
+   input.focus();
   }else if(view==='zebra'){
    intro.textContent='Shipping labels use the 4 × 6 label printer chosen for this PC (Zebra, Star, Epson, Rollo, DYMO, Brother, or Windows driver).';
    const part=panel('Check your label printer','printer'),shipping=getContext().state.shipping||{},name=el('p',shipping.printerName?'Saved printer: '+shipping.printerName:'Choose a label printer in setup.','dc-device-name');
@@ -117,9 +193,55 @@ export function initDeviceCheck({api,getContext,openPrinterSetup,openDrawer,open
    else part.append(el('p',shipping.verified?'Ask the owner for permission to print a sample label.':'Ask the owner to choose and verify this register’s printer first.','dc-help'));
    part.append(button('Open label printer setup',()=>{if(!access())return;dialog.close();openPrinterSetup?.();}),el('p','Printer setup requires the owner PIN.','dc-last-check'));
   }else if(view==='receipt'){
-   intro.textContent='Check a sample before printing a customer receipt.';const part=panel('Test your receipt printer','receipt'),paperLabel=el('label','Receipt paper','dc-field'),paper=el('select');paper.id='dc-receipt-paper';for(const[value,label]of RECEIPT_PAPER_OPTIONS)paper.append(new Option(label,value));paper.value=savedReceiptPaper(station().id);installReceiptPaperStyles();paperLabel.append(paper);paper.addEventListener('change',()=>{saveReceiptPaper(station().id,paper.value);receiptAttempt=false;confirm.disabled=true;});part.append(paperLabel,el('p',registerOnlyCopy('Receipt paper size')+' In the print window, choose the matching paper in your receipt printer’s settings.','dc-help'));steps(part,['Turn on the receipt printer and check its paper.','Choose Print test receipt below.','In the print window, choose your receipt printer and print.']);const sample=button('Print test receipt',()=>{if(!access())return;printReceipt(paper.value);receiptAttempt=true;confirm.disabled=false;},true);sample.id='dc-print-receipt';const confirm=button('Yes, the receipt printed clearly',()=>{if(receiptAttempt)passed('receipt','Receipt-printer check saved.');});confirm.id='dc-receipt-confirm';confirm.disabled=!receiptAttempt;part.append(sample,el('p','Only confirm after you can read the actual paper. Cancelling the print window is not a successful test.','dc-help'),confirm,button('No receipt came out',()=>{receiptAttempt=false;confirm.disabled=true;help(part,'Check the printer’s power, paper and connection. Try Print test receipt again and choose the correct printer. If it still will not print, ask the person who set up this PC.');}));
+   intro.textContent='Check a sample before printing a customer receipt.';
+   const part=panel('Test your receipt printer','receipt');
+   const paperLabel=el('label','Receipt paper','dc-field'),paper=el('select');
+   paper.id='dc-receipt-paper';
+   for(const[value,label]of RECEIPT_PAPER_OPTIONS)paper.append(new Option(label,value));
+   paper.value=savedReceiptPaper(station().id);
+   installReceiptPaperStyles();
+   paperLabel.append(paper);
+   part.append(paperLabel,el('p',registerOnlyCopy('Receipt paper size')+' In the print window, choose the matching paper in your receipt printer’s settings.','dc-help'));
+   steps(part,['Turn on the receipt printer and check its paper.','Choose Print test receipt below.','In the print window, choose your receipt printer and print.']);
+   const confirm=button('Yes, the receipt printed clearly',()=>{
+    if(receiptAttempt && receiptAttempt===paper.value && savedReceiptPaper(station().id)===paper.value){
+     passed('receipt','Receipt-printer check saved.');
+    }else resetAttempt('Receipt paper changed. Print another sample before confirming.');
+   });
+   confirm.id='dc-receipt-confirm';
+   function resetAttempt(message=''){
+    receiptAttempt=false;confirm.disabled=true;
+    part.querySelector('.dc-trouble')?.remove();
+    status(message);
+   }
+   paper.addEventListener('change',()=>{
+    if(!currentCheck('receipt'))return;
+    saveReceiptPaper(station().id,paper.value);
+    resetAttempt('Paper size changed. Print a new sample to check it.');
+   });
+   const sample=button('Print test receipt',()=>{
+    if(!currentCheck('receipt'))return;
+    resetAttempt();
+    try{
+     const tested=paper.value;
+     printReceipt(tested);
+     if(!currentCheck('receipt')||!part.isConnected||tested!==paper.value)return;
+     receiptAttempt=tested;confirm.disabled=false;
+     confirm.focus();
+    }catch{
+     help(part,'The print window could not open. Check the printer and try again.');
+     sample.focus();
+    }
+   },true);
+   sample.id='dc-print-receipt';
+   resetAttempt();
+   part.append(sample,el('p','Only confirm after you can read the actual paper. Cancelling the print window is not a successful test.','dc-help'),confirm,button('No receipt came out',()=>{
+    resetAttempt();
+    help(part,'Check the printer’s power, paper and connection. Try Print test receipt again and choose the correct printer.');
+    sample.focus();
+   }));
   }else if(view==='drawer'){
-   intro.textContent='This is a hands-on check. ToughShip does not open the drawer automatically.';const part=panel('Check your cash drawer','cash');steps(part,['Use the drawer’s key or manual release.','Open the drawer, then close it.']);part.append(button('The drawer opens and closes',()=>passed('drawer','Cash-drawer check saved.'),true),button('I cannot open it',()=>help(part,'Use the correct key and check the lock. Ask the person who set up the drawer if it will not open. Automatic drawer opening is not connected.')));const count=el('div',undefined,'dc-cash-count');count.append(el('h4','Need to count the cash?'));const state=getContext().state,canCount=!state.staff?.permissionPolicy&&state.manager?.unlocked===true&&(!state.manager.expiresAt||state.manager.expiresAt>Date.now())&&state.staff?.ownerUnlocked!==false||!!state.staff?.current&&state.staff.permissions?.includes('cash_management');if(canCount)count.append(el('p','Enter the cash already in this drawer, or count it at closing.'),button('Open cash count',()=>{if(!access())return;dialog.close();openDrawer?.();}));else count.append(el('p','Ask a supervisor to enter the starting cash or the closing count.'));part.append(count);
+   intro.textContent='This manual check does not open the drawer automatically.';const part=panel('Check your cash drawer','cash');steps(part,['Use the drawer’s key or manual release.','Open the drawer, then close it.']);part.append(button('The drawer opens and closes',()=>passed('drawer','Cash-drawer check saved.'),true),button('I cannot open it',()=>help(part,'Use the correct key and check the lock. Ask the person who set up the drawer if it will not open. Automatic opening for cash sales is a separate setting.')));const count=el('div',undefined,'dc-cash-count');count.append(el('h4','Need to count the cash?'));const state=getContext().state,canCount=!state.staff?.permissionPolicy&&state.manager?.unlocked===true&&(!state.manager.expiresAt||state.manager.expiresAt>Date.now())&&state.staff?.ownerUnlocked!==false||!!state.staff?.current&&state.staff.permissions?.includes('cash_management');if(canCount)count.append(el('p','Enter the cash already in this drawer, or count it at closing.'),button('Open cash count',()=>{if(!access())return;dialog.close();openDrawer?.();}));else count.append(el('p','Ask a supervisor to enter the starting cash or the closing count.'));part.append(count);
   }
   dialog.scrollTop=0;
  }
@@ -135,6 +257,6 @@ export function initDeviceCheck({api,getContext,openPrinterSetup,openDrawer,open
   stationLabel.textContent=station().name;
  });
  document.addEventListener('shipsimple:resume-task',event=>{if(event.detail?.dialogId==='device-check-dialog'&&access()&&!dialog.open)open();});
- document.addEventListener('shipsimple:usb-scale-tested',event=>{if(!access()||event.detail?.stationId!==station().id)return;remember('scale');if(dialog.open&&view==='home'){show('home');status('Scale display comparison confirmed on this PC. This does not calibrate the scale.');}});
+ document.addEventListener('shipsimple:usb-scale-tested',event=>{if(!access()||event.detail?.stationId!==station().id)return;const recorded=remember('scale');if(dialog.open&&view==='home'){backToChecks('scale');status(recorded?'Scale display comparison confirmed on this PC. This does not calibrate the scale.':'Comparison complete. This PC could not save the check date.',!recorded);}});
  return {open};
 }

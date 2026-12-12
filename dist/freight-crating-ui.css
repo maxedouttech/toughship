@@ -1,5 +1,11 @@
 @media screen {
   #freight-crating-dialog {
+    --ui-bg: var(--paper);
+    --ui-text: var(--ink);
+    --ui-border: var(--line);
+    --ui-primary: var(--green);
+    --ui-surface: var(--white);
+    --ui-muted: var(--muted);
     width: min(1220px, calc(100vw - 28px));
     height: min(860px, calc(100dvh - 28px));
     max-width: none;
@@ -25,7 +31,12 @@
   }
   #freight-crating-dialog .fc-header h2 { margin: 0; font-size: 20px; font-weight: 800; }
   #freight-crating-dialog .fc-sub { margin: 2px 0 0; font-size: 13px; color: var(--ui-muted); }
-  #freight-crating-dialog .fc-actions { display: flex; gap: 8px; }
+  #freight-crating-dialog .fc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  #freight-crating-dialog .fc-actions button { min-height: 44px; padding: 9px 12px; }
+  #freight-crating-dialog .fc-actions [hidden] { display: none !important; }
+  #freight-crating-dialog .fc-badge { flex: none; }
+  #freight-crating-dialog:has(> .dh-back-bar[data-target-id="home"]) .fc-close { display: none; }
+  #freight-crating-dialog .fc-field input[aria-invalid="true"] { border: 2px solid var(--danger,#b42318); }
   #freight-crating-dialog .fc-workspace {
     flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
     gap: 14px; padding: 16px 20px; overflow: hidden;
@@ -39,20 +50,37 @@
   #freight-crating-dialog .fc-form-pane h3:first-child { margin-top: 0; }
   #freight-crating-dialog .fc-field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; margin-bottom: 10px; }
   #freight-crating-dialog .fc-field input,
-  #freight-crating-dialog .fc-field select { margin: 0; min-height: 42px; }
+  #freight-crating-dialog .fc-field select { margin: 0; min-height: 44px; min-width: 0; width: 100%; }
   #freight-crating-dialog .fc-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   #freight-crating-dialog .fc-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   #freight-crating-dialog .fc-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
   #freight-crating-dialog .fc-check { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
   #freight-crating-dialog .fc-preview-pane { background: #fff; color: #0f172a; }
   @media (max-width: 1020px) {
-    #freight-crating-dialog .fc-workspace { grid-template-columns: 1fr; overflow: auto; }
+    #freight-crating-dialog { overflow-y: auto; }
+    #freight-crating-dialog .fc-header { flex-wrap: wrap; gap: 10px; }
+    #freight-crating-dialog .fc-workspace { display: flex; flex: none; flex-direction: column; overflow: visible; }
+    #freight-crating-dialog .fc-preview-pane,
+    #freight-crating-dialog .fc-form-pane { overflow: visible; min-width: 0; }
     #freight-crating-dialog .fc-grid4 { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 640px) {
+    #freight-crating-dialog .fc-header, #freight-crating-dialog .fc-workspace,
+    #freight-crating-dialog .fc-preview-pane, #freight-crating-dialog .fc-form-pane { padding: 10px; }
+    #freight-crating-dialog .fc-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; }
+    #freight-crating-dialog .fc-actions button { white-space: normal; min-width: 0; font-size: 14px; }
+    #freight-crating-dialog .fc-badge { display: none; }
+    #freight-crating-dialog .fc-grid3, #freight-crating-dialog .fc-checks,
+    #freight-crating-dialog .fc-sheet .fc-kpi-strip, #freight-crating-dialog .fc-sheet .fc-approval { grid-template-columns: minmax(0,1fr); }
+    #freight-crating-dialog .fc-table tr { display: grid; margin-bottom: 8px; }
+    #freight-crating-dialog .fc-table tr td { white-space: normal; padding: 5px; }
+    #freight-crating-dialog .fc-table { table-layout: fixed; }
   }
 }
 
 /* Shared screen + print styling for Freight & Custom Crating Work Order */
 #freight-crating-dialog .fc-sheet {
+  overflow-wrap: anywhere;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   color: #0f172a;
   line-height: 1.44;
@@ -62,7 +90,11 @@
   padding-bottom: 14px; border-bottom: 2px solid #0f172a; margin-bottom: 14px;
 }
 #freight-crating-dialog .fc-doc-store { margin: 0 0 3px; font-size: 12px; font-weight: 800; color: #0d7c66; text-transform: uppercase; letter-spacing: 0.08em; }
-#freight-crating-dialog .fc-doc-head h3 { margin: 0 0 3px; font-size: 21px; font-weight: 850; letter-spacing: -0.02em; }
+#freight-crating-dialog .fc-doc-head h3 { color: #0f172a; margin: 0 0 3px; font-size: 21px; font-weight: 850; letter-spacing: -0.02em; }
+@media screen and (max-width: 640px) {
+  #freight-crating-dialog .fc-doc-head { flex-direction: column; align-items: stretch; }
+  #freight-crating-dialog .fc-actions:has(.fc-close:not([hidden])) .primary-button { grid-column: 1 / -1; }
+}
 #freight-crating-dialog .fc-class-pill {
   padding: 8px 14px; border-radius: 10px; background: #0f2f35; color: #fff; text-align: center; flex-shrink: 0;
 }

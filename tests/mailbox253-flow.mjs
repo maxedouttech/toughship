@@ -44,6 +44,57 @@ async page=>{
    await page.locator('#mw-grid').scrollIntoViewIfNeeded();await page.screenshot({path:'output/playwright/mailbox253-'+theme+'.png'});
   }
   ok(result.palettes.every(p=>{const color=n=>p.colors.find(c=>c.id===f.info.boxes[n]).face.match(/[0-9.]+/g).map(Number),g=color('001'),b=color('002'),a=color('011'),r=color('003'),x=color('007');return g[1]>g[0]&&g[1]>g[2]&&b[2]>b[0]&&b[2]>b[1]&&a[0]>a[1]&&a[1]>a[2]&&r[0]>r[1]&&r[0]>r[2]&&Math.max(...x)-Math.min(...x)<=25;}),'Both themes use green available, blue occupied, amber soon, red attention and neutral gray inactive');
+  const wallSearch=page.locator('#mw-search'),wallFilter=page.locator('#mw-status-filter');
+  const focused=locator=>locator.evaluate(n=>n===document.activeElement);
+  const idle=()=>page.waitForFunction(()=>document.querySelector('#ms-dialog')?.getAttribute('aria-busy')!=='true');
+  const failRead=route=>route.fulfill({status:503,json:{error:'Synthetic mailbox read interrupted'}});
+  await wallFilter.selectOption('rented');
+  await wallSearch.fill('renter');
+  await wallSearch.press('Enter');
+  ok(await focused(door('002')),'Enter reaches the first matching rented door');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  ok(await focused(door('010')),'Tab skips muted doors without changing the wall layout');
+  await page.keyboard.press('End');
+  ok(await focused(door('018')),'End focuses the last matching renter');
+  await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  ok(await focused(door('010')),'Arrow keys travel between matching doors in physical order');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await page.route('**/api/mail-services/leases/'+f.info.leases['002'],failRead,{times:1});
+  await page.keyboard.press('Enter');
+  await page.locator('#ms-error').waitFor();
+  await idle();
+  ok(await wallSearch.inputValue()==='renter' && await door('002').isEnabled(),
+    'A failed rental read leaves the wall and its search available for retry');
+  await door('002').click();
+  await page.locator('#ms-rental-next').waitFor();
+  await page.route('**/api/mail-services/mailbox-wall',failRead,{times:1});
+  await page.getByRole('button',{name:'Back to mailboxes',exact:true}).click();
+  const retryWall=page.getByRole('button',{name:'Retry opening mailbox wall',exact:true});
+  await retryWall.waitFor();
+  await idle();
+  ok(await retryWall.isEnabled() && !await page.getByText('Opening your mailbox wall…',{exact:true}).count(),
+    'A failed return trip offers a wall retry instead of an endless loading message');
+  await retryWall.click();
+  await wall().waitFor();
+  await idle();
+  ok(await wallFilter.inputValue()==='rented' && await wallSearch.inputValue()==='renter' && await focused(door('002')),
+    'Retry restores the previous tenant search and focuses the original rental');
+  await page.screenshot({path:'output/playwright/mailbox253-return-focus.png'});
+  await page.locator('#ms-mailbox-view-list').click();
+  await idle();
+  ok(await page.locator('#ms-mailbox-search').inputValue()==='renter' &&
+    await page.locator('.ms-mailbox-filters [data-filter=rented]').getAttribute('aria-pressed')==='true',
+    'Switching to the list preserves the renter query and matching status filter');
+  await page.locator('#ms-mailbox-view-wall').click();
+  await wall().waitFor();
+  await idle();
+  ok(await wallSearch.inputValue()==='renter' && await wallFilter.inputValue()==='rented' && await focused(wallSearch),
+    'Switching back to the wall restores the matching doors and focuses search');
+  await page.locator('#mw-clear-search').click();
   await page.locator('#ms-new-lease').click();
   const choices=await page.locator('#ms-lease-mailbox option').evaluateAll(options=>options.map(option=>option.value));
   ok(choices.includes(f.info.boxes['001'])&&!choices.includes(f.info.boxes['017']),'The rental form offers available boxes with saved prices and skips unpriced sizes');
@@ -51,6 +102,82 @@ async page=>{
   await page.locator('#ms-mailbox-view-list').click();
   const unpriced=page.locator('#ms-mailbox-list article').filter({has:page.getByRole('heading',{name:'Mailbox 017',exact:true})});
   await unpriced.waitFor();
+  for(const theme of ['light','dark']){
+   await page.evaluate(theme=>document.documentElement.dataset.counterTheme=theme,theme);
+   const readable=await page.locator('#ms-mailbox-list .ms-badge').evaluateAll(badges=>{
+    const luminance=color=>color.match(/[\d.]+/g).slice(0,3).map(n=>{
+     n/=255;
+     return n<=.04045?n/12.92:((n+.055)/1.055)**2.4;
+    }).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+    return badges.length>0 && badges.every(b=>{
+     const style=getComputedStyle(b),a=luminance(style.color),c=luminance(style.backgroundColor);
+     return (Math.max(a,c)+.05)/(Math.min(a,c)+.05)>=4.5;
+    });
+   });
+   ok(readable,'Mailbox occupancy, renewal and payment badges stay legible in '+theme+' mode');
+  }
+  const listSearch=page.locator('#ms-mailbox-search'),includeClosed=page.locator('#ms-mailbox-include-closed');
+  const historyStatus=page.locator('#ms-mailbox-search-status');
+  const former=page.locator('#ms-mailbox-list .ms-record').filter({hasText:'Synthetic former tenant'});
+  const openFormer=former.getByRole('button',{name:'Open rental',exact:true});
+  const backToList=async()=>{
+   await page.getByRole('button',{name:'Back to mailboxes',exact:true}).click();
+   await listSearch.waitFor();
+   await idle();
+  };
+  await listSearch.fill('former');
+  await includeClosed.check();
+  await openFormer.waitFor();
+  ok(await page.locator('.ms-mailbox-filters [data-filter=all]').innerText()==='All mailboxes · 1',
+    'Filter counts include matching closed tenants and exclude nonmatching mailboxes');
+  await openFormer.click();
+  await backToList();
+  ok(await listSearch.inputValue()==='former' && await includeClosed.isChecked() && await focused(openFormer),
+    'Back reloads closed rentals and restores the exact prior tenant and controls');
+  await page.route('**/api/mail-services/search',failRead,{times:1});
+  await listSearch.fill('former tenant');
+  ok(!await former.count(),'Typing a narrower search immediately retires the previous closed-rental buttons');
+  await listSearch.press('Enter');
+  await historyStatus.filter({hasText:'could not load'}).waitFor();
+  ok(!await former.count() && await focused(listSearch),'An interrupted history search keeps the query ready to retry without stale matches');
+  await listSearch.press('Enter');
+  await openFormer.waitFor();
+  ok(!await historyStatus.filter({hasText:'could not load'}).count(),'Retry reloads closed tenants and retires the earlier error');
+  let release;
+  const held=new Promise(resolve=>{release=resolve;});
+  await page.route('**/api/mail-services/search',async route=>{await held;await failRead(route);},{times:1});
+  const started=page.waitForRequest('**/api/mail-services/search'),finished=page.waitForResponse('**/api/mail-services/search');
+  try{
+   await listSearch.press('Enter');
+   await started;
+   await listSearch.fill('current renter');
+   await listSearch.press('Enter');
+   await historyStatus.filter({hasText:'Closed rentals included'}).waitFor();
+  }finally{release();}
+  await (await finished).finished();
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const rented=page.locator('.ms-mailbox-filters [data-filter=rented]');
+  await rented.click();
+  const currentRental=page.locator('#ms-mailbox-list .ms-record').filter({hasText:'Synthetic current renter'}).getByRole('button',{name:'Open rental'});
+  ok(await currentRental.isVisible() && !await page.locator('#ms-error').isVisible() &&
+    !(await historyStatus.innerText()).includes('could not load'),'A late failed search cannot cover the next tenant with an obsolete error');
+  await currentRental.click();
+  await backToList();
+  ok(await rented.getAttribute('aria-pressed')==='true' && await listSearch.inputValue()==='current renter' && await focused(currentRental),
+    'The list keeps the search, active status filter and keyboard position after reviewing a rental');
+  await page.screenshot({path:'output/playwright/mailbox253-list-search.png'});
+  await currentRental.click();
+  await page.locator('#ms-rental-next').waitFor();
+  await page.locator('#ms-switch-employee').click();
+  await page.locator('#staff-entry-dialog').waitFor();
+  await page.locator('#staff-entry-person').selectOption(f.people[1].id);
+  await page.locator('#staff-entry-pin').fill(f.people[1].pin);
+  await page.locator('#staff-entry-submit').click();
+  await page.locator('#staff-entry-dialog').waitFor({state:'hidden'});
+  await page.locator('#ms-rental-next').waitFor();
+  await backToList();
+  ok(!await listSearch.inputValue() && !await includeClosed.isChecked() && await rented.getAttribute('aria-pressed')==='false',
+    'Changing employees clears the previous mailbox search and closed-rental selection');
   ok((await unpriced.innerText()).includes('Rental price needed')&&!await unpriced.getByRole('button',{name:'Rent this mailbox',exact:true}).count(),'The mailbox list explains why an unpriced mailbox cannot be rented yet');
   await page.locator('#ms-mailbox-view-wall').click();await wall().waitFor();
   await door('018').click();await page.locator('#ms-rental-next').waitFor();

@@ -2,6 +2,11 @@
 .il-choice[hidden]{display:none}.il-search{display:grid;gap:8px;font-size:18px;font-weight:750;margin-bottom:12px}.il-search input{font:inherit;font-weight:400;padding:12px;min-height:48px;border:1px solid #a2b6ac;border-radius:9px;background:#fff;color:#18332e}
 .il-label-pages .il-choice{display:grid;gap:6px;max-width:100%;text-align:left}
 .il-label-pages .il-choice input{min-width:0;width:100%;font:inherit}
+.il-dialog .il-result h3{scroll-margin-block-start:120px}
+.il-dialog .il-result h3:focus-visible{outline:3px solid var(--ui-focus,#b8741e);outline-offset:4px}
+.il-dialog :is(.il-result,.il-choice,.il-recent-list,.il-search)>*{min-width:0;overflow-wrap:anywhere}
+.il-dialog .il-choice button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.il-dialog #il-refresh{justify-self:start}
 @media screen {
   html[data-counter-theme="dark"] #imported-labels-dialog .il-choice,
   html[data-counter-theme="dark"] .il-dialog .il-choice {

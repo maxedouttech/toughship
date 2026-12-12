@@ -42,7 +42,19 @@ export function initMoneyFields({root=document}={}){
  function eligible(input){return input instanceof HTMLInputElement&&['text','number'].includes(input.type)&&input.dataset.money!=='none'&&(input.matches(MONEY_SELECTORS)||declaredCurrency(input));}
  function decorate(input){
   if(!eligible(input)||decorated.has(input)||input.closest('.usd-amount-field,[data-money-wrapper]'))return;
-  const wrapper=doc.createElement('span'),prefix=doc.createElement('span');wrapper.className='usd-amount-field';prefix.className='usd-symbol';prefix.textContent='$';prefix.setAttribute('aria-hidden','true');input.before(wrapper);wrapper.append(prefix,input);input.classList.add('usd-amount');
+  const wrapper=doc.createElement('span'),prefix=doc.createElement('span');wrapper.className='usd-amount-field';prefix.className='usd-symbol';prefix.textContent='$';prefix.setAttribute('aria-hidden','true');input.before(wrapper);wrapper.append(prefix);
+  // An editor can already have restored its caret before this observer runs.
+  // Moving the input atomically keeps focus and avoids triggering blur formatting.
+  if (wrapper.moveBefore && input.isConnected) wrapper.moveBefore(input, null);
+  else {
+   const focused = doc.activeElement === input, start = input.selectionStart, end = input.selectionEnd;
+   wrapper.append(input);
+   if (focused && doc.activeElement !== input) {
+    input.focus({preventScroll:true});
+    if (Number.isInteger(start)) input.setSelectionRange(start, end);
+   }
+  }
+  input.classList.add('usd-amount');
   // This does not become part of the input value or its accessible name.
   decorated.add(input);sizes.observe(input);align(input);
  }

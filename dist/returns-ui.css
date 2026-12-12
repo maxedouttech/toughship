@@ -37,6 +37,15 @@ html[data-counter-theme=dark] #returns-dialog,html[data-counter-theme=dark] .rd-
   body.cs-shell #returns-dialog .rd-network{padding:22px}
  }
  body.cs-shell #returns-dialog[data-compact=true] .rd-grid{grid-template-columns:minmax(0,1fr);gap:0}
+ /* App zoom narrows the dialog before viewport media queries take effect. */
+ html body.counter-station.cs-shell.ss3-fullframe-mode dialog#returns-dialog.rd-dialog[open]{
+  width:calc(100vw / var(--rd-zoom,1))!important;
+  height:calc(100dvh / var(--rd-zoom,1))!important;
+ }
+ body.ss3-fullframe-mode #returns-dialog[data-compact=true] .ss3-dialog-switcher{position:static;flex-wrap:wrap}
+ body.cs-shell #returns-dialog[data-compact=true] .rd-head{position:static;flex-wrap:wrap;gap:12px;padding:16px 20px}
+ body.cs-shell #returns-dialog[data-compact=true] .rd-heading-copy{flex:1 0 100%;max-width:100%}
+ body.cs-shell #returns-dialog[data-compact=true] .rd-head-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 @media screen{html[data-counter-large=true] body.cs-shell #returns-dialog .rd-field{font-size:19px}html[data-counter-large=true] body.cs-shell #returns-dialog :is(.rd-muted,.rd-history-results span){font-size:18px}html[data-counter-large=true] body.cs-shell #returns-dialog :is(.rd-button,.rd-head-actions .rd-button,.rd-boxes .rd-button,.rd-field input,.rd-field select,.rd-body form>input){font-size:20px;min-height:56px}}
@@ -48,3 +57,13 @@ html[data-counter-theme=dark] #returns-dialog,html[data-counter-theme=dark] .rd-
  html[data-counter-large=true] body.cs-shell #returns-dialog :is(.rd-subtitle,.rd-current-employee){font-size:18px}
 }
 #returns-dialog .rd-scan-form[hidden]{display:none}
+#returns-dialog .rd-history-heading{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:18px}
+#returns-dialog .rd-history-heading :is(.rd-button,h3){margin:0}
+#returns-dialog .rd-history-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:14px;margin-bottom:14px}
+body.cs-shell #returns-dialog .rd-history-form :is(.rd-field,.rd-button){margin:0;min-width:0}
+#returns-dialog .rd-history-form .rd-button{min-height:53px}
+#returns-dialog .rd-history-form input{min-width:0;box-sizing:border-box}
+#returns-dialog[data-compact=true] .rd-history-form{grid-template-columns:minmax(0,1fr)}
+#returns-dialog .rd-history-results{grid-template-columns:minmax(0,1fr)}
+#returns-dialog .rd-history-results .rd-button{margin:0;gap:6px;min-width:0}
+#returns-dialog .rd-history-results :is(span,strong){max-width:100%;overflow-wrap:anywhere}

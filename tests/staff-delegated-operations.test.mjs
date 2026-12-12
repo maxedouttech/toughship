@@ -120,7 +120,8 @@ test('an employee PIN can use the delegated tools on paired registers and revoca
       primaryExpiry: '2027-10-01', secondaryExpiry: '2027-10-01'},
   });
   const {package: parcel} = await call(manager, '/api/mail-services/packages', request({
-    kind: 'mailbox', mailboxId: mailbox.id, carrier: 'ups', trackingNumber: 'SYNTHETIC-INCOMING', shelf: 'A1',
+    kind: 'mailbox', mailboxId: mailbox.id, expectedLeaseId: lease.id,
+    carrier: 'ups', trackingNumber: 'SYNTHETIC-INCOMING', shelf: 'A1',
   }));
   const {forwarding} = await call(counter, '/api/mail-services-extras/forwarding', request({
     leaseId: lease.id, packageIds: [parcel.id],

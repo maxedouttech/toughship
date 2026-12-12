@@ -32,3 +32,18 @@ export function pastedAddressFields(parsed,previous={}){
   const samePerson=!parsed.contact.name;
   return {name:parsed.contact.name||(samePerson?previous.name||'':''),phone:parsed.contact.phone||(samePerson?previous.phone||'':''),company:parsed.contact.company||(samePerson?previous.company||'':''),email:parsed.contact.email||(samePerson?previous.email||'':''),street:parsed.address.streetLines[0],unit:parsed.address.streetLines[1]||'',city:parsed.address.city,state:parsed.address.state,postalCode:parsed.address.postalCode,countryCode:parsed.address.countryCode};
 }
+
+// Saved profiles already have separate name, company, email and phone fields.
+// Parse just the address, leaving the comma in "City, ST 12345" intact.
+export function savedSenderFields(profile) {
+  const contact = {name:profile.name || '', phone:(profile.phone || '').replaceAll('.', '-')};
+  const incomplete = {...contact, street:'', unit:'', city:'', state:'', postalCode:''};
+  const address = String(profile.address || '').replace(/,\s*(?!\s*[a-z]{2}\s+\d{5}\b)/gi, '\n');
+  try {
+    const parsed = parsePastedAddress(address, {sender:true});
+    if (Object.values(parsed.contact).some(Boolean)) return incomplete;
+    return {...pastedAddressFields(parsed), ...contact};
+  } catch {
+    return incomplete;
+  }
+}

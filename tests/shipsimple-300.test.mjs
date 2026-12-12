@@ -5,9 +5,34 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-import {classifyBarcode} from '../dist/scan-router-core.mjs';
+import {classifyBarcode, scanDestination} from '../dist/scan-router-core.mjs';
 import {workspaceIdForOpenDialogs} from '../dist/counter-shell-300.mjs';
 import {generateQrMatrix, renderQrSvg} from '../dist/qr-svg-core.mjs';
+
+test('scan destinations preserve the actual lookup and clear unrelated Hub filters', () => {
+  const lookup = value => scanDestination(classifyBarcode(value));
+  assert.equal(lookup('  '), null);
+  assert.deepEqual(lookup('MB-101A'), {target: 'mailboxes', options: {tab: 'mailboxes', boxNumber: '101A'}});
+  assert.deepEqual(lookup('SS-20261211-000001'), {target: 'register', options: {history: true, receiptNumber: 'SS-20261211-000001'}});
+  for (const productLookup of ['036000291452', 'QA217-TAPE', 'SKU-1234567890', 'SKU-123456789012']) {
+    assert.deepEqual(lookup(productLookup), {target: 'register', options: {productLookup}});
+  }
+  const tracking = '1Z999AA10123456784';
+  assert.deepEqual(lookup(tracking), {target: 'hub', options: {
+    query: tracking, stageGroup: 'all', carrier: '', kind: '', dropoff: {tracking, carrier: 'ups'},
+  }});
+  assert.equal(lookup('unknown!').options.dropoff, undefined);
+  const envelope = '1002826010780003801700794999188861';
+  for (const prefix of ['', ']C0', ']C1']) {
+    assert.deepEqual(lookup(prefix + envelope).options.dropoff, {tracking: '794999188861', carrier: 'fedex'});
+    assert.deepEqual(lookup(prefix + tracking).options.dropoff, {tracking, carrier: 'ups'});
+  }
+  for (const raw of ['1234567890123456789012345678901234', '101' + envelope.slice(3), ']C2' + envelope]) {
+    assert.equal(lookup(raw).options.dropoff, undefined);
+    assert.equal(lookup(raw).options.query, raw);
+  }
+  assert.equal(lookup('9400111899560438600329').options.dropoff.carrier, '');
+});
 import {
   normalizePrinterRouting,
   buildCashDrawerKickBytes,

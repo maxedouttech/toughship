@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createRegisterTenders } from '../dist/register-tenders-ui.mjs';
+import { createRegisterCardPayments } from '../dist/register-card-payments.mjs';
 import { createSaleLines } from '../dist/register-sale-lines-ui.mjs';
 import { filterSaleProducts } from '../dist/register-sale-products-ui.mjs';
 
@@ -59,7 +60,7 @@ test('previewing a cash/card balance never fills or submits a real check and cas
   const preview = find('register-card-calculator-cash');
   preview.value = '3.25';
   preview.dispatchEvent(new Event('input'));
-  assert.ok(nodes.some(node => node.textContent?.includes('$7.25 on card terminal')));
+  assert.ok(nodes.some(node => node.textContent?.includes('$7.25 would remain. No cash has been recorded. Pay by card uses the full $10.50.')));
   const cash = find('register-split-cash');
   assert.equal(cash.value, '');
   find('register-split-check').value = '7.25';
@@ -73,6 +74,40 @@ test('previewing a cash/card balance never fills or submits a real check and cas
     { method: 'check', amountCents: 725, reference: '123' },
     { method: 'cash', amountCents: 400 },
   ] }]);
+});
+
+test('calculating a card balance never records cash or changes the payment amount', async t => {
+  const { nodes, find, sale } = checkout(t);
+  sale.total = 600;
+  const preview = find('register-card-calculator-cash');
+  preview.value = '2.00';
+  preview.dispatchEvent(new Event('input'));
+  assert.ok(nodes.some(node => node.textContent ===
+    'Estimate only. With $2.00 in cash, $4.00 would remain. No cash has been recorded. Pay by card uses the full $6.00.'));
+  assert.equal(find('register-cash-received').value, '');
+  assert.equal(find('register-split-cash').value, '');
+  assert.equal(sale.total, 600);
+  assert.deepEqual(sale.payments, []);
+  const cart = { id: crypto.randomUUID(), status: 'open', revision: 1, totalCents: sale.total };
+  const requests = [];
+  const register = { station: { id: 'front' }, stripeTerminal: { available: false } };
+  const controller = createRegisterCardPayments({
+    getSale: () => ({ cart, register, binding: 'clerk', screen: 'sale' }),
+    canStart: () => true,
+    onSending() {},
+    onCart() {},
+    api: async (path, body) => {
+      requests.push({ path, body });
+      return { cart: { ...cart, stripePayment: { id: crypto.randomUUID(), requestId: body.requestId, status: 'pending' } } };
+    },
+  });
+  await controller.capture().start('stripe');
+  assert.equal(requests.length, 0);
+  register.stripeTerminal.available = true;
+  await controller.capture().start('stripe');
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].path, '/api/register/carts/' + cart.id + '/stripe/start');
+  assert.equal(requests[0].body.expectedTotalCents, 600);
 });
 
 test('every tender checks waiting scans and uses the latest cart total', t => {

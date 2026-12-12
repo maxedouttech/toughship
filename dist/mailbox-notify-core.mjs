@@ -6,8 +6,8 @@
 const CARRIER_NAMES = { ups: 'UPS', fedex: 'FedEx', usps: 'USPS', dhl: 'DHL Express' };
 
 export function resolveAlertTier(ageDays = 0, explicit = 'auto') {
-  if (['arrival', 'reminder_7d', 'final_14d'].includes(explicit)) return explicit;
   const age = Number(ageDays) || 0;
+  if (explicit === 'arrival' || (explicit === 'reminder_7d' && age >= 7)) return explicit;
   if (age >= 14) return 'final_14d';
   if (age >= 7) return 'reminder_7d';
   return 'arrival';
@@ -34,14 +34,14 @@ export function buildPickupAlertMessage({
 
   if (tier === 'final_14d') {
     const subject = `Final Pickup Reminder: ${pkgPhrase} waiting at ${storeName}`;
-    const smsText = `Hi ${name}, final reminder: you have ${pkgPhrase}${via}${loc} waiting at ${storeName} for ${Math.max(14, Number(ageDays) || 14)}+ days. Please pick up soon with photo ID so we don't have to return to sender.${phoneNote}`;
-    const emailBody = `Hi ${name},\n\nThis is a final reminder that ${pkgPhrase}${via}${loc} has been held for pickup at ${storeName} for ${Math.max(14, Number(ageDays) || 14)} days.\n\nPlease stop by with a valid photo ID at your earliest convenience, or call us to arrange forwarding or an extension.${phoneNote}\n\nThank you,\n${storeName}`;
+    const smsText = `Hi ${name}, final reminder: you have ${pkgPhrase}${via}${loc} waiting at ${storeName} for ${ageDays} days. Please pick up soon with photo ID so we don't have to return to sender.${phoneNote}`;
+    const emailBody = `Hi ${name},\n\nThis is a final reminder that ${pkgPhrase}${via}${loc} has been held for pickup at ${storeName} for ${ageDays} days.\n\nPlease stop by with a valid photo ID at your earliest convenience, or call us to arrange forwarding or an extension.${phoneNote}\n\nThank you,\n${storeName}`;
     return { tier, subject, smsText, emailBody };
   }
 
   if (tier === 'reminder_7d') {
     const subject = `Friendly Reminder: ${pkgPhrase} waiting at ${storeName}`;
-    const smsText = `Hi ${name}, friendly reminder that ${pkgPhrase}${via}${loc} is still waiting for pickup at ${storeName} (${Math.max(7, Number(ageDays) || 7)} days). Please bring photo ID when you stop by.${phoneNote}`;
+    const smsText = `Hi ${name}, friendly reminder that ${pkgPhrase}${via}${loc} is still waiting for pickup at ${storeName} (${ageDays} days). Please bring photo ID when you stop by.${phoneNote}`;
     const emailBody = `Hi ${name},\n\nJust a quick reminder that ${pkgPhrase}${via}${loc} is ready and waiting for pickup at ${storeName}.\n\nPlease bring a valid photo ID when you visit.${phoneNote}\n\nBest regards,\n${storeName}`;
     return { tier, subject, smsText, emailBody };
   }

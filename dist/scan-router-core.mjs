@@ -1,4 +1,6 @@
 // ToughShip 3.0 Pure Barcode & Tracking Classifier (Global Scan-Anything Engine)
+import {normalizeCarrierBarcode} from './carrier-barcode-core.mjs';
+import {classifyReturnTracking} from './return-labels-core.mjs';
 
 function verifyGs1CheckDigit(digits) {
   if (!/^\d+$/.test(digits)) return false;
@@ -83,8 +85,13 @@ export function classifyBarcode(raw) {
   const parsed2d = parseCarrier2dBarcode(input);
   if (parsed2d) return parsed2d;
 
-  const compact = input.replace(/[\s-]+/g, '').toUpperCase();
-  const digitsOnly = input.replace(/\D/g, '');
+  const decoded = normalizeCarrierBarcode(raw);
+  if (decoded.format === 'fedex-fdx1d') {
+    return {kind: 'tracking', carrier: 'fedex', carrierName: 'FedEx', raw,
+      normalized: decoded.value, route: 'tracking', label: 'FedEx Tracking'};
+  }
+  const compact = decoded.aim ? decoded.value : input.replace(/[\s-]+/g, '').toUpperCase();
+  const digitsOnly = /^\d+$/.test(compact) ? compact : '';
 
   // 1. ToughShip Receipt reference (e.g. R-20261130-001, SS-1042)
   if (/^(?:R|SS|RCPT)-[A-Z0-9-]{4,28}$/i.test(input.trim())) {
@@ -163,7 +170,7 @@ export function classifyBarcode(raw) {
     };
   }
 
-  // 6. FedEx SmartPost / Ground 96... (20-22 digits) or Door Tag DT... or 34-digit barcode ending in 12/15
+  // 6. FedEx SmartPost / Ground 96... (20-22 digits) or Door Tag DT...
   if (/^96\d{18,20}$/.test(digitsOnly) || /^DT\d{12}$/.test(compact)) {
     return {
       kind: 'tracking',
@@ -176,16 +183,7 @@ export function classifyBarcode(raw) {
     };
   }
   if (/^\d{34}$/.test(digitsOnly)) {
-    const extracted = digitsOnly.slice(-12);
-    return {
-      kind: 'tracking',
-      carrier: 'fedex',
-      carrierName: 'FedEx',
-      raw: input,
-      normalized: extracted,
-      route: 'tracking',
-      label: 'FedEx 2D/Code-128 Tracking',
-    };
+    return {kind: 'unknown', raw: input, normalized: compact, route: 'find_anything', label: 'General Lookup'};
   }
   if (/^\d{15}$/.test(digitsOnly) || (/^\d{20}$/.test(digitsOnly) && !digitsOnly.startsWith('9'))) {
     return {
@@ -240,6 +238,7 @@ export function classifyBarcode(raw) {
   if (/^[A-Z0-9._-]{3,40}$/.test(compact)) {
     return {
       kind: 'retail',
+      sku: input,
       raw: input,
       normalized: compact,
       route: 'register_item',
@@ -254,4 +253,23 @@ export function classifyBarcode(raw) {
     route: 'find_anything',
     label: 'General Lookup',
   };
+}
+
+// Lookups never submit a cart line or a drop-off. A new search should also
+// find completed shipments, regardless of the previous Hub filters.
+export function scanDestination(info) {
+  if (!info.normalized) return null;
+  if (info.kind === 'mailbox') return {target: 'mailboxes', options: {tab: 'mailboxes', boxNumber: info.boxNumber}};
+  if (info.kind === 'receipt') return {target: 'register', options: {history: true, receiptNumber: info.normalized}};
+  if (info.kind === 'retail') return {target: 'register', options: {productLookup: info.sku || info.normalized}};
+  const options = {query: info.normalized, stageGroup: 'all', carrier: '', kind: ''};
+  // Hub can search more label formats than Returns accepts. Never hand a
+  // guessed substring to intake or decide between two possible carriers.
+  if (info.kind === 'tracking') {
+    const label = classifyReturnTracking(info.raw);
+    if (label.kind === 'tracking' && label.normalized === info.normalized) {
+      options.dropoff = {tracking: label.normalized, carrier: label.ambiguous ? '' : label.candidates[0]};
+    }
+  }
+  return {target: 'hub', options};
 }

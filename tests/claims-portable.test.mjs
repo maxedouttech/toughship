@@ -86,6 +86,32 @@ test('malformed authenticated claims cannot silently become an empty store or en
   assert.equal(await readFile(file,'utf8'),bytes);
 });
 
+test('the edit fingerprint rejects stale writes inside the queue even with a fixed clock',async()=>{
+  const store=await createClaimsStore({memory:true,now:()=>Date.UTC(2026,9,1)});
+  const created=await store.createClaim(input,{actor});
+  const opened=store.list().claims[0];
+  assert.equal(opened.editFingerprint,created.editFingerprint);
+  const first=store.updateClaim(created.id,{expectedFingerprint:opened.editFingerprint,status:'paid_to_store',
+    payoutReceivedCents:3499,customerReimbursedCents:2500},{actor});
+  const stale=store.updateClaim(created.id,{expectedFingerprint:opened.editFingerprint,status:'draft',
+    payoutReceivedCents:0,customerReimbursedCents:0,note:'From the old view'},{actor});
+  const saved=await first;
+  await assert.rejects(stale,{code:'CLAIMS_CHANGED',status:409});
+  assert.equal(saved.updatedAt,opened.updatedAt);
+  assert.notEqual(saved.editFingerprint,opened.editFingerprint);
+  assert.equal(store.list().claims[0].editFingerprint,saved.editFingerprint);
+  const next=await store.updateClaim(saved.id,{expectedFingerprint:saved.editFingerprint,note:'Reviewed latest'},{actor});
+  assert.equal(next.payoutReceivedCents,3499);
+  assert.equal(next.customerReimbursedCents,2500);
+  assert.equal(next.status,'paid_to_store');
+  assert.equal(next.history.length,3);
+  const snapshot=validateClaimsSnapshot(store.read());
+  assert.equal('editFingerprint' in snapshot.claims[0],false);
+  const replay=await store.createClaim({...input,requestId:created.requestId},{actor});
+  assert.equal(replay.editFingerprint,next.editFingerprint);
+  assert.deepEqual(store.read(),snapshot);
+});
+
 test('snapshot validation accepts rolled history and rejects corrupt identifiers, values, dates and events',async()=>{
   const claims=await createClaimsStore({memory:true});
   const created=await claims.createClaim(input,{actor});

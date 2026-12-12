@@ -147,6 +147,8 @@
 
   /* Visual Picker Card inside Add/Edit Item */
   .cv-picker-card {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
     margin: 18px 0;
     padding: 18px 20px;
     border-radius: 14px;
@@ -272,6 +274,23 @@
 
   .cv-upload-btn:hover {
     background: var(--ui-soft, #edf7f5);
+  }
+
+  .cv-upload-btn:focus-within,
+  .cv-color-chip:focus-visible,
+  .cv-icon-chip:focus-visible {
+    outline: 3px solid var(--ui-primary, #0f766e);
+    outline-offset: 3px;
+  }
+
+  .cv-text-btn[hidden] {
+    display: none;
+  }
+
+  #retail-inventory-dialog :is(.cv-color-chip,.cv-icon-chip)[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 2px currentColor;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .cv-upload-btn input[type="file"] {

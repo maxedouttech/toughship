@@ -64,6 +64,7 @@ export function initCounterShell300({
   openInventory,
   openClosingChecklist,
   openHelpGuide,
+  onShip,
   announce,
 } = {}) {
   if (document.getElementById('ss3-workspace-dock')) return null;
@@ -107,7 +108,8 @@ export function initCounterShell300({
     closeMoreMenu();
     if (id === 'ship') {
       closeOtherWorkspaces([]);
-      document.getElementById('package')?.scrollIntoView({block: 'start'});
+      if (onShip) onShip();
+      else document.getElementById('package')?.scrollIntoView({block: 'start'});
       syncActiveTab('ship');
       return;
     }

@@ -27,6 +27,12 @@
   #z-report-dialog .zr-sub { margin: 2px 0 0; font-size: 13px; color: var(--ui-muted); }
   #z-report-dialog .zr-actions { display: flex; align-items: center; gap: 8px; }
   #z-report-dialog .zr-actions button { white-space: nowrap; }
+  #z-report-dialog .zr-discard {
+    padding: 16px 22px; border-bottom: 1px solid var(--ui-border);
+    background: var(--ui-surface); color: var(--ui-text);
+  }
+  #z-report-dialog .zr-discard h3, #z-report-dialog .zr-discard p { margin: 0 0 10px; }
+  #z-report-dialog .zr-discard button { min-height: 44px; margin: 0 10px 4px 0; }
   #z-report-dialog .zr-count-hint { margin: 0 0 12px; font-size: 14px; color: var(--ui-muted); }
   #z-report-dialog .zr-paper-sel { min-height: 40px; margin: 0; font-size: 13px; width: auto; }
   #z-report-dialog .zr-workspace {

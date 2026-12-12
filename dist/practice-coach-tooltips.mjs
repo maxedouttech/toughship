@@ -404,6 +404,14 @@ export function initPracticeTooltips({ getProgress, isAllowed } = {}) {
       tip.hidden = true;
       return;
     }
+    // The shelf already shows the full instruction. Keep its action hint in
+    // the row so a floating tip cannot cover the barcode and lesson menus.
+    if (target.id === 'practice-lesson-open' && target.closest('.pl-actions')) {
+      if (target.nextElementSibling !== tip) target.after(tip);
+      tip.dataset.arrow = 'none';
+      tip.hidden = false;
+      return;
+    }
     if (tip.parentElement !== host) host.append(tip);
     tip.hidden = false;
 
@@ -449,9 +457,15 @@ export function initPracticeTooltips({ getProgress, isAllowed } = {}) {
     dismiss.type = 'button';
     dismiss.addEventListener('click', () => {
       dismissedId = hint.id;
+      const target = currentTarget;
       hide();
+      if (target?.id === 'practice-lesson-open') target.focus({preventScroll:true});
     });
     head.append(stepBadge, dismiss);
+    if (hint.target.id === 'practice-lesson-open') {
+      tip.append(head);
+      return;
+    }
 
     const title = el('strong', hint.title, 'pl-tip-title');
     const body = el('p', hint.body, 'pl-tip-body');

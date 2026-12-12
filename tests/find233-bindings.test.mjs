@@ -8,5 +8,8 @@ test('same-person reauthentication invalidates Find replies without depending on
  const signedInAgain={...state,staff:{current:{...state.staff.current,signInKey:'second-authentication'}}};
  assert.equal(initial.allowed,true);
  assert.notEqual(findViewer(signedInAgain,{},200).key,initial.key);
+ assert.notEqual(findViewer({...state,practice:{id:'training'}},{},200).key,initial.key);
+ assert.notEqual(findViewer({...state,staff:{...state.staff,permissions:['counter']}},{},200).key,initial.key);
+ assert.notEqual(findViewer({...state,station:{...state.station,authGeneration:2}},{},200).key,initial.key);
  assert.equal(findViewer({...state,staff:{current:{...state.staff.current,expiresAt:2000}}},{},200).key,initial.key);
 });

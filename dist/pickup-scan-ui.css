@@ -11,3 +11,9 @@
 #package-board-dialog :is(.pkg-scan-saved,.pkg-scan-recovery){display:grid;gap:12px;padding:20px;margin:16px 0;border:1px solid var(--pkg-line);border-left:4px solid var(--pkg-accent);border-radius:10px;background:var(--pkg-soft)}
 #package-board-dialog .pkg-scan-status{min-height:1.4em;margin:0;line-height:1.5}
 @media(max-width:640px){#package-board-dialog .pkg-scan-panel{padding:16px}#package-board-dialog .pkg-scan-boxes{grid-template-columns:1fr}}
+#package-board-dialog .pkg-scan-summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px}
+#package-board-dialog .pkg-scan-save-status{font-size:.9em;line-height:1.4;overflow-wrap:anywhere}
+#package-board-dialog .pkg-scan-boxes .pkg-button{justify-self:start;font-size:16px;min-height:44px}
+#package-board-dialog .pkg-scan-boxes li{align-content:start}
+#package-board-dialog .pkg-scan-status:empty{display:none}
+#package-board-dialog #pkg-scan-input[aria-invalid=true]{border:2px dashed var(--red,#a12e22)}

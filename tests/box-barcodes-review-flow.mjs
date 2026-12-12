@@ -1,0 +1,81 @@
+async page => {
+  const checks=[],errors=[],byId=id=>page.locator('#'+id);
+  const check=(ok,text)=>{if(!ok)throw Error(text);checks.push(text);};
+  page.setDefaultTimeout(8000);
+  const origin=new URL(page.url()).origin;
+  await page.context().route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():(errors.push('External request'),r.abort()));
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.setViewportSize({width:1366,height:950});
+  const item={id:'box',name:'Shipping carton',enabled:true,unitPriceCents:275};
+  const catalog={revision:37,items:[item]};
+  const small={id:'test-small',name:'Sample carton',barcode:'SMALL',length:12,width:9,height:6,unit:'IN'};
+  const paid={...small,id:'test-priced',barcode:'PAID',name:'Stock carton',length:15};
+  paid.packingItem={version:1,itemId:'box',quantity:1,boxChargeConfirmed:true};
+  paid.packingItemReview={version:1,itemId:'box',quantity:1,presetName:paid.name,barcode:paid.barcode,length:15,width:9,height:6,unit:'IN',approvedAt:10};
+  const charge={version:1,boxPresetId:paid.id,itemId:'box',quantity:1,catalogRevision:37,name:item.name,unitPriceCents:275};
+  await page.route(/\/api\/(session|unlock)$/,async route=>{
+    const response=await route.fetch(),data=await response.json();
+    data.counter={...data.counter,boxPresets:[small,paid]};
+    await route.fulfill({response,json:data});
+  });
+  await page.route('**/api/packing/catalog',r=>r.fulfill({json:catalog}));
+  await page.route('**/api/counter/presets/barcode?*',r=>{
+    const code=new URL(r.request().url()).searchParams.get('value');
+    return code==='SMALL'||code==='PAID'?r.fulfill({json:{preset:code==='SMALL'?small:{...paid,packingCharge:charge}}}):r.fulfill({status:404,json:{error:'Unknown box barcode.'}});
+  });
+  await page.reload();
+  await byId('staff-entry-person').selectOption({label:'Sample Alex'}).catch(async error=>{throw Error(error.message+' '+errors+' '+(await page.locator('body').innerText()).slice(0,300))});
+  await byId('staff-entry-pin').fill('246810');
+  await byId('staff-entry-submit').click();
+  await byId('staff-entry-dialog').waitFor({state:'hidden'});
+  for(const [id,value] of Object.entries({'counter-sender-name':'Sample Sender','counter-sender-phone':'2095550100','counter-sender-street':'5 Test Return Street','counter-sender-city':'Modesto','counter-sender-state':'CA','counter-sender-zip':'95354','counter-recipient-name':'Sample Recipient','counter-recipient-phone':'2025550199',destination:'10001',destinationStreet:'20 Test Delivery Street',destinationCity:'New York',destinationState:'NY'}))await byId(id).fill(value);
+  await byId('station-next').click();
+  const input=byId('box-1-barcode'),status=byId('box-1-barcode-status'),length=byId('length'),line=page.locator('#box-1 .box-packing-charge');
+  await input.waitFor();
+  await byId('weightOz').fill('6');
+  await page.evaluate(()=>{window.boxSubmits=0;document.getElementById('package-form').addEventListener('submit',()=>window.boxSubmits++);});
+  const scan=async value=>{await input.fill(value);await input.press('Enter');};
+  const selected=()=>input.evaluate(el=>el.selectionStart===0&&el.selectionEnd===el.value.length&&document.activeElement===el);
+  await scan('SMALL');
+  await page.waitForFunction(()=>document.getElementById('length').value==='12');
+  check(await selected(),'Successful scan selects the whole entry for the next scanner burst');
+  await page.keyboard.type('PAID');await page.keyboard.press('Enter');await line.waitFor();
+  check(await input.inputValue()==='PAID'&&await length.inputValue()==='15'&&(await line.innerText()).includes('$2.75'),'Second scan replaces the first code and charges the linked carton once');
+  await input.evaluate(el=>el.closest('.box-barcode-scan').scrollIntoView({block:'center'}));
+  await page.screenshot({path:'output/playwright/box-barcodes-review.png',animations:'disabled'});
+  async function delayed(action,field=input){
+    let enter,release;
+    const started=new Promise(done=>enter=done),held=new Promise(done=>release=done);
+    await page.route('**/api/packing/catalog',async r=>{enter();await held;await r.fulfill({json:catalog});},{times:1});
+    const arrived=page.waitForResponse('**/api/packing/catalog');
+    try{await field.fill('PAID');await field.press('Enter');await started;await action();}finally{release();}
+    await (await arrived).finished();
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  }
+  await delayed(()=>line.getByRole('button',{name:'Remove box charge'}).click());
+  check(await line.isHidden()&&(await status.innerText()).includes('removed')&&await input.evaluate(el=>document.activeElement===el),'Removing a charge cancels a pending re-scan and restores focus');
+  await delayed(()=>length.fill('17'));
+  check(await length.inputValue()==='17'&&await line.isHidden()&&(await status.innerText()).includes('Measurements changed'),'Edits during the price read remain intact and end the loading message');
+  await delayed(()=>input.press('Escape'));
+  check(await input.inputValue()===''&&await line.isHidden()&&await length.inputValue()==='17','Escape cancels a pending scan without applying a size or price');
+  await scan('UNKNOWN');await page.locator('#box-1-barcode[aria-invalid=true]').waitFor();
+  check(await selected()&&await length.inputValue()==='17','Invalid scans preserve the package and select the code for retry');
+  await scan('PAID');await line.waitFor();
+  await page.locator('.fast-box-shortcut[data-preset-id="test-small"]').click();
+  check(await line.isHidden()&&await input.inputValue()===''&&await status.innerText()===''&&await length.inputValue()==='12','The saved box picker clears conflicting barcode and charge');
+  check(await byId('weightOz').inputValue()==='6'&&await page.evaluate(()=>window.boxSubmits===0),'Scanner keys preserve weight without submitting the shipment');
+  await byId('add-same-size-box').click();
+  const second=byId('box-2-barcode');
+  await delayed(()=>byId('box-2').getByRole('button',{name:'Use Box 1 size'}).click(),second);
+  check(await second.inputValue()===''&&await byId('box-2-length').inputValue()==='12'&&await byId('box-2').locator('.box-packing-charge').isHidden(),'A size-only copy cancels the other lookup even when the measurements are identical');
+  await byId('fast-more-summary').click();await byId('settings-button').click();
+  await byId('unlock-pin').fill('824691');await byId('unlock-pin').press('Enter');
+  await byId('settings-search').fill('Saved box sizes');
+  await page.locator('[data-settings-task="box-sizes"]').click();
+  const row=page.locator('.saved-box-row').filter({hasText:small.name});
+  const edit=row.getByRole('button',{name:'Edit barcode',exact:true});
+  await edit.click();await row.locator('.box-barcode-edit input').press('Escape');
+  check(await edit.evaluate(el=>el===document.activeElement)&&await row.getByText('Set box charge').isVisible()&&await row.getByText('Map carrier packaging').isVisible(),'Cancel returns focus and restores all setup actions');
+  check(!errors.length,'No external calls or uncaught errors: '+errors.join(', '));
+  return checks;
+}

@@ -2,6 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {pickupAlertPage, pickupEmailStatus} from '../dist/mailbox-notify-ui.mjs';
 import {buildShipmentHub} from '../lib/shipment-hub.mjs';
+import {buildPickupAlertMessage} from '../dist/mailbox-notify-core.mjs';
+
+test('manual pickup templates cannot inflate a package age or give premature final notices', () => {
+  for (const [ageDays, template, tier] of [
+    [0, 'reminder_7d', 'arrival'], [1, 'final_14d', 'arrival'], [6, 'final_14d', 'arrival'],
+    [7, 'final_14d', 'reminder_7d'], [13, 'final_14d', 'reminder_7d'],
+    [14, 'final_14d', 'final_14d'], [19, 'reminder_7d', 'reminder_7d'],
+  ]) {
+    const message = buildPickupAlertMessage({ageDays, template});
+    assert.equal(message.tier, tier);
+    if (tier === 'arrival') assert.doesNotMatch(message.smsText + message.emailBody, /days|final reminder/i);
+    if (tier !== 'arrival') assert.ok(message.smsText.includes(ageDays + ' days'));
+  }
+});
 
 const hold = {stageGroup: 'customer_pickup', inStore: true, customerName: 'Synthetic customer', packageCount: 1};
 const dashboard = {settings: {connected: true, sendingEnabled: true}};

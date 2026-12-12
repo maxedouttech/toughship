@@ -72,6 +72,16 @@
     border: 1px solid var(--ui-border, #dbe3ea);
     background: var(--ui-bg, #f8fafc);
   }
+  #kiosk-queue-dialog .kq-row > div { min-width: 0; }
+  #kiosk-queue-dialog .kq-question { flex-basis: 100%; }
+  #kiosk-queue-dialog button.kq-remove {
+    border-inline-start: 4px solid #c64d3d !important;
+  }
+  #kiosk-queue-dialog button[aria-disabled=true] { cursor: progress; opacity: .68; }
+  #kiosk-queue-dialog button:focus-visible {
+    outline: 3px solid var(--ui-text, #0f292e);
+    outline-offset: 2px;
+  }
   #kiosk-queue-dialog .kq-ticket {
     display: inline-block;
     padding: 3px 9px;

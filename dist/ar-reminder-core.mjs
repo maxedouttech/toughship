@@ -57,6 +57,15 @@ export function buildArReminderNotice({business={},invoice={},today=''}={}){
     storeName,
   ];
   const body=bodyLines.join('\n');
+  const rows=[
+    ['Invoice number',invoice.number],
+    ['Issued date',invoice.issuedDate||'—'],
+    ...(dueDate?[['Due date',dueDate]]:[]),
+    ['Invoice total',money(invoice.totalCents)],
+    ['Amount paid',money(invoice.paidCents||0)],
+    ['Remaining balance due',balance],
+  ];
+  const instructions=`Please visit our counter or reach out to ${storeName}${contactBits?` at ${contactBits}`:''} to settle this balance.`;
 
   const html=`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(subject)}</title>
@@ -77,17 +86,12 @@ td:last-child{text-align:right;font-weight:700}
 <p>Hello ${escapeHtml(customerName)},</p>
 <p>${escapeHtml(lead)}</p>
 <table>
-<tr><td>Invoice number</td><td>${escapeHtml(invoice.number)}</td></tr>
-<tr><td>Issued date</td><td>${escapeHtml(invoice.issuedDate||'—')}</td></tr>
-${dueDate?`<tr><td>Due date</td><td>${escapeHtml(dueDate)}</td></tr>`:''}
-<tr><td>Invoice total</td><td>${escapeHtml(money(invoice.totalCents))}</td></tr>
-<tr><td>Amount paid</td><td>${escapeHtml(money(invoice.paidCents||0))}</td></tr>
-<tr class="total"><td>Remaining balance due</td><td>${escapeHtml(balance)}</td></tr>
+${rows.map(([label,value],index)=>`<tr${index===rows.length-1?' class="total"':''}><td>${label}</td><td>${escapeHtml(value)}</td></tr>`).join('\n')}
 </table>
-<p>Please visit our counter or reach out to ${escapeHtml(storeName)}${contactBits?` at ${escapeHtml(contactBits)}`:''} to settle this balance.</p>
+<p>${escapeHtml(instructions)}</p>
 <p>Thank you for your business,<br><strong>${escapeHtml(storeName)}</strong></p>
 <p class="foot">This printed notice reflects local saved register records as of ${escapeHtml(asOf)}. No automated message was sent.</p>
 </body></html>`;
 
-  return {tier,heading,daysPastDue,subject,body,html};
+  return {tier,heading,daysPastDue,subject,body,html,print:{storeName,contactBits,asOf,customerName,lead,rows,instructions}};
 }

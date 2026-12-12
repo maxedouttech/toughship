@@ -1,7 +1,7 @@
 // ToughShip 3.5 Guided End-of-Day Store Closing Checklist UI
 import {icon} from './counter-icons.mjs';
 import {privateViewCurrent, privateViewIdentity} from './private-view-scope.mjs';
-import {evaluateClosingChecklist} from './closing-checklist-core.mjs';
+import {closingScope, evaluateClosingChecklist} from './closing-checklist-core.mjs';
 
 const el = (tag, text, cls) => {
   const n = document.createElement(tag);
@@ -10,25 +10,23 @@ const el = (tag, text, cls) => {
   return n;
 };
 
-const STORAGE_PREFIX = 'shipsimple-closing-checks-';
-function todayKey() {
-  const d = new Date();
-  return `${STORAGE_PREFIX}${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-function readCheckedIds() {
+// Manual checks belong to one register and store day. Old date-only keys
+// cannot identify which register, mode or time zone the clerk worked in.
+function readCheckedIds({key, day}) {
   try {
-    const raw = JSON.parse(localStorage.getItem(todayKey()) || '[]');
-    return Array.isArray(raw) ? raw.filter(v => typeof v === 'string') : [];
+    const saved = key && JSON.parse(localStorage.getItem(key));
+    return saved?.day === day && Array.isArray(saved.ids) ? saved.ids : [];
   } catch {
     return [];
   }
 }
 
-function saveCheckedIds(ids) {
+function saveCheckedIds({key, day}, ids) {
+  if (!key) return false;
   try {
-    localStorage.setItem(todayKey(), JSON.stringify([...new Set(ids)]));
-  } catch { /* ignore */ }
+    localStorage.setItem(key, JSON.stringify({day, ids}));
+    return true;
+  } catch { return false; }
 }
 
 // Keep only the totals needed by the checklist. The package board summary covers
@@ -57,7 +55,7 @@ export async function loadClosingSnapshot(api) {
     tillOpen: typeof register?.till?.open === 'boolean' ? register.till.open : null,
     packageSummary: board?.summary ?? null,
     incompleteShipmentHistory: board?.incompleteShipmentHistory === true,
-    backupConfigured: Boolean(backup?.configured || backup?.folder || backup?.latest),
+    backupConfigured: backup?.configured ?? Boolean(backup?.folder || backup?.latest),
     lastBackupAt: typeof timestamp === 'string' ? Date.parse(timestamp) : timestamp,
   };
 }
@@ -83,7 +81,7 @@ export function initClosingChecklistUI({
   const title = el('h2', 'Close the Store — End-of-Day Checklist');
   title.id = 'cc-title';
   title.prepend(icon('clock', 24));
-  const subtitle = el('p', 'Work down these 5 quick checks at closing time so nothing is missed.', 'cc-sub');
+  const subtitle = el('p', '', 'cc-sub');
   titleWrap.append(title, subtitle);
 
   const headActions = el('div', undefined, 'cc-head-actions');
@@ -111,16 +109,57 @@ export function initClosingChecklistUI({
   progressTrack.append(progressFill);
   progressCard.append(progressText, progressTrack);
 
+  const saveWarning = el('p', '', 'cc-warning');
+  saveWarning.setAttribute('role', 'alert');
+  saveWarning.hidden = true;
   const list = el('div', undefined, 'cc-list');
   const printFooter = el('section', undefined, 'cc-print-signoff');
-  body.append(progressCard, list, printFooter);
+  body.append(progressCard, saveWarning, list, printFooter);
   dialog.append(head, body);
   document.body.append(dialog);
 
   let latestSnapshot;
   let refreshVersion = 0;
+  let identity, scope, checkedIds = [], timer;
+  const state = () => getContext()?.state;
+
+  function clearView() {
+    clearTimeout(timer);
+    refreshVersion++;
+    latestSnapshot = scope = identity = null;
+    checkedIds = [];
+    list.replaceChildren();
+    printFooter.replaceChildren();
+    subtitle.textContent = progressText.textContent = '';
+    saveWarning.hidden = true;
+    progressFill.style.width = '0%';
+    progressCard.classList.remove('is-complete');
+    printBtn.disabled = true;
+  }
+
+  function current() {
+    if (!dialog.open) return false;
+    if (document.body.dataset.hubOffline === 'true' || document.body.dataset.staffEntryRequired === 'true' ||
+        !privateViewCurrent(state(), identity)) {
+      clearView();
+      dialog.close();
+      return false;
+    }
+    const next = closingScope(state());
+    if (next.day !== scope.day || next.timeZone !== scope.timeZone || next.key !== scope.key) {
+      void refreshLive();
+      return false;
+    }
+    return true;
+  }
+
+  function watchDay() {
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (current()) watchDay(); }, 60000);
+  }
 
   function runAction(actionId) {
+    if (!current()) return;
     dialog.close();
     if (actionId === 'open-pickups') openCarrierPickup('pickups');
     else if (actionId === 'open-labels') openCarrierPickup('unconfirmed');
@@ -131,11 +170,22 @@ export function initClosingChecklistUI({
     else if (actionId === 'open-backups') openBackups?.();
   }
 
+  function recordCheck(id, checked) {
+    if (saveWarning.hidden) checkedIds = readCheckedIds(scope);
+    checkedIds = checkedIds.filter(value => value !== id);
+    if (checked) checkedIds.push(id);
+    saveWarning.hidden = saveCheckedIds(scope, checkedIds);
+    saveWarning.textContent = saveWarning.hidden ? '' : 'Manual checks are only available while this checklist is open.';
+  }
+
   function render() {
-    const checkedIds = readCheckedIds();
+    const active = document.activeElement;
+    const activeStep = list.contains(active) && active.closest('.cc-step');
+    const activeIndex = activeStep && [...activeStep.querySelectorAll('button,input')].indexOf(active);
     const evaluation = evaluateClosingChecklist({
       ...latestSnapshot,
       nowMs: Date.now(),
+      timeZone: scope.timeZone,
       checkedManualIds: checkedIds,
     });
 
@@ -177,18 +227,22 @@ export function initClosingChecklistUI({
         const cb = document.createElement('input');
         cb.type = 'checkbox';
         cb.checked = isChecked;
+        cb.setAttribute('aria-label', (isChecked ? 'Confirmed' : 'Confirm manually') + ' — ' + step.title);
         cb.addEventListener('change', () => {
-          const next = readCheckedIds().filter(id => id !== step.id);
-          if (cb.checked) next.push(step.id);
-          saveCheckedIds(next);
+          if (!current() || !cb.isConnected) return;
+          recordCheck(step.id, cb.checked);
           render();
         });
-        checkLabel.append(cb, el('span', isChecked ? 'Done tonight' : 'Mark done'));
+        checkLabel.append(cb, el('span', isChecked ? 'Confirmed' : 'Confirm manually'));
         right.append(checkLabel);
       }
 
       card.append(left, right);
       list.append(card);
+    }
+    if (activeStep) {
+      const card = list.querySelector('[data-step-id="' + activeStep.dataset.stepId + '"]');
+      card?.querySelectorAll('button,input')[activeIndex]?.focus({preventScroll: true});
     }
 
     const ctx = getContext?.()?.state || {};
@@ -197,14 +251,25 @@ export function initClosingChecklistUI({
     printFooter.replaceChildren();
     printFooter.append(
       el('h3', `${storeName} — End-of-Day Closing Sign-Off`),
-      el('p', `Date: ${new Date().toLocaleDateString()} · Prepared by: ${staffName} · Ready: ${evaluation.readyCount}/${evaluation.totalCount}`),
+      el('p', `${scope.day} · ${scope.stationName} · Prepared by: ${staffName} · Ready: ${evaluation.readyCount}/${evaluation.totalCount}`),
       el('div', 'Closing Clerk Signature: ____________________________   Manager Verification: ____________________________   Time: __________', 'cc-sig-line'),
     );
   }
 
   async function refreshLive() {
+    if (!dialog.open) return;
     const version = ++refreshVersion;
-    const identity = privateViewIdentity(getContext()?.state);
+    identity = privateViewIdentity(state());
+    const nextScope = closingScope(state());
+    if (!scope || scope.key !== nextScope.key || scope.day !== nextScope.day || saveWarning.hidden) {
+      checkedIds = readCheckedIds(nextScope);
+      saveWarning.hidden = true;
+    }
+    scope = nextScope;
+    if (!current()) return;
+    watchDay();
+    subtitle.textContent = `${scope.stationName} · ${scope.day} · ${scope.timeZone}`;
+    latestSnapshot = null;
     printBtn.disabled = true;
     refreshBtn.disabled = true;
     list.replaceChildren();
@@ -214,27 +279,29 @@ export function initClosingChecklistUI({
     progressText.textContent = 'Checking packages, sales, cash drawer and backup…';
 
     const next = await loadClosingSnapshot(api);
-    if (version !== refreshVersion || !dialog.open) return;
+    if (version !== refreshVersion || !current()) return;
     refreshBtn.disabled = false;
-    if (!privateViewCurrent(getContext()?.state, identity)) {
-      progressText.textContent = 'Sign-in changed. Refresh Status to check this register again.';
-      return;
-    }
     latestSnapshot = next;
+    // An observed open shift invalidates a prior offline confirmation for this day.
+    if (next.tillOpen === true && checkedIds.includes('cash_drawer')) recordCheck('cash_drawer', false);
     render();
     printBtn.disabled = false;
   }
 
-  refreshBtn.addEventListener('click', () => void refreshLive());
+  dialog.addEventListener('close', () => { if (!dialog.open) clearView(); });
+  window.addEventListener('storage', event => {
+    if (!scope?.key || (event.key !== null && event.key !== scope.key) || !saveWarning.hidden || !current()) return;
+    checkedIds = readCheckedIds(scope);
+    if (latestSnapshot) render();
+  });
+  for (const event of ['shipsimple:manager', 'shipsimple:state', 'shipsimple:staff', 'shipsimple:staff-entry']) {
+    document.addEventListener(event, () => { if (dialog.open) current(); });
+  }
+  refreshBtn.addEventListener('click', () => { if (current()) void refreshLive(); });
   printBtn.addEventListener('click', () => {
+    if (!current() || !latestSnapshot || printBtn.disabled) return;
     document.body.classList.add('ss-printing-closing-sheet');
-    const cleanup = () => {
-      document.body.classList.remove('ss-printing-closing-sheet');
-      window.removeEventListener('afterprint', cleanup);
-    };
-    window.addEventListener('afterprint', cleanup);
-    window.print();
-    setTimeout(cleanup, 1500);
+    try { window.print(); } finally { document.body.classList.remove('ss-printing-closing-sheet'); }
   });
 
   async function open() {

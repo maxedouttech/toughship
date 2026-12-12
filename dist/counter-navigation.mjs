@@ -3,6 +3,7 @@ import { initDialogHistory } from './dialog-history-ui.mjs';
 import { initCounterShell300 } from './counter-shell-300.mjs';
 import { initScanRouter } from './scan-router-ui.mjs';
 import { initEasyModeUI } from './easy-mode-ui.mjs';
+import { staffNavigationAllows } from './staff-policy-core.mjs';
 
 // Back must use the same entry points as the dock and Quick Jump. Some older
 // windows have two IDs in saved navigation trails.
@@ -89,6 +90,7 @@ export function counterModeActions({ kiosk, easyMode, shell }) {
 }
 
 export function initCounterNavigation({
+  shipmentGuide,
   api,
   getContext,
   announce,
@@ -99,7 +101,10 @@ export function initCounterNavigation({
 }) {
   const openDropoffs = () => {
     const target = document.getElementById('station-returns') || document.getElementById('station-dropoffs');
-    target?.click();
+    if (!staffNavigationAllows(getContext()?.state?.staff, 'counter') ||
+        !target || target.disabled || target.dataset.staffHidden === 'true') return false;
+    target.click();
+    return true;
   };
   const { openRegister, openShipmentHub, openMailboxes, openShreddingScale, openClosingChecklist } = actions;
   const scanner = initScanRouter({
@@ -108,12 +113,11 @@ export function initCounterNavigation({
     openShipmentHub,
     openRegister,
     openMailboxes,
-    openDropoffs,
     applyBoxPreset,
     announce,
   });
   const easyMode = initEasyModeUI({
-    openShip: () => document.getElementById('station-new-shipment')?.click(),
+    shipmentGuide,
     openDropoffs,
     openRegister,
     openMailboxes,
@@ -130,12 +134,14 @@ export function initCounterNavigation({
     openScanBar,
     openKioskQueue: () => kiosk?.open(),
     openHelpGuide: () => easyMode?.openHowDoI(),
+    onShip: () => easyMode?.focusShipment(),
     announce,
   });
   const storeTrial = startStoreTrial();
   const commands = {
     ...actions,
     ...counterModeActions({ kiosk, easyMode, shell }),
+    openDropoffs,
     openScanBar,
     openStoreTrial: () => storeTrial?.open(),
   };

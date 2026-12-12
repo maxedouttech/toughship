@@ -47,25 +47,207 @@ export function initStocktake({api,getContext,refreshContext=async()=>{}}){
  async function continueCount(s,{localEditor}={}){if(s.status!=='counting'){const n=seq;const result=await client.read('/'+s.id+'/review');if(fresh(n)){if(result.receipt)completed({receipt:result.receipt,session:s});else{body.replaceChildren(banner('Discarded stock count','This count was kept as history. It did not change inventory.'),btn('Back to your counts',()=>run(list)));}}return;}
   await client.claim(s);if(s.pendingPost)return showReview();await showCount({localEditor});
  }
- async function selectItem(itemId,{restore,clear=false}={}){if(!clear&&selected&&quantityInput?.value!==''&&!restore){say('Save the current count first, or choose Clear typed quantity before changing items.',true);quantityInput.focus();return;}
-  const n=seq,s=client.current().session,proof=await client.read('/'+s.id+'/item/'+itemId);if(!fresh(n))return;selected={...proof,stockFingerprint:restore?.stockFingerprint||proof.stockFingerprint};quantityInput.value=restore?.quantityText||'';const selectedPanel=body.querySelector('#st-selected-panel');selectedPanel.hidden=false;body.querySelector('#st-selected-name').textContent=proof.name;body.querySelector('#st-selected-code').textContent=proof.barcode?'Barcode '+proof.barcode:'No barcode saved';body.querySelector('#st-selected-stock').textContent=s.blind?'Enter the number of individual units physically here.':`Saved stock: ${proof.stockQuantity} individual units. Enter what you physically counted.`;if(restore&&restore.stockFingerprint!==proof.stockFingerprint)say('This item changed since that quantity was typed. Choose Count again and physically recount it before saving.',true);quantityInput.focus();quantityInput.select();
+ function barcodeLabel(item) {
+  return item.barcode ? 'Barcode ' + item.barcode : 'No barcode saved';
  }
- async function search(){if(!searchInput||!client.current().session)return;const own=++searchSeq,n=seq,s=client.current().session,query=searchInput.value.trim();const found=await client.read('/'+s.id+'/items?q='+encodeURIComponent(query));if(!fresh(n)||own!==searchSeq)return;searchResults.replaceChildren();
-  if(found.matchedItemId&&query){await selectItem(found.matchedItemId);return;}
-  for(const item of found.items)searchResults.append(btn(item.name,()=>run(()=>selectItem(item.id)),{id:'st-find-'+item.id}));if(!found.items.length)searchResults.append(el('p','No matching stocked item. Check the barcode or type part of its name.','st-help'));
+ function countedLabel(count) {
+  return count+' product'+(count===1?'':'s')+' counted';
+ }
+ function needsQuantityAction(){
+  if (!selected || quantityInput.value === '') return false;
+  say('Save the current count first, or choose Clear typed quantity before changing items.',true);
+  quantityInput.focus();
+  return true;
+ }
+ let quantityVersion=0;
+ async function clearSavedQuantity(){
+  const n=seq,s=client.current().session,previous=editor(),version=quantityVersion;
+  clearTimeout(timer);
+  // Leave the input editable. The reply clears only the typing that initiated
+  // this request, even if a second edit happens to have the same digits.
+  await client.mutate('editor',{editor:null});
+  if(!fresh(n))return false;
+  editorSaved=editorKey(null);
+  forgetMatching(s.id,previous);
+  if(version!==quantityVersion||editorKey(previous)!==editorKey(editor())){
+   schedule();
+   quantityInput?.focus();
+   return false;
+  }
+  return true;
+ }
+ function hideSelection(){
+  selected=null;
+  quantityInput.value='';
+  body.querySelector('#st-selected-panel').hidden=true;
+ }
+ async function selectItem(itemId,{restore,recount=false,lookupCurrent=()=>true}={}){
+  // Review restores the saved editor before selecting a row. Only the explicit
+  // recount of that very item may replace what is still typed there.
+  if (!restore && !(recount && selected?.itemId === itemId) && needsQuantityAction()) return;
+  const n=seq,s=client.current().session,previous=editor();
+  const unchanged=()=>{
+   if(!fresh(n)||!lookupCurrent())return false;
+   if(editorKey(previous)===editorKey(editor()))return true;
+   say('Your quantity changed while the item loaded. Save it or clear it before changing items.',true);
+   quantityInput?.focus();
+   return false;
+  };
+  const proof=await client.read('/'+s.id+'/item/'+itemId);
+  if(!unchanged())return;
+  if(!restore&&previous&&previous.itemId!==itemId){
+   // Backspace can leave the saved quantity in place until the next autosave.
+   // Retire that editor before a timer or Save count can write the next item.
+   clearTimeout(timer);
+   if(s.editor?.itemId===previous.itemId){
+    if(!await clearSavedQuantity())return;
+   }else forgetMatching(s.id,previous);
+   if(!unchanged())return;
+   say('');
+  }
+  selected={...proof,stockFingerprint:restore?.stockFingerprint||proof.stockFingerprint};
+  quantityInput.value=restore?.quantityText||'';
+  searchInput.value='';
+  searchResults.replaceChildren();
+  const selectedPanel=body.querySelector('#st-selected-panel');
+  selectedPanel.hidden=false;
+  body.querySelector('#st-selected-name').textContent=proof.name;
+  body.querySelector('#st-selected-code').textContent=barcodeLabel(proof);
+  body.querySelector('#st-selected-stock').textContent=s.blind
+   ? 'Enter the number of individual units physically here.'
+   : `Saved stock: ${proof.stockQuantity} individual units. Enter what you physically counted.`;
+  const counted=s.rows.find(row=>row.itemId===itemId);
+  const notice=body.querySelector('#st-replacement');
+  notice.hidden=!counted;
+  notice.textContent=counted
+   ? `Already counted: ${counted.quantity} ${counted.quantity===1?'unit':'units'}. Enter the full new total to replace that count.`
+   : '';
+  body.querySelector('#st-save-count span').textContent=counted?'Replace count & scan next':'Save count & scan next';
+  if(restore&&restore.stockFingerprint!==proof.stockFingerprint)
+   say('This item changed since that quantity was typed. Choose Count again and physically recount it before saving.',true);
+  else say('Enter the physical quantity, then press Enter to save and scan the next item.');
+  quantityInput.focus();
+  quantityInput.select();
+ }
+
+ // A scanner can submit the next barcode while either lookup is still in flight.
+ // Only a submitted query may select an item. Edits alone retire the old results.
+ let activeSearch;
+ function editSearch(){
+  searchSeq++;
+  if(activeSearch?.input===searchInput)activeSearch.again=false;
+  searchResults.replaceChildren(el('p','Press Enter or choose Find item to search.','st-help'));
+  if(!selected||quantityInput.value!=='')return;
+  const {session:s,busy:saving,pending}=client.current();
+  if(!s||s.editor||saving||pending)return;
+  clearTimeout(timer);
+  forgetMatching(s.id,editor());
+  editorSaved=editorKey(null);
+  hideSelection();
+ }
+ async function search(chosenId){
+  if(!searchInput||needsQuantityAction())return;
+  const n=seq,input=searchInput,s=client.current().session;
+  if(!s)return;
+  const task={input};
+  activeSearch=task;
+  try{
+   do {
+    const choice=chosenId;
+    chosenId=null;
+    task.again=false;
+    task.version=++searchSeq;
+    const query=input.value.trim();
+    const version=task.version;
+    const current=()=>fresh(n)&&input===searchInput&&version===searchSeq;
+    if(selected&&client.current().session?.editor?.itemId===selected.itemId){
+     // The previous quantity was erased. A failed search must not leave that
+     // product active or let an old autosave reinstate its empty editor.
+     if(needsQuantityAction()||!await clearSavedQuantity())return;
+     hideSelection();
+     if(!current())continue;
+    }
+    say('Scan a barcode or choose a matching item.');
+    if(choice){
+     await selectItem(choice,{lookupCurrent:current});
+     continue;
+    }
+    searchResults.replaceChildren(el('p','Finding items…','st-help'));
+    let found;
+    try{found=await client.read('/'+s.id+'/items?q='+encodeURIComponent(query));}
+    catch(error){
+     if(!current())continue;
+     searchResults.replaceChildren();
+     throw error;
+    }
+    if(!current())continue;
+    searchResults.replaceChildren();
+    if(found.matchedItemId&&query){
+     await selectItem(found.matchedItemId,{lookupCurrent:current});
+     continue;
+    }
+    const rows=new Set(s.rows.map(row=>row.itemId));
+    if(found.total>found.items.length)searchResults.append(el('p',
+     `Showing ${found.items.length} of ${found.total} items. Type more of the name or scan a barcode.`,'st-help'));
+    for(const item of found.items){
+     const choose=btn(item.name,()=>run(()=>search(item.id)),{id:'st-find-'+item.id});
+     choose.append(el('span',barcodeLabel(item),'st-help st-barcode'));
+     if(rows.has(item.id))choose.append(el('span','Already counted','st-counted'));
+     searchResults.append(choose);
+    }
+    if(!found.items.length)searchResults.append(el('p','No matching stocked item. Check the barcode or type part of its name.','st-help'));
+   } while(task.again&&fresh(n)&&input===searchInput);
+  }finally{if(activeSearch===task)activeSearch=null;}
+ }
+
+ function searchForm(entry){
+  const find=field('Barcode or item name','st-search');
+  searchInput=find.input;
+  searchInput.maxLength=100;
+  searchInput.placeholder='Scan a barcode, or type a name';
+  const form=el('form',undefined,'st-find-form'),searchButton=btn('Find item',()=>{});
+  searchButton.type='submit';
+  form.append(find.wrap,searchButton);
+  searchInput.addEventListener('input',editSearch);
+  searchInput.addEventListener('keydown',event=>{
+   if(event.key!=='Enter'||event.isComposing||activeSearch?.input!==event.target)return;
+   event.preventDefault();
+   activeSearch.again=activeSearch.version!==searchSeq;
+  });
+  form.addEventListener('submit',event=>{event.preventDefault();run(search);});
+  searchResults=el('div',undefined,'st-find-results');
+  searchResults.id='st-search-results';
+  searchResults.setAttribute('aria-live','polite');
+  entry.append(form,searchResults);
  }
  async function showCount({localEditor}={}){const s=client.current().session;if(!s)return list();if(s.status!=='counting')return continueCount(s);screen='count';review=null;recovery.replaceChildren();body.replaceChildren();selected=null;quantityInput=null;
-  const progress=el('div',`${s.countedItems} products counted${s.blind?' · Saved quantities hidden':''}`,'st-progress');progress.id='st-progress';const actions=el('div',undefined,'st-actions');actions.append(btn('Review counts',()=>run(async()=>{await flush();await showReview();}),{id:'st-review',primary:true,picture:'check'}),btn('Your saved counts',()=>run(async()=>{await flush();await list();}),{id:'st-list'}));body.append(progress,actions);
-  const layout=el('div',undefined,'st-layout'),entry=el('section',undefined,'st-panel'),counted=el('section',undefined,'st-panel');entry.append(el('h3','Scan or find the next item'));const find=field('Barcode or item name','st-search');searchInput=find.input;searchInput.maxLength=100;searchInput.placeholder='Scan a barcode, or type a name';const form=el('form'),searchButton=btn('Find item',()=>{});searchButton.type='submit';form.append(find.wrap,searchButton);form.addEventListener('submit',event=>{event.preventDefault();run(search);});entry.append(form);searchResults=el('div',undefined,'st-find-results');searchResults.id='st-search-results';entry.append(searchResults);
-  const panel=el('form',undefined,'st-panel');panel.id='st-selected-panel';panel.hidden=true;const name=el('p',undefined,'st-selected');name.id='st-selected-name';const code=el('p',undefined,'st-help');code.id='st-selected-code';const stock=el('p',undefined,'st-help');stock.id='st-selected-stock';const amount=field('How many individual units are here?','st-quantity');amount.wrap.classList.add('st-quantity');quantityInput=amount.input;quantityInput.inputMode='numeric';quantityInput.pattern='[0-9]+';quantityInput.maxLength=7;quantityInput.addEventListener('input',schedule);const save=btn('Save count & scan next',()=>{},{id:'st-save-count',primary:true,picture:'check'});save.type='submit';panel.append(name,code,stock,amount.wrap,save,btn('Clear typed quantity',()=>run(async()=>{const s=client.current().session,data=editor();quantityInput.value='';await client.mutate('editor',{editor:null});forgetMatching(s.id,data);editorSaved=editorKey(null);selected=null;panel.hidden=true;searchInput.focus();}),{id:'st-clear-typed'}),btn('Count this item again',()=>run(async()=>{const id=selected.itemId;await selectItem(id,{clear:true});schedule();}),{id:'st-recount-selected'}));
-  panel.addEventListener('submit',event=>{event.preventDefault();run(async()=>{clearTimeout(timer);const data=editor();if(!data||!/^\d{1,7}$/.test(data.quantityText)||Number(data.quantityText)>1000000)throw Error('Enter the whole number of individual units you counted, from 0 to 1,000,000.');remember();const n=seq,result=await client.mutate('count',{itemId:data.itemId,quantity:Number(data.quantityText),stockFingerprint:data.stockFingerprint});if(!fresh(n))return;forgetMatching(result.id,data);const newer=editor();if(editorKey(newer)!==editorKey(data)){editorSaved=editorKey(null);say('Count saved. The newer typed quantity still needs Save count.');schedule();return;}editorSaved=editorKey(null);await showCount();say(`${result.countedItems} products counted. Scan the next item.`);});});entry.append(panel);counted.append(el('h3','Counted in this session'));const rows=el('div',undefined,'st-list');rows.id='st-counted-list';
-  for(const row of [...s.rows].reverse()){const card=el('article',undefined,'st-card');card.append(el('h4',row.itemName),el('p',`${row.quantity} individual units counted`),btn('Count again',()=>run(()=>selectItem(row.itemId,{clear:false})),{id:'st-recount-'+row.itemId}));rows.append(card);}if(!s.rows.length)rows.append(el('p','Your saved counts will appear here.','st-help'));counted.append(rows);layout.append(entry,counted);body.append(layout);
-  editorSaved=editorKey(s.editor);const restore=localEditor||s.editor;if(restore){await selectItem(restore.itemId,{restore});if(localEditor){editorSaved=editorKey(s.editor);say('Latest unsaved typing is restored for review. It still needs to save.',true);schedule();}}else{editorSaved=editorKey(null);await search();searchInput.focus();}applyBusy();
+  const toolbar=el('div',undefined,'st-count-toolbar');
+  const progress=el('div',countedLabel(s.countedItems)+(s.blind?' · Saved quantities hidden':''),'st-progress');
+  progress.id='st-progress';
+  const actions=el('div',undefined,'st-actions');
+  actions.append(btn('Review counts',()=>run(async()=>{await flush();await showReview();}),{id:'st-review',primary:true,picture:'check'}),btn('Your saved counts',()=>run(async()=>{await flush();await list();}),{id:'st-list'}));
+  toolbar.append(progress,actions);
+  body.append(toolbar);
+  const layout=el('div',undefined,'st-layout'),entry=el('section',undefined,'st-panel'),counted=el('section',undefined,'st-panel');
+  entry.append(el('h3','Scan or find the next item'));
+  searchForm(entry);
+  const panel=el('form',undefined,'st-editor');panel.id='st-selected-panel';panel.hidden=true;const name=el('p',undefined,'st-selected');name.id='st-selected-name';const code=el('p',undefined,'st-help');code.id='st-selected-code';const stock=el('p',undefined,'st-help');stock.id='st-selected-stock';const amount=field('How many individual units are here?','st-quantity');amount.wrap.classList.add('st-quantity');quantityInput=amount.input;quantityInput.inputMode='numeric';quantityInput.pattern='[0-9]+';quantityInput.maxLength=7;quantityInput.addEventListener('input',()=>{quantityVersion++;schedule();});const save=btn('Save count & scan next',()=>{},{id:'st-save-count',primary:true,picture:'check'});save.type='submit';const replacement=el('p',undefined,'st-replacement');
+  replacement.id='st-replacement';
+  replacement.setAttribute('role','status');
+  const resetActions=el('div',undefined,'st-actions');
+  resetActions.append(btn('Clear typed quantity',()=>run(async()=>{if(!await clearSavedQuantity())return;
+   hideSelection();
+   say('Typed quantity cleared. Scan or choose the next item.');
+   searchInput.focus();}),{id:'st-clear-typed'}),btn('Count this item again',()=>run(async()=>{const id=selected.itemId;await selectItem(id,{recount:true});schedule();}),{id:'st-recount-selected'}));
+  panel.append(name,code,stock,replacement,amount.wrap,save,resetActions);
+  panel.addEventListener('submit',event=>{event.preventDefault();run(async()=>{clearTimeout(timer);const data=editor();if(!data||!/^\d{1,7}$/.test(data.quantityText)||Number(data.quantityText)>1000000)throw Error('Enter the whole number of individual units you counted, from 0 to 1,000,000.');remember();const n=seq,result=await client.mutate('count',{itemId:data.itemId,quantity:Number(data.quantityText),stockFingerprint:data.stockFingerprint});if(!fresh(n))return;forgetMatching(result.id,data);const newer=editor();if(editorKey(newer)!==editorKey(data)){editorSaved=editorKey(null);say('Count saved. The newer typed quantity still needs Save count.');schedule();return;}editorSaved=editorKey(null);await showCount();say(countedLabel(result.countedItems)+'. Scan the next item.');});});entry.append(panel);counted.append(el('h3','Counted in this session'));const rows=el('div',undefined,'st-list');rows.id='st-counted-list';
+  for(const row of [...s.rows].reverse()){const card=el('article',undefined,'st-card');card.append(el('h4',row.itemName),el('p',barcodeLabel(row),'st-help st-barcode'),el('p',`${row.quantity} individual units counted`),btn('Count again',()=>run(()=>selectItem(row.itemId)),{id:'st-recount-'+row.itemId}));rows.append(card);}if(!s.rows.length)rows.append(el('p','Your saved counts will appear here.','st-help'));counted.append(rows);layout.append(entry,counted);body.append(layout);
+  editorSaved=editorKey(s.editor);const restore=localEditor||s.editor;if(restore){await selectItem(restore.itemId,{restore});if(localEditor){editorSaved=editorKey(s.editor);say('Latest unsaved typing is restored for review. It still needs to save.',true);schedule();}}else{editorSaved=editorKey(null);await search();if(!selected)searchInput.focus();}applyBusy();
  }
  function updatePostButton(){const post=body.querySelector('#st-post'),confirmed=body.querySelector('#st-reviewed');if(post)post.disabled=busy||!review?.canPost||!confirmed?.checked||!owner();}
  async function unlockIn(panel,after){const form=el('form',undefined,'st-owner-form'),pin=field('Owner PIN','st-owner-pin',{type:'password'});pin.input.inputMode='numeric';pin.input.maxLength=12;const submit=btn('Approve as owner',()=>{},{id:'st-owner-approve',primary:true});submit.type='submit';form.append(el('strong','Owner approval'),el('p','Enter the owner PIN here. The signed-in employee stays the same.','st-help'),pin.wrap,submit);form.addEventListener('submit',event=>{event.preventDefault();run(async()=>{try{const n=seq;await scopedApi('/api/unlock',{pin:pin.input.value});pin.input.value='';await refreshContext();if(fresh(n))await after();}finally{pin.input.value='';}});});panel.append(form);}
  async function showReview(){const n=seq,s=client.current().session,data=await client.read('/'+s.id+'/review');if(!fresh(n))return;if(data.receipt)return completed({receipt:data.receipt,session:data.session});review=data;screen='review';selected=null;quantityInput=null;recovery.replaceChildren();body.replaceChildren(banner('Check your physical counts','Check any differences below. A sale or stock change after an item was counted must be resolved by physically counting that item again.'));
-  const rows=el('div',undefined,'st-list');for(const row of data.rows||[]){const card=el('article',undefined,'st-card'+(row.conflict?' st-conflict':''));card.append(el('h4',row.itemName),el('p',`Counted: ${row.quantity} · Saved now: ${row.currentQuantity??'Unavailable'} · Change: ${row.delta>0?'+':''}${row.delta??'Check item'}`));if(row.conflict)card.append(el('p',row.message||'Stock changed after this item was counted. Count it again before posting.','st-error'));card.append(btn('Count again',()=>run(async()=>{await showCount();await selectItem(row.itemId,{clear:true});}),{id:'st-review-recount-'+row.itemId}),btn('Remove from this count',()=>run(async()=>{if(!confirm('Remove this item from the unfinished count? Saved inventory stays in place.'))return;await client.mutate('remove',{itemId:row.itemId,confirmed:true});await showReview();}),{id:'st-remove-'+row.itemId}));rows.append(card);}body.append(rows);
+  const rows=el('div',undefined,'st-list');for(const row of data.rows||[]){const card=el('article',undefined,'st-card'+(row.conflict?' st-conflict':''));card.append(el('h4',row.itemName),el('p',barcodeLabel(row),'st-help st-barcode'),el('p',`Counted: ${row.quantity} · Saved now: ${row.currentQuantity??'Unavailable'} · Change: ${row.delta>0?'+':''}${row.delta??'Check item'}`));if(row.conflict)card.append(el('p',row.message||'Stock changed after this item was counted. Count it again before posting.','st-error'));card.append(btn('Count again',()=>run(async()=>{await showCount();await selectItem(row.itemId);}),{id:'st-review-recount-'+row.itemId}),btn('Remove from this count',()=>run(async()=>{if(!confirm('Remove this item from the unfinished count? Saved inventory stays in place.'))return;await client.mutate('remove',{itemId:row.itemId,confirmed:true});await showReview();}),{id:'st-remove-'+row.itemId}));rows.append(card);}body.append(rows);
   if(data.session.editor)body.append(el('p','A typed item quantity still needs Save count or Clear typed quantity. Return to counting before posting.','st-error'));
   body.append(el('p',`${data.rows?.length||0} products reviewed · ${data.rows?.filter(r=>!r.conflict&&r.delta!==0).length||0} quantities would change`,'st-review-total'));
   const approved=check('I checked these physical counts and want to update inventory.','st-reviewed');approved.input.addEventListener('change',updatePostButton);const actions=el('div',undefined,'st-actions');actions.append(btn('Back to counting',()=>run(showCount),{id:'st-back-counting'}),btn('Post stock counts',()=>run(async()=>{if(!approved.input.checked||!owner())throw Error('Check the counts and get owner approval before posting.');const result=await client.mutate('post',{confirmed:true});completed(result);document.dispatchEvent(new CustomEvent('shipsimple:shared-update',{detail:{domains:['register','stocktakes']}}));}),{id:'st-post',primary:true,picture:'check'}));body.append(approved.wrap,actions);

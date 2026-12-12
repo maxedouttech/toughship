@@ -1,6 +1,7 @@
 // ToughShip 3.1 Carrier Invoice Audit & Profit-Leak Catcher UI
 import {saveCsv} from './local-file-download.mjs';
 import {icon} from './counter-icons.mjs';
+import {privateViewAllowed, privateViewIdentity} from './private-view-scope.mjs';
 
 function el(tag, text, cls) {
   const n = document.createElement(tag);
@@ -73,6 +74,8 @@ export function initCarrierAuditUI({api, getContext, openManager, announce} = {}
   csvArea.setAttribute('aria-label', 'Carrier billing CSV rows');
   csvArea.placeholder = 'Upload a weekly UPS/FedEx billing CSV file above, or paste CSV rows here…';
   const statusEl = el('p', 'Requires Owner PIN. Matches carrier billed charges against your saved ToughShip shipments to catch DIM weight re-bills and surcharges.');
+  statusEl.setAttribute('role', 'status');
+  const initialStatus = statusEl.textContent;
   uploadBox.append(fileRow, csvArea, statusEl);
 
   const reportSheet = el('section', undefined, 'caud-sheet');
@@ -80,18 +83,85 @@ export function initCarrierAuditUI({api, getContext, openManager, announce} = {}
   dialog.append(head, body);
   document.body.append(dialog);
 
-  let lastResult = null;
+  let lastResult, revision = 0, view, ownerScope, expiry;
+  const state = () => getContext?.()?.state;
+  const owner = () => privateViewAllowed(state(), {owner: true});
+  const identity = () => privateViewIdentity(state());
+  const clerk = () => {
+    const {staff = {}, station = {}} = state() || {};
+    return JSON.stringify([station.id, station.deviceId, staff.signInRequired,
+      staff.current?.id, staff.current?.signedInAt, staff.current?.signInKey]);
+  };
+
+  // Editing the source invalidates the rendered rows, every output action
+  // and any asynchronous read or audit that still refers to the old text.
+  function invalidate(message) {
+    revision++;
+    lastResult = null;
+    reportSheet.replaceChildren();
+    printBtn.disabled = csvBtn.disabled = true;
+    runBtn.disabled = false;
+    statusEl.textContent = message;
+    return revision;
+  }
+
+  function clear(message) {
+    clearTimeout(expiry);
+    csvArea.value = fileInput.value = '';
+    invalidate(message);
+  }
+
+  function checkAccess() {
+    if (!dialog.open) return;
+    clearTimeout(expiry);
+    const scope = owner() ? identity() : null;
+    if (view !== clerk() || (ownerScope && ownerScope !== scope)) {
+      clear('Access changed. Choose the carrier file again to run a new audit.');
+    }
+    view = clerk();
+    ownerScope = scope;
+    const deadlines = [state()?.manager?.expiresAt, state()?.staff?.current?.expiresAt].filter(Number.isFinite);
+    if (scope && deadlines.length) expiry = setTimeout(checkAccess, Math.max(10, Math.min(...deadlines) - Date.now() + 10));
+  }
+
+  function current(token) {
+    checkAccess();
+    return dialog.open && token === revision;
+  }
+  const canOutput = () => current(lastResult?.revision) && ownerScope && lastResult.csvText === csvArea.value;
+  for (const type of ['shipsimple:state', 'shipsimple:manager', 'shipsimple:staff']) {
+    document.addEventListener(type, checkAccess);
+  }
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) clear(initialStatus);
+  });
+  csvArea.addEventListener('input', () => {
+    fileInput.value = '';
+    invalidate(csvArea.value.trim() ? 'Rows changed. Run the audit to check these charges.' : initialStatus);
+  });
 
   fileInput.addEventListener('change', async () => {
     const file = fileInput.files?.[0];
     if (!file) return;
-    csvArea.value = await file.text();
-    statusEl.textContent = `Loaded ${file.name} (${file.size.toLocaleString()} bytes). Click Run Profit-Leak Audit.`;
+    const token = invalidate('Reading carrier file…');
+    csvArea.value = fileInput.value = '';
+    runBtn.disabled = true;
+    try {
+      if (file.size > 4 * 1024 * 1024) throw Error('Choose a CSV file smaller than 4 MB.');
+      const text = await file.text();
+      if (!current(token)) return;
+      csvArea.value = text;
+      statusEl.textContent = `Loaded ${file.name} (${file.size.toLocaleString()} bytes). Click Run Profit-Leak Audit.`;
+    } catch (error) {
+      if (current(token)) statusEl.textContent = error.message || 'Could not read this file. Choose another CSV.';
+    } finally {
+      if (current(token)) runBtn.disabled = false;
+    }
   });
 
   sampleBtn.addEventListener('click', () => {
     csvArea.value = SAMPLE_CSV;
-    statusEl.textContent = 'Loaded sample UPS/FedEx/USPS invoice CSV. Click Run Profit-Leak Audit.';
+    invalidate('Loaded sample UPS/FedEx/USPS invoice CSV. Click Run Profit-Leak Audit.');
   });
 
   function renderReport(report) {
@@ -122,7 +192,9 @@ export function initCarrierAuditUI({api, getContext, openManager, announce} = {}
     const thead = el('thead');
     const hr = el('tr');
     for (const col of ['Tracking', 'Carrier', 'Quoted', 'Billed', 'Variance', 'Cust Paid', 'Margin', 'Flags / Notes']) {
-      hr.append(el('th', col));
+      const header = el('th', col);
+      header.scope = 'col';
+      hr.append(header);
     }
     thead.append(hr);
 
@@ -147,47 +219,34 @@ export function initCarrierAuditUI({api, getContext, openManager, announce} = {}
       tbody.append(tr);
     }
     table.append(thead, tbody);
-    reportSheet.append(printHeader, kpis, table);
-  }
-
-  function promptOwnerUnlockAndRun() {
-    if (!openManager) return;
-    const managerDialog = document.getElementById('manager-dialog');
-    const cleanup = () => {
-      document.removeEventListener('shipsimple:manager', onManagerChanged);
-      managerDialog?.removeEventListener('close', cleanup);
-    };
-    const onManagerChanged = () => {
-      if (!getContext?.()?.state?.manager?.unlocked) return;
-      cleanup();
-      if (managerDialog?.open) managerDialog.close();
-      queueMicrotask(() => {
-        if (!dialog.open) dialog.showModal();
-        if (csvArea.value.trim()) runBtn.click();
-        else statusEl.textContent = 'Owner access unlocked — upload or load a sample CSV and click Run Profit-Leak Audit.';
-      });
-    };
-    document.addEventListener('shipsimple:manager', onManagerChanged);
-    managerDialog?.addEventListener('close', cleanup);
-    openManager();
+    const scroll = el('div', undefined, 'caud-table-scroll');
+    scroll.setAttribute('role', 'region');
+    scroll.setAttribute('aria-label', 'Audited shipment charges');
+    scroll.tabIndex = 0;
+    scroll.append(table);
+    reportSheet.append(printHeader, kpis, scroll);
   }
 
   runBtn.addEventListener('click', async () => {
-    if (!getContext?.()?.state?.manager?.unlocked) {
-      statusEl.textContent = 'Unlock Owner settings first to run a carrier invoice audit.';
-      promptOwnerUnlockAndRun();
+    if (!dialog.open || runBtn.disabled) return;
+    checkAccess();
+    if (!owner()) {
+      const token = invalidate('Unlock Owner settings, then return here and run the audit.');
+      openManager?.({isCurrent: () => current(token)});
       return;
     }
     if (!csvArea.value.trim()) {
       statusEl.textContent = 'Upload or paste a carrier billing CSV first.';
       return;
     }
+    const token = invalidate('Matching carrier charges against saved shipments…');
+    const csvText = csvArea.value;
     runBtn.disabled = true;
-    statusEl.textContent = 'Matching carrier charges against saved shipments…';
     try {
-      const res = await api('/api/reports/carrier-audit', {csvText: csvArea.value});
-      lastResult = res;
+      const res = await api('/api/reports/carrier-audit', {csvText});
+      if (!current(token) || !ownerScope || csvText !== csvArea.value) return;
       renderReport(res.report);
+      lastResult = {revision: token, csvText, csv: res.csv, filename: res.filename};
       printBtn.disabled = false;
       csvBtn.disabled = false;
       const sum = res.report.summary;
@@ -196,13 +255,14 @@ export function initCarrierAuditUI({api, getContext, openManager, announce} = {}
         : `Audit complete: ${sum.uniqueShipments} billed shipments (${money(sum.totalActualBilledCents)} total). None matched saved local shipments yet — review unmatched items below.`;
       announce?.('Carrier invoice audit complete.');
     } catch (error) {
-      statusEl.textContent = error.message || 'Could not audit this CSV.';
+      if (current(token)) invalidate(error.message || 'Could not audit this CSV.');
     } finally {
-      runBtn.disabled = false;
+      if (current(token)) runBtn.disabled = false;
     }
   });
 
   printBtn.addEventListener('click', () => {
+    if (!canOutput()) return;
     document.body.dataset.printingCarrierAudit = 'true';
     const cleanup = () => {
       delete document.body.dataset.printingCarrierAudit;
@@ -214,13 +274,18 @@ export function initCarrierAuditUI({api, getContext, openManager, announce} = {}
   });
 
   csvBtn.addEventListener('click', () => {
-    if (!lastResult?.csv) return;
+    if (!canOutput() || !lastResult.csv) return;
     saveCsv(lastResult.filename || 'shipsimple-carrier-audit.csv', lastResult.csv);
   });
 
   return {
     open() {
-      if (!dialog.open) dialog.showModal();
+      if (dialog.open) return;
+      clear(initialStatus);
+      view = clerk();
+      ownerScope = null;
+      dialog.showModal();
+      checkAccess();
     },
   };
 }

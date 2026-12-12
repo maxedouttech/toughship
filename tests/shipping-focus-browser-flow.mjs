@@ -72,7 +72,9 @@ async page=>{
     ok(await visible(id('amount-ups'))&&!await visible(id('station-payment')),
       'An experienced clerk can reach website prices early while payment stays out of the way.');
     await id('amount-ups').fill('14.00');
-    await id('station-new-shipment').click();
+    ok(await visible(id('new-package')) && await id('new-package').getAttribute('aria-controls')==='reset-dialog',
+      'A visible New shipment action opens the confirmation from the pricing stage.');
+    await id('new-package').click();
     await id('reset-dialog').waitFor();
     await id('reset-dialog').getByRole('button',{name:'Keep working on this shipment',exact:true}).click();
     ok(await id('amount-ups').inputValue()==='14.00'&&await visible(pricePanel),
@@ -131,14 +133,18 @@ async page=>{
     await page.setViewportSize({width:390,height:844});
     for(const number of [1,2,3]){
       await step(number).click();
-      ok(await fitsWidth(),'Stage '+number+' fits a narrow screen without horizontal scrolling.');
+      ok(await fitsWidth() && await visible(id('new-package')),'Stage '+number+' fits a narrow screen and exposes New shipment.');
     }
-    await id('station-new-shipment').click();
+    await id('new-package').click();
     await id('reset-dialog').waitFor();
+    ok(await id('reset-dialog').getAttribute('aria-describedby')==='reset-description' &&
+      /draft.*sender, recipient/.test(await id('reset-description').innerText()),
+      'The confirmation explains which draft and contact details will be cleared.');
+    await page.screenshot({path:'output/playwright/shipping-focus-reset.png'});
     await id('reset-dialog').getByRole('button',{name:'Keep working on this shipment',exact:true}).click();
     ok(await id('amount-ups').inputValue()==='20.00'&&await visible(pricePanel),
       'Keeping an in-progress shipment preserves its price and current stage.');
-    await id('station-new-shipment').click();
+    await id('new-package').click();
     await id('confirm-reset').click();
     ok(await step(1).getAttribute('aria-current')==='step'&&await visible(addresses)&&!await visible(pricePanel)&&
       await id('counter-recipient-name').inputValue()==='',

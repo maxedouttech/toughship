@@ -8,11 +8,16 @@ const taskGroups=[
 ];
 const taskNotes={
   customer_admin:'Counter access required. Forwarding must still be a draft.',
+  catalog:'Opening stock orders also requires access to count approved deliveries.',
   printer_test:'Uses this register’s saved, verified printer. The owner manages setup.',
   reports:'Square deposits and carrier bills use the owner PIN.',
   cost_view:'Shows purchase costs and margins.',
   approve_actions:'Use your own PIN for another employee’s action above the limit.'
 };
+// Neither changing the job nor pointing out a missing task should silently
+// add a permission. The server still checks each capability independently.
+const requires={customer_admin:'counter',catalog:'inventory_receive'};
+const missingTask=(key,permissions)=>requires[key]&&!permissions.includes(requires[key]);
 const roleDescriptions={
   counter:'Run the counter and handle routine discounts and refunds.',
   supervisor:'Lead the counter, manage cash and help with stock.',
@@ -86,7 +91,23 @@ export function staffPermissionEditor({person,role,policy,check,button}){
   const choices=el('details',undefined,'staff-access-disclosure');
   const groups=el('div',undefined,'staff-access-groups');
   const inputs=new Map();
+  const originalRole=role.value;
   const current=staffPermissions({role:role.value,permissions:person.permissions},policy);
+  const changes=el('div',undefined,'staff-access-changes');
+  changes.setAttribute('role','status');
+  const warning=el('div',undefined,'staff-access-caution staff-access-required');
+  warning.setAttribute('role','status');
+  const warningText=el('p');
+  const showRequired=button('Review required tasks',()=>{
+    const enabled=values();
+    const first=enabled.find(key=>missingTask(key,enabled));
+    if(!first)return;
+    choices.open=true;
+    const task=inputs.get(requires[first]);
+    task.focus({preventScroll:true});
+    task.scrollIntoView({block:'center'});
+  });
+  warning.append(warningText,showRequired);
   const other=Object.keys(STAFF_CAPABILITIES).filter(key=>!taskGroups.some(([,keys])=>keys.includes(key)));
   for(const [title,keys] of [...taskGroups,['Other tasks',other]]){
     const group=el('fieldset',undefined,'staff-access-group');
@@ -107,6 +128,13 @@ export function staffPermissionEditor({person,role,policy,check,button}){
     if(group.childElementCount>1)groups.append(group);
   }
   const values=()=>[...inputs].filter(([,input])=>input.checked).map(([key])=>key);
+  const restore=button('Restore saved access',()=>{
+    role.value=originalRole;
+    for(const [key,input] of inputs)input.checked=current.includes(key);
+    update();
+    role.dispatchEvent(new Event('input',{bubbles:true}));
+    role.focus();
+  });
   const reset=button('Use job defaults',()=>{
     setDefaults();
     role.dispatchEvent(new Event('input',{bubbles:true}));
@@ -117,8 +145,27 @@ export function staffPermissionEditor({person,role,policy,check,button}){
     const defaults=matchesPreset(role.value,enabled);
     badge.textContent=defaults?'Job defaults':'Custom access';
     reset.disabled=defaults;
-    const available=enabled.filter(key=>key!=='customer_admin'||enabled.includes('counter'));
+    const blocked=enabled.filter(key=>missingTask(key,enabled));
+    warning.hidden=!blocked.length;
+    warningText.textContent=blocked.map(key=>
+      '“'+STAFF_CAPABILITIES[key]+'” needs “'+STAFF_CAPABILITIES[requires[key]]+'” before this person can use it.'
+    ).join(' ');
+    const available=enabled.filter(key=>!blocked.includes(key));
     granted.replaceChildren(...(available.length?available.map(key=>el('li',STAFF_CAPABILITIES[key])):[el('li','Time clock only')]));
+
+    const added=enabled.filter(key=>!current.includes(key));
+    const removed=current.filter(key=>!enabled.includes(key));
+    const changed=role.value!==originalRole||!!added.length||!!removed.length;
+    restore.hidden=!person.id||!changed;
+    changes.replaceChildren();
+    if(!person.id||!changed)return;
+    if(role.value!==originalRole)changes.append(el('p','Job changes from '+STAFF_ROLE_LABELS[originalRole]+' to '+STAFF_ROLE_LABELS[role.value]+'.'));
+    for(const [label,keys] of [['Adding',added],['Removing',removed]]){
+      if(!keys.length)continue;
+      const row=el('p');
+      row.append(el('strong',label+' '),keys.map(key=>STAFF_CAPABILITIES[key]).join(' · '));
+      changes.append(row);
+    }
   }
   function setDefaults(){
     for(const [key,input] of inputs)input.checked=preset(role.value).includes(key);
@@ -128,7 +175,7 @@ export function staffPermissionEditor({person,role,policy,check,button}){
   groups.addEventListener('change',update);
   overview.append(heading,badge);
   choices.append(el('summary','Change allowed tasks'),groups,reset);
-  panel.append(overview,granted,choices);
+  panel.append(overview,granted,changes,restore,warning,choices);
   update();
   return {panel,values};
 }
@@ -157,6 +204,7 @@ function addTaskShortcut({id,label,target,glyph,visible}){
 export function reflectStaffPolicy(state){
   const staff=state?.staff,active=!!staff?.permissionPolicy&&!!staff.current,grants=staff?.permissions||[];
   const jobOnly=active&&!grants.includes('counter');
+  const stockOrders=grants.includes('catalog')&&!missingTask('catalog',grants);
   document.body.dataset.staffJobOnly=String(jobOnly);
   for(const [permission,selectors] of Object.entries(gates)){
     for(const node of document.querySelectorAll(selectors.join(','))){
@@ -167,7 +215,7 @@ export function reflectStaffPolicy(state){
   if(tools)tools.dataset.staffHidden=String(jobOnly);
   for(const node of document.querySelectorAll('#cu-dialog .cu-tabs button'))node.dataset.staffHidden=String(jobOnly&&node.id!=='cu-stock-orders');
   addTaskShortcut({id:'staff-receiving-shortcut',label:'Receive a delivery',target:'cu-stock-orders',glyph:'parcel',visible:active&&grants.includes('inventory_receive')&&!(jobOnly&&grants.includes('catalog'))});
-  addTaskShortcut({id:'staff-stock-orders-shortcut',label:'Stock orders',target:'cu-stock-orders',glyph:'stock',visible:jobOnly&&grants.includes('catalog')});
+  addTaskShortcut({id:'staff-stock-orders-shortcut',label:'Stock orders',target:'cu-stock-orders',glyph:'stock',visible:jobOnly&&stockOrders});
   addTaskShortcut({id:'staff-reports-shortcut',label:'Sales reports',target:'station-reports',glyph:'chart',visible:jobOnly&&grants.includes('reports')});
   addTaskShortcut({id:'staff-stock-count-shortcut',label:'Count stock',target:'station-stocktake',glyph:'stock',visible:jobOnly&&grants.includes('stock_count')});
   addTaskShortcut({id:'staff-printer-test-shortcut',label:'Check equipment',target:'station-devices',glyph:'printer',visible:jobOnly&&grants.includes('printer_test')});
@@ -179,7 +227,7 @@ export function reflectStaffPolicy(state){
   }
   home.hidden=!jobOnly;
   if(jobOnly){
-    const hasTask=grants.some(key=>['catalog','inventory_receive','stock_count','reports','printer_test'].includes(key));
+    const hasTask=grants.some(key=>['inventory_receive','stock_count','reports','printer_test'].includes(key));
     home.replaceChildren(el('h2','Welcome, '+staff.current.name),el('p',hasTask?'Choose a task above. You can open your time clock from your name at the top.':'Use your time clock from your name at the top, or ask the owner if you need access to another task.'));
   }
   ensureStaffPolicyStyles();

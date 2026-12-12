@@ -31,10 +31,11 @@
   }
   #printer-routing-dialog .pr-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     gap: 14px;
   }
   #printer-routing-dialog .pr-card {
+    min-width: 0;
     background: var(--ui-surface, #ffffff);
     border: 1px solid var(--ui-border, #d8e1e8);
     border-radius: 14px;
@@ -72,7 +73,7 @@
   }
   #printer-routing-dialog .pr-subgrid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
   #printer-routing-dialog .pr-card-actions {
@@ -94,6 +95,7 @@
     flex-wrap: wrap;
   }
   #printer-routing-dialog .pr-drawer-controls {
+    min-width: 0;
     display: grid;
     gap: 10px;
     flex: 1 1 320px;
@@ -118,7 +120,40 @@
     min-height: 20px;
   }
   #printer-routing-dialog .pr-status.is-err {
-    color: #b91c1c;
+    color: var(--red, #b91c1c);
+  }
+  #printer-routing-dialog label:not(.checkbox-label) {
+    display: grid;
+    min-width: 0;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  #printer-routing-dialog select {
+    min-width: 0;
+    width: 100%;
+    text-overflow: ellipsis;
+  }
+  #printer-routing-dialog .pr-dirty {
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--green);
+  }
+  #printer-routing-dialog [hidden] {
+    display: none;
+  }
+  @media (min-width: 1020px) {
+    #printer-routing-dialog .pr-head { padding-block: 10px; }
+    #printer-routing-dialog .pr-body { gap: 10px; padding-block: 10px; }
+    #printer-routing-dialog :is(.pr-card, .pr-drawer-box) { padding: 12px; gap: 8px; }
+    #printer-routing-dialog .pr-subgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  html[data-counter-theme="dark"] #printer-routing-dialog {
+    --ui-bg: var(--paper);
+    --ui-text: var(--ink);
+    --ui-surface: var(--white);
+    --ui-border: var(--line);
+    --ui-muted: var(--muted);
   }
 }
 

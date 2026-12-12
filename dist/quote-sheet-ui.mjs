@@ -1,4 +1,6 @@
 import {icon} from './counter-icons.mjs';
+import {formatMoney} from './quote-core.mjs';
+import {watchCustomerRates} from './customer-display-rates.mjs';
 
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => {
@@ -7,6 +9,23 @@ const el = (tag, text, cls) => {
   if (cls) n.className = cls;
   return n;
 };
+
+// One instant in the store's time zone for both the printed date and reference.
+export function estimateStamp(generatedAt, timeZone) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23',
+  }).formatToParts(generatedAt);
+  const {year, month, day, hour, minute} = Object.fromEntries(parts.map(({type, value}) => [type, value]));
+  return {
+    date: new Date(generatedAt).toLocaleDateString('en-US', {timeZone, month:'short', day:'numeric', year:'numeric'}),
+    ref: `EST-${year}${month}${day}-${hour}${minute}`,
+  };
+}
+
+function serviceLabel({carrier, service}, separator = ' ') {
+  if (carrier && service?.toLowerCase().startsWith(carrier.toLowerCase() + ' ')) return service;
+  return [carrier, service].filter(Boolean).join(separator);
+}
 
 /**
  * Pure helper to format a customer-facing plain-text shipping estimate.
@@ -18,11 +37,12 @@ export function formatQuoteSheetText({
   route = '',
   packageDesc = '',
   options = [],
-  generatedAt = Date.now()
+  generatedAt = Date.now(),
+  timeZone
 } = {}) {
   const lines = [
     `${businessName} — Shipping Estimate`,
-    `Date: ${new Date(generatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
+    `Date: ${estimateStamp(generatedAt, timeZone).date}`
   ];
   if (route) lines.push(`Route: ${route}`);
   if (packageDesc) lines.push(`Package: ${packageDesc}`);
@@ -30,14 +50,14 @@ export function formatQuoteSheetText({
   if (options.length) {
     lines.push('Estimated Shipping Options (USD, before sales tax):');
     for (const opt of options) {
-      const parts = [opt.carrier, opt.service, opt.transit ? `(${opt.transit})` : '', `— ${opt.customerPrice}`].filter(Boolean);
+      const parts = [serviceLabel(opt), opt.transit ? `(${opt.transit})` : '', `— ${opt.customerPrice}`].filter(Boolean);
       lines.push(`• ${parts.join(' ')}`);
     }
   } else {
     lines.push('Select a shipping option at the counter to finalize pricing.');
   }
   lines.push('');
-  lines.push('Note: Estimates are valid for today and subject to final weight/dimension verification at label purchase.');
+  lines.push('Prices may change. Recheck the price, weight and dimensions before purchasing a label.');
   if (storePhone) lines.push(`Questions? Call ${storePhone}`);
   return lines.join('\n');
 }
@@ -45,7 +65,7 @@ export function formatQuoteSheetText({
 let instance;
 export const openQuoteSheet = () => instance?.open();
 
-export function initQuoteSheetUI({ getContext = () => ({}), announce } = {}) {
+export function initQuoteSheetUI({ getContext = () => ({}), getCustomerRates, announce } = {}) {
   if (instance) return instance;
 
   if (!document.getElementById('counter-tools-251-style')) {
@@ -93,9 +113,11 @@ export function initQuoteSheetUI({ getContext = () => ({}), announce } = {}) {
   document.body.append(dialog);
 
   let lastData = null;
+  let review;
 
-  function collectEstimateData() {
-    const settings = getContext()?.state?.settings || {};
+  function collectEstimateData(rates) {
+    const context = getContext();
+    const settings = context?.state?.settings || {};
     const businessName = settings.businessName || settings.origin?.company || 'ToughShip Counter';
     const storePhone = settings.origin?.contact?.phone || '';
     const storeStreet = settings.origin?.streetLines?.[0] || '';
@@ -109,40 +131,23 @@ export function initQuoteSheetUI({ getContext = () => ({}), announce } = {}) {
     const destLabel = [[destCity, destState].filter(Boolean).join(', '), destZip, destCountry !== 'US' ? destCountry : ''].filter(Boolean).join(' ').trim();
     const route = originZip && destLabel ? `${originZip} → ${destLabel}` : destLabel || originZip;
 
-    const lb = Number($('weightLb')?.value || 0);
-    const oz = Number($('weightOz')?.value || 0);
-    const l = $('length')?.value?.trim();
-    const w = $('width')?.value?.trim();
-    const h = $('height')?.value?.trim();
-    const wtPart = lb || oz ? `${lb ? lb + ' lb ' : ''}${oz ? oz + ' oz' : ''}`.trim() : '';
-    const dimPart = l && w && h ? `${l}" × ${w}" × ${h}"` : '';
-    const packageDesc = [wtPart, dimPart].filter(Boolean).join(' · ');
+    const boxes = context?.shipment?.packages || [context?.shipment || {}];
+    const packageDesc = boxes.map(({weightLb, weightOz, length, width, height}, index) => {
+      const weight = [Number(weightLb) ? weightLb + ' lb' : '', Number(weightOz) ? weightOz + ' oz' : ''].filter(Boolean).join(' ');
+      const size = length && width && height ? `${length}" × ${width}" × ${height}"` : '';
+      return [boxes.length > 1 ? 'Box ' + (index + 1) : '', weight, size].filter(Boolean).join(' · ');
+    }).join(' / ');
 
     const options = [];
     const seen = new Set();
-
-    // Primary selected customer-facing quote
-    const selCarrier = $('selected-carrier')?.textContent?.trim() || '';
-    const selService = $('selected-service')?.textContent?.trim() || '';
-    const selTime = $('selected-time')?.textContent?.trim() || '';
-    const selPrice = $('total-price')?.textContent?.trim() || '';
-    if (selPrice && (selCarrier || selService)) {
-      const key = `${selCarrier}|${selService}|${selPrice}`;
-      seen.add(key);
-      options.push({ carrier: selCarrier, service: selService, transit: selTime, customerPrice: selPrice, selected: true });
-    }
-
-    // Also include other visible customer-price rate options (live rate buttons or manual cards)
-    for (const rateNode of document.querySelectorAll('#automatic-results .rate-option')) {
-      const carrier = rateNode.querySelector('.rate-carrier, .carrier-tag')?.textContent?.trim() || '';
-      const service = rateNode.querySelector('.rate-service, strong')?.textContent?.trim() || '';
-      const transit = rateNode.querySelector('.rate-time, small')?.textContent?.trim() || '';
-      const price = rateNode.querySelector('.rate-price, .customer-price')?.textContent?.trim() || '';
-      if (!price || !price.includes('$')) continue;
-      const key = `${carrier}|${service}|${price}`;
+    for (const rate of [...rates].sort((a,b) => Number(b.selected) - Number(a.selected))) {
+      const key = JSON.stringify([rate.carrier, rate.serviceName, rate.totalCents]);
       if (seen.has(key)) continue;
       seen.add(key);
-      options.push({ carrier, service, transit, customerPrice: price, selected: false });
+      options.push({
+        carrier: rate.carrierName, service: rate.serviceName, transit: rate.deliveryText,
+        customerPrice: formatMoney(rate.totalCents), selected: rate.selected,
+      });
       if (options.length >= 6) break;
     }
 
@@ -151,7 +156,7 @@ export function initQuoteSheetUI({ getContext = () => ({}), announce } = {}) {
       storePhone,
       storeAddress,
       storeCityState,
-      quoteRef: `EST-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${String(new Date().getHours()).padStart(2, '0')}${String(new Date().getMinutes()).padStart(2, '0')}`,
+      timeZone: settings.origin?.timeZone,
       route,
       packageDesc,
       options,
@@ -169,9 +174,10 @@ export function initQuoteSheetUI({ getContext = () => ({}), announce } = {}) {
       el('p', [data.storeAddress || data.storeCityState, data.storePhone].filter(Boolean).join(' · '), 'qs-meta')
     );
     const right = el('div', undefined, 'qs-date');
+    const stamp = estimateStamp(data.generatedAt, data.timeZone);
     right.append(
-      el('strong', new Date(data.generatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })),
-      el('span', `${data.quoteRef} · Valid today (USD)`)
+      el('strong', stamp.date),
+      el('span', `${stamp.ref} · Estimate (USD)`)
     );
     head.append(left, right);
 
@@ -197,7 +203,7 @@ export function initQuoteSheetUI({ getContext = () => ({}), announce } = {}) {
       for (const opt of data.options) {
         const tr = el('tr', undefined, opt.selected ? 'is-selected' : '');
         tr.append(
-          el('td', [opt.carrier, opt.service].filter(Boolean).join(' — ')),
+          el('td', serviceLabel(opt, ' — ')),
           el('td', opt.transit || 'Per carrier schedule'),
           el('td', opt.customerPrice, 'qs-price')
         );
@@ -207,13 +213,17 @@ export function initQuoteSheetUI({ getContext = () => ({}), announce } = {}) {
       sheet.append(tbl);
     }
 
-    sheet.append(el('p', 'Customer-facing estimate before applicable sales tax. Final price is confirmed when the physical package is weighed, measured, and paid at the register.', 'qs-footnote'));
+    sheet.append(el('p', 'Estimate before applicable sales tax. Prices may change. Recheck the price, weight and dimensions before purchasing a label.', 'qs-footnote'));
   }
 
   copyBtn.addEventListener('click', () => {
-    if (!lastData) return;
+    if (!review?.check()) return;
+    if (!navigator.clipboard?.writeText) {
+      announce?.('Could not access clipboard.');
+      return;
+    }
     const text = formatQuoteSheetText(lastData);
-    navigator.clipboard?.writeText(text).then(
+    navigator.clipboard.writeText(text).then(
       () => {
         copyBtn.textContent = 'Copied!';
         setTimeout(() => { copyBtn.textContent = 'Copy text'; }, 1800);
@@ -224,6 +234,7 @@ export function initQuoteSheetUI({ getContext = () => ({}), announce } = {}) {
   });
 
   printBtn.addEventListener('click', () => {
+    if (!review?.check()) return;
     document.body.dataset.printingQuote = 'true';
     const cleanup = () => {
       delete document.body.dataset.printingQuote;
@@ -235,10 +246,28 @@ export function initQuoteSheetUI({ getContext = () => ({}), announce } = {}) {
   });
 
   function open() {
-    lastData = collectEstimateData();
+    review?.close();
+    const snapshot = getCustomerRates?.();
+    lastData = collectEstimateData(snapshot?.options || []);
     renderSheet(lastData);
+    copyBtn.textContent = 'Copy text';
+    copyBtn.disabled = printBtn.disabled = !lastData.options.length;
+    if (lastData.options.length) {
+      review = watchCustomerRates(snapshot, () => {
+        lastData = null;
+        copyBtn.disabled = printBtn.disabled = true;
+        sheet.replaceChildren(el('p', 'Shipping options changed or expired. Close this estimate and review the current prices before sharing.', 'qs-empty'));
+      });
+    }
     if (!dialog.open) dialog.showModal();
   }
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    review?.close();
+    review = null;
+    lastData = null;
+    sheet.replaceChildren();
+  });
 
   instance = { open, close: () => dialog.close(), dialog };
   return instance;

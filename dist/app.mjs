@@ -170,7 +170,12 @@ export function clearShipmentDraftInput(){return applyShipmentDraftInput(emptySh
 /** Read the same checked quote totals used for selection, without changing the shipment. */
 export function getCarrierComparisonQuotes(){
   const usable=currentPackageReady()&&settings.configured,packing=packingTotal();
-  return CARRIERS.map(({id})=>{const q=quotes[id],price=usable&&manualPackagingReviewed(id)&&validQuote(q)?calculateShippingPrice(quoteCents(q),id,q.service,settings,shippingPricing):null,total=price?price.totalCents+packing:null,valid=Number.isSafeInteger(total)&&total<=1000000000;return{carrier:id,source:q.source||'manual',serviceName:q.service.trim(),valid,customerTotalCents:valid?total:null,packageCount:packageCount()};});
+  return CARRIERS.map(({id})=>{
+    const q=quotes[id],price=usable&&manualPackagingReviewed(id)&&validQuote(q)?calculateShippingPrice(quoteCents(q),id,q.service,settings,shippingPricing):null;
+    const total=price?price.totalCents+packing:null,valid=Number.isSafeInteger(total)&&total<=1000000000;
+    return {carrier:id,source:q.source||'manual',serviceName:q.service.trim(),valid,customerTotalCents:valid?total:null,
+      packageCount:packageCount(),selected:valid&&id===selected,expiresAt:valid?Math.min(q.updatedAt+EXPIRY_MS,q.expiresAt||Infinity):null};
+  });
 }
 /** Keep the carrier cost unmarked-up; the normal quote model adds store charges once. */
 export function importAutomaticCarrierQuote({carrier='dhl',candidate,pricingBasis='website',packageFingerprint,coveredCount,expiresAt}){

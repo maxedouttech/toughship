@@ -8,6 +8,7 @@ import { initEasyPostServicesUI } from './easypost-services-ui.mjs';
 export function initCounterStoreTools({
   api,
   getContext,
+  getCustomerRates,
   openManager,
   announce,
   getActiveCartId,
@@ -42,7 +43,7 @@ export function initCounterStoreTools({
   );
 
   // Quick Services listens for scale readings even while its dialog is closed.
-  const services = initShreddingScaleUI({ api, getActiveCartId, openRegister, announce });
+  const services = initShreddingScaleUI({ api, getContext, getActiveCartId, openRegister, announce });
   document.addEventListener('shipsimple:open-shredding-scale', event => services?.open(event.detail || {}));
   const checklist = deferredTool('closing-checklist', 'Close the Store', ({ initClosingChecklistUI }) =>
     initClosingChecklistUI({
@@ -59,7 +60,7 @@ export function initCounterStoreTools({
   );
 
   // Both keep shipping quotes in sync on the main screen.
-  initCustomerDisplayRates({ getContext, announce });
+  initCustomerDisplayRates({ getContext, getCustomerRates, announce });
   const easyPost = initEasyPostServicesUI(settings);
   return {
     openPrinterRouting: () => printers.open(),

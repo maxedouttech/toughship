@@ -39,9 +39,62 @@ async page=>{
   ok(await page.locator('#weightLb').inputValue()==='5'&&await use(0).isDisabled()&&(await stats()).opens===1,'Visiting addresses and returning to boxes preserves the entered weight and the current scale connection.');
   await page.locator('#add-package-box').click();await use(1).waitFor();
   ok(await use(1).isDisabled(),'Adding a second box does not reuse the reading consumed by Box1.');
+  await send();await send();
+  ok(await use(0).isDisabled()&&await use(1).isDisabled()&&(await status.innerText()).includes('Box 1'),'Repeated stable reports from an unchanged load cannot weigh another box.');
+  await send({status:2});await send();
+  ok(await use(1).isEnabled(),'Removing the first box permits a genuinely separate box of the same weight.');
+  await use(1).click();
+  await send({status:3});await send();
+  ok(await use(1).isEnabled(),'An observed lift and settle also allows re-weighing when the display never reported zero.');
+  await use(1).click();
   await send({weight:225});await page.waitForFunction(()=>!document.querySelector('[data-usb-scale-use][data-box-index="1"]').disabled);await use(1).click();
   const second=await page.evaluate(async()=>{const m=await import('/packages-ui.mjs');return {lb:m.packageField('packages.1.weightLb').value,oz:m.packageField('packages.1.weightOz').value};});
   ok(second.lb==='2'&&second.oz==='4'&&await page.locator('#weightLb').inputValue()==='5','A separate fresh reading fills only Box2 and keeps Box1 unchanged.');
+  const quick=page.locator('#shredding-scale-dialog');
+  const openQuick=async()=>{
+   await page.keyboard.press('Control+k');
+   await page.locator('#command-palette-dialog [data-cmd-id="notary-shredding"]').click();
+   await quick.waitFor();
+  };
+  const readScale=quick.getByRole('button',{name:'Read Scale',exact:true}),addShred=quick.locator('#ss-add-shred-btn');
+  const pounds=quick.locator('#ss-shred-lb'),ounces=quick.locator('#ss-shred-oz'),tare=quick.getByLabel('Empty bin weight (lb)');
+  const closeQuick=quick.locator('.ss-head').getByRole('button',{name:'Close',exact:true});
+  await openQuick();
+  ok(await addShred.isDisabled()&&await pounds.inputValue()==='','Quick Services opens without a sample weight or charge.');
+  await send({weight:225});await readScale.click();
+  ok(await addShred.isDisabled()&&await pounds.inputValue()===''&&(await quick.locator('.ss-scale-status').innerText()).includes('No new steady'),
+    'Read Scale cannot copy a typed shipment or reuse the last box reading.');
+  await send({status:3});await readScale.click();
+  ok(await addShred.isDisabled(),'A moving bin cannot be charged.');
+  await send({weight:1250});await readScale.click();
+  await tare.fill('2.5');
+  ok(await pounds.inputValue()==='12'&&await ounces.inputValue()==='8'&&(await addShred.innerText()).includes('$14.90')&&await use(0).isDisabled(),
+    'The live bin weight is reserved for shredding and the charge uses the actual tare.');
+  await quick.locator('.ss-scale-status').scrollIntoViewIfNeeded();
+  await page.screenshot({path:'output/playwright/usb-scale262-shredding.png'});
+  await page.setViewportSize({width:390,height:840});
+  await addShred.scrollIntoViewIfNeeded();
+  ok(await quick.evaluate(n=>n.scrollWidth<=n.clientWidth+2)&&await addShred.evaluate(n=>{
+    const r=n.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&n.scrollWidth<=n.clientWidth+2;
+  }),'Quick Services keeps the shredding total and action readable on a narrow register.');
+  await page.screenshot({path:'output/playwright/usb-scale262-shredding-narrow.png'});
+  await page.setViewportSize({width:1440,height:1000});
+  await readScale.click();
+  ok(await pounds.inputValue()===''&&await addShred.isDisabled(),'An unsuccessful second scale read cannot leave the previous bin charge active.');
+  await pounds.fill('9');await ounces.fill('16');
+  ok(await addShred.isDisabled(),'Out-of-range manual ounces cannot be charged.');
+  await ounces.fill('8');
+  ok(await addShred.isEnabled()&&(await addShred.innerText()).includes('$10.43'),'Clerks can enter manual weight while the scale has no new reading.');
+  const minimum=quick.getByLabel('Minimum ($)');
+  await minimum.fill('20');
+  await closeQuick.click();await openQuick();
+  ok(await addShred.isDisabled()&&await pounds.inputValue()===''&&await ounces.inputValue()==='','A previous bin weight is cleared when reopening Quick Services.');
+  await pounds.fill('4');
+  ok(await tare.inputValue()==='0'&&Number(await minimum.inputValue())===5&&(await addShred.innerText()).includes('$5.96'),'A new job starts with its own empty bin and minimum, without the prior override.');
+  await closeQuick.click();await send({weight:1250});
+  ok(await use(0).isDisabled()&&await use(1).isDisabled()&&await page.locator('#weightLb').inputValue()==='5'&&
+     await page.evaluate(async()=>{const m=await import('/packages-ui.mjs');return m.packageField('packages.1.weightLb').value==='2';}),
+    'Shredding leaves both shipment weights unchanged and never stages the same bin as a package.');
   for(const[scaleStatus,label]of [[3,'moving'],[2,'zero'],[6,'overload']]){await send({status:scaleStatus});ok(await use(0).isDisabled()&&await use(1).isDisabled(),'The '+label+' scale state disables every box weight action.');}
   await send({weight:100});await page.waitForFunction(()=>!document.querySelector('[data-usb-scale-use]').disabled);await page.waitForTimeout(6200);
   ok(await use(0).isDisabled()&&await use(1).isDisabled()&&(await status.innerText()).includes('new weight'),'An old steady reading expires and cannot be used after six seconds.');
@@ -51,7 +104,7 @@ async page=>{
   await send({weight:400});await page.waitForFunction(()=>!document.querySelector('[data-usb-scale-use]').disabled);const beforeLock=await stats();await page.locator('#staff-lock').click();await entry.waitFor();await page.waitForFunction(()=>!window.__usbHidQa.scale.opened);
   ok((await stats()).closes>beforeLock.closes,'Locking the register closes this employee’s USB scale handle.');
   await send({weight:600});ok(await page.locator('#weightLb').inputValue()===''&&await use(0).isDisabled(),'The locked register hides the employee’s weight and ignores new scale reports.');
-  await sign();await page.locator('#shipment-draft').getByRole('button',{name:'Continue shipment',exact:true}).click();
+  await sign();await page.locator('#shipment-draft').getByRole('button',{name:'Resume customer',exact:true}).click();
   await page.waitForFunction(()=>document.getElementById('weightLb').value==='5');
   ok(await page.locator('#weightOz').inputValue()==='4'&&await use(1).count()===1,'The same employee can resume both boxes with the original weight after locking.');
   await page.locator('#staff-lock').click();

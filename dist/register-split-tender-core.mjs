@@ -29,6 +29,7 @@ export function calculateSplitTender({totalCents, cashCents, secondMethod = 'car
     remainingCents,
     changeCents: 0,
     secondMethod,
-    summary: `Collect $${(cash / 100).toFixed(2)} cash, then charge $${(remainingCents / 100).toFixed(2)} on ${secondMethod === 'check' ? 'check' : 'card terminal'}.`,
+    summary: `Estimate only. With $${(cash / 100).toFixed(2)} in cash, $${(remainingCents / 100).toFixed(2)} would remain. No cash has been recorded.` +
+      (secondMethod === 'check' ? '' : ` Pay by card uses the full $${(total / 100).toFixed(2)}.`),
   };
 }

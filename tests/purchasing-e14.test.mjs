@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';import {mkdtemp,readFile,rm} from 'node:fs/promises';import path from 'node:path';import os from 'node:os';
-import {purchasingCount,countSummary} from '../dist/purchasing-quantity-core.mjs';import {normalizePurchasingCount} from '../lib/purchasing-quantity.mjs';import {purchasingQuery,queryPurchasing} from '../lib/purchasing-query.mjs';
+import {purchasingCount,countSummary,deliveryLineSummary} from '../dist/purchasing-quantity-core.mjs';import {normalizePurchasingCount} from '../lib/purchasing-quantity.mjs';import {purchasingQuery,queryPurchasing} from '../lib/purchasing-query.mjs';
 import {createRegisterStore} from '../lib/register-store.mjs';import {createInventoryPurchasingStore} from '../lib/inventory-purchasing-store.mjs';import {createInventoryPurchasingApi} from '../lib/inventory-purchasing-api.mjs';import {validateInventoryPurchasingLinks,validateInventoryPurchasingSnapshot,purchasingCsv} from '../lib/inventory-purchasing.mjs';
 const request=value=>({requestId:randomUUID(),...value}),owner={kind:'owner',authenticated:true,name:'SYNTHETIC owner',role:'owner'},security={requireManager(session){if(!session.managerUnlocked)throw Object.assign(Error('Owner required'),{status:401});},assertMutation(){},rateLimit(){}};
 async function fixture(options={}){const engine=await createRegisterStore({memory:true}),item={id:randomUUID(),name:'SYNTHETIC tape',barcode:'000001',category:'products',unitPriceCents:399,active:true,trackStock:true,stockQuantity:5,reorderPoint:10};await engine.saveCatalog(request({expectedRevision:0,items:[item]}));const alias={kind:'add',aliasId:randomUUID(),itemId:item.id,code:'CASE-12',unitsPerScan:12,aliasKind:'case'};await engine.saveIdentifiers(request({expectedIdentifierFingerprint:engine.identifierSummary().fingerprint,confirmed:true,operations:[alias]}));const caseProof=engine.catalog().identifierLookup.codes.find(row=>row.code===alias.code),storage=options.storage??await createInventoryPurchasingStore({memory:true}),session={managerUnlocked:true,counterActor:owner,async counterPermissionCheck(){return this.counterActor;},counterPermissionCheckNow(){return this.counterActor;}},api=createInventoryPurchasingApi({store:{read:()=>({settings:{}})},security,getRegisterStore:()=>engine,purchasingStore:storage});async function call(route,payload){let body,status;await api.handle({method:payload===undefined?'GET':'POST'},{writeHead(code){status=code;},end(text){body=JSON.parse(text);}},new URL('http://127.0.0.1/api/inventory-purchasing'+route),session,payload);return {status,...body};}const supplier=(await call('/suppliers',request({name:'SYNTHETIC supplier'}))).supplier;return {engine,item,alias,caseProof,storage,session,api,call,supplier};}
@@ -30,7 +30,25 @@ test('saved case evidence and preferred supplier links survive protected reopen 
 });
 
 
+test('saved and interrupted delivery summaries distinguish pending, cancelled and posted legacy and case counts',()=>{
+ const line = {quantity:10,damagedQuantity:2};
+ const quantityEvidence = cases({code:'CASE',unitsPerScan:12,aliasId:randomUUID(),resolutionFingerprint:'a'.repeat(64)},
+   {caseCount:1,damagedUnits:2});
+ for (const original of [line,{...line,quantityEvidence}]) {
+  assert.match(deliveryLineSummary(original,'posted'),/10 added/);
+  assert.match(deliveryLineSummary(original,'cancelled'),/10 not added/);
+  for (const status of ['posting','voiding']) {
+   const text = deliveryLineSummary(original,status);
+   assert.match(text,/10 usable · stock update pending/);
+   assert.doesNotMatch(text,/10 (?:to add|added)/);
+  }
+ }
+});
+
 test('delivery CSV adds explicit arrived/case evidence without inventing conversion for legacy receipts',async()=>{
  const f=await fixture(),draft=await f.call('/orders',request({supplierId:f.supplier.id,lines:[{itemId:f.item.id,quantity:120,unitCostCents:100}]})),approved=await f.call('/orders/'+draft.order.id+'/approve',request({expectedRevision:0,confirmed:true})),first=await f.call('/orders/'+draft.order.id+'/receive',request({expectedRevision:approved.order.revision,items:[{itemId:f.item.id,quantity:1,damagedQuantity:0}],countedConfirmed:true})),legacyCsv=purchasingCsv(f.storage.read(),'receipts').csvText;
- assert.equal(legacyCsv.includes('All individual units arrived'),false);await f.call('/orders/'+draft.order.id+'/receive',request({expectedRevision:first.order.revision,items:[{itemId:f.item.id,quantityEvidence:cases(f.caseProof,{caseCount:1,damagedUnits:2})}],countedConfirmed:true}));const lines=purchasingCsv(f.storage.read(),'receipts').csvText.trim().split('\r\n');assert.ok(lines[0].includes('All individual units arrived'));assert.ok(lines[1].endsWith(',"","","",""'));assert.ok(lines[2].endsWith(',"12","1","12","0"'));assert.equal(f.storage.read().receipts[0].items[0].quantityEvidence,undefined);assert.equal(f.engine.catalog().items[0].stockQuantity,16);
+ assert.equal(legacyCsv.includes('All individual units arrived'),false);await f.call('/orders/'+draft.order.id+'/receive',request({expectedRevision:first.order.revision,items:[{itemId:f.item.id,quantityEvidence:cases(f.caseProof,{caseCount:1,damagedUnits:2})}],countedConfirmed:true}));const lines=purchasingCsv(f.storage.read(),'receipts').csvText.trim().split('\r\n');assert.ok(lines[0].includes('All individual units arrived'));assert.ok(lines[1].endsWith(',"","","",""'));assert.ok(lines[2].endsWith(',"12","1","12","0"'));
+ assert.ok(lines[2].includes(',"10","2","100","1000",'));
+ assert.ok(lines[2].includes(',"10","posted","12","1","12","0"'));
+ assert.equal(f.storage.read().receipts[0].items[0].quantityEvidence,undefined);assert.equal(f.engine.catalog().items[0].stockQuantity,16);
 });

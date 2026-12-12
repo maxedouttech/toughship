@@ -17,7 +17,7 @@ import {createSecurity,hashPin} from '../lib/security.mjs';
 import {createApi} from '../lib/api.mjs';
 import {createAppServer} from '../server.mjs';
 import {PRIMARY_STATION_ID,SECONDARY_STATION_ID} from '../lib/station-context.mjs';
-export async function createAuditMailFixture(){
+export async function createAuditMailFixture({withShelfLabels=false,storePrices}={}){
  const ownerPin='824691',staffStore=await createStaffStore({memory:true}),staff=createStaffService(staffStore,{identityRequired:true}),owner={managerUnlocked:true},people=[];
  for(const [name,pin]of [['Sample Alex','246810'],['Sample Blair','135790'],['Sample Casey','369852']])people.push({...await staff.savePerson(owner,{requestId:randomUUID(),name,pin,role:'supervisor',active:true}),pin});
  await staff.configure(owner,{requestId:randomUUID(),expectedRevision:0,enabled:true,autoLockMinutes:30});
@@ -36,13 +36,16 @@ export async function createAuditMailFixture(){
    if(i===0)for(let n=1;n<=2;n++){const parcel=await mail.receive({requestId:randomUUID(),staff:'Synthetic setup',trackingNumber:'SYNTHETIC-INCOMING-'+n,carrier:'ups',kind:'mailbox',mailboxId:mailbox.id,shelf:'A-'+n});extraInfo.packageIds.push(parcel.id);}
   }
  }
+ if(storePrices)await store.update(data=>{data.settings.markupPercent=storePrices.markupPercent;data.settings.flatFee=storePrices.flatFee;});
+ const shelf=withShelfLabels?await (await import('./package-shelf-labels-fixtures.mjs')).shelfFixture({store,raw:mailStore}):null;
  const nodes=[],stations=[{id:PRIMARY_STATION_ID,name:'Front counter'},{id:SECONDARY_STATION_ID,name:'Packing desk'},{id:'00000000-0000-4000-8000-000000000003',name:'Side counter'}],effects={external:0,devices:0,email:0};let stopping=false;
  const close=async()=>{if(stopping)return;stopping=true;for(const n of nodes){n.server.closeAllConnections();await new Promise(r=>n.server.close(r));await n.api.close();}};
  for(const station of stations){
   const security=createSecurity({store}),get=security.getSession.bind(security);security.getSession=(req,res)=>get(req,res,{stationId:station.id,stationName:station.name,sharedStore:true});
   const deny=async()=>{effects.external++;throw Error('External request forbidden in mailbox218 fixture');};
-  const api=createApi({store,security,requireStaffIdentity:true,registerStore:register,mailServicesStore:mailStore,mailExtrasStore:extrasRaw,customerAccountsStore:accountsRaw,staffStore,shipmentStore:createMemoryShipmentStore(),fetchImpl:deny,printer:{listPrinters:async()=>[],printZpl:async()=>{effects.devices++;throw Error('Physical printing forbidden');},createTestLabel:()=>''},notificationTransport:{mode:'test',verify:async()=>{effects.email++;throw Error('Email forbidden');},send:async()=>{effects.email++;throw Error('Email forbidden');}}});
+  const api=createApi({store,security,requireStaffIdentity:true,registerStore:register,mailServicesStore:mailStore,mailExtrasStore:extrasRaw,customerAccountsStore:accountsRaw,staffStore,shipmentStore:createMemoryShipmentStore(),fetchImpl:deny,shelfLabelsStore:shelf?.records,printer:shelf?.printer??{listPrinters:async()=>[],printZpl:async()=>{effects.devices++;throw Error('Physical printing forbidden');},createTestLabel:()=>''},notificationTransport:{mode:'test',verify:async()=>{effects.email++;throw Error('Email forbidden');},send:async()=>{effects.email++;throw Error('Email forbidden');}}});
   const handler=Object.assign(async(req,res,url,session)=>{
+   if(shelf&&url.pathname==='/api/qa-shelf/status'){res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify({fakePrints:shelf.count(),jobs:shelf.records.snapshot().jobs.length}));return true;}
    if(url.pathname==='/api/qa-mailbox218/status'){res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify({memoryOnly:true,mail:mailStore.snapshot(),register:register.read(),staff:staffStore.snapshot().people.map(({id,name})=>({id,name})),effects,shifts:staffStore.snapshot().shifts}));return true;}
    if(url.pathname==='/api/qa-mailbox218/shutdown'&&req.method==='POST'){res.writeHead(200,{'content-type':'application/json'});res.end('{"closed":true}');setTimeout(()=>close().then(()=>process.exit(0)),25);return true;}
    if(['/api/store-network/local-state','/api/store-network/connection'].includes(url.pathname)&&req.method==='GET'){res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify({mode:'standalone',connected:true,joinAllowed:false,pendingPairing:false,repairRequired:false,csrfToken:'synthetic-mailbox218'}));return true;}

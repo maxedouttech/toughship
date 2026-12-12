@@ -2,3 +2,18 @@
 
 /* Keep the exact raster preview out of backdrop-filter compositor layers. */
 .counter-station .psl-dialog::backdrop{backdrop-filter:none}
+@media screen {
+  #psl-dialog .psl-body > div:not(.psl-result) > button { margin: 8px 10px 0 0; }
+  #psl-dialog .psl-body .psl-button { white-space: normal; max-width: 100%; }
+  #psl-dialog .psl-info { min-width: 0; }
+  #psl-dialog .psl-status { overflow-wrap: anywhere; }
+  #psl-dialog .psl-note { border-inline-start: 4px solid var(--green,#17645e); padding-inline-start: 12px; }
+  #psl-dialog .psl-check:has(input:disabled) { opacity: .8; }
+  @media (max-width: 520px) {
+    #psl-dialog .psl-head, #psl-dialog .psl-body { padding: 14px; }
+    #psl-dialog .psl-head { flex-wrap: wrap; }
+    #psl-dialog .psl-head h2, #psl-dialog .psl-info h3 { font-size: 23px; }
+    #psl-dialog .psl-result { gap: 16px; }
+    #psl-dialog .psl-body > div > button { width: 100%; }
+  }
+}

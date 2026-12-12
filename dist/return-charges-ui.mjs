@@ -9,6 +9,8 @@ function styles(){if(document.getElementById('return-charge-styles'))return;cons
 export function mountReturnCharges(container,{record,api,getContext,openRegister,getStaff=()=>'',draft=null}={}){
  styles();const section=el('section',undefined,'rc-panel');section.id='return-charge-panel';container.append(section);
  let alive=true,busy=false,options=null,status=null,loadFailed=false,editing=false,printSelected=false,packingSelected=false,printingQuantity=record.packageCount,printingPrice='',laborPrice='',items=new Map(),request=null,uncertain=false,needsReview=false,addMore=false,newCharge=false,notice='',removeRegisterClose=null,fieldIssue=null,focusAfter=null,expiryTimer=null;
+ const supplyNames=new Map(draft?.supplyNames||[]);
+ let supplyQuery=draft?.supplyQuery||'';
  if(draft){({editing,printSelected,packingSelected,printingQuantity,printingPrice,laborPrice,request,uncertain,needsReview,addMore,newCharge}=draft);items=new Map(draft.items);if(request)uncertain=true;}
  const viewer=()=>getContext()?.state?.staff?.current?.id||getContext()?.state?.staff?.current?.name||'counter',initialViewer=viewer();
  const deadline=()=>{const state=getContext()?.state,staff=state?.staff;if(Number.isFinite(staff?.current?.expiresAt))return staff.current.expiresAt;if(staff?.enabled&&staff.ownerUnlocked&&Number.isFinite(state?.manager?.expiresAt))return state.manager.expiresAt;return Infinity;};
@@ -20,20 +22,117 @@ export function mountReturnCharges(container,{record,api,getContext,openRegister
  function invalid(text,selector){throw Object.assign(Error(text),{returnChargeField:selector});}
  function showIssue(error){clearIssue();const input=section.querySelector(error.returnChargeField);if(!input){notice=error.message;render();return;}fieldIssue={input,invalid:input.getAttribute('aria-invalid'),described:input.getAttribute('aria-describedby')};const hint=el('p',error.message,'rc-warning');hint.id='rc-field-error';hint.setAttribute('role','alert');input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby',[fieldIssue.described,'rc-field-error'].filter(Boolean).join(' '));(input.closest('.rc-field,.rc-item')||input).after(hint);focusAfter=input;}
  async function run(fn){if(busy)return;clearIssue();lock(true);notice='';try{await fn();}catch(error){if(current()){if(error.returnChargeField)showIssue(error);else{notice=error.message||'This charge could not be confirmed. Check the saved sale before adding it again.';render();}}}finally{lock(false);if(focusAfter?.isConnected){focusAfter.focus({preventScroll:true});(focusAfter.closest('.rc-field,.rc-item')||focusAfter).scrollIntoView({block:'nearest'});focusAfter=null;}}}
- async function refresh(){const [a,b]=await Promise.all([call('/options',undefined,'GET'),call('/'+record.id,undefined,'GET')]);if(!current())return;options=a;status=b;for(const id of items.keys())if(!a.items.some(item=>item.id===id))items.delete(id);if(b.pendingRequest){request=b.pendingRequest;uncertain=true;}if(!editing){printingPrice=a.settings.printingUnitPriceCents===null?'':(a.settings.printingUnitPriceCents/100).toFixed(2);laborPrice=a.settings.packingLaborCents===null?'':(a.settings.packingLaborCents/100).toFixed(2);}render();}
+ async function refresh(){const [a,b]=await Promise.all([call('/options',undefined,'GET'),call('/'+record.id,undefined,'GET')]);if(!current())return;options=a;status=b;if(b.pendingRequest){request=b.pendingRequest;uncertain=true;}if(!editing){printingPrice=a.settings.printingUnitPriceCents===null?'':(a.settings.printingUnitPriceCents/100).toFixed(2);laborPrice=a.settings.packingLaborCents===null?'':(a.settings.packingLaborCents/100).toFixed(2);}render();}
  async function loadSavedCharges(){
   loadFailed=false;render();
   try{await refresh();}catch{if(current()){loadFailed=true;render();}}
  }
  function resetRequest(){request=null;notice='';}
  function changed(){resetRequest();drawTotals();}
+ function packingSupplies(block){
+  const searchWrap=el('label','Find packing supplies','rc-field'),search=el('input');
+  search.id='rc-item-search';
+  search.type='search';
+  search.placeholder='Box, tape or another item';
+  search.value=supplyQuery;
+  searchWrap.append(search);
+  const list=el('div',undefined,'rc-items');
+  list.id='rc-items';
+  const catalog=new Map(options.items.map(item=>[item.id,item]));
+  let limit=12;
+  function supplyRow(item){
+    const row=el('label',undefined,'rc-item'),words=el('span');
+    words.append(el('strong',item.name),el('small',money(item.unitPriceCents)+' each'));
+    const qty=el('input');
+    qty.type='number';
+    qty.min=0;
+    qty.max=1000;
+    qty.step=1;
+    qty.value=items.has(item.id)?(items.get(item.id)??''):0;
+    if(items.get(item.id)===null)qty.placeholder='Re-enter';
+    qty.setAttribute('aria-label','Quantity of '+item.name);
+    qty.dataset.itemId=item.id;
+    qty.addEventListener('input',()=>{
+      // Number inputs expose incomplete text such as "2e" as an empty value.
+      // Keep it invalid across filters and staff switches until explicitly fixed.
+      const value=qty.validity.badInput?null:Number(qty.value);
+      if(value!==0){
+        items.set(item.id,value);
+        supplyNames.set(item.id,item.name);
+      }else items.delete(item.id);
+      changed();
+    });
+    row.append(words,qty);
+    return row;
+  }
+  function unavailableRow(id){
+    const name=supplyNames.get(id)||'Selected supply';
+    const row=el('div',undefined,'rc-item rc-warning');
+    const remove=button('Remove',()=>{
+      clearIssue();
+      items.delete(id);
+      changed();
+      fill();
+      search.focus();
+    });
+    remove.dataset.removeSupply=id;
+    remove.setAttribute('aria-label','Remove unavailable supply '+name);
+    const quantity=items.get(id);
+    const explanation=el('span',name+(quantity===null?'':' × '+quantity)+' is no longer available. Remove it to continue.');
+    explanation.id='rc-unavailable-'+id;
+    remove.setAttribute('aria-describedby',explanation.id);
+    row.append(explanation,remove);
+    return row;
+  }
+  function fill(){
+    list.replaceChildren();
+    const query=supplyQuery.trim().toLowerCase();
+    const matching=options.items.filter(item=>item.name.toLowerCase().includes(query));
+    const page=matching.slice(0,limit);
+    const visible=new Set(page.map(item=>item.id));
+    const retained=[...items.keys()].filter(id=>!visible.has(id));
+    // Keep quantities reachable even when the current filter or page omits them.
+    if(retained.length){
+      list.append(el('strong','Other selected supplies'));
+      for(const id of retained)list.append(catalog.has(id)?supplyRow(catalog.get(id)):unavailableRow(id));
+      list.append(el('strong','Search results'));
+    }
+    for(const item of page)list.append(supplyRow(item));
+    if(!matching.length)list.append(el('p','No matching item. Add packing supplies in Items & stock.','rc-muted'));
+    if(matching.length>limit){
+      list.append(button('Show '+Math.min(12,matching.length-limit)+' more supplies',()=>{
+        const next=matching[limit].id;
+        limit+=12;
+        fill();
+        list.querySelector('[data-item-id="'+next+'"]')?.focus();
+      }));
+    }
+  }
+  search.addEventListener('input',()=>{
+    supplyQuery=search.value;
+    limit=12;
+    fill();
+  });
+  fill();
+  block.append(searchWrap,list,button('Remove packing fees',()=>{
+    packingSelected=false;
+    items.clear();
+    supplyQuery='';
+    changed();
+    render();
+  }));
+ }
  function amounts(){
-  const lines=[];if(printSelected){const unit=parseMoneyToCents(printingPrice.trim());if(unit===null||unit<0||!Number.isInteger(printingQuantity)||printingQuantity<1)return null;lines.push({name:'Label printing',quantity:printingQuantity,unitPriceCents:unit,category:'services'});}
+  const lines=[];if(printSelected){const unit=parseMoneyToCents(printingPrice.trim());if(unit===null||unit<0||!Number.isInteger(printingQuantity)||printingQuantity<1||printingQuantity>1000)return null;lines.push({name:'Label printing',quantity:printingQuantity,unitPriceCents:unit,category:'services'});}
   if(packingSelected&&laborPrice.trim()){const unit=parseMoneyToCents(laborPrice.trim());if(unit===null||unit<0)return null;lines.push({name:'Packing work',quantity:1,unitPriceCents:unit,category:'services'});}
-  for(const[id,quantity]of items){const item=options?.items.find(i=>i.id===id);if(!item||!Number.isInteger(quantity)||quantity<1)return null;lines.push({...item,quantity});}
+  for(const[id,quantity]of items){const item=options?.items.find(i=>i.id===id);if(!item||!Number.isInteger(quantity)||quantity<1||quantity>1000)return null;lines.push({...item,quantity});}
   let subtotal=0,tax=0;for(const line of lines){const value=line.quantity*line.unitPriceCents;if(!Number.isSafeInteger(value)||value>100000000)return null;subtotal+=value;const rule=options?.taxRules?.[line.category];if(!rule)return null;tax+=Number((BigInt(value)*BigInt(rule.rateMillionths)+500000n)/1000000n);}return {lines,subtotal,tax,total:subtotal+tax};
  }
- function drawTotals(){const target=section.querySelector('#rc-totals');if(!target)return;target.replaceChildren();const value=amounts();if(!options?.taxConfigured){target.append(el('p','The owner must finish approved register tax settings before charging.','rc-warning'));return;}if(!value){target.append(el('p','Enter the price and quantity to see the total.','rc-muted'));return;}for(const line of value.lines){const row=el('div',undefined,'rc-total-row');row.append(el('span',`${line.name}${line.quantity>1?' × '+line.quantity:''}`),el('strong',money(line.quantity*line.unitPriceCents)));target.append(row);}for(const[label,amount]of [['Before tax',value.subtotal],['Tax',value.tax],['Total to add',value.total]]){const row=el('div',undefined,'rc-total-row');row.append(el('span',label),el('strong',money(amount)));if(label==='Total to add')row.classList.add('rc-grand');target.append(row);}}
+ function drawTotals(){const target=section.querySelector('#rc-totals');if(!target)return;target.replaceChildren();const value=amounts();if(!options?.taxConfigured){target.append(el('p','The owner must finish approved register tax settings before charging.','rc-warning'));return;}if(!value){
+    const missing=[...items.keys()].some(id=>!options.items.some(item=>item.id===id));
+    target.append(el('p',missing?'Remove unavailable supplies to see the current total.':'Check the prices and quantities to see the total.',missing?'rc-warning':'rc-muted'));
+    return;
+  }for(const line of value.lines){const row=el('div',undefined,'rc-total-row');row.append(el('span',`${line.name}${line.quantity>1?' × '+line.quantity:''}`),el('strong',money(line.quantity*line.unitPriceCents)));target.append(row);}for(const[label,amount]of [['Before tax',value.subtotal],['Tax',value.tax],['Total to add',value.total]]){const row=el('div',undefined,'rc-total-row');row.append(el('span',label),el('strong',money(amount)));if(label==='Total to add')row.classList.add('rc-grand');target.append(row);}}
  function pick(type){editing=true;if(type==='printing')printSelected=true;else packingSelected=true;render();section.querySelector(type==='printing'?'#rc-print-price':'#rc-packing-work')?.focus();}
  function render(){if(!alive||!section.isConnected)return;section.replaceChildren();const head=el('div',undefined,'rc-heading');head.append(icon('register',29),el('h3','Retail items & return fees'));section.append(head);
   if(notice){const p=el('p',notice,'rc-warning');p.id='rc-message';p.setAttribute('role','alert');section.append(p);}
@@ -48,7 +147,7 @@ export function mountReturnCharges(container,{record,api,getContext,openRegister
   if(!editing&&status.cartId){const labels={paid:'Paid',unpaid:'Added to the sale',other_register:'This sale is at another register',needs_review:'Check the saved receipt',preparing:'Check the saved charge'};section.append(el('strong',labels[status.status]||'Saved return sale','rc-state'));for(const line of status.charges||[]){const row=el('div',undefined,'rc-total-row');row.append(el('span',line.name),el('strong',money(line.amountCents)));section.append(row);}if(status.cart){for(const[label,value]of [['Tax',status.cart.taxCents],['Sale total',status.cart.totalCents]]){const row=el('div',undefined,'rc-total-row');row.append(el('span',label),el('strong',money(value)));section.append(row);}}
    if(status.status==='needs_review')section.append(el('p','Some fees were changed, removed or refunded. Open the saved receipt before collecting any more money.','rc-warning'));
    if(status.status==='unpaid'&&!status.preparing)section.append(el('p','In the register, scan or choose retail items. The items and these fees will be on one receipt.','rc-muted'));
-   const open=button(status.status==='paid'||status.saleId?'Open paid receipt':status.status==='unpaid'&&!status.preparing?'Add items or take payment':'Open this saved sale',()=>run(pay),true);open.id='rc-pay';section.append(open);if(record.status!=='cancelled'&&status.status==='unpaid')section.append(button('Add more fees to this sale',()=>{addMore=true;newCharge=false;editing=true;printSelected=false;packingSelected=false;items=new Map();resetRequest();render();}));if(record.status!=='cancelled'&&status.status==='paid')section.append(button('Add another charge',()=>{newCharge=true;addMore=false;editing=true;printSelected=false;packingSelected=false;items=new Map();resetRequest();render();}));
+   const open=button(status.status==='paid'||status.saleId?'Open paid receipt':status.status==='unpaid'&&!status.preparing?'Add items or take payment':'Open this saved sale',()=>run(pay),true);open.id='rc-pay';section.append(open);if(record.status!=='cancelled'&&status.status==='unpaid')section.append(button('Add more fees to this sale',()=>{addMore=true;newCharge=false;editing=true;printSelected=false;packingSelected=false;items.clear();supplyQuery='';resetRequest();render();}));if(record.status!=='cancelled'&&status.status==='paid')section.append(button('Add another charge',()=>{newCharge=true;addMore=false;editing=true;printSelected=false;packingSelected=false;items.clear();supplyQuery='';resetRequest();render();}));
    if(status.preparing)section.append(el('p','A previous add may have stopped part-way. Keep this saved sale and check it before adding the same work again.','rc-warning'));return;
   }
   if(record.status==='cancelled'){section.append(el('p','This return record is cancelled. Existing charges can still be reviewed, but new fees cannot be added here.','rc-warning'));return;}
@@ -62,10 +161,19 @@ export function mountReturnCharges(container,{record,api,getContext,openRegister
   if(newCharge)section.append(el('p','This creates a new sale for additional work. The earlier paid receipt is kept.','rc-warning'));
   if(printSelected){const block=el('section',undefined,'rc-box');block.append(el('h4','Label printing'));const row=el('div',undefined,'rc-grid'),quantityWrap=el('label','Number of labels to charge for','rc-field'),quantity=el('input');quantity.id='rc-print-quantity';quantity.type='number';quantity.min=1;quantity.max=1000;quantity.step=1;quantity.value=printingQuantity;quantityWrap.append(quantity);quantity.addEventListener('input',()=>{printingQuantity=Number(quantity.value);changed();});const price=moneyField('Price per label ($)','rc-print-price',parseMoneyToCents(printingPrice.trim()),value=>{printingPrice=value;changed();});price.input.value=printingPrice;row.append(quantityWrap,price.wrap);block.append(row,el('p','The label count starts with the box count. Change it to the number you are charging for. Opening or printing a file does not add a fee by itself.','rc-muted'),button('Remove printing fee',()=>{printSelected=false;changed();render();}));section.append(block);}
   if(packingSelected){const block=el('section',undefined,'rc-box');block.append(el('h4','Packing'));const work=moneyField('Packing work ($) · optional','rc-packing-work',parseMoneyToCents(laborPrice.trim()),value=>{laborPrice=value;changed();});work.input.value=laborPrice;block.append(work.wrap,el('p','Printing and packing work use the register’s Services tax setting. Supplies use each saved item’s category. Prices here are before tax.','rc-muted'));
-   const searchWrap=el('label','Find packing supplies','rc-field'),search=el('input');search.id='rc-item-search';search.type='search';search.placeholder='Box, tape or another item';searchWrap.append(search);const list=el('div',undefined,'rc-items');list.id='rc-items';const fill=()=>{list.replaceChildren();const matching=options.items.filter(i=>i.name.toLowerCase().includes(search.value.trim().toLowerCase()));for(const item of matching.slice(0,12)){const row=el('label',undefined,'rc-item'),words=el('span');words.append(el('strong',item.name),el('small',money(item.unitPriceCents)+' each'));const qty=el('input');qty.type='number';qty.min=0;qty.max=1000;qty.step=1;qty.value=items.get(item.id)||0;qty.setAttribute('aria-label','Quantity of '+item.name);qty.dataset.itemId=item.id;qty.addEventListener('input',()=>{const value=Number(qty.value);if(value)items.set(item.id,value);else items.delete(item.id);changed();});row.append(words,qty);list.append(row);}if(!matching.length)list.append(el('p','No matching item. Add packing supplies in Items & stock.','rc-muted'));if(matching.length>12)list.append(el('p','Type more of the name to narrow the list.','rc-muted'));};search.addEventListener('input',fill);fill();block.append(searchWrap,list,button('Remove packing fees',()=>{packingSelected=false;items=new Map();changed();render();}));section.append(block);}
-  const totals=el('div',undefined,'rc-totals');totals.id='rc-totals';section.append(totals);drawTotals();const add=button(request?'Check saved fees':'Add fees to sale',()=>run(addFees),true);add.id='rc-add-cart';add.disabled=!options.taxConfigured;section.append(add,button('Cancel fee entry',()=>{editing=false;printSelected=false;packingSelected=false;items=new Map();request=null;render();}));if(owner())section.append(button('Set usual printing & packing prices',()=>openReturnChargeSettings({api,getContext,onSaved:refresh})));if(busy)lock(true);
+   packingSupplies(block);
+   section.append(block);
+  }
+  const totals=el('div',undefined,'rc-totals');totals.id='rc-totals';section.append(totals);drawTotals();const add=button(request?'Check saved fees':'Add fees to sale',()=>run(addFees),true);add.id='rc-add-cart';add.disabled=!options.taxConfigured;section.append(add,button('Cancel fee entry',()=>{editing=false;printSelected=false;packingSelected=false;items.clear();supplyQuery='';request=null;render();}));if(owner())section.append(button('Set usual printing & packing prices',()=>openReturnChargeSettings({api,getContext,onSaved:refresh})));if(busy)lock(true);
  }
- async function addFees(){if(!current())return;if(!request){if(printSelected){if(!Number.isInteger(printingQuantity)||printingQuantity<1||printingQuantity>1000)invalid('Enter the number of labels, from 1 to 1,000.','#rc-print-quantity');if(parseMoneyToCents(printingPrice.trim())===null)invalid('Enter the price to charge for each label.','#rc-print-price');}if(packingSelected&&laborPrice.trim()&&parseMoneyToCents(laborPrice.trim())===null)invalid('Enter a packing-work price such as 5.00, or leave it blank.','#rc-packing-work');for(const[id,quantity]of items)if(!Number.isInteger(quantity)||quantity<1||quantity>1000)invalid('Enter the item quantity, from 1 to 1,000.',`[data-item-id="${id}"]`);const value=amounts();if(!value||!value.total)throw Error('Enter at least one priced printing or packing fee. Free work does not need a sale.');request={requestId:crypto.randomUUID(),expectedOptionsFingerprint:options.fingerprint,...(printSelected?{printing:{quantity:printingQuantity,unitPriceCents:parseMoneyToCents(printingPrice.trim())}}:{}),...(packingSelected&&laborPrice.trim()?{packingLaborCents:parseMoneyToCents(laborPrice.trim())}:{}),items:[...items].map(([itemId,quantity])=>({itemId,quantity})),staff:staff(),...(status.cartId?{expectedCartId:status.cartId}:{}),...(addMore?{addMoreConfirmed:true}:{}),...(newCharge?{newChargeConfirmed:true}:{})};}
+ async function addFees(){if(!current())return;if(!request){if(printSelected){if(!Number.isInteger(printingQuantity)||printingQuantity<1||printingQuantity>1000)invalid('Enter the number of labels, from 1 to 1,000.','#rc-print-quantity');if(parseMoneyToCents(printingPrice.trim())===null)invalid('Enter the price to charge for each label.','#rc-print-price');}if(packingSelected&&laborPrice.trim()&&parseMoneyToCents(laborPrice.trim())===null)invalid('Enter a packing-work price such as 5.00, or leave it blank.','#rc-packing-work');for(const[id,quantity]of items){
+    if(!options.items.some(item=>item.id===id)){
+      focusAfter=section.querySelector(`[data-remove-supply="${id}"]`);
+      return;
+    }
+    if(!Number.isInteger(quantity)||quantity<1||quantity>1000)invalid('Enter the item quantity, from 1 to 1,000.',`[data-item-id="${id}"]`);
+   }
+   const value=amounts();if(!value||!value.total)throw Error('Enter at least one priced printing or packing fee. Free work does not need a sale.');request={requestId:crypto.randomUUID(),expectedOptionsFingerprint:options.fingerprint,...(printSelected?{printing:{quantity:printingQuantity,unitPriceCents:parseMoneyToCents(printingPrice.trim())}}:{}),...(packingSelected&&laborPrice.trim()?{packingLaborCents:parseMoneyToCents(laborPrice.trim())}:{}),items:[...items].map(([itemId,quantity])=>({itemId,quantity})),staff:staff(),...(status.cartId?{expectedCartId:status.cartId}:{}),...(addMore?{addMoreConfirmed:true}:{}),...(newCharge?{newChargeConfirmed:true}:{})};}
   try{const result=await call('/'+record.id+'/prepare',request);if(!current())return;status=result;editing=false;request=null;uncertain=false;needsReview=false;addMore=false;newCharge=false;document.dispatchEvent(new CustomEvent('shipsimple:cart-selected',{detail:{cartId:result.cartId}}));render();focusAfter=section.querySelector('#rc-pay');}catch(error){if(!current())return;if(error.status&&error.status<500){if(uncertain){needsReview=true;notice=error.message;render();return;}request=null;if(['RETURN_CHARGE_PRICES_CHANGED','REGISTER_TAX_SETUP_REQUIRED','RETURN_CHARGE_CHANGED'].includes(error.code)){await refresh();if(!current())return;if(status.preparing)needsReview=true;notice='Prices or tax settings changed. Your entered fees are kept; review the current item prices and total before choosing Add fees to sale again.';render();return;}}else{uncertain=true;notice='The add reply was interrupted. Choose Check saved fees before adding the same work again.';render();return;}throw error;}
  }
  function pay(){if(status?.cartId)return openSale(status.cartId);}
@@ -91,7 +199,7 @@ export function mountReturnCharges(container,{record,api,getContext,openRegister
  section.addEventListener('input',()=>{if(fieldIssue)clearIssue();});section.addEventListener('change',()=>{if(fieldIssue)clearIssue();});
  for(const name of ['shipsimple:state','shipsimple:staff'])document.addEventListener(name,accessChanged);
  if(current()){accessChanged();void loadSavedCharges();}else render();
- return {destroy(){alive=false;clearTimeout(expiryTimer);for(const name of ['shipsimple:state','shipsimple:staff'])document.removeEventListener(name,accessChanged);removeRegisterClose?.();section.remove();},refresh,snapshot:()=>structuredClone({editing,printSelected,packingSelected,printingQuantity,printingPrice,laborPrice,items:[...items],request,uncertain,needsReview,addMore,newCharge}),hasDraft:()=>editing&&(printSelected||packingSelected||items.size>0)&&!uncertain,isBusy:()=>busy};
+ return {destroy(){alive=false;clearTimeout(expiryTimer);for(const name of ['shipsimple:state','shipsimple:staff'])document.removeEventListener(name,accessChanged);removeRegisterClose?.();section.remove();},refresh,snapshot:()=>structuredClone({editing,printSelected,packingSelected,printingQuantity,printingPrice,laborPrice,items:[...items],supplyNames:[...supplyNames].filter(([id])=>items.has(id)),supplyQuery,request,uncertain,needsReview,addMore,newCharge}),hasDraft:()=>editing&&(printSelected||packingSelected||items.size>0)&&!uncertain,isBusy:()=>busy};
 }
 
 export async function openReturnChargeSettings({api,getContext,onSaved}={}){

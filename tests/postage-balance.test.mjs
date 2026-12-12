@@ -1,10 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calculatePostageBalance,parsePostageCents,formatPostageMoney,postageLocalToday,MAX_POSTAGE_ROWS} from '../dist/postage-balance-core.mjs';
+import {calculatePostageBalance,calculateStampLine,parsePostageCents,formatPostageMoney,postageLocalToday,MAX_POSTAGE_ROWS} from '../dist/postage-balance-core.mjs';
 const today='2026-10-27';
 const stamp=(value,count='1',extra={})=>({kind:'denomination',value,count,...extra});
 const data=(stamps=[],extra={})=>({requiredPostage:'10.00',requiredSource:'usps-retail-website',requiredReviewedDate:today,requiredSourceConfirmed:true,stamps,...extra});
 const calc=input=>calculatePostageBalance(input,{today});
+test('individual stamp previews use the same checks as the total without a dummy postage price',()=>{
+  const item=stamp('0.75','4',{kind:'forever',reviewedDate:today,valueSource:'postal-clerk',valueConfirmed:true});
+  assert.deepEqual(calculateStampLine(item,{today}),calc(data([item])).lines[0]);
+  assert.throws(()=>calculateStampLine({...item,valueConfirmed:false},{today}),{code:'POSTAGE_CURRENT_VALUE_REVIEW_REQUIRED'});
+  assert.throws(()=>calculateStampLine({...item,count:'100000'},{today}),{code:'POSTAGE_COUNT_INVALID'});
+  assert.throws(()=>calculateStampLine({...item,value:'1000000',count:'11'},{today}),{code:'POSTAGE_TOTAL_TOO_LARGE'});
+});
 const rejects=(fn,code)=>assert.throws(fn,error=>error.code===code);
 
 test('postage decimals parse to exact integer cents and format without floating point rounding',()=>{for(const [text,cents] of [['0.01',1],['0.1',10],['0.29',29],['0.30',30],['1000000.00',100000000],[' 12.3 ',1230]]){assert.equal(parsePostageCents(text),cents);assert.match(formatPostageMoney(cents),/^\$\d+\.\d{2}$/);}assert.equal(formatPostageMoney(29),'$0.29');assert.equal(formatPostageMoney(100000000),'$1000000.00');});

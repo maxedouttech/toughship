@@ -24,9 +24,33 @@ export function initShippingOverview({api,getContext}={}){
   function arm(){clearTimeout(timer);const until=Math.min(privateState()?.manager?.expiresAt||Infinity,privateState()?.staff?.current?.expiresAt||Infinity);if(Number.isFinite(until)&&until>Date.now())timer=setTimeout(expire,until-Date.now()+5);}
   async function call(path){const ownEpoch=epoch,key=identity();if(!owner()||viewIdentity!==key)throw viewChanged();let value;try{value=await api('/api/shipping-overview'+path,undefined,'GET',{timeoutMs:120000});}catch(error){if(ownEpoch!==epoch||key!==identity()||!owner())throw viewChanged();throw error;}if(ownEpoch!==epoch||key!==identity()||viewIdentity!==key||!owner())throw viewChanged();return value;}
   async function live(n){if(!current(n))return false;let latest;try{latest=await api('/api/session',undefined,'GET');}catch(error){if(current(n))mask();throw error;}if(!current(n))return false;if(!privateViewCurrent(latest,n.identity,allowed)){mask();return false;}return true;}
-  async function run(work){if(busy||!owner()||viewIdentity!==identity())return;const own={epoch,identity:viewIdentity,run:++runId};lock(true);error.hidden=true;try{await work(own);}catch(e){if(current(own)&&e.code!=='SHIPPING_OVERVIEW_VIEW_CHANGED'){if(String(e.code||'').includes('SOURCE_CHANGED')){report=null;body.querySelector('#so-results')?.replaceChildren();say('Records changed. View the updated report before downloading.');}error.textContent=e.message||'The report could not be opened. Try again.';error.hidden=false;}}finally{if(current(own))lock(false);}}
+  async function run(work){
+    if(busy||!owner()||viewIdentity!==identity())return;
+    const own={epoch,identity:viewIdentity,run:++runId};
+    lock(true);error.hidden=true;
+    let focus;
+    try{await work(own);}
+    catch(e){
+      if(!current(own)||e.code==='SHIPPING_OVERVIEW_VIEW_CHANGED')return;
+      if(e.status===401||e.status===403||e.code==='SHIPPING_OVERVIEW_OWNER_REQUIRED'){mask();return;}
+      if(String(e.code||'').includes('SOURCE_CHANGED')){
+        report=null;body.querySelector('#so-results')?.replaceChildren();
+        say('Records changed. View the updated report before downloading.');
+      }else say('');
+      error.textContent=e.message||'The report could not be opened. Try again.';
+      error.hidden=false;
+      if(!body.childElementCount)body.append(button('Retry loading report dates','so-retry',loadOptions));
+      focus=body.querySelector('#so-retry,#so-view');
+      dialog.scrollTop=0;body.scrollTop=0;
+    }finally{
+      if(current(own)){
+        lock(false);
+        if(focus)focus.focus({preventScroll:true});
+      }
+    }
+  }
   function button(label,id,work,primary=false){const b=el('button',label,primary?'primary-button':'secondary-button');b.type='button';b.id=id;b.addEventListener('click',()=>run(work));return b;}
-  function table(headers,rows){const wrap=el('div',undefined,'so-table-scroll'),t=el('table'),thead=el('thead'),tr=el('tr'),tbody=el('tbody');headers.forEach(h=>tr.append(el('th',h)));thead.append(tr);for(const row of rows){const r=el('tr');row.forEach(v=>r.append(el('td',v)));tbody.append(r);}t.append(thead,tbody);wrap.append(t);return wrap;}
+  function table(headers,rows){const wrap=el('div',undefined,'so-table-scroll'),t=el('table'),thead=el('thead'),tr=el('tr'),tbody=el('tbody');headers.forEach(h=>tr.append(el('th',h)));thead.append(tr);for(const row of rows){const r=el('tr');row.forEach(v=>r.append(el('td',v)));tbody.append(r);}t.append(thead,tbody);wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',headers[0]+' table');wrap.append(t);return wrap;}
   function totalsCard(label,cents,copy){const card=el('section',undefined,'so-total');card.append(el('h3',label),el('strong',money(cents)),el('p',copy));return card;}
   function renderReport(result,value){
     report=value;result.replaceChildren();const t=value.totals;
@@ -40,16 +64,49 @@ export function initShippingOverview({api,getContext}={}){
     if(value.byCarrier?.length)result.append(el('h3','By carrier'),table(['Carrier','Shipping after refunds','Packing after refunds','Missing / unresolved costs'],value.byCarrier.map(r=>[carriers[r.carrier]||r.carrier,money(r.shippingNetCents),money(r.packingNetCents),`${r.missingCostCount} / ${r.unresolvedCount}`])));
     if(value.notices?.length){const list=el('ul',undefined,'so-copy');value.notices.forEach(n=>list.append(el('li',n)));result.append(list);}
     const details=el('details');details.append(el('summary','See the shipping records included'));const limit=100,rows=value.rows||[];details.append(table(['Paid receipt','Carrier / service','Shipping after refunds','Recorded carrier cost'],rows.slice(0,limit).map(r=>[r.receiptNumber,`${carriers[r.carrier]||r.carrier} · ${r.serviceName||'Shipment'}`,money(r.shippingNetCents),r.carrierCostCents===null?'Needs review':`${money(r.carrierCostCents)} · ${r.costBasis==='staff_reported'?'staff entered':r.costBasis==='carrier_response'?'purchase response':'needs review'}`])));if(rows.length>limit)details.append(el('p',`First ${limit} of ${rows.length} records shown. Download the CSV for every included record.`));result.append(details);
-    result.append(button('Download this report (CSV)','so-download',async own=>{if(report!==value)throw Error('View the report again before downloading.');const params=new URLSearchParams({from:value.from,to:value.to,captureFingerprint:value.captureFingerprint});const file=await call('/export?'+params);if(!current(own)||report!==value)return;if(file.captureFingerprint!==value.captureFingerprint||typeof file.csv!=='string'||new TextEncoder().encode(file.csv).length>16*1024*1024||!/^shipsimple-[a-z0-9_-]+\.csv$/i.test(file.filename))throw Error('The report file could not be checked. View the report again.');if(!await live(own)||report!==value)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([file.csv],{type:'text/csv;charset=utf-8'}));const link=el('a');link.href=url;link.download=file.filename;link.hidden=true;document.body.append(link);if(!current(own)){link.remove();URL.revokeObjectURL(url);url=null;return;}link.click();link.remove();const old=url;setTimeout(()=>{URL.revokeObjectURL(old);if(url===old)url=null;},1000);say('The report was downloaded. No payments or carrier records were changed.');},true));
+    result.append(button('Download this report (CSV)','so-download',async own=>{if(report!==value||!matchesDates(value))throw Error('View the report again before downloading.');const params=new URLSearchParams({from:value.from,to:value.to,captureFingerprint:value.captureFingerprint});const file=await call('/export?'+params);if(!current(own)||report!==value)return;if(file.captureFingerprint!==value.captureFingerprint||typeof file.csv!=='string'||new TextEncoder().encode(file.csv).length>16*1024*1024||!/^shipsimple-[a-z0-9_-]+\.csv$/i.test(file.filename))throw Error('The report file could not be checked. View the report again.');if(!await live(own)||report!==value||!matchesDates(value))return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([file.csv],{type:'text/csv;charset=utf-8'}));const link=el('a');link.href=url;link.download=file.filename;link.hidden=true;document.body.append(link);if(!current(own)){link.remove();URL.revokeObjectURL(url);url=null;return;}link.click();link.remove();const old=url;setTimeout(()=>{URL.revokeObjectURL(old);if(url===old)url=null;},1000);say('The report was downloaded. No payments or carrier records were changed.');},true));
     say('Report ready. Check the cost evidence before using the figures.');
+    const heading=result.querySelector('h3');
+    heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView({block:'nearest'});
+  }
+  function matchesDates(value){
+    return body.querySelector('#so-from')?.value===value.from&&body.querySelector('#so-to')?.value===value.to;
+  }
+  async function loadOptions(own){
+    body.replaceChildren();say('Checking the store dates…');
+    const options=await call('/options');
+    if(await live(own)&&current(own))renderOptions(options);
   }
   function renderOptions(options){
     body.replaceChildren();const intro=el('p',options.businessName+' · Store time zone: '+options.timeZone,'so-copy'),form=el('form'),grid=el('div',undefined,'so-date-grid');
     const from=el('input'),to=el('input');from.type=to.type='date';from.id='so-from';to.id='so-to';from.required=to.required=true;from.value=selections.get(viewEmployee)?.from??options.today.slice(0,8)+'01';to.value=selections.get(viewEmployee)?.to??options.today;
     for(const[label,input]of [['First paid-sale date',from],['Last paid-sale date',to]]){const wrap=el('label',label);wrap.append(input);grid.append(wrap);}
     const result=el('section');result.id='so-results';const view=el('button','View shipping report','primary-button');view.type='submit';view.id='so-view';form.append(grid,el('p','Choose up to one year. This report uses the original paid-sale dates. The Register daily report shows payments and refunds made on each day.','so-copy'),view);
-    const changed=()=>{remember();epoch++;runId++;lock(false);view.disabled=false;arm();report=null;result.replaceChildren();error.hidden=true;say('Dates changed. View the updated report.');};form.addEventListener('input',changed);form.addEventListener('submit',event=>{event.preventDefault();run(async own=>{result.replaceChildren();report=null;say('Reading the saved shipping receipts and costs…');const value=await call('?'+new URLSearchParams({from:from.value,to:to.value}));if(current(own))renderReport(result,value);});});body.append(intro,form,result);if(busy)lock(true);say('Choose the dates, then view the report.');
+    const changed=()=>{
+      remember();epoch++;runId++;lock(false);arm();report=null;result.replaceChildren();
+      to.removeAttribute('aria-invalid');to.removeAttribute('aria-describedby');error.hidden=true;say('Dates changed. View the updated report.');
+    };
+    form.addEventListener('input',changed);
+    form.addEventListener('change',changed);
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      if(busy)return;
+      if(from.valueAsNumber>to.valueAsNumber||to.valueAsNumber-from.valueAsNumber>=366*86400000){
+        changed();say('');error.hidden=false;
+        error.textContent=from.valueAsNumber>to.valueAsNumber?'The last date must be on or after the first date.':'Choose at most 366 days, including both dates.';
+        to.setAttribute('aria-invalid','true');to.setAttribute('aria-describedby',error.id);to.focus();return;
+      }
+      run(async own=>{
+        result.replaceChildren();report=null;say('Reading the saved shipping receipts and costs…');
+        const value=await call('?'+new URLSearchParams({from:from.value,to:to.value}));
+        if(!await live(own)||!current(own))return;
+        if(!matchesDates(value))throw Error('The report dates changed. View the selected dates again.');
+        renderReport(result,value);
+      });
+    });
+    body.append(intro,form,result);if(busy)lock(true);
+    say('Choose the dates, then view the report.');
   }
-  async function open(){if(dialog.open)dialog.close();clear();viewIdentity=identity();viewEmployee=privateState()?.staff?.current?.id||null;dialog.showModal();title.focus();if(!state()){say('Open this report in the installed Windows app.');return;}if(!owner()){expire();return;}arm();await run(async own=>{const options=await call('/options');if(current(own))renderOptions(options);});}
+  async function open(){if(dialog.open)dialog.close();clear();viewIdentity=identity();viewEmployee=privateState()?.staff?.current?.id||null;dialog.showModal();title.focus();if(!state()){say('Open this report in the installed Windows app.');return;}if(!owner()){expire();return;}arm();await run(loadOptions);}
   close.addEventListener('click',()=>{clearTimeout(timer);clear();say('');dialog.close();});dialog.addEventListener('close',()=>{if(!dialog.open){clearTimeout(timer);clear();say('');}});dialog.addEventListener('cancel',clear);document.addEventListener('shipsimple:owner-activity',()=>{access=null;expire();});for(const e of ['shipsimple:state','shipsimple:manager'])document.addEventListener(e,()=>{access=null;expire();});document.addEventListener('shipsimple:staff',e=>{access=e.detail||null;expire();});return {open};
 }

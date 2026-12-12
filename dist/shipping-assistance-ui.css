@@ -40,3 +40,49 @@
 #checkout-dialog.tracking-status-view{--tracking-gutter:30px;padding-top:0}
 #checkout-dialog.tracking-status-view>.dialog-heading{top:0;margin-inline:calc(-1 * var(--tracking-gutter));padding:18px var(--tracking-gutter);background:var(--ui-surface,var(--surface,#fff));border-bottom:1px solid var(--ui-border,var(--line));box-shadow:0 8px 0 var(--ui-surface,var(--surface,#fff))}
 @media(max-width:650px){#checkout-dialog.tracking-status-view{--tracking-gutter:18px}}
+.tracking-review-card .tracking-note-error,.tracking-inbox-card .tracking-inbox-open-error{margin:8px 0;color:var(--ui-danger,#b42318);font-weight:650}
+.tracking-review-card input[aria-invalid=true]{border-color:var(--ui-danger,#b42318)}
+.tracking-inbox-card{display:flex;flex-direction:column;gap:8px;color:var(--ui-text,#19352c)}
+.tracking-inbox-card :is(h3,p){margin:0;overflow-wrap:anywhere}
+.tracking-inbox-reference{font-weight:650}
+.tracking-inbox-counts{border-inline-start:4px solid var(--ui-border,#cedbd6);padding-inline-start:10px}
+.tracking-inbox-counts.has-unreviewed{border-color:var(--ui-primary,#176e70);font-weight:650}
+.tracking-inbox-boxes{border:1px solid var(--ui-border,#cedbd6);border-radius:10px;background:var(--ui-surface,#fff)}
+.tracking-inbox-box{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:4px 12px;padding:10px 12px;line-height:1.4}
+.tracking-inbox-box+.tracking-inbox-box,.tracking-inbox-boxes details{border-top:1px solid var(--ui-border,#cedbd6)}
+.tracking-inbox-boxes summary{min-height:44px;padding:12px;font-weight:650;cursor:pointer}
+.tracking-inbox-box :is(.tracking-inbox-status,.tracking-muted){grid-column:1/-1}
+.tracking-inbox-card button{margin-top:auto}
+#delivery-address-check{
+  grid-column:1/-1;
+  margin:0;
+  min-width:0;
+  color:var(--ui-text,#223746);
+  background:var(--ui-soft,#edf7f5);
+  border-color:var(--ui-primary,#176d72);
+  padding:16px;
+  scroll-margin:120px 0 24px;
+  overflow-wrap:anywhere;
+}
+#delivery-address-check p:last-child{margin-bottom:0}
+#delivery-address-check .address-check-line{
+  display:grid;gap:2px;
+  padding:10px 14px;
+  border-radius:8px;
+  background:var(--ui-surface,#fff);
+}
+#delivery-address-check .address-unit-warning{
+  border-inline-start:4px solid var(--ui-focus,#b8741e);
+  padding-inline-start:12px;
+  font-weight:650;
+}
+#delivery-address-check button{white-space:normal;min-height:48px}
+@media(min-width:800px){
+  #delivery-address-check:not([hidden]):has(#use-verified-address){
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px 18px;
+  }
+  #delivery-address-check:has(#use-verified-address) p:not(.address-check-line){grid-column:1/-1}
+  #delivery-address-check:has(#use-verified-address) :is(p,button){margin:0}
+}

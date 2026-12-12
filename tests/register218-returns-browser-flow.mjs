@@ -26,11 +26,63 @@ async page=>{
   const beforeFeeRetry=await stats(),received=beforeFeeRetry.results.find(r=>r.body.record?.customerName==='Synthetic two-box customer')?.body.record;
   ok(received?.packageCount===2&&received.receivedBy.name==='Sample Returns Blair'&&received.events.length===1,'Two-box return saves once under the actual receiving employee');
   controlled(await page.locator('#rd-print').isVisible()&&(await page.locator('#return-charge-panel').innerText()).includes('The return is saved.'),'A charge lookup failure keeps the received return and receipt available with a clear retry.');
+  const optionsPath='/api/return-charges/options',options=(await call(page,optionsPath)).body;
+  const extras=Array.from({length:13},(_,n)=>({...options.items[0],id:crypto.randomUUID(),name:'Synthetic mailing tube '+(n+1),unitPriceCents:100}));
+  await page.route('**'+optionsPath,route=>route.fulfill({json:{...options,items:[...options.items,...extras]}}),{times:1});
   await page.locator('#rc-load-again').click();await page.locator('#rc-add-printing').waitFor();const afterFeeRetry=await stats();
   controlled(afterFeeRetry.returnAttempts===beforeFeeRetry.returnAttempts&&afterFeeRetry.registerHash===beforeFeeRetry.registerHash,'Retrying the charge lookup does not receive the boxes again or create a sale.');
   const packingQuantity=page.locator('#return-charge-panel input[data-item-id="'+f.itemId+'"]');
   await page.locator('#rc-add-printing').click();await page.locator('#rc-print-price').fill('1.50');await page.locator('#rc-add-packing').click();await page.locator('#rc-packing-work').fill('2.00');await packingQuantity.fill('1');ok(await page.locator('#rc-print-quantity').inputValue()==='2'&&(await page.locator('#rc-totals').innerText()).includes('$10.00'),'Two labels, packing work and a box show one clear $10.00 total');
-  await page.locator('#rd-paper').selectOption('4x6');await page.locator('#rd-lock').click();await signIn(page,'Sample Returns Alex','246810');await page.locator('#rc-print-price').waitFor();await idle(page);ok(await page.locator('#rc-print-price').inputValue()==='1.50'&&await page.locator('#rc-packing-work').inputValue()==='2.00'&&await packingQuantity.inputValue()==='1'&&(await page.locator('#rc-totals').innerText()).includes('$10.00')&&await page.locator('#rd-paper').inputValue()==='4x6','Printing and packing prices, quantities, total and 4 × 6 receipt size survive locking and changing employee');
+  const supplies=page.locator('#rc-item-search'),totals=page.locator('#rc-totals');
+  const selectedTube=page.locator('#rc-items [data-item-id="'+extras[12].id+'"]');
+  const attempts=[];
+  const watchPrepare=req=>{if(req.url().endsWith('/'+received.id+'/prepare'))attempts.push(req.url());};
+  page.on('request',watchPrepare);
+  await page.locator('#rc-items').getByRole('button',{name:'Show 3 more supplies'}).press('Enter');
+  controlled(await page.evaluate(()=>document.activeElement.dataset.itemId)===extras[10].id,
+    'Paging through packing supplies focuses the first newly revealed quantity');
+  await selectedTube.fill('2');
+  await selectedTube.press('End');
+  await selectedTube.press('e');
+  controlled(await selectedTube.evaluate(n=>n.validity.badInput && n.value==='') && !(await totals.innerText()).includes('Total to add'),
+    'A partially typed quantity cannot silently remove a supply and leave an apparently valid total');
+  await supplies.fill('retail');
+  await page.locator('#rc-add-cart').click();
+  controlled(!attempts.length && await selectedTube.evaluate(n=>n===document.activeElement && !n.value && n.getAttribute('aria-invalid')==='true'),
+    'A filtered incomplete quantity blocks the remaining charges until the clerk fixes it');
+  await selectedTube.fill('1001');
+  await supplies.fill('tape');
+  await page.locator('#rc-add-cart').click();
+  controlled(await selectedTube.evaluate(n=>n===document.activeElement&&n.getAttribute('aria-invalid')==='true') &&
+    await packingQuantity.inputValue()==='1' && !attempts.length && !(await totals.innerText()).includes('Total to add'),
+    'Invalid selected supplies stay editable outside the search results and cannot produce a misleading total or request');
+  await selectedTube.fill('2');
+  controlled((await totals.innerText()).includes('$12.00') && !await page.locator('#rc-field-error').count(),
+    'Fixing a filtered quantity restores the full total');
+  await page.locator('#rd-paper').selectOption('4x6');
+  await page.locator('#rd-lock').click();
+  await signIn(page,'Sample Returns Alex','246810');
+  await page.locator('#rc-print-price').waitFor();
+  await idle(page);
+  const remove=page.getByRole('button',{name:'Remove unavailable supply Synthetic mailing tube 13'});
+  await remove.waitFor();
+  controlled(await supplies.inputValue()==='tape' && await packingQuantity.inputValue()==='1' &&
+    (await page.locator('#rc-items').innerText()).includes('Synthetic mailing tube 13 × 2') && !(await totals.innerText()).includes('Total to add'),
+    'A refresh preserves the search and flags a disappeared supply by name and quantity for review');
+  await page.locator('#rc-add-cart').click();
+  controlled(!attempts.length && await remove.evaluate(n=>n===document.activeElement),
+    'Missing supplies must be reviewed before a fee request is sent');
+  await page.setViewportSize({width:320,height:900});
+  controlled(await page.locator('#returns-dialog').evaluate(n=>n.scrollWidth<=n.clientWidth+2),
+    'Selected and unavailable supply controls fit the narrow register');
+  await page.setViewportSize({width:1366,height:900});
+  await remove.evaluate(n=>n.scrollIntoView({block:'center'}));
+  await page.screenshot({path:'output/playwright/register218-returns-fee-review.png'});
+  await remove.click();
+  controlled(await supplies.evaluate(n=>n===document.activeElement) && !await remove.count(),
+    'Removing only the unavailable selection returns to packing search');
+  page.off('request',watchPrepare);
+  ok(await page.locator('#rc-print-price').inputValue()==='1.50'&&await page.locator('#rc-packing-work').inputValue()==='2.00'&&await packingQuantity.inputValue()==='1'&&(await page.locator('#rc-totals').innerText()).includes('$10.00')&&await page.locator('#rd-paper').inputValue()==='4x6','Printing and packing prices, quantities, total and 4 × 6 receipt size survive locking and changing employee');
   await page.locator('#rc-add-cart').click();await page.locator('#rc-pay').waitFor();const fee=(await call(page,'/api/return-charges/'+received.id)).body;ok(fee.status==='unpaid'&&fee.cart.totalCents===1000&&fee.cart.lines.length===3,'Printing and packing create one exact dedicated unpaid sale without retyping');ok((await stats()).cartHash===(await stats()).baseline.cart,'The unrelated saved sale is unchanged');
   await page.evaluate(()=>{window.__returns218Print=0;window.print=()=>window.__returns218Print++;});await page.locator('#rd-print').click();await page.locator('#ops-custody-receipt').waitFor({state:'attached'});ok((await page.locator('#ops-custody-receipt').textContent()).includes('Received by: Sample Returns Blair')&&await page.locator('#ops-custody-receipt .ops-custody-tracking-table tbody tr').count()===2&&await page.evaluate(()=>window.__returns218Print)===1,'Digital drop-off receipt lists both boxes and the original receiving employee (native print intercepted)');await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
   ok(await page.locator('#rc-pay').innerText()==='Add items or take payment'&&(await page.locator('#return-charge-panel').innerText()).includes('on one receipt'),'The saved return names retail items before payment');

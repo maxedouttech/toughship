@@ -3,61 +3,40 @@ import {buildCustomerRateCards} from './customer-display-rates-core.mjs';
 
 const $ = id => document.getElementById(id);
 
-function parseDollarsToCents(text) {
-  const m = String(text ?? '').match(/\$?\s*(\d{1,5}(?:,\d{3})*(?:\.\d{2})?)/);
-  if (!m) return 0;
-  const num = Number(m[1].replace(/,/g, ''));
-  return Number.isFinite(num) && num > 0 ? Math.round(num * 100) : 0;
+// Retire a review when its shipment, price, employee or available choices
+// change. Recheck synchronously as well before copying, printing or selecting.
+export function watchCustomerRates(snapshot, onStale) {
+  const listener = new AbortController();
+  const {signal} = listener;
+  const expiresAt = Math.min(...snapshot.options.map(q => q.expiresAt));
+  const timer = setTimeout(stop, Math.max(0, expiresAt - Date.now()));
+  function close() {
+    clearTimeout(timer);
+    listener.abort();
+  }
+  function stop() {
+    if (signal.aborted) return;
+    close();
+    onStale();
+  }
+  function check() {
+    if (signal.aborted) return false;
+    if (snapshot.isCurrent()) return true;
+    stop();
+    return false;
+  }
+  for (const name of ['state', 'staff-entry', 'staff', 'invalidate', 'packing-changed',
+    'carrier-quotes-changed', 'manual-selection', 'shipment-draft-review', 'rate-picked',
+    'rates', 'easypost-services-updated']) {
+    document.addEventListener('shipsimple:' + name, check, {signal});
+  }
+  document.addEventListener('change', check, {signal});
+  $('rate-filter-reset')?.addEventListener('click', check, {signal});
+  window.addEventListener('pagehide', stop, {signal});
+  return {check, close, expiresAt};
 }
 
-function scrapeLiveDisplayedQuotes() {
-  const quotes = [];
-  // 1. Automatic EasyPost / live rate cards
-  const autoButtons = document.querySelectorAll('#automatic-results [data-quote-id], #automatic-results .rate-option, #automatic-results .automatic-rate');
-  for (const node of autoButtons) {
-    const id = node.dataset?.quoteId || node.getAttribute('data-quote-id') || '';
-    const text = node.textContent || '';
-    const totalCents = parseDollarsToCents(text);
-    if (!totalCents) continue;
-    const carrierMatch = text.match(/\b(UPS|FedEx|USPS|DHL)\b/i);
-    const carrier = carrierMatch ? carrierMatch[1].toLowerCase() : 'carrier';
-    const serviceEl = node.querySelector('strong, .service-name, h4');
-    const serviceName = serviceEl?.textContent?.trim() || text.split('$')[0].trim().slice(0, 60) || 'Shipping';
-    const etaMatch = text.match(/(\d+)\s*(?:business\s*)?day/i);
-    quotes.push({
-      optionId: id || `auto-${quotes.length + 1}`,
-      carrier,
-      serviceName,
-      totalCents,
-      deliveryDays: etaMatch ? Number(etaMatch[1]) : null,
-      _element: node,
-    });
-  }
-
-  // 2. Manual carrier quote cards (#carrier-cards)
-  if (!quotes.length) {
-    const cards = document.querySelectorAll('#carrier-cards .carrier-card');
-    for (const card of cards) {
-      const brand = card.querySelector('.carrier-brand')?.textContent?.trim() || '';
-      const priceInput = card.querySelector('input[inputmode="decimal"], input[type="number"]');
-      const serviceInput = card.querySelector('input[type="text"], input:not([inputmode="decimal"])');
-      const selectBtn = card.querySelector('.select-quote');
-      const rawVal = parseDollarsToCents(priceInput?.value || card.querySelector('.rate-status')?.textContent || '');
-      if (!rawVal) continue;
-      quotes.push({
-        optionId: `manual-${brand.toLowerCase() || quotes.length + 1}`,
-        carrier: brand.toLowerCase(),
-        carrierName: brand || 'Carrier',
-        serviceName: serviceInput?.value?.trim() || `${brand} Shipping`,
-        totalCents: rawVal,
-        _element: selectBtn || card,
-      });
-    }
-  }
-  return quotes;
-}
-
-export function initCustomerDisplayRates({getContext, announce} = {}) {
+export function initCustomerDisplayRates({getContext, getCustomerRates, announce} = {}) {
   const anchor = document.querySelector('.price-panel .receipt-heading') || document.querySelector('.carriers-panel .section-heading');
   if (!anchor || $('send-rates-display')) return null;
 
@@ -83,80 +62,99 @@ export function initCustomerDisplayRates({getContext, announce} = {}) {
 
   let channel = null;
   let pendingRequest = null;
-  let lastElements = new Map();
-
   const setStatus = (msg, state = '') => {
     status.textContent = msg || '';
     status.dataset.state = state;
     status.hidden = !msg;
   };
 
+  const stale = 'Shipping options changed or expired. Check the prices and send them again.';
+  function endRequest(message) {
+    if (!pendingRequest) return;
+    const {payload, review} = pendingRequest;
+    pendingRequest = null;
+    review.close();
+    try { channel.postMessage({schema: 'shipsimple-display-rates-cancel-v1', requestId: payload.requestId}); } catch {}
+    setStatus(message || '', message ? 'error' : '');
+  }
+
+  function publish() {
+    if (pendingRequest?.phase !== 'waiting' || !pendingRequest.review.check()) return;
+    try { channel.postMessage(pendingRequest.payload); }
+    catch { endRequest('Could not send rates to the customer display.'); }
+  }
+
   if (typeof BroadcastChannel === 'function') {
     channel = new BroadcastChannel('shipsimple-customer-display');
-    channel.addEventListener('message', event => {
+    channel.addEventListener('message', async event => {
+      if (!pendingRequest) return;
       const msg = event.data;
-      if (msg?.schema === 'shipsimple-display-ready' && pendingRequest) {
-        try { channel.postMessage(pendingRequest); } catch {}
+      if (msg?.schema === 'shipsimple-display-ready') return publish();
+      if (msg?.schema === 'shipsimple-display-address-confirm-v1' || msg?.schema === 'shipsimple-display-rates-v1') {
+        endRequest('Another request replaced these options on the customer display.');
         return;
       }
-      if (msg?.schema === 'shipsimple-display-rate-chosen-v1' && pendingRequest && msg.requestId === pendingRequest.requestId) {
-        const priceStr = `$${((Number(msg.totalCents) || 0) / 100).toFixed(2)}`;
-        setStatus(`Customer tapped: ${msg.carrierName} ${msg.serviceName} (${priceStr})`, 'confirmed');
-        announce?.(`Customer selected ${msg.carrierName} ${msg.serviceName} (${priceStr}) on the customer display.`);
-        const target = lastElements.get(msg.optionId);
-        if (target && typeof target.click === 'function') {
-          try { target.click(); } catch {}
-        }
-        pendingRequest = null;
-      }
+      if (pendingRequest.phase !== 'waiting') return;
+      const request = pendingRequest;
+      const {payload, snapshot, review} = request;
+      if (msg?.schema !== 'shipsimple-display-rate-chosen-v1' || msg.requestId !== payload.requestId) return;
+      const card = payload.options.find(option => option.optionId === msg.optionId);
+      if (!card || msg.totalCents !== card.totalCents || !review.check()) return;
+      request.phase = 'verifying';
+      setStatus('Checking the selected shipping price…', 'waiting');
+      const accepted = await snapshot.select(card.optionId, () => {
+        if (pendingRequest !== request || !review.check()) return false;
+        // The verified selection itself updates the receipt and rate list.
+        review.close();
+        return true;
+      }).catch(() => false);
+      if (pendingRequest !== request) return;
+      if (!accepted) return endRequest('Could not verify that shipping price. Review the current rates and send them again.');
+      const current = getCustomerRates();
+      if (!current.options.some(q => q.selected && q.optionId === card.optionId && q.totalCents === card.totalCents)) return endRequest(stale);
+      request.phase = 'confirmed';
+      request.review = watchCustomerRates(current, () => endRequest());
+      const choice = `${card.carrierName} ${card.serviceName} ($${(card.totalCents / 100).toFixed(2)})`;
+      setStatus('Customer tapped: ' + choice, 'confirmed');
+      announce?.('Customer tapped ' + choice + ' on the customer display.');
     });
   }
 
-  btn.addEventListener('click', () => {
-    const rawQuotes = scrapeLiveDisplayedQuotes();
-    const cards = buildCustomerRateCards(rawQuotes, {maxCards: 4});
-    if (!cards.length) {
-      setStatus('Enter or fetch at least one carrier shipping rate first.', 'error');
-      return;
+  function sendQuotes() {
+    endRequest();
+    if (!channel) {
+      setStatus('This browser cannot connect to the customer display.', 'error');
+      return false;
     }
-    lastElements = new Map();
-    for (const q of rawQuotes) {
-      if (q.optionId && q._element) lastElements.set(q.optionId, q._element);
+    const snapshot = getCustomerRates?.();
+    const cards = buildCustomerRateCards(snapshot?.options, {maxCards: 4});
+    if (!cards.length) {
+      setStatus('Enter or fetch a current carrier price first. Test rates cannot be shared.', 'error');
+      return false;
     }
     const city = $('destinationCity')?.value?.trim() || '';
     const state = $('destinationState')?.value?.trim() || '';
     const postal = $('destination')?.value?.trim() || '';
     const destinationSummary = [[city, state].filter(Boolean).join(', '), postal].filter(Boolean).join(' ');
+    const review = watchCustomerRates(snapshot, () => endRequest(stale));
     const payload = {
       schema: 'shipsimple-display-rates-v1',
-      requestId: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
+      requestId: crypto.randomUUID(),
       businessName: getContext?.()?.state?.settings?.businessName || 'ToughShip Counter',
       destinationSummary,
       options: cards,
+      expiresAt: review.expiresAt,
     };
-    pendingRequest = payload;
+    document.dispatchEvent(new CustomEvent('shipsimple:display-rates-request'));
+    pendingRequest = {payload, snapshot, review, phase: 'waiting'};
     try { window.open('./customer-display.html', 'shipsimple-customer-display'); } catch {}
-    try {
-      channel?.postMessage(payload);
-      setTimeout(() => { if (pendingRequest?.requestId === payload.requestId) channel?.postMessage(payload); }, 650);
-    } catch {}
+    publish();
+    if (!pendingRequest) return false;
+    setTimeout(() => { if (pendingRequest?.payload === payload) publish(); }, 650);
     setStatus(`Sent ${cards.length} shipping option${cards.length === 1 ? '' : 's'} to Monitor 2 — waiting for customer tap…`, 'waiting');
     announce?.(`Sent ${cards.length} shipping rate cards to the customer display.`);
-  });
-
-  return {
-    sendQuotes(quotes) {
-      const cards = buildCustomerRateCards(quotes, {maxCards: 4});
-      if (!cards.length) return false;
-      const payload = {
-        schema: 'shipsimple-display-rates-v1',
-        requestId: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
-        businessName: getContext?.()?.state?.settings?.businessName || 'ToughShip Counter',
-        options: cards,
-      };
-      pendingRequest = payload;
-      try { channel?.postMessage(payload); } catch {}
-      return true;
-    },
-  };
+    return true;
+  }
+  btn.addEventListener('click', sendQuotes);
+  return {sendQuotes};
 }

@@ -1,5 +1,6 @@
 // ToughShip 3.2 Customer Display Tap-to-Choose Shipping Rate Cards (Pure Core)
 // Strictly customer-facing: never includes store wholesale carrier cost or markup %.
+import {displayServiceName} from './service-label.mjs';
 
 const CARRIER_NAMES = {
   ups: 'UPS',
@@ -10,6 +11,33 @@ const CARRIER_NAMES = {
 
 function cleanStr(v, max = 120) {
   return String(v ?? '').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+// Both sources have already applied store pricing and packing. Never infer a
+// price from a card's text, a carrier cost input or an old receipt.
+export function customerRateOptions(quotes, {automatic, selectedId, now = Date.now()} = {}) {
+  const options = [];
+  for (const q of quotes) {
+    if (!Number.isFinite(q.expiresAt) || q.expiresAt <= now) continue;
+    if (automatic ? q.environment !== 'production' || !q.id : !q.valid) continue;
+    const totalCents = automatic ? q.totalCents : q.customerTotalCents;
+    if (!Number.isSafeInteger(totalCents) || totalCents <= 0) continue;
+    const deliveryDays = automatic && Number.isInteger(q.deliveryDays) && q.deliveryDays > 0 ? q.deliveryDays : null;
+    const deliveryText = automatic && (q.deliveryText || q.deliveryDate) ||
+      (deliveryDays ? `Est. ${deliveryDays} business day${deliveryDays === 1 ? '' : 's'}` : '');
+    options.push({
+      optionId: automatic ? q.id : 'manual-' + q.carrier,
+      carrier: q.carrier,
+      carrierName: CARRIER_NAMES[q.carrier] || 'Carrier',
+      serviceName: automatic ? displayServiceName(q.serviceName) : q.serviceName,
+      totalCents,
+      deliveryText,
+      deliveryDays,
+      expiresAt: q.expiresAt,
+      selected: automatic ? selectedId === q.id : q.selected === true,
+    });
+  }
+  return options;
 }
 
 /**
@@ -55,14 +83,15 @@ export function buildCustomerRateCards(quotes = [], {maxCards = 4} = {}) {
 
   const picked = [];
   const pickedIds = new Set();
+  const limit = Math.max(1, Math.min(6, Math.trunc(Number(maxCards)) || 4));
   const take = (item, badge) => {
-    if (!item || pickedIds.has(item.optionId)) return;
+    if (!item || picked.length >= limit || pickedIds.has(item.optionId)) return;
     pickedIds.add(item.optionId);
     picked.push({...item, badge});
   };
 
   // 1. Best Value (lowest price)
-  take(valid[0], 'Best Value');
+  take(valid[0], valid.length > 1 && limit > 1 ? 'Best Value' : '');
 
   // 2. Fastest (lowest deliveryDays if available & distinct)
   const withDays = valid.filter(v => v.deliveryDays !== null).sort((a, b) => a.deliveryDays - b.deliveryDays || a.totalCents - b.totalCents);
@@ -71,7 +100,6 @@ export function buildCustomerRateCards(quotes = [], {maxCards = 4} = {}) {
   }
 
   // 3. Fill remaining slots with diverse carriers / speeds
-  const limit = Math.max(1, Math.min(6, Number(maxCards) || 4));
   for (const item of valid) {
     if (picked.length >= limit) break;
     if (pickedIds.has(item.optionId)) continue;

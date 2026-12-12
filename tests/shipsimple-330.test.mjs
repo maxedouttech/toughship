@@ -9,31 +9,28 @@ import {COUNTER_ICON_NAMES} from '../dist/counter-icons.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('3.3 Live Next-Step Counter Coach guides a brand-new clerk sequentially through Steps 1 to 4', () => {
-  const s1 = computeNextCounterStep({});
-  assert.equal(s1.step, 1);
-  assert.equal(s1.focusId, 'counter-sender-name');
-
-  const s1b = computeNextCounterStep({senderName: 'Jordan'});
-  assert.equal(s1b.step, 1);
-  assert.equal(s1b.focusId, 'destination');
-
-  const s2a = computeNextCounterStep({senderName: 'Jordan', destinationPostal: '98101'});
-  assert.equal(s2a.step, 2);
-  assert.equal(s2a.focusId, 'weightLb');
-
-  const s2b = computeNextCounterStep({senderName: 'Jordan', destinationPostal: '98101', weightLb: 4});
-  assert.equal(s2b.step, 2);
-  assert.equal(s2b.focusId, 'length');
-
-  const s3 = computeNextCounterStep({senderName: 'Jordan', destinationPostal: '98101', weightLb: 4, length: 12, width: 10, height: 8});
-  assert.equal(s3.step, 3);
-  assert.equal(s3.action, 'prices');
-
-  const s4 = computeNextCounterStep({senderName: 'Jordan', destinationPostal: '98101', weightLb: 4, length: 12, width: 10, height: 8, hasSelectedQuote: true});
-  assert.equal(s4.step, 3);
-  assert.equal(s4.totalSteps, 3);
-  assert.equal(s4.action, 'register');
+test('Easy Mode follows the visible step, every box and the actual payment selection', () => {
+  const guide = computeNextCounterStep;
+  const missingAddress = { id: 'counter-recipient-phone', message: 'Enter the recipient’s phone number.' };
+  const addresses = guide({step: 1, missingAddress, destinationPostal: '98101', hasSelectedQuote: true});
+  assert.equal(addresses.step, 1);
+  assert.equal(addresses.focusId, missingAddress.id);
+  assert.equal(addresses.instruction, missingAddress.message);
+  assert.equal(guide({step: 1}).action, 'boxes');
+  const box = {weightLb: 0, weightOz: 4, length: 2, width: 5, height: 9};
+  const second = extra => guide({step: 2, boxes: [box, extra]});
+  assert.equal(second({}).focusId, 'packages.1.weightLb');
+  for (const key of ['length', 'width', 'height']) {
+    assert.equal(second({...box, [key]: ''}).focusId, 'packages.1.' + key);
+  }
+  assert.equal(second(box).action, 'prices');
+  assert.equal(guide({step: 2, boxes: [box], automatic: true}).ctaLabel, 'Find prices');
+  assert.equal(guide({step: 3}).action, 'compare');
+  const payment = guide({step: 3, hasSelectedQuote: true});
+  assert.equal(payment.step, 3);
+  assert.equal(payment.totalSteps, 3);
+  assert.equal(payment.action, 'payment');
+  assert.match(EVERYDAY_SCENARIOS.find(item => item.id === 'retail').summary, /does not record cash/);
 });
 
 test('3.3 Plain-English How-Do-I scenarios use valid icons and 3.3 Easy Mode CSS stays balanced & print-safe', () => {

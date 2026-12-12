@@ -4,7 +4,19 @@ export function createFastCashCheckout({api,container,current,onBusy,onError,onB
  const pretending=()=>typeof practice==='function'?practice():practice===true;let generation=0,job=null,data=null,busy=false,pending=null;const call=payload=>api('/api/register/shipping-checkout',payload),valid=seq=>seq===generation&&current()&&container.isConnected;
  function reset(){generation++;job=data=pending=null;container.replaceChildren();container.hidden=true;}
  function waiting(text='Checking the shipment and final register total…'){container.hidden=false;const message=el('p',text,'fast-cash-note');message.setAttribute('role','status');container.replaceChildren(message);}
- async function run(fn){if(busy)return;busy=true;onBusy?.(true);for(const n of container.querySelectorAll('button,input'))n.disabled=true;try{await fn();}catch(error){onError?.(error.message||'Check the saved receipt before trying another payment.');if(data&&current())render();}finally{busy=false;onBusy?.(false);if(data&&current())render();}}
+ async function run(fn){
+  if(busy)return;
+  const seq=generation;
+  busy=true;onBusy?.(true);
+  for(const n of container.querySelectorAll('button,input'))n.disabled=true;
+  try{await fn();}
+  catch(error){if(valid(seq))onError?.(error.message||'Check the saved receipt before trying another payment.');}
+  finally{
+   busy=false;onBusy?.(false);
+   // Purchase takes ownership of the panel and invalidates this generation.
+   if(data&&valid(seq))render();
+  }
+ }
  async function open(value){job=value;const seq=++generation;waiting();try{data=await call({action:'begin',shipmentId:job.id});if(!valid(seq))return;render();}catch(error){if(valid(seq)){container.replaceChildren(el('p','This shipment needs a register review. No cash or postage was charged.','fast-cash-note'),button('Other payment / review the full register',()=>onOther?.(null)));}throw error;}}
  async function resume(value){const before=data,entered=container.querySelector('#fast-cash-received')?.value||pending?.entered||'';job=value;const seq=++generation;waiting('Checking the saved shipment and payment…');const fresh=await call({action:'begin',shipmentId:job.id});if(!valid(seq))return false;const same=before?.phase==='cash'&&fresh.phase==='cash'&&before.cart.id===fresh.cart.id&&before.cart.revision===fresh.cart.revision&&before.checkoutSnapshot===fresh.checkoutSnapshot;data=fresh;if(!same)pending=null;render();const input=container.querySelector('#fast-cash-received');if(input&&same){input.value=entered;input.dispatchEvent(new Event('input',{bubbles:true}));}else if(input&&entered)onError?.('The sale changed while the register was locked. Check the new total, then enter the cash received again.');return true;}
  async function buy(receipt,seq){onPaid?.(receipt);if(!valid(seq))throw Error('The shipment changed after payment. Keep the saved receipt; do not collect payment again.');waiting(pretending()?'Pretend payment saved. Preparing sample label previews…':'Payment saved. Buying and printing this paid shipment…');await onBuy(receipt);}

@@ -292,6 +292,14 @@ html:root body.counter-station.cs-shell .cs-primary-nav>.station-nav-button .cw-
  html:root body.counter-station.cs-shell.fast-counter .intro .intro-copy{
   display:block;color:var(--ui-muted);margin:4px 0 0;font-size:16px;line-height:1.45;
  }
+ .cs-shell .cs-shipment-heading{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px}
+ .cs-shell .cs-shipment-heading #new-package{
+  display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0;
+  padding:6px 11px;border:1px solid var(--ui-border);border-radius:9px;
+  color:var(--ui-primary);background:var(--ui-surface);font-size:15px;font-weight:700;
+ }
+ .cs-shell .cs-shipment-heading #new-package:hover{background:var(--ui-raised);border-color:currentColor}
+ .cs-shell .cs-shipment-heading #new-package>.ss-icon~span[aria-hidden=true]{display:none}
  html:root body.counter-station.cs-shell.fast-counter .station-step-navigation{
   display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;
   border:0;border-radius:0;background:transparent!important;
@@ -370,7 +378,7 @@ html:root body.counter-station.cs-shell .cs-primary-nav>.station-nav-button .cw-
   display:flex;flex-wrap:wrap;align-items:end;gap:6px 12px;
  }
  html:root body.counter-station.cs-shell.fast-counter .cs-address-extras>.fast-delivery-country{
-  display:block;flex:0 1 160px;min-width:130px;margin:0;
+  display:block;flex:0 1 13em;min-width:min(100%, 160px);margin:0;
  }
  html:root body.counter-station.cs-shell.fast-counter .cs-address-extras>.counter-contact-extras{min-width:0;margin:0}
  html:root body.counter-station.cs-shell.fast-counter .cs-address-extras>.counter-contact-extras[open]{flex-basis:100%}
