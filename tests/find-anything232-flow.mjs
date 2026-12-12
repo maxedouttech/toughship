@@ -24,6 +24,81 @@ async page=>{
   await search('2095550142');ok(await results.locator('[data-find-kind="customer"][data-find-id="'+f.customerId+'"]').count()===1,'A phone number finds a consented customer account');await results.locator('[data-find-id="'+f.customerId+'"]').click();await page.locator('#ca-dialog').getByRole('heading',{name:'Synthetic Find Customer',exact:true}).waitFor();ok((await page.locator('#ca-dialog').innerText()).includes('Synthetic Find Customer'),'The customer shortcut opens that customer rather than a new form');await closeChild('ca-dialog');
   await search('Synthetic Find Recipient');ok(await results.locator('[data-find-kind="recipient"][data-find-id="'+f.recipientId+'"]').count()===1,'The single search also finds saved shipping recipients');await results.locator('[data-find-id="'+f.recipientId+'"]').click();await results.getByRole('heading',{name:'Synthetic Find Recipient',exact:true}).waitFor();ok((await results.innerText()).includes('88 Synthetic Recipient Court'),'A saved recipient can be read without changing the current shipment');await results.getByRole('button',{name:'Back to results'}).click();ok(await results.locator('[data-find-id="'+f.recipientId+'"]').count()===1,'Back to results restores the original matches');await results.locator('[data-find-id="'+f.recipientId+'"]').click();await results.getByRole('heading',{name:'Synthetic Find Recipient',exact:true}).waitFor();await page.evaluate(()=>document.dispatchEvent(new CustomEvent('shipsimple:shared-update',{detail:{domains:['all']}})));ok(await query.inputValue()==='Synthetic Find Recipient'&&await results.locator('[data-find-id]').count()===0,'A shared-record update clears recipient details but retains the search text',true);await page.locator('#find-anything-submit').click();await page.waitForFunction(()=>document.getElementById('find-anything-results').getAttribute('aria-busy')==='false');ok(await results.locator('[data-find-id="'+f.recipientId+'"]').count()===1,'Find works again after a shared update interrupted the recipient detail view',true);
   await search('NO-SYNTHETIC-MATCH-232');ok((await page.locator('#find-anything-status').innerText()).includes('No matching records'),'A no-match search gives a clear correction path');
+  const savedRecipient = results.locator('[data-find-kind="recipient"][data-find-id="'+f.recipientId+'"]');
+  const contactRoute = '**/api/counter/contacts/'+f.recipientId;
+  const lookup = Promise.withResolvers(), releaseContact = Promise.withResolvers();
+  await page.route(contactRoute,async route=>{
+    const response=await route.fetch();
+    lookup.resolve();
+    await releaseContact.promise;
+    await route.fulfill({response});
+  },{times:1});
+  try {
+    await search('Synthetic Find Recipient');
+    await savedRecipient.click();
+    await Promise.race([lookup.promise,page.waitForTimeout(6000).then(()=>{throw Error('Recipient lookup was not requested');})]);
+    await page.evaluate(()=>document.dispatchEvent(new CustomEvent('shipsimple:shared-update',{detail:{domains:['counter']}})));
+    const late=page.waitForResponse(response=>response.url().endsWith('/api/counter/contacts/'+f.recipientId));
+    releaseContact.resolve();
+    await (await late).finished();
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    ok(!await results.getByRole('heading',{name:'Synthetic Find Recipient',exact:true}).count() &&
+      (await page.locator('#find-anything-status').innerText()).includes('Store records changed'),
+      'A late recipient reply cannot restore details after a shared update',true);
+  } finally { releaseContact.resolve(); }
+  await search('Synthetic Find Recipient');
+  await savedRecipient.click();
+  await results.getByRole('button',{name:'Back to results'}).click();
+  ok(await savedRecipient.evaluate(n=>n===document.activeElement),'Back to results returns focus to the same saved recipient');
+  await search('Synthetic');
+  await dialog.evaluate(n=>n.scrollTop=0);
+  const type=page.locator('#find-anything-type');
+  const status=page.locator('#find-anything-status');
+  const all=await results.locator('[data-find-id]:visible').count();
+  ok(await type.isVisible() && all>8 && (await type.locator('option').count())>=4,'A broad search offers record types with result counts');
+  await type.selectOption('packages');
+  const shown=results.locator('[data-find-id]:visible');
+  ok(await shown.count()===8 && !await savedRecipient.isVisible(),'The record type filter isolates held packages');
+  await query.focus();
+  await page.keyboard.press('ArrowDown');
+  ok(await shown.first().evaluate(n=>document.activeElement===n),'Arrow Down moves from the search field to the first visible match');
+  await page.keyboard.press('ArrowDown');
+  ok(await shown.nth(1).evaluate(n=>document.activeElement===n),'The next arrow focuses the next visible match');
+  await page.screenshot({path:'output/playwright/lookup-packages.png',animations:'disabled'});
+  await type.selectOption('');
+  ok(await shown.count()===all,'All record types restores every group without another search');
+
+  let recipientReads=0;
+  const listens=req=>{if(new URL(req.url()).pathname==='/api/counter/suggest')recipientReads++;};
+  page.on('request',listens);
+  await page.route('**/api/customer-accounts?query=*',route=>route.fulfill({status:503,json:{error:'Temporarily unavailable'}}),{times:1});
+  await search('Synthetic');
+  const retry=page.locator('#find-anything-retry');
+  const retained=await savedRecipient.elementHandle();
+  ok(await retry.isVisible() && (await status.innerText()).includes('Some record types'),'A partial failure leaves other records available',true);
+  await page.screenshot({path:'output/playwright/lookup-retry.png',animations:'disabled'});
+  await retry.click();
+  await results.locator('[data-find-id="'+f.customerId+'"]').waitFor();
+  ok(recipientReads===1 && await retained.evaluate(n=>n.isConnected) && !await retry.isVisible(),
+    'Retry reads the unavailable source alone and keeps existing matches intact',true);
+  page.off('request',listens);
+
+  await type.selectOption('recipients');
+  await query.fill('Synthetic Find Recipient');
+  ok(await type.isHidden() && !await shown.count(),'Editing resets the type filter and removes the previous matches');
+  await query.press('Enter');
+  await savedRecipient.waitFor();
+  await savedRecipient.click();
+  await results.getByRole('button',{name:'Back to results'}).waitFor();
+  await page.screenshot({path:'output/playwright/lookup-recipient.png',animations:'disabled'});
+  await query.fill('');
+  for(const [text,id] of [[f.trackingNumbers[1],f.shipmentId],['FIND-RETURN-TWO',f.operationId]]) {
+    await query.pressSequentially(text);
+    await query.press('Enter');
+    await results.locator('[data-find-id="'+id+'"]').waitFor();
+    ok(await query.inputValue()===text && await query.evaluate(n=>n===document.activeElement &&
+      n.selectionStart===0 && n.selectionEnd===n.value.length),'The next barcode replaces the previous scan and finds '+text);
+  }
   for(const[width,height,theme,large]of [[1366,768,'light',false],[1180,768,'dark',false],[1920,1080,'light',false],[620,900,'dark',true],[320,900,'dark',true]]){
    await page.setViewportSize({width,height});await page.evaluate(({theme,large})=>{document.documentElement.dataset.counterTheme=theme;document.documentElement.dataset.counterLarge=String(large);},{theme,large});await search('Synthetic');const g=await dialog.evaluate(n=>{const b=n.getBoundingClientRect(),q=document.getElementById('find-anything-query').getBoundingClientRect(),close=document.getElementById('find-anything-close').getBoundingClientRect();n.scrollTop=n.scrollHeight;const scrolled=document.getElementById('find-anything-close').getBoundingClientRect();return {width:innerWidth,left:b.left,right:b.right,overflow:n.scrollWidth>n.clientWidth+1,inputWidth:q.width,closeHeight:close.height,closeVisible:scrolled.top>=0&&scrolled.bottom<=innerHeight};});r.geometry.push({width,height,theme,large,...g});ok(g.left>=0&&g.right<=width+1&&!g.overflow,'Find results fit '+width+'px '+theme+(large?' large text':''));ok(g.closeVisible&&g.closeHeight>=44,'Find Close stays reachable after scrolling at '+width+'px');ok(g.inputWidth>=180,'Find scan entry stays usable at '+width+'px');await dialog.evaluate(n=>n.scrollTop=0);await page.screenshot({path:'output/playwright/find-anything232-'+width+'-'+theme+'.png'});
   }

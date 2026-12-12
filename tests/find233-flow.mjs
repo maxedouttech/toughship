@@ -27,7 +27,12 @@ async page=>{
    await row(p,f.saleId).click();await p.locator('#register-dialog .register-receipt-header').waitFor();ok((await p.locator('#register-dialog').innerText()).includes(f.receiptNumber),'Register '+(i+1)+' opens the exact original receipt');await closeChild(p,'register');
    ok(await p.locator('#find-anything-query').inputValue()===f.receiptNumber,'Closing the receipt preserves the Find query at Register '+(i+1));
    await search(p,'FIND233-RETURN-TWO');ok(await row(p,f.operationId).count()===1&&(await row(p,f.operationId).innerText()).includes('2 boxes'),'Register '+(i+1)+' finds the second box and correct count in the shared return');
-   await row(p,f.operationId).click();await p.locator('#operations-dialog').getByText('Box 2 tracking: FIND233-RETURN-TWO',{exact:true}).first().waitFor();ok((await p.locator('#operations-dialog').innerText()).includes('FIND233-RETURN-ONE'),'Register '+(i+1)+' opens both saved return boxes');await closeChild(p,'operation');
+   await row(p,f.operationId).click();
+   const boxes=p.locator('#operations-dialog .ops-record-tracking li');
+   await boxes.nth(1).waitFor();
+   const tracking=await boxes.evaluateAll(items=>items.map(item=>[item.querySelector('span').textContent,item.querySelector('.ops-tracking').textContent]));
+   ok(JSON.stringify(tracking)===JSON.stringify([['Box 1','FIND233-RETURN-ONE'],['Box 2','FIND233-RETURN-TWO']]),'Register '+(i+1)+' opens both saved return boxes in order');
+   await closeChild(p,'operation');
    await search(p,'2095550142');await row(p,f.customerId).click();await p.locator('#ca-dialog').getByRole('heading',{name:'Synthetic Find Customer',exact:true}).waitFor();ok((await p.locator('#ca-dialog').innerText()).includes('find233@example.test'),'Register '+(i+1)+' opens the original consented customer');await closeChild(p,'customer');
    await search(p,'Synthetic Find Recipient');await row(p,f.recipientId).click();await p.locator('#find-anything-results').getByRole('heading',{name:'Synthetic Find Recipient',exact:true}).waitFor();ok((await p.locator('#find-anything-results').innerText()).includes('88 Synthetic Recipient Court'),'Register '+(i+1)+' reads the saved recipient without changing a shipment');await p.getByRole('button',{name:'Back to results',exact:true}).click();
    await search(p,'FIND233-HELD-BOX');await row(p,f.heldId).click();await p.locator('#ms-dialog').getByText('FIND233-HELD-BOX',{exact:true}).first().waitFor();ok((await p.locator('#ms-dialog').innerText()).includes('Shelf 233'),'Register '+(i+1)+' opens the held package and saved shelf');await closeChild(p,'mail');

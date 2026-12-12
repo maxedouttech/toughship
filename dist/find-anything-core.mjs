@@ -1,4 +1,5 @@
 // Read-only shortcuts to the same counter searches used by each existing tool.
+import {privateViewIdentity} from './private-view-scope.mjs';
 export const FIND_LIMIT=8;
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const text=(v,max=180)=>typeof v==='string'?v.slice(0,max):'';
@@ -35,10 +36,11 @@ export function findRows(key,data={}){
  const seen=new Set(),rows=[];
  for(const row of source){if(!UUID.test(row.id||'')||seen.has(row.kind+':'+row.id))continue;seen.add(row.kind+':'+row.id);if(row.leaseId&&!UUID.test(row.leaseId))delete row.leaseId;rows.push(row);if(rows.length===FIND_LIMIT)break;}
  const total=Number.isSafeInteger(data.totalMatches)?data.totalMatches:Number.isSafeInteger(data.total)?data.total:source.length;
- return {rows,more:data.hasMore===true||total>rows.length||source.length>=FIND_LIMIT,returned:source.length};
+ const explicitCount=Number.isSafeInteger(data.totalMatches)||Number.isSafeInteger(data.total);
+ return {rows,more:data.hasMore===true||total>rows.length||(!explicitCount&&data.hasMore!==false&&source.length>=FIND_LIMIT),returned:source.length};
 }
 export function findViewer(state,flags={},now=Date.now()){
  const staff=state?.staff,current=staff?.current;
  const blocked=!state||flags.offline||flags.entryRequired||staff?.signInRequired||!current||!Number.isFinite(current.expiresAt)||current.expiresAt<=now;
- return {allowed:!blocked,key:blocked?'locked':JSON.stringify([state.station?.id,current.id,current.signInKey,current.signedInAt,current.role])};
+ return {allowed:!blocked,key:blocked?'locked':privateViewIdentity(state)};
 }
