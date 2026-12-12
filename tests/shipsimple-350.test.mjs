@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {COUNTER_ICON_NAMES} from '../dist/counter-icons.mjs';
-import {evaluateClosingChecklist, isSameLocalDay} from '../dist/closing-checklist-core.mjs';
+import {closingScope, evaluateClosingChecklist, isSameLocalDay} from '../dist/closing-checklist-core.mjs';
 import {loadClosingSnapshot} from '../dist/closing-checklist-ui.mjs';
 import {buildPackageBoard} from '../lib/package-board.mjs';
 import {createOperationsStore} from '../lib/operations.mjs';
@@ -55,6 +55,32 @@ test('3.5 Guided End-of-Day Closing Checklist evaluates live store counts and re
   assert.equal(evaluateClosingChecklist({tillOpen: null}).steps[2].status, 'manual');
   assert.equal(isSameLocalDay(nowMs - 15 * 60 * 1000, nowMs), true);
   assert.equal(isSameLocalDay(nowMs - 48 * 60 * 60 * 1000, nowMs), false);
+});
+
+test('closing uses the store day for backup timestamps and scopes manual checks to a register and mode', () => {
+  const timeZone = 'America/Los_Angeles';
+  const state = {station: {id:'A'}, settings:{origin:{timeZone}}};
+  const nowMs = Date.parse('2026-12-12T01:00:00Z');
+  const scope = closingScope(state, nowMs);
+  assert.equal(scope.day, '2026-12-11');
+  assert.notEqual(scope.key, closingScope({...state,station:{id:'B'}},nowMs).key);
+  assert.notEqual(scope.key, closingScope({...state,practice:{id:'P'}},nowMs).key);
+  assert.equal(closingScope(state, Date.parse('2026-12-12T08:00:00Z')).day, '2026-12-12');
+  const backup = lastBackupAt => evaluateClosingChecklist({timeZone,nowMs,lastBackupAt}).steps[4];
+  assert.equal(backup(Date.parse('2026-12-11T23:00:00Z')).status, 'ready');
+  assert.equal(backup(Date.parse('2026-12-11T07:59:59Z')).status, 'attention');
+  assert.equal(backup(nowMs + 60000).status, 'attention');
+  assert.equal(isSameLocalDay(Date.parse('2026-03-08T08:30:00Z'),Date.parse('2026-03-09T06:30:00Z'),timeZone),true);
+});
+
+test('manual check labels distinguish clerk confirmation from live evidence', async () => {
+  const snapshot = await loadClosingSnapshot(async path => path.includes('backups') ? {configured:false,folder:'default'} : {});
+  assert.equal(snapshot.backupConfigured,false);
+  const checkedManualIds = ['daily_backup','z_report','cash_drawer'];
+  const evaluated = evaluateClosingChecklist({...snapshot,checkedManualIds});
+  for (const step of evaluated.steps.slice(2)) assert.equal(step.badge,'Checked manually');
+  assert.match(evaluated.steps[4].detail,/could not verify/);
+  assert.equal(evaluateClosingChecklist({...snapshot,tillOpen:true,checkedManualIds}).steps[2].status,'attention');
 });
 
 test('closing uses every physical box across days and keeps unchecked labels separate', async () => {
