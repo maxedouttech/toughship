@@ -1,4 +1,5 @@
 // Saved stock supplies dimensions and, only when reviewed, an exact packaging code.
+import {privateViewIdentity,privateViewCurrent} from './private-view-scope.mjs';
 import {CARRIER_PACKAGING} from './packaging-core.mjs';
 import {validatePresetCarrierPackaging,presetEditSnapshot,presetCarrierPackagingLabel} from './box-preset-core.mjs';
 import {validatePresetPackingItem,resolvePresetPackingCharge} from './box-packing-core.mjs';
@@ -31,31 +32,105 @@ export function initBoxBarcodes({api,getContext,refreshContext,invalidatePackage
   const sheet=el('link');sheet.rel='stylesheet';sheet.href=new URL('./box-barcodes-ui.css',import.meta.url).href;document.head.append(sheet);
   let timer;const bound=new Map();
   function clearCharge(row,reason){const existed=clearBoxPackingItem(row.id);bound.delete(row.id);if(existed){const status=row.querySelector('.box-barcode-status');if(status)status.textContent=reason;announce(reason);}renderCharges();}
-  function renderCharges(){const slots=getBoxPackingItems(),catalog=getPackingCatalog();for(const row of document.querySelectorAll('#package-boxes > .package-box')){const area=row.querySelector('.box-packing-charge');if(!area)continue;const slot=slots.find(value=>value.boxId===row.id),item=slot&&catalog.items.find(value=>value.id===slot.itemId);area.replaceChildren();area.hidden=!item;if(item){const text=el('strong','Box charge: 1 × '+item.name+' — '+money(item.unitPriceCents)),remove=el('button','Remove box charge','secondary-button');remove.type='button';remove.addEventListener('click',()=>clearCharge(row,'Box charge removed. The entered size and other packing items were kept.'));area.append(text,el('p','Included once in Packing charges. Extra materials and labor are separate.'),remove);}else if(bound.has(row.id)){bound.delete(row.id);const status=row.querySelector('.box-barcode-status');if(status)status.textContent='This box charge was cleared. Check the current packing price and scan again if needed.';}}}
+  function renderCharges(){const slots=getBoxPackingItems(),catalog=getPackingCatalog();for(const row of document.querySelectorAll('#package-boxes > .package-box')){const area=row.querySelector('.box-packing-charge');if(!area)continue;const slot=slots.find(value=>value.boxId===row.id),item=slot&&catalog.items.find(value=>value.id===slot.itemId);area.replaceChildren();area.hidden=!item;if(item){const text=el('strong','Box charge: 1 × '+item.name+' — '+money(item.unitPriceCents)),remove=el('button','Remove box charge','secondary-button');remove.type='button';remove.addEventListener('click',()=>{row.querySelector('.box-barcode-scan')?.supersede();clearCharge(row,'Box charge removed. The entered size and other packing items were kept.');row.querySelector('.box-barcode-controls input')?.focus();});area.append(text,el('p','Included once in Packing charges. Extra materials and labor are separate.'),remove);}else if(bound.has(row.id)){bound.delete(row.id);const status=row.querySelector('.box-barcode-status');if(status)status.textContent='This box charge was cleared. Check the current packing price and scan again if needed.';}}}
   function fields(row){return sizeFields(row);}
   function addScan(row){
     if(row.querySelector('.box-barcode-scan'))return;
     const area=el('div',undefined,'box-barcode-scan'),label=el('label','Scan box barcode (optional)'),input=el('input'),controls=el('div',undefined,'box-barcode-controls'),button=el('button','Use saved box','secondary-button'),status=el('p',undefined,'box-barcode-status');
     input.id=row.id+'-barcode';input.type='text';input.maxLength=80;input.autocomplete='off';input.spellcheck=false;input.placeholder='Scan or type, then press Enter';status.id=input.id+'-status';status.setAttribute('role','status');input.setAttribute('aria-describedby',status.id);button.type='button';label.append(input);controls.append(label,button);const hint=el('p','Using a priced store box adds its saved box charge once. The charge is shown below and can be removed.','box-packing-hint');hint.hidden=!presets().some(value=>value.packingItem);const chargeArea=el('section',undefined,'box-packing-charge');chargeArea.hidden=true;area.append(controls,hint,status,chargeArea);row.querySelector('.measurements')?.before(area);
-    let busy=false,sequence=0;
+    let busy=false,sequence=0,applying=false;
+    function setBusy(value){
+      busy=value;button.disabled=value;controls.setAttribute('aria-busy',String(value));
+    }
+    function supersede(message=''){
+      if(applying)return;
+      sequence++;setBusy(false);input.value='';input.removeAttribute('aria-invalid');
+      status.textContent=message;
+    }
+    area.supersede=supersede;
     async function apply(){
-      if(busy)return;const barcode=input.value.trim();if(!safeCode(input.value)){status.textContent='Scan or type a saved box barcode first.';input.focus();return;}
-      const targets=fields(row);if(targets.some(field=>!field))return;const before=targets.map(field=>field.value),beforeRow=rowSnapshot(row),own=++sequence;let packingPricesChanged=false;busy=true;button.disabled=true;status.textContent='Looking up saved box size…';
+      if(busy)return;
+      const barcode=input.value.trim();
+      if(!safeCode(input.value)){
+        status.textContent='Scan or type a saved box barcode first.';
+        input.setAttribute('aria-invalid','true');input.focus();input.select();return;
+      }
+      const targets=fields(row);
+      if(targets.some(field=>!field))return;
+      const before=targets.map(field=>field.value),beforeRow=rowSnapshot(row),own=++sequence;
+      const employee=privateViewIdentity(context());
+      const setup=()=>JSON.stringify(presets().find(value=>value.barcode===barcode));
+      const original=setup();
+      function current(){
+        if(own!==sequence||!row.isConnected||!area.isConnected)return false;
+        if(!privateViewCurrent(context(),employee)||input.value.trim()!==barcode){
+          supersede();return false;
+        }
+        if(original!==setup())status.textContent='Saved box setup changed. Scan again to check the current box.';
+        else if(targets.some((field,index)=>field.value!==before[index]))status.textContent='Measurements changed while looking up the barcode. Check this box and scan again if needed.';
+        else if(rowSnapshot(row)!==beforeRow)status.textContent='This package changed while looking up the barcode. Check its weight and packaging, then scan again if needed.';
+        else return true;
+        return false;
+      }
+      let packingPricesChanged=false;
+      setBusy(true);status.textContent='Looking up saved box size…';
       try{
         const result=await api('/api/counter/presets/barcode?value='+encodeURIComponent(barcode),undefined,'GET');
-        if(own!==sequence||!row.isConnected||input.value.trim()!==barcode)return;
-        if(targets.some((field,index)=>field.value!==before[index])){status.textContent='Measurements changed while looking up the barcode. Check this box and scan again if needed.';return;}if(rowSnapshot(row)!==beforeRow){status.textContent='This package changed while looking up the barcode. Check its weight and packaging, then scan again if needed.';return;}
-        const preset=result?.preset;if(preset?.barcode!==barcode||preset.unit!=='IN'||dimensions.some(name=>typeof preset[name]!=='number'||!Number.isFinite(preset[name])||preset[name]<=0||preset[name]>1000))throw Error('This saved box size needs owner review. Enter its outside measurements instead.');
-        if(preset.packingItem){const catalog=await api('/api/packing/catalog',undefined,'GET');if(own!==sequence||!row.isConnected||input.value.trim()!==barcode||rowSnapshot(row)!==beforeRow)return;if(catalog.revision!==preset.packingCharge?.catalogRevision)throw Error('Packing prices changed while reading this box. Scan it again to review the current charge.');packingPricesChanged=catalog.revision!==getPackingCatalog().revision;if(JSON.stringify(catalog)!==JSON.stringify(getPackingCatalog()))setPackingCatalog(catalog);}
-        status.textContent=(packingPricesChanged?'Packing prices changed. Previous packing choices were cleared; review and add any extra materials again. ':'')+applySavedBoxPreset(row,preset,{state:context(),invalidatePackage,announce:()=>{},includeBoxCharge:true});announce(status.textContent);if(preset.packingItem)bound.set(row.id,{presetId:preset.id,binding:JSON.stringify(presetEditSnapshot(preset)),dimensions:dimensions.map((name,index)=>Number(fields(row)[index].value))});else bound.delete(row.id);renderCharges();
-      }catch(error){if(own===sequence&&row.isConnected)status.textContent=error?.message||'The saved box size could not be read. Enter the outside measurements instead.';}
-      finally{if(own===sequence){busy=false;button.disabled=false;}}
+        if(!current())return;
+        const preset=result?.preset;
+        if(preset?.barcode!==barcode||preset.unit!=='IN'||dimensions.some(name=>typeof preset[name]!=='number'||!Number.isFinite(preset[name])||preset[name]<=0||preset[name]>1000))throw Error('This saved box size needs owner review. Enter its outside measurements instead.');
+        if(preset.packingItem){
+          const catalog=await api('/api/packing/catalog',undefined,'GET');
+          if(!current())return;
+          const previous=getPackingCatalog();
+          if(catalog.revision!==preset.packingCharge?.catalogRevision||catalog.revision<previous.revision)throw Error('Packing prices changed while reading this box. Scan it again to review the current charge.');
+          packingPricesChanged=catalog.revision!==previous.revision;
+          if(JSON.stringify(catalog)!==JSON.stringify(previous))setPackingCatalog(catalog);
+        }
+        applying=true;
+        const message=applySavedBoxPreset(row,preset,{state:context(),invalidatePackage,announce:()=>{},includeBoxCharge:true});
+        status.textContent=(packingPricesChanged?'Packing prices changed. Previous packing choices were cleared. Review and add any extra materials again. ':'')+message;
+        announce(status.textContent);
+        if(preset.packingItem)bound.set(row.id,{presetId:preset.id,binding:JSON.stringify(presetEditSnapshot(preset)),dimensions:dimensions.map((name,index)=>Number(fields(row)[index].value))});
+        else bound.delete(row.id);
+        renderCharges();
+      }catch(error){
+        if(own===sequence&&row.isConnected&&privateViewCurrent(context(),employee)){
+          status.textContent=error?.message||'The saved box size could not be read. Enter the outside measurements instead.';
+          input.setAttribute('aria-invalid','true');
+        }else if(own===sequence)supersede();
+      }finally{
+        applying=false;
+        if(own===sequence){
+          setBusy(false);
+          if(document.activeElement===input)input.select();
+        }
+      }
     }
-    input.addEventListener('input',event=>{event.stopPropagation();sequence++;busy=false;button.disabled=false;status.textContent='';});input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();event.stopPropagation();apply();}});button.addEventListener('click',apply);
+    input.addEventListener('input',event=>{
+      event.stopPropagation();sequence++;setBusy(false);status.textContent='';input.removeAttribute('aria-invalid');
+    });
+    input.addEventListener('keydown',event=>{
+      if(event.isComposing)return;
+      if(event.key==='Enter'){
+        event.preventDefault();event.stopPropagation();if(!event.repeat)apply();
+      }else if(event.key==='Escape'&&(busy||input.value)){
+        event.preventDefault();event.stopPropagation();supersede('Barcode entry cleared. Current box details were kept.');
+      }
+    });
+    button.addEventListener('click',apply);
+    row.addEventListener('input',event=>{
+      if(applying||!fields(row).includes(event.target))return;
+      if(busy)supersede('Measurements changed while looking up the barcode. Check this box and scan again if needed.');
+      else if(input.value)supersede();
+    });
     row.addEventListener('input',event=>{const old=bound.get(row.id);if(old&&fields(row).includes(event.target)&&fields(row).some((field,index)=>Number(field.value)!==old.dimensions[index]))clearCharge(row,'Box size changed. Its saved box charge was removed; other packing items were kept.');});
-    row.addEventListener('change',event=>{if(event.target.matches('[id$="-packaging-kind"],[id$="-carrier-packaging"]'))clearCharge(row,'Packaging changed. Its saved box charge was removed; other packing items were kept.');});
-    row.querySelector('.box-tools button')?.addEventListener('click',()=>clearCharge(row,'Copied size only. Check this physical box and scan its own barcode to add its box charge.'),{capture:true});
-    area.clear=()=>{sequence++;busy=false;button.disabled=false;input.value='';status.textContent='';clearCharge(row,'Box charge cleared for the next shipment.');};
+    row.addEventListener('change',event=>{if(event.target.matches('[id$="-packaging-kind"],[id$="-carrier-packaging"]')){supersede();clearCharge(row,'Packaging changed. Its saved box charge was removed; other packing items were kept.');}});
+    row.querySelector('.box-tools button')?.addEventListener('click',()=>{
+      supersede();
+      clearCharge(row,'Copied size only. Check this physical box and scan its own barcode to add its box charge.');
+    },{capture:true});
+    area.clear=()=>{supersede();clearCharge(row,'Box charge cleared for the next shipment.');};
   }
   function addNewPresetField(){
     const form=document.getElementById('box-preset-form');if(!form||document.getElementById('box-preset-barcode'))return;
@@ -80,17 +155,21 @@ export function initBoxBarcodes({api,getContext,refreshContext,invalidatePackage
       const title=`${preset.name} · ${preset.length} × ${preset.width} × ${preset.height} in`,row=[...list.children].find(child=>child.firstElementChild?.textContent===title);if(!row||row.querySelector('.box-barcode-admin'))continue;
       const group=el('div',undefined,'box-barcode-admin'),saved=el('span',preset.barcode?'Barcode: '+preset.barcode:'No barcode saved'),edit=el('button',preset.carrierPackaging?'Edit barcode & packaging':preset.packingItem?'Edit barcode & box charge':preset.barcode?'Edit barcode':'Add barcode','text-button');edit.type='button';group.append(saved,edit);if(preset.carrierPackaging)group.append(el('span',presetCarrierPackagingLabel(preset)+' · staff review required'));else{const charge=el('button',preset.packingItem?'Edit box charge':'Set box charge','text-button');charge.type='button';charge.addEventListener('click',()=>{if(owner())editPackingPreset(group,preset);});group.append(charge);if(!preset.packingItem){const map=el('button','Map carrier packaging','text-button');map.type='button';map.addEventListener('click',()=>{if(owner())editCarrierPreset(group,preset);});group.append(map);}else group.append(el('span','One linked packing item per scanned box.'));}row.append(group);
       edit.addEventListener('click',()=>{
-        if(!owner())return adminControls();const label=el('label','Barcode for '+preset.name),input=el('input'),save=el('button','Save barcode','secondary-button'),cancel=el('button','Cancel','text-button'),status=el('p',undefined,'box-barcode-status'),controls=el('div',undefined,'box-barcode-edit');input.type='text';input.maxLength=80;input.autocomplete='off';input.spellcheck=false;input.value=preset.barcode||'';label.append(input);save.type=cancel.type='button';status.setAttribute('role','status');controls.append(label,save,cancel,status);group.replaceChildren(controls);input.focus();
+        if(!owner())return adminControls();const actions=[...group.children],label=el('label','Barcode for '+preset.name),input=el('input'),save=el('button','Save barcode','secondary-button'),cancel=el('button','Cancel','text-button'),status=el('p',undefined,'box-barcode-status'),controls=el('div',undefined,'box-barcode-edit');input.type='text';input.maxLength=80;input.autocomplete='off';input.spellcheck=false;input.value=preset.barcode||'';label.append(input);save.type=cancel.type='button';status.setAttribute('role','status');controls.append(label,save,cancel,status);group.replaceChildren(controls);input.focus();
         if(preset.carrierPackaging){editCarrierPreset(group,preset);return;}if(preset.packingItem){editPackingPreset(group,preset);return;}
-        const restore=()=>{group.replaceChildren(saved,edit);};cancel.addEventListener('click',restore);
-        async function submit(){if(save.disabled)return;if(!owner())return adminControls();if(input.value.trim()&&!safeCode(input.value)){status.textContent='Use up to 80 ordinary barcode characters without line breaks.';return;}save.disabled=cancel.disabled=true;
+        const restore=()=>{group.replaceChildren(...actions);edit.focus();};cancel.addEventListener('click',restore);
+        controls.addEventListener('keydown',event=>{if(event.key==='Escape'&&!save.disabled){event.preventDefault();event.stopPropagation();restore();}});
+        async function submit(){if(save.disabled)return;if(!owner())return adminControls();if(input.value.trim()&&!safeCode(input.value)){status.textContent='Use up to 80 ordinary barcode characters without line breaks.';return;}input.disabled=save.disabled=cancel.disabled=true;
           try{await api('/api/counter/presets/'+encodeURIComponent(preset.id)+'/barcode',{barcode:input.value.trim(),expectedBarcode:preset.barcode||''});if(!owner())return adminControls();await refreshContext?.({invalidateQuotes:false});if(!owner())return adminControls();refresh();const message=document.getElementById('counter-settings-status');if(message)message.textContent=input.value.trim()?'Box barcode saved. Staff can scan it in Boxes.':'Box barcode removed. The saved outside size is unchanged.';}
-          catch(error){if(owner())status.textContent=error?.message||'The save result could not be read. Reopen the box before trying again.';else adminControls();}finally{save.disabled=cancel.disabled=false;}}
+          catch(error){if(owner())status.textContent=error?.message||'The save result could not be read. Reopen the box before trying again.';else adminControls();}finally{input.disabled=save.disabled=cancel.disabled=false;}}
         save.addEventListener('click',submit);input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();event.stopPropagation();submit();}});
       });
     }
   }
   function refresh(){addNewPresetField();const rows=[...document.querySelectorAll('#package-boxes > .package-box')],ids=rows.map(row=>row.id);pruneBoxPackingItems(ids);for(const key of bound.keys())if(!ids.includes(key))bound.delete(key);const enabled=presets().some(preset=>preset.barcode);for(const row of rows){addScan(row);row.querySelector('.box-barcode-scan').hidden=!enabled;row.querySelector('.box-packing-hint').hidden=!presets().some(value=>value.packingItem);const old=bound.get(row.id);if(old&&fields(row).some((field,index)=>Number(field.value)!==old.dimensions[index]))clearCharge(row,'Box dimensions changed. Its saved box charge was removed; other packing items were kept.');}renderCharges();adminControls();}
+  for(const name of ['shipsimple:box-preset-applied','shipsimple:standard-package-picked'])document.addEventListener(name,event=>{
+    document.getElementById(event.detail?.rowId)?.querySelector('.box-barcode-scan')?.supersede();
+  });
   document.addEventListener('shipsimple:standard-package-picked',event=>{const row=document.getElementById(event.detail?.rowId);if(row&&bound.has(row.id))clearCharge(row,'Different packaging chosen. Its saved box charge was removed; other packing items were kept.');});
   for(const name of ['shipsimple:boxes-changed','shipsimple:state','shipsimple:manager','shipsimple:staff'])document.addEventListener(name,()=>{if(name==='shipsimple:state')for(const row of document.querySelectorAll('#package-boxes > .package-box')){const old=bound.get(row.id),preset=old&&presets().find(value=>value.id===old.presetId);if(old&&(!preset||JSON.stringify(presetEditSnapshot(preset))!==old.binding))clearCharge(row,'Saved box setup changed. Its box charge was removed; check the current setup and scan again.');}queueMicrotask(refresh);});
   document.addEventListener('shipsimple:packing-changed',renderCharges);
