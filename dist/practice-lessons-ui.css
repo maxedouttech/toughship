@@ -245,6 +245,17 @@
   .pl-tooltip[hidden] {
     display: none !important;
   }
+  .pl-actions > .pl-tooltip {
+    position: static;
+    z-index: auto;
+    width: auto !important;
+    max-width: 100%;
+    padding: 5px 9px;
+    box-shadow: none;
+    margin-inline: 4px;
+  }
+  .pl-actions > .pl-tooltip .pl-tip-head { margin: 0; }
+  .pl-progress-pill button { margin-inline-start: 8px; }
   .pl-tooltip::before {
     content: '';
     position: absolute;
