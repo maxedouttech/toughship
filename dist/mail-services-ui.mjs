@@ -302,7 +302,27 @@ export function initMailServices({
       return;
     suspendedTask = captureTask();
   }
-  async function resumeTask(saved, { ownerEnded = false } = {}) {
+  // A failed resume only retains this ordinary entry in the current dialog.
+  // Leaving the view or changing sign-in makes the read retry obsolete.
+  async function reopenEntry(saved) {
+    const view = beginView('resuming', ['lease', 'renew'].includes(saved.view) ? 'mailboxes' : 'packages');
+    const clerk = clerkIdentity();
+    const isCurrent = () => generation === view && clerkAccess(clerk);
+    async function retry() {
+      try {
+        if (await load({ isCurrent })) await resumeTask(saved, { isCurrent });
+      } catch (error) {
+        if (!isCurrent()) return;
+        content.replaceChildren(
+          node('p', 'Your unfinished entry is kept until you leave this screen or switch employees.', 'ms-notice'),
+          button('Retry opening my unfinished entry', () => run(retry), 'ms-button ms-primary')
+        );
+        throw error;
+      }
+    }
+    await retry();
+  }
+  async function resumeTask(saved, { ownerEnded = false, isCurrent } = {}) {
     if (saved.intakeEmployee && saved.intakeEmployee !== getContext()?.state?.staff?.current?.id) return;
     if (saved.view === 'receive') receiveForm();
     else if (saved.view === 'lease') leaseForm({});
@@ -314,22 +334,37 @@ export function initMailServices({
         await showMailboxes();
         return;
       }
-    } else if (saved.view === 'package' && saved.id) await showPackage(saved.id);
-    else if (saved.view === 'lease-detail' && saved.id) await showLease(saved.id);
+    } else if (saved.view === 'package' && saved.id) {
+      if (!(await showPackage(saved.id, { isCurrent }))) return;
+    } else if (saved.view === 'lease-detail' && saved.id) await showLease(saved.id);
     else if (saved.view === 'mailboxes') await showMailboxes();
     else await showPackages();
     intakeEmployee = ownerEnded ? getContext()?.state?.staff?.current?.id : saved.intakeEmployee;
     const selectedBox = saved.fields.find((field) => field.id === 'ms-receive-mailbox')?.value;
     const changedRental = !!saved.selectedLeaseId && !sameRental(selectedBox, saved.selectedLeaseId);
+    const pickup = content.querySelector('#ms-pickup-person');
+    if (saved.view === 'package' && !pickup) return;
+    const previousPerson = saved.fields.find((field) => field.id === 'ms-pickup-person')?.value;
+    const changedPickup = pickup && previousPerson &&
+      ![...pickup.options].some((option) => option.value === previousPerson);
+    const typedDisabled = pickup && state?.settings?.typedSignatureAllowed !== true &&
+      saved.fields.some((field) => field.id === 'ms-pickup-signature-method' && field.value === 'typed');
     // Never restore the old name or silently select a replacement tenant.
-    const fields = changedRental
-      ? saved.fields.filter((field) => ['ms-receive-tracking', 'ms-receive-carrier', 'ms-receive-shelf', 'ms-receive-kind'].includes(field.id))
-      : saved.fields;
+    let fields = saved.fields;
+    if (changedRental)
+      fields = fields.filter((field) => ['ms-receive-tracking', 'ms-receive-carrier', 'ms-receive-shelf', 'ms-receive-kind'].includes(field.id));
+    else if (changedPickup) fields = [];
+    else if (typedDisabled) fields = fields.filter((field) => field.id === 'ms-pickup-person');
     for (const field of fields) {
       const input = document.getElementById(field.id);
       if (!input || !content.contains(input) || input.type === 'checkbox') continue;
       input.value = field.value;
       if (input.tagName === 'SELECT') input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    const others = content.querySelector('#ms-receive-authorized');
+    if (others?.value.trim()) {
+      others.dispatchEvent(new Event('input', { bubbles: true }));
+      others.closest('details').open = true;
     }
     for (const field of fields) {
       const input = document.getElementById(field.id);
@@ -340,19 +375,23 @@ export function initMailServices({
     }
     // Restoring optional dates happens after the plan selection event.
     content.querySelector('#ms-lease-start')?.dispatchEvent(new Event('input', { bubbles: true }));
-    if (saved.signature) currentSignature?.restore(saved.signature);
-    dirty = saved.dirty;
-    const focus = document.getElementById(changedRental ? 'ms-receive-mailbox' : saved.focusId);
+    if (saved.signature && !changedPickup && !typedDisabled) currentSignature?.restore(saved.signature);
+    dirty = !!fields.length && saved.dirty;
+    const focus = changedPickup ? pickup : document.getElementById(changedRental ? 'ms-receive-mailbox' : saved.focusId);
     if (focus && content.contains(focus)) {
       lastEdited = focus;
       focus.focus();
     }
     if (saved.fields.length) {
-      const message = changedRental
-        ? 'The mailbox rental changed. Choose the mailbox again and check the customer before saving.'
-        : saved.view === 'package'
-          ? 'Your unfinished details and signature are kept. Check the pickup person’s identity before releasing the package.'
-          : 'Your unfinished details are kept. Check the customer and continue.';
+      let message = 'Your unfinished details are kept. Check the customer and continue.';
+      if (changedRental)
+        message = 'The mailbox rental changed. Choose the mailbox again and check the customer before saving.';
+      else if (changedPickup)
+        message = 'The authorized pickup list changed. Check the person’s identity and obtain a new signature.';
+      else if (typedDisabled)
+        message = 'Typed signatures are no longer allowed. Check the pickup person’s identity and collect a new signature on screen if needed.';
+      else if (saved.view === 'package')
+        message = 'Your unfinished details and signature are kept. Check the pickup person’s identity before releasing the package.';
       const note = node('p', (ownerEnded ? 'Owner access ended. ' : '') + message, 'ms-notice');
       note.id = 'ms-resumed-task';
       note.setAttribute('role', 'status');
@@ -752,7 +791,7 @@ export function initMailServices({
     details.append(rows);
     parent.append(details);
   }
-  function packageCard(record) {
+  function packageCard(record, openRecord) {
     const article = node('article', undefined, 'ms-record'),
       info = node('div');
     info.append(
@@ -772,7 +811,7 @@ export function initMailServices({
     );
     article.append(
       info,
-      button('Open package', () => run(() => showPackage(record.id)), 'ms-button ms-primary')
+      button('Open package', () => openRecord(record.id), 'ms-button ms-primary')
     );
     return article;
   }
@@ -815,9 +854,18 @@ export function initMailServices({
       view = generation;
     let searchSequence = 0,
       searchTimer;
+    const cancelSearch = () => {
+      clearTimeout(searchTimer);
+      searchSequence++;
+      list.setAttribute('aria-busy', 'false');
+    };
+    const openRecord = (id) => {
+      cancelSearch();
+      return run(() => showPackage(id));
+    };
     const render = (records) => {
       list.replaceChildren();
-      for (const record of records) list.append(packageCard(record));
+      for (const record of records) list.append(packageCard(record, openRecord));
       if (!list.children.length)
         empty(
           list,
@@ -841,7 +889,7 @@ export function initMailServices({
       try {
         if (scan && typeof lookupShelfCode === 'function' && /^P-[A-F0-9]{14}$/i.test(term)) {
           const found = await lookupShelfCode(term);
-          if (current()) await showPackage(found.packageId);
+          if (current()) await showPackage(found.packageId, { isCurrent: current });
           return;
         }
         const result = await call('/search', { query: term, view: 'packages', includeClosed });
@@ -858,9 +906,7 @@ export function initMailServices({
     }
     const updateSearch = () => {
       clearError();
-      clearTimeout(searchTimer);
-      searchSequence++;
-      list.setAttribute('aria-busy', 'false');
+      cancelSearch();
       const term = query.input.value.trim().toLowerCase();
       if (!closed.input.checked)
         render(
@@ -1088,8 +1134,9 @@ export function initMailServices({
     authorized.input.addEventListener('input', () => {
       pickupApproval.wrapper.hidden =
         kind.input.value === 'mailbox' || !nameLines(authorized.input.value).length;
-      if (pickupApproval.wrapper.hidden) pickupApproval.input.checked = false;
+      pickupApproval.input.checked = false;
     });
+    customer.input.addEventListener('input', () => { pickupApproval.input.checked = false; });
     useMailbox();
     entry.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -1134,13 +1181,8 @@ export function initMailServices({
             throw new Error(
               'The package reference could not be confirmed. Check received packages before saving it again.'
             );
-          if (!(await load({ isCurrent }))) return;
-          if (another && payload.expectedLeaseId && !sameRental(payload.mailboxId, payload.expectedLeaseId)) {
-            receiveForm();
-            content.prepend(node('p', 'Package saved. The rental changed. Choose the next customer again.', 'ms-notice'));
-          }
-          else if (another) receiveForm({ draft: payload, saved: { id, trackingNumber: payload.trackingNumber } });
-          else await showPackage(id);
+          if (!isCurrent()) return;
+          await showSavedPackage(id, payload.trackingNumber, { next: another ? payload : null });
         },
         { sourceForm: entry }
       );
@@ -1333,12 +1375,46 @@ export function initMailServices({
       );
     parent.append(section);
   }
-  async function showPackage(id) {
+  // Once the write is confirmed, remove the submitted form before any read.
+  // Refreshing this screen can never receive or release another package.
+  async function showSavedPackage(id, trackingNumber, { next = null, pickedUp = false } = {}) {
+    const view = beginView('saved-package'), clerk = clerkIdentity();
+    const isCurrent = () => dialog.open && generation === view && (!clerk || clerkAccess(clerk));
+    const outcome = pickedUp ? 'Pickup saved' : 'Package saved';
+    const saved = panel(outcome, trackingNumber);
+    saved.id = 'ms-saved-package';
+    saved.setAttribute('role', 'status');
+    saved.append(node('p', 'Refreshing only looks up this record. It won’t save it again.', 'ms-help'));
+    const retry = button('Refresh saved package', () => run(refresh), 'ms-button ms-primary');
+    retry.hidden = true;
+    saved.append(retry);
+    addBack('Back to received packages', () => latestList('packages'));
+    content.append(saved);
+    async function refresh() {
+      try {
+        if (!(await load({ isCurrent }))) return;
+        if (!next) return await showPackage(id, { isCurrent });
+        if (next.expectedLeaseId && !sameRental(next.mailboxId, next.expectedLeaseId)) {
+          receiveForm();
+          content.prepend(node('p', 'Package saved. The rental changed. Choose the next customer again.', 'ms-notice'));
+        } else receiveForm({ draft: next, saved: { id, trackingNumber } });
+      } catch (error) {
+        if (isCurrent()) {
+          throw new Error(outcome + '. The latest details could not load. Choose “Refresh saved package” to try again.', {cause:error});
+        }
+      } finally {
+        if (isCurrent()) retry.hidden = false;
+      }
+    }
+    await refresh();
+  }
+  async function showPackage(id, { isCurrent } = {}) {
     if (!id)
       throw new Error('No package reference was returned. Check the package list before saving again.');
-    const view = beginView('package'),
+    const view = generation,
       result = await call('/packages/' + encodeURIComponent(id), undefined, 'GET');
-    if (view !== generation) return;
+    if (view !== generation || !dialog.open || (isCurrent && !isCurrent())) return;
+    beginView('package');
     currentId = id;
     const record = result.package;
     addBack('Back to received packages', () => latestList('packages'));
@@ -1361,10 +1437,10 @@ export function initMailServices({
       actions.append(
         button(
           'Make shelf label',
-          () => {
+          () => leave(() => {
             dialog.close();
             openShelfLabel(record.id);
-          },
+          }),
           'ms-button ms-primary'
         )
       );
@@ -1379,10 +1455,10 @@ export function initMailServices({
       actions.append(
         button(
           'Forward this package',
-          () => {
+          () => leave(() => {
             dialog.close();
             openExtras({ tab: 'forwarding', leaseId: record.leaseId, packageId: record.id });
-          },
+          }),
           'ms-button ms-primary'
         )
       );
@@ -1480,6 +1556,7 @@ export function initMailServices({
       }
     }
     events(content, record.events);
+    return true;
   }
   function signaturePad(parent) {
     const wrapper = node('section', undefined, 'ms-signature'),
@@ -1520,13 +1597,15 @@ export function initMailServices({
       strokes = [],
       context = canvas.getContext('2d');
     let current = null;
-    const clear = button('Clear signature', () => {
+    function clearSignature() {
+      current = null;
       strokes.length = 0;
       typed.input.value = '';
       context.clearRect(0, 0, canvas.width, canvas.height);
       consent.input.checked = false;
       dirty = true;
-    });
+    }
+    const clear = button('Clear signature', clearSignature);
     wrapper.append(consent.wrapper, clear);
     parent.append(wrapper);
     context.strokeStyle = '#163e48';
@@ -1590,6 +1669,7 @@ export function initMailServices({
     canvas.addEventListener('pointerup', finish);
     canvas.addEventListener('pointercancel', finish);
     currentSignature = {
+      clear: clearSignature,
       value: () =>
         method.input.value === 'typed'
           ? typed.input.value.trim()
@@ -1656,6 +1736,18 @@ export function initMailServices({
         )
       );
     const signature = signaturePad(entry);
+    const resetNotice = node('p', 'The pickup person changed. Check their identity and collect their own signature if needed.', 'ms-notice');
+    resetNotice.setAttribute('role', 'status');
+    resetNotice.hidden = true;
+    identityCheck.wrapper.before(resetNotice);
+    let collector = person.input.value;
+    person.input.addEventListener('change', () => {
+      if (collector === person.input.value) return;
+      collector = person.input.value;
+      resetNotice.hidden = !(identityCheck.input.checked || signature.value() || signature.consented());
+      identityCheck.input.checked = false;
+      signature.clear();
+    });
     if (state?.settings?.signatureRequired)
       entry.append(node('p', 'A signature is required by this store’s pickup settings.', 'ms-help'));
     const submit = button('Record completed pickup', null, 'ms-button ms-primary');
@@ -1686,6 +1778,7 @@ export function initMailServices({
             throw Object.assign(new Error('Confirm permission to store the pickup signature, or clear it.'), {
               focusId: 'ms-signature-consent',
             });
+          const view = generation, clerk = clerkIdentity();
           await call(
             '/packages/' + encodeURIComponent(record.id) + '/pickup',
             request({
@@ -1695,8 +1788,8 @@ export function initMailServices({
               ...(signed ? { signature: signed, signatureConsent: true } : {}),
             })
           );
-          await load();
-          await showPackage(record.id);
+          if (!dialog.open || generation !== view || (clerk && !clerkAccess(clerk))) return;
+          await showSavedPackage(record.id, record.trackingNumber, { pickedUp: true });
         },
         { sourceForm: entry }
       );
@@ -2287,6 +2380,9 @@ export function initMailServices({
     );
     if (!lease) {
       const contacts = node('div', undefined, 'ms-grid');
+      for (const field of [mailbox, customer, occupants, authorized]) {
+        field.input.addEventListener('input', () => { authorization.input.checked = false; });
+      }
       contacts.append(customer.wrapper, phone.wrapper, email.wrapper, address.wrapper);
       entry.append(node('h4', '2. Customer details'), contacts, extras, authorization.wrapper);
     } else {
@@ -3346,6 +3442,7 @@ export function initMailServices({
     });
   }
   function clearClosedView() {
+    currentSignature = null;
     intakeIdentity = null;
     intakeEmployee = null;
     pendingIntake = null;
@@ -3385,6 +3482,7 @@ export function initMailServices({
       return;
     }
     await run(async () => {
+      if (resume?.fields.length) return reopenEntry(resume);
       if (!(await load({ isCurrent }))) return;
       if (resume) await resumeTask(resume);
       else if (leaseId) await showLease(leaseId);

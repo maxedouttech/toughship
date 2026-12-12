@@ -10,7 +10,12 @@ async page=>{
  try{
   await protect(home);page.on('pageerror',e=>errors.push(e.message));for(let i=0;i<3;i++){if(i){const c=await home.browser().newContext({viewport:{width:1366,height:900}});contexts.push(c);await protect(c);pages.push(await c.newPage());}pages[i].setDefaultTimeout(10000);await pages[i].goto(f.nodes[i].origin+'/');await pages[i].locator('#staff-entry-dialog').waitFor();await sign(pages[i],i);await call(pages[i],'/api/register/till/open',{requestId:crypto.randomUUID(),openingCashCents:1000*(i+1)});}const[a,b,c]=pages;
   ok((await a.locator('#staff-current-name').innerText())==='Sample Alex'&&(await b.locator('#staff-current-name').innerText())==='Sample Blair','Each station shows its own signed-in employee');
-  await openMailboxes(a);await a.locator('#ms-new-lease').click();await a.locator('#ms-lease-mailbox').selectOption(f.boxId);for(const[id,value]of Object.entries({'ms-lease-name':'SYNTHETIC browser tenant','ms-lease-phone':'2095550123','ms-lease-email':'tenant@example.test','ms-lease-address':'901 Synthetic Street'}))await a.locator('#'+id).fill(value);await a.locator('#ms-lease-authorization').check();ok(await a.locator('#ms-lease-plan').inputValue()===f.planId,'One matching rental plan is chosen automatically');
+  await openMailboxes(a);await a.locator('#ms-new-lease').click();await a.locator('#ms-lease-mailbox').selectOption(f.boxId);for(const[id,value]of Object.entries({'ms-lease-name':'SYNTHETIC browser tenant','ms-lease-phone':'2095550123','ms-lease-email':'tenant@example.test','ms-lease-address':'901 Synthetic Street'}))await a.locator('#'+id).fill(value);await a.locator('#ms-lease-authorization').check();
+  await a.locator('#ms-lease-name').fill('SYNTHETIC replacement');
+  ok(!await a.locator('#ms-lease-authorization').isChecked(),'Changing the renter requires a new authorization check');
+  await a.locator('#ms-lease-name').fill('SYNTHETIC browser tenant');
+  await a.locator('#ms-lease-authorization').check();
+  ok(await a.locator('#ms-lease-plan').inputValue()===f.planId,'One matching rental plan is chosen automatically');
   const start = a.locator('#ms-lease-start'), originalDate = await start.inputValue();
   await start.fill('2026-12-11');
   await a.locator('.ms-rental-extras > summary').first().click();
@@ -48,8 +53,166 @@ async page=>{
   await openMailboxes(c);await c.locator('#ms-mailbox-view-list').click();ok(await c.locator('.ms-record').filter({hasText:'SYNTHETIC browser tenant'}).count()===1,'Third register sees the shared rented mailbox and customer');
   const beforeEnd=lease.endDate;await b.getByRole('button',{name:'Renew rental',exact:true}).click();await b.locator('#ms-lock-register').click();await b.locator('#staff-entry-dialog').waitFor();await sign(b,0);await b.locator('#ms-resumed-task').waitFor();ok(await b.getByRole('heading',{name:'Renew this mailbox',exact:true}).isVisible()&&await b.locator('#ms-lease-plan').inputValue()===f.planId,'Locking and signing in as another employee restores the renewal period');
   await b.getByRole('button',{name:'Prepare renewal payment',exact:true}).click();await b.getByRole('button',{name:'Pay in register',exact:true}).click();await b.locator('#register-cash-received').fill('12.00');await b.locator('#register-pay-cash').click();await b.locator('.register-receipt-header').waitFor();await b.getByRole('button',{name:'Return to this mailbox',exact:true}).click();await b.getByRole('button',{name:'Renew rental',exact:true}).waitFor();s=await stats();ok(s.mail.leases[0].endDate>beforeEnd&&Object.values(s.register.sales).length===2&&Object.values(s.register.sales)[1].actor.staffId===f.people[0].id,'Renewal advances the paid period once and records the replacement employee');
-  await b.locator('#ms-tab-packages').click();await b.getByRole('button',{name:'+ Receive a package',exact:true}).click();for(const[id,value]of Object.entries({'ms-receive-tracking':'SYNTHETIC-BROWSER218-PICKUP','ms-receive-name':'SYNTHETIC pickup customer','ms-receive-phone':'2095550100','ms-receive-shelf':'A1'}))await b.locator('#'+id).fill(value);await b.locator('#ms-receive-carrier').selectOption('ups');await b.locator('#ms-lock-register').click();await b.locator('#staff-entry-dialog').waitFor();await sign(b,1);await b.locator('#ms-resumed-task').waitFor();ok(await b.locator('#ms-receive-tracking').inputValue()==='SYNTHETIC-BROWSER218-PICKUP'&&await b.locator('#ms-receive-name').inputValue()==='SYNTHETIC pickup customer','Unsubmitted incoming package details survive a staff lock');await b.getByRole('button',{name:'Save received package',exact:true}).click();await b.locator('#ms-pickup-person').waitFor();s=await stats();ok(s.mail.packages[0].events[0].staff==='Sample Blair','Package receipt records the employee who actually saved it');
-  await b.locator('#ms-pickup-identity').check();await b.locator('#ms-signature-consent').check();const canvas=b.locator('#ms-pickup-signature');await canvas.scrollIntoViewIfNeeded();const rect=await canvas.boundingBox();await b.mouse.move(rect.x+30,rect.y+40);await b.mouse.down();await b.mouse.move(rect.x+100,rect.y+70,{steps:5});await b.mouse.up();await b.locator('#ms-switch-employee').click();await b.locator('#staff-entry-dialog').waitFor();await sign(b,2);await b.locator('#ms-resumed-task').waitFor();ok(await canvas.evaluate(el=>[...el.getContext('2d').getImageData(0,0,el.width,el.height).data].some((v,i)=>i%4===3&&v>0))&&await b.locator('#ms-signature-consent').isChecked()&&!await b.locator('#ms-pickup-identity').isChecked(),'Pickup signature and consent survive employee change while the new employee must verify identity');await b.locator('#ms-pickup-identity').check();await b.getByRole('button',{name:'Record completed pickup',exact:true}).click();await b.getByRole('heading',{name:'Pickup recorded',exact:true}).waitFor();s=await stats();ok(s.mail.packages[0].pickup.staff==='Sample Casey'&&s.mail.packages[0].pickup.signature.strokes.length>0,'Pickup saves the preserved signature with the current employee');
+  await b.locator('#ms-tab-packages').click();await b.getByRole('button',{name:'+ Receive a package',exact:true}).click();for(const[id,value]of Object.entries({'ms-receive-tracking':'SYNTHETIC-BROWSER218-PICKUP','ms-receive-name':'SYNTHETIC pickup customer','ms-receive-phone':'2095550100','ms-receive-shelf':'A1'}))await b.locator('#'+id).fill(value);await b.locator('#ms-receive-carrier').selectOption('ups');await b.locator('#ms-lock-register').click();await b.locator('#staff-entry-dialog').waitFor();await sign(b,1);await b.locator('#ms-resumed-task').waitFor();ok(await b.locator('#ms-receive-tracking').inputValue()==='SYNTHETIC-BROWSER218-PICKUP'&&await b.locator('#ms-receive-name').inputValue()==='SYNTHETIC pickup customer','Unsubmitted incoming package details survive a staff lock');
+  {
+   await b.locator('#ms-dialog summary').filter({hasText:'Other pickup people'}).click();
+   const authorized=b.locator('#ms-receive-authorized'),approval=b.locator('#ms-receive-pickup-approval');
+   await authorized.fill('Synthetic initial');
+   await approval.check();
+   await authorized.fill('Synthetic alternate');
+   ok(!await approval.isChecked(),'Changing the authorized pickup list requires fresh approval');
+   const failRead=route=>route.fulfill({status:503,json:{error:'Synthetic mail read failure'}});
+   const retryEntry=b.getByRole('button',{name:'Retry opening my unfinished entry',exact:true});
+   await b.locator('#ms-lock-register').click();
+   await b.locator('#staff-entry-dialog').waitFor();
+   await b.route('**/api/mail-services',failRead,{times:1});
+   await sign(b,1);
+   await retryEntry.waitFor();
+   ok(!await authorized.count() && !await b.locator('#ms-receive-tracking').count(),
+    'A failed resume keeps customer fields hidden until the signed-in clerk retries');
+   await retryEntry.click();
+   await b.locator('#ms-resumed-task').waitFor();
+   ok(await authorized.inputValue()==='Synthetic alternate' && await approval.isVisible() && !await approval.isChecked(),
+    'The alternate pickup list and pending approval stay visible after a staff lock');
+   await approval.check();
+   const writes=[];
+   const trackWrites=req=>{
+    const path=new URL(req.url()).pathname;
+    if(req.method()==='POST'&&/^\/api\/mail-services\/packages(?:\/[^/]+\/pickup)?$/.test(path)) writes.push(path);
+   };
+   b.on('request',trackWrites);
+   const refresh=b.getByRole('button',{name:'Refresh saved package',exact:true});
+   const save=b.getByRole('button',{name:'Save received package',exact:true});
+   const record=b.getByRole('button',{name:'Record completed pickup',exact:true});
+   await b.route('**/api/mail-services',failRead,{times:1});
+   await save.click();
+   await refresh.waitFor();
+   await idle(b);
+   s=await stats();
+   ok(s.mail.packages.length===1 && !await save.count() && (await b.locator('#ms-saved-package').innerText()).includes('Package saved'),
+    'A failed list refresh after receipt leaves a saved record and no submission form');
+   const setTyped=typedSignatureAllowed=>call(c,'/api/mail-services/settings',{
+    storage:{initialCents:0,dailyCents:0,freeDays:0},signatureRequired:false,typedSignatureAllowed
+   });
+   await setTyped(true);
+   await refresh.click();
+   const person=b.locator('#ms-pickup-person');
+   await person.waitFor();
+   ok(s.mail.packages[0].events[0].staff==='Sample Blair','Package receipt records the employee who actually saved it');
+   const identity=b.locator('#ms-pickup-identity'),consent=b.locator('#ms-signature-consent');
+   const canvas=b.locator('#ms-pickup-signature');
+   const hasInk=()=>canvas.evaluate(el=>[...el.getContext('2d').getImageData(0,0,el.width,el.height).data].some((v,i)=>i%4===3&&v>0));
+   async function signPickup(){
+    await identity.check();
+    await consent.check();
+    await canvas.scrollIntoViewIfNeeded();
+    const rect=await canvas.boundingBox();
+    await b.mouse.move(rect.x+30,rect.y+40);
+    await b.mouse.down();
+    await b.mouse.move(rect.x+100,rect.y+70,{steps:5});
+    await b.mouse.up();
+   }
+   await person.selectOption('Synthetic alternate');
+   await signPickup();
+   await b.getByRole('button',{name:'Make shelf label',exact:true}).click();
+   await b.locator('#ms-leave').getByRole('button',{name:'Keep editing'}).click();
+   ok(await hasInk() && await identity.isChecked() && await consent.isChecked(),'Keep editing retains pickup work when a shelf label would close the draft');
+   await person.selectOption('SYNTHETIC pickup customer');
+   ok(!await hasInk() && !await identity.isChecked() && !await consent.isChecked(),'Switching collectors clears the previous signature, consent and identity check');
+   await person.selectOption('Synthetic alternate');
+   await signPickup();
+   await b.locator('#ms-lock-register').click();
+   await b.locator('#staff-entry-dialog').waitFor();
+   const detail='/api/mail-services/packages/'+s.mail.packages[0].id;
+   await call(c,detail+'/correct',{authorizedPickup:[],reason:'Synthetic pickup list correction'});
+   await sign(b,1);
+   await b.locator('#ms-resumed-task').waitFor();
+   ok(await person.inputValue()==='SYNTHETIC pickup customer' && !await hasInk() && !await identity.isChecked() && !await consent.isChecked() &&
+     (await b.locator('#ms-resumed-task').innerText()).includes('authorized pickup list changed'),
+    'A collector removed by another station cannot leave a signature or consent for the remaining collector');
+   const method=b.locator('#ms-pickup-signature-method'),typed=b.locator('#ms-pickup-signature-name');
+   await method.selectOption('typed');
+   await typed.fill('SYNTHETIC pickup customer');
+   await identity.check();
+   await consent.check();
+   await b.locator('#ms-lock-register').click();
+   await b.locator('#staff-entry-dialog').waitFor();
+   await setTyped(false);
+   await sign(b,1);
+   await b.locator('#ms-resumed-task').waitFor();
+   ok(await method.inputValue()==='drawn' && !await typed.inputValue() && !await hasInk() &&
+     !await identity.isChecked() && !await consent.isChecked() &&
+     (await b.locator('#ms-resumed-task').innerText()).includes('Typed signatures'),
+    'A disabled typed-signature policy cannot transfer a hidden name or consent to a drawing');
+   await signPickup();
+   await b.locator('#ms-switch-employee').click();
+   await b.locator('#staff-entry-dialog').waitFor();
+   await b.route('**'+detail,failRead,{times:1});
+   await sign(b,2);
+   await retryEntry.waitFor();
+   ok(!await canvas.count() && !await record.count(),'A failed pickup resume offers a read retry without showing a signature or release button');
+   await retryEntry.click();
+   await b.locator('#ms-resumed-task').waitFor();
+   ok(await hasInk() && await consent.isChecked() && !await identity.isChecked(),'Pickup signature and consent survive employee change while the new employee must verify identity');
+   await identity.check();
+   await b.route('**'+detail,failRead,{times:1});
+   await record.click();
+   await refresh.waitFor();
+   await idle(b);
+   ok(!await record.count() && (await b.locator('#ms-saved-package').innerText()).includes('Pickup saved'),
+    'A failed detail refresh after pickup leaves a saved record and no submission form');
+   const savedAlert=await b.locator('#ms-error').innerText();
+   ok(savedAlert.startsWith('Pickup saved.') && savedAlert.includes('Refresh saved package'),
+    'The focused warning confirms the pickup and names the read-only recovery action');
+   await b.screenshot({path:'output/playwright/desk-package-saved.png',animations:'disabled'});
+   await refresh.click();
+   await b.getByRole('heading',{name:'Pickup recorded',exact:true}).waitFor();
+   b.off('request',trackWrites);
+   ok(writes.length===2 && writes[0]==='/api/mail-services/packages' && writes[1]===detail+'/pickup',
+    'Refreshing a saved receipt or pickup retries reads only');
+   s=await stats();
+   const pickup=s.mail.packages[0].pickup;
+   ok(pickup.staff==='Sample Casey'&&pickup.signature.strokes.length>0 && pickup.pickedUpBy==='SYNTHETIC pickup customer','Pickup saves the preserved signature with the current employee');
+   await b.locator('#ms-tab-packages').click();
+   const search=b.locator('#ms-package-search');
+   const shelfLookup='**/api/package-shelf-labels/lookup';
+   await b.route(shelfLookup,route=>route.fulfill({json:{packageId:s.mail.packages[0].id}}),{times:2});
+   let release;
+   const held=new Promise(resolve=>{release=resolve;});
+   await b.route('**'+detail,async route=>{await held;await route.continue();},{times:1});
+   const scan=async()=>{
+    await search.fill('P-A123456789ABCD');
+    await search.press('Enter');
+   };
+   const started=b.waitForRequest('**'+detail),finished=b.waitForResponse('**'+detail);
+   try {
+    await scan();
+    await started;
+    await search.fill('replacement query');
+   } finally {release();}
+   await (await finished).finished();
+   await b.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   ok(await search.isVisible() && await search.inputValue()==='replacement query' && !await b.getByText('Pickup recorded',{exact:true}).count(),
+    'A slow shelf-label detail response cannot replace a newer package search');
+   await scan();
+   await b.getByRole('heading',{name:'Pickup recorded',exact:true}).waitFor();
+   ok(true,'A current shelf scan opens the matching package');
+   await b.locator('#ms-tab-packages').click();
+   await b.getByRole('button',{name:'+ Receive a package',exact:true}).click();
+   await b.locator('#ms-receive-name').fill('SYNTHETIC interrupted retry');
+   await b.locator('#ms-lock-register').click();
+   await b.locator('#staff-entry-dialog').waitFor();
+   await b.route('**/api/mail-services',failRead,{times:1});
+   await sign(b,2);
+   await retryEntry.waitFor();
+   await b.locator('#ms-switch-employee').click();
+   await b.locator('#staff-entry-dialog').waitFor();
+   await sign(b,1);
+   await b.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   ok(!await retryEntry.count() && !await b.locator('#ms-dialog').isVisible() && !await b.locator('#ms-receive-name').count(),
+    'A second staff change drops an interrupted retry instead of handing it to another session');
+   await openMailboxes(b);
+  }
   await b.locator('#ms-close').click();await openMailboxes(b);await b.locator('#ms-mailbox-view-list').click();await b.locator('.ms-record').filter({hasText:'SYNTHETIC browser tenant'}).getByRole('button',{name:'Open rental',exact:true}).first().click();await call(b,'/api/unlock',{pin:f.ownerPin});await b.evaluate(async()=>{const c=await import('./connected.mjs');await c.refreshConnectedState({invalidateQuotes:false});});await b.locator('#ms-paperwork-review').waitFor({state:'attached'});await b.locator('#ms-paperwork-review').evaluate(d=>d.open=true);await b.locator('#ms-agreement-reference').fill('SYNTHETIC-PRIVATE-OWNER-DRAFT');await b.locator('#ms-switch-employee').click();await b.locator('#staff-entry-dialog').waitFor();await sign(b,0);await b.locator('#ms-dialog').waitFor();await idle(b);ok(await b.locator('#ms-agreement-reference').count()===0&&!(await b.locator('#ms-dialog').innerText()).includes('SYNTHETIC-PRIVATE-OWNER-DRAFT'),'Employee change discards privileged paperwork drafts and returns to the current public rental');
   // A separate box exercises a reassignment while an ordinary intake is open.
   await c.locator('#ms-close').click();
