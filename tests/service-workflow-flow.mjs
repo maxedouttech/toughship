@@ -29,9 +29,12 @@ async page=>{
     if(entries.length===1)return r.abort('failed');
     return r.fulfill({json:{entry:{entryNumber:7,signerName:'Sample Casey'}}});
   });
-  await page.route('**/api/register/carts/*/service',r=>{
+  await page.route('**/api/register/carts/*/service',async r=>{
     services.push({path:r.request().url(),body:r.request().postDataJSON()});
-    return r.fulfill({status:503,json:{error:'Simulated reply loss'}});
+    const response=await r.fetch();
+    if(!response.ok()) return r.fulfill({response});
+    if(services.length===1) return r.abort('failed');
+    return r.fulfill({response});
   });
   try {
     await page.setViewportSize({width:1366,height:910});
@@ -102,6 +105,16 @@ async page=>{
     await add.click();
     await idle();
     check(services.length===2&&JSON.stringify(services[0])===JSON.stringify(services[1]),'Retry uses one cart, revision and request ID');
+    await field('register-dialog').waitFor();
+    const saved=await page.evaluate(async path=>{
+      const response=await fetch(path.replace(/\/service$/,''));
+      return response.json();
+    },services[0].path);
+    check(saved.lines.length===1&&saved.lines[0].unitPriceCents===3000&&saved.lines[0].quantity===1,'One service charge after the first write succeeds but its reply is lost');
+    await page.locator('#register-dialog[open]:not([aria-busy="true"]) .register-item-count').waitFor();
+    await page.keyboard.press('Escape');
+    await field('register-dialog').waitFor({state:'hidden'});
+    await open();
     await field('cu-nl-signer').fill('Private draft');
     await page.evaluate(async()=>{const c=await import('/connected.mjs');await c.api('/api/lock',{});await c.refreshConnectedState({invalidateQuotes:false});});
     await dialog.waitFor({state:'hidden'});
