@@ -14,6 +14,32 @@ import {
   resolveCategoryVisual,
 } from '../dist/catalog-visuals-core.mjs';
 import {createCatalogVisualsStore} from '../lib/catalog-visuals.mjs';
+import {getCachedCatalogVisuals, setCachedCatalogVisuals, loadCatalogVisuals} from '../dist/catalog-visuals-ui.mjs';
+
+test('a shared catalog read cannot overwrite a newer refresh or a completed save', async () => {
+  const pending = [];
+  const read = () => new Promise(resolve => pending.push(resolve));
+  const first = loadCatalogVisuals(read);
+  const shared = loadCatalogVisuals(read);
+  const latest = loadCatalogVisuals(read, {force: true});
+  assert.equal(pending.length, 2);
+  pending[1]({items:{box:{icon:'label'}}});
+  const fresh = await latest;
+  pending[0]({items:{}});
+  assert.equal(await first, fresh);
+  assert.equal(await shared, fresh);
+  const stale = loadCatalogVisuals(read);
+  const saved = setCachedCatalogVisuals({items:{box:{icon:'parcel'}}});
+  pending[2]({items:{}});
+  assert.equal(await stale, saved);
+  assert.equal(getCachedCatalogVisuals(), saved);
+});
+
+test('a synchronous failure leaves the latest visuals usable and permits retry', async () => {
+  const saved = setCachedCatalogVisuals({categories:{box:{color:'teal'}}});
+  assert.equal(await loadCatalogVisuals(() => { throw Error('offline'); }), saved);
+  assert.deepEqual((await loadCatalogVisuals(async () => ({categories:{}}))).categories, {});
+});
 
 // Minimal valid 1x1 PNG (67 bytes)
 const VALID_PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';

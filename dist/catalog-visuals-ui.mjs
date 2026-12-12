@@ -27,6 +27,7 @@ export function getCachedCatalogVisuals() {
 
 export function setCachedCatalogVisuals(next) {
   if (next && typeof next === 'object') {
+    pendingLoad = null;
     cachedVisuals = {
       version: 1,
       items: next.items && typeof next.items === 'object' ? next.items : {},
@@ -38,19 +39,84 @@ export function setCachedCatalogVisuals(next) {
 }
 
 export async function loadCatalogVisuals(api, {force = false} = {}) {
-  if (!force && pendingLoad) return pendingLoad;
-  const req = (async () => {
+  if (!force && pendingLoad) return pendingLoad.promise;
+  const load = {};
+  pendingLoad = load;
+  load.promise = (async () => {
     try {
       const data = await api('/api/catalog-visuals', undefined, 'GET');
-      return setCachedCatalogVisuals(data);
+      // A newer refresh or a completed save supersedes this snapshot.
+      return pendingLoad === load ? setCachedCatalogVisuals(data) : cachedVisuals;
     } catch {
       return cachedVisuals;
     } finally {
-      if (pendingLoad === req) pendingLoad = null;
+      if (pendingLoad === load) pendingLoad = null;
     }
   })();
-  pendingLoad = req;
-  return req;
+  return load.promise;
+}
+
+function visualChoices(kind, draft, label, onChange, compact = false) {
+  const color = kind === 'color';
+  const row = make('div', undefined, color ? 'cv-color-row' : 'cv-icon-grid');
+  if (!color && compact) row.classList.add('cv-icon-grid-compact');
+  row.setAttribute('role', 'toolbar');
+  row.setAttribute('aria-label', label);
+  const choices = color ? RETAIL_VISUAL_COLORS : RETAIL_VISUAL_ICONS;
+  const buttons = choices.map(entry => {
+    const btn = make('button', undefined, color ? 'cv-color-chip' : 'cv-icon-chip');
+    btn.type = 'button';
+    btn.dataset[kind + 'Id'] = entry.id;
+    btn.title = entry.label;
+    if (color) {
+      const dot = make('span', undefined, 'cv-color-dot');
+      dot.style.background = entry.swatch;
+      btn.append(dot);
+    } else {
+      btn.append(icon(entry.id, compact ? 20 : 22));
+    }
+    btn.append(make('span', entry.label));
+    btn.addEventListener('click', () => {
+      draft[kind] = draft[kind] === entry.id ? null : entry.id;
+      onChange();
+    });
+    row.append(btn);
+    return btn;
+  });
+
+  function tabStop(target) {
+    for (const btn of buttons) btn.tabIndex = btn === target ? 0 : -1;
+  }
+  row.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const index = buttons.indexOf(event.target);
+    if (index < 0) return;
+    const count = buttons.length;
+    const next = {
+      ArrowLeft: (index + count - 1) % count,
+      ArrowRight: (index + 1) % count,
+      Home: 0,
+      End: count - 1,
+    }[event.key];
+    if (!Number.isInteger(next)) return;
+    event.preventDefault();
+    tabStop(buttons[next]);
+    buttons[next].focus();
+  });
+
+  function sync(fallback) {
+    let active;
+    for (const btn of buttons) {
+      const id = btn.dataset[kind + 'Id'];
+      const auto = !draft[kind] && fallback === id;
+      btn.setAttribute('aria-pressed', String(draft[kind] === id));
+      btn.classList.toggle('is-auto', auto);
+      btn.setAttribute('aria-label', btn.title + (auto ? ' (automatic)' : ''));
+      if (draft[kind] === id || auto) active = btn;
+    }
+    tabStop(row.contains(document.activeElement) ? document.activeElement : active || buttons[0]);
+  }
+  return {row, sync};
 }
 
 /**
@@ -203,8 +269,8 @@ export function createItemVisualPicker({
     icon: existing.icon || null,
     color: existing.color || null,
     photoDataUrl: existing.photoDataUrl || null,
-    changed: false,
   };
+  const original = {...draft};
 
   const section = make('section', undefined, 'cv-picker-card');
   section.id = 'ri-visual-picker';
@@ -253,106 +319,91 @@ export function createItemVisualPicker({
   resetBtn.id = 'ri-item-visual-reset';
   resetBtn.append(icon('refresh', 17), make('span', 'Use automatic icon'));
 
-  photoBtns.append(fileLabel, removePhotoBtn, resetBtn);
-  const photoStatus = make('p', 'JPG, PNG, or WebP — automatically cropped to a crisp square thumbnail.', 'cv-hint');
+  const cancelPhoto = make('button', 'Cancel photo change', 'cv-text-btn');
+  cancelPhoto.type = 'button';
+  cancelPhoto.hidden = true;
+  photoBtns.append(fileLabel, cancelPhoto, removePhotoBtn, resetBtn);
+  const photoStatus = make('p', 'JPG, PNG or WebP. Photos are cropped to a square.', 'cv-hint');
+  photoStatus.id = 'ri-item-photo-status';
+  photoStatus.setAttribute('role', 'status');
+  fileInput.setAttribute('aria-describedby', photoStatus.id);
   photoControls.append(photoBtns, photoStatus);
 
   topRow.append(previewWrap, photoControls);
   section.append(topRow);
 
-  // Color Swatches
-  const colorGroup = make('div', undefined, 'cv-control-group');
-  colorGroup.append(make('span', 'Tile color (when no photo is set)', 'cv-mini-label'));
-  const colorRow = make('div', undefined, 'cv-color-row');
-  colorRow.setAttribute('role', 'group');
-  colorRow.setAttribute('aria-label', 'Choose tile color');
-
-  const colorButtons = [];
-  for (const col of RETAIL_VISUAL_COLORS) {
-    const btn = make('button', undefined, 'cv-color-chip');
-    btn.type = 'button';
-    btn.dataset.colorId = col.id;
-    btn.title = col.label;
-    btn.setAttribute('aria-label', col.label);
-    const dot = make('span', undefined, 'cv-color-dot');
-    dot.style.background = col.swatch;
-    btn.append(dot, make('span', col.label));
-    btn.addEventListener('click', () => {
-      draft.color = draft.color === col.id ? null : col.id;
-      draft.changed = true;
-      sync();
-      onChange(draft);
-    });
-    colorButtons.push(btn);
-    colorRow.append(btn);
+  const colors = visualChoices('color', draft, 'Choose tile color', choiceChanged);
+  const icons = visualChoices('icon', draft, 'Choose item icon', choiceChanged);
+  for (const [choices, label] of [[colors, 'Tile color'], [icons, 'Item icon']]) {
+    const group = make('div', undefined, 'cv-control-group');
+    group.append(make('span', label, 'cv-mini-label'), choices.row);
+    section.append(group);
   }
-  colorGroup.append(colorRow);
-  section.append(colorGroup);
+  section.append(make('p', 'Use Left and Right to browse, then Space to select or clear a choice. A photo takes priority over the icon and color.', 'cv-hint'));
 
-  // Icon Grid
-  const iconGroup = make('div', undefined, 'cv-control-group');
-  iconGroup.append(make('span', 'Item icon (optional — overrides category & automatic icon)', 'cv-mini-label'));
-  const iconGrid = make('div', undefined, 'cv-icon-grid');
-  iconGrid.setAttribute('role', 'group');
-  iconGrid.setAttribute('aria-label', 'Choose item icon');
-
-  const iconButtons = [];
-  for (const entry of RETAIL_VISUAL_ICONS) {
-    const btn = make('button', undefined, 'cv-icon-chip');
-    btn.type = 'button';
-    btn.dataset.iconId = entry.id;
-    btn.title = entry.label;
-    btn.append(icon(entry.id, 22), make('span', entry.label));
-    btn.addEventListener('click', () => {
-      draft.icon = draft.icon === entry.id ? null : entry.id;
-      draft.changed = true;
-      sync();
-      onChange(draft);
-    });
-    iconButtons.push(btn);
-    iconGrid.append(btn);
+  function changed() {
+    sync();
+    onChange(draft);
   }
-  iconGroup.append(iconGrid);
-  section.append(iconGroup);
+
+  function choiceChanged() {
+    if (cancelPhoto.hidden && !photoStatus.classList.contains('is-error')) {
+      photoStatus.textContent = draft.photoDataUrl
+        ? 'Remove the photo to see the icon and color.'
+        : 'The preview shows how the item will appear at the register.';
+    }
+    changed();
+  }
+
+  let photoVersion = 0;
+  function photoProgress(pending, text, error = false) {
+    fileInput.setCustomValidity(pending ? 'Wait for the photo or cancel the change before saving.' : '');
+    fileInput.setAttribute('aria-busy', String(pending));
+    if (!pending && document.activeElement === cancelPhoto) fileInput.focus();
+    cancelPhoto.hidden = !pending;
+    photoStatus.textContent = text;
+    photoStatus.classList.toggle('is-error', error);
+  }
 
   fileInput.addEventListener('change', async () => {
     const file = fileInput.files?.[0];
     if (!file) return;
-    photoStatus.textContent = 'Preparing square thumbnail…';
-    photoStatus.classList.remove('is-error');
+    fileInput.value = '';
+    const version = ++photoVersion;
+    photoProgress(true, 'Preparing the photo. Wait or cancel the change before saving.');
     try {
       const dataUrl = await resizeImageFileToDataUrl(file);
+      if (version !== photoVersion || !section.isConnected) return;
       draft.photoDataUrl = dataUrl;
-      draft.changed = true;
-      photoStatus.textContent = 'Photo ready — click Save item below to keep it.';
-      sync();
-      onChange(draft);
+      photoProgress(false, 'Photo ready. Save the item to keep it.');
+      changed();
     } catch (err) {
-      photoStatus.textContent = err?.message || 'Could not process that photo.';
-      photoStatus.classList.add('is-error');
-    } finally {
-      fileInput.value = '';
+      if (version !== photoVersion || !section.isConnected) return;
+      photoProgress(false, err?.message || 'Could not process that photo.', true);
     }
   });
 
+  cancelPhoto.addEventListener('click', () => {
+    photoVersion++;
+    photoProgress(false, 'Photo change cancelled. The preview is unchanged.');
+  });
+
   removePhotoBtn.addEventListener('click', () => {
+    photoVersion++;
+    fileInput.focus();
     draft.photoDataUrl = null;
-    draft.changed = true;
-    photoStatus.textContent = 'Photo removed — click Save item below to apply.';
-    photoStatus.classList.remove('is-error');
-    sync();
-    onChange(draft);
+    photoProgress(false, 'Photo removed. Save the item to apply.');
+    changed();
   });
 
   resetBtn.addEventListener('click', () => {
+    photoVersion++;
+    fileInput.focus();
     draft.icon = null;
     draft.color = null;
     draft.photoDataUrl = null;
-    draft.changed = true;
-    photoStatus.textContent = 'Reset to automatic icon — click Save item below to apply.';
-    photoStatus.classList.remove('is-error');
-    sync();
-    onChange(draft);
+    photoProgress(false, 'Automatic defaults restored. Save the item to apply.');
+    changed();
   });
 
   function sync() {
@@ -378,7 +429,7 @@ export function createItemVisualPicker({
 
     const sourceLabels = {
       'item-photo': 'Using uploaded product photo',
-      item: 'Using custom item icon & color',
+      item: draft.icon && draft.color ? 'Using custom icon and color' : draft.icon ? 'Using custom icon' : 'Using custom color',
       category: 'Inherited from store category icon',
       auto: 'Using smart automatic icon',
     };
@@ -388,12 +439,8 @@ export function createItemVisualPicker({
     removePhotoBtn.hidden = !draft.photoDataUrl;
     resetBtn.hidden = !draft.photoDataUrl && !draft.icon && !draft.color;
 
-    for (const btn of colorButtons) {
-      btn.setAttribute('aria-pressed', String(draft.color === btn.dataset.colorId));
-    }
-    for (const btn of iconButtons) {
-      btn.setAttribute('aria-pressed', String(draft.icon === btn.dataset.iconId));
-    }
+    colors.sync();
+    icons.sync();
   }
 
   sync();
@@ -401,7 +448,7 @@ export function createItemVisualPicker({
   return {
     element: section,
     refreshPreview: sync,
-    hasChanges: () => draft.changed,
+    hasChanges: () => Object.keys(original).some(key => original[key] !== draft[key]),
     getPayload(itemId) {
       if (!draft.icon && !draft.color && !draft.photoDataUrl) {
         return {itemId, clear: true};
@@ -436,37 +483,8 @@ export function createCategoryVisualEditor({category, visuals = cachedVisuals, o
     make('p', 'Every item in this category will automatically use this icon and color on the Register unless that item has its own photo or icon.', 'cv-hint'),
   );
 
-  const colorRow = make('div', undefined, 'cv-color-row');
-  const colorBtns = [];
-  for (const col of RETAIL_VISUAL_COLORS) {
-    const btn = make('button', undefined, 'cv-color-chip');
-    btn.type = 'button';
-    btn.dataset.colorId = col.id;
-    const dot = make('span', undefined, 'cv-color-dot');
-    dot.style.background = col.swatch;
-    btn.append(dot, make('span', col.label));
-    btn.addEventListener('click', () => {
-      draft.color = draft.color === col.id ? null : col.id;
-      sync();
-    });
-    colorBtns.push(btn);
-    colorRow.append(btn);
-  }
-
-  const iconGrid = make('div', undefined, 'cv-icon-grid cv-icon-grid-compact');
-  const iconBtns = [];
-  for (const entry of RETAIL_VISUAL_ICONS) {
-    const btn = make('button', undefined, 'cv-icon-chip');
-    btn.type = 'button';
-    btn.dataset.iconId = entry.id;
-    btn.append(icon(entry.id, 20), make('span', entry.label));
-    btn.addEventListener('click', () => {
-      draft.icon = draft.icon === entry.id ? null : entry.id;
-      sync();
-    });
-    iconBtns.push(btn);
-    iconGrid.append(btn);
-  }
+  const colors = visualChoices('color', draft, 'Choose category color', sync, true);
+  const icons = visualChoices('icon', draft, 'Choose category icon', sync, true);
 
   const actions = make('div', undefined, 'cv-cat-actions');
   const saveBtn = make('button', undefined, 'ri-button ri-primary');
@@ -492,19 +510,11 @@ export function createCategoryVisualEditor({category, visuals = cachedVisuals, o
   cancelBtn.addEventListener('click', () => onCancel?.());
 
   actions.append(saveBtn, resetBtn, cancelBtn);
-  panel.append(colorRow, iconGrid, actions);
+  panel.append(colors.row, icons.row, actions);
 
   function sync() {
-    const activeIcon = draft.icon || (fallback.icon === 'store' ? 'label' : fallback.icon);
-    const activeColor = draft.color || fallback.color;
-    for (const b of colorBtns) {
-      b.setAttribute('aria-pressed', String(draft.color === b.dataset.colorId));
-      b.classList.toggle('is-auto', !draft.color && activeColor === b.dataset.colorId);
-    }
-    for (const b of iconBtns) {
-      b.setAttribute('aria-pressed', String(draft.icon === b.dataset.iconId));
-      b.classList.toggle('is-auto', !draft.icon && activeIcon === b.dataset.iconId);
-    }
+    colors.sync(fallback.color);
+    icons.sync(fallback.icon === 'store' ? 'label' : fallback.icon);
   }
   sync();
 
