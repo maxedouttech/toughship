@@ -150,9 +150,21 @@ async page=>{
     }),'Both unit choices are visible across the address card without a toast covering either one.');
     await page.screenshot({path:'output/playwright/saved-addresses-unit.png'});
     await id('destinationStreet2-review-clear').click();
-    await page.route('**/api/counter/suggest',interrupt,{times:1});
+    // Street autocomplete and saved recipients share the same endpoint.
+    const suggestions='**/api/counter/suggest';
+    let interruptions=0;
+    const interruptRecipient=route=>{
+      const body=route.request().postDataJSON();
+      if(body.query!=='Robin'||body.addressOnly||body.source)return route.fallback();
+      interruptions++;
+      return interrupt(route);
+    };
+    await page.route(suggestions,interruptRecipient);
     await recipient.fill('Robin');
     await waitText('customer-search-status','retry');
+    await page.unroute(suggestions,interruptRecipient);
+    check(interruptions===1 && await receiveOptions.count()===0,
+      'A failed recipient query shows the retry prompt without leaving selectable matches.');
     await recipient.press('Enter');
     await receiveOptions.nth(2).waitFor();
     check(await recipient.inputValue()==='Robin','Enter retries a failed saved recipient search without retyping.');
