@@ -5,6 +5,7 @@ async page=>{
  page.on('pageerror',e=>errors.push(e.message));await context.route('**/*',route=>new URL(route.request().url()).origin===f.origin?route.continue():(blocked.push(route.request().url()),route.abort()));
  try{
   await page.setViewportSize({width:1366,height:900});await page.locator('#staff-entry-person').selectOption(f.people[0].id);await page.locator('#staff-entry-pin').fill(f.people[0].pin);await page.locator('#staff-entry-submit').click();await page.locator('#staff-entry-dialog').waitFor({state:'hidden'});
+  await page.locator('#station-step-2').click();
   await page.locator('#packing-section > summary').click();await page.getByRole('button',{name:'Add one Small box',exact:true}).waitFor();ok(await page.getByRole('button',{name:'Add one Small box',exact:true}).isEnabled(),'Saved packing prices load after employee sign-in without opening owner setup');await page.locator('#packing-setup-link').click();await page.locator('#packing-manager-dialog').waitFor();ok(await page.locator('#packing-unlock-form').isVisible(),'Stock links stay behind the owner unlock');await page.locator('#packing-manager-pin').fill(f.ownerPin);await page.locator('#packing-unlock-form button').click();await page.locator('#packing-catalog-form').waitFor({state:'visible'});
   ok(await page.locator('.packing-choice .packing-item-picture').count()===1,'Packing choices have a familiar box illustration');
   ok(await page.locator('#packing-manager-title').innerText()==='Packing items & prices','The price editor has one clear title');
