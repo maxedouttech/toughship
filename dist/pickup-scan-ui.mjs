@@ -23,8 +23,18 @@ export function initCarrierPickupScan({api,getContext,host,footer,dialog,onCheck
  async function call(path,payload,version=seq){guard(version);const reply=await api(path,payload,payload===undefined?'GET':'POST');guard(version);return reply;}
  async function run(work){if(busy||!current())return;const version=seq,own=++runId;busy=true;if(panel)panel.inert=true;try{await work(version);}catch(error){if(current(version)&&runId===own)say(error.message||'Keep this checklist and check its original saved result.',true);}finally{if(current(version)&&runId===own){busy=false;if(panel)panel.inert=false;}}}
  async function settleDraft(ownClient,version){if(!ownClient.current().pending)return;try{await ownClient.recover();}catch(error){guard(version);if(error.status!==404)throw error;await ownClient.retry();}guard(version);}
- async function saveDraft(){if(!data||completed)return true;const version=seq,ownClient=client,snapshot=validateCarrierPickupDraft(data);remember();const work=tail.catch(()=>{}).then(async()=>{guard(version);if(client!==ownClient)throw stale();await settleDraft(ownClient,version);if(!ownClient.current().draft){await ownClient.claim();guard(version);}draftIdentity=ownClient.current().draft.id;await ownClient.save(snapshot);guard(version);remember();say('Checklist saved. The boxes have not been handed over by this save.');return true;});tail=work;return work;}
- function changed(){remember();clearTimeout(timer);if(data.pendingCommit){say('The original pickup request is kept. Check its saved result before changing its details.');return;}timer=setTimeout(()=>saveDraft().catch(error=>{if(current())say('Latest checks remain in this window. '+error.message,true);}),650);}
+ let revision=0;
+ function saveStatus(text,error=false){
+  const notice=panel?.querySelector('.pkg-scan-save-status');
+  if(notice){notice.textContent=text;notice.classList.toggle('pkg-error',error);}
+ }
+ async function saveDraft(){if(!data||completed)return true;const version=seq,editing=revision,ownClient=client,snapshot=validateCarrierPickupDraft(data);remember();const work=tail.catch(()=>{}).then(async()=>{guard(version);if(client!==ownClient)throw stale();await settleDraft(ownClient,version);if(!ownClient.current().draft){await ownClient.claim();guard(version);}draftIdentity=ownClient.current().draft.id;await ownClient.save(snapshot);guard(version);remember();if(editing===revision)saveStatus('Checklist saved. Collection is separate.');return true;});tail=work;return work;}
+ function changed(){
+  const version=seq,editing=++revision;
+  remember();clearTimeout(timer);if(data.pendingCommit){say('The original pickup request is kept. Check its saved result before changing its details.');return;}saveStatus('Saving checklist…');
+  timer=setTimeout(()=>saveDraft().catch(error=>{
+   if(current(version)&&editing===revision)saveStatus('Latest checks remain in this window. '+error.message,true);
+  }),650);}
  function frame(title){host.replaceChildren();footer.replaceChildren();panel=el('section',undefined,'pkg-scan-panel');status=el('p','','pkg-scan-status');status.setAttribute('role','status');panel.append(el('h3',title),status);host.append(panel);}
  function payload(){const saved=client.current(),draft=saved.draft;return {requestId:data.pendingCommit?.requestId||crypto.randomUUID(),carrier:data.carrier,intakeIds:data.intakeIds,expectedFingerprint:data.reviewFingerprint,actualBoxCount:data.source.groups.reduce((n,row)=>n+row.packageCount,0),confirmed:true,note:data.note,scanEvidence:validatePickupScanEvidence({version:1,sourceFingerprint:data.source.fingerprint,boxes:data.entries},data.source),draft:{epoch:saved.epoch,draftId:draft.id,expectedRevision:draft.revision,leaseId:draft.leaseId}};}
  function checkReceipt(receipt){if(receipt?.id!==data.pendingCommit?.requestId||receipt.draftId!==(client.current().draft?.id||draftIdentity)||receipt.requestFingerprint!==data.pendingCommit.contentFingerprint||receipt.selectionFingerprint!==data.reviewFingerprint||receipt.note!==data.note.trim().normalize('NFC')||JSON.stringify(receipt.scanSource)!==JSON.stringify(data.source)||JSON.stringify(receipt.scanEvidence)!==JSON.stringify(validatePickupScanEvidence({version:1,sourceFingerprint:data.source.fingerprint,boxes:data.entries},data.source)))throw Error('The original saved pickup does not match this checklist. Keep both records for owner review.');}
@@ -36,29 +46,80 @@ export function initCarrierPickupScan({api,getContext,host,footer,dialog,onCheck
   // business original. A failed note-completion stays saved on the server;
   // it must not turn this accepted handover into another pickup attempt.
   completed=true;const rows=volatile.get(employee())||[];volatile.set(employee(),rows.filter(row=>row.id!==localId.id));guard(version);await onReceipt(receipt,{draftNeedsReview});}
- function appendDiscard(){const discard=el('details'),discardTitle=el('summary','Discard this checklist'),discardLabel=el('label',undefined,'pkg-confirm'),discardCheck=el('input');discardCheck.type='checkbox';discardLabel.append(discardCheck,el('span','Discard these unfinished checks and this private note. The boxes will stay in their current custody.'));discard.append(discardTitle,discardLabel,button('Discard checked note',()=>run(async version=>{if(!discardCheck.checked)throw Error('Confirm that you want to discard this unfinished checklist.');if(data.pendingCommit)throw Error('Check the original pickup result first. Its saved-request reference must be kept.');clearTimeout(timer);await saveDraft();guard(version);await client.discard();guard(version);completed=true;const rows=volatile.get(employee())||[];volatile.set(employee(),rows.filter(row=>row.id!==localId.id));hide();onList();})));panel.append(discard);}
+ function appendDiscard(){const discard=el('details'),discardTitle=el('summary','Discard this checklist'),discardLabel=el('label',undefined,'pkg-confirm'),discardCheck=el('input');discardCheck.type='checkbox';
+  panel.addEventListener('input',event=>{if(event.target!==discardCheck)discardCheck.checked=false;});discardLabel.append(discardCheck,el('span','Discard these unfinished checks and this private note. The boxes will stay in their current custody.'));discard.append(discardTitle,discardLabel,button('Discard checked note',()=>run(async version=>{if(!discardCheck.checked)throw Error('Confirm that you want to discard this unfinished checklist.');if(data.pendingCommit)throw Error('Check the original pickup result first. Its saved-request reference must be kept.');clearTimeout(timer);await saveDraft();guard(version);await client.discard();guard(version);completed=true;const rows=volatile.get(employee())||[];volatile.set(employee(),rows.filter(row=>row.id!==localId.id));hide();onList();})));panel.append(discard);}
  function renderRetained(message){frame('Original checklist kept');panel.append(el('p',message,'pkg-alert'),el('p','This review did not send a handover request. The original references, earlier checks and note remain kept.'),el('p',data.note||'No pickup note was entered.'));if(data.pendingCommit)renderRecovery();appendDiscard();footer.append(button('Back to current packages',()=>{hide();onList();}));}
  function render(){
-  frame('Scan each box');const total=data.source.groups.reduce((n,row)=>n+row.packageCount,0),progress=el('strong',liveEntries.length+' of '+total+' boxes checked','pkg-scan-progress');panel.append(progress,el('p','Compare each label with its original box. Scanning does not record collection or verify carrier acceptance.'));
+  frame('Scan each box');const total=data.source.groups.reduce((n,row)=>n+row.packageCount,0),progress=el('strong',liveEntries.length+' of '+total+' boxes checked','pkg-scan-progress');progress.setAttribute('role','status');
+  const saved=el('span','','pkg-scan-save-status');
+  saved.setAttribute('role','status');
+  const header=el('div',undefined,'pkg-scan-summary');
+  header.append(progress,saved);
+  panel.append(header,el('p','Compare each label with its original box. Scanning does not record collection or verify carrier acceptance.'));
   if(earlierEntries.length)panel.append(el('p',earlierEntries.length+' earlier check references were kept. Check these physical boxes again.','pkg-hint'));
   const label=el('label','Scan or type the tracking number'),input=el('input');input.id='pkg-scan-input';input.maxLength=120;input.autocomplete='off';label.append(input);
   const mode=el('select');mode.id='pkg-scan-entry-mode';mode.append(new Option('Scanner','scanner'),new Option('Type the printed number','typed'));mode.value=entryMode;mode.addEventListener('change',()=>{entryMode=mode.value;});
   const modeLabel=el('label','How are you entering the number?');modeLabel.append(mode);
-  const add=()=>{if(busy||!current())return;try{liveEntries=matchPickupScan(data.source,liveEntries,input.value,entryMode);if(!data.pendingCommit)data.entries=structuredClone(liveEntries);changed();render();}catch(error){say(error.message,true);input.select();}};
-  input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();add();}});panel.append(modeLabel,label,button('Check this box',add));
-  const groups=el('div',undefined,'pkg-scan-groups');for(const [index,group]of data.source.groups.entries()){const record=countedReview?.records.find(row=>row.id===group.id),name=typeof record?.customerName==='string'?record.customerName.trim():'',section=el('section',undefined,'pkg-scan-group');section.dataset.pickupGroup=group.id;section.append(el('h4',name||'Package group '+(index+1)));const list=el('ul',undefined,'pkg-scan-boxes');for(const box of group.pieces){const checked=liveEntries.some(row=>row.intakeId===group.id&&row.sequenceNumber===box.sequenceNumber),row=el('li');row.dataset.checked=String(checked);row.append(el('strong',(checked?'✓ ':'')+'Box '+box.sequenceNumber+' of '+group.packageCount),el('span',box.trackingNumber||'Tracking number missing — use counted handover or open the original record.'));list.append(row);}section.append(list);groups.append(section);}panel.append(groups);
-  const noteLabel=el('label','Driver name or pickup note (optional)'),note=el('input');note.id='pkg-scan-note';note.maxLength=500;note.value=data.note;note.disabled=!!data.pendingCommit;note.addEventListener('input',()=>{data.note=note.value.normalize('NFC');changed();});noteLabel.append(note);panel.append(noteLabel);
+  function updateChecks(entries){
+   liveEntries=entries;
+   if(!data.pendingCommit)data.entries=structuredClone(liveEntries);
+   render();
+   changed();
+  }
+  const add=()=>{
+   if(busy||!current())return;
+   try{updateChecks(matchPickupScan(data.source,liveEntries,input.value,entryMode));}
+   catch(error){
+    confirm.checked=false;
+    updateFinish();
+    say(error.message,true);
+    input.setAttribute('aria-invalid','true');
+    input.focus();
+    input.select();
+   }
+  };
+  input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();event.stopPropagation();add();}});panel.append(modeLabel,label,button('Check this box',add));
+  const groups=el('div',undefined,'pkg-scan-groups');for(const [index,group]of data.source.groups.entries()){const record=countedReview?.records.find(row=>row.id===group.id),name=typeof record?.customerName==='string'?record.customerName.trim():'',section=el('section',undefined,'pkg-scan-group');section.dataset.pickupGroup=group.id;section.append(el('h4',name||'Package group '+(index+1)));const list=el('ul',undefined,'pkg-scan-boxes');for(const box of group.pieces){const checked=liveEntries.some(row=>row.intakeId===group.id&&row.sequenceNumber===box.sequenceNumber),row=el('li');row.dataset.checked=String(checked);row.append(el('strong',(checked?'✓ ':'')+'Box '+box.sequenceNumber+' of '+group.packageCount),el('span',box.trackingNumber||'Tracking number missing — use counted handover or open the original record.'));if(checked&&!data.pendingCommit){
+      const undo=button('Undo check',()=>{
+       if(busy||!current())return;
+       updateChecks(liveEntries.filter(entry=>entry.intakeId!==group.id||entry.sequenceNumber!==box.sequenceNumber));
+      });
+      undo.setAttribute('aria-label','Undo check for '+(name||'group '+(index+1))+', box '+box.sequenceNumber);
+      row.append(undo);
+     }
+     list.append(row);}section.append(list);groups.append(section);}panel.append(groups);
+  const noteLabel=el('label','Driver name or pickup note (optional)'),note=el('input');note.id='pkg-scan-note';note.maxLength=500;note.value=data.note;note.disabled=!!data.pendingCommit;note.addEventListener('input',()=>{data.note=note.value.normalize('NFC');confirm.checked=false;updateFinish();changed();});noteLabel.append(note);panel.append(noteLabel);
   const allChecked=liveEntries.length===total,confirmLabel=el('label',undefined,'pkg-confirm'),confirm=el('input');confirm.id='pkg-scan-collected';confirm.type='checkbox';confirm.disabled=!allChecked;confirmLabel.append(confirm,el('span','The driver collected every box listed above.'));panel.append(confirmLabel,el('p',allChecked?'This saves your store’s pickup record. Carrier tracking is separate and may not yet show an acceptance scan.':'Check every box above before confirming collection.','pkg-hint'));
   const finish=button(data.pendingCommit?'Review and send the same pickup request':'Record carrier pickup',()=>run(async version=>{
-   if(liveEntries.length!==total)throw Error('Check every expected box before recording these complete groups.');if(!confirm.checked)throw Error('Confirm the driver collected every listed box.');clearTimeout(timer);
+   if(liveEntries.length!==total)throw Error('Check every expected box before recording these complete groups.');if(!confirm.checked||input.value.trim())throw Error('Resolve the tracking entry and confirm the driver collected every listed box.');
+   confirm.checked=false;updateFinish();clearTimeout(timer);
    if(data.pendingCommit){try{if(await findOriginal(version))return;}catch(error){if(error.status!==404)throw error;guard(version);}}
    if(!data.pendingCommit)data.entries=structuredClone(liveEntries);await saveDraft();guard(version);let inputPayload=payload(),fingerprint=await sha(pickupRequestContent({...inputPayload,draftId:inputPayload.draft.draftId}));guard(version);
    if(data.pendingCommit&&data.pendingCommit.contentFingerprint!==fingerprint)throw Error('The original request details changed. Keep the original result reference and ask the owner to review; no new request was sent.');
-   data.pendingCommit??={requestId:inputPayload.requestId,contentFingerprint:fingerprint};await saveDraft();guard(version);inputPayload=payload();
+   data.pendingCommit??={requestId:inputPayload.requestId,contentFingerprint:fingerprint};
+   note.disabled=true;
+   try{
+    await saveDraft();guard(version);inputPayload=payload();
    if(new TextEncoder().encode(JSON.stringify(inputPayload)).length>64*1024)throw Error('This pickup is too large for one safe request. Keep the original checklist and review fewer complete groups.');
-   try{const response=await call('/api/operations/pickups/commit',inputPayload,version);checkReceipt(response.pickup);await finishReceipt(response.pickup,version);}catch(error){guard(version);confirm.checked=false;updateFinish();say('The pickup result needs checking. Do not record another pickup. '+error.message,true);renderRecovery();}
+   const response=await call('/api/operations/pickups/commit',inputPayload,version);checkReceipt(response.pickup);await finishReceipt(response.pickup,version);}catch(error){
+    guard(version);
+    // Keep the original evidence immutable. A missing reply must never
+    // leave a pre-confirmed collection or editable request details.
+    earlierEntries=structuredClone(data.entries);
+    liveEntries=[];
+    render();
+    say('The pickup result needs checking. Do not record another pickup. '+error.message,true);
+    panel.querySelector('#pkg-scan-recovery button')?.focus();
+   }
   }));finish.id='pkg-scan-finish';
-  const updateFinish=()=>{finish.disabled=!allChecked||!confirm.checked;};
+  const updateFinish=()=>{
+   confirm.disabled=!allChecked||!!input.value.trim();
+   finish.disabled=confirm.disabled||!confirm.checked;
+  };
+  input.addEventListener('input',()=>{
+   confirm.checked=false;updateFinish();input.removeAttribute('aria-invalid');
+   say(allChecked&&input.value.trim()?'All boxes are checked. Check this number or clear it before recording collection.':'');
+  });
   confirm.addEventListener('change',updateFinish);updateFinish();panel.append(finish);
    footer.append(button('Use counted handover instead',()=>run(async version=>{if(data.pendingCommit){try{if(await findOriginal(version))return;}catch(error){if(error.status!==404)throw error;}throw Error('Keep the original pickup request. Check its saved result before using another handover action.');}await saveDraft();guard(version);const copy={note:data.note},review=countedReview;hide();onCounted(copy,review);})),button('Keep checklist saved',()=>run(()=>saveDraft())));
    appendDiscard();
