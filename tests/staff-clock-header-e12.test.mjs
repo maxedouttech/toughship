@@ -5,6 +5,12 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {clockHeaderStatus,clockEmployeeKey} from '../dist/staff-clock-status.mjs';
+test('a missing break time offers the time clock instead of a misleading end break shortcut',()=>{
+  const view=clockHeaderStatus({current:{shift:{onBreak:true}}});
+  assert.equal(view.phase,'break');
+  assert.equal(view.action,null);
+  assert.equal(view.button,'Time clock');
+});
 import {createStaffStore} from '../lib/staff-store.mjs';
 import {createStaffService,StaffError} from '../lib/staff.mjs';
 import {employeeRequestScope} from '../lib/employee-request-scope.mjs';

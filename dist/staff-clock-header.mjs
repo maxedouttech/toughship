@@ -1,32 +1,214 @@
-import {clockHeaderStatus,clockEmployeeKey} from './staff-clock-status.mjs';
+import {clockHeaderStatus, clockEmployeeKey} from './staff-clock-status.mjs';
 import {icon} from './counter-icons.mjs';
-const el=(tag,text,css)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(css)n.className=css;return n;};
-/** Display canonical time records. Rendering/timers never clock anyone in/out. */
-export function initStaffClockHeader({parent,actions,api,getContext,refreshContext,announce=()=>{},openClock=()=>document.getElementById('station-staff')?.click()}={}){
- const row=el('div',undefined,'sg-clock-row'),status=el('span','Checking time clock…','sg-clock-status');
- const button=el('button',undefined,'sg-top-button sg-clock-action'),label=el('span','Time clock');
- row.id='staff-clock-header';status.id='staff-header-clock-status';status.setAttribute('aria-live','off');
- button.id='staff-header-clock-action';button.type='button';button.setAttribute('aria-describedby',status.id);
- button.append(icon('clock',16),label);row.append(status);parent.append(row);actions.append(button);
- let sample=null,sampledAt=performance.now(),key=null,generation=0,loading=false,acting=false,actingOperation=null,stale=true,pending=null,pollTimer,tickTimer,stopped=false;
- const current=()=>getContext()?.state?.staff,online=()=>document.body.dataset.hubOffline!=='true',active=()=>{const s=current();return !!s?.current&&!s.signInRequired&&(!Number.isFinite(s.current.expiresAt)||s.current.expiresAt>Date.now());};
- const scoped=seq=>!stopped&&seq===generation&&active()&&clockEmployeeKey(current())===key;
- function paint(){
-  const view=clockHeaderStatus(sample,performance.now()-sampledAt),unavailable=stale||!online();
-  row.hidden=button.hidden=!active();
-  status.textContent=unavailable?(loading?'Checking time clock…':'Clock status unavailable'):view.text;
-  row.dataset.clockPhase=unavailable?'unknown':view.phase;
-  label.textContent=pending?(pending.notFound?'Retry '+(pending.payload.action==='in'?'Clock in':'End break'):'Check saved clock action'):sample?.maintenanceRequired?'Time clock':stale?'Check status':view.button;
-  button.disabled=acting||loading||!active()||!online();
-  button.title=pending?(pending.notFound?'Send the same clock action again.':'Check whether the original clock action was saved.'):stale&&!sample?.maintenanceRequired?'Refresh your time clock status.':view.action==='in'?'Start your time record now. Signing in does not clock you in.':view.action==='break_end'?'Record the end of your current break now.':'Open your saved time clock and history.';
- }
- async function readStatus(){if(stopped||!active()||!online()||document.hidden)return;const seq=++generation,who=clockEmployeeKey(current());key=who;loading=true;paint();try{const value=await api('/api/staff/state',undefined,'GET');if(!scoped(seq))return;if(clockEmployeeKey(value)!==who){stale=true;await refreshContext?.({invalidateQuotes:false});return;}sample=value;sampledAt=performance.now();stale=false;}catch{if(scoped(seq))stale=true;}finally{if(scoped(seq)){loading=false;paint();}}}
- function identityChanged(){const who=active()?clockEmployeeKey(current()):null;if(who!==key){generation++;key=who;sample=null;stale=true;loading=false;acting=false;actingOperation=null;pending=null;}paint();if(active()&&online()&&!acting)readStatus();}
- async function lookupOriginal(own,seq){const path='/api/staff/clock/requests/'+encodeURIComponent(own.payload.requestId)+'?action='+encodeURIComponent(own.payload.action)+'&expectedShiftId='+encodeURIComponent(own.payload.expectedShiftId??'none');try{const found=await api(path,undefined,'GET');if(!scoped(seq)||pending!==own)return;if(found.recorded===true){pending=null;announce('Your original clock action is saved.');await refreshContext?.({invalidateQuotes:false});if(scoped(seq))await readStatus();}}catch(error){if(!scoped(seq)||pending!==own)return;if(error.code==='STAFF_CLOCK_REQUEST_NOT_FOUND'){own.notFound=true;announce('No saved result was found yet. Choose Retry to send the same original clock action, or open Time clock to review.');}else announce(error.message||'The saved clock action could not be checked.');}}
- async function sendClock(own,seq){const who=key;actingOperation=own;acting=true;paint();try{const value=await api('/api/staff/clock',own.payload);if(!scoped(seq)||pending!==own)return;if(clockEmployeeKey(value)!==who){stale=true;return;}pending=null;sample=value;sampledAt=performance.now();announce(own.payload.action==='in'?'You are clocked in.':'Your break has ended.');await refreshContext?.({invalidateQuotes:false});}catch(error){if(!scoped(seq)||pending!==own)return;if(Number.isFinite(error.status)&&error.status<500&&![408,429].includes(error.status)){pending=null;stale=true;announce(error.message||'Check your time clock before continuing.');await readStatus();}else{own.notFound=false;announce('The reply was interrupted. Choose Check saved clock action.');stale=true;}}finally{if(actingOperation===own){acting=false;actingOperation=null;paint();}}}
- button.addEventListener('click',async()=>{if(button.disabled||!active()||!online())return;const seq=generation,who=key;if(pending){if(pending.notFound){if(sample?.maintenanceRequired){openClock();return;}await sendClock(pending,seq);return;}const operation={};actingOperation=operation;acting=true;paint();try{await lookupOriginal(pending,seq);}finally{if(actingOperation===operation){acting=false;actingOperation=null;paint();}}return;}if(sample?.maintenanceRequired){openClock();return;}if(stale){await readStatus();return;}const view=clockHeaderStatus(sample,performance.now()-sampledAt);if(!view.action){openClock();return;}const own={key:who,payload:{requestId:crypto.randomUUID(),action:view.action,expectedStaffId:sample.current.id,expectedShiftId:sample.current.shift?.id||null}};pending=own;await sendClock(own,seq);});
- function shared(event){if((event.detail?.domains||[]).some(k=>k==='staff'||k==='all')){generation++;loading=false;readStatus();}}
- for(const event of ['shipsimple:state','shipsimple:staff','shipsimple:staff-entry'])document.addEventListener(event,identityChanged);
- document.addEventListener('shipsimple:shared-update',shared);document.addEventListener('visibilitychange',()=>{if(document.hidden){generation++;loading=false;clearInterval(tickTimer);tickTimer=null;}else{readStatus();if(!tickTimer)tickTimer=setInterval(paint,1000);}});
- pollTimer=setInterval(()=>{if(!acting&&!loading)readStatus();},30000);tickTimer=setInterval(paint,1000);window.addEventListener('pagehide',()=>{stopped=true;generation++;clearInterval(pollTimer);clearInterval(tickTimer);},{once:true});identityChanged();return {refresh:identityChanged};
+
+const el = (tag, text, css) => {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (css) node.className = css;
+  return node;
+};
+
+/** The header only submits an action in response to an explicit button click. */
+export function initStaffClockHeader({
+  parent, actions, api, getContext, refreshContext, announce = () => {},
+  openClock = () => document.getElementById('station-staff')?.click()
+} = {}) {
+  const row = el('div', undefined, 'sg-clock-row');
+  const status = el('span', 'Checking time clock…', 'sg-clock-status');
+  const button = el('button', undefined, 'sg-top-button sg-clock-action');
+  const label = el('span', 'Time clock');
+  row.id = 'staff-clock-header';
+  status.id = 'staff-header-clock-status';
+  status.setAttribute('aria-live', 'off');
+  button.id = 'staff-header-clock-action';
+  button.type = 'button';
+  button.setAttribute('aria-describedby', status.id);
+  button.append(icon('clock', 16), label);
+  row.append(status);
+  parent.append(row);
+  actions.append(button);
+
+  let sample = null, sampledAt = 0, key = null, stale = true;
+  let reading = null, acting = null, pending = null, refreshQueued = false;
+  let pollTimer, tickTimer, stopped = false;
+  const online = () => document.body.dataset.hubOffline !== 'true';
+  function employee() {
+    const staff = getContext()?.state?.staff;
+    const person = staff?.current;
+    if (!person || staff.signInRequired || (Number.isFinite(person.expiresAt) && person.expiresAt <= Date.now())) return null;
+    return clockEmployeeKey(staff);
+  }
+  const current = () => !stopped && key !== null && key === employee();
+  const elapsed = () => clockHeaderStatus(sample, performance.now() - sampledAt);
+
+  function setAction(text, title) {
+    if (label.textContent !== text) label.textContent = text;
+    button.title = title;
+  }
+
+  function paint() {
+    const visible = current();
+    row.hidden = button.hidden = !visible;
+    button.disabled = !visible || !!acting || !!reading || !online();
+    if (!visible) {
+      status.textContent = '';
+      row.dataset.clockPhase = 'unknown';
+      return;
+    }
+    const view = elapsed();
+    const unavailable = stale || !online();
+    const text = !online() ? 'Time clock offline' : stale ?
+      (reading ? 'Checking time clock…' : 'Clock status unavailable') : view.text;
+    if (status.textContent !== text) status.textContent = text;
+    row.dataset.clockPhase = unavailable ? 'unknown' : view.phase;
+    if (pending && !pending.notFound) {
+      setAction('Check saved clock action', 'Check whether the original clock action was saved.');
+    } else if (sample?.maintenanceRequired) {
+      setAction('Time clock', 'Open your saved time clock and history.');
+    } else if (pending) {
+      setAction(pending.payload.action === 'in' ? 'Retry Clock in' : 'Retry End break', 'Send the same clock action again.');
+    } else if (stale) {
+      setAction('Check status', 'Refresh your time clock status.');
+    } else {
+      setAction(view.button, view.action === 'in' ? 'Start your time record now. Signing in does not clock you in.' :
+        view.action === 'break_end' ? 'Record the end of your current break now.' : 'Open your saved time clock and history.');
+    }
+  }
+
+  function accept(value) {
+    sample = value;
+    sampledAt = performance.now();
+    stale = false;
+  }
+
+  // A register update can arrive before our own write response. Queue a read
+  // for that case without invalidating the outstanding receipt or its retry ID.
+  async function readStatus() {
+    if (!current() || !online() || document.hidden) return;
+    if (acting) { refreshQueued = true; return; }
+    const read = reading = {};
+    paint();
+    try {
+      const value = await api('/api/staff/state', undefined, 'GET');
+      if (reading !== read || !current()) return;
+      if (clockEmployeeKey(value) === key) accept(value);
+      else {
+        stale = true;
+        await refreshContext?.({invalidateQuotes:false});
+      }
+    } catch {
+      if (reading === read) stale = true;
+    } finally {
+      if (reading === read) { reading = null; paint(); }
+    }
+  }
+
+  function identityChanged() {
+    const who = employee();
+    if (who !== key) {
+      key = who;
+      reading = acting = pending = sample = null;
+      refreshQueued = false;
+      stale = true;
+    }
+    if (!online()) { reading = null; stale = true; }
+    paint();
+    if (current() && !acting) void readStatus();
+  }
+
+  async function checkOriginal({payload}) {
+    const params = new URLSearchParams({action:payload.action, expectedShiftId:payload.expectedShiftId ?? 'none'});
+    const path = '/api/staff/clock/requests/' + encodeURIComponent(payload.requestId) + '?' + params;
+    const found = await api(path, undefined, 'GET');
+    if (found?.recorded !== true) throw Error('The saved clock action could not be confirmed.');
+  }
+
+  async function perform(request, lookup) {
+    const operation = acting = {};
+    const ownsReply = () => acting === operation && current();
+    paint();
+    try {
+      if (lookup) {
+        await checkOriginal(request);
+        if (!ownsReply()) return;
+        stale = refreshQueued = true;
+        announce('Your original clock action is saved.');
+      } else {
+        const value = await api('/api/staff/clock', request.payload);
+        if (!ownsReply()) return;
+        if (clockEmployeeKey(value) !== key) {
+          stale = true;
+          request.notFound = false;
+          return;
+        }
+        accept(value);
+        announce(request.payload.action === 'in' ? 'You are clocked in.' : 'Your break has ended.');
+      }
+      pending = null;
+      await refreshContext?.({invalidateQuotes:false});
+    } catch (error) {
+      if (!ownsReply()) return;
+      if (!pending) {
+        // A failed context read does not undo a confirmed action.
+        refreshQueued = true;
+      } else if (lookup) {
+        if (error.code === 'STAFF_CLOCK_REQUEST_NOT_FOUND') {
+          request.notFound = true;
+          announce('No saved result was found yet. Choose Retry to send the original action again.');
+        } else announce(error.message || 'The saved clock action could not be checked.');
+      } else if (!error.ambiguous && error.status >= 400 && error.status < 500 && ![408,429].includes(error.status)) {
+        pending = null;
+        stale = refreshQueued = true;
+        announce(error.message || 'Check your time clock before continuing.');
+      } else {
+        request.notFound = false;
+        stale = true;
+        announce('The reply was interrupted. Choose Check saved clock action.');
+      }
+    } finally {
+      if (acting === operation) {
+        acting = null;
+        paint();
+        if (refreshQueued) { refreshQueued = false; void readStatus(); }
+      }
+    }
+  }
+
+  button.addEventListener('click', () => {
+    if (button.disabled || !current() || !online()) return;
+    if (pending && !pending.notFound) return perform(pending, true);
+    if (sample?.maintenanceRequired) return openClock();
+    if (pending) return perform(pending, false);
+    if (stale) return readStatus();
+    const {action} = elapsed();
+    if (!action) return openClock();
+    pending = {payload:{
+      requestId:crypto.randomUUID(), action, expectedStaffId:sample.current.id,
+      expectedShiftId:sample.current.shift?.id || null
+    }};
+    return perform(pending, false);
+  });
+
+  function pause() {
+    reading = null;
+    clearInterval(tickTimer);
+    clearInterval(pollTimer);
+    pollTimer = tickTimer = null;
+  }
+  function resume() {
+    if (stopped || document.hidden || tickTimer) return;
+    tickTimer = setInterval(paint, 1000);
+    pollTimer = setInterval(() => { if (!acting && !reading) void readStatus(); }, 30000);
+    identityChanged();
+  }
+  for (const event of ['shipsimple:state', 'shipsimple:staff', 'shipsimple:staff-entry'])
+    document.addEventListener(event, identityChanged);
+  document.addEventListener('shipsimple:shared-update', event => {
+    if ((event.detail?.domains || []).some(domain => domain === 'staff' || domain === 'all')) void readStatus();
+  });
+  document.addEventListener('visibilitychange', () => document.hidden ? pause() : resume());
+  window.addEventListener('pagehide', event => { stopped = !event.persisted; pause(); });
+  window.addEventListener('pageshow', resume);
+  resume();
+  return {refresh:identityChanged};
 }
