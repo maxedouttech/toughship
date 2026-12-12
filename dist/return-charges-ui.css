@@ -4,3 +4,13 @@
 
 #return-charge-settings-dialog.rc-settings{padding:0;overflow:auto}.rc-settings>header{position:sticky;top:0;z-index:2;background:inherit}
 @media(max-width:420px){.rc-actions{grid-template-columns:minmax(0,1fr)}.rc-heading h3{min-width:0;overflow-wrap:anywhere}}
+.rc-items{grid-template-columns:minmax(0,1fr)}
+.rc-items>strong{margin-top:12px}
+.rc-item>span{min-width:0;overflow-wrap:anywhere}
+.rc-item.rc-warning{padding:12px;flex-wrap:wrap}
+.rc-item.rc-warning span{flex:1 1 200px}
+.rc-item.rc-warning button{margin:0}
+.rc-total-row{flex-wrap:wrap;row-gap:4px}
+#returns-dialog[data-compact=true] .rc-grid{grid-template-columns:minmax(0,1fr);gap:0}
+#returns-dialog[data-compact=true] .rc-item{flex-wrap:wrap;gap:8px}
+#returns-dialog[data-compact=true] .rc-item>span{flex:1 1 130px}

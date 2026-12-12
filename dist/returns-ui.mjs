@@ -98,7 +98,9 @@ export function initReturns({api,getContext,openImportedLabel,openRecord,printRe
     }
   }
  }
- function heading(text){chargePanel?.destroy();chargePanel=null;clearFieldError();view=text;body.replaceChildren();lastEdited=null;guard.hidden=true;say('');refreshIdentity();dialog.scrollTop=0;title.focus({preventScroll:true});}
+ function heading(text){
+  if(view==='history')dialog.setAttribute('aria-busy','false');
+  chargePanel?.destroy();chargePanel=null;clearFieldError();view=text;body.replaceChildren();lastEdited=null;guard.hidden=true;say('');refreshIdentity();dialog.scrollTop=0;title.focus({preventScroll:true});}
  function home(){reset();heading('home');body.append(el('p','What did the customer bring?','rd-intro'));const choices=el('div',undefined,'rd-choices');for(const[id,name,copy,picture,action]of [['rd-label','A shipping label','Scan each box. Record it once. Give a receipt.','barcode',labelView],['rd-batch','Batch drop-off (mixed carriers)','Rapid-scan UPS, FedEx, USPS & DHL boxes together for one receipt.','parcel',batchView],['rd-qr','A QR code or return code','Check which approved drop-off system handles it.','label',qrView],['rd-start-return','No return started yet','Help the customer get return instructions first.','parcel',startView]]){const card=btn('',id,()=>leave(action));card.replaceChildren(icon(picture,46),el('strong',name),el('span',copy));choices.append(card);}body.append(choices,el('p','A store receipt records custody of the packages. The carrier scans acceptance; the retailer decides the customer’s refund.','rd-muted'),btn('Find a saved return','rd-history',history));if(!local())body.prepend(el('p','Web preview: use the Windows app to save returns and print on the store’s Zebra.','rd-note'));}
  function back(){return btn('Back','rd-back',()=>leave(home));}
  function matchLabelFile(){
@@ -123,13 +125,13 @@ export function initReturns({api,getContext,openImportedLabel,openRecord,printRe
     if(!editId)body.append(btn('Clear page matches','rd-clear-matches',()=>{labelDocument=null;confirmed=false;labelView();}));
   }
   const grid=el('div',undefined,'rd-grid');grid.append(select('rd-retailer','Return for',Object.entries(RETAILERS),retailer,v=>{retailer=v;dirty=true;uncheck();}),select('rd-carrier','Carrier printed on the label',[['','Choose the carrier'],...Object.entries(CARRIERS)],carrier,v=>{carrier=v;dirty=true;uncheck();}));body.append(grid);
-  const scanForm=el('form',undefined,'rd-scan-form'),scanLabel=el('label','Scan or type the tracking number','rd-field'),scan=el('input');scan.id='rd-scan';scan.maxLength=150;scan.autocomplete='off';scan.spellcheck=false;scanLabel.append(scan);const add=btn('Add box','rd-add',()=>addScan(),true);scanForm.append(scanLabel,add);scanForm.addEventListener('submit',e=>{e.preventDefault();addScan();});scan.addEventListener('input',()=>{dirty=rows.length>0||!!scan.value.trim()||!!customer||!!note;});body.append(scanForm);
+  const scanForm=el('form',undefined,'rd-scan-form'),scanLabel=el('label','Scan or type the tracking number','rd-field'),scan=el('input');scan.id='rd-scan';scan.maxLength=150;scan.autocomplete='off';scan.spellcheck=false;scanLabel.append(scan);const add=btn('Add box','rd-add',()=>addScan(),true);scanForm.append(scanLabel,add);scanForm.addEventListener('submit',e=>{e.preventDefault();addScan();});scan.addEventListener('input',()=>{dirty=!!editId&&dirty||rows.length>0||!!scan.value.trim()||!!customer||!!note;});body.append(scanForm);
   scanForm.hidden=!!labelDocument;scan.disabled=!!labelDocument;add.disabled=!!labelDocument;
   const list=el('ol',undefined,'rd-boxes');list.id='rd-boxes';body.append(list);
   function drawRows(){list.replaceChildren();for(const[number,value]of rows.entries()){
     const row=el('li'),page=labelDocument?.pages.find(match=>match.trackingNumber===value);
     row.append(el('strong','Box '+(number+1)+(page?' · Page '+page.pageNumber:'')),el('span',value));
-    if(!page){const remove=btn('Remove',null,()=>{clearFieldError();rows.splice(number,1);dirty=rows.length>0||!!scan.value.trim()||!!customer||!!note;uncheck();drawRows();scan.focus();});remove.setAttribute('aria-label','Remove box '+(number+1));row.append(remove);}
+    if(!page){const remove=btn('Remove',null,()=>{clearFieldError();rows.splice(number,1);dirty=!!editId||rows.length>0||!!scan.value.trim()||!!customer||!!note;uncheck();drawRows();scan.focus();});remove.setAttribute('aria-label','Remove box '+(number+1));row.append(remove);}
     list.append(row);
   }count.textContent=rows.length?`${rows.length} box${rows.length===1?'':'es'} ready to check`:'No boxes added yet';}
   function addScan(){clearFieldError();say('');if(pending)return;const result=classifyReturnTracking(scan.value);if(result.kind!=='tracking'){showFieldError(result.message,'rd-scan');return;}if(rows.includes(result.normalized)){showFieldError('That box is already in this return. Scan the next box.','rd-scan');scan.select();return;}if(rows.length>=20){showFieldError('Receive up to 20 boxes at a time.','rd-scan');return;}if(carrier&&!result.candidates.includes(carrier)){showFieldError('This tracking format does not match the selected carrier. Check the carrier name and tracking number on the label.','rd-scan');return;}if(!carrier&&result.candidates.length===1){carrier=result.candidates[0];document.getElementById('rd-carrier').value=carrier;}rows.push(result.normalized);scan.value='';dirty=true;uncheck();drawRows();if(result.barcodeFormat)say(result.message);scan.focus();}
@@ -327,7 +329,86 @@ export function initReturns({api,getContext,openImportedLabel,openRecord,printRe
   async function network(value){const lookup=++networkLookup;area.replaceChildren();if(!value){area.append(el('p','No package is received or code redeemed from this screen.','rd-muted'));return;}if(value==='fedex'){const identity=()=>JSON.stringify([getContext()?.state?.staff?.current?.id,getContext()?.state?.staff?.current?.signInKey,getContext()?.state?.station?.id]),who=identity(),epoch=generation;const current=()=>dialog.open&&area.isConnected&&networkLookup===lookup&&generation===epoch&&identity()===who;area.append(el('p','Checking this store’s saved QR program…'));let saved=null;try{const fresh=await api('/api/carrier-programs/shortcuts',undefined,'GET');if(!current())return;saved=fresh.shortcuts?.fedex;}catch{if(!current())return;}area.replaceChildren();if(saved?.qr)area.append(el('p','Owner-recorded QR approval for this store. Confirm the customer’s return instructions name this program.'),el('p','Recorded returns system: '+(saved.qrSystem||'Check the owner’s program record')),link(saved.qr.label,saved.qr.url));else area.append(el('p',saved?.qrStatus==='needs_review'?'The store address changed. Ask the owner to review its QR approval.':saved?.qrStatus==='not_approved'?'This store has recorded that this QR program is not approved. Follow the location in the customer’s instructions.':'QR approval is unknown here. Use the system and link in this store’s approval email.'));area.append(el('h3','FedEx QR returns'),el('p','Use this store’s approved returns system. If it uses RetailShip, open the link in its approval email. A FASCnet login alone does not confirm QR-return approval.'),link('Open FASCnet shipping tools','https://fascnet.com/application/about_fasc/shipping_automations.php'),el('p','After the approved tool prints the label, attach it and use A shipping label here.'));}else if(value==='usps'){area.append(el('h3','Download the prepaid USPS label'),el('p','USPS Label Broker can retrieve an existing label with the Label ID and sender ZIP code. Enter those directly on the official USPS page.'),link('Open USPS Label Broker','https://tools.usps.com/label-broker.htm'),el('p','Download the label, use Print an existing label, then attach and scan it here.'),btn('Print an existing label','rd-broker-print',()=>{confirmed=false;openImportedLabel?.({returnTo:'returns'});}));}else if(value==='ups-store'){area.append(el('h3','Use the location selected for this return'),el('p','A code for The UPS Store does not automatically work at an independent UPS drop-off or Access Point. Use your approved UPS returns system if this store is authorized; otherwise help the customer find the location named in the instructions.'),link('Open UPS return instructions','https://www.ups.com/us/en/support/shipping-support/print-shipping-labels/how-to-write-address/how-to-return-a-package'));}else if(value==='happyreturns'){area.append(el('h3','Happy Returns needs an approved Return Bar'),el('p','An enrolled location uses the Happy Returns provider app. ToughShip cannot redeem that code or confirm a refund. Follow the location in the customer’s instructions.'),link('Find a Happy Returns location','https://locations.happyreturns.com/'));}else{area.append(el('h3','Check the customer’s return instructions'),el('p','Amazon and other retailers may name a particular store or return network. Follow that location or ask the customer to check for a printable shipping-label option. Do not accept an unsupported QR code as a paid shipping label.'));}area.append(el('p','Not received yet. No shipping label or refund has been created here.','rd-note'));}
  }
  function startView(){heading('start');body.append(back(),el('h3','Start with the customer’s retailer'),el('p','On their own phone, the customer opens their order and requests a return. They choose the available method and show you the resulting instructions.','rd-intro'),link('Amazon return help','https://www.amazon.com/returns'),link('Walmart return help','https://www.walmart.com/returns'),link('Target return help','https://www.target.com/returns'),el('p','No customer password is needed in ToughShip. Return eligibility, deadlines and refunds are decided by the retailer.','rd-muted'),btn('They have a shipping label now',null,labelView,true),btn('They have a QR code now',null,qrView));}
- async function history(){heading('history');body.append(back(),el('h3','Saved returns'),el('p','Scan tracking or enter a customer name to find a received return.','rd-intro'));const form=el('form'),input=el('input');input.id='rd-history-query';input.type='search';input.maxLength=120;input.setAttribute('aria-label','Tracking number or customer name');const results=el('div',undefined,'rd-history-results');results.id='rd-history-results';const search=btn('Find return','rd-find',()=>run(find));form.append(input,search);form.addEventListener('submit',e=>{e.preventDefault();run(find);});body.append(form,results);const token=generation;async function find(){if(!access())throw Error('Open the connected Windows app and sign in to find saved returns.');const data=await api('/api/operations/search',{query:input.value.trim(),includeClosed:true,returnsOnly:true});if(token!==generation||view!=='history'||!dialog.open)return;results.replaceChildren();for(const item of data.records){const b=btn('',null,()=>{dialog.close();openRecord?.(item.id);});b.append(el('strong',RETAILERS[item.returnDetails?.retailer]||'Return'),el('span',`${item.customerName||CARRIERS[item.carrier]} · ${item.packageCount} box${item.packageCount===1?'':'es'} · ${new Date(item.createdAt).toLocaleString()}`),el('span',item.trackingNumbers.join(' · ')));results.append(b);}if(!data.records.length)results.append(el('p','No received return matches.'));if(data.total>data.records.length)results.append(el('p','Enter tracking or a customer name to narrow the list.'));}if(access())await run(find);else results.append(el('p','Saved returns are available in the Windows app.'));}
+ function history(){
+  heading('history');
+  const headingRow=el('div',undefined,'rd-history-heading');
+  headingRow.append(back(),el('h3','Saved returns'));
+  body.append(headingRow);
+  const form=el('form',undefined,'rd-history-form');
+  const label=el('label','Tracking number or customer name','rd-field');
+  const input=el('input');
+  input.id='rd-history-query';
+  input.type='search';
+  input.maxLength=120;
+  input.autocomplete='off';
+  input.placeholder='Scan a label or type a name';
+  label.append(input);
+  const submit=btn('Find return','rd-find',null);
+  submit.type='submit';
+  form.append(label,submit);
+  const status=el('p',undefined,'rd-muted');
+  status.id='rd-history-status';
+  status.setAttribute('role','status');
+  const results=el('div',undefined,'rd-history-results');
+  results.id='rd-history-results';
+  body.append(form,status,results);
+
+  // Keep navigation and the scanner available while the read is in flight.
+  // Editing the query immediately retires its buttons and pending response.
+  let sequence=0;
+  function resetResults(){
+    sequence++;
+    results.replaceChildren();
+    say('');
+    dialog.setAttribute('aria-busy','false');
+    status.textContent=input.value.trim()?'Press Enter or choose Find return to search.':'Press Enter to show all saved returns.';
+  }
+  async function find(){
+    resetResults();
+    if(!access()){
+      status.textContent='Open the connected Windows app and sign in to find saved returns.';
+      return;
+    }
+    const query=input.value.trim(),request=sequence,identity=privateViewIdentity(getContext().state);
+    const active=()=>request===sequence&&dialog.open&&form.isConnected;
+    const current=()=>active()&&access()&&privateViewCurrent(getContext().state,identity);
+    status.textContent='Finding saved returns…';
+    dialog.setAttribute('aria-busy','true');
+    try{
+      const data=await api('/api/operations/search',{query,includeClosed:true,returnsOnly:true});
+      if(!current())return;
+      const shown=data.records.length;
+      status.textContent=!shown?'No saved returns match. Try a tracking number or customer name.':
+        data.total>shown?'Showing '+shown+' of '+data.total+' returns. Narrow your search to see more.':
+        shown+' saved return'+(shown===1?'':'s');
+      for(const item of data.records){
+        const open=btn('',null,()=>{dialog.close();openRecord?.(item.id);});
+        const state=item.status==='cancelled'?'Cancelled':item.status==='handed_over'?'Handed over':'Received';
+        const retailer=RETAILERS[item.returnDetails?.retailer]||'Return';
+        const title=el('strong',[item.customerName,retailer].filter(Boolean).join(' · '));
+        const summary=el('span',[state,CARRIERS[item.carrier],item.packageCount+' box'+(item.packageCount===1?'':'es'),new Date(item.createdAt).toLocaleString()].join(' · '));
+        open.append(title,summary,el('span',item.trackingNumbers.join(' · ')));
+        results.append(open);
+      }
+    }catch(error){
+      if(!current())return;
+      results.replaceChildren();
+      status.textContent='Search failed. Press Enter or choose Find return to retry.';
+      say(error.message||'Saved returns could not be loaded.',true);
+    }finally{
+      if(active())dialog.setAttribute('aria-busy','false');
+    }
+  }
+  input.addEventListener('input',resetResults);
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    input.focus();
+    input.select();
+    void find();
+  });
+  input.focus({preventScroll:true});
+  void find();
+ }
  async function open(options={}){
   if(dialog.open||busy){
     if(options.tracking&&dialog.open)say('Finish the current return before scanning another label.');

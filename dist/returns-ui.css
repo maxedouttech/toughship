@@ -57,3 +57,13 @@ html[data-counter-theme=dark] #returns-dialog,html[data-counter-theme=dark] .rd-
  html[data-counter-large=true] body.cs-shell #returns-dialog :is(.rd-subtitle,.rd-current-employee){font-size:18px}
 }
 #returns-dialog .rd-scan-form[hidden]{display:none}
+#returns-dialog .rd-history-heading{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:18px}
+#returns-dialog .rd-history-heading :is(.rd-button,h3){margin:0}
+#returns-dialog .rd-history-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:14px;margin-bottom:14px}
+body.cs-shell #returns-dialog .rd-history-form :is(.rd-field,.rd-button){margin:0;min-width:0}
+#returns-dialog .rd-history-form .rd-button{min-height:53px}
+#returns-dialog .rd-history-form input{min-width:0;box-sizing:border-box}
+#returns-dialog[data-compact=true] .rd-history-form{grid-template-columns:minmax(0,1fr)}
+#returns-dialog .rd-history-results{grid-template-columns:minmax(0,1fr)}
+#returns-dialog .rd-history-results .rd-button{margin:0;gap:6px;min-width:0}
+#returns-dialog .rd-history-results :is(span,strong){max-width:100%;overflow-wrap:anywhere}
