@@ -45,6 +45,7 @@ import {
   getCustomerRates,
   getConnectionAccess,
   refreshConnectedState,
+  setManagerFormDraft,
   invalidatePackage,
   openManager,
   closeManager,
@@ -1282,7 +1283,7 @@ document.addEventListener('shipsimple:staff-needed', async () => {
   }
 });
 initShippingPricing({ api, getContext, refreshContext: refreshConnectedState, invalidatePackage });
-initShippingAssistance({ api, getContext, refreshContext: refreshConnectedState });
+initShippingAssistance({ api, getContext, refreshContext: refreshConnectedState, setManagerFormDraft });
 const readiness = initReadiness({
     api,
     getContext,

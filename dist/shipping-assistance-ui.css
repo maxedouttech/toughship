@@ -53,3 +53,36 @@
 .tracking-inbox-boxes summary{min-height:44px;padding:12px;font-weight:650;cursor:pointer}
 .tracking-inbox-box :is(.tracking-inbox-status,.tracking-muted){grid-column:1/-1}
 .tracking-inbox-card button{margin-top:auto}
+#delivery-address-check{
+  grid-column:1/-1;
+  margin:0;
+  min-width:0;
+  color:var(--ui-text,#223746);
+  background:var(--ui-soft,#edf7f5);
+  border-color:var(--ui-primary,#176d72);
+  padding:16px;
+  scroll-margin:120px 0 24px;
+  overflow-wrap:anywhere;
+}
+#delivery-address-check p:last-child{margin-bottom:0}
+#delivery-address-check .address-check-line{
+  display:grid;gap:2px;
+  padding:10px 14px;
+  border-radius:8px;
+  background:var(--ui-surface,#fff);
+}
+#delivery-address-check .address-unit-warning{
+  border-inline-start:4px solid var(--ui-focus,#b8741e);
+  padding-inline-start:12px;
+  font-weight:650;
+}
+#delivery-address-check button{white-space:normal;min-height:48px}
+@media(min-width:800px){
+  #delivery-address-check:not([hidden]):has(#use-verified-address){
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px 18px;
+  }
+  #delivery-address-check:has(#use-verified-address) p:not(.address-check-line){grid-column:1/-1}
+  #delivery-address-check:has(#use-verified-address) :is(p,button){margin:0}
+}
