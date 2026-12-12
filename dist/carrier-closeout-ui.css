@@ -3,8 +3,19 @@
 html[data-counter-theme=dark] .counter-station .cc-dialog :is(button.secondary-button,a.secondary-button){background:#2b454b!important;color:#e5eeef!important;border-color:#789399!important}html[data-counter-theme=dark] .counter-station .cc-dialog .cc-error{color:#ffd6a3}
 
 /* Give pickup paperwork the same spacious cards as the daily counter. */
+#carrier-closeout-dialog .cc-pending{
+  display:block;
+  padding:12px 16px;
+  border-inline-start:4px solid var(--ui-primary,#176e70);
+  background:var(--ui-soft,#eff6f5);
+  color:var(--ui-text,#18353c);
+  line-height:1.5;
+  font-weight:650;
+}
 @media screen{
  body.cs-shell #carrier-closeout-dialog{width:min(1160px,calc(100vw - 32px));max-width:none;padding:30px;color:var(--ui-text);background:var(--ui-surface)}
+ body.cs-shell dialog#carrier-closeout-dialog[data-counter-workspace]{padding-top:0}
+ body.cs-shell #carrier-closeout-dialog[data-counter-workspace]>.dialog-heading{top:0;margin-top:0}
  body.cs-shell .cc-intro{font-size:18px;line-height:1.6;max-width:78ch;margin-block:20px}
  body.cs-shell :is(.cc-help,.cc-message){font-size:16px;line-height:1.6}
  body.cs-shell :is(.cc-panel,.cc-group,.cc-record){border-color:var(--ui-border);border-radius:16px;padding:24px;margin-block:22px;background:var(--ui-surface);min-width:0}

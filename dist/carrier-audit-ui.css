@@ -25,6 +25,7 @@
     gap: 10px;
   }
   #carrier-audit-dialog .caud-body {
+    grid-template-columns: minmax(0, 1fr);
     padding: 20px 22px;
     display: grid;
     gap: 16px;
@@ -62,6 +63,26 @@
     background: var(--ui-bg, #f1f5f9);
     border-color: var(--ui-accent, #0f766e);
   }
+  #carrier-audit-dialog .caud-file-btn:focus-within,
+  #carrier-audit-dialog .caud-table-scroll:focus-visible {
+    outline: 3px solid var(--green, #0f766e);
+    outline-offset: 3px;
+  }
+  #carrier-audit-dialog .caud-table-scroll {
+    overflow-x: auto;
+  }
+  html[data-counter-theme="dark"] #carrier-audit-dialog {
+    --ui-bg: #15282e;
+    --ui-surface: var(--white);
+    --ui-text: var(--ink);
+    --ui-muted: var(--muted);
+    --ui-border: var(--line);
+  }
+  html[data-counter-theme="dark"] #carrier-audit-dialog .caud-sheet {
+    color: var(--ink);
+  }
+  html[data-counter-theme="dark"] #carrier-audit-dialog .caud-kpi.is-danger strong { color: #ffb4b4; }
+  html[data-counter-theme="dark"] #carrier-audit-dialog .caud-kpi.is-ok strong { color: var(--green); }
   #carrier-audit-dialog .caud-file-btn input[type="file"] {
     position: absolute;
     inset: 0;
