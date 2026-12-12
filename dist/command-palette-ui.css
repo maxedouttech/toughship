@@ -36,7 +36,7 @@
   #command-palette-dialog {
     width: min(640px, calc(100vw - 24px));
     max-height: min(560px, calc(100dvh - 48px));
-    margin-top: min(11vh, 92px);
+    margin-top: clamp(12px, (100dvh - 560px) / 2, 92px);
     padding: 0;
     border: 1px solid var(--ui-border);
     border-radius: 16px;
@@ -141,14 +141,15 @@
     flex-direction: column;
     gap: 2px;
     min-width: 0;
+    overflow-wrap: anywhere;
   }
   #command-palette-dialog .cmd-item-title {
-    font-size: 14.5px;
-    font-weight: 650;
+    font-size: 16px;
+    font-weight: 700;
     line-height: 1.25;
   }
-  #command-palette-dialog .cmd-item-sub {
-    font-size: 12px;
+  #command-palette-dialog .cmd-item .cmd-item-sub {
+    font-size: 14px !important;
     font-weight: 450;
     color: var(--ui-muted);
     line-height: 1.3;
@@ -191,8 +192,31 @@
     padding: 10px 14px;
     border-top: 1px solid var(--ui-border);
     background: var(--ui-soft);
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--ui-muted);
+  }
+  #command-palette-dialog .cmd-count { font-weight: 700; }
+  #command-palette-dialog .cmd-shortcuts:not([hidden]) {
+    flex:1 0 100%;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    gap:5px 10px;
+  }
+  #command-palette-dialog .cmd-shortcuts span { white-space:nowrap }
+  html[data-counter-large=true] #command-palette-dialog .cmd-item .cmd-item-title { font-size:19px }
+  html[data-counter-large=true] #command-palette-dialog .cmd-item .cmd-item-sub { font-size:16px!important }
+  @media(max-width:540px), (max-height:500px) {
+    #command-palette-dialog .cmd-footer > .cmd-shortcuts:not([hidden]) { display:none }
+    #command-palette-dialog .cmd-input-row { padding:8px; gap:6px }
+    #command-palette-dialog .cmd-item { padding:10px 8px; gap:6px }
+    #command-palette-dialog .cmd-item-left { gap:6px }
+  }
+  @media(max-width:400px) {
+    #command-palette-dialog .cmd-input-row > svg,
+    #command-palette-dialog .cmd-item-left > svg { display:none }
+    #command-palette-dialog .cmd-item { flex-wrap:wrap }
+    #command-palette-dialog .cmd-item-right { margin-inline-start:auto }
   }
 }
 

@@ -94,6 +94,35 @@ async page => {
       await selected.getAttribute('id') !== selectedId, 'Pointer and keyboard selection agree');
     await palette.fill('zzzzzzzzzz');
     check(!await palette.getAttribute('aria-activedescendant'), 'Empty search has no stale selection');
+    await palette.fill('!!!');
+    await palette.press('Enter');
+    check(await palette.isVisible() && !await selected.count(), 'Punctuation cannot run New shipment');
+    await palette.fill('Alt+3');
+    check(await selected.getAttribute('data-cmd-id') === 'register', 'The displayed shortcut finds its own action');
+    await palette.evaluate(n=>n.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,isComposing:true})));
+    check(await palette.isVisible(), 'Confirming text composition leaves Quick Jump open');
+    await palette.fill('printers');
+    await tab.setViewportSize({width:320,height:560});
+    await tab.mouse.move(2, 2);
+    const popup = element('#command-palette-dialog');
+    check(await popup.evaluate(n=>{
+      const rect=n.getBoundingClientRect(), list=n.querySelector('.cmd-list');
+      return rect.bottom<=innerHeight && rect.left>=0 && list.scrollWidth<=list.clientWidth+1;
+    }), 'Quick Jump results fit a narrow display');
+    await tab.screenshot({path:'output/playwright/lookup-shortcuts-small.png',animations:'disabled'});
+    await tab.setViewportSize({width:1366,height:768});
+    await tab.screenshot({path:'output/playwright/lookup-shortcuts.png',animations:'disabled'});
+    await tab.evaluate(()=>{
+      window.equipmentFallbacks=0;
+      document.getElementById('station-devices').addEventListener('click',()=>window.equipmentFallbacks++);
+    });
+    await element('[data-cmd-id="devices"]').click();
+    await element('#device-check-dialog').waitFor();
+    check(await tab.evaluate(()=>window.equipmentFallbacks===0), 'Opening the equipment screen does not also click the fallback launcher');
+    await tab.keyboard.press('Escape');
+    await element('#device-check-dialog').waitFor({state:'hidden'});
+    await sender.focus();
+    await tab.keyboard.press('Control+k');
     await palette.fill('hold current customer');
     check(await selected.getAttribute('aria-disabled') === 'true', 'An empty shipment cannot be held');
     await palette.press('Escape');

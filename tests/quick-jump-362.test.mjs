@@ -3,6 +3,16 @@ import assert from 'node:assert/strict';
 import {counterModeActions} from '../dist/counter-navigation.mjs';
 import {scoreCommand} from '../dist/command-palette-ui.mjs';
 
+test('Quick Jump finds the displayed keyboard shortcut and ignores unsupported input', () => {
+  const register = {label:'Open Register POS', shortcut:'Alt+3'};
+  for (const text of ['Alt+3', 'ALT 3', 'alt3']) {
+    assert.ok(scoreCommand(register, text) > scoreCommand({label:'Alt 3 report'}, text));
+  }
+  assert.equal(scoreCommand(register, '   '), 1);
+  assert.equal(scoreCommand(register, '!!!'), 0);
+  assert.equal(scoreCommand(register, '東京'), 0);
+});
+
 test('cashiers can find the register by its search terms after its display wording changes', () => {
   const register = {id:'register', keywords:'cash cart sale', label:'Open Register POS'};
   const reports = {id:'reports', keywords:'history sales reports', label:'Reports'};
