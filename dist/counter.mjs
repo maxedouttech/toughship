@@ -1499,7 +1499,7 @@ function reflectReturnsAccess() {
 }
 reflectReturnsAccess();
 document.addEventListener('shipsimple:state', reflectReturnsAccess);
-const customers = initCustomerAccounts({ api, getContext, openRegister }),
+const customers = initCustomerAccounts({ api, getContext, openRegister, openMessages: () => customerMessages.open() }),
   customerButton = node('button', 'Customers & invoices', 'station-nav-button');
 customerButton.id = 'station-customers';
 customerButton.type = 'button';
@@ -1611,15 +1611,7 @@ paperworkSetup.id = 'manager-carrier-paperwork';
 paperworkSetup.type = 'button';
 paperworkSetup.addEventListener('click', () => carrierPaperwork.open());
 managerTools.append(paperworkSetup);
-const customerMessages = initNotifications({ api, getContext }),
-  messageTool = node('button', 'Customer messages', 'ca-tab');
-messageTool.id = 'ca-notifications';
-messageTool.type = 'button';
-messageTool.addEventListener('click', () => {
-  document.getElementById('ca-dialog')?.close();
-  customerMessages.open();
-});
-document.querySelector('#ca-dialog .ca-tabs')?.append(messageTool);
+const customerMessages = initNotifications({ api, getContext });
 const messageSetup = node('button', 'Set up customer email', 'secondary-button');
 messageSetup.id = 'manager-notifications';
 messageSetup.type = 'button';
@@ -2207,7 +2199,7 @@ const shipmentHub = initShipmentHubUI({
   repeatShipment: repeatSavedShipment,
   openRegister,
   openCarrierPickup: options => packageBoard.open({ view: 'pickups', ...(options || {}) }),
-  openDropoffs: () => document.getElementById('station-dropoffs')?.click(),
+  openDropoffs: options => returnsDesk.open(options),
   openClaims: options => claimsManager.open(options),
   announce,
 });

@@ -19,7 +19,7 @@ export function findSources(query){
   {key:'operations',title:'Returns & drop-offs',path:'/api/operations/search',method:'POST',payload:{query:q.query,includeClosed:true}},
   {key:'packages',title:'Packages held here',path:'/api/mail-services/search',method:'POST',payload:{query:q.query,view:'packages',includeClosed:true}},
   {key:'mailboxes',title:'Mailboxes',path:'/api/mail-services/search',method:'POST',payload:{query:q.query,view:'mailboxes',includeClosed:true}},
-  {key:'customers',title:'Customer accounts',path:'/api/customer-accounts?query='+encoded,method:'GET'},
+  {key:'customers',title:'Customer accounts',path:'/api/customer-accounts?query='+encoded+'&view=customers',method:'GET'},
   {key:'recipients',title:'Saved recipients',path:'/api/counter/suggest',method:'POST',payload:{query:q.query,source:'local'}}
  ];
 }

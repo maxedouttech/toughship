@@ -10,6 +10,10 @@ export function initNotifications({api,getContext}={}){
  const keep=el('button','Keep editing','primary-button'),discard=el('button','Leave without saving','secondary-button');keep.type=discard.type='button';keep.id='nt-keep';discard.id='nt-discard';leavePanel.append(keep,discard);nav.after(leavePanel);
  function clearDraft(){dirty=false;pendingLeave=null;lastEdited=null;leavePanel.hidden=true;}
  function leave(action){if(!dirty)return Promise.resolve(action());pendingLeave=action;leavePanel.hidden=false;leavePanel.scrollIntoView({block:'nearest'});keep.focus();}
+ dialog.addEventListener('shipsimple:request-back',event=>{
+  event.preventDefault();
+  if(!busy)leave(event.detail.confirm);
+ });
  keep.addEventListener('click',()=>{if(busy)return;leavePanel.hidden=true;pendingLeave=null;lastEdited?.focus();});discard.addEventListener('click',()=>{if(busy)return;const next=pendingLeave;clearDraft();if(next)Promise.resolve(next()).catch(e=>{error.textContent=e.message||'This window could not open. Try again.';error.hidden=false;});});
  const context=()=>getContext?.()?.state,local=()=>!!context();
  const owner=()=>{const s=context();return !!s?.manager?.unlocked&&(!Number.isFinite(s.manager.expiresAt)||s.manager.expiresAt>Date.now())&&(access?.ownerUnlocked??s.staff?.ownerUnlocked)!==false;};

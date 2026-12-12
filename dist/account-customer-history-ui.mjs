@@ -26,11 +26,50 @@ export function initAccountCustomerHistory({api,getContext}={}){
    const data=await api('/api/customer-accounts/customers/'+encodeURIComponent(own.id)+'/history?'+query,undefined,'GET');
    if(!current(own)||run!==sequence)return;if(!await fresh(own)){if(current(own)&&run===sequence)mask();return;}if(!current(own)||run!==sequence)return;
    own.data=data;own.range={from:data.range.from,to:data.range.to};status.textContent='';render(own);
-  }catch(error){if(current(own)&&run===sequence){status.textContent=error.message||'The original records could not be checked. Keep this view and try again.';body.replaceChildren(button('Show latest history',()=>{own.data=null;return load(own);}));}}
+  }catch(error){
+   if(current(own)&&run===sequence){
+    status.textContent=error.message||'The original records could not be checked. Keep this view and try again.';
+    body.replaceChildren();
+    if(own.range)body.append(rangeForm(own));
+    body.append(latestButton(own));
+   }
+  }
   finally{if(current(own)&&run===sequence){busy=false;dialog.setAttribute('aria-busy','false');for(const n of body.querySelectorAll('button,input'))n.disabled=false;}}
  }
  function facts(parent,entries){const list=el('dl',undefined,'ca-facts');for(const[label,value]of entries){const row=el('div');row.append(el('dt',label),el('dd',value));list.append(row);}parent.append(list);}
  function lines(parent,rows){const table=el('table',undefined,'ach-lines'),head=el('tr');for(const text of ['Item','Quantity','Tax','Total'])head.append(el('th',text));const thead=el('thead');thead.append(head);const tbody=el('tbody');for(const line of rows){const tr=el('tr');for(const value of [line.name,line.quantity,money(line.taxCents),money(line.totalCents)])tr.append(el('td',value));tbody.append(tr);}table.append(thead,tbody);parent.append(table);}
+ function latestButton(own){
+  return button('Show latest history',()=>{
+   own.data=null;
+   own.range=null;
+   return load(own);
+  });
+ }
+ function rangeForm(own){
+  const form=el('form',undefined,'ca-search');
+  function dateField(key,label){
+   const field=el('input'),wrap=el('label',label);
+   field.type='date';field.id='account-history-'+key;
+   field.value=own.range[key];
+   wrap.htmlFor=field.id;wrap.append(field);form.append(wrap);
+   return field;
+  }
+  const from=dateField('from','From'),to=dateField('to','Through');
+  const show=el('button','Show history','ca-button');
+  show.type='submit';form.append(show);
+  form.addEventListener('submit',event=>{
+   event.preventDefault();
+   if(!current(own)||busy)return;
+   if(from.value&&to.value&&(from.value>to.value||to.valueAsNumber-from.valueAsNumber>365*86400000)){
+    status.textContent=from.value>to.value?'Choose a Through date on or after From.':'Choose a date range of 366 days or fewer.';
+    to.focus();
+    return;
+   }
+   own.range={from:from.value,to:to.value};own.data=null;
+   void load(own);
+  });
+  return form;
+ }
  function render(own){
   if(!current(own))return;const data=own.data;body.replaceChildren();title.textContent=data.detail?'Original '+(data.detail.kind==='service'?'service record':data.detail.kind):data.customer.name+' — History';
   body.append(el('p',data.coverage.description,'ca-help'));if(!data.customer.active)body.append(el('p','No new work for this archived customer. These are saved historical records.','ca-badge is-attention'));
@@ -38,9 +77,9 @@ export function initAccountCustomerHistory({api,getContext}={}){
    if(detail.lines)lines(body,detail.lines);
    if(detail.kind==='receipt'){const section=el('section',undefined,'ca-panel');section.append(el('h3','This customer’s linked charge'),el('p','Other lines above remain part of the original mixed receipt. They are not assigned to this customer.','ca-help'));for(const charge of detail.linkedCharges)facts(section,[['Original charge ID',charge.chargeId],['Original line ID',charge.lineId],['Linked amount',money(charge.totalCents)]]);section.append(el('h3','Refunds for these linked charges'));for(const refund of detail.refunds)section.append(el('p',money(refund.linkedAmountCents)+' — '+refund.id));if(!detail.refunds.length)section.append(el('p','No recorded refund for these linked charges.'));body.append(section);}return;
   }
-  const form=el('form',undefined,'ca-search'),from=el('input'),to=el('input');from.type=to.type='date';from.value=data.range.from;to.value=data.range.to;from.id='account-history-from';to.id='account-history-to';const fromLabel=el('label','From'),toLabel=el('label','Through');fromLabel.htmlFor=from.id;toLabel.htmlFor=to.id;fromLabel.append(from);toLabel.append(to);const show=el('button','Show history','ca-button');show.type='submit';form.append(fromLabel,toLabel,show);form.addEventListener('submit',e=>{e.preventDefault();if(!current(own)||busy)return;own.range={from:from.value,to:to.value};own.data=null;load(own);});body.append(form,el('p','Dates use '+data.range.timeZone+'. Choose up to 366 days. Opening a record does not change your unfinished sale.','ca-help'));
+  body.append(rangeForm(own),el('p','Dates use '+data.range.timeZone+'. Choose up to 366 days. Opening a record does not change your unfinished sale.','ca-help'));
   const list=el('div',undefined,'ca-list');for(const row of data.rows){const card=el('article',undefined,'ca-record'),text=el('div');text.append(el('strong',names[row.kind]||'Original record'),el('p',row.reference),el('p',money(row.amountCents)+' · '+new Intl.DateTimeFormat('en-US',{timeZone:data.range.timeZone,dateStyle:'medium',timeStyle:'short'}).format(row.at)),el('p',row.status==='confirmation_pending'?'Payment recorded; account confirmation pending':row.status.replaceAll('_',' ')));card.append(text,button('Open original '+(row.original.kind==='service'?'service record':row.original.kind),()=>load(own,{offset:data.page.offset,originalKind:row.original.kind,originalId:row.original.id})));list.append(card);}if(!data.rows.length)list.append(el('p','No linked account activity found for these dates. Shipping and mailbox history are in their own tools.','ca-empty'));body.append(list,el('p','Showing '+(data.rows.length?data.page.offset+1:0)+'–'+(data.page.offset+data.rows.length)+' of '+data.page.total+' linked entries in this range.','ca-help'));
-  const pages=el('div',undefined,'ca-actions');if(data.page.offset)pages.append(button('Previous records',()=>load(own,{offset:Math.max(0,data.page.offset-100)})));if(data.page.hasMore)pages.append(button('More records',()=>load(own,{offset:data.page.nextOffset})));pages.append(button('Show latest history',()=>{own.data=null;return load(own);}));body.append(pages);
+  const pages=el('div',undefined,'ca-actions');if(data.page.offset)pages.append(button('Previous records',()=>load(own,{offset:Math.max(0,data.page.offset-100)})));if(data.page.hasMore)pages.append(button('More records',()=>load(own,{offset:data.page.nextOffset})));pages.append(latestButton(own));body.append(pages);
  }
  async function open(customerId){if(!allowed())return;mask();focusBefore=document.activeElement;const own={id:customerId,key:privateViewIdentity(state()),epoch:++epoch,range:null,data:null};active=own;title.textContent='Customer history';dialog.showModal();title.focus();privacy();await load(own);}
  close.addEventListener('click',mask);dialog.addEventListener('cancel',event=>{event.preventDefault();mask();});dialog.addEventListener('close',()=>{if(dialog.open)return;if(active)mask();if(focusBefore?.isConnected&&!document.querySelector('dialog[open]'))focusBefore.focus({preventScroll:true});});

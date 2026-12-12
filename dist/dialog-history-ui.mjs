@@ -187,6 +187,17 @@ export function initDialogHistory({ openers = {}, announce } = {}) {
       });
     };
 
+    // Editors may need a decision before closing. Let them carry the back
+    // action in their existing draft guard, and consume it only on discard.
+    const confirm = () => {
+      if (!dialog.open || history.current().id !== dialog.id || history.previous()?.id !== prev.id) return;
+      dialog.close();
+      completeBack();
+    };
+    if (!dialog.dispatchEvent(new CustomEvent('shipsimple:request-back', {
+      cancelable: true, detail: {confirm},
+    }))) return;
+
     const closeBtn = findCloseButton(dialog);
     if (closeBtn && !closeBtn.disabled) {
       closeBtn.click();
