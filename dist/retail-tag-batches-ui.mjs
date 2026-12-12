@@ -27,6 +27,14 @@ export function initRetailTagBatches({api,getContext,onPrinterSetup}={}){
  // Unlock alone may change the manager lease and legacy owner permissions. Every
  // other staff, policy and station field must remain the original button scope.
  const unlockStaffKey=value=>privateViewIdentity({...value,manager:{},staff:{...value?.staff,permissions:[],ownerUnlocked:false}});
+ let draftStaff,focusWhenReady;
+ function checkDraftStaff(){
+  const clerk=unlockStaffKey(context());
+  if(clerk===draftStaff)return;
+  draftStaff=clerk;
+  selection=[];pendingPrepare=null;
+  history={q:'',offset:0,limit:20,token:null};
+ }
  function acceptUnlock(){
   const pending=pendingUnlock;
   if(!pending||pending.run!==runId||pending.token!==epoch||!dialog.open||!pending.expected||pending.expected!==key()||pending.staff!==unlockStaffKey(context())||!owner())return false;
@@ -53,7 +61,11 @@ export function initRetailTagBatches({api,getContext,onPrinterSetup}={}){
   if(busy)return;const own=++runId,token=epoch,scope={run:own,token,person:key()};setBusy(true);
   try{await action(()=>{if(own!==runId||!live(token,scope.person))throw stale();return true;},scope);}
   catch(error){if(own===runId&&live(token,scope.person)&&error.code!=='TAG_VIEW_CHANGED'){message(error.message||'The reply is uncertain. Check the saved original batch before another copy.',true);if(state&&['TAG_PROFILE_REQUIRED','TAG_PROFILE_CHANGED','TAG_ORIGINAL_SOURCE_UNAVAILABLE'].includes(error.code)){state.profileNeedsReview=true;if(typeof onPrinterSetup==='function'){const setup=button('Check this register’s printer setup',()=>onPrinterSetup());setup.id='rtb-printer-setup';body.prepend(setup);}}if(batch||pointer()&&(!error.status||error.status>=500))showOriginalAction();}}
-  finally{if(own===runId&&live(token,scope.person))setBusy(false);}
+  finally{if(own===runId&&live(token,scope.person)){
+   setBusy(false);
+   if(focusWhenReady?.isConnected)focusWhenReady.focus();
+   focusWhenReady=null;
+  }}
  }
  function identityText(){identity.textContent=[current()?.name,state?.station?.name||getContext()?.state?.station?.stationName||'This register'].filter(Boolean).join(' · ');}
  function remember(id,requestId=null){try{sessionStorage.setItem(pointerKey,JSON.stringify({version:1,batchId:id,requestId,stationId:state?.station?.id||null}));}catch{}}
@@ -92,12 +104,14 @@ export function initRetailTagBatches({api,getContext,onPrinterSetup}={}){
   unlock.id='rtb-owner-unlock';form.append(label,unlock);form.addEventListener('submit',e=>e.preventDefault());append(form);
  }
  function mask(){
+  checkDraftStaff();
   epoch++;runId++;pendingUnlock=null;setBusy(false);body.querySelectorAll('input[type=password]').forEach(n=>n.value='');body.replaceChildren();message('');
   state=null;batch=null;activeCommandId=null;who=key();
   if(dialog.open){if(!staffReady()){returnOnClose=false;dialog.close();}else gate();}
  }
  function selectedItem(id){return state.catalog.items.find(row=>row.id===id&&row.active!==false);}
- function copies(value){if(!/^[1-9]\d*$/.test(String(value))||Number(value)>100)throw Error('Enter a whole copy count from 1 to 100 for each product.');return Number(value);}
+ const validCopies=value=>/^[1-9]\d*$/.test(String(value))&&Number(value)<=100;
+ function copies(value){if(!validCopies(value))throw Error('Enter a whole copy count from 1 to 100 for each product.');return Number(value);}
  function selectionPayload(){
   if(!selection.length)throw Error('Add at least one product first.');
   const items=selection.map(row=>({itemId:row.itemId,quantity:copies(row.quantity)}));
@@ -124,7 +138,7 @@ export function initRetailTagBatches({api,getContext,onPrinterSetup}={}){
    }
    const source={profileRevision:state.profile.revision,items},fingerprint=JSON.stringify(source);
    if(!pendingPrepare||pendingPrepare.fingerprint!==fingerprint)pendingPrepare={fingerprint,payload:{requestId:crypto.randomUUID(),...source}};
-   remember(pendingPrepare.payload.requestId);const prepared=await call('/prepare',pendingPrepare.payload);guard();batch=prepared.batch;remember(batch.id);pendingPrepare=null;renderBatch();
+   remember(pendingPrepare.payload.requestId);const prepared=await call('/prepare',pendingPrepare.payload);guard();batch=prepared.batch;remember(batch.id);pendingPrepare=null;selection=[];renderBatch();
   }),true);
   review.id='rtb-review';
   media.append(icon('label',45),el('h3','One size for this batch'),mediaLabel,barcodeLabel,
@@ -132,8 +146,16 @@ export function initRetailTagBatches({api,getContext,onPrinterSetup}={}){
    total,review,button('Saved batches',()=>run(renderHistory)));
   layout.append(products,media);append(layout);
   function updateTotal(){
-   let n=0,valid=true;for(const row of selection)try{n+=copies(row.quantity);}catch{valid=false;}
-   total.textContent=valid?n+' tag'+(n===1?'':'s')+' · '+selection.length+' product'+(selection.length===1?'':'s'):'Check the copy counts';
+   let text,invalid=false;
+   try{
+    if(selected.querySelector('.rtb-error'))throw Error('Remove unavailable products before review.');
+    const n=selection.length?selectionPayload().reduce((sum,row)=>sum+row.quantity,0):0;
+    text=n+' tag'+(n===1?'':'s')+' · '+selection.length+' product'+(selection.length===1?'':'s');
+   }catch(error){text=error.message;invalid=true;}
+   total.textContent=text;
+   total.classList.toggle('rtb-invalid',invalid);
+   review.disabled=invalid||!selection.length;
+   if(busy)review.dataset.rtbDisabled=String(review.disabled);
   }
   function rows(){
    selected.replaceChildren();if(!selection.length)selected.append(el('p','Your products will appear here.','rtb-empty'));
@@ -142,9 +164,14 @@ export function initRetailTagBatches({api,getContext,onPrinterSetup}={}){
     if(!item)card.append(el('p','This product is no longer available. Remove it and choose a current item.','rtb-error'));
     else{const words=el('div');words.append(el('h4',item.name),el('p',formatMoney(item.unitPriceCents)+(item.barcode?' · '+item.barcode:' · Price only — no saved barcode'),'rtb-help'));card.append(words);}
     const label=el('label','Copies','rtb-field rtb-copies'),quantity=el('input');quantity.type='number';quantity.min='1';quantity.max='100';quantity.step='1';quantity.inputMode='numeric';quantity.value=row.quantity;quantity.dataset.itemId=row.itemId;
-    quantity.setAttribute('aria-label','Tag copies for '+(item?.name||'unavailable product'));label.append(quantity);
-    quantity.addEventListener('focus',()=>quantity.select());quantity.addEventListener('input',()=>{row.quantity=quantity.value;pendingPrepare=null;updateTotal();});
-    card.append(label,button('Remove',()=>{selection=selection.filter(value=>value!==row);pendingPrepare=null;rows();}));selected.append(card);
+    const productName=item?item.name+(item.barcode?' · '+item.barcode:''):'unavailable product';
+    quantity.setAttribute('aria-label','Tag copies for '+productName);label.append(quantity);
+    const validate=()=>quantity.setAttribute('aria-invalid',String(!validCopies(quantity.value)));
+    validate();
+    quantity.addEventListener('focus',()=>quantity.select());quantity.addEventListener('input',()=>{row.quantity=quantity.value;pendingPrepare=null;message('');validate();updateTotal();});
+    const remove=button('Remove',()=>{selection=selection.filter(value=>value!==row);pendingPrepare=null;message('');rows();search.focus();});
+    remove.setAttribute('aria-label','Remove '+productName);
+    card.append(label,remove);selected.append(card);
    }
    updateTotal();if(busy)setBusy(true);
   }
@@ -156,12 +183,17 @@ export function initRetailTagBatches({api,getContext,onPrinterSetup}={}){
    message(resolution?.kind==='case'?'Product selected. Tag copies are set here; its case quantity was not applied.':'Product added. Set its tag copies.');search.focus();
   }
   function matches(){
-   results.replaceChildren();const text=search.value.trim();if(!text)return [];
+   message('');results.replaceChildren();const text=search.value.trim();if(!text)return [];
    const resolved=resolveCatalogIdentifier(state.catalog,text);if(resolved.status==='blocked'){message(resolved.message,true);return [];}
    const exact=resolved.status==='matched'?state.catalog.items.find(row=>row.id===resolved.itemId&&row.active!==false):null,words=text.toLowerCase().split(/\s+/);
-   const items=state.catalog.items.filter(row=>row.active!==false&&words.every(word=>[row.name,row.barcode].join(' ').toLowerCase().includes(word)));
-   if(exact&&!items.some(row=>row.id===exact.id))items.unshift(exact);
-   for(const item of items.slice(0,10))results.append(button(item.name+' · '+formatMoney(item.unitPriceCents),()=>{try{choose(item,item===exact?resolved:null);}catch(error){message(error.message,true);}}));
+   const items=exact?[exact]:state.catalog.items.filter(row=>row.active!==false&&words.every(word=>[row.name,row.barcode].join(' ').toLowerCase().includes(word)));
+   if(!items.length)results.append(el('p','No matching products. Check the barcode or try a product name.','rtb-help'));
+   for(const item of items.slice(0,10)){
+    const pick=button(item.name+' · '+formatMoney(item.unitPriceCents),()=>{try{choose(item,item===exact?resolved:null);}catch(error){message(error.message,true);}});
+    pick.append(el('small',item.barcode?'Barcode '+item.barcode:'Price only — no saved barcode'));
+    results.append(pick);
+   }
+   if(items.length>10)results.append(el('p','Showing the first 10 matches. Type more to narrow the list.','rtb-help'));
    return items;
   }
   search.addEventListener('input',matches);
@@ -169,11 +201,21 @@ export function initRetailTagBatches({api,getContext,onPrinterSetup}={}){
    if(event.key==='Enter'){event.preventDefault();event.stopPropagation();try{
     const items=matches(),resolved=resolveCatalogIdentifier(state.catalog,search.value.trim());
     if(resolved.status==='matched'){const item=state.catalog.items.find(row=>row.id===resolved.itemId&&row.active!==false);if(item)choose(item,resolved);}
-    else if(items.length===1)choose(items[0]);else results.querySelector('button')?.focus();
+    else if(items.length===1&&items[0].name.toLowerCase()===search.value.trim().toLowerCase())choose(items[0]);
+    else results.querySelector('button')?.focus();
    }catch(error){message(error.message,true);}}
    else if(event.key==='ArrowDown'){event.preventDefault();results.querySelector('button')?.focus();}
   });
-  rows();search.focus();
+  products.addEventListener('keydown',event=>{
+   if(event.key==='Escape'&&results.childElementCount){
+    event.preventDefault();event.stopPropagation();results.replaceChildren();search.focus();search.select();
+   }
+   if(!results.contains(event.target)||!['ArrowDown','ArrowUp'].includes(event.key))return;
+   event.preventDefault();
+   const buttons=[...results.querySelectorAll('button')],index=buttons.indexOf(event.target);
+   (buttons[index+(event.key==='ArrowDown'?1:-1)]||search).focus();
+  });
+  rows();if(busy)focusWhenReady=search;else search.focus();
  }
  function loadedReview(){
   const label=el('label',undefined,'rtb-check rtb-loaded'),input=el('input');input.type='checkbox';input.id='rtb-loaded';
@@ -227,6 +269,7 @@ export function initRetailTagBatches({api,getContext,onPrinterSetup}={}){
   const form=el('form',undefined,'rtb-panel'),inputs=[];form.addEventListener('submit',event=>event.preventDefault());
   for(const line of current.items){const label=el('label',line.name+' · '+line.quantity+' originally requested','rtb-field'),input=el('input');input.type='number';input.min='0';input.max=String(line.quantity);input.step='1';input.inputMode='numeric';input.value=current.attempts.some(row=>row.lineId===line.id)?'':'0';input.placeholder='Good physical tags';input.dataset.lineId=line.id;label.append(input);form.append(label);inputs.push(input);}
   const consent=el('label',undefined,'rtb-check'),checked=el('input');checked.type='checkbox';checked.id='rtb-queue-checked';
+  for(const input of inputs)input.addEventListener('input',()=>{checked.checked=false;message('');});
   consent.append(checked,el('span','I checked the original queue and good tags. No original tag request is still waiting to print.'));
   const save=button('Save checked counts',()=>run(async guard=>{
    if(!checked.checked)throw Error('Check the original Windows queue and good tags first.');
@@ -252,6 +295,7 @@ export function initRetailTagBatches({api,getContext,onPrinterSetup}={}){
   append(list,pages,button('New batch',()=>renderSelection(),true));
  }
  async function open(){
+  checkDraftStaff();
   if(dialog.open){title.focus();return;}resetView();returnOnClose=true;dialog.showModal();identityText();title.focus();who=key();
   if(!owner()||!staffReady()){gate();return;}
   await run(async guard=>{await loadState();guard();const original=pointer();if(original)try{await openSaved(original.batchId);return;}catch(error){if(error.status!==404)throw error;message('The earlier preview was not saved. Review your product selection again.');}renderSelection();});

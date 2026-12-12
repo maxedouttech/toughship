@@ -14,9 +14,32 @@ async page=>{
   await page.setViewportSize({width:1366,height:1000});await page.goto(f.origin+'/');await sign(page,f.people[0]);await helpers(page);await unlock(page);
   await page.evaluate(async()=>await(await import('./register-ui.mjs')).openInventory());await page.locator('#ri-batch-tags').waitFor();await page.locator('#ri-batch-tags').click();await page.locator('#rtb-product-search').waitFor();
   ok(!await page.locator('#retail-inventory-dialog').isVisible(),'Items & stock opens one clear batch-tag screen without stacked inventory windows');
+  await idle();
+  const search=page.locator('#rtb-product-search'),matches=page.locator('.rtb-matches button'),review=page.locator('#rtb-review');
+  ok(await search.evaluate(node=>node===document.activeElement)&&await review.isDisabled(),
+    'A new empty batch waits for a scan with the search field focused');
+  await search.fill(f.items[0].barcode.slice(1));await search.press('Enter');
+  ok(await matches.count()===1&&await matches.first().evaluate(node=>node===document.activeElement)&&await review.isDisabled(),
+    'A shortened barcode requires an explicit choice even with one match');
+  await page.keyboard.press('Escape');
+  ok(await search.evaluate(node=>node===document.activeElement)&&!await matches.count(),
+    'Escape dismisses suggestions without leaving the batch');
+  await search.fill('SYNTHETIC Item');
+  await search.press('ArrowDown');await page.keyboard.press('ArrowDown');
+  ok(await matches.nth(1).evaluate(node=>node===document.activeElement)&&
+     (await matches.nth(1).innerText()).includes(f.items[1].barcode),'Keyboard choices include the barcode for each item');
+  await page.keyboard.press('Enter');
+  await page.locator('.rtb-selected button').click();
+  ok(await search.evaluate(node=>node===document.activeElement)&&await review.isDisabled(),'Removing a product returns focus to the scanner');
   await page.locator('#rtb-product-search').fill('CASE-E20');await page.locator('#rtb-product-search').press('Enter');
   ok(await page.locator('[data-item-id="'+f.items[0].id+'"]',).inputValue()==='1','Scanning a reviewed case code selects its product without multiplying the tag copies');
-  await page.locator('input[data-item-id="'+f.items[0].id+'"]').fill('2');
+  const firstQuantity=page.locator('input[data-item-id="'+f.items[0].id+'"]');
+  await firstQuantity.fill('101');
+  ok(await review.isDisabled()&&await firstQuantity.getAttribute('aria-invalid')==='true'&&
+      (await page.locator('#rtb-total').innerText()).includes('1 to 100'),'Invalid copies identify their row and prevent review');
+  await firstQuantity.fill('2');
+  await search.fill('SYNTHETIC Item');
+  await page.screenshot({path:'output/playwright/retail-tags-e20-picking.png',animations:'disabled'});
   for(const item of f.items.slice(1)){await page.locator('#rtb-product-search').fill(item.barcode);await page.locator('#rtb-product-search').press('Enter');await page.locator('input[data-item-id="'+item.id+'"]').fill(String(item.copies));}
   ok((await page.locator('#rtb-total').innerText()).includes('6 tags · 3 products'),'Three product copy counts2/3/1 clearly total six tags');
   await page.locator('input[data-item-id="'+f.items[1].id+'"]').press('Enter');
@@ -53,6 +76,11 @@ async page=>{
   controlled((await stats()).spools.length===4&&(await page.locator('#rtb-body').innerText()).includes('Check the original print result'),'Reload opens the saved interrupted batch without retrying its original attempt');
   await page.getByRole('button',{name:'Count good tags / reprint missing',exact:true}).click();await page.locator('input[data-line-id="'+current.items[0].id+'"]').fill('1');
   controlled(await page.locator('input[data-line-id="'+current.items[1].id+'"]').inputValue()==='0','Products never attempted default to zero good tags without pretending a queued tag physically printed');
+  await page.locator('#rtb-queue-checked').check();
+  const firstGood=page.locator('input[data-line-id="'+current.items[0].id+'"]');
+  await firstGood.fill('0');
+  ok(!await page.locator('#rtb-queue-checked').isChecked(),'Changing the good tag count invalidates the previous queue and count review');
+  await firstGood.fill('1');
   await page.locator('#rtb-queue-checked').check();await page.locator('#rtb-save-counts').click();await page.getByRole('button',{name:'Print remaining 5 tags',exact:true}).waitFor();await idle();
   controlled((await stats()).spools.length===4&&!await page.locator('#rtb-loaded').isChecked(),'Saving physical counts does not print and clears the loaded-stock approval for the remainder');
   await page.locator('#rtb-loaded').check();await page.getByRole('button',{name:'Print remaining 5 tags',exact:true}).click();await page.getByRole('button',{name:'Count good tags / reprint missing',exact:true}).waitFor();await idle();state=await stats();
