@@ -443,10 +443,19 @@ async function loadHistory({offset=0}={}){
   }catch(error){if(own===historySequence&&historyDialog.open)$('history-message').textContent=errorMessage(error);}
   finally{if(own===historySequence){$('refresh-history').disabled=false;$('history-find').disabled=false;}}
 }
-async function openTrackingAlert(id){
+async function openTrackingAlert(id,isCurrentPage=()=>true){
   const sourceKey=()=>privateViewIdentity({...context().state,manager:{}}),key=sourceKey(),sequence=jobLoadSequence+1;
-  const current=()=>key!==null&&sourceKey()===key&&privateViewAllowed(context().state,{capability:'counter'})&&document.body.dataset.staffEntryRequired!=='true'&&jobLoadSequence===sequence;
-  await loadJob(id,{requireOpen:true,isCurrent:current,afterRead:async()=>{const latest=await api('/api/session',undefined,'GET');return current()&&privateViewIdentity({...latest,manager:{}})===key&&privateViewAllowed(latest,{capability:'counter'});}});
+  const current=()=>isCurrentPage()&&key!==null&&sourceKey()===key&&privateViewAllowed(context().state,{capability:'counter'})&&document.body.dataset.staffEntryRequired!=='true'&&jobLoadSequence===sequence;
+  try{
+    await loadJob(id,{requireOpen:true,isCurrent:current,afterRead:async()=>{
+      const latest=await api('/api/session',undefined,'GET');
+      return current()&&privateViewIdentity({...latest,manager:{}})===key&&privateViewAllowed(latest,{capability:'counter'});
+    }});
+  }catch(error){
+    // A replacement shipment already owns checkout. Retire the old inbox behind it.
+    if(jobLoadSequence>sequence&&dialog.open)return;
+    throw error;
+  }
   if(!current()||!dialog.open||job?.id!==id)return;
   const panel=dialog.querySelector('.saved-tracking');if(!panel)return;panel.open=true;panel.style.scrollMarginTop=(dialog.querySelector('.dialog-heading').offsetHeight+16)+'px';panel.scrollIntoView({block:'start'});panel.querySelector('summary')?.focus({preventScroll:true});
 }
