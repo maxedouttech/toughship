@@ -67,6 +67,7 @@ export function initPickupAlertsUI({ api, getContext = () => ({}), announce } = 
   const titleBox = el('div');
   const title = el('h2', 'Customer Pickup & Hold Alerts');
   title.id = 'pa-title';
+  title.tabIndex = -1;
   titleBox.append(el('p', 'MAILBOX & SHELF FOLLOW-UP', 'eyebrow'), title);
   const closeBtn = el('button', '×', 'close-button');
   closeBtn.type = 'button';
@@ -105,10 +106,15 @@ export function initPickupAlertsUI({ api, getContext = () => ({}), announce } = 
     close();
     trigger.click();
   });
-  controls.append(tmplWrap, digestBtn, smtpBtn);
+  const refresh = el('button', 'Refresh holds', 'secondary-button');
+  refresh.type = 'button';
+  refresh.id = 'pa-refresh';
+  refresh.addEventListener('click', () => { if (current(view) && !view.checking) void load(view.page?.offset ?? 0); });
+  controls.append(tmplWrap, refresh, digestBtn, smtpBtn);
 
   const statusLine = el('p', '', 'bf-req-line');
   statusLine.setAttribute('role', 'status');
+  statusLine.tabIndex = -1;
   const pages = el('div', undefined, 'pa-controls');
   const listWrap = el('div', undefined, 'bf-results');
 
@@ -123,6 +129,7 @@ export function initPickupAlertsUI({ api, getContext = () => ({}), announce } = 
 
   function clear() {
     clearTimeout(expiry);
+    controls.inert = pages.inert = listWrap.inert = false;
     view = null;
     listWrap.replaceChildren();
     pages.replaceChildren();
@@ -149,18 +156,78 @@ export function initPickupAlertsUI({ api, getContext = () => ({}), announce } = 
     if (!current(own)) return;
     try {
       await navigator.clipboard.writeText(text);
-      if (current(own)) announce?.(success);
+      if (current(own)) {
+        statusLine.textContent = success;
+        announce?.(success);
+      }
     } catch {
       if (current(own)) statusLine.textContent = 'Unable to copy. Allow clipboard access or select the text and copy it.';
     }
   }
 
-  function storeInfo() {
-    const settings = getContext()?.state?.settings || {};
+  function storeInfo(session) {
+    const settings = session.settings || {};
     return {
       storeName: settings.businessName || settings.origin?.company || 'our store',
       storePhone: settings.origin?.contact?.phone || ''
     };
+  }
+
+  async function checkedPage(own, offset) {
+    const page = await pickupAlertPage(api, offset);
+    if (!current(own)) return;
+    const session = await api('/api/session', undefined, 'GET');
+    if (!privateViewCurrent(session, own.identity, access)) {
+      if (own === view) close();
+      return;
+    }
+    return current(own) ? {...page, info: storeInfo(session)} : undefined;
+  }
+
+  const holdKey = row => JSON.stringify([row.source, row.sourceId, row.key, row.custodyFingerprint,
+    row.customerName, row.shelf, row.carrier, row.packageCount, row.ageDays, row.pieces?.map(piece => piece.trackingNumber)]);
+  const pageKey = page => JSON.stringify([page.total, page.incomplete, page.hasMore, page.records.map(holdKey)]);
+
+  async function verified(own, row, action) {
+    if (!current(own) || own.checking || !own.page) return;
+    const previous = own.page, source = document.activeElement;
+    own.checking = true;
+    controls.inert = pages.inert = listWrap.inert = true;
+    dialog.setAttribute('aria-busy', 'true');
+    statusLine.textContent = 'Checking the current pickup details…';
+    try {
+      const latest = await checkedPage(own, previous.offset);
+      if (!latest || !current(own) || previous !== own.page) return;
+      const same = row ? latest.records.some(item => item.sourceId && holdKey(item) === holdKey(row))
+        : pageKey(previous) === pageKey(latest);
+      if (!same || JSON.stringify(previous.info) !== JSON.stringify(latest.info) || own.template !== tmplSel.value) {
+        own.page = latest;
+        render();
+        statusLine.textContent = 'Pickup details changed. Review the updated list before copying or opening a draft. ' + statusLine.textContent;
+        dialog.scrollTop = 0;
+        statusLine.focus({preventScroll:true});
+        return;
+      }
+      await action();
+    } catch (error) {
+      if (!current(own)) return;
+      if ([401,403].includes(error.status)) return close();
+      own.page = null;
+      pages.replaceChildren();
+      listWrap.replaceChildren();
+      digestBtn.disabled = tmplSel.disabled = true;
+      statusLine.textContent = 'Could not confirm current pickup details. Refresh the holds before continuing.';
+      pageButton('Try again', previous.offset);
+      dialog.scrollTop = 0;
+      statusLine.focus({preventScroll:true});
+    } finally {
+      if (view === own) {
+        own.checking = false;
+        controls.inert = pages.inert = listWrap.inert = false;
+        dialog.removeAttribute('aria-busy');
+        if (source?.isConnected && document.activeElement !== statusLine) source.focus({preventScroll:true});
+      }
+    }
   }
 
   function render() {
@@ -178,7 +245,11 @@ export function initPickupAlertsUI({ api, getContext = () => ({}), announce } = 
     if (offset) pageButton('Previous packages', Math.max(0, offset - PAGE_SIZE));
     if (hasMore) pageButton('Next packages', offset + PAGE_SIZE);
 
-    const info = storeInfo();
+    own.template = tmplSel.value;
+    const info = own.page.info;
+    if (['reminder_7d', 'final_14d'].includes(tmplSel.value)) {
+      statusLine.textContent += ' · Newer arrivals use the message for their actual age.';
+    }
     for (const row of records) {
       const msg = buildPickupAlertMessage({
         customerName: row.customerName,
@@ -205,13 +276,16 @@ export function initPickupAlertsUI({ api, getContext = () => ({}), announce } = 
       const btns = el('div', undefined, 'bf-badges');
       const copySms = el('button', 'Copy SMS', 'primary-button bf-use-btn');
       copySms.type = 'button';
-      copySms.addEventListener('click', () => copy(own, msg.smsText, 'Pickup message copied.'));
+      copySms.addEventListener('click', () => copySms.isConnected && verified(own, row, () => copy(own, msg.smsText, 'Pickup message copied.')));
 
-      const mailLink = el('a', 'Email draft', 'secondary-button bf-use-btn');
-      mailLink.href = `mailto:?subject=${encodeURIComponent(msg.subject)}&body=${encodeURIComponent(msg.emailBody)}`;
-      mailLink.addEventListener('click', event => {
-        if (!current(own)) event.preventDefault();
-      });
+      const mailLink = el('button', 'Email draft', 'secondary-button bf-use-btn');
+      mailLink.type = 'button';
+      mailLink.addEventListener('click', () => mailLink.isConnected && verified(own, row, () => {
+        const link = el('a');
+        link.href = `mailto:?subject=${encodeURIComponent(msg.subject)}&body=${encodeURIComponent(msg.emailBody)}`;
+        link.click();
+        statusLine.textContent = 'Check the recipient and message in your email app. Nothing was sent here.';
+      }));
       btns.append(copySms, mailLink);
       top.append(left, btns);
 
@@ -227,7 +301,8 @@ export function initPickupAlertsUI({ api, getContext = () => ({}), announce } = 
     const {records, total, offset, incomplete} = view.page;
     const prefix = (incomplete ? 'Partial list. Older packages omitted.\n' : '') +
       (total > records.length ? 'Page ' + (1 + offset / PAGE_SIZE) + ' of ' + Math.ceil(total / PAGE_SIZE) + '\n' : '');
-    void copy(view, prefix + buildBatchHoldDigest({records, ...storeInfo()}), 'Pickup list copied.');
+    const own = view;
+    void verified(own, null, () => copy(own, prefix + buildBatchHoldDigest({records, ...own.page.info}), 'Pickup list copied.'));
   });
 
   function pageButton(label, offset) {
@@ -248,16 +323,13 @@ export function initPickupAlertsUI({ api, getContext = () => ({}), announce } = 
     if (!dialog.open) dialog.showModal();
     checkSession();
     dialog.scrollTop = 0;
+    title.focus({preventScroll:true});
+    refresh.disabled = true;
     dialog.setAttribute('aria-busy', 'true');
     statusLine.textContent = 'Checking waiting customer holds…';
     try {
-      const page = await pickupAlertPage(api, offset);
-      if (!current(own)) return false;
-      if (!privateViewCurrent(await api('/api/session', undefined, 'GET'), own.identity, access)) {
-        if (own === view) close();
-        return false;
-      }
-      if (!current(own)) return false;
+      const page = await checkedPage(own, offset);
+      if (!page || !current(own)) return false;
       own.page = page;
       render();
     } catch {
@@ -266,7 +338,10 @@ export function initPickupAlertsUI({ api, getContext = () => ({}), announce } = 
       pageButton('Try again', offset);
       if (offset) pageButton('First page', 0);
     } finally {
-      if (view === own) dialog.removeAttribute('aria-busy');
+      if (view === own) {
+        refresh.disabled = false;
+        dialog.removeAttribute('aria-busy');
+      }
     }
     return true;
   }
