@@ -16,6 +16,17 @@ function arrangeShippingCounter(){
  const manual=document.querySelector('.carriers-panel'),automatic=document.getElementById('automatic-results'),intro=document.querySelector('main>.intro');
  if(!payment||!price||!addresses||!boxes||!manual||!automatic||!intro||payment.dataset.shippingReview==='true')return;
  payment.dataset.shippingReview='true';payment.classList.add('cs-shipment-review');
+ // The unified dock opens Ship without clearing the shipment. Keep the
+ // separate, confirmed reset action available throughout the three steps.
+ const heading=document.getElementById('station-step-title'),reset=document.getElementById('new-package');
+ if(heading&&reset){
+  const line=el('div',undefined,'cs-shipment-heading');
+  heading.before(line);
+  reset.type='button';
+  reset.setAttribute('aria-haspopup','dialog');
+  reset.setAttribute('aria-controls','reset-dialog');
+  line.append(heading,reset);
+ }
  payment.prepend(price);payment.setAttribute('aria-labelledby','price-title');
  const title=document.getElementById('price-title');if(title)title.textContent='Shipping & packing';
  const subtitle=price.querySelector('.receipt-subtitle');if(subtitle)subtitle.textContent='Markup and selected packing included. Before sales tax.';
