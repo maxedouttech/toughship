@@ -1,8 +1,7 @@
 // Run with runtime/node.exe scripts/test-safety/launch.mjs tests/freight-review-browser.mjs.
-import assert from 'node:assert/strict';
-import {mkdir} from 'node:fs/promises';
 import {createQaRunner} from '../scripts/qa/runner.mjs';
-import {createAuditMailFixture} from './audit270-mail-fixture.mjs';
+import {checkCounterWorkflow} from './counter-review-fixture.mjs';
+
 
 const verify = async page => {
   const checks = [], errors = [];
@@ -102,19 +101,4 @@ const verify = async page => {
 };
 
 const qa = await createQaRunner(import.meta.url);
-const fixture = await createAuditMailFixture();
-const session = 'freight-review-'+Date.now();
-let opened = false;
-try {
-  await mkdir('output/playwright',{recursive:true});
-  await qa.exec(session,['open',fixture.nodes[0].origin+'/','--browser','chrome']);
-  opened = true;
-  const result = await qa.exec(session,['run-code',verify.toString().replace(/\r?\n/g,' ')]).catch(error=>{throw Error(error.stdout||error.message);});
-  const match = result.stdout.match(/### Result\s*\r?\n([^\r\n]+)/);
-  assert.ok(match,result.stdout);
-  assert.deepEqual(fixture.effects,{external:0,devices:0,email:0});
-  console.log(JSON.parse(match[1]).length+' freight checks passed with memory-only records.');
-} finally {
-  try { if (opened) await qa.exec(session,['close']); }
-  finally { await fixture.close(); }
-}
+await checkCounterWorkflow(qa, 'freight-review', verify);
