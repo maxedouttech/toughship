@@ -72,6 +72,14 @@
 .ms-dialog .ms-record small{display:block;font-size:14px;color:#65808a;line-height:1.6}
 .ms-dialog .ms-badge{display:inline-block;font-size:12px;font-weight:750;line-height:1.5;padding:5px 9px;border-radius:5px;color:#3a6a5d;background:#eaf5ef;margin:9px 0 0}
 .ms-dialog .ms-badge.is-attention{color:#835c20;background:#fff0cc}
+@media screen{
+ #ms-dialog .ms-badge{font-size:14px}
+ html[data-counter-large=true] #ms-dialog .ms-badge{font-size:17px}
+ html[data-counter-theme=dark] body.cs-shell #ms-dialog .ms-badge:not(.is-attention){
+  color:#d5f5e8!important;background:#234d43!important;
+ }
+ #ms-dialog #ms-mailbox-search-status{margin-block:12px}
+}
 .ms-dialog .ms-facts{display:grid;gap:0;margin:15px 0 22px}
 .ms-dialog .ms-facts>div{display:grid;grid-template-columns:minmax(150px,.65fr) minmax(0,1.35fr);gap:18px;border-bottom:1px solid #e0eaed;padding:12px 0;font-size:16px;line-height:1.6}
 .ms-dialog .ms-facts dt{color:#627c86;font-weight:500}

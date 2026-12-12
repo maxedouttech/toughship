@@ -241,6 +241,7 @@ export function initMailServices({
     lastEdited = null,
     mailboxView = 'wall',
     mailboxWall = null,
+    mailboxPosition = null,
     suspendedTask = null,
     intakeIdentity = null,
     intakeEmployee = null,
@@ -548,6 +549,7 @@ export function initMailServices({
   }
   function beginView(view, tab = 'packages') {
     generation++;
+    if (!['lease', 'renew', 'lease-detail'].includes(view)) mailboxPosition = null;
     intakeIdentity = ['receive', 'lease', 'renew'].includes(view) ? clerkIdentity() : null;
     intakeEmployee = null;
     pendingIntake = null;
@@ -622,6 +624,7 @@ export function initMailServices({
     notifications.replaceChildren(node('p', mailEmailStatus(email, 'package')), open);
   }
   function hideManagerData() {
+    mailboxPosition = null;
     const clerk = intakeIdentity;
     const saved = !busy && dirty && sameClerk(clerk) ? captureTask() : null;
     intakeIdentity = null;
@@ -715,7 +718,7 @@ export function initMailServices({
       if (!(await load())) return;
       if (tab === 'packages') await showPackages();
       else if (tab === 'setup') showMailboxSetup();
-      else await showMailboxes();
+      else await showMailboxes(mailboxPosition);
     });
   }
   async function refreshLatest() {
@@ -1941,13 +1944,19 @@ export function initMailServices({
     ]) {
       const choice = button(
         label,
-        () =>
-          leave(() =>
-            run(async () => {
-              mailboxView = value;
-              await showMailboxes();
-            })
-          ),
+        () => {
+          if (mailboxView === value) return;
+          leave(() => run(async () => {
+            rememberMailboxPosition();
+            const previous = mailboxPosition;
+            mailboxView = value;
+            // Only these filters describe the same records in both views.
+            const filter = ['rented', 'available'].includes(previous?.filter) ? previous.filter : 'all';
+            await showMailboxes(previous && {
+              identity: previous.identity, query: previous.query, view: value, filter, top: 0,
+            });
+          }));
+        },
         'ms-button ms-filter'
       );
       choice.id = 'ms-mailbox-view-' + value;
@@ -1973,8 +1982,48 @@ export function initMailServices({
         );
     });
   }
-  async function showMailboxes() {
-    if (mailboxView === 'list') return showMailboxesList();
+  // Keep navigation within this dialog only. Never carry the query across
+  // sign-ins or focus a new renter just because the mailbox number is the same.
+  function rememberMailboxPosition({ mailboxId, leaseId } = {}) {
+    if (currentView !== 'mailboxes') return;
+    const wall = content.querySelector('#mw-wall');
+    const search = content.querySelector(wall ? '#mw-search' : '#ms-mailbox-search');
+    if (!search) return;
+    mailboxPosition = {
+      identity: privateViewIdentity(getContext()?.state),
+      view: mailboxView,
+      query: search.value,
+      filter: wall
+        ? wall.querySelector('#mw-status-filter')?.value
+        : content.querySelector('.ms-mailbox-filters [aria-pressed=true]')?.dataset.filter,
+      closed: !!content.querySelector('#ms-mailbox-include-closed')?.checked,
+      top: dialog.scrollTop,
+      left: wall?.querySelector('.mw-wall-scroll')?.scrollLeft,
+      mailboxId,
+      leaseId,
+    };
+  }
+  function restoreMailboxFocus(position) {
+    const scroll = content.querySelector('.mw-wall-scroll');
+    if (scroll) scroll.scrollLeft = position.left || 0;
+    dialog.scrollTop = position.top;
+    const match = [...content.querySelectorAll('.mw-door:not(:disabled):not(.mw-muted), #ms-mailbox-list article')].find(
+      ({ dataset }) => position.leaseId
+        ? dataset.leaseId === position.leaseId
+        : position.mailboxId && !dataset.leaseId && dataset.mailboxId === position.mailboxId
+    );
+    const target = (match?.matches('button') ? match : match?.querySelector('button')) ||
+      content.querySelector('#mw-search, #ms-mailbox-search');
+    if (!target) return;
+    target.focus({ preventScroll: true });
+    const rect = target.getBoundingClientRect();
+    if (rect.top < heading.getBoundingClientRect().bottom || rect.bottom > dialog.getBoundingClientRect().bottom)
+      target.scrollIntoView({ block: 'center', inline: 'nearest' });
+  }
+  async function showMailboxes(position) {
+    const restore = position?.view === mailboxView &&
+      privateViewCurrent(getContext()?.state, position.identity, { capability: 'counter' }) ? position : null;
+    if (mailboxView === 'list') return showMailboxesList(restore?.query, restore);
     const view = beginView('mailboxes', 'mailboxes');
     if (!local()) {
       localOnly();
@@ -1985,7 +2034,15 @@ export function initMailServices({
     const loading = node('p', 'Opening your mailbox wall…', 'ms-notice');
     loading.setAttribute('role', 'status');
     content.append(loading);
-    const wall = await call('/mailbox-wall', undefined, 'GET');
+    let wall;
+    try {
+      wall = await call('/mailbox-wall', undefined, 'GET');
+    } catch (error) {
+      if (view !== generation || !dialog.open) return;
+      loading.textContent = 'The mailbox wall could not load. Retry or choose List to find a rental.';
+      loading.append(button('Retry opening mailbox wall', () => run(() => showMailboxes(restore))));
+      throw error;
+    }
     if (view !== generation || !dialog.open || getContext()?.state?.staff?.signInRequired) return;
     loading.remove();
     const rent = button('+ Rent a mailbox', () => leave(() => leaseForm()), 'ms-button ms-primary');
@@ -2016,6 +2073,7 @@ export function initMailServices({
     mailboxWall = createMailboxWall({
       api,
       getContext,
+      initialSearch: restore,
       getStaff: () => actor(),
       onOpenBox: openAvailableMailbox,
       onOpenLease: (id) => leave(() => run(() => showLease(id))),
@@ -2038,9 +2096,10 @@ export function initMailServices({
     });
     content.append(mailboxWall.element);
     mailboxWall.update(wall);
+    if (restore) restoreMailboxFocus(restore);
   }
-  async function showMailboxesList(initialQuery = '') {
-    beginView('mailboxes', 'mailboxes');
+  async function showMailboxesList(initialQuery = '', restore = null) {
+    const view = beginView('mailboxes', 'mailboxes');
     if (!local()) {
       localOnly();
       return;
@@ -2086,39 +2145,30 @@ export function initMailServices({
       }),
       closed = check('Include closed rentals', 'mailbox-include-closed'),
       submit = button('Find mailboxes');
+    closed.input.checked = !!restore?.closed;
     submit.type = 'submit';
     search.classList.add('ms-search');
     search.append(query.wrapper, closed.wrapper, submit);
     const filters = node('div', undefined, 'ms-mailbox-filters'),
       list = node('div', undefined, 'ms-record-list');
     list.id = 'ms-mailbox-list';
-    content.append(filters, search, list);
+    const historyStatus = node('p', undefined, 'ms-help');
+    historyStatus.id = 'ms-mailbox-search-status';
+    historyStatus.setAttribute('role', 'status');
+    content.append(filters, search, historyStatus, list);
     let records = state?.mailboxes || [],
-      selectedFilter = 'all',
+      selectedFilter = restore?.filter || 'all',
       historySequence = 0,
       historyTimer;
-    const rental = (record) =>
-        record.customer
-          ? record
-          : (state?.leases || []).find(
-              (lease) =>
-                lease.id === record.leaseId || (lease.mailboxId === record.id && lease.status !== 'closed')
-            ),
-      matches = (record, filter) => {
-        const lease = rental(record);
-        return (
-          filter === 'all' ||
-          (filter === 'available' && record.active !== false && record.occupancy === 'available') ||
-          (filter === 'payment' && (record.occupancy === 'reserved' || lease?.paymentReviewRequired)) ||
-          (filter === 'due' && !!lease && rentalStatus(lease, today()).due) ||
-          (filter === 'rented' && !!lease && lease.status !== 'closed')
-        );
-      };
+    const activeLeases = new Map((state?.leases || []).filter((lease) => lease.status !== 'closed')
+      .map((lease) => [lease.mailboxId, lease]));
     function renderList() {
       list.replaceChildren();
       const term = query.input.value.trim().toLowerCase();
+      const date = today();
+      const counts = { all: 0, available: 0, payment: 0, due: 0, rented: 0 };
       for (const record of records) {
-        const lease = rental(record),
+        const lease = record.customer ? record : activeLeases.get(record.id),
           number =
             record.number ||
             record.mailboxNumber ||
@@ -2133,7 +2183,16 @@ export function initMailServices({
           ]
             .join(' ')
             .toLowerCase();
-        if (matches(record, selectedFilter) && (!term || haystack.includes(term)))
+        if (term && !haystack.includes(term)) continue;
+        const matches = {
+          all: true,
+          available: record.active !== false && record.occupancy === 'available',
+          payment: record.occupancy === 'reserved' || lease?.paymentReviewRequired,
+          due: lease && rentalStatus(lease, date).due,
+          rented: lease && lease.status !== 'closed',
+        };
+        for (const key of Object.keys(matches)) if (matches[key]) counts[key]++;
+        if (matches[selectedFilter])
           list.append(record.mailboxId && record.customer ? leaseCard(record) : mailboxCard(record));
       }
       if (!list.children.length)
@@ -2145,6 +2204,7 @@ export function initMailServices({
         );
       for (const b of filters.children) {
         const active = b.dataset.filter === selectedFilter;
+        b.textContent = b.dataset.label + ' · ' + counts[b.dataset.filter];
         b.setAttribute('aria-pressed', String(active));
       }
     }
@@ -2155,66 +2215,72 @@ export function initMailServices({
       ['due', 'Renewals due'],
       ['available', 'Available'],
     ]) {
-      const count = records.filter((record) => matches(record, key)).length,
-        b = button(
-          label + ' · ' + count,
-          () => {
-            selectedFilter = key;
-            renderList();
-          },
-          'ms-button ms-filter'
-        );
+      const b = button(
+        label,
+        () => {
+          selectedFilter = key;
+          renderList();
+        },
+        'ms-button ms-filter'
+      );
       b.dataset.filter = key;
+      b.dataset.label = label;
       filters.append(b);
     }
-    query.input.addEventListener('input', () => {
-      renderList();
+    async function searchRecords({ debounce = false } = {}) {
       clearTimeout(historyTimer);
-      if (closed.input.checked)
-        historyTimer = setTimeout(() => {
-          if (dialog.open && query.input.isConnected) searchRecords().catch(showError);
-        }, 250);
-    });
-    renderList();
-    async function searchRecords() {
-      const sequence = ++historySequence,
-        view = generation,
-        term = query.input.value.trim(),
-        includeClosed = closed.input.checked;
+      const sequence = ++historySequence, term = query.input.value.trim();
+      const current = () => dialog.open && generation === view && sequence === historySequence &&
+        query.input.isConnected && query.input.value.trim() === term && closed.input.checked;
+      // A different query must never expose the previous tenant's history.
       records = state?.mailboxes || [];
-      if (!includeClosed) {
-        renderList();
-        return;
-      }
-      const result = await call('/search', { query: term, view: 'mailboxes', includeClosed: true });
-      if (
-        !dialog.open ||
-        view !== generation ||
-        sequence !== historySequence ||
-        query.input.value.trim() !== term ||
-        closed.input.checked !== includeClosed
-      )
-        return;
-      records = [
-        ...(state?.mailboxes || []),
-        ...(result.records || []).filter((record) => record.mailboxId && record.customer),
-      ];
       renderList();
+      historyStatus.hidden = !closed.input.checked;
+      historyStatus.className = 'ms-help';
+      historyStatus.textContent = closed.input.checked ? 'Checking closed rentals…' : '';
+      list.setAttribute('aria-busy', String(closed.input.checked));
+      if (!closed.input.checked) return;
+      async function loadHistory() {
+        if (!current()) return;
+        try {
+          const result = await call('/search', { query: term, view: 'mailboxes', includeClosed: true });
+          if (!current()) return;
+          const past = (result.records || []).filter((record) => record.mailboxId && record.customer);
+          records = [...(state?.mailboxes || []), ...past];
+          renderList();
+          historyStatus.textContent = past.length === 200
+            ? 'Showing the latest 200 closed rentals. Narrow the search to find older records.'
+            : 'Closed rentals included. Choose All mailboxes to see former tenants.';
+        } catch {
+          if (!current()) return;
+          historyStatus.className = 'ms-notice';
+          historyStatus.textContent = 'Closed rentals could not load. Only current mailbox records are shown. Choose Find mailboxes to retry.';
+        } finally {
+          if (current()) list.setAttribute('aria-busy', 'false');
+        }
+      }
+      if (debounce) historyTimer = setTimeout(loadHistory, 250);
+      else await loadHistory();
     }
+    query.input.addEventListener('input', () => searchRecords({ debounce: true }));
     search.addEventListener('submit', (event) => {
       event.preventDefault();
-      run(searchRecords, { sourceForm: search });
+      query.input.focus();
+      searchRecords();
     });
-    closed.input.addEventListener('change', () => run(searchRecords));
+    closed.input.addEventListener('change', () => searchRecords());
     if (manager()) {
       const actions = node('div', undefined, 'ms-actions');
       actions.append(button('Mailbox numbers & rental prices', () => showMailboxSetup()));
       content.append(actions);
     }
+    await searchRecords();
+    if (restore && generation === view && dialog.open && historySequence === 1) restoreMailboxFocus(restore);
   }
   function mailboxCard(record) {
     const article = node('article', undefined, 'ms-record'),
       info = node('div');
+    article.dataset.mailboxId = record.id;
     info.append(
       node('h4', 'Mailbox ' + valueText(record.number)),
       node('p', record.size || 'Size not recorded'),
@@ -2248,6 +2314,7 @@ export function initMailServices({
         )
       );
     const leaseId = savedLease?.id || record.leaseId;
+    if (leaseId) article.dataset.leaseId = leaseId;
     article.append(info);
     if (leaseId)
       article.append(button('Open rental', () => run(() => showLease(leaseId)), 'ms-button ms-primary'));
@@ -2266,6 +2333,7 @@ export function initMailServices({
     const article = node('article', undefined, 'ms-record'),
       info = node('div'),
       status = rentalStatus(record, today());
+    article.dataset.leaseId = record.id;
     info.append(
       node('h4', record.customer?.name || 'Mailbox rental'),
       node(
@@ -2284,6 +2352,7 @@ export function initMailServices({
     return article;
   }
   function leaseForm({ mailboxId = '', lease = null } = {}) {
+    if (!lease) rememberMailboxPosition({ mailboxId });
     beginView(lease ? 'renew' : 'lease', 'mailboxes');
     currentId = lease?.id || null;
     const section = panel(
@@ -2509,12 +2578,17 @@ export function initMailServices({
   async function showLease(id) {
     if (!id)
       throw new Error('No rental reference was returned. Check mailboxes before creating another rental.');
-    const view = beginView('lease-detail', 'mailboxes');
+    const fromDirectory = currentView === 'mailboxes' && content.querySelector('#mw-wall, #ms-mailbox-list');
+    const view = fromDirectory ? generation : beginView('lease-detail', 'mailboxes');
     let result = await call('/leases/' + encodeURIComponent(id), undefined, 'GET');
-    if (view !== generation) return;
+    if (view !== generation || !dialog.open) return;
     if (await linkCurrentRentalPayments(api, result, actor))
       result = await call('/leases/' + encodeURIComponent(id), undefined, 'GET');
-    if (view !== generation) return;
+    if (view !== generation || !dialog.open) return;
+    if (fromDirectory) {
+      rememberMailboxPosition({ leaseId: id });
+      beginView('lease-detail', 'mailboxes');
+    }
     currentId = id;
     const lease = result.lease;
     if (state) state.leases = (state.leases || []).map((saved) => (saved.id === id ? lease : saved));
@@ -3442,6 +3516,7 @@ export function initMailServices({
     });
   }
   function clearClosedView() {
+    mailboxPosition = null;
     currentSignature = null;
     intakeIdentity = null;
     intakeEmployee = null;
@@ -3463,6 +3538,7 @@ export function initMailServices({
   async function open({ leaseId, packageId, mailboxId, boxNumber, tab, resume, entry, isCurrent } = {}) {
     if (isCurrent && !isCurrent()) return;
     if (busy) return;
+    mailboxPosition = null;
     if (!dialog.open) clearClosedView();
     if (!resume) suspendedTask = null;
     if (dialog.open) {
