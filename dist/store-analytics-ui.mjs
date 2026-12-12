@@ -1,6 +1,6 @@
 import {saveCsv} from './local-file-download.mjs';
 import {icon} from './counter-icons.mjs';
-import {privateViewAllowed,privateViewCurrent,privateViewIdentity} from './private-view-scope.mjs';
+import {privateViewCurrent,privateViewIdentity} from './private-view-scope.mjs';
 
 const el = (tag, text, cls) => {
   const n = document.createElement(tag);
@@ -103,15 +103,20 @@ export function initStoreAnalyticsUI({ api, getContext = () => ({}), onUnlock, a
 
   async function downloadCsv() {
     const scope = view;
-    if (!current(scope)) return;
+    const request = reportSequence;
+    const sameReport = () => request === reportSequence && current(scope);
+    if (exportBtn.disabled || !sameReport()) return;
+    exportBtn.disabled = true;
     try {
       const data = await api(`/api/reports/analytics?days=${selectedDays}&format=csv`, undefined, 'GET');
-      if (!current(scope)) return;
+      if (!sameReport()) return;
       saveCsv(data.filename || 'shipsimple-analytics.csv', data.csv);
       announce?.('Exported Store Analytics CSV.');
     } catch (error) {
-      if (!current(scope)) return;
+      if (!sameReport()) return;
       setStatus(error.message || 'Could not export analytics CSV.', true);
+    } finally {
+      if (sameReport()) exportBtn.disabled = false;
     }
   }
 
@@ -265,9 +270,10 @@ export function initStoreAnalyticsUI({ api, getContext = () => ({}), onUnlock, a
     if (!dialog.open) return;
     const scope = view;
     const request = ++reportSequence;
+    exportBtn.disabled = true;
+    content.replaceChildren();
     if (!current(scope)) {
       setStatus('Unlock Store settings with the owner PIN to view Sales & Store Reports.', false);
-      content.replaceChildren();
       if (onUnlock) {
         const btn = el('button', 'Unlock with owner PIN', 'primary-button');
         btn.type = 'button';
@@ -282,6 +288,7 @@ export function initStoreAnalyticsUI({ api, getContext = () => ({}), onUnlock, a
       if (!current(scope) || request !== reportSequence) return;
       setStatus('');
       render(data);
+      exportBtn.disabled = false;
     } catch (error) {
       if (!current(scope) || request !== reportSequence) return;
       if (error.status === 401 || error.status === 403) {
@@ -310,8 +317,6 @@ export function initStoreAnalyticsUI({ api, getContext = () => ({}), onUnlock, a
 
   async function open() {
     view = {identity: privateViewIdentity(state())};
-    exportBtn.disabled = !privateViewAllowed(state(), ownerAccess);
-    content.replaceChildren();
     if (!dialog.open) dialog.showModal();
     title.focus({ preventScroll: true });
     await load();
