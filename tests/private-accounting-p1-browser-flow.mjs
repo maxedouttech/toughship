@@ -16,6 +16,44 @@ async page=>{
   const preview=await held('/preview');await page.locator('#ae-preview').click();ok(await preview.accepted===200,'Original preview is held after its canonical accounting snapshot',true);await direct(bookkeeper);ok((await identity()).lease===originalLease&&!(await identity()).permissions.includes('cost_view'),'Bookkeeper switch tests the original owner lease without private cost permission');ok(await page.locator('#ae-review').count()===0&&await page.locator('#ae-from').count()===0,'Bookkeeper immediately sees no old amounts, date form or review control');await preview.finish();ok(await page.locator('#ae-review').count()===0,'Late accepted preview cannot render for Bookkeeper',true);await rawOpen();ok(await page.locator('#ae-from').count()===0,'Explicit Bookkeeper reopen stays at the private-export access message');
   await direct(original);await open();await page.locator('#ae-preview').click();await page.locator('#ae-reviewed').waitFor();await page.waitForFunction(()=>document.getElementById('accounting-export-dialog').getAttribute('aria-busy')!=='true');ok((await page.locator('#ae-review').innerText()).includes('$')&&!await page.locator('#ae-reviewed').isChecked(),'Fresh current preview shows actual money and starts unapproved');await page.locator('#ae-reviewed').check();const zip=await held('/download');await page.locator('#ae-download').click();ok(await zip.accepted===200,'Original ZIP response is held after its reviewed owner-authorized export',true);await direct(otherOwner);ok(await page.locator('#ae-reviewed').count()===0&&await page.locator('.ae-totals').count()===0,'Employee change immediately clears amounts and the old export approval');await open();await zip.finish();ok(downloads===0&&await page.evaluate(()=>window.__privateExportUrls.created)===0,'Late accepted ZIP never creates a Blob URL or triggers a browser download',true);ok(await page.locator('#ae-from').isEnabled()&&await page.locator('#ae-from').inputValue()===dateB,'Old download continuation leaves the new employee form intact');
   await direct(original);await open();const failed=await held('/preview','POST','drop');await page.locator('#ae-preview').click();ok(await failed.accepted===200,'An original preview error is controlled only after its saved read',true);await api('/api/lock',{});await refresh();ok(await page.locator('#ae-review').count()===0&&await page.locator('#ae-from').count()===0,'External owner lock masks the busy export immediately');await api('/api/unlock',{pin:f.ownerPin});await refresh();const freshOptions=await held('/options','GET');await rawOpen();ok(await freshOptions.accepted===200,'A deliberate new owner lease opens a separate pending view',true);await failed.finish();ok(await page.locator('#accounting-export-dialog').getAttribute('aria-busy')==='true'&&await page.locator('#ae-error').isHidden(),'Old export error and finally cannot blank, unlock or add an error to the new view',true);await freshOptions.finish();await ready();ok(await page.locator('#ae-from').inputValue()===dateA&&await page.locator('#ae-reviewed').count()===0,'Owner reopen retains safe dates but clears all earlier reviews');
-  await page.locator('#ae-preview').click();await page.locator('#ae-reviewed').waitFor();await page.waitForFunction(()=>document.getElementById('accounting-export-dialog').getAttribute('aria-busy')!=='true');await page.locator('#ae-reviewed').check();const nextDownload=page.waitForEvent('download');await page.locator('#ae-download').click();const downloaded=await nextDownload;ok(downloaded.suggestedFilename().endsWith('.zip')&&downloads===1,'A fresh deliberately reviewed export downloads exactly one ZIP for the current employee');await close();ok(await page.evaluate(()=>window.__privateExportUrls.created===1&&window.__privateExportUrls.revoked>=1),'Closing the approved export immediately revokes its temporary ZIP URL');ok(JSON.stringify(await api('/api/register/sales/'+f.saleId+'/receipt'))===JSON.stringify(receiptBefore),'The original paid receipt remains exact through every export boundary');await page.setViewportSize({width:1024,height:768});await page.screenshot({path:'output/playwright/private-accounting-p1-final.png'});await close();ok(result.errors.length===0&&result.blocked.length===0,'Export recovery has no uncaught errors or outside requests');
+  await page.locator('#ae-preview').click();await page.locator('#ae-reviewed').waitFor();await page.waitForFunction(()=>document.getElementById('accounting-export-dialog').getAttribute('aria-busy')!=='true');const approve=page.locator('#ae-reviewed'),zipAction=page.locator('#ae-download');
+  const reviewAction=page.locator('#ae-preview'),dateField=page.locator('#ae-from'),period=page.locator('#ae-range');
+  const journal=page.locator('#ae-gl-qbo'),cogs=page.locator('#ae-gl-cogs');
+  ok(await zipAction.isDisabled()&&await journal.isDisabled(),'Fresh ZIP and journal actions wait for explicit review');
+  await approve.check();
+  await page.locator('.ae-gl-exports > summary').click();
+  await cogs.uncheck();
+  ok(!await approve.isChecked()&&await zipAction.isDisabled()&&await journal.isDisabled(),'Changing cost options invalidates the earlier approval');
+  await page.locator('.ae-gl-mapping > summary').click();
+  await approve.check();
+  const cashAccount=page.locator('#ae-gl-qbo-cash');
+  await cashAccount.fill('Synthetic Till');
+  ok(!await approve.isChecked()&&await journal.isDisabled(),'An edited journal account requires a new review');
+  await approve.check();
+  await page.route('**/api/accounting-export/preview',route=>route.fulfill({status:409,json:{code:'ACCOUNTING_BUSY',error:'Synthetic preview unavailable.'}}),{times:1});
+  await reviewAction.click();
+  await ready();
+  ok(await page.locator('#ae-error').isVisible()&&await approve.count()===0&&await zipAction.count()===0,
+    'A replacement review that fails never leaves the old approved download available');
+  await dateField.fill(today);
+  await page.locator('#ae-to').fill(dateB);
+  ok(await reviewAction.isDisabled()&&(await period.innerText()).includes('last date'),'A reversed date range is explained before a request');
+  await dateField.fill(dateBack(400));
+  ok(await reviewAction.isDisabled()&&(await period.innerText()).includes('366'),'The day limit includes both dates');
+  await dateField.fill(dateA);
+  await page.locator('#ae-to').fill(today);
+  ok(await reviewAction.isEnabled()&&(await period.innerText()).includes('3 days'),'A valid range shows the number of days to review');
+  await reviewAction.click();await ready();
+  await page.locator('.ae-gl-exports > summary').click();
+  await page.locator('.ae-gl-mapping > summary').click();
+  ok(await cashAccount.inputValue()==='Synthetic Till'&&!await cogs.isChecked()&&!await approve.isChecked(),
+    'Re-review in the same private view preserves unsaved journal choices without restoring approval');
+  await page.locator('.ae-gl-mapping > summary').click();
+  await page.setViewportSize({width:1366,height:900});
+  await approve.evaluate(node=>node.scrollIntoView({block:'center'}));
+  await page.screenshot({path:'output/playwright/private-accounting-p1-journals.png',animations:'disabled'});
+  await approve.check();
+  ok(await zipAction.isEnabled()&&await journal.isEnabled(),'Reviewing the current choices enables all download formats');
+  const nextDownload=page.waitForEvent('download');await page.locator('#ae-download').click();const downloaded=await nextDownload;ok(downloaded.suggestedFilename().endsWith('.zip')&&downloads===1,'A fresh deliberately reviewed export downloads exactly one ZIP for the current employee');await close();ok(await page.evaluate(()=>window.__privateExportUrls.created===1&&window.__privateExportUrls.revoked>=1),'Closing the approved export immediately revokes its temporary ZIP URL');ok(JSON.stringify(await api('/api/register/sales/'+f.saleId+'/receipt'))===JSON.stringify(receiptBefore),'The original paid receipt remains exact through every export boundary');await page.setViewportSize({width:1024,height:768});await page.screenshot({path:'output/playwright/private-accounting-p1-final.png'});await close();ok(result.errors.length===0&&result.blocked.length===0,'Export recovery has no uncaught errors or outside requests');
  }catch(error){result.failed++;result.error=error.stack;await page.screenshot({path:'output/playwright/private-accounting-p1-failure.png'});}return result;
 }
