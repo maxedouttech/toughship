@@ -1,4 +1,4 @@
-# ShipSimple 2.4 software validation
+# ToughShip 2.4 software validation
 
 The final combined suite passed **1165/1165 Node tests** using the signed bundled Node v24.22.1 runtime. The release also passed **144/144 browser assertions**: 137 actual-main application assertions and seven controlled late-response checks of the actual report UI. These totals do not add replay runs or the previous release's 455 browser assertions.
 

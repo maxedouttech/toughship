@@ -308,9 +308,9 @@ test('desktop lifecycle tracks SSE windows, authenticates tray token, and guards
   assert.equal(shutdownCalled, true);
 });
 
-test('public release version stays aligned between lib/app-version.mjs and ShipSimpleTray.cs', async () => {
-  const traySource = await readFile(new URL('../windows/native-tray/ShipSimpleTray.cs', import.meta.url), 'utf8');
+test('public release version stays aligned between lib/app-version.mjs and ToughShipTray.cs', async () => {
+  const traySource = await readFile(new URL('../windows/native-tray/ToughShipTray.cs', import.meta.url), 'utf8');
   const match = /PublicReleaseVersion\s*=\s*"([^"]+)"/.exec(traySource);
-  assert.ok(match, 'PublicReleaseVersion constant must exist in ShipSimpleTray.cs');
+  assert.ok(match, 'PublicReleaseVersion constant must exist in ToughShipTray.cs');
   assert.equal(match[1], PUBLIC_RELEASE_VERSION);
 });

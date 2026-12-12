@@ -75,7 +75,7 @@ export function initMailboxIdReport({api,getContext,openMailbox}={}){
     message('Checking the private CSV…');
     const value=await api('/api/mailbox-id-report/'+route+'?'+params,undefined,'GET');
     if(!await live(seq)||!current(seq)||!matches(data))return;
-    const name=(roster?'ShipSimple-CMRA-quarterly-roster-':'ShipSimple-mailbox-ID-review-')+data.options.asOf+'.csv';
+    const name=(roster?'ToughShip-CMRA-quarterly-roster-':'ToughShip-mailbox-ID-review-')+data.options.asOf+'.csv';
     if(value.filename!==name||typeof value.csvText!=='string'||!value.csvText.trim())throw Error('The requested CSV could not be verified. Nothing was downloaded.');
     saveCsv(name,value.csvText);
     const s=value.summary||{};

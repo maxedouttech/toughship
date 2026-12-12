@@ -1,4 +1,4 @@
-# ShipSimple 2.7: fewer detours at the counter
+# ToughShip 2.7: fewer detours at the counter
 
 Independent agents walked the actual app with sample inventory, mailboxes and shipments. This release fixes the delays, confusing paths and payment-state problems they observed. The existing local records, 20% default shipping markup and payment-before-label rules remain in use.
 

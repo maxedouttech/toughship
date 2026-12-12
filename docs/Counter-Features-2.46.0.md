@@ -1,6 +1,6 @@
-# ShipSimple 2.46.0 Windows release
+# ToughShip 2.46.0 Windows release
 
-ShipSimple 2.46.0 adds counter productivity features, back-office compliance tools, and a deployment-readiness pack:
+ToughShip 2.46.0 adds counter productivity features, back-office compliance tools, and a deployment-readiness pack:
 
 - **Multi-carrier batch drop-off intake:** Under **Returns & drop-offs → Batch drop-off (mixed carriers)**, rapidly scan up to 25 prepaid UPS, FedEx, USPS, and DHL parcels in one pass, save canonical per-carrier custody records, and print one consolidated 80mm thermal or letter customer drop-off receipt.
 - **Persistent QuickBooks & Xero account mappings:** Under **Bookkeeper export → QuickBooks & Xero daily journal entries**, customize and save your store's exact QuickBooks account names and Xero account codes once for all future exports.

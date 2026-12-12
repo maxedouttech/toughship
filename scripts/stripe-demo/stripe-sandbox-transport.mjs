@@ -13,7 +13,7 @@ const WRITE_FIELDS={
 };
 
 function denied(){
-  return Object.assign(new Error('This ShipSimple demo only sends approved Stripe test and postage guide requests.'),{code:'STRIPE_DEMO_OUTBOUND_BLOCKED'});
+  return Object.assign(new Error('This ToughShip demo only sends approved Stripe test and postage guide requests.'),{code:'STRIPE_DEMO_OUTBOUND_BLOCKED'});
 }
 
 function exactFields(form,keys){

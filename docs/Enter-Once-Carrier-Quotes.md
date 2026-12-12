@@ -1,6 +1,6 @@
 # Get a carrier website price
 
-Use this when the store already signs in to a carrier website for its shipping prices. ToughShip v1.0.2 shows FedEx and UPS by default. The owner can enable USPS and DHL Express. The default FedEx link opens FASCnet.
+Use this when the store already signs in to a carrier website for its shipping prices. ToughShip v1.0.3 shows FedEx and UPS by default. The owner can enable USPS and DHL Express. The default FedEx link opens FASCnet.
 
 1. On **Ship**, enter the sender, recipient, packed weight and outside dimensions of every box.
 2. Open the carrier website and sign in there. Request a quote for the same service, destination, date and boxes. Check that the displayed USD cost covers the whole shipment.

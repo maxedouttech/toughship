@@ -1,4 +1,4 @@
-# ShipSimple 2.37.0 — safer unfinished work and recovery
+# ToughShip 2.37.0 — safer unfinished work and recovery
 
 Shipment details and import edits save privately under the employee's name. **Draft saved** means the protected store acknowledged the typing. Keep the app open if the newest typing is still waiting to save. Power loss can lose keystrokes entered after the last confirmed save.
 

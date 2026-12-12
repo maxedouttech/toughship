@@ -1,4 +1,4 @@
-# ShipSimple 2.11.0 validation
+# ToughShip 2.11.0 validation
 
 The final combined suite passed **1510/1510 Node tests** on the signed bundled Node v24.22.1 runtime. The current release passed **89/89 browser assertions**: 47 report/navigation checks, 17 report access/export edge checks and 25 message/receipt checks. Earlier release counts are not added. Fixtures use disposable memory or protected temporary stores and allocated loopback origins.
 

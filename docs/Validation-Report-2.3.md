@@ -1,4 +1,4 @@
-# ShipSimple 2.3 software validation
+# ToughShip 2.3 software validation
 
 Final automated evidence is complete: **1086/1086 Node tests**, **455/455 application browser assertions**, and 11 additional independent practice HTTP/lifecycle assertions passed. The browser count comprises 447 actual-main UI assertions and 8 controlled checks of the actual address-help module. Counts exclude replay runs and older release-only evidence. All financial/carrier/email/device actions used isolated synthetic providers or memory stores.
 

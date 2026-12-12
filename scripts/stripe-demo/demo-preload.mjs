@@ -1,3 +1,3 @@
-import {requireTestStorageScope,testChildEnvironment} from './ShipSimple/lib/test-storage-scope.mjs';
+import {requireTestStorageScope,testChildEnvironment} from './ToughShip/lib/test-storage-scope.mjs';
 requireTestStorageScope();
 testChildEnvironment();

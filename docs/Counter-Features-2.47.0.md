@@ -1,6 +1,6 @@
-# ShipSimple 2.47.0 — Modern UI/UX Design Pass
+# ToughShip 2.47.0 — Modern UI/UX Design Pass
 
-Version 2.47.0 brings a cohesive, uncluttered modern visual design across every screen of the ShipSimple counter while keeping offline CSP compliance, print/label stylesheets, large-text mode, and `>=44px` touch targets intact.
+Version 2.47.0 brings a cohesive, uncluttered modern visual design across every screen of the ToughShip counter while keeping offline CSP compliance, print/label stylesheets, large-text mode, and `>=44px` touch targets intact.
 
 ## What Changed
 

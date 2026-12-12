@@ -1,4 +1,4 @@
-# ShipSimple 2.48.0 — Shipment Hub (Unified Fulfillment Command Center)
+# ToughShip 2.48.0 — Shipment Hub (Unified Fulfillment Command Center)
 
 Version 2.48.0 adds **Shipment Hub**, a single Nexus-inspired command center directly accessible from the top counter toolbar (**Shipment Hub**) and the live Shift KPI strip (**Labels to print**).
 

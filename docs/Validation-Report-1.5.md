@@ -1,4 +1,4 @@
-# ShipSimple 1.5 / 1.5.3 validation - October 21, 2026
+# ToughShip 1.5 / 1.5.3 validation - October 21, 2026
 
 Ready for owner review on Windows 11. The store keeps using its existing carrier website logins. These additions require no carrier API account. No real carrier purchase, Silver payment/refund, physical print, customer notification or change to production customer records occurred during QA.
 
@@ -48,6 +48,6 @@ The Windows package includes the official signed Node runtime, production app/he
 
 ## Remaining store acceptance
 
-The owner deferred the signed-in USPS helper trial. Current signed-in pages on each carrier account and live account-price parity still need store acceptance. The helper supports only visible, unambiguous forms/prices; staff submit quotes, review the final all-box cost, then buy and print through the carrier site after confirming Silver payment. No website credentials are stored by ShipSimple.
+The owner deferred the signed-in USPS helper trial. Current signed-in pages on each carrier account and live account-price parity still need store acceptance. The helper supports only visible, unambiguous forms/prices; staff submit quotes, review the final all-box cost, then buy and print through the carrier site after confirming Silver payment. No website credentials are stored by ToughShip.
 
 Physical Zebra ZD421 USB/Bluetooth output, printer queue behavior and any specific scale model remain unverified. Backups need the manager's chosen recovery phrase/folder and an off-PC copy; no automatic backup runs before setup or while the local service/PC is off. A same-PC backup does not protect against losing the PC. Keep the recovery phrase separately and perform a replacement-PC recovery acceptance test before relying on it operationally.

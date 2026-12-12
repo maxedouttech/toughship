@@ -1,4 +1,4 @@
-# ShipSimple 2.44.1 test preview
+# ToughShip 2.44.1 test preview
 
 This update fixes issues found while testing the 2.44.0 Windows preview on a separate profile. The [2.44.0 feature guide](Counter-Features-2.44.0.md) describes the five workflows this preview builds on.
 

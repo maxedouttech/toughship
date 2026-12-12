@@ -1,4 +1,4 @@
-# ShipSimple 2.45.0 validation report
+# ToughShip 2.45.0 validation report
 
 Targeted automated verification across all modified and new modules using the bundled signed Windows Node 24.22.1 runtime (`runtime/node.exe`):
 

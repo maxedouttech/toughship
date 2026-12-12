@@ -1,6 +1,6 @@
-# ShipSimple 2.45.0 Windows release
+# ToughShip 2.45.0 Windows release
 
-ShipSimple 2.45.0 delivers reliability & security hardening plus major pack-and-ship counter and back-office upgrades:
+ToughShip 2.45.0 delivers reliability & security hardening plus major pack-and-ship counter and back-office upgrades:
 
 - **Multi-shipment checkout cart:** Combine up to 20 prepared or carrier-website shipments on a single customer receipt via **Add to current open sale (combine shipments)**, with per-shipment removal and independent fulfillment records.
 - **QuickBooks & Xero daily journal exports:** Under **Bookkeeper export**, download balanced double-entry journals (Debits = Credits) in **QuickBooks Online (`.csv`)**, **QuickBooks Desktop (`.iif`)**, and **Xero Manual Journal (`.csv`)** formats matching the reviewed snapshot, with optional recorded-cost COGS entries.

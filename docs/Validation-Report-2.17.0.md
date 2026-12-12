@@ -1,4 +1,4 @@
-# ShipSimple 2.17.0 validation report
+# ToughShip 2.17.0 validation report
 
 The final combined suite passed **1639/1639 Node tests** and **160/160 browser assertions**. Browser counts comprise 153 actual app assertions and seven explicitly controlled fault/clipboard/print assertions. Counts describe this release's focused handoff, Register and daily-shipping checks; no earlier release totals are carried forward.
 

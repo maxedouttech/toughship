@@ -1,4 +1,4 @@
-# ShipSimple 2.25.2 validation
+# ToughShip 2.25.2 validation
 
 The targeted patch checks passed **79/79 Node tests** and **23/23 browser assertions**, with no failures or skipped Node tests. All browser assertions exercise the actual application with required employee PINs and a disposable memory store. This patch uses the signed bundled Windows Node v24.22.1 runtime.
 

@@ -1,4 +1,4 @@
-# ShipSimple 2.41.3
+# ToughShip 2.41.3
 
 Settings buttons have balanced internal padding, consistent icon gaps and aligned navigation. Category icons now fit their tiles, and task titles line up when descriptions wrap. Older Settings actions, receipt-logo guidance and connection disclosures follow the same spacing.
 

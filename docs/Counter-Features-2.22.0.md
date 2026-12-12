@@ -1,4 +1,4 @@
-# ShipSimple 2.22.0 — shared stock and automatic store backup
+# ToughShip 2.22.0 — shared stock and automatic store backup
 
 ## Keep working when the main register stops
 
@@ -10,7 +10,7 @@ Customer work pauses when the store authority or a required safe copy cannot be 
 
 Additional registers can follow the same active store with their own employees, drawers and printers. Add them while both designated data PCs and the backup device are connected so their protected connection can be checked. Replacing designated PCs or changing their shared connection requires setup review. A third-device restart pauses work for its safety wait; it is not a second automatically elected authority.
 
-Use the dedicated **Set up Store Backup Device.cmd** on an empty third Windows PC. It opens the backup setup screen, rather than a customer register. The optional startup setting opens ShipSimple quietly after Windows user sign-in. Keep all devices awake during store hours. See **Automatic-Store-Backup.md** for setup and physical acceptance checks. A separate encrypted backup is still required.
+Use the dedicated **Set up Store Backup Device.cmd** on an empty third Windows PC. It opens the backup setup screen, rather than a customer register. The optional startup setting opens ToughShip quietly after Windows user sign-in. Keep all devices awake during store hours. See **Automatic-Store-Backup.md** for setup and physical acceptance checks. A separate encrypted backup is still required.
 
 ## Stock changes are clear and traceable
 

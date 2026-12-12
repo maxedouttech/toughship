@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {once} from 'node:events';
 import {lstat,open,readFile,rename,unlink} from 'node:fs/promises';
 import {checkOwnedProfilePath,features,origin,port,readProfile,version} from './demo-profile-config.mjs';
-import {requireTestStorageScope,testChildEnvironment} from './ShipSimple/lib/test-storage-scope.mjs';
+import {requireTestStorageScope,testChildEnvironment} from './ToughShip/lib/test-storage-scope.mjs';
 import {createStripeRegisterFixture,demoStripeRegisterConfig} from './stripe-register-fixture.mjs';
 
 const scope=requireTestStorageScope();
@@ -35,7 +35,7 @@ async function saveDemoReader(value){
     catch(error){if(error.code!=='ENOENT')throw error;}
   }
 }
-const {createAppServer,desktopStorageOptions}=await import('./ShipSimple/server.mjs');
+const {createAppServer,desktopStorageOptions}=await import('./ToughShip/server.mjs');
 const storage=desktopStorageOptions();
 const server=await createAppServer({
   ...storage,
@@ -53,4 +53,4 @@ server.prependListener('request',(req,res)=>{
 const listening=once(server,'listening');
 server.listen(port,'127.0.0.1');
 await listening;
-console.log('Isolated ShipSimple '+version+' Stripe demo ready at '+origin+'.');
+console.log('Isolated ToughShip '+version+' Stripe demo ready at '+origin+'.');

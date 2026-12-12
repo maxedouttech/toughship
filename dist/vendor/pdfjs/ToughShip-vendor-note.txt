@@ -4,6 +4,6 @@ Package integrity verified against npm metadata:
 sha512-AVl138zALtfaAPvADulE0PZThbYzCBS79nL4pOSL/6Sm/4AH5A21BD9VHt97OlCuzJuCpmeZtAtkinisF4Vb1g==
 
 Only the browser parser, matching worker, standard fonts and their licenses are
-included. ShipSimple loads these files locally when importing a PDF shipping
+included. ToughShip loads these files locally when importing a PDF shipping
 label. It does not load PDF scripts, forms, attachments or a third-party viewer.
 The original PDF is retained only in the Windows user's protected local record.

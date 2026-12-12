@@ -1,4 +1,4 @@
-# ShipSimple 2.27.1 — easier setup, longer settings access and USB scale status
+# ToughShip 2.27.1 — easier setup, longer settings access and USB scale status
 
 ## Settings stay open while you work
 
@@ -14,13 +14,13 @@ Each setup tool has a persistent **Done — back to setup** control. It uses the
 
 ## UPS on a 300 DPI Zebra
 
-The actual **300 DPI ZPL** Windows queue can be used for supported UPS labels on 4 × 6 stock. ShipSimple retains the carrier image and prepares checked native-resolution Zebra graphics. It does not buy replacement postage to reprint an existing label. Existing 203 DPI labels retain their original resolution requirements.
+The actual **300 DPI ZPL** Windows queue can be used for supported UPS labels on 4 × 6 stock. ToughShip retains the carrier image and prepares checked native-resolution Zebra graphics. It does not buy replacement postage to reprint an existing label. Existing 203 DPI labels retain their original resolution requirements.
 
 Direct UPS uses its documented GIF format; EasyPost UPS uses an image format selected before rating. Unexpected image geometry or content stops automatic printing and retains purchase recovery. See [UPS 300 DPI guide](UPS-300-DPI.md) for exact format limits and physical acceptance. Inspect and scan a real label on the store printer before relying on it.
 
 ## A scale connection you can see
 
-After sign-in, ShipSimple checks for one scale already approved in this browser. It can reconnect even if an older app did not save its own preference. An explicit Disconnect stays off until you choose to connect again.
+After sign-in, ToughShip checks for one scale already approved in this browser. It can reconnect even if an older app did not save its own preference. An explicit Disconnect stays off until you choose to connect again.
 
 While Chrome's chooser is open, the app says **Choose scale in browser** and explains the blue Connect button. Once the device opens, the app says **USB scale connected**. That connection is shown separately from receiving a usable weight. The box action explains whether to finish connecting, put a box on the scale, wait for it to settle or weigh again. Only a fresh positive steady weight can be applied to the chosen box.
 

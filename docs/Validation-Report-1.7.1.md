@@ -1,4 +1,4 @@
-# ShipSimple 1.7.1 address fix — October 21, 2026
+# ToughShip 1.7.1 address fix — October 21, 2026
 
 The previous street search sent a bare street query and country, then accepted any complete returned address. That could show a different house, street or ZIP. City and state were only filled after choosing a complete street suggestion; there was no ZIP lookup, and the new sender section had no address assistance.
 

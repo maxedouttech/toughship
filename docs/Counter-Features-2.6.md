@@ -1,4 +1,4 @@
-# ShipSimple 2.6: items, clearer settings and simpler mailboxes
+# ToughShip 2.6: items, clearer settings and simpler mailboxes
 
 ## Items & stock
 
@@ -8,7 +8,7 @@ Choose **Import inventory → Download inventory template**. Fill in the CSV in 
 
 For updates, **Export current inventory** first and keep the Item IDs. The importer can also match an exact existing barcode. It preserves existing items omitted from the file. Blank optional cells preserve an existing item's values; use its editor to deliberately clear a barcode or private cost. A sale or delivery changing inventory after review requires a fresh review. A review expires after 15 minutes or an app restart. Reimporting a new-item file with neither IDs nor barcodes can add those rows again; export after the first import to retain their assigned IDs.
 
-Barcode cells must stay **Text** in Excel, especially codes starting with zero. ShipSimple preserves the text it receives, but cannot restore zeros removed by a spreadsheet before upload. Scan/type an existing code or choose **Create a store barcode**, then save the item. Generated SS codes are internal store identifiers, not registered UPCs.
+Barcode cells must stay **Text** in Excel, especially codes starting with zero. ToughShip preserves the text it receives, but cannot restore zeros removed by a spreadsheet before upload. Scan/type an existing code or choose **Create a store barcode**, then save the item. Generated SS codes are internal store identifiers, not registered UPCs.
 
 A saved item's **Make barcode label** action opens the existing reviewed 4 × 6 Code128 label utility with its exact saved code. Printing remains explicit and uses the configured printer checks. Unsupported characters or codes beyond that utility's 24-character limit are refused without truncation. Physical label readability and scanner behavior still need store testing.
 

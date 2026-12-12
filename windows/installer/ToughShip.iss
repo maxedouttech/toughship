@@ -1,13 +1,13 @@
 ; ToughShip Counter (toughship.io) — Windows 11 Production Installer (Inno Setup 6)
-; Build with: iscc /DAppVersion=3.7.2 windows\installer\ShipSimple.iss
+; Build with: iscc /DAppVersion=3.7.3 windows\installer\ToughShip.iss
 ; Sign the output installer with: scripts\release\sign-windows-release.ps1
 
 #ifndef AppVersion
-  #define AppVersion "3.7.2"
+  #define AppVersion "3.7.3"
 #endif
 
 #ifndef PublicVersion
-  #define PublicVersion "1.0.2"
+  #define PublicVersion "1.0.3"
 #endif
 
 #ifndef OutputName
@@ -61,7 +61,6 @@ Source: "..\..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "..\..\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "..\..\Start ToughShip.cmd"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
-Source: "..\..\Start ShipSimple.cmd"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "..\..\dist\*"; DestDir: "{app}\dist"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\..\lib\*"; DestDir: "{app}\lib"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\..\windows\*"; DestDir: "{app}\windows"; Excludes: "native-tray\*,installer\*"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -80,17 +79,118 @@ Name: "{autodesktop}\ToughShip Counter"; Filename: "{app}\{#AppExeName}"; Workin
 
 [Registry]
 ; Optional quiet startup in Windows System Tray; removed automatically on uninstall
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "ShipSimple"; ValueData: """{app}\{#AppExeName}"" --no-browser"; Flags: uninsdeletevalue; Tasks: autostart
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{code:StartupValueName}"; ValueData: """{app}\{#AppExeName}"" --no-browser"; Flags: uninsdeletevalue; Tasks: autostart; Check: CanSetStartup
 
 [Run]
 Filename: "{app}\{#AppExeName}"; Description: "Launch ToughShip Counter"; Flags: nowait postinstall skipifsilent
 Filename: "{app}\{#AppExeName}"; Flags: nowait postinstall; Check: ShouldLaunchAfterSilentInstall
 
 [UninstallDelete]
-; Preserve store records under {localappdata}\ShipSimple on uninstall so re-installing or upgrading never loses store data.
+; Preserve the existing local store on uninstall and upgrade.
 Type: dirifempty; Name: "{app}"
 
 [Code]
+const
+  StartupKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
+
+function IsOurStartupCommand(Command: String): Boolean;
+begin
+  Result := (CompareText(Command, ExpandConstant('"{app}\{#AppExeName}" --no-browser')) = 0) or
+            (CompareText(Command, ExpandConstant('"{app}\windows\{#AppExeName}" --no-browser')) = 0) or
+            (CompareText(Command, ExpandConstant('"{app}\windows\ShipSimple.exe" --no-browser')) = 0);
+end;
+
+function StartupValueName(Param: String): String;
+var
+  Command: String;
+begin
+  { Match the tray. Windows tracks startup approval by value name. }
+  Result := 'ToughShip';
+  if RegQueryStringValue(HKCU, StartupKey, 'ShipSimple', Command) then
+    if IsOurStartupCommand(Command) then Result := 'ShipSimple';
+end;
+
+function CanSetStartup: Boolean;
+var
+  Name, Command: String;
+begin
+  Name := StartupValueName('');
+  Result := not RegValueExists(HKCU, StartupKey, Name);
+  if not Result then
+    if RegQueryStringValue(HKCU, StartupKey, Name, Command) then
+      Result := IsOurStartupCommand(Command);
+end;
+
+{ Retire only original files from the published Windows packages, after the
+  new launcher is installed. Leave custom copies and the store profile alone. }
+procedure RetireFile(const RelativePath, ExpectedHash: String);
+var
+  FileName: String;
+begin
+  FileName := ExpandConstant('{app}\') + RelativePath;
+  try
+    if FileExists(FileName) then
+      if CompareText(GetSHA256OfFile(FileName), ExpectedHash) = 0 then
+        DeleteFile(FileName);
+  except
+    Log('Kept an earlier launcher file that could not be verified.');
+  end;
+end;
+
+procedure RetireTray;
+var
+  OldTray, NewTray, Hash, Shortcut, RunKey, Command: String;
+  Shell, Link: Variant;
+begin
+  OldTray := ExpandConstant('{app}\windows\ShipSimple.exe');
+  NewTray := ExpandConstant('{app}\{#AppExeName}');
+  if not FileExists(OldTray) or not FileExists(NewTray) then Exit;
+  try
+    Hash := Lowercase(GetSHA256OfFile(OldTray));
+    if (Hash <> '400fcdf0db5814bef0227a61996e5ee601280b61746c1bf8cf233ae15742b840') and
+       (Hash <> '7eb8a358f122ccf8a03bc87e95fa3234da4e7650ac790dd6d6f2545fe1f867cc') and
+       (Hash <> '51d2c8ec3e74f7e06df04d2e2d416c44a614912e23cdc8d0d7e567e6f876696a') then Exit;
+
+    { Only redirect the shortcut created by Create Desktop Shortcut.cmd. }
+    Shortcut := ExpandConstant('{userdesktop}\ToughShip.lnk');
+    if FileExists(Shortcut) then
+    begin
+      Shell := CreateOleObject('WScript.Shell');
+      Link := Shell.CreateShortcut(Shortcut);
+      if CompareText(Link.TargetPath, OldTray) = 0 then
+      begin
+        if (Link.Arguments <> '') or
+           (CompareText(Link.WorkingDirectory, ExpandConstant('{app}')) <> 0) then Exit;
+        Link.TargetPath := NewTray;
+        Link.Save;
+      end;
+    end;
+
+    { Preserve an existing tray's quiet launch without opting anyone in. }
+    RunKey := 'Software\Microsoft\Windows\CurrentVersion\Run';
+    if RegQueryStringValue(HKCU, RunKey, 'ShipSimple', Command) then
+    begin
+      if CompareText(Command, '"' + OldTray + '" --no-browser') = 0 then
+      begin
+        if not RegWriteStringValue(HKCU, RunKey, 'ShipSimple', '"' + NewTray + '" --no-browser') then Exit;
+      end
+      else if Pos(Lowercase(OldTray), Lowercase(Command)) <> 0 then Exit;
+    end;
+    RetireFile('windows\ShipSimple.exe', Hash);
+  except
+    Log('Kept the earlier tray because Windows could not verify its shortcuts.');
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep <> ssPostInstall then Exit;
+  RetireFile('Start ShipSimple.cmd', 'a76baa7f7df6873a72d5961938e4c32b8746ee42ccd60e1fe464ffaff4c672fc');
+  RetireFile('windows\Start ShipSimple.cmd', 'ca480dd05ed469fa713bfeea1b8bfd838afa43ac70a85bf5a54d56ba1778f52f');
+  RetireFile('windows\ShipSimple Preview.url', '424a5832c206bb647e949249ab36460f51d79d9c41dbb18f0dca732ed062d873');
+  RetireTray;
+end;
+
 function ShouldLaunchAfterSilentInstall: Boolean;
 var
   I: Integer;
@@ -125,7 +225,7 @@ begin
     Exec(ExePath, '--shutdown', AppDir, SW_HIDE, ewWaitUntilTerminated, ResultCode);
   end;
 
-  { Safety net for older installs without --shutdown: stop any ToughShip/ShipSimple tray or node.exe inside the install folder. }
+  { Safety net for older installs without --shutdown: stop any supported tray or node.exe inside the install folder. }
   AppDir := AddBackslash(AppDir);
   StringChangeEx(AppDir, '''', '''''', True);
   PsCmd := '-NoProfile -NonInteractive -WindowStyle Hidden -Command "' +

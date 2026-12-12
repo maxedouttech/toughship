@@ -1,6 +1,6 @@
-# ShipSimple 2.52.0 — Counter Features Guide
+# ToughShip 2.52.0 — Counter Features Guide
 
-ShipSimple 2.52.0 expands international shipping, owner business intelligence, and customer pickup follow-up.
+ToughShip 2.52.0 expands international shipping, owner business intelligence, and customer pickup follow-up.
 
 ## 1. International HS Tariff Code Helper & Printable Commercial Invoice
 - **Access:** **All tools → Shipping & returns → Commercial invoice & HS codes**, the **Open HS Tariff Helper & Commercial Invoice** button inside the Step 1 International Shipping notice, or `Ctrl+K`.

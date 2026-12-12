@@ -1,4 +1,4 @@
-# ShipSimple 2.27.1 validation
+# ToughShip 2.27.1 validation
 
 The UI release checks passed: **2017/2017 Node tests** and **347/347 browser assertions**. Separately, **37/37 backup component checks** passed. No Node failures or skipped tests were recorded. The full suite ran on the bundled signed Windows Node v24.22.1 runtime.
 

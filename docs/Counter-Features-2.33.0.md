@@ -1,10 +1,10 @@
-# ShipSimple 2.33.0 — keep shared counter work moving
+# ToughShip 2.33.0 — keep shared counter work moving
 
 ## Favorites and unfinished sales
 
 Favorites stay with their register. They use the shared product list, current prices and available items. Moving a sale keeps the receiving register's favorites, printer and cash drawer.
 
-Back to sale checks the saved sale before showing payment controls. If another register moved or paid it, ShipSimple opens the appropriate saved state. Returning to an earlier local sale restores its typed cash, item search and other entry fields when its contents and ownership still match. Cash typed at one physical drawer never becomes the cash entry at another drawer.
+Back to sale checks the saved sale before showing payment controls. If another register moved or paid it, ToughShip opens the appropriate saved state. Returning to an earlier local sale restores its typed cash, item search and other entry fields when its contents and ownership still match. Cash typed at one physical drawer never becomes the cash entry at another drawer.
 
 A payment reply arriving after an employee changes sign-in cannot continue that earlier employee's automatic shipping task. The saved payment is recovered through its original receipt, without charging again. Each completed sale records the employee and physical register that completed it.
 

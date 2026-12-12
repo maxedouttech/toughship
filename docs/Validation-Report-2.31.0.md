@@ -1,4 +1,4 @@
-# ShipSimple 2.31.0 validation
+# ToughShip 2.31.0 validation
 
 This release updates settings navigation, common screen headings and controls, and older store tools.
 

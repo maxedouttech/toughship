@@ -1,6 +1,6 @@
-# ShipSimple Counter 3.3.1 — Launch-Readiness QA & Visual Polish
+# ToughShip Counter 3.3.1 — Launch-Readiness QA & Visual Polish
 
-ShipSimple **3.3.1** is a dedicated launch-readiness quality assurance and visual polish release following an end-to-end live click-through of all 11 counter, back-office, kiosk, and customer-display screens at `1366×768` plus automated verification.
+ToughShip **3.3.1** is a dedicated launch-readiness quality assurance and visual polish release following an end-to-end live click-through of all 11 counter, back-office, kiosk, and customer-display screens at `1366×768` plus automated verification.
 
 ## Visual & Usability Polish Fixes
 

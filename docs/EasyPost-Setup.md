@@ -25,4 +25,4 @@ Enter sender, recipient and every packed box. For international destinations, co
 
 If a payment, purchase or print is interrupted, reopen the original record and check its status and the Windows queue. Reprint the existing label for a misprint. A customer refund and a carrier postage void are separate actions. Plain USPS postage marked **No tracking included** has no tracking number.
 
-See the [store setup guide](SETUP-AND-API-KEYS.md) for payment terminals and backups.
+See the [store setup guide](https://github.com/maxedouttech/toughship/blob/v1.0.3/docs/SETUP-AND-API-KEYS.md) for payment terminals and backups.

@@ -1,4 +1,4 @@
-# ShipSimple 1.15 validation
+# ToughShip 1.15 validation
 
 The daily counter now shows **FedEx through the FASCnet portal and UPS**. DHL and USPS remain available internally for historical records and retained prototype features, but are hidden from this store's launch view. The original carrier list is the basis for retaining UPS while the store confirms its exact workflow.
 

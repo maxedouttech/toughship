@@ -1,4 +1,4 @@
-# ShipSimple 2.38.0 validation report
+# ToughShip 2.38.0 validation report
 
 The UI release checks passed: **2419/2419 Node tests** and **1464/1464 browser assertions**, including **1365 application assertions and 99 controlled boundary assertions** across 30 actual-application suites. Only the final passing source-bound executions are counted. Failed and superseded preparation runs are excluded.
 
@@ -18,4 +18,4 @@ Tests used synthetic memory or independently checked encrypted temporary stores,
 
 The Windows ZIP receives an independent exact-source audit. A separate extracted-package native first-launch/setup cohort and any guarded developer installation are recorded in final machine evidence; neither is added to the browser total above. This avoids circular hashes in the ZIP.
 
-Actual BCA-222/Zebra/Bixolon/drawer/scanner tests, real accounts and resale approval, a cold replacement PC, offsite retrieval, store Wi-Fi/failover, unattended startup and observed novice acceptance remain separate. Financial cold-state pruning, the rest of the all-domain lifecycle roadmap and production cluster update commissioning remain unfinished. The OpenJS signature covers the bundled runtime, not ShipSimple. This release does not complete the whole 54-item roadmap.
+Actual BCA-222/Zebra/Bixolon/drawer/scanner tests, real accounts and resale approval, a cold replacement PC, offsite retrieval, store Wi-Fi/failover, unattended startup and observed novice acceptance remain separate. Financial cold-state pruning, the rest of the all-domain lifecycle roadmap and production cluster update commissioning remain unfinished. The OpenJS signature covers the bundled runtime, not ToughShip. This release does not complete the whole 54-item roadmap.

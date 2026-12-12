@@ -1,4 +1,4 @@
-# ShipSimple 2.9.2: smaller retail barcode stickers
+# ToughShip 2.9.2: smaller retail barcode stickers
 
 Saved retail items can use **2 × 1**, **2¼ × 1¼**, **3 × 2** or **4 × 6 inch** barcode stickers on this register's Zebra ZD421. Shipping labels remain 4 × 6 inches.
 
@@ -13,7 +13,7 @@ The browser remembers the selected sticker size on that PC. Choosing a different
 
 ## Fit and printer checks
 
-The printed sticker keeps the saved barcode exactly, including leading zeros. The template supports up to 24 simple barcode characters. A small sticker may not have enough room for a long barcode; ShipSimple asks for a wider size rather than cutting off the value or making the bars too thin. A longer barcode can remain in inventory for scanning even when this label template cannot print it.
+The printed sticker keeps the saved barcode exactly, including leading zeros. The template supports up to 24 simple barcode characters. A small sticker may not have enough room for a long barcode; ToughShip asks for a wider size rather than cutting off the value or making the bars too thin. A longer barcode can remain in inventory for scanning even when this label template cannot print it.
 
 The preview identifies the selected size and shows its shape. It is approximate; the Zebra produces the barcode. A physical sample and scan are still required. Use the matching actual media and the configured 203 or 300 DPI ZPL printer. Carrier label formats retain their existing resolution requirements.
 

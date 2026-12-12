@@ -1,4 +1,4 @@
-# ShipSimple 2.42.0
+# ToughShip 2.42.0
 
 The register is organized around three jobs: find items, check the sale, and take payment. A dedicated scrolling item list keeps long sales reachable instead of confining the cart above the cash controls. Small sales keep each item's name, price and quantity controls together. Scanning and quantity changes retain the saved sale. Payment still requires a deliberate finish action.
 

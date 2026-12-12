@@ -4,11 +4,11 @@
   after compilation. Every selected file must pass Authenticode verification.
 
 .DESCRIPTION
-  The current launcher build produces ToughShip.exe and windows\ShipSimple.exe.
+  The current launcher build produces ToughShip.exe and windows\ToughShip.exe.
   Use -InstallerPath for the finished installer because Inno Setup can override its
   output folder and name. Paths supplied on the command line are relative to the
   current directory. -ListTargets lists the files without signing or verifying them.
-  For older ShipSimple builds, a single ShipSimple-Setup-*.exe under output\installer
+  For older builds, a single ShipSimple-Setup-*.exe under output\installer
   is still included with the legacy launcher by default.
 
 .EXAMPLE
@@ -18,7 +18,7 @@
 .EXAMPLE
   # Local PFX / EV code-signing certificate:
   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\release\sign-windows-release.ps1 `
-    -PfxPath C:\certs\shipsimple-codesign.pfx -PfxPassword $env:CODESIGN_PFX_PASSWORD
+    -PfxPath C:\certs\toughship-codesign.pfx -PfxPassword $env:CODESIGN_PFX_PASSWORD
 
 .EXAMPLE
   # Installed certificate in Windows Certificate Store (e.g., USB hardware token / EV cert):
@@ -64,7 +64,7 @@ if ($PSBoundParameters.ContainsKey('InstallerPath')) {
 } else {
   $root = (Get-Item -LiteralPath $SourceRoot).FullName
   $launcher = Join-Path $root 'ToughShip.exe'
-  $legacyLauncher = Join-Path $root 'windows\ShipSimple.exe'
+  $legacyLauncher = Join-Path $root 'windows\ToughShip.exe'
   if ((Test-Path -LiteralPath $launcher) -or (Test-Path -LiteralPath (Join-Path $root 'Start ToughShip.cmd'))) {
     Add-Target $launcher
     Add-Target $legacyLauncher

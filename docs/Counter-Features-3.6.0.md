@@ -1,6 +1,6 @@
-# ShipSimple Counter 3.6.0 — Add & Remove EasyPost Shipping Services on Prices & Payment
+# ToughShip Counter 3.6.0 — Add & Remove EasyPost Shipping Services on Prices & Payment
 
-ShipSimple **3.6.0** lets store owners add, hide, or remove EasyPost carrier shipping services directly from the **Prices & Payment** screen so clerks only ever see the exact shipping options the store offers.
+ToughShip **3.6.0** lets store owners add, hide, or remove EasyPost carrier shipping services directly from the **Prices & Payment** screen so clerks only ever see the exact shipping options the store offers.
 
 ## Highlights
 

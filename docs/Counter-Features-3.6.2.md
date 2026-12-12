@@ -1,4 +1,4 @@
-# ShipSimple 3.6.2 — Complete Quick Jump (`Ctrl+K` / `F2`) for Every Screen & Mode Switch
+# ToughShip 3.6.2 — Complete Quick Jump (`Ctrl+K` / `F2`) for Every Screen & Mode Switch
 
 ## Highlights
 - **Complete App Coverage (~55+ commands + dynamic DOM fallback):** Quick Jump (`Ctrl+K` or `F2`) now indexes every counter screen, 3.x feature, owner setting, and live mode switch — including **Kiosk Mode & Phone Wi-Fi QR switches**, **Customer Kiosk Tablet Screen**, **Print Counter Kiosk QR Sign**, **Full Screen vs Popups**, **Easy Mode vs Compact Mode**, **Light vs Dark Mode**, **Large Text & Bigger Buttons**, **On-Screen Number Pad**, **Notary/Shredding/Quick Services**, **5-Step End-of-Day Closing Checklist**, **Add/Remove EasyPost Shipping Services**, **Retail Items/Photos/Icons**, **Printers & Cash Drawer**, **CMRA 1583 Renewals**, **Carrier Bill Audit**, **Hold Customer Drafts**, **Scan Barcode**, **Find Anything**, **Time Clock**, and **Bookkeeper Export**.

@@ -1,6 +1,6 @@
-# ShipSimple 1.11 validation
+# ToughShip 1.11 validation
 
-This release extends the optional automatic copying connection to **DHL, FedEx, UPS and USPS**, with Windows app **1.11.0** and helper **0.6.0**. It transports visible package measurements and supported raw USD shipment estimates. ShipSimple applies its saved markup and packing calculation. Existing carrier website logins remain on the carrier websites; no carrier API account is required for this helper flow.
+This release extends the optional automatic copying connection to **DHL, FedEx, UPS and USPS**, with Windows app **1.11.0** and helper **0.6.0**. It transports visible package measurements and supported raw USD shipment estimates. ToughShip applies its saved markup and packing calculation. Existing carrier website logins remain on the carrier websites; no carrier API account is required for this helper flow.
 
 ## Completed backend checks
 

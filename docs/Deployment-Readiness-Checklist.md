@@ -5,9 +5,9 @@ Use this checklist on the Windows 11 PCs that staff will actually use. Trial tra
 ## Install and identify each register
 
 - [ ] Download the installer or portable ZIP and its matching `.sha256` file from the [official release](https://github.com/maxedouttech/toughship/releases/latest). In PowerShell, run `Get-FileHash -Algorithm SHA256 -LiteralPath '.\your-downloaded-file'` using the actual filename. Compare the complete hash with the checksum file.
-- [ ] For v1.0.2, the Windows app shows build 3.7.2. Check the [release notes](https://github.com/maxedouttech/toughship/releases/tag/v1.0.2) for the signing status of the launcher and installer. The bundled Node runtime has its own publisher signature.
-- [ ] Install under the Windows account the register will use each day. If using the ZIP, extract the whole archive, open the extracted **ShipSimple** folder, and run **ToughShip.exe**. [Windows quick start](Windows-Quick-Start.txt)
-- [ ] On the first PC, save store details, the owner PIN, employees, markup, accepted payment methods and tax settings. Sign in under a staff PIN and verify the receipt shows the correct store and employee. [Setup guide](SETUP-AND-API-KEYS.md)
+- [ ] For v1.0.3, the Windows app shows build 3.7.3. Check the [release notes](https://github.com/maxedouttech/toughship/releases/tag/v1.0.3) for the signing status of the launcher and installer. The bundled Node runtime has its own publisher signature.
+- [ ] Install under the Windows account the register will use each day. If using the ZIP, extract the whole archive and run **ToughShip.exe** inside the extracted folder. [Windows quick start](Windows-Quick-Start.txt)
+- [ ] On the first PC, save store details, the owner PIN, employees, markup, accepted payment methods and tax settings. Sign in under a staff PIN and verify the receipt shows the correct store and employee. [Setup guide](https://github.com/maxedouttech/toughship/blob/v1.0.3/docs/SETUP-AND-API-KEYS.md)
 - [ ] For more registers, install the same version on every PC and pair each one to the existing store. Check that a stock change appears at another counter and a saved sale can move between them. Count each register’s own drawer. [Shared register setup](Two-Register-Plan.md)
 
 ## Try a sale and shipment
@@ -28,4 +28,4 @@ Use this checklist on the Windows 11 PCs that staff will actually use. Trial tra
 - [ ] If the store uses automatic takeover, commission the separate backup device and test a main-PC interruption under controlled conditions. Reopen the same saved work at the surviving register. [Automatic store backup](Automatic-Store-Backup.md)
 - [ ] Use **Store settings → Staff & equipment → Software updates (OTA)** to check the running version and update availability. [Software updates](App-Updates.md)
 
-For the software checks already completed for this build, see the [v1.0.2 validation report](Validation-Report-3.7.2.md).
+For the software checks already completed for this build, see the [v1.0.3 validation report](Validation-Report-3.7.3.md).

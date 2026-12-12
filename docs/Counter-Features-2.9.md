@@ -1,10 +1,10 @@
-# ShipSimple 2.9: two counters, one store
+# ToughShip 2.9: two counters, one store
 
-Use the main Windows PC as the store hub. The second PC opens its own familiar ShipSimple shortcut. Both share items and stock, customers, mailboxes and incoming packages, shipping history, paid receipts and reports. The main PC must stay on during store hours.
+Use the main Windows PC as the store hub. The second PC opens its own familiar ToughShip shortcut. Both share items and stock, customers, mailboxes and incoming packages, shipping history, paid receipts and reports. The main PC must stay on during store hours.
 
 ## Set up once
 
-1. Install the same complete 2.9 release on both PCs. Keep the existing store on the main PC. Start the second PC with an empty ShipSimple store.
+1. Install the same complete 2.9 release on both PCs. Keep the existing store on the main PC. Start the second PC with an empty ToughShip store.
 2. Main PC: **Store settings → Two registers → Make this the main register**. Choose its store Wi-Fi or Ethernet connection, add staff names/PINs when asked, and approve Windows' private store connection.
 3. Choose **Create connection code → Save connection file for Register 2**. Save the small file to a USB drive.
 4. Second PC: choose **Second PC? Connect to your existing store** or **Register setup → Open connection file**. Open that file within five minutes. No address or long code needs to be typed.

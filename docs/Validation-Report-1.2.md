@@ -1,4 +1,4 @@
-# ShipSimple 1.2 validation — October 21, 2026
+# ToughShip 1.2 validation — October 21, 2026
 
 The Windows software is ready for owner review. Live signed-in helper acceptance, carrier-account acceptance and physical Zebra acceptance remain required before customer use. No real postage was bought, Silver payment collected or physical label printed during development.
 

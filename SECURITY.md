@@ -4,7 +4,7 @@ Email the maintainer privately at [max@maxedout.tech](mailto:max@maxedout.tech).
 
 ## How ToughShip handles store data
 
-- **On the register.** The Windows desktop app keeps its main store under `%LOCALAPPDATA%\ShipSimple`. Protected records and saved integration credentials use Windows Data Protection API (DPAPI) under the current Windows user. Network configuration, continuity state and reference data use separate folders. Use the app’s encrypted backup and restore workflow when moving store records to another PC.
+- **On the register.** The Windows desktop app keeps its main store in the current Windows account’s local application data folder. Protected records and saved integration credentials use Windows Data Protection API (DPAPI) under the current Windows user. Network configuration, continuity state and reference data use separate folders. Use the app’s encrypted backup and restore workflow when moving store records to another PC.
 - **In the browser.** The counter serves its interface locally and limits scripts and connections to its own origin. The counter checks the browser session, origin and CSRF token for protected changes. Staff permissions and owner approval apply according to the operation.
 - **On the network.** The local server can contact outside services, including GitHub for software updates, USPS for postage reference updates, and configured shipping, payment or email providers. The optional phone kiosk has a separate LAN listener that accepts walk-in submissions and shows basic store information, including the business name, city and state.
 

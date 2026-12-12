@@ -1,6 +1,6 @@
-# ShipSimple 1.9 validation
+# ToughShip 1.9 validation
 
-This release adds manual and optional automatic DHL-to-ShipSimple copying of visible package measurements. Helper 0.4.0 uses the same `activeTab`, `scripting` and exact loopback permissions as the previous helper. No credentials, contacts or payment fields are copied by the new actions.
+This release adds manual and optional automatic DHL-to-ToughShip copying of visible package measurements. Helper 0.4.0 uses the same `activeTab`, `scripting` and exact loopback permissions as the previous helper. No credentials, contacts or payment fields are copied by the new actions.
 
 ## Automated release checks
 

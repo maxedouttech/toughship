@@ -2,13 +2,13 @@
 export function websiteWorkflowStatus(value,carrier){
   if(!value||value.carrier!==carrier||typeof value.workflowId!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(value.workflowId)||!Number.isInteger(value.revision)||value.revision<1||!['review','ready_to_buy'].includes(value.phase))throw Error('In ToughShip, confirm the customer payment and open the selected carrier’s Buy & print steps.');
   const packageCount=value.packageCount,boxes=value.shipment?.packages;
-  if(!Number.isInteger(packageCount)||packageCount<1||packageCount>20||Array.isArray(boxes)&&boxes.length!==packageCount||packageCount>1&&!Array.isArray(boxes)||!value.shipment)throw Error('The paid shipment box count is unclear. Return to ShipSimple and check it.');
-  if(![null,'together','separate'].includes(value.shippingMode??null))throw Error('Check whether these boxes will be purchased together or separately in ShipSimple.');
+  if(!Number.isInteger(packageCount)||packageCount<1||packageCount>20||Array.isArray(boxes)&&boxes.length!==packageCount||packageCount>1&&!Array.isArray(boxes)||!value.shipment)throw Error('The paid shipment box count is unclear. Return to ToughShip and check it.');
+  if(![null,'together','separate'].includes(value.shippingMode??null))throw Error('Check whether these boxes will be purchased together or separately in ToughShip.');
   const purchased=value.purchasedSequenceNumbers??[];
-  if(!Array.isArray(purchased)||purchased.some(number=>!Number.isInteger(number)||number<1||number>packageCount)||new Set(purchased).size!==purchased.length)throw Error('The purchased box list is unclear. Check Buy & print in ShipSimple.');
+  if(!Array.isArray(purchased)||purchased.some(number=>!Number.isInteger(number)||number<1||number>packageCount)||new Set(purchased).size!==purchased.length)throw Error('The purchased box list is unclear. Check Buy & print in ToughShip.');
   const separate=value.shippingMode==='separate'||carrier==='usps'&&packageCount>1||purchased.length>0;
   const targets=(separate?Array.from({length:packageCount},(_,index)=>({scope:'box',packageSequenceNumber:index+1})): [{scope:'shipment'},...(packageCount>1&&value.shippingMode===null?Array.from({length:packageCount},(_,index)=>({scope:'box',packageSequenceNumber:index+1})):[])]).filter(target=>target.scope==='shipment'?purchased.length===0:!purchased.includes(target.packageSequenceNumber));
-  if(!targets.length)throw Error('All boxes are already recorded as purchased. Return to ShipSimple to print/check the labels; do not buy them again.');
+  if(!targets.length)throw Error('All boxes are already recorded as purchased. Return to ToughShip to print/check the labels; do not buy them again.');
   return {carrier,packageCount,workflowId:value.workflowId,revision:value.revision,phase:value.phase,shippingMode:value.shippingMode??null,purchasedSequenceNumbers:purchased,targets};
 }
 
@@ -69,7 +69,7 @@ export function readPurchasedConfirmation(context,fixture=null){
   const fail=error=>({error,trackingNumbers:[]});
   const {carrier,packageCount,target={scope:'shipment'}}=context||{};
   const hosts={dhl:['mydhl.express.dhl'],fedex:['www.fedex.com'],ups:['www.ups.com','wwwapps.ups.com'],usps:['cns.usps.com','cnsb.usps.com']};
-  if(!hosts[carrier]||!Number.isInteger(packageCount)||packageCount<1||packageCount>20||!['shipment','box'].includes(target.scope)||target.scope==='box'&&(!Number.isInteger(target.packageSequenceNumber)||target.packageSequenceNumber<1||target.packageSequenceNumber>packageCount))return fail('Choose the exact paid shipment and box in ShipSimple first.');
+  if(!hosts[carrier]||!Number.isInteger(packageCount)||packageCount<1||packageCount>20||!['shipment','box'].includes(target.scope)||target.scope==='box'&&(!Number.isInteger(target.packageSequenceNumber)||target.packageSequenceNumber<1||target.packageSequenceNumber>packageCount))return fail('Choose the exact paid shipment and box in ToughShip first.');
   let pageUrl;try{const url=new URL(fixture?.pageUrl||location.href);if(url.protocol!=='https:'||url.username||url.password||url.port&&url.port!=='443'||!hosts[carrier].includes(url.hostname))return fail('Use the selected carrier’s official confirmation page.');pageUrl=url.origin+url.pathname;}catch{return fail('Use the selected carrier’s official confirmation page.');}
   let blocks=[];
   if(fixture)blocks=Array.isArray(fixture.blocks)?fixture.blocks:[];
@@ -79,8 +79,8 @@ export function readPurchasedConfirmation(context,fixture=null){
     for(const el of document.querySelectorAll('h1,h2,h3,[role="heading"],p,dl,li,tr,section,article,fieldset,[data-testid*="confirmation" i],[data-testid*="tracking" i],[class*="confirmation" i],[class*="tracking" i]')){if(blocks.length>=250)break;if(!visible(el))continue;const text=(el.innerText||'').trim();if(text&&text.length<=1200)blocks.push(text);}
   }
   blocks=[...new Set(blocks.slice(0,250).filter(text=>typeof text==='string'&&text.length<=1200).map(text=>text.replace(/[®™]/g,'').trim()))];
-  if(blocks.some(text=>/\b(?:shipment|labels?|purchase)\s+(?:is\s+|was\s+|has been\s+)?(?:voided|cancelled|canceled|refunded)\b/i.test(text)))return fail('This page shows a void, cancellation or refund. Check the shipment in ShipSimple before continuing.');
-  if(!blocks.some(text=>/\b(?:shipment\s+(?:created|confirmed|confirmation)|labels?\s+(?:purchased|ready|created)|purchase\s+(?:complete|confirmed|confirmation)|payment\s+(?:successful|complete)|thank you for (?:your )?(?:purchase|shipment))\b/i.test(text)))return fail('No clear completed-purchase confirmation is visible. Use the carrier’s confirmation page, or enter tracking in ShipSimple yourself.');
+  if(blocks.some(text=>/\b(?:shipment|labels?|purchase)\s+(?:is\s+|was\s+|has been\s+)?(?:voided|cancelled|canceled|refunded)\b/i.test(text)))return fail('This page shows a void, cancellation or refund. Check the shipment in ToughShip before continuing.');
+  if(!blocks.some(text=>/\b(?:shipment\s+(?:created|confirmed|confirmation)|labels?\s+(?:purchased|ready|created)|purchase\s+(?:complete|confirmed|confirmation)|payment\s+(?:successful|complete)|thank you for (?:your )?(?:purchase|shipment))\b/i.test(text)))return fail('No clear completed-purchase confirmation is visible. Use the carrier’s confirmation page, or enter tracking in ToughShip yourself.');
   const valid=value=>carrier==='ups'?/^1Z[A-Z0-9]{16}$/.test(value):carrier==='dhl'?/^\d{10}$/.test(value):carrier==='fedex'?/^(?:\d{12}|\d{15}|\d{20}|\d{22})$/.test(value):/^(?:\d{20,22}|\d{26}|[A-Z]{2}\d{9}[A-Z]{2})$/.test(value);
   const records=[],totals=new Set();
   for(const text of blocks){
@@ -95,14 +95,14 @@ export function readPurchasedConfirmation(context,fixture=null){
       const amount=match[1].replaceAll(',','');if(Number(amount)>0&&Number(amount)<=1000000)totals.add(amount);
     }
   }
-  const unique=new Map();for(const record of records){const old=unique.get(record.value);if(!old||old.sequence===null&&record.sequence!==null)unique.set(record.value,record);else if(old.sequence!==null&&record.sequence!==null&&old.sequence!==record.sequence)return fail('A tracking number appears under different box numbers. Enter it manually in ShipSimple.');}
+  const unique=new Map();for(const record of records){const old=unique.get(record.value);if(!old||old.sequence===null&&record.sequence!==null)unique.set(record.value,record);else if(old.sequence!==null&&record.sequence!==null&&old.sequence!==record.sequence)return fail('A tracking number appears under different box numbers. Enter it manually in ToughShip.');}
   const found=[...unique.values()];
   if(target.scope==='box'){
-    if(found.length!==1)return fail('A separate-box purchase needs exactly one clearly labeled tracking number. Enter it manually in ShipSimple.');
-    if(found[0].sequence!==null&&found[0].sequence!==target.packageSequenceNumber&&!(found[0].sequence===1&&packageCount>1))return fail('The visible box number differs from the selected box. Check it in ShipSimple.');
+    if(found.length!==1)return fail('A separate-box purchase needs exactly one clearly labeled tracking number. Enter it manually in ToughShip.');
+    if(found[0].sequence!==null&&found[0].sequence!==target.packageSequenceNumber&&!(found[0].sequence===1&&packageCount>1))return fail('The visible box number differs from the selected box. Check it in ToughShip.');
   }else if(packageCount>1){
-    if(found.length!==packageCount||found.some(record=>record.sequence===null)||new Set(found.map(record=>record.sequence)).size!==packageCount||found.some(record=>record.sequence<1||record.sequence>packageCount))return fail('Every box needs its own clearly numbered tracking entry. Enter or map the tracking numbers in ShipSimple yourself.');
+    if(found.length!==packageCount||found.some(record=>record.sequence===null)||new Set(found.map(record=>record.sequence)).size!==packageCount||found.some(record=>record.sequence<1||record.sequence>packageCount))return fail('Every box needs its own clearly numbered tracking entry. Enter or map the tracking numbers in ToughShip yourself.');
     found.sort((left,right)=>left.sequence-right.sequence);
-  }else if(found.length!==1)return fail('Exactly one clearly labeled tracking number is required. Enter it manually in ShipSimple.');
-  return {pageUrl,trackingNumbers:found.map(record=>record.value),...(totals.size===1?{totalUSD:[...totals][0]}:{}),evidenceText:'Visible carrier purchase confirmation; '+found.length+' clearly labeled tracking number(s).'+(totals.size===1?' One explicitly labeled USD total.':' Final USD cost needs manual review.'),message:'Candidates sent for review. In ShipSimple, match each tracking number to its box and confirm the actual cost. This does not mark labels purchased or printed.'};
+  }else if(found.length!==1)return fail('Exactly one clearly labeled tracking number is required. Enter it manually in ToughShip.');
+  return {pageUrl,trackingNumbers:found.map(record=>record.value),...(totals.size===1?{totalUSD:[...totals][0]}:{}),evidenceText:'Visible carrier purchase confirmation; '+found.length+' clearly labeled tracking number(s).'+(totals.size===1?' One explicitly labeled USD total.':' Final USD cost needs manual review.'),message:'Candidates sent for review. In ToughShip, match each tracking number to its box and confirm the actual cost. This does not mark labels purchased or printed.'};
 }

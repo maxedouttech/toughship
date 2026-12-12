@@ -1,4 +1,4 @@
-# ShipSimple 2.12.0 validation
+# ToughShip 2.12.0 validation
 
 The final combined suite passed **1531/1531 Node tests** on the signed bundled Node v24.22.1 runtime, with test concurrency limited to four. The current release passed **58/58 browser assertions**: 38 mailbox workflows, 11 access/conflict/save cases, five empty-store cases and four missing-price setup cases. Earlier release counts are not added. All fixtures use disposable memory or protected temporary stores and allocated loopback origins.
 

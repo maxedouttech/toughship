@@ -1,4 +1,4 @@
-# ShipSimple 2.40.0
+# ToughShip 2.40.0
 
 Read the version-specific validation report before installation. Software checks, packaged-file identity and real-store account or equipment acceptance are recorded separately.
 

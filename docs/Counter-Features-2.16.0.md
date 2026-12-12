@@ -1,4 +1,4 @@
-# ShipSimple 2.16.0 — one clear theme and a named employee at the counter
+# ToughShip 2.16.0 — one clear theme and a named employee at the counter
 
 ## Sign in, switch or lock
 

@@ -1,4 +1,4 @@
-# ShipSimple 2.25.0 — clearer discounts and employee sign-in
+# ToughShip 2.25.0 — clearer discounts and employee sign-in
 
 ## Give an item a discount
 

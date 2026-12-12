@@ -1,4 +1,4 @@
-# ShipSimple 2.50.0 — Validation Report
+# ToughShip 2.50.0 — Validation Report
 
 - **Release:** `2.50.0`
 - **Build type:** Preliminary local Windows release build (native tray launcher compiled locally; code-signing & Inno Setup packaging scripts included and ready for production certificate)
@@ -6,7 +6,7 @@
 
 ## Automated Verification Summary
 - **Production-Readiness 2.50.0 Suite (`tests/production-readiness-250.test.mjs`):** 5/5 passed
-  - Native Windows tray binary (`windows/ShipSimple.exe`) compiled PE verification + `--check` smoke test, `ShipSimple.iss`, and `sign-windows-release.ps1` validation
+  - Native Windows tray binary compiled PE verification + `--check` smoke test, the installer script, and `sign-windows-release.ps1` validation
   - USB & cloud backup target discovery, dedicated entry matching, and safe retention pruning preserving protected & unrelated files
   - Shipment Hub live tracking summaries, exception filtering, and End-of-Day Carrier Handover Manifest grouping
   - Drop-Off Commission Reconciliation calculations, custom per-package payout rates, and formula-safe CSV export

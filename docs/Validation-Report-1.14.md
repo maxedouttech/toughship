@@ -1,4 +1,4 @@
-# ShipSimple 1.14 validation
+# ToughShip 1.14 validation
 
 Windows app **1.14.0** and Carrier Helper **0.9.0** add a single-carrier choice to **Enter once. Get carrier quotes.** Staff can choose **DHL** and use **Fill DHL form & get quote**, with permission limited to DHL for that trial. Choosing **All four carriers** retains the existing comparison workflow. Changing the carrier choice during work stops the previous request; it does not automatically start a different carrier.
 

@@ -1,4 +1,4 @@
-# ShipSimple 2.42.1
+# ToughShip 2.42.1
 
 ## First-time setup
 

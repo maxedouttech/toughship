@@ -1,6 +1,6 @@
-# ShipSimple 3.3.0 — Day-1 Clerk Simplicity & Easy Mode
+# ToughShip 3.3.0 — Day-1 Clerk Simplicity & Easy Mode
 
-ShipSimple **3.3.0** is designed so a brand-new employee with zero prior POS or computer experience can step up to the counter and run everyday tasks confidently on Day 1:
+ToughShip **3.3.0** is designed so a brand-new employee with zero prior POS or computer experience can step up to the counter and run everyday tasks confidently on Day 1:
 
 - **Calm Single-Bar Top Navigation (`dist/counter-shell-300.*`):** Eliminates duplicate top navigation rows and narrows the main bar to 5 plain-English everyday tabs (**Ship · Register · Drop-Offs · All Shipments · Mailboxes**) plus **Scan Barcode**, **Walk-In Line**, **How Do I…?**, and a tidy **More ▾** menu grouping specialty and owner tools with plain 1-sentence descriptions.
 - **Easy Mode Quick-Start Cards & Live Next-Step Coach (`dist/easy-mode-core.mjs`, `dist/easy-mode-ui.*`):**

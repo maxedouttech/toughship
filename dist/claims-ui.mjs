@@ -221,7 +221,7 @@ export function initClaimsUI({ api, getContext = () => ({}), announce } = {}) {
     try {
       const data = await api('/api/claims/export', undefined, 'GET');
       if (!current(scope)) return;
-      saveCsv(data.filename || 'shipsimple-carrier-claims.csv', data.csv);
+      saveCsv(data.filename || 'ToughShip-carrier-claims.csv', data.csv);
       announce?.('Exported carrier claims CSV.');
     } catch (error) {
       if (!current(scope)) return;

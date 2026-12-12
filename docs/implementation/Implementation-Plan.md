@@ -1,6 +1,6 @@
-# ShipSimple implementation plan
+# ToughShip implementation plan
 
-Baseline: [54-item deep audit](../audits/2026-11-03/ShipSimple-Deep-Audit.md), version 2.33.0, November 3, 2026. The baseline remains unchanged. [progress.json](progress.json) records implementation, acceptance and evidence separately.
+Baseline: [54-item deep audit](../audits/2026-11-03/ToughShip-Deep-Audit.md), version 2.33.0, November 3, 2026. The baseline remains unchanged. [progress.json](progress.json) records implementation, acceptance and evidence separately.
 
 Work proceeds in tested groups: checkout safety; storage and recovery; store connections; faster everyday work; owner reporting; shipping follow-through. Dependencies can move a small foundation earlier. Each group reuses the existing theme, plain labels, keyboard controls, and local/shared-store boundaries.
 

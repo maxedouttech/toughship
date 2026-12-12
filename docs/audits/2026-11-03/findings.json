@@ -928,7 +928,7 @@
       "gate": "Before replacing the register for card-paying customers",
       "existing": "Cash, optional checks, splitcash/check tenders, change, cash limits, shifts and idempotent receipts work. Card setup is a preparation checklist.",
       "impact": "The register cannot charge a card or prove processor capture/refund/settlement. A cardterminalmanualapproval cannot safely be represented as an integrated card transaction.",
-      "recommendation": "Choose an explicitlysupported payment processor/terminal first, then implement external-terminal authorisation/capture/cancel/refund with durable request IDs, uncertain-result reconciliation, split tenders and settlement reporting. Keep card entry off ShipSimple screens and use the processor-supported terminal path.",
+      "recommendation": "Choose an explicitlysupported payment processor/terminal first, then implement external-terminal authorisation/capture/cancel/refund with durable request IDs, uncertain-result reconciliation, split tenders and settlement reporting. Keep card entry off ToughShip screens and use the processor-supported terminal path.",
       "dependencies": [
         "Actual processor, terminal model and approved integration",
         "Merchant account and any required provider certification",
@@ -2256,7 +2256,7 @@
       "acceptance": [
         "A declined renewal never extends paid dates; a lost successful reply cannot charge twice.",
         "Cancellation stops future charges while preserving past receipts and agreed paid service.",
-        "No card numbers or security codes enter ShipSimple storage."
+        "No card numbers or security codes enter ToughShip storage."
       ],
       "evidence": [
         {
@@ -2384,7 +2384,7 @@
       "dependencies": [],
       "acceptance": [
         "FedEx setup distinguishes account login, resale permission, approved automation, QR returns and HAL instead of one connected checkbox.",
-        "A stored RetailShip/approved portal opens from the normal shipping and returns actions without entering credentials into ShipSimple.",
+        "A stored RetailShip/approved portal opens from the normal shipping and returns actions without entering credentials into ToughShip.",
         "Unknown or unapproved programs cannot be portrayed as live, approved FedEx automation."
       ],
       "evidence": [
@@ -3007,7 +3007,7 @@
     [
       "PostalPoint feature reference",
       "https://postalpoint.app/features",
-      "Product-idea benchmark only; it does not prove ShipSimple parity or certify either product."
+      "Product-idea benchmark only; it does not prove ToughShip parity or certify either product."
     ],
     [
       "PostalPoint FAQ",

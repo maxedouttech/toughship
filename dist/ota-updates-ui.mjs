@@ -343,7 +343,7 @@ export function initOtaUpdates({api, getContext, openManager, announce} = {}) {
       card.append(actions);
       card.append(el(
         'p',
-        'Finish any current customer payment or label print before installing. All store records in %LOCALAPPDATA%\\ShipSimple stay untouched.',
+        'Finish any current customer payment or label print before installing. Your local store records stay on this PC.',
         'ota-safety-note'
       ));
       body.append(card);

@@ -1,4 +1,4 @@
-# ShipSimple 2.40.1 verification
+# ToughShip 2.40.1 verification
 
 Verified 2026-11-04T21:42:22.774Z. The UI release checks passed. Fresh source-bound checks passed: **2901/2901 Node tests** and **2111/2111 browser assertions** across 53 suites. Browser totals are 1823 main assertions and 288 explicitly controlled assertions. No Node failures, skipped tests or cancellations are included as passing evidence.
 
@@ -72,6 +72,6 @@ Every execution proof binds the exact shipped executable source, complete test t
 
 This release does not activate cold financial storage, prune canonical sales, migrate monetary formats, backfill historical costs or raise persistence limits. The financial working projection retains its existing 64 MiB limit. Other next-release features remain isolated from this maintenance update.
 
-Application signing is not configured. The OpenJS runtime publisher signature does not sign ShipSimple. Real carrier/card accounts, physical printers/scales/scanners/drawers, store Wi-Fi/failover, publisher custody and observed novice/screen-reader acceptance remain separate. The immutable Windows ZIP audit, extracted first launch and guarded installed-data comparison are additional delivery gates reported in final delivery evidence.
+Application signing is not configured. The OpenJS runtime publisher signature does not sign ToughShip. Real carrier/card accounts, physical printers/scales/scanners/drawers, store Wi-Fi/failover, publisher custody and observed novice/screen-reader acceptance remain separate. The immutable Windows ZIP audit, extracted first launch and guarded installed-data comparison are additional delivery gates reported in final delivery evidence.
 
 See [structured verification](implementation/Software-Verification-2.40.1.json), [feature guide](Counter-Features-2.40.1.md) and [implementation plan](implementation/Implementation-Plan.md).

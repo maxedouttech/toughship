@@ -1,4 +1,4 @@
-# ShipSimple 1.8 guided website shipping — October 21, 2026
+# ToughShip 1.8 guided website shipping — October 21, 2026
 
 The existing-login workflow now has a large **Buy & print labels** entry point. Staff confirm the frozen customer charge in Silver, review the carrier form, record the purchased tracking numbers, print through the carrier's own screen, and check each physical label before finishing. Carrier-specific instructions cover DHL Express, FedEx, UPS and USPS; the helper is now 0.3.0 with unchanged browser permissions.
 

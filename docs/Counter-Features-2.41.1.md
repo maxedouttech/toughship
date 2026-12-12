@@ -1,4 +1,4 @@
-# ShipSimple 2.41.1
+# ToughShip 2.41.1
 
 This update tidies the existing screens without adding steps to a sale or changing the store's prices, tax, saved records or register equipment.
 

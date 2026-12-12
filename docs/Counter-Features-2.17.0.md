@@ -1,4 +1,4 @@
-# ShipSimple 2.17.0 — a clearer Register and checked sale handoff
+# ToughShip 2.17.0 — a clearer Register and checked sale handoff
 
 ## An easier Register
 

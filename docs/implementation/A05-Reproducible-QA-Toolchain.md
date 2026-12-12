@@ -26,7 +26,7 @@ CLI cache. The managed browser/support inventory covers 308 files. npm SRI and
 the tracked installed-file inventories are separate checks.
 
 The package and lock are developer-only under `tools/qa`. They do not add runtime
-dependencies to ShipSimple's packaged `package.json`. `node_modules` and
+dependencies to ToughShip's packaged `package.json`. `node_modules` and
 `tools/qa/.cache` are ignored. Browser download, npm cache, temporary downloads,
 CLI daemon state and dedicated browser profiles stay in the checked QA source
 checkout. The launcher uses child-process environment only, disables the CLI's
@@ -124,7 +124,7 @@ This does not add QA packages or their caches to a customer application archive.
 
 ## Signing and commissioning boundary
 
-Package integrity, file hashes and a reproducible toolchain do not sign ShipSimple.
+Package integrity, file hashes and a reproducible toolchain do not sign ToughShip.
 Node's vendor Authenticode signature covers Node; a browser vendor signature
 covers that browser. Neither signs the application or authorizes an update.
 

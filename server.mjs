@@ -24,7 +24,7 @@ function sendJson(res, status, value) {res.writeHead(status, {'Content-Type': 'a
 // Only the deliberate desktop entry point chooses Windows user defaults.
 // Library/fixture callers supply an original store or an explicit data target.
 export function desktopStorageOptions({localAppData=process.env.LOCALAPPDATA}={}){
-  if(typeof localAppData!=='string'||!localAppData.trim()||!path.isAbsolute(localAppData))throw new TypeError('Windows local application data is unavailable. Open ShipSimple with its desktop launcher.');
+  if(typeof localAppData!=='string'||!localAppData.trim()||!path.isAbsolute(localAppData))throw new TypeError('Windows local application data is unavailable. Open ToughShip with its desktop launcher.');
   const root=path.resolve(localAppData),directory=path.join(root,'ShipSimple'),networkDirectory=path.join(root,'ShipSimple-Network'),continuityDirectory=path.join(root,'ShipSimple-Continuity'),postageReferenceDirectory=path.join(root,'ShipSimple-Reference'),localAddressDirectory=path.join(root,'ShipSimple-Address-Data');
   for(const target of [directory,networkDirectory,continuityDirectory,postageReferenceDirectory,localAddressDirectory])assertTestStoragePath(target);
   return {storeOptions:{directory},networkOptions:{directory:networkDirectory},continuityOptions:{directory:continuityDirectory},apiOptions:{postageReferenceDirectory,localAddressDirectory}};
@@ -44,7 +44,7 @@ export async function createAppServer({store,security,apiHandler,publicDir=defau
   }
   if(continuityOptions&&Object.hasOwn(continuityOptions,'directory')&&(typeof continuityOptions.directory!=='string'||!continuityOptions.directory.trim()))throw new TypeError('Continuity needs its explicit original directory.');
   if(originalDirectory){const parent=path.dirname(originalDirectory),base=path.basename(originalDirectory);apiOptions={postageReferenceDirectory:path.join(parent,base+'-Reference'),localAddressDirectory:path.join(parent,base+'-Address-Data'),...apiOptions};for(const target of [apiOptions.postageReferenceDirectory,apiOptions.localAddressDirectory])if(target!==undefined&&target!==null)assertTestStoragePath(target);}
-  const checkRelease=(req,url)=>{if(!enforceRelease||!mutation(req.method))return;assertReleaseToken(req.headers['x-shipsimple-browser-release'],releaseIdentity);if(url.pathname.startsWith('/api/helper/')&&req.headers['x-shipsimple-helper-protocol']!==undefined&&req.headers['x-shipsimple-helper-protocol']!=='1')throw new SecurityError(409,'Update the ShipSimple browser helper before using it again.','RELEASE_HELPER_MISMATCH');};
+  const checkRelease=(req,url)=>{if(!enforceRelease||!mutation(req.method))return;assertReleaseToken(req.headers['x-shipsimple-browser-release'],releaseIdentity);if(url.pathname.startsWith('/api/helper/')&&req.headers['x-shipsimple-helper-protocol']!==undefined&&req.headers['x-shipsimple-helper-protocol']!=='1')throw new SecurityError(409,'Update the ToughShip browser helper before using it again.','RELEASE_HELPER_MISMATCH');};
   const continuityModule=!customApi||continuityRuntime?await import('./lib/continuity-runtime.mjs'):null;
   const continuityDirectory=continuityOptions?.directory||(originalDirectory?path.join(path.dirname(originalDirectory),path.basename(originalDirectory)+'-Continuity'):undefined);
   if(continuityDirectory)assertTestStoragePath(continuityDirectory);
@@ -113,7 +113,7 @@ export async function createAppServer({store,security,apiHandler,publicDir=defau
     res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',policy);res.setHeader('X-Frame-Options','DENY');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=()');
     try{
       const address=req.socket.localAddress;
-      if(!['127.0.0.1','::ffff:127.0.0.1'].includes(address)||req.headers.host!==`127.0.0.1:${req.socket.localPort}`)throw new SecurityError(403,'ShipSimple is available only on this computer.','host_rejected');
+      if(!['127.0.0.1','::ffff:127.0.0.1'].includes(address)||req.headers.host!==`127.0.0.1:${req.socket.localPort}`)throw new SecurityError(403,'ToughShip is available only on this computer.','host_rejected');
       if(!req.url?.startsWith('/')||req.url.startsWith('//'))throw new SecurityError(400,'Invalid request.','invalid_request');
       const url=new URL(req.url,`http://${req.headers.host}`);
       if(url.pathname==='/api/health'&&req.method==='GET')return sendJson(res,200,{app:'shipsimple',protocol:2,version:APP_VERSION,status:'ok',release:releaseIdentity});
@@ -144,7 +144,7 @@ export async function createAppServer({store,security,apiHandler,publicDir=defau
     }catch(error){
       if(res.headersSent)return res.end();
       const safe=['ContinuityError','StoreNetworkError','StationPrintError'].includes(error?.name)||error instanceof SecurityError||(Number.isInteger(error.status)&&error.status>=400&&error.status<500);
-      sendJson(res,safe?error.status||503:500,{error:safe?error.message:'ShipSimple could not complete this request. Please try again.',code:safe?error.code||'request_rejected':'internal_error'});
+      sendJson(res,safe?error.status||503:500,{error:safe?error.message:'ToughShip could not complete this request. Please try again.',code:safe?error.code||'request_rejected':'internal_error'});
     }
   });
   server.requestTimeout=120000;server.headersTimeout=15000;server.keepAliveTimeout=5000;server.maxHeadersCount=50;
@@ -177,12 +177,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     process.once('SIGINT', () => void shutdownDesktop());
     process.once('SIGTERM', () => void shutdownDesktop());
     server.on('error', error => {
-      const message = error.code === 'EADDRINUSE' ? `ShipSimple port ${port} is already in use. Close the other service and try again.` : 'ShipSimple could not start. Please use the desktop launcher.';
+      const message = error.code === 'EADDRINUSE' ? `ToughShip port ${port} is already in use. Close the other service and try again.` : 'ToughShip could not start. Please use the desktop launcher.';
       if (process.send) process.send({type: 'shipsimple-start-error', message});
       else console.error(message);
       process.exitCode = 1;
     });
-    server.listen(port, '127.0.0.1', () => console.log(`ShipSimple is ready at http://127.0.0.1:${port}`));
+    server.listen(port, '127.0.0.1', () => console.log(`ToughShip is ready at http://127.0.0.1:${port}`));
   } catch (error) {
     if (process.send) process.send({type: 'shipsimple-start-error', message: error.message});
     else console.error(error.message);

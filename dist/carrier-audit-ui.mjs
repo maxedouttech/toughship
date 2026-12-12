@@ -275,7 +275,7 @@ export function initCarrierAuditUI({api, getContext, openManager, announce} = {}
 
   csvBtn.addEventListener('click', () => {
     if (!canOutput() || !lastResult.csv) return;
-    saveCsv(lastResult.filename || 'shipsimple-carrier-audit.csv', lastResult.csv);
+    saveCsv(lastResult.filename || 'ToughShip-carrier-audit.csv', lastResult.csv);
   });
 
   return {

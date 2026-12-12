@@ -1,6 +1,6 @@
 # Counter walkthrough and refactor verification
 
-December 9, 2026 · ToughShip / ShipSimple · internal version 3.7.0 · local branch `refactor/counter-maintainability`
+December 9, 2026 · ToughShip · internal version 3.7.0 · local branch `refactor/counter-maintainability`
 
 This follows the [codebase review](Codebase-Review-3.7.0.md). The walkthrough started at `d8ea9a1`. It used the actual counter in Chrome, disposable Windows storage and up to three register processes on one PC. The payment processors, label purchases and physical devices were simulated or disconnected. Neither the installed store nor the existing demo was upgraded.
 

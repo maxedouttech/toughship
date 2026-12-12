@@ -4,7 +4,7 @@ Attribution: GeoNames, https://www.geonames.org/
 License: Creative Commons Attribution 4.0 International
 https://creativecommons.org/licenses/by/4.0/
 
-ShipSimple adapts the US and full Canadian postal-code tables into compact,
+ToughShip adapts the US and full Canadian postal-code tables into compact,
 sorted city/state lookup files. The manifest identifies the exact source
 archives, download date and SHA-256 values. Coordinates are not included.
 

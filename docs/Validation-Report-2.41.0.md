@@ -1,4 +1,4 @@
-# ShipSimple 2.41.0 verification
+# ToughShip 2.41.0 verification
 
 Status: SOFTWARE PASSED on source `8d4c32dd7275bfd2444631f5afbb1dee94e627ae`. This is software evidence; distribution acceptance is recorded separately in release provenance.
 

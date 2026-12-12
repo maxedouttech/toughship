@@ -1,4 +1,4 @@
-# ShipSimple 2.27.0 validation
+# ToughShip 2.27.0 validation
 
 The UI release checks passed: **1994/1994 Node tests** and **686/686 browser assertions**, with zero failures or skipped Node tests. Separately, **32/32 backup component checks** and **68/68 multi-process HTTP/TLS continuity checks** passed. Diagnostic failure reproductions and repeated runs are excluded from these totals.
 

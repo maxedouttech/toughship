@@ -1,13 +1,13 @@
-# ShipSimple 3.5.0 Validation Report
+# ToughShip 3.5.0 Validation Report
 
 ## Automated Test Verification
 - **Full 3.x + UI + Security + Register Suite (`81/81` passed, `0` failures):**
-  - `tests/shipsimple-350.test.mjs` (3/3 — 5-step closing checklist evaluation, Repeat Shipment cloning with tracking/payment stripping, held draft naming, balanced/offline/print-safe CSS & Monitor 2 hazmat/terms markup)
+  - `tests/toughship-350.test.mjs` (3/3 — 5-step closing checklist evaluation, Repeat Shipment cloning with tracking/payment stripping, held draft naming, balanced/offline/print-safe CSS & Monitor 2 hazmat/terms markup)
   - `tests/catalog-visuals.test.mjs`
-  - `tests/shipsimple-330.test.mjs`
-  - `tests/shipsimple-320.test.mjs`
-  - `tests/shipsimple-310.test.mjs`
-  - `tests/shipsimple-300.test.mjs`
+  - `tests/toughship-330.test.mjs`
+  - `tests/toughship-320.test.mjs`
+  - `tests/toughship-310.test.mjs`
+  - `tests/toughship-300.test.mjs`
   - `tests/print-and-icons-254.test.mjs`
   - `tests/ui-design-pass.test.mjs`
   - `tests/security.test.mjs`

@@ -1,16 +1,16 @@
 # Stripe Terminal practice register
 
-Use **Start ShipSimple Stripe Demo.cmd** in the separate demo folder. The launcher opens that profile’s local counter. The practice register uses a simulated reader and synthetic sales. It needs no card, reader or Stripe key.
+Use **Start ToughShip Stripe Demo.cmd** in the separate demo folder. The launcher opens that profile’s local counter. The practice register uses a simulated reader and synthetic sales. It needs no card, reader or Stripe key.
 
 ## Prepare a demo
 
 For a new demo, follow the [Windows release workflow](../release/README.md) and supply both `-InstallRoot` and `-IncludeDemo`. This creates a separate `Test Profile <version>` folder. Keep an existing demo at its original path so it can reopen its saved records.
 
-To add sample data to a fresh demo, run these commands **from its Test Profile folder** in PowerShell. Then open **Start ShipSimple Stripe Demo.cmd**.
+To add sample data to a fresh demo, run these commands **from its Test Profile folder** in PowerShell. Then open **Start ToughShip Stripe Demo.cmd**.
 
 ```powershell
-.\ShipSimple\runtime\node.exe launch-test.mjs --server-only
-.\ShipSimple\runtime\node.exe seed-demo-profile.mjs
+.\ToughShip\runtime\node.exe launch-test.mjs --server-only
+.\ToughShip\runtime\node.exe seed-demo-profile.mjs
 ```
 
 For the provided sample store, sign in as **Jamie Demo** with employee PIN **246810**. Its demo owner PIN is **482691**.

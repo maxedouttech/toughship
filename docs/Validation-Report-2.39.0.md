@@ -1,4 +1,4 @@
-# ShipSimple 2.39.0 verification
+# ToughShip 2.39.0 verification
 
 Verified 2026-11-04T13:23:28.329Z. The unchanged 54-item baseline remains separate from implementation and live acceptance.
 

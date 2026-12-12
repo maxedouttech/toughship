@@ -1,8 +1,8 @@
-# ShipSimple 2.23.0 — your store, postage and package care
+# ToughShip 2.23.0 — your store, postage and package care
 
 ## A familiar counter
 
-ShipSimple uses the company name and receipt logo already saved in the store. They appear on the PIN screen and counter header. An owner can choose a shared accent and an optional short welcome in **Store settings → Company name, logo & store colors**. Company details and receipt art still have one saved source. Screen size and dark mode remain preferences on each PC. The main task buttons have equal sizing and form readable rows on narrower screens.
+ToughShip uses the company name and receipt logo already saved in the store. They appear on the PIN screen and counter header. An owner can choose a shared accent and an optional short welcome in **Store settings → Company name, logo & store colors**. Company details and receipt art still have one saved source. Screen size and dark mode remain preferences on each PC. The main task buttons have equal sizing and form readable rows on narrower screens.
 
 ## Postage prices
 
@@ -10,7 +10,7 @@ ShipSimple uses the company name and receipt logo already saved in the store. Th
 
 The bundled reference is USPS **Notice 123, effective October 4, 2026**. The Windows app checks the fixed official page in the background when its saved guide is more than a day old, retains its old copy if the page cannot be verified, and holds a future edition until its effective store date. A visible warning identifies an old or failed check. A page-layout change requires review; prices are never inferred from an unrecognized table. FedEx, UPS and DHL prices still require the actual package/account quote.
 
-Source: [USPS Notice 123](https://pe.usps.com/text/dmm300/Notice123.htm). PostalPoint's [published home-screen guide](https://docs.postalpoint.app/screens/home/) was used only to understand the requested retail-reference feature; ShipSimple implementation and art are original.
+Source: [USPS Notice 123](https://pe.usps.com/text/dmm300/Notice123.htm). PostalPoint's [published home-screen guide](https://docs.postalpoint.app/screens/home/) was used only to understand the requested retail-reference feature; ToughShip implementation and art are original.
 
 ## Contents and customs
 
@@ -26,7 +26,7 @@ In **Items and stock**, choose a saved product and **Print price tag**. Choose t
 
 ## Reprint and cancel unused postage
 
-Open the saved shipment to choose only the original boxes needing replacement labels. Review the Windows queue and confirm the copies belong to those same boxes. ShipSimple reuses saved original label data and tracking; it does not purchase again. The original register and its own tested Zebra remain required. Repeated requests with the same exact request identity do not spool more copies. Labels already recorded as handed over cannot be reprinted through this tool.
+Open the saved shipment to choose only the original boxes needing replacement labels. Review the Windows queue and confirm the copies belong to those same boxes. ToughShip reuses saved original label data and tracking; it does not purchase again. The original register and its own tested Zebra remain required. Repeated requests with the same exact request identity do not spool more copies. Labels already recorded as handed over cannot be reprinted through this tool.
 
 Unused-postage cancellation requires owner access, a reason, all original boxes unused and still in the store, old printed labels removed, and the original account checked. EasyPost additionally requires fresh verified pre-transit status for every tracked box, even if optional tracking updates are off. Unknown tracking is not eligibility. Website labels must be cancelled in the account that created them. Automatic refunds for untracked USPS letter/flat postage are not supported. No request automatically refunds a customer, restocks goods, or promises carrier credit. Pending and unknown outcomes stay pending and do not automatically resubmit.
 

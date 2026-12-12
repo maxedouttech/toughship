@@ -41,12 +41,12 @@ foreach($alias in $policy.aliases.PSObject.Properties){Add-Production $alias.Nam
 $runtimePath=Join-Path $projectDirectory 'runtime\node.exe'
 $signature=Get-AuthenticodeSignature -LiteralPath $runtimePath
 if($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch [regex]::Escape($ExpectedRuntimePublisher)){throw 'Runtime signature or publisher verification failed'}
-$archiveName='ShipSimple-Windows-'+$releaseVersion+'.zip'
+$archiveName='ToughShip-Windows-'+$releaseVersion+'.zip'
 $archivePath=Join-Path $outputDirectory $archiveName
 if((Test-Path -LiteralPath $archivePath) -or (Test-Path -LiteralPath ($archivePath+'.sha256'))){throw 'Keep existing release artifacts; choose a new output directory'}
 if($PlanOnly){[ordered]@{planOnly=$true;version=$releaseVersion;productionFiles=$entries.Count;archive=$archivePath;applicationSigned=$false;runtimeSignature=$signature.Status.ToString();runtimeSignatureDoesNotSignApplication=$true;productionPolicySha256=(Get-FileHash -LiteralPath $policyPath -Algorithm SHA256).Hash.ToLowerInvariant()}|ConvertTo-Json;return}
 $stagingDirectory=Join-Path $outputDirectory ('windows-package-'+[Guid]::NewGuid().ToString('N'))
-$packageDirectory=Join-Path $stagingDirectory 'ShipSimple'
+$packageDirectory=Join-Path $stagingDirectory 'ToughShip'
 New-Item -ItemType Directory -Path $packageDirectory -Force | Out-Null
 foreach($relative in $entries.Keys){$target=Join-Path $packageDirectory $relative;if(-not (Test-ReleaseWithin $target $packageDirectory)){throw 'Production copy escaped staging'};$parent=Split-Path -Parent $target;if(-not (Test-Path -LiteralPath $parent)){New-Item -ItemType Directory -Path $parent -Force|Out-Null};Copy-Item -LiteralPath $entries[$relative] -Destination $target}
 # Normalize copied batch files only; source files remain unchanged.

@@ -1,4 +1,4 @@
-# ShipSimple 2.25.3 — mailbox status at a glance
+# ToughShip 2.25.3 — mailbox status at a glance
 
 Open Mailboxes to see the saved mailbox wall. Each mailbox uses a clear color with a written status:
 

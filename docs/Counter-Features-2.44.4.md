@@ -1,4 +1,4 @@
-# ShipSimple 2.44.4 Windows preview
+# ToughShip 2.44.4 Windows preview
 
 In **Mailbox renewals & forwarding → Forwarding**, use **Search saved requests** to find an older request by name, mailbox, or tracking number. Use **Request status** to narrow the results or **Next page** to browse. Choose **Open request** to view the saved addresses and packages. **Back to forwarding** keeps your search in place.
 

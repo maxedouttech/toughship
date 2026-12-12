@@ -1,4 +1,4 @@
-# ShipSimple 2.39.0 — simpler daily work and safer history
+# ToughShip 2.39.0 — simpler daily work and safer history
 
 This guide describes version 2.39.0. The validation report records whether its combined release gates have passed.
 

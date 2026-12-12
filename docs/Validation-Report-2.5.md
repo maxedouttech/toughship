@@ -1,4 +1,4 @@
-# ShipSimple 2.5.0 validation
+# ToughShip 2.5.0 validation
 
 The final combined suite passed **1214/1214 Node tests** with the signed bundled Node v24.22.1 runtime. The current release also passed **106/106 browser assertions** against the actual main app using isolated local test stores, synthetic carrier responses and synthetic printers. Of those assertions, 104 exercised the main interface and two deliberately injected a client staff-lock event to verify immediate removal of private entry or cash details. Lost HTTP replies were deliberately injected in the recovery checks. No real postage, payment, email or physical printing was performed.
 

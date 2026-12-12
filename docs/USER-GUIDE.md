@@ -1,6 +1,6 @@
 # ToughShip Counter operator guide
 
-**Windows v1.0.2 · build 3.7.2.** The screenshots show ToughShip running a separate Maple & Main training store with sample customer and sales records. Your store name, equipment, permissions and shipping services may differ. [View this guide on GitHub](https://github.com/maxedouttech/toughship/blob/main/docs/USER-GUIDE.md). For the first installation or a new register, start with the [Windows quick start](Windows-Quick-Start.txt) and [owner setup guide](SETUP-AND-API-KEYS.md).
+**Windows v1.0.3 · build 3.7.3.** The screenshots show ToughShip running a separate Maple & Main training store with sample customer and sales records. Your store name, equipment, permissions and shipping services may differ. [View this guide on GitHub](https://github.com/maxedouttech/toughship/blob/main/docs/USER-GUIDE.md). For the first installation or a new register, start with the [Windows quick start](Windows-Quick-Start.txt) and [owner setup guide](SETUP-AND-API-KEYS.md).
 
 [Ship a package](#ship-a-package) · [Ring up a sale](#ring-up-a-sale) · [Switch registers or reprint](#switch-registers-or-reprint) · [Take a return](#take-a-return) · [Mailboxes and pickups](#mailboxes-and-pickups) · [Close the day](#close-the-day)
 

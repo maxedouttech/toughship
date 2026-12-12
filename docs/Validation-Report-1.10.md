@@ -1,6 +1,6 @@
-# ShipSimple 1.10 validation
+# ToughShip 1.10 validation
 
-This release adds an explicit optional automatic DHL price connection in helper **0.5.0** with local app **1.10.0**. It reads supported visible MyDHL shipment estimates and proof, transports raw USD carrier cost, and uses ShipSimple's saved markup/packing calculation. The existing box-only and manually reviewed helper flows remain available. Browser permissions are unchanged.
+This release adds an explicit optional automatic DHL price connection in helper **0.5.0** with local app **1.10.0**. It reads supported visible MyDHL shipment estimates and proof, transports raw USD carrier cost, and uses ToughShip's saved markup/packing calculation. The existing box-only and manually reviewed helper flows remain available. Browser permissions are unchanged.
 
 ## Completed source checks
 
@@ -15,7 +15,7 @@ The Windows archive is independently checked against the source allowlist, every
 
 Windows app **1.10.0** was installed, with matching health/session version responses, an updated desktop shortcut and helper **0.5.0** reloaded from its existing folder. Installed files were compared with the audited release. Saved data and the manager lock remained intact.
 
-On the real English MyDHL Quick Quote page in Chrome, a fresh ordinary-box quote from Hilmar **95324** to Omaha **68134**, with **2.2 lb**, **10.08 × 5.55 × 5.47 inches**, **$50 goods value** and no shipment protection, displayed a **$104.73** whole-shipment estimate. With the separate automatic-price checkbox enabled and popup closed, ShipSimple copied the raw **$104.73**, showed **$20.95** markup at the saved **20%** rate, and showed **$125.68** customer estimate. Selecting that quote in ShipSimple produced the same normal customer total. The separate **$146.81 Transportation Charges** figure was not used or added.
+On the real English MyDHL Quick Quote page in Chrome, a fresh ordinary-box quote from Hilmar **95324** to Omaha **68134**, with **2.2 lb**, **10.08 × 5.55 × 5.47 inches**, **$50 goods value** and no shipment protection, displayed a **$104.73** whole-shipment estimate. With the separate automatic-price checkbox enabled and popup closed, ToughShip copied the raw **$104.73**, showed **$20.95** markup at the saved **20%** rate, and showed **$125.68** customer estimate. Selecting that quote in ToughShip produced the same normal customer total. The separate **$146.81 Transportation Charges** figure was not used or added.
 
 This was the guest Quick Quote layout, not a signed-in business-account price-parity check. It did not buy a label, collect payment in Silver, save a completed shipment or print anything. Earlier background-tab attempts produced empty DHL results; a fresh quote submitted in the foreground returned the result used for this acceptance.
 

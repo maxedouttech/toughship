@@ -1,6 +1,6 @@
 # S06 saved tracking: scoped software acceptance
 
-ShipSimple now keeps explicit original-account tracking checks with each original shipment and provides **Shipment history → Tracking to review**. Opening either view reads saved local data only. Staff choose **Check carrier now** when they want one new check. Counter staff do not need owner access for this task.
+ToughShip now keeps explicit original-account tracking checks with each original shipment and provides **Shipment history → Tracking to review**. Opening either view reads saved local data only. Staff choose **Check carrier now** when they want one new check. Counter staff do not need owner access for this task.
 
 Each saved check matches the original carrier connection, environment, order/shipment and every original box/tracker. Carrier-reported issues, lookup failures and timestamp conflicts remain distinct. A status such as “On the way” now also explains a reported address correction, hold or delay. Staff may mark a specific issue reviewed or add a short note; that never clears the carrier exception, marks custody or pickup, changes customer money, cancels postage, or starts printing. A newly recurring issue does not inherit an earlier acknowledgement.
 

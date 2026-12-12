@@ -1,4 +1,4 @@
-# ShipSimple 2.40.0 verification
+# ToughShip 2.40.0 verification
 
 Verified 2026-11-04T17:52:00.070Z. The UI release checks passed: 2823/2823 Node tests and 2010/2010 browser assertions across 50 newly executed suites. No Node tests failed, skipped or were cancelled. Browser totals are 1767 main and 243 explicitly controlled assertions.
 
@@ -71,7 +71,7 @@ The first complete privacy/custody Node checkpoint passed 2,818 of 2,822 checks.
 
 Earlier incomplete checkpoints are preserved and are not used as passing release evidence. The QA executor mismatch was corrected without relaxing the exact bundled-runtime requirement. A quick-shipping numeric barcode plus Enter was reproduced as an unintended synthetic cash/purchase action and fixed: text-field Enter no longer submits payment, while activating the focused payment button with Enter remains supported. The original lock-recovery path has 28 assertions and a separate genuine keyboard-payment path has 19. A shipping PIN-resume dead end was fixed without bypassing rate, ownership or payment checks. The shipping cleanup/preservation evidence is explicit, and native-dialog continuations must finish before walkthrough counts are collected.
 
-No v4 cold-financial activation, pruning, canonical financial-format migration, historical cost backfill or persistence-budget increase is claimed. The current financial working projection still has its existing 64 MiB budget. Longer-term source/index and accounting work remains isolated from this release. Application signing is not configured; the OpenJS runtime signature does not sign ShipSimple.
+No v4 cold-financial activation, pruning, canonical financial-format migration, historical cost backfill or persistence-budget increase is claimed. The current financial working projection still has its existing 64 MiB budget. Longer-term source/index and accounting work remains isolated from this release. Application signing is not configured; the OpenJS runtime signature does not sign ToughShip.
 
 No real store is used for automated fixtures. Live carrier/card accounts, physical equipment, store Wi-Fi/failover, publisher custody and observed novice/screen-reader acceptance remain separate. The final immutable Windows ZIP audit, extracted first launch and guarded installed-data comparison are additional delivery gates reported in final package evidence.
 

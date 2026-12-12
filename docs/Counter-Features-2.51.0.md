@@ -1,10 +1,10 @@
-# ShipSimple 2.51.0 — Counter Features Guide
+# ToughShip 2.51.0 — Counter Features Guide
 
-ShipSimple 2.51.0 introduces four retail power tools designed for high-speed daily pack-and-ship counter operations.
+ToughShip 2.51.0 introduces four retail power tools designed for high-speed daily pack-and-ship counter operations.
 
 ## 1. Carrier Claims Manager (Encrypted Damage & Loss Tracker)
 - **Access:** **All tools → Shipping & returns → Carrier claims**, **Shipment Hub → Inspector → File carrier claim**, or `Alt+5` / `Ctrl+K`.
-- **Encrypted at Rest:** Stored in `claims/state.protected.json` using ShipSimple’s Windows DPAPI cipher and atomic writes.
+- **Encrypted at Rest:** Stored in `claims/state.protected.json` using ToughShip’s Windows DPAPI cipher and atomic writes.
 - **Carrier Deadline Protection:** Automatically computes carrier filing deadlines based on carrier & claim type (UPS 60d, FedEx 60d damaged / 270d lost, USPS 60d, DHL 30d) and highlights draft claims due within 7 days.
 - **Financial & Audit Tracking:** Tracks Claim Code (`CLM-YYYYMMDD-001`), Carrier Claim #, Claimed Amount, Carrier Payout Received, Customer Reimbursed, full timestamped activity notes, and formula-safe CSV export (`GET /api/claims/export`).
 

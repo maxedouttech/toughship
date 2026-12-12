@@ -29,7 +29,7 @@ test('scoped vendor license names are allowed while unsafe Windows paths are rej
 test('the publisher signs only an approved matching Windows archive and separate public trust verifies its large runtime', {skip:process.platform!=='win32'},async t=>{
   const root=await mkdtemp(path.join(tmpdir(),'shipsimple-release-signing-'));
   t.after(async()=>{assert.equal(path.dirname(path.resolve(root)),path.resolve(tmpdir()));assert.match(path.basename(root),/^shipsimple-release-signing-/);await rm(root,{recursive:true,force:true});});
-  const extractedDirectory=path.join(root,'ShipSimple'),runtime=path.join(extractedDirectory,'runtime','node.exe');
+  const extractedDirectory=path.join(root,'ToughShip'),runtime=path.join(extractedDirectory,'runtime','node.exe');
   await releaseFixture(extractedDirectory);
   await mkdir(path.dirname(runtime));
   await writeFile(runtime,'SYNTHETIC runtime bytes');

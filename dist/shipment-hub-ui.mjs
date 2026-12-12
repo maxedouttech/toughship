@@ -351,7 +351,7 @@ export function initShipmentHubUI({
     const url = '/api/operations/shipment-hub/export?' + params.toString();
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'shipsimple-shipment-hub.csv';
+    a.download = 'ToughShip-shipment-hub.csv';
     document.body.append(a);
     a.click();
     a.remove();

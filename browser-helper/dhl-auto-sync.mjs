@@ -46,7 +46,7 @@ export function createDhlAutoSync({requestAt,chromeApi=globalThis.chrome,now=Dat
     if(!isActive(binding))return;
     const result=await requestAt(binding.counterTabId,base+'capture',payload);
     if(!isActive(binding))return;
-    if(!validLease(result,binding))throw Error('Automatic filling was stopped by ShipSimple.');
+    if(!validLease(result,binding))throw Error('Automatic filling was stopped by ToughShip.');
     if(result.accepted!==false)binding.quoteReceipt=quote?{draftId:binding.draftId,sequence:message.sequence,packageCount:message.packages.length}:null;
   };
   chromeApi.runtime.onConnect.addListener(port=>{
@@ -76,21 +76,21 @@ export function createDhlAutoSync({requestAt,chromeApi=globalThis.chrome,now=Dat
       if(attempt.cancelled)throw Error('Automatic filling was stopped before the new connection started.');
       const localId=await counterTab();attempt.counterTabId=localId;
       const state=await requestAt(localId,base+'status');
-      if(typeof state?.draftId!=='string'||!state.draftId)throw Error('Open or refresh ShipSimple first, then turn automatic filling on again.');
-      if(includeRates&&(!Number.isInteger(state.protocolVersion)||state.protocolVersion<2||!Array.isArray(state.connections)))throw Error('Update the local ShipSimple app before using automatic carrier prices together.');
-      if(includeRates&&state.comparisonReady!==true)throw Error('Reload the ShipSimple counter tab before comparing carriers together.');
+      if(typeof state?.draftId!=='string'||!state.draftId)throw Error('Open or refresh ToughShip first, then turn automatic filling on again.');
+      if(includeRates&&(!Number.isInteger(state.protocolVersion)||state.protocolVersion<2||!Array.isArray(state.connections)))throw Error('Update the local ToughShip app before using automatic carrier prices together.');
+      if(includeRates&&state.comparisonReady!==true)throw Error('Reload the ToughShip counter tab before comparing carriers together.');
       // Readiness must be confirmed before retiring any existing box writer.
       if(previous)await stop(previous);
-      // Price comparison treats ShipSimple's boxes as the common shipment. Stop
+      // Price comparison treats ToughShip's boxes as the common shipment. Stop
       // any legacy box-only writer before connecting independent quote readers.
       if(includeRates)for(const legacy of [...active.values()])if(!legacy.includeRates)await stop(legacy);
       if(attempt.cancelled)throw Error('Automatic filling was stopped before the new connection started.');
       const started=await requestAt(localId,base+'start',{draftId:state.draftId,...(carrier!=='dhl'?{carrier}:{}),...(includeRates?{includeRates:true,comparison:true}:{})}),lease=Array.isArray(started?.connections)?started.connections.find(item=>item.carrier===carrier)?.lease:started?.lease;
-      if(!lease||typeof lease.id!=='string'||lease.draftId!==state.draftId||lease.carrier!==carrier||!Number.isFinite(lease.expiresAt)||lease.expiresAt<=now())throw Error('ShipSimple could not start automatic filling.');
+      if(!lease||typeof lease.id!=='string'||lease.draftId!==state.draftId||lease.carrier!==carrier||!Number.isFinite(lease.expiresAt)||lease.expiresAt<=now())throw Error('ToughShip could not start automatic filling.');
       const sourceUrl=new URL(tab.url);
       binding={carrier,tabId:tab.id,counterTabId:localId,leaseId:lease.id,draftId:state.draftId,expiresAt:lease.expiresAt,documentId:null,sequence:0,queue:Promise.resolve(),port:null,includeRates,comparison:includeRates,source:sourceUrl.origin+sourceUrl.pathname};
-      if(includeRates&&started.comparisonReady!==true)throw Error('Reload the ShipSimple counter tab before comparing carriers together.');
-      if(includeRates&&(lease.includeRates!==true||!validLease(started,binding)))throw Error('Update the local ShipSimple app before using automatic carrier prices together.');
+      if(includeRates&&started.comparisonReady!==true)throw Error('Reload the ToughShip counter tab before comparing carriers together.');
+      if(includeRates&&(lease.includeRates!==true||!validLease(started,binding)))throw Error('Update the local ToughShip app before using automatic carrier prices together.');
       if(attempt.cancelled)throw Error('The carrier tab changed while starting. Turn automatic filling on again on the package form.');
       active.set(carrier,binding);
         const [checked]=await chromeApi.scripting.executeScript({target:{tabId:tab.id},world:'ISOLATED',func:carrier==='dhl'?readDhlPackageDetails:readCarrierQuoteDetails,...(carrier==='dhl'?(includeRates?{args:[{mode:'install'}]}:{}):{args:[{mode:'packages'}]})});
@@ -101,9 +101,9 @@ export function createDhlAutoSync({requestAt,chromeApi=globalThis.chrome,now=Dat
         binding.documentId=checked.documentId;
         const [result]=await chromeApi.scripting.executeScript({target:{tabId:tab.id,documentIds:[binding.documentId]},world:'ISOLATED',func:carrier==='dhl'?(includeRates?readDhlQuoteDetails:readDhlPackageDetails):readCarrierQuoteDetails,args:[{mode:'watch',leaseId:binding.leaseId,draftId:binding.draftId,expiresAt:binding.expiresAt,...(carrier!=='dhl'?{includeRates}:{})}]});
         if(!isActive(binding)||!result?.result?.watching)throw Error(result?.result?.error||'Automatic filling did not start. Keep the carrier quote form visible and try again.');
-        return {ok:true,autoStatus:statusFor(tab),message:includeRates?'Automatic '+name+' price comparison is on for this tab and current customer, for up to 10 minutes. Other connected carriers keep working. Keep a fresh quote for every box visible. ShipSimple compares matching shipment totals with your saved markup; incomplete pages wait.':'Automatic box copying is on for this '+name+' tab and current customer, for up to 10 minutes. Check the measurements in ShipSimple.'};
+        return {ok:true,autoStatus:statusFor(tab),message:includeRates?'Automatic '+name+' price comparison is on for this tab and current customer, for up to 10 minutes. Other connected carriers keep working. Keep a fresh quote for every box visible. ToughShip compares matching shipment totals with your saved markup; incomplete pages wait.':'Automatic box copying is on for this '+name+' tab and current customer, for up to 10 minutes. Check the measurements in ToughShip.'};
       }catch(error){if(binding)await stop(binding);throw error;}finally{if(starting.get(carrier)===attempt)starting.delete(carrier);}
     },
-    async stop(tab){const carrier=carrierForUrl(tab?.url),attempt=starting.get(carrier),binding=active.get(carrier);if(attempt?.tabId===tab.id)attempt.cancelled=true;if(binding&&binding.tabId!==tab.id)throw Error('Turn off automatic filling in the carrier tab where it was started.');await stop(binding);return {ok:true,autoStatus:statusFor(tab),message:names[carrier]+' automatic copying is off. Other connected carriers keep working. Your ShipSimple box measurements remain.'};}
+    async stop(tab){const carrier=carrierForUrl(tab?.url),attempt=starting.get(carrier),binding=active.get(carrier);if(attempt?.tabId===tab.id)attempt.cancelled=true;if(binding&&binding.tabId!==tab.id)throw Error('Turn off automatic filling in the carrier tab where it was started.');await stop(binding);return {ok:true,autoStatus:statusFor(tab),message:names[carrier]+' automatic copying is off. Other connected carriers keep working. Your ToughShip box measurements remain.'};}
   };
 }

@@ -1,6 +1,6 @@
-# ShipSimple 2.53.0 — Counter Features Guide
+# ToughShip 2.53.0 — Counter Features Guide
 
-ShipSimple 2.53.0 completes the retail pack-and-ship operational suite with Freight/LTL & Custom Crating estimation and a full End-of-Shift Z-Report & Cash Drawer Denomination Counter.
+ToughShip 2.53.0 completes the retail pack-and-ship operational suite with Freight/LTL & Custom Crating estimation and a full End-of-Shift Z-Report & Cash Drawer Denomination Counter.
 
 ## 1. Freight / LTL & Custom Crating Calculator
 - **Access:** **All tools → Shipping & returns → Freight & custom crating** or `Ctrl+K`.

@@ -40,7 +40,7 @@ test('approved same-document package/result hashes preserve price consent; other
 });
 
 test('unsupported old app cannot leave a price-enabled helper lease behind',async()=>{
-  const run=fixture({oldApp:true});await assert.rejects(run.controller.start(tab,{includeRates:true}),/Update the local ShipSimple app/);assert.equal(run.state.lease,null);assert.equal(run.scripts.length,0);assert.equal(run.calls.filter(call=>call.path.endsWith('/start')).length,0);
+  const run=fixture({oldApp:true});await assert.rejects(run.controller.start(tab,{includeRates:true}),/Update the local ToughShip app/);assert.equal(run.state.lease,null);assert.equal(run.scripts.length,0);assert.equal(run.calls.filter(call=>call.path.endsWith('/start')).length,0);
 });
 
 test('competing price-mode changes cannot create overlapping active leases',async()=>{

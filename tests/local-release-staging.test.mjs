@@ -44,7 +44,7 @@ test('building beside an existing demo preserves its records and stops before st
 
 test('a second build preserves its release ZIP and adjacent files', windowsOnly, async t => {
   const {output, build} = await fixture(t);
-  const archive = path.join(output, 'ShipSimple-Windows-' + version + '.zip');
+  const archive = path.join(output, 'ToughShip-Windows-' + version + '.zip');
   await writeFile(archive, 'previous archive');
   await writeFile(path.join(output, 'notes'), 'previous release notes');
   await assert.rejects(build, /build already exists/);
@@ -60,13 +60,13 @@ test('a fresh build stages the app and demo separately and keeps unrelated outpu
   await mkdir(path.join(source, 'scripts/stripe-demo'));
   await writeFile(path.join(source, 'scripts/stripe-demo/demo.txt'), 'demo launcher');
   await writeFile(path.join(source, 'scripts/release/preflight-check.mjs'), '// Synthetic preflight fixture.');
-  await mkdir(path.join(source, 'ShipSimple'));
-  await writeFile(path.join(source, 'ShipSimple/app.txt'), 'app');
+  await mkdir(path.join(source, 'ToughShip'));
+  await writeFile(path.join(source, 'ToughShip/app.txt'), 'app');
   await writeFile(path.join(output, 'notes'), 'keep');
   await writeFile(path.join(source, 'scripts/package-windows.ps1'), [
     'param($SourceRoot, $OutputDirectory)',
-    "$archive = Join-Path $OutputDirectory 'ShipSimple-Windows-9.9.9.zip'",
-    "Compress-Archive -LiteralPath (Join-Path $SourceRoot 'ShipSimple') -DestinationPath $archive",
+    "$archive = Join-Path $OutputDirectory 'ToughShip-Windows-9.9.9.zip'",
+    "Compress-Archive -LiteralPath (Join-Path $SourceRoot 'ToughShip') -DestinationPath $archive",
     "[pscustomobject]@{archive=$archive; sha256=(Get-FileHash -LiteralPath $archive).Hash} | ConvertTo-Json",
   ].join('\n'));
 
@@ -74,9 +74,9 @@ test('a fresh build stages the app and demo separately and keeps unrelated outpu
   const app = path.join(installs, 'Windows-App-' + version);
   const demo = path.join(installs, 'Test Profile ' + version);
   for (const directory of [app, demo]) {
-    assert.equal(await readFile(path.join(directory, 'ShipSimple/app.txt'), 'utf8'), 'app');
+    assert.equal(await readFile(path.join(directory, 'ToughShip/app.txt'), 'utf8'), 'app');
   }
-  assert.deepEqual(await readdir(app), ['ShipSimple']);
+  assert.deepEqual(await readdir(app), ['ToughShip']);
   assert.equal(await readFile(path.join(demo, 'demo.txt'), 'utf8'), 'demo launcher');
   assert.equal(await readFile(path.join(output, 'notes'), 'utf8'), 'keep');
 });

@@ -1,4 +1,4 @@
-# ShipSimple 2.32.0 — quicker everyday work
+# ToughShip 2.32.0 — quicker everyday work
 
 ## Favorites at the register
 

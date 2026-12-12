@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * ShipSimple Release Preflight & Deployment Readiness Checker.
+ * ToughShip Release Preflight & Deployment Readiness Checker.
  * Verifies version alignment, release-content completeness, runtime Authenticode signature,
  * syntax across packaged JavaScript, and (with --archive) checksums in the release ZIP.
  */
@@ -140,7 +140,7 @@ if(archivePath){
       `$ProgressPreference='SilentlyContinue'; Expand-Archive -LiteralPath '${archivePath.replaceAll("'","''")}' -DestinationPath '${tempDir.replaceAll("'","''")}' -Force`,
       {stdio:'pipe'},
     );
-    const pkgRoot=path.join(tempDir,'ShipSimple');
+    const pkgRoot=path.join(tempDir,'ToughShip');
     const sumsPath=path.join(pkgRoot,'SHA256SUMS.txt');
     const lines=readFileSync(sumsPath,'utf8').replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);
     const mismatches=[];
@@ -171,7 +171,7 @@ const report={format:'shipsimple-preflight-v1',version,passed:allPassed,checkedA
 if(jsonMode){
   console.log(JSON.stringify(report,null,2));
 }else{
-  console.log(`ShipSimple ${version||'(unknown)'} Deployment Preflight`);
+  console.log(`ToughShip ${version||'(unknown)'} Deployment Preflight`);
   console.log('='.repeat(48));
   for(const c of checks){
     console.log(`${c.pass?'[PASS]':'[FAIL]'} ${c.name}: ${JSON.stringify(c.detail)}`);

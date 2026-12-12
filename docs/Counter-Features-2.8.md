@@ -1,4 +1,4 @@
-# ShipSimple 2.8: less typing for everyday work
+# ToughShip 2.8: less typing for everyday work
 
 The shipping, inventory and mailbox agents reviewed repeated tasks in the actual app. This release adds small shortcuts where they remove repeated entry, and makes the time clock easier to recognize and use. Existing customer records, canonical prices/stock, the 20% default shipping markup and payment-before-label checks remain in place.
 

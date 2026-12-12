@@ -1,4 +1,4 @@
-# ShipSimple 2.40.2 verification
+# ToughShip 2.40.2 verification
 
 Status: release validation pending. This draft does not authorize packaging, installation or publication.
 

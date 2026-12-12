@@ -22,7 +22,7 @@ import {
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('Pillar 1: Native Windows tray launcher, Inno Setup installer, and signing script exist and pass checks', () => {
-  for (const filename of ['ToughShip.exe', 'windows/ShipSimple.exe']) {
+  for (const filename of ['ToughShip.exe', 'windows/ToughShip.exe']) {
     const exePath = path.join(root, filename);
     const bytes = readFileSync(exePath);
     assert.ok(bytes.length > 8192, filename);
@@ -32,12 +32,12 @@ test('Pillar 1: Native Windows tray launcher, Inno Setup installer, and signing 
     }
   }
 
-  const csSource = readFileSync(path.join(root, 'windows', 'native-tray', 'ShipSimpleTray.cs'), 'utf8');
+  const csSource = readFileSync(path.join(root, 'windows', 'native-tray', 'ToughShipTray.cs'), 'utf8');
   assert.ok(csSource.includes('Local\\\\ShipSimple-Counter-Tray-'), 'Single-instance mutex present');
   assert.ok(csSource.includes('Start with Windows'), 'Windows startup toggle present');
   assert.ok(csSource.includes('/api/health'), 'Live health check polling present');
 
-  const iss = readFileSync(path.join(root, 'windows', 'installer', 'ShipSimple.iss'), 'utf8');
+  const iss = readFileSync(path.join(root, 'windows', 'installer', 'ToughShip.iss'), 'utf8');
   assert.match(iss, /^DefaultDirName=\{localappdata\}\\Programs\\ToughShip\s*$/m);
   assert.match(iss, /^#define AppExeName "ToughShip\.exe"\s*$/m);
   assert.match(iss, /^Source: "\.\.\\\.\.\\ToughShip\.exe"; DestDir: "\{app\}"/m);
@@ -47,11 +47,12 @@ test('Pillar 1: Native Windows tray launcher, Inno Setup installer, and signing 
     autodesktop: '{app}\\{#AppExeName}'
   });
 
-  // Both command files also support an existing installation with the legacy tray name.
-  for (const filename of ['Start ToughShip.cmd', 'Start ShipSimple.cmd']) {
+  // The portable command uses either included launcher.
+  {
+    const filename = 'Start ToughShip.cmd';
     const launcher = readFileSync(path.join(root, filename), 'utf8');
     const choices = [...launcher.matchAll(/^if exist "%SHIPSIMPLE_ROOT%([^"]+\.exe)" \(/gim)];
-    assert.deepEqual(choices.map(match => match[1]), ['ToughShip.exe', 'windows\\ShipSimple.exe']);
+    assert.deepEqual(choices.map(match => match[1]), ['ToughShip.exe', 'windows\\ToughShip.exe']);
   }
 
   const signScript = readFileSync(path.join(root, 'scripts', 'release', 'sign-windows-release.ps1'), 'utf8');
@@ -99,7 +100,7 @@ test('Pillar 2: Backup target discovery, sidecar entry matching, and safe retent
     const remaining = readdirSync(tmp);
     assert.ok(remaining.includes(names[0]), 'Protected filename must never be pruned');
     assert.ok(remaining.includes(names[7]), 'Newest backup retained');
-    assert.ok(remaining.includes('unrelated.txt'), 'Non-ShipSimple files are never touched');
+    assert.ok(remaining.includes('unrelated.txt'), 'Unrelated files are never touched');
     assert.ok(!remaining.includes(names[1]), 'Oldest unprotected backup pruned');
     assert.ok(!remaining.includes(`${names[1]}.sha256`), 'Matching .sha256 sidecar pruned alongside backup');
   } finally {

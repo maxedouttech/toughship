@@ -1,4 +1,4 @@
-# ShipSimple 2.18.0 — continue work across employees and registers
+# ToughShip 2.18.0 — continue work across employees and registers
 
 ## Switch employees without starting over
 

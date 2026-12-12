@@ -1,6 +1,6 @@
-# ShipSimple Counter 3.5.0 — Real-World Counter Operations & Closing Readiness
+# ToughShip Counter 3.5.0 — Real-World Counter Operations & Closing Readiness
 
-ShipSimple **3.5.0** closes the final everyday operational gaps pack-and-ship stores face during live customer rushes and 6:00 PM closing shifts.
+ToughShip **3.5.0** closes the final everyday operational gaps pack-and-ship stores face during live customer rushes and 6:00 PM closing shifts.
 
 ## Highlights
 

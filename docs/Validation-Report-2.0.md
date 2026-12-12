@@ -1,6 +1,6 @@
-# ShipSimple 2.0 review build
+# ToughShip 2.0 review build
 
-This independently implemented Windows pack-and-ship counter adds a standalone ShipSimple register, incoming packages and mailbox rentals, handling labels, product CSV import and a customer display. New shipments use a saved paid register receipt before postage purchase. Historical Silver references retain their original meaning.
+This independently implemented Windows pack-and-ship counter adds a standalone ToughShip register, incoming packages and mailbox rentals, handling labels, product CSV import and a customer display. New shipments use a saved paid register receipt before postage purchase. Historical Silver references retain their original meaning.
 
 Final automated evidence is complete: **643/643 Node tests** and **150/150 application browser assertions** passed. The browser assertions cover **120 distinct checks** across three isolated runs, with 30 deliberate regression repeats. There were zero failed final assertions, uncaught browser exceptions or external network attempts. These results establish the review build's tested software behavior, not store acceptance or full feature parity.
 

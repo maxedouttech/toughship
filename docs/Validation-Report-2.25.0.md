@@ -1,4 +1,4 @@
-# ShipSimple 2.25.0 validation
+# ToughShip 2.25.0 validation
 
 The final combined suite passed **1919/1919 Node tests** and **308/308 browser assertions**, with no failed or skipped Node tests. Browser evidence separates **303 actual application workflow assertions** and **5 controlled boundary assertions**. All checks use frozen current source hashes and the signed bundled Windows Node v24.22.1 runtime.
 

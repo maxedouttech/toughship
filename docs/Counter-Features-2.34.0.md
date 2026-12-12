@@ -1,4 +1,4 @@
-# ShipSimple 2.34.0 — safer everyday counter work
+# ToughShip 2.34.0 — safer everyday counter work
 
 This is the first implementation group from the [54-item audit plan](implementation/Implementation-Plan.md). It does not mark the whole roadmap complete. The [current capability map](PostalPoint-Feature-Coverage.md) and [staff routine](Counter-Staff-Guide.txt) distinguish implemented software from store acceptance.
 

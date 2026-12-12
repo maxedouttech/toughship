@@ -1,4 +1,4 @@
-# ShipSimple 2.9.0 validation
+# ToughShip 2.9.0 validation
 
 The final combined suite passed **1384/1384 Node tests** on the signed bundled Node v24.22.1 runtime. The current release passed **103/103 browser assertions**: 102 against actual counter pages and one deliberately controlled expired-staff check. These are current 2.9 runs; earlier 2.8 totals are not added. Records, carrier replies, money, firewall approvals and printers were isolated synthetic fixtures. No real carrier purchase, card payment, customer contact, network firewall change, physical label or cash-drawer opening was performed.
 

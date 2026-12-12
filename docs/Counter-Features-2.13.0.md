@@ -1,4 +1,4 @@
-# ShipSimple 2.13.0 — interface walkthrough and helpful hints
+# ToughShip 2.13.0 — interface walkthrough and helpful hints
 
 The everyday screens keep their familiar layout. This update improves the places found during the shipping, register, inventory, mailbox, settings and tools walkthrough.
 

@@ -1,4 +1,4 @@
-# ShipSimple 2.26.2 — finish setup and connect counter equipment
+# ToughShip 2.26.2 — finish setup and connect counter equipment
 
 ## Employee PINs
 

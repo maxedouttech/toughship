@@ -2,7 +2,7 @@
 
 Choose the installed ZD421 **ZPL** queue and its actual **300 DPI** resolution. Load 4 × 6 stock, save printer setup, and complete the normal physical printer test. UPS can remain enabled. Each register retains its own printer selection and test approval.
 
-ShipSimple keeps the UPS carrier original and prepares a checked 1200 × 1800-dot black-and-white print image for the 300 DPI queue. It does not relabel 203 DPI ZPL as 300 DPI, inject a fictional UPS resolution option, change the printer's firmware/resolution, redraw the tracking barcode, or purchase replacement postage just to print another copy.
+ToughShip keeps the UPS carrier original and prepares a checked 1200 × 1800-dot black-and-white print image for the 300 DPI queue. It does not relabel 203 DPI ZPL as 300 DPI, inject a fictional UPS resolution option, change the printer's firmware/resolution, redraw the tracking barcode, or purchase replacement postage just to print another copy.
 
 ## How each connection works
 
@@ -13,7 +13,7 @@ The converter accepts only bounded, static, pure black-and-white originals with 
 
 The unchanged original image, its checksum, the derived print checksum and geometry are saved with each box. Reopening records, backup validation and reprints verify this proof. A reprint uses the same saved postage, subject to the existing queue check and confirmation. An old 203 DPI saved label still requires its original tested resolution; choosing 300 DPI does not silently resize old purchased ZPL.
 
-If a provider returns an unsupported image, ShipSimple retains the uncertain purchase hold and available tracking/account reference. Check that original shipment in the carrier account and use its original label download. Do not buy another label to resolve a print-format problem. An unsupported original is not promised as a printable ShipSimple download in this version.
+If a provider returns an unsupported image, ToughShip retains the uncertain purchase hold and available tracking/account reference. Check that original shipment in the carrier account and use its original label download. Do not buy another label to resolve a print-format problem. An unsupported original is not promised as a printable ToughShip download in this version.
 
 Automatic 300 DPI support in this change applies to UPS. Other EasyPost carrier formats retain their existing 203 DPI requirements. Direct FedEx and other direct integrations keep their own existing supported resolutions and approvals.
 

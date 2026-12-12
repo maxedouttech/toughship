@@ -1,4 +1,4 @@
-# ShipSimple 2.25.1 validation
+# ToughShip 2.25.1 validation
 
 The targeted patch checks passed **69/69 Node tests** and **20/20 browser assertions** with no failures. Browser evidence separates **18 actual application checks** from **2 controlled delayed-response checks**. This patch uses the signed bundled Windows Node v24.22.1 runtime.
 

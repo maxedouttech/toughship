@@ -1,4 +1,4 @@
-# ShipSimple 2.33.0 validation
+# ToughShip 2.33.0 validation
 
 The UI release checks passed: **2073/2073 Node tests** and **848/848 browser assertions** against the final unchanged production source. The browser cohort contains 817 ordinary application assertions and 31 deliberately controlled boundary assertions. Each final run is counted once; exploratory runs and replays are excluded.
 

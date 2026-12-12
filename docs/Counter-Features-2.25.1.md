@@ -1,4 +1,4 @@
-# ShipSimple 2.25.1 — save a recipient with one checkbox
+# ToughShip 2.25.1 — save a recipient with one checkbox
 
 Enter the recipient’s name and delivery address, then check **Save recipient for next time**. A short message confirms the save. The checkbox is always visible beside the recipient details; there is no extra menu or Save button.
 

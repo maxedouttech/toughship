@@ -12,11 +12,13 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: System.Reflection.AssemblyVersion(ShipSimpleTray.Program.TrayVersion + ".0")]
-[assembly: System.Reflection.AssemblyFileVersion(ShipSimpleTray.Program.TrayVersion + ".0")]
-[assembly: System.Reflection.AssemblyInformationalVersion(ShipSimpleTray.Program.PublicReleaseVersion)]
+[assembly: System.Reflection.AssemblyTitle("ToughShip Counter")]
+[assembly: System.Reflection.AssemblyProduct("ToughShip Counter")]
+[assembly: System.Reflection.AssemblyVersion(ToughShipTray.Program.TrayVersion + ".0")]
+[assembly: System.Reflection.AssemblyFileVersion(ToughShipTray.Program.TrayVersion + ".0")]
+[assembly: System.Reflection.AssemblyInformationalVersion(ToughShipTray.Program.PublicReleaseVersion)]
 
-namespace ShipSimpleTray
+namespace ToughShipTray
 {
     internal static class NativeMethods
     {
@@ -130,11 +132,12 @@ namespace ShipSimpleTray
     internal static class Program
     {
         private const string RunRegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-        private const string RunValueName = "ShipSimple";
+        private const string RunValueName = "ToughShip";
+        private const string PreviousRunValueName = "ShipSimple";
         private const string PrefRegistryPath = @"Software\ToughShip";
         private const string KeepInTrayValueName = "KeepInTray";
-        internal const string TrayVersion = "3.7.2";
-        internal const string PublicReleaseVersion = "1.0.2";
+        internal const string TrayVersion = "3.7.3";
+        internal const string PublicReleaseVersion = "1.0.3";
 
         [STAThread]
         private static int Main(string[] args)
@@ -394,14 +397,34 @@ namespace ShipSimpleTray
             OpenAppWindow(url);
         }
 
+        private static bool IsOurStartupCommand(string command)
+        {
+            string root = ResolveAppRoot();
+            foreach (string relative in new[] { "ToughShip.exe", @"windows\ToughShip.exe", @"windows\ShipSimple.exe" })
+            {
+                string expected = "\"" + Path.Combine(root, relative) + "\" --no-browser";
+                if (string.Equals(command, expected, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return false;
+        }
+
+        private static string StartupValueName(RegistryKey key)
+        {
+            // Windows tracks startup approval by value name. Preserve it for an upgrade.
+            if (IsOurStartupCommand(key.GetValue(PreviousRunValueName) as string)) return PreviousRunValueName;
+            object current = key.GetValue(RunValueName);
+            return current == null || IsOurStartupCommand(current as string) ? RunValueName : null;
+        }
+
         internal static bool IsAutoStartEnabled()
         {
             try
             {
                 using (RegistryKey key = Registry.CurrentUser.OpenSubKey(RunRegistryPath, false))
                 {
-                    object val = key != null ? key.GetValue(RunValueName) : null;
-                    return val != null && !string.IsNullOrWhiteSpace(val.ToString());
+                    if (key == null) return false;
+                    string name = StartupValueName(key);
+                    return name != null && key.GetValue(name) != null;
                 }
             }
             catch
@@ -417,17 +440,16 @@ namespace ShipSimpleTray
                 using (RegistryKey key = Registry.CurrentUser.CreateSubKey(RunRegistryPath))
                 {
                     if (key == null) return false;
+                    string name = StartupValueName(key);
+                    if (name == null) return false;
                     if (enable)
                     {
                         string exePath = Application.ExecutablePath;
-                        key.SetValue(RunValueName, "\"" + exePath + "\" --no-browser");
+                        key.SetValue(name, "\"" + exePath + "\" --no-browser");
                     }
                     else
                     {
-                        if (key.GetValue(RunValueName) != null)
-                        {
-                            key.DeleteValue(RunValueName, false);
-                        }
+                        key.DeleteValue(name, false);
                     }
                 }
                 return true;
@@ -591,8 +613,8 @@ namespace ShipSimpleTray
                 using (StreamReader reader = new StreamReader(stream))
                 {
                     string body = reader.ReadToEnd();
-                    bool isShipSimple = body.Contains("\"app\":\"shipsimple\"") || body.Contains("\"app\": \"shipsimple\"");
-                    if ((int)res.StatusCode == 200 && isShipSimple)
+                    bool isToughShip = body.Contains("\"app\":\"shipsimple\"") || body.Contains("\"app\": \"shipsimple\"");
+                    if ((int)res.StatusCode == 200 && isToughShip)
                     {
                         Match m = Regex.Match(body, "\"version\"\\s*:\\s*\"([^\"]+)\"");
                         if (m.Success) result.Version = m.Groups[1].Value;

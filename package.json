@@ -1,6 +1,6 @@
 {
-  "name": "shipsimple-counter",
-  "version": "3.7.2",
+  "name": "toughship-counter",
+  "version": "3.7.3",
   "private": true,
   "license": "MIT",
   "type": "module",

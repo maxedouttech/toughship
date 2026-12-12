@@ -11,4 +11,4 @@ ToughShip’s own code is distributed under the [project license](LICENSE). The 
 | Nodemailer email transport | [Nodemailer license](lib/notifications-vendor/nodemailer/LICENSE), [source record](lib/notifications-vendor/SOURCE.json) |
 | US and Canadian postal-code lookup data from GeoNames | [Attribution, license and modifications](lib/address-data/NOTICE.txt) |
 | USPS Form 1583 used for mailbox paperwork | [Official source and description of the bundled form](lib/mailbox-forms-assets/SOURCE.md) |
-| axe-core, used in development accessibility tests | [axe-core license](tests/qa-vendor/axe-core/LICENSE), [third-party notices](tests/qa-vendor/axe-core/LICENSE-3RD-PARTY.txt) |
+| axe-core, used in development accessibility tests | [axe-core license](https://github.com/maxedouttech/toughship/blob/main/tests/qa-vendor/axe-core/LICENSE), [third-party notices](https://github.com/maxedouttech/toughship/blob/main/tests/qa-vendor/axe-core/LICENSE-3RD-PARTY.txt) |

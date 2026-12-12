@@ -1,4 +1,4 @@
-# ShipSimple 2.13.0 validation
+# ToughShip 2.13.0 validation
 
 The final combined suite passed **1531/1531 Node tests** on the signed bundled Node v24.22.1 runtime with concurrency limited to four. The current walkthrough passed **374/374 browser assertions**: 371 actual-app assertions and three explicitly controlled clipboard/print-surface checks. Earlier release counts are not added. Synthetic providers, printers, payments and trusted station identities are used where an operator action requires them.
 

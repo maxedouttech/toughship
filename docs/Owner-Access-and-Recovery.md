@@ -18,7 +18,7 @@ If a connection reply is interrupted, choose **Check saved change** and unlock w
 
 The app cannot verify where you kept the key. The checkbox records your attestation. A displayed but unconfirmed key cannot recover access. Confirmation expires after 15 minutes; an earlier confirmed key keeps working until its replacement is confirmed.
 
-Anyone with a confirmed recovery key can replace the shared store owner PIN. Keep it private. ShipSimple stores only its protected salted verifier and an opaque key ID for the audit trail. It cannot display a saved key again.
+Anyone with a confirmed recovery key can replace the shared store owner PIN. Keep it private. ToughShip stores only its protected salted verifier and an opaque key ID for the audit trail. It cannot display a saved key again.
 
 ## If the owner PIN is forgotten
 

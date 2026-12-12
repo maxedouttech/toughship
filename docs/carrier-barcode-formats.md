@@ -1,6 +1,6 @@
 # Supported return-label scans
 
-ShipSimple recognizes the existing human tracking-number formats, Code128 AIM prefixes `]C0` and `]C1`, and one trailing CR, LF or CRLF from a keyboard scanner. It removes the recognized wrapper before applying the same strict carrier format rules.
+ToughShip recognizes the existing human tracking-number formats, Code128 AIM prefixes `]C0` and `]C1`, and one trailing CR, LF or CRLF from a keyboard scanner. It removes the recognized wrapper before applying the same strict carrier format rules.
 
 The documented numeric FedEx FDX1D envelope beginning `100`, containing exactly 34 digits with `00` at positions 21–22, yields the 12-digit tracking number at positions 23–34. Other full payloads, extra prefixes, GS1 product codes, embedded controls, PDF417 data, retailer URLs and QR payloads are rejected. There is no substring search or fallback to the last 12 digits.
 

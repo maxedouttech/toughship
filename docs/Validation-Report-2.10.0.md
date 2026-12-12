@@ -1,4 +1,4 @@
-# ShipSimple 2.10.0 validation
+# ToughShip 2.10.0 validation
 
 The final combined suite passed **1477/1477 Node tests** on the signed bundled Node v24.22.1 runtime. The current release passed **150/150 browser assertions**. Earlier release counts are not added to this release. Fixtures use protected temporary files or disposable memory stores, allocated loopback origins and injected carrier/printer services. They do not modify the installed store or enable the store's real network.
 

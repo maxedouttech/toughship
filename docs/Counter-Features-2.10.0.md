@@ -1,4 +1,4 @@
-# ShipSimple 2.10.0: registers that grow with the store
+# ToughShip 2.10.0: registers that grow with the store
 
 ## Add or rename registers
 

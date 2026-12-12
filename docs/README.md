@@ -12,6 +12,6 @@
 
 ## Releases and engineering records
 
-Get the Windows installer and its checksum from the [latest GitHub release](https://github.com/maxedouttech/toughship/releases/latest). The [changelog](../CHANGELOG.md) maps public releases to Windows build numbers. For v1.0.2 (build 3.7.2), see [what changed](Counter-Features-3.7.2.md) and [what was tested](Validation-Report-3.7.2.md).
+Get the Windows installer and its checksum from the [latest GitHub release](https://github.com/maxedouttech/toughship/releases/latest). The [changelog](../CHANGELOG.md) maps public releases to Windows build numbers. For v1.0.3 (build 3.7.3), see [what changed](Counter-Features-3.7.3.md) and [what was tested](Validation-Report-3.7.3.md).
 
-Earlier `Counter-Features-*` and `Validation-Report-*` files describe their named builds. [Implementation records](implementation/) and [audits](audits/) preserve design decisions and test evidence. The [release tooling guide](../scripts/release/README.md) covers packaging and verification for maintainers.
+Older guides and reports use the current product name. Original downloads and recorded technical evidence keep their historical identifiers. Earlier `Counter-Features-*` and `Validation-Report-*` files describe their named builds. [Implementation records](implementation/) and [audits](audits/) preserve design decisions and test evidence. The [release tooling guide](../scripts/release/README.md) covers packaging and verification for maintainers.

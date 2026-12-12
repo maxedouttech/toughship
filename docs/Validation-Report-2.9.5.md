@@ -1,4 +1,4 @@
-# ShipSimple 2.9.5 validation
+# ToughShip 2.9.5 validation
 
 The final combined suite passed **1434/1434 Node tests** on the signed bundled Node v24.22.1 runtime. Current browser verification is **71/71 browser assertions**. Earlier release totals are not added. The settings checks use isolated memory records and disposable loopback origins. No installed store, real carrier account, network firewall, physical printer or cash drawer is used.
 

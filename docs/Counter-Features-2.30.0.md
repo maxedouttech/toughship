@@ -1,4 +1,4 @@
-# ShipSimple 2.30.0 — a roomier register
+# ToughShip 2.30.0 — a roomier register
 
 The register uses more of the screen for products and the sale. Product cards have room for longer names and clear prices. The sale total and cash payment are stacked at full width rather than squeezed into two smaller columns. Cash received uses a short **0.00** placeholder, a visible dollar sign and a wide input. **Exact cash** fills the current total; **Finish cash sale** still requires an explicit payment action.
 
@@ -8,4 +8,4 @@ For a larger product list, scroll to **Show more items**. This displays the next
 
 Existing color themes and larger text apply to the screen. Payment checks, tax, discounts, receipts, saved sales, employee attribution and register-specific printers/drawers are unchanged. Printed receipts keep their own layout.
 
-Refresh or reopen ShipSimple after updating, then open **Register** to review the new layout.
+Refresh or reopen ToughShip after updating, then open **Register** to review the new layout.

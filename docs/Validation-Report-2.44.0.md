@@ -1,4 +1,4 @@
-# ShipSimple 2.44.0 preview verification
+# ToughShip 2.44.0 preview verification
 
 The UI release checks passed. The release verifier accepted 3993/3993 Node tests and 43/43 browser assertions from executable source 767e50e61c38a968cd650736647afda2954a6fc8. The Node suite had zero failed, skipped or cancelled tests. The browser suites covered 40 workflow checks and 3 controlled cases across Square checkout and refunds and regular shipping checkout.
 

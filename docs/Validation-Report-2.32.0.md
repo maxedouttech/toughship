@@ -1,4 +1,4 @@
-# ShipSimple 2.32.0 validation
+# ToughShip 2.32.0 validation
 
 This release adds local register favorites, unified saved-record search, natural-language settings search, simpler import guidance, employee tips preferences, safe recovery shortcuts and a human-led store-trial guide.
 

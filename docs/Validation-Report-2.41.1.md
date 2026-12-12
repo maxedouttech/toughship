@@ -1,4 +1,4 @@
-# ShipSimple 2.41.1 verification
+# ToughShip 2.41.1 verification
 
 The completed component checks use execution source `162ff4e45949b5099212a3e78f187d823e631be5`. The full browser matrix finished on 2026-11-06 at 01:02:16 UTC. Only the report and machine-readable verification record were finalized after execution; application code, tests, QA tools and runtime remain unchanged.
 
@@ -35,4 +35,4 @@ Fixtures use synthetic memory or registered disposable protected folders. No rea
 
 Windows distribution evidence is recorded separately under `output/release2411-candidate6`: the independent nonpreliminary ZIP audit, exact archive/source parity, the separate 45-check walkthrough of the actual extracted application and its bundled runtime, and official release provenance. The extracted checks are not added to the 3,167 browser total.
 
-Live carrier accounts, card processing, physical scanner/printer/scale checks, actual multi-PC failover and observed novice timing remain separate store acceptance. The application's signing identity remains unconfigured; the OpenJS runtime publisher signature does not sign ShipSimple. The running installed register was not restarted for this software review.
+Live carrier accounts, card processing, physical scanner/printer/scale checks, actual multi-PC failover and observed novice timing remain separate store acceptance. The application's signing identity remains unconfigured; the OpenJS runtime publisher signature does not sign ToughShip. The running installed register was not restarted for this software review.

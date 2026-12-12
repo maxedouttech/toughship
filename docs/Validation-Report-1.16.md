@@ -1,4 +1,4 @@
-# ShipSimple 1.16 shipping checkpoint
+# ToughShip 1.16 shipping checkpoint
 
 This checkpoint independently recreates a simpler retail shipping workflow: Addresses, Boxes, Shipping options, then Payment & labels. It adds the optional local EasyPost connection for the store's explicitly chosen FedEx/UPS accounts. It does not reproduce PostalPoint's complete feature set.
 
@@ -26,4 +26,4 @@ No live provider key or business carrier account was available. Negotiated FASC/
 
 Automatic labels currently support ordinary domestic parcels in own packaging with accepted 203 DPI 4 by 6 ZPL printer configuration. International itemized customs, declared value/extra insurance, other packaging and 300 DPI labels continue through carrier websites. The actual shipping screen reached through FASCnet remains unknown; no browser-helper access was added there.
 
-The user subsequently expanded scope to PostalPoint's full feature set and explicitly chose a standalone ShipSimple register to replace Silver. This checkpoint preserves the previously tested Silver workflow as a development milestone; a separate register, authoritative paid-sale linkage and the additional feature modules are subsequent work. Card processor and terminal details are currently unknown, so real card processing must remain unavailable until connected and tested. The checkpoint is not a claim of full PostalPoint parity or store acceptance.
+The user subsequently expanded scope to PostalPoint's full feature set and explicitly chose a standalone ToughShip register to replace Silver. This checkpoint preserves the previously tested Silver workflow as a development milestone; a separate register, authoritative paid-sale linkage and the additional feature modules are subsequent work. Card processor and terminal details are currently unknown, so real card processing must remain unavailable until connected and tested. The checkpoint is not a claim of full PostalPoint parity or store acceptance.

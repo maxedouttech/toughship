@@ -10,7 +10,7 @@ Stage the Windows runtime specified in [runtime/provenance.json](../../runtime/p
 .\scripts\release\build-local-release.ps1
 ```
 
-The builder compiles the Windows launcher, runs source preflight, writes `ShipSimple-Windows-<build>.zip` and its SHA-256 checksum, then checks the archive. Its default output is the **parent of the checkout** under `output/release-<build>`. Use a fresh `-OutputDirectory` when that version already exists.
+The builder compiles the Windows launcher, runs source preflight, writes `ToughShip-Windows-<build>.zip` and its SHA-256 checksum, then checks the archive. Its default output is the **parent of the checkout** under `output/release-<build>`. Use a fresh `-OutputDirectory` when that version already exists.
 
 To stage a separate practice installation and demo launcher, choose unused destinations. This example creates them beside the checkout.
 
@@ -19,6 +19,8 @@ To stage a separate practice installation and demo launcher, choose unused desti
 ```
 
 This creates `Windows-App-<build>` and `Test Profile <build>` under the install root. Open the demo's own launcher for its isolated data. See the [demo guide](../stripe-demo/README.md). Existing installations have a separate update workflow.
+
+The Windows package carries operating guides and the current release evidence. Historical audits and older verification reports stay in the repository.
 
 ## Verify a release candidate
 
@@ -32,14 +34,14 @@ Use the bundled runtime for the scripts below. The proof runners require the pin
 | 4. Check the package | [Package policy](release-content.json) and [independent Windows archive audit](audit-windows-package.ps1) | Compare the ZIP against the reviewed production files, evidence, expected byte count and hash. Keep the final audit and its SHA-256. An audit with `-AllowDraftDocumentation` is preliminary. |
 | 5. Record provenance | `write-provenance.mjs ARCHIVE AUDIT SOFTWARE OUTPUT ARCHIVE_SHA256 AUDIT_SHA256` | Links the archive, final independent audit, and software evidence by digest. |
 
-The JavaScript entry points in the table are under `scripts/release/`. A local practice build and the independent release audit serve different purposes. The [validation report](../../docs/Validation-Report-3.7.2.md) gives the checks performed for build 3.7.2.
+The JavaScript entry points in the table are under `scripts/release/`. A local practice build and the independent release audit serve different purposes. The [validation report](../../docs/Validation-Report-3.7.3.md) gives the checks performed for build 3.7.3.
 
 ## Publish a Windows release
 
-Use the public version from [lib/app-version.mjs](../../lib/app-version.mjs) for the Git tag and download names. The app's internal build number is separate. For v1.0.2 the build is 3.7.2.
+Use the public version from [lib/app-version.mjs](../../lib/app-version.mjs) for the Git tag and download names. The app's internal build number is separate. For v1.0.3 the build is 3.7.3.
 
 1. Tag the tested source commit. Use the audited ZIP bytes for `ToughShip-Windows-v<public-version>.zip`. Write its SHA-256 sidecar using the public filename.
-2. Compile `windows/installer/ShipSimple.iss` **from the audited extraction** with a suitable Inno Setup compiler. Check the installer's embedded files against that extraction. Name it `ToughShip-Setup-v<public-version>.exe` and generate its own `.sha256` sidecar.
+2. Compile `windows/installer/ToughShip.iss` **from the audited extraction** with a suitable Inno Setup compiler. Check the installer's embedded files against that extraction. Name it `ToughShip-Setup-v<public-version>.exe` and generate its own `.sha256` sidecar.
 3. Upload the installer, ZIP, and both sidecars to a GitHub release draft. Compare the uploaded sizes and digests with the local artifacts, then publish. Verify the public downloads and the in-app update check.
 4. State the signing status and the scope of testing in the release notes. OpenJS's signature covers the Node runtime. Check the ToughShip launcher and installer separately. Inspect application signing targets with [sign-windows-release.ps1](sign-windows-release.ps1).
 

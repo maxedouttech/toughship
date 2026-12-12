@@ -1,4 +1,4 @@
-# ShipSimple 2.26.1 validation
+# ToughShip 2.26.1 validation
 
 The UI release checks passed **1921/1921 Node tests** and **135/135 browser assertions**. There were no failed, cancelled or skipped Node tests. All browser assertions use actual app screens and production authentication; none are simulated client boundaries.
 

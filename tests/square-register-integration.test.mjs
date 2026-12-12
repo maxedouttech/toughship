@@ -8,6 +8,7 @@ import os from 'node:os';
 import {createApi} from '../lib/api.mjs';
 import {createMemoryStore} from '../lib/store.mjs';
 import {createRegisterStore} from '../lib/register-store.mjs';
+import {createRegister,validateRegisterState} from '../lib/register.mjs';
 import {createSecurity} from '../lib/security.mjs';
 import {createAppServer} from '../server.mjs';
 import {PRIMARY_STATION_ID,SECONDARY_STATION_ID} from '../lib/station-context.mjs';
@@ -62,6 +63,7 @@ async function fixture(t,{paired=true,appRegister=false,printer}={}){
   if(path==='/v2/terminals/checkouts/search')return Response.json({checkouts:[...checkouts.values()]});
   if(path==='/v2/refunds'&&method==='POST'){
    const body=JSON.parse(init.body),existing=refunds.get(body.idempotency_key);
+   calls.at(-1).refundBody=body;
    if(existing)return Response.json({refund:existing});
    assert.match(body.payment_version_token,/^PaymentVersion\d+$/);
    if(options.versionChanged){options.versionChanged=false;return Response.json({errors:[{code:'VERSION_MISMATCH'}]},{status:409});}
@@ -151,6 +153,9 @@ test('Square refunds retain the original request across a lost reply, restore st
  f.options.loseRefundReply=true;
  const lost=await f.ok(route,input);
  assert.equal(lost.status,'review');
+ const refundBodies=()=>f.calls.filter(call=>call.refundBody).map(call=>call.refundBody);
+ const [sent]=refundBodies();
+ assert.equal(sent.reason,'ToughShip refund '+sent.idempotency_key);
  assert.equal((await f.ok(route)).status,'review');
  assert.equal(f.register.catalog().items[0].stockQuantity,0);
  assert.equal((await f.call(route,{...input,requestId:randomUUID()})).status,409);
@@ -170,6 +175,18 @@ test('Square refunds retain the original request across a lost reply, restore st
  f.options.loseRefundBefore=true;
  const nextInput={...input,requestId:randomUUID()};
  assert.equal((await f.ok(route,nextInput)).status,'review');
+ // Replay the equivalent in-flight row from an installation predating the reason marker.
+ const prior=f.register.snapshot(),row=prior.carts[cart.id].squareRefund;
+ assert.equal(row.squareReasonVersion,2);
+ row.squareReasonVersion=3;
+ assert.throws(()=>validateRegisterState(prior),{code:'REGISTER_STORAGE_UNAVAILABLE'});
+ delete row.squareReasonVersion;
+ validateRegisterState(prior);
+ const previous=createRegister({update:run=>run(prior)});
+ const retry=await previous.claimSquareRefund(receipt.id,row.record.id,'DifferentVersion');
+ assert.equal(retry.dispatches,2);
+ assert.equal(retry.squareReasonVersion,undefined);
+ assert.equal(retry.version,refundBodies().at(-1).payment_version_token);
  const checking=await f.ok(route,{method:'card',action:'check'});
  assert.equal(checking.status,'review');
  assert.equal(checking.canResume,true);
@@ -178,6 +195,7 @@ test('Square refunds retain the original request across a lost reply, restore st
  assert.equal(next.refund.totalCents,398);
  assert.equal(f.register.catalog().items[0].stockQuantity,2);
  assert.equal(f.calls.filter(row=>row.path==='/v2/refunds'&&row.method==='POST').length,4);
+ assert.deepEqual(refundBodies().at(-1),refundBodies().at(-2),'Resume sends the identical Square request');
  assert.equal(f.refunds.size,2);
  const report=await f.ok(reg+'reports');
  assert.equal(report.totals.cardRefundedCents,796);

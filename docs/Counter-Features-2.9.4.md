@@ -1,4 +1,4 @@
-# ShipSimple 2.9.4: a logo on customer receipts
+# ToughShip 2.9.4: a logo on customer receipts
 
 **Receipt logo** is an optional setting in **Store settings → Store & prices**. The saved logo appears above the store name on register receipts and shipment summaries. Both registers use the same saved logo.
 

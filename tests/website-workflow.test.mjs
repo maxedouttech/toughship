@@ -36,7 +36,7 @@ async function route(f,pathname,method='GET',body){let result,status;const res={
 test('a reopened guide updates historical system wording and preserves the customer name and ticket',async()=>{
   const f=await fixture();
   const guide=await f.service.start(payload({recipientContact:{name:'Alex Silver',phone:'2125550123'},ticketNumber:'SILVER-99'}));
-  const message='A manager closed this paid workflow after checking every carrier label and the Silver refund or adjustment. No refund or void was submitted by ShipSimple. Carrier refunds are not assumed; check carrier billing.';
+  const message='A manager closed this paid workflow after checking every carrier label and the Silver refund or adjustment. No refund or void was submitted by ToughShip. Carrier refunds are not assumed; check carrier billing.';
   await f.jobs.update(guide.id,job=>{job.message=message;});
   const {body:{workflow}}=await route(f,`/api/website-workflows/${guide.id}`);
   assert.match(workflow.message,/customer refund or payment adjustment/);

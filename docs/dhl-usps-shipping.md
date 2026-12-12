@@ -27,7 +27,7 @@ The normalized label's `widthInches: 4` and `heightInches: 6` describe the reque
 
 Output requests split transport labels from waybills and request a separate PDF commercial/proforma invoice for international goods. Original invoice PDFs are retained; missing invoices after a goods shipment has been created require reconciliation. Only an actual USD `BILLC` `shipmentCharges.price` becomes `carrierChargeCents`; otherwise it is null and staff must reconcile the carrier invoice.
 
-The current MyDHL REST API has **no shipment cancellation endpoint**. Its DELETE operation cancels pickups only. `voidShipment` therefore throws `VOID_UNSUPPORTED` without sending anything. Staff must check or cancel the shipment through MyDHL or DHL support and reconcile billing separately. ShipSimple never calls pickup cancellation as a substitute for voiding a shipment.
+The current MyDHL REST API has **no shipment cancellation endpoint**. Its DELETE operation cancels pickups only. `voidShipment` therefore throws `VOID_UNSUPPORTED` without sending anything. Staff must check or cancel the shipment through MyDHL or DHL support and reconcile billing separately. ToughShip never calls pickup cancellation as a substitute for voiding a shipment.
 
 ## USPS
 

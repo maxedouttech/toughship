@@ -1,4 +1,4 @@
-# ShipSimple 2.3 counter features
+# ToughShip 2.3 counter features
 
 Use the same four steps: **Addresses → Boxes → Shipping options → Payment & labels**. The local Register saves payment before postage can be bought. The default shipping markup is 20%, applied once; packing is added once. Owner setup and occasional tools stay outside those steps.
 
@@ -10,7 +10,7 @@ Clear line illustrations identify each work area, sender/recipient, parcel, enve
 
 Open **Quick guide → Open practice workspace**. It opens a separate local tab with sample contacts, two unequal boxes, sample FedEx/UPS prices, pretend cash/check payments and sample label previews. Follow the same payment checks as the real counter. Every sample label says **PRACTICE ONLY / NOT VALID POSTAGE**.
 
-Practice uses temporary memory, a separate session and a separate local address. It does not copy real customers or account settings, connect to carriers, send email, purchase postage or contact a printer. Real connections, browser-helper workflows and protected restore are blocked. **Close practice** discards its temporary records. Stopping the local ShipSimple service also ends practice. Closing just the browser tab keeps it until the two-hour session limit; use Close practice to discard it immediately. The original counter tab stays available.
+Practice uses temporary memory, a separate session and a separate local address. It does not copy real customers or account settings, connect to carriers, send email, purchase postage or contact a printer. Real connections, browser-helper workflows and protected restore are blocked. **Close practice** discards its temporary records. Stopping the local ToughShip service also ends practice. Closing just the browser tab keeps it until the two-hour session limit; use Close practice to discard it immediately. The original counter tab stays available.
 
 ## Faster address entry
 

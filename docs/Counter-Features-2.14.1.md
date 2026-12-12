@@ -1,4 +1,4 @@
-# ShipSimple 2.14.1 — easier returns, checked from label to pickup
+# ToughShip 2.14.1 — easier returns, checked from label to pickup
 
 Open **More tools → Returns & drop-offs**. The familiar three choices remain: a shipping label, a QR/return code, or no return started yet.
 

@@ -116,7 +116,7 @@ test('USPS CMRA quarterly roster CSV summarizes compliance readiness and neutral
   assert.equal(summary.expiredIdLeases,1);
 
   const roster=cmraQuarterlyRosterCsv({mailServices,business:{businessName:'CMRA Test'},asOf:'2026-06-15'});
-  assert.equal(roster.filename,'ShipSimple-CMRA-quarterly-roster-2026-06-15.csv');
+  assert.equal(roster.filename,'ToughShip-CMRA-quarterly-roster-2026-06-15.csv');
   assert.ok(roster.csvText.includes('Form 1583 Reference'));
   assert.ok(roster.csvText.includes('1583-001'));
   assert.ok(roster.csvText.includes("'=CMD() Expired"));

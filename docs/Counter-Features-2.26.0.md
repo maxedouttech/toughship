@@ -1,4 +1,4 @@
-# ShipSimple 2.26.0 — a calmer store workspace
+# ToughShip 2.26.0 — a calmer store workspace
 
 ## Store settings
 

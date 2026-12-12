@@ -1,4 +1,4 @@
-# ShipSimple 2.20.0 — clear equipment checks and fewer lost drafts
+# ToughShip 2.20.0 — clear equipment checks and fewer lost drafts
 
 ## Printers & equipment
 
@@ -30,7 +30,7 @@ The separate practice workspace has its own clearly labelled **Practice employee
 - Read the package scale and enter the weight. Automatic scale reading is not connected.
 - Receipt printer choice is made in the normal print window. Each physical printer and paper size still needs a test on the store PC.
 - Automatic shipping rates and purchases need the store's approved carrier connection and a live acceptance test. Retailer QR-return networks may require separate approval.
-- Automatic backups require ShipSimple to be running. The owner still needs a separate copy on another drive and a checked recovery process.
+- Automatic backups require ToughShip to be running. The owner still needs a separate copy on another drive and a checked recovery process.
 - The older Packing stock shelf-count ledger is manual. Charging packing fees does not deduct those supply counts. Tracked retail items use the register's stock controls.
 - Unsubmitted form fields are kept in the current browser window, not transferred to another PC. Save a record before closing the browser; saved unpaid register sales can move through Unfinished sales.
 

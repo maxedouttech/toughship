@@ -1,4 +1,4 @@
-# ShipSimple 2.41.0
+# ToughShip 2.41.0
 
 The ordinary counter stays simple: enter the sender, recipient and boxes; choose a shipping option; take payment; then deliberately buy and print postage. The default 20% markup applies once to the carrier cost. Packing charges and the store's approved tax settings remain separate. Each box keeps its own measurements, tracking number and label.
 

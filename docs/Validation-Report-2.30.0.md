@@ -1,4 +1,4 @@
-# ShipSimple 2.30.0 validation
+# ToughShip 2.30.0 validation
 
 This release changes the register’s screen layout and product browsing. It preserves the existing cart, payment, tax, stock, employee, receipt and register ownership handlers.
 

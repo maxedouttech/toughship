@@ -1,4 +1,4 @@
-# ShipSimple 2.9.3 validation
+# ToughShip 2.9.3 validation
 
 The final combined suite passed **1427/1427 Node tests** on the signed bundled Node v24.22.1 runtime. Current browser verification is **34/34 browser assertions**. These are current release checks; earlier release totals are not added. No actual carrier purchase, card payment, physical sticker batch, printer calibration or cash-drawer opening was performed.
 

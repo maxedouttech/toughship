@@ -32,7 +32,7 @@ Set-StrictMode -Version Latest
 $projectRoot=Get-ReleaseFullPath $SourceRoot
 $oldRoot=Get-ReleaseFullPath $PreviousRoot
 $newParent=Get-ReleaseFullPath $InstallParent
-$newRoot=Join-Path $newParent 'ShipSimple'
+$newRoot=Join-Path $newParent 'ToughShip'
 $dataRoot=Get-ReleaseFullPath $DataRoot
 $networkRoot=Get-ReleaseFullPath $NetworkRoot
 $continuityRoot=Get-ReleaseFullPath $ContinuityRoot
@@ -41,8 +41,8 @@ $auditPath=Get-ReleaseFullPath $AuditPath
 $expectedArchiveHash=$ExpectedArchiveSha256
 $expectedArchiveBytes=$ExpectedArchiveBytes
 $continuityProfile=Join-Path $continuityRoot 'profile\continuity.protected.json'
-$continuityStartup=Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Startup\ShipSimple automatic backup.vbs'
-$continuityStartupKnownFolder=Join-Path ([Environment]::GetFolderPath('Startup')) 'ShipSimple automatic backup.vbs'
+$startupFolders=@((Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Startup'),[Environment]::GetFolderPath('Startup'))
+$continuityStartupFiles=foreach($folder in $startupFolders){foreach($name in @('ToughShip automatic backup.vbs','ShipSimple automatic backup.vbs')){Join-Path $folder $name}}
 foreach($candidate in @($projectRoot,$oldRoot,$newParent,$dataRoot,$networkRoot,$continuityRoot,$archive,$auditPath,$CountsPath,$AuditParent,$SnapshotParent,$ReportPath,$ShortcutPath)){Assert-ReleaseNoLinks $candidate}
 foreach($releaseRoot in @($projectRoot,$oldRoot,$newParent,$SnapshotParent)){foreach($protectedRoot in @($dataRoot,$networkRoot,$continuityRoot)){Assert-ReleaseDisjoint $releaseRoot $protectedRoot}}
 Assert-ReleaseDisjoint $newParent $oldRoot
@@ -117,7 +117,7 @@ function Assert-SameIdle($before,$after) {
 }
 
 function Assert-ContinuityOff {
- if((Test-Path -LiteralPath $continuityProfile) -or (Test-Path -LiteralPath $continuityStartup) -or (Test-Path -LiteralPath $continuityStartupKnownFolder)){throw 'Automatic backup already has a saved profile or Windows startup registration. Preserve it and arrange a coordinated update; this standalone updater will not change it.'}
+ if((Test-Path -LiteralPath $continuityProfile) -or ($continuityStartupFiles | Where-Object { Test-Path -LiteralPath $_ })){throw 'Automatic backup already has a saved profile or Windows startup registration. Preserve it and arrange a coordinated update; this standalone updater will not change it.'}
 }
 function Assert-OptionalManifest([string]$root,$manifest) {
  if(Test-Path -LiteralPath $root){Assert-Manifest $root $manifest}elseif($manifest.Count -ne 0){throw 'Existing automatic-backup control files disappeared; preserve the running release for review'}
@@ -133,7 +133,7 @@ if($audit.sha256 -ne $expectedArchiveHash -or $audit.sizeBytes -ne $expectedArch
 if(Test-Path -LiteralPath $newParent){throw 'Preserve the existing release directory'}
 if(-not (Test-Path -LiteralPath $oldRoot -PathType Container) -or -not (Test-Path -LiteralPath $dataRoot -PathType Container)){throw 'The installed release or protected store is missing'}
 $null=Assert-Within $newRoot $newParent
-$reference=[IO.Path]::GetFullPath((Join-Path $audit.auditRoot 'ShipSimple'))
+$reference=[IO.Path]::GetFullPath((Join-Path $audit.auditRoot 'ToughShip'))
 if(-not (Test-ReleaseWithin $reference ([IO.Path]::GetFullPath($audit.auditRoot)))){throw 'Audited reference escaped its expected directory'}
 Assert-ReleaseNoLinks $reference
 if(-not (Test-ReleaseWithin $audit.auditRoot $AuditParent) -or [IO.Path]::GetFileName($audit.auditRoot) -notmatch ('^windows-'+[regex]::Escape($Version)+'-audit-[a-f0-9]{32}$')){throw 'Independent audit extraction is outside the requested audit parent'}
@@ -227,9 +227,9 @@ Assert-Manifest $newRoot $referenceFiles
 $newProcess=Get-OwnedCounter $newRoot
 $quote=[string][char]34
 $shortcut.TargetPath=$env:ComSpec
-$shortcut.Arguments='/c '+$quote+$quote+(Join-Path $newRoot 'windows\Start ShipSimple.cmd')+$quote+$quote
+$shortcut.Arguments='/c '+$quote+$quote+(Join-Path $newRoot 'windows\Start ToughShip.cmd')+$quote+$quote
 $shortcut.WorkingDirectory=$newRoot
-$shortcut.Description='Open the ShipSimple shipping counter on this computer'
+$shortcut.Description='Open the ToughShip shipping counter on this computer'
 $shortcut.WindowStyle=7
 $shortcut.Save()
 $reportPath=Get-ReleaseFullPath $ReportPath

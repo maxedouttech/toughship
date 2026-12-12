@@ -1,4 +1,4 @@
-# ShipSimple 1.3 validation — October 21, 2026
+# ToughShip 1.3 validation — October 21, 2026
 
 The multi-box release is ready for owner review. No real postage was bought, Silver payment collected or physical label printed during development. Live carrier-account and Zebra acceptance remain required before customer use.
 
@@ -31,4 +31,4 @@ Compare representative one- and two-box shipments against each real business acc
 
 On the actual Windows 11 counter and ZD421, verify the installed ZPL queue, resolution and 4 × 6 stock, then inspect and scan each carrier's original labels and required documents. A Windows queued status does not prove physical printing. UPS remains restricted to 203 DPI, and DHL's A6 template still requires its separate physical-fit approval. USB is the initial setup path; Bluetooth requires a working Windows printing queue.
 
-The signed-in USPS browser-helper trial remains pending. No claim is made that all four live signed-in websites work before individual account trials. Address suggestions remain optional and off by default. The Silver ticket/payment checkbox is staff attestation; ShipSimple does not verify a Silver sale or alter the POS.
+The signed-in USPS browser-helper trial remains pending. No claim is made that all four live signed-in websites work before individual account trials. Address suggestions remain optional and off by default. The Silver ticket/payment checkbox is staff attestation; ToughShip does not verify a Silver sale or alter the POS.

@@ -6,7 +6,7 @@ This is an isolated audit on `1c5b5ff32434ecc55336074681f4e971b228bc7b`. No prod
 
 The fixture uses the actual full app with memory-only synthetic business data, three same-host loopback TLS register runtimes and a 500-product catalog under the existing cap. The main counter is measured. All ports are allocated; no real profiles, production store files, carrier accounts, hardware calls, payment or label purchases are used. The pinned QA runtime/dependencies/browser are read back. Browser profiles and caches belong to this worktree.
 
-The development Windows PC is **not store hardware**. CPU model, logical cores, memory, Windows release, Node, Chromium and viewport are recorded. A quiet measurement window means no competing ShipSimple automated cohorts; ordinary host applications are not suspended. This is not a physical store, actual Wi-Fi, cold Windows boot, field Core Web Vitals or novice typing study.
+The development Windows PC is **not store hardware**. CPU model, logical cores, memory, Windows release, Node, Chromium and viewport are recorded. A quiet measurement window means no competing ToughShip automated cohorts; ordinary host applications are not suspended. This is not a physical store, actual Wi-Fi, cold Windows boot, field Core Web Vitals or novice typing study.
 
 Two profiles are planned:
 

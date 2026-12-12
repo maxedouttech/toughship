@@ -1,4 +1,4 @@
-# ShipSimple 1.14.1 validation
+# ToughShip 1.14.1 validation
 
 Windows app **1.14.1** and Carrier Helper **0.9.1** simplify the normal quote flow: complete shipment details start supported carrier quotes automatically after a short pause. Manager helper setup stays inside **Carrier setup**. **Compare prices from** chooses DHL, another carrier or all four; **Pause quotes** stops active work and **Try again** is available after attention or stopped work. Staff still check the final service and total and confirm payment in Silver before buying labels.
 
@@ -22,11 +22,11 @@ Automatic requests use a complete canonical shipment and the selected carrier sc
 
 ## Current live DHL result
 
-The installed **1.14.1** counter and reloaded **0.9.1** helper completed a current live automatic MyDHL QuickQuote round trip on October 21, 2026 at about 11:00 PM Pacific. Entering the completed shipment started the request after the typing pause; no quote-request button was pressed in ShipSimple or DHL. The counter corrected DHL's previously different destination and box details, requested its estimate, selected the offered **October 22, 2026** shipping day and imported the matching complete two-box quote.
+The installed **1.14.1** counter and reloaded **0.9.1** helper completed a current live automatic MyDHL QuickQuote round trip on October 21, 2026 at about 11:00 PM Pacific. Entering the completed shipment started the request after the typing pause; no quote-request button was pressed in ToughShip or DHL. The counter corrected DHL's previously different destination and box details, requested its estimate, selected the offered **October 22, 2026** shipping day and imported the matching complete two-box quote.
 
 The unsaved sample shipped from **Hilmar, CA 95324** to **New York, NY 10001**, business delivery, with own packaging and no added signature or shipment protection. Box 1 was **3.2 lb, 13 x 7 x 6 inches, USD 30 contents value**; Box 2 was **5.5 lb, 14 x 9 x 8 inches, USD 40 contents value**. DHL showed both actual boxes and **USD 70 total goods value**. The quoted service was **EXPRESS DOMESTIC**, delivered Friday October 23 by end of day. DHL's displayed complete discounted estimate was **USD 187.55**; the separate **USD 267.91 transportation charge** was not imported as the final total.
 
-ShipSimple automatically displayed **USD 225.06** before any service-selection action: **USD 187.55 carrier cost + USD 37.51 store markup (20%)**. Packing and flat handling were zero in this live sample. Choosing **Use this price** then exposed the same carrier cost, markup, two-box coverage and customer total in the price breakdown. The typed ShipSimple route and individual box measurements remained intact. The live trial did not start a paid workflow, charge Silver, buy postage or print a label.
+ToughShip automatically displayed **USD 225.06** before any service-selection action: **USD 187.55 carrier cost + USD 37.51 store markup (20%)**. Packing and flat handling were zero in this live sample. Choosing **Use this price** then exposed the same carrier cost, markup, two-box coverage and customer total in the price breakdown. The typed ToughShip route and individual box measurements remained intact. The live trial did not start a paid workflow, charge Silver, buy postage or print a label.
 
 Evidence is retained in `output/dhl-1.14.1-live-result.json`, `output/playwright/dhl-1.14.1-live-counter.png` and `output/playwright/dhl-1.14.1-live-carrier.png`. This was the public guest QuickQuote screen, with **Login** still visible. It proves that supported live guest form and price round trip; signed-in negotiated account rates, international routes and other carrier layouts require separate acceptance checks. QuickQuote does not collect label names and phone numbers, which remain part of the later label workflow.
 

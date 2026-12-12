@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Compiles ShipSimple's native zero-console Windows System Tray launcher (windows\ShipSimple.exe)
+  Compiles ToughShip's native zero-console Windows System Tray launcher (windows\ToughShip.exe)
   offline using Windows' built-in .NET Framework C# compiler (csc.exe).
 .EXAMPLE
   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\release\build-native-tray.ps1
@@ -12,9 +12,9 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 $root = [IO.Path]::GetFullPath($SourceRoot)
-$csFile = Join-Path $root 'windows\native-tray\ShipSimpleTray.cs'
+$csFile = Join-Path $root 'windows\native-tray\ToughShipTray.cs'
 $icoFile = Join-Path $root 'windows\native-tray\toughship.ico'
-$outExe = Join-Path $root 'windows\ShipSimple.exe'
+$outExe = Join-Path $root 'windows\ToughShip.exe'
 $rootExe = Join-Path $root 'ToughShip.exe'
 
 if (-not (Test-Path -LiteralPath $csFile)) {
@@ -50,17 +50,17 @@ Write-Host "Compiling native Windows tray launcher -> $outExe"
 & $csc @cscArgs
 
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $outExe)) {
-  throw "Failed to compile windows\ShipSimple.exe (exit code $LASTEXITCODE)."
+  throw "Failed to compile windows\ToughShip.exe (exit code $LASTEXITCODE)."
 }
 
 # Smoke-test the compiled binary in self-check mode (exits 0 immediately without UI)
 & $outExe --check
 if ($LASTEXITCODE -ne 0) {
-  throw "Compiled ShipSimple.exe failed --check smoke test (exit code $LASTEXITCODE)."
+  throw "Compiled ToughShip.exe failed --check smoke test (exit code $LASTEXITCODE)."
 }
 
 Copy-Item -LiteralPath $outExe -Destination $rootExe -Force
 
 $item = Get-Item -LiteralPath $outExe
 $sha = (Get-FileHash -LiteralPath $outExe -Algorithm SHA256).Hash.ToLowerInvariant()
-Write-Host "Built ToughShip.exe & windows\ShipSimple.exe ($($item.Length) bytes, SHA-256: $sha)"
+Write-Host "Built ToughShip.exe & windows\ToughShip.exe ($($item.Length) bytes, SHA-256: $sha)"

@@ -1,4 +1,4 @@
-# ShipSimple 2.5: a faster counter
+# ToughShip 2.5: a faster counter
 
 There are no Next/Back shipping screens. Sender, recipient, boxes and shipping choices stay on one counter page. Common address fields and box measurements are visible together on a wide desktop; smaller screens and larger text may need scrolling. **More tools** holds occasional work and setup.
 
@@ -18,7 +18,7 @@ Without a connected account, the existing carrier-website option stays available
 
 ## One compact cash checkout
 
-Explicitly choosing a supported live service opens review. Check the actual parcel-contents confirmation. ShipSimple prepares the shipment and exact dedicated cart, then shows the approved tax, total, cash received and change together. Enter the money actually handed over and choose **Record cash & buy + print labels**.
+Explicitly choosing a supported live service opens review. Check the actual parcel-contents confirmation. ToughShip prepares the shipment and exact dedicated cart, then shows the approved tax, total, cash received and change together. Enter the money actually handed over and choose **Record cash & buy + print labels**.
 
 That named action saves the canonical cash receipt first. Only its exact paid, unrefunded shipment source can authorize the carrier purchase. A synchronous final check rejects changed quotes, packing, tax/cart, staff access or shipping eligibility; the prepared source stays locked through payment. A lost response recovers the original request/receipt instead of silently charging again. A receipt already saved elsewhere requires explicit review before a label action.
 

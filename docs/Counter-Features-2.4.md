@@ -1,4 +1,4 @@
-# ShipSimple 2.4 counter features
+# ToughShip 2.4 counter features
 
 The daily counter still uses **Addresses → Boxes → Shipping options → Payment & labels**. Friendly icons, large controls, separate sender and recipient sections, the default 20% shipping markup, and the payment-before-postage check remain.
 

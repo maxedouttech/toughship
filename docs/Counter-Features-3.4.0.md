@@ -1,6 +1,6 @@
-# ShipSimple Counter 3.4.0 — Visual Retail Item Photos, Icons & Category Colors
+# ToughShip Counter 3.4.0 — Visual Retail Item Photos, Icons & Category Colors
 
-ShipSimple **3.4.0** makes the Register grid immediately recognizable for new and seasoned clerks alike by adding optional product photos, 18 built-in pack-and-ship icons, 8 soft color palettes, and category-wide icon inheritance.
+ToughShip **3.4.0** makes the Register grid immediately recognizable for new and seasoned clerks alike by adding optional product photos, 18 built-in pack-and-ship icons, 8 soft color palettes, and category-wide icon inheritance.
 
 ## Highlights
 

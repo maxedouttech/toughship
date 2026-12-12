@@ -1,4 +1,4 @@
-# ShipSimple 1.4 / Carrier Helper 0.2 validation — October 21, 2026
+# ToughShip 1.4 / Carrier Helper 0.2 validation — October 21, 2026
 
 The multi-box browser helper is ready for owner review. It uses the store's existing carrier website logins and does not require carrier API accounts. Live signed-in website acceptance remains separate: the owner chose to perform the USPS trial later. No real postage, Silver payment or physical print occurred during development.
 

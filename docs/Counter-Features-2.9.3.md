@@ -1,4 +1,4 @@
-# ShipSimple 2.9.3: print a batch of product stickers
+# ToughShip 2.9.3: print a batch of product stickers
 
 **Number of stickers** sits beside **Sticker size** when printing a saved retail item's barcode. Choose **1–100** copies and use the Print button showing that exact quantity, such as **Print 10 stickers**. Each newly opened item starts at one copy; a bulk quantity is never remembered for the next item.
 
@@ -16,7 +16,7 @@ The browser remembers the sticker size on that PC. Quantity starts at one for ea
 
 ## One batch, one print job
 
-The reviewed quantity is frozen into one generated label batch and one Windows print job. ShipSimple does not send a separate API request or spool action for each sticker. Repeating the same request recovers its original result; it does not silently send another batch.
+The reviewed quantity is frozen into one generated label batch and one Windows print job. ToughShip does not send a separate API request or spool action for each sticker. Repeating the same request recovers its original result; it does not silently send another batch.
 
 An uncertain result means **some or all stickers may already have printed**. Check the Windows queue and actual output before explicitly requesting another batch. Nothing retries automatically. A Windows queue acknowledgement does not prove every physical sticker printed.
 

@@ -132,7 +132,7 @@ test('comparison capabilities remain isolated from other local sessions and cann
 test('a new server rejects comparison for an already-open legacy counter without revoking its current box source',async()=>{
   const service=createBoxSync(),session={id:randomUUID()},draftId=randomUUID();let state=await service.register(session,{previousDraftId:null,draftId});assert.equal(state.protocolVersion,2);assert.equal(state.comparisonReady,false);
   const legacy=(await service.start(session,{draftId,carrier:'dhl'})).lease,payload=quote(legacy);delete payload.state;delete payload.quote;await service.capture(session,payload);const first=await service.status(session);
-  await assert.rejects(service.start(session,{draftId,carrier:'fedex',includeRates:true,comparison:true}),{code:'COMPARE_UI_REQUIRED',message:'Reload ShipSimple before comparing carriers together.'});assert.deepEqual(await service.status(session),first,'The rejected upgrade must not clear or replace the legacy source');
+  await assert.rejects(service.start(session,{draftId,carrier:'fedex',includeRates:true,comparison:true}),{code:'COMPARE_UI_REQUIRED',message:'Reload ToughShip before comparing carriers together.'});assert.deepEqual(await service.status(session),first,'The rejected upgrade must not clear or replace the legacy source');
   assert.equal((await service.capture(session,{...payload,sequence:2})).accepted,true,'Existing legacy box copying remains compatible');
 });
 

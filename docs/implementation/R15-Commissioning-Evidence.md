@@ -1,6 +1,6 @@
 # R15 — Recorded owner observations in the existing store trial
 
-The existing **Try ShipSimple in the store** guide keeps its eight steps and tool links. **Record a test result** opens an optional panel for the selected step. Opening a guide or equipment tool never creates an acceptance record. Equipment identity is a separate owner-described profile; saving that profile preserves the unfinished result note.
+The existing **Try ToughShip in the store** guide keeps its eight steps and tool links. **Record a test result** opens an optional panel for the selected step. Opening a guide or equipment tool never creates an acceptance record. Equipment identity is a separate owner-described profile; saving that profile preserves the unfinished result note.
 
 Evidence classes remain distinct: **software configuration**, **rehearsal**, and **owner-observed actual result**. Practice/memory/test runtimes force rehearsal. A software record cannot pass a physical scenario. There is no `storeReady`, `hardwareCommissioned` or account-verified toggle, and saving evidence never enables a device, payment method, postage purchase, email, or automatic takeover. An owner observation is an attestation, not an independent hardware measurement.
 

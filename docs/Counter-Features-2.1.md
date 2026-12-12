@@ -1,6 +1,6 @@
-# ShipSimple 2.1 counter features
+# ToughShip 2.1 counter features
 
-This guide describes ShipSimple 2.1.0. The release validation report records the exact packaged-build evidence. This guide does not claim full PostalPoint parity or live account/hardware acceptance.
+This guide describes ToughShip 2.1.0. The release validation report records the exact packaged-build evidence. This guide does not claim full PostalPoint parity or live account/hardware acceptance.
 
 ## Everyday work
 

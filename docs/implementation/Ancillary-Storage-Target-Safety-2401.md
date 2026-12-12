@@ -6,7 +6,7 @@ Source-only checkpoint on the explicit-native-target layer1d3d19a. No constructo
 
 Address installation requires an explicit nonblank native directory through resolveStorageTarget before reading fetch/extractor options or touching the filesystem. Address lookup no longer resolves user AppData when no directory is supplied; it stays disabled and manual/public address entry continues. Postage reference with an undefined/null directory keeps its existing nonpersisting cache; an explicit cache path is resolved and checked before cache I/O. No installed data is migrated.
 
-Direct createApi native callers derive optional defaults only as explicit siblings of their supplied business root: basename-Address-Data and basename-Reference. Explicit arguments, including null to disable persistence/lookup, take precedence. Direct createCounterApi merely forwards its supplied directory and cannot independently find a real user database. Root owns deliberate desktop server startup and passes the existing ShipSimple-Address-Data / ShipSimple-Reference locations explicitly, preserving physical-root/continuity behavior.
+Direct createApi native callers derive optional defaults only as explicit siblings of their supplied business root: basename-Address-Data and basename-Reference. Explicit arguments, including null to disable persistence/lookup, take precedence. Direct createCounterApi merely forwards its supplied directory and cannot independently find a real user database. Root owns deliberate desktop server startup and passes the existing address data and reference cache locations explicitly, preserving physical-root/continuity behavior.
 
 ## Boundary checks
 

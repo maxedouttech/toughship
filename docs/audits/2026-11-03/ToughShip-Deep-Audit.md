@@ -1,8 +1,8 @@
-# ShipSimple deep audit and improvement roadmap
+# ToughShip deep audit and improvement roadmap
 
 Audit date: November 3, 2026 · America/Los_Angeles. Reviewed release: **2.33.0**, commit `66662915f6a7850108072761b2669df8a5c688b8`.
 
-ShipSimple already has a broad pack-and-ship feature set. Its best next investment is safe input handling, sustainable records and proven store connections, followed by fewer steps for repeated counter work. Adding more unrelated screens would increase complexity before those foundations are settled.
+ToughShip already has a broad pack-and-ship feature set. Its best next investment is safe input handling, sustainable records and proven store connections, followed by fewer steps for repeated counter work. Adding more unrelated screens would increase complexity before those foundations are settled.
 
 This audit maps **54 distinct improvements** across eight workstreams. They are not 54 broken features: four issues were reproduced, other items are code-confirmed limitations, conditional integrations or new opportunities. Four duplicate specialist recommendations were merged. Application code and real store data were left unchanged.
 
@@ -137,7 +137,7 @@ For accessibility, review the six contrast targets and manually check scrolling,
 
 ## External feature benchmark and expansion policy
 
-PostalPoint’s public materials suggest useful ideas such as carrier-package scanning, connected payment plugins, electronic customs, customer notifications and supported hardware profiles. Those are reference capabilities, not proof of current parity or a reason to copy every screen. ShipSimple should favor scanner safety, record durability, approved operating paths and the store’s repeated tasks first. [Feature reference](https://postalpoint.app/features), [FAQ](https://postalpoint.app/faq), [hardware manual](https://docs.postalpoint.app/setup/supported_hardware/).
+PostalPoint’s public materials suggest useful ideas such as carrier-package scanning, connected payment plugins, electronic customs, customer notifications and supported hardware profiles. Those are reference capabilities, not proof of current parity or a reason to copy every screen. ToughShip should favor scanner safety, record durability, approved operating paths and the store’s repeated tasks first. [Feature reference](https://postalpoint.app/features), [FAQ](https://postalpoint.app/faq), [hardware manual](https://docs.postalpoint.app/setup/supported_hardware/).
 
 Freight/LTL, certified mailing, unattended kiosks, unrestricted plugins, multi-store cloud synchronization and a public customer portal should follow validated demand and the required payment, carrier, privacy and support foundations. They are discovery candidates, not promised support in this release. No plan should claim support for every terminal or device through one generic connection.
 
@@ -433,7 +433,7 @@ Proposed change: Add a location-specific carrier capability record: sold shippin
 
 Acceptance:
 - FedEx setup distinguishes account login, resale permission, approved automation, QR returns and HAL instead of one connected checkbox.
-- A stored RetailShip/approved portal opens from the normal shipping and returns actions without entering credentials into ShipSimple.
+- A stored RetailShip/approved portal opens from the normal shipping and returns actions without entering credentials into ToughShip.
 - Unknown or unapproved programs cannot be portrayed as live, approved FedEx automation.
 
 Code: [lib/easypost.mjs:40](../../../lib/easypost.mjs#L40), [dist/website-carriers.mjs:3](../../../dist/website-carriers.mjs#L3), [dist/returns-ui.mjs:63](../../../dist/returns-ui.mjs#L63), [docs/Counter-Features-2.27.0.md:39](../../../docs/Counter-Features-2.27.0.md#L39).
@@ -871,7 +871,7 @@ Depends on: real supported card processor/terminal; tokenized stored-payment man
 Acceptance:
 - A declined renewal never extends paid dates; a lost successful reply cannot charge twice.
 - Cancellation stops future charges while preserving past receipts and agreed paid service.
-- No card numbers or security codes enter ShipSimple storage.
+- No card numbers or security codes enter ToughShip storage.
 
 Code: [dist/mail-services-ui.mjs:249](../../../dist/mail-services-ui.mjs#L249), [dist/register-ui.mjs:294](../../../dist/register-ui.mjs#L294).
 
@@ -956,7 +956,7 @@ Already present: Cash, optional checks, splitcash/check tenders, change, cash li
 
 Impact: The register cannot charge a card or prove processor capture/refund/settlement. A cardterminalmanualapproval cannot safely be represented as an integrated card transaction.
 
-Proposed change: Choose an explicitlysupported payment processor/terminal first, then implement external-terminal authorisation/capture/cancel/refund with durable request IDs, uncertain-result reconciliation, split tenders and settlement reporting. Keep card entry off ShipSimple screens and use the processor-supported terminal path.
+Proposed change: Choose an explicitlysupported payment processor/terminal first, then implement external-terminal authorisation/capture/cancel/refund with durable request IDs, uncertain-result reconciliation, split tenders and settlement reporting. Keep card entry off ToughShip screens and use the processor-supported terminal path.
 
 Depends on: Actual processor, terminal model and approved integration; Merchant account and any required provider certification; External-action recovery.
 
@@ -1324,7 +1324,7 @@ Code: [lib/continuity-runtime.mjs:73](../../../lib/continuity-runtime.mjs#L73), 
 
 ## Source and evidence register
 
-- [PostalPoint feature reference](https://postalpoint.app/features) — Product-idea benchmark only; it does not prove ShipSimple parity or certify either product.
+- [PostalPoint feature reference](https://postalpoint.app/features) — Product-idea benchmark only; it does not prove ToughShip parity or certify either product.
 - [PostalPoint FAQ](https://postalpoint.app/faq) — Provider/account/plugin dependencies and store-specific operating conditions.
 - [PostalPoint hardware manual](https://docs.postalpoint.app/setup/supported_hardware/) — Published hardware support profiles; a feature reference, not proof for this store.
 - [FedEx FASC approved automation](https://fascnet.com/application/about_fasc/shipping_automations.php) — Approved automation and program-specific operating path.
@@ -1338,4 +1338,4 @@ Code: [lib/continuity-runtime.mjs:73](../../../lib/continuity-runtime.mjs#L73), 
 
 Local evidence is under `output/deep-audit-2026-11-03/`: source-anchor checks, architecture/resource metrics, dependency query, two scanner reproductions, address carryover reproduction, staff-capacity probe, 12-screen axe results, source-stability checks and owned-fixture cleanup proofs. Audit evidence contains synthetic data, not actual customer records.
 
-Deliverables: [interactive roadmap](ShipSimple-Audit-Map.html), [spreadsheet backlog](roadmap.csv), [structured findings](findings.json).
+Deliverables: [interactive roadmap](ToughShip-Audit-Map.html), [spreadsheet backlog](roadmap.csv), [structured findings](findings.json).

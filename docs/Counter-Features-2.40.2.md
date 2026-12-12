@@ -1,6 +1,6 @@
-# ShipSimple 2.40.2
+# ToughShip 2.40.2
 
-This maintenance version protects the original customer, package, rental, sale, email and email permission when a saved reference is unclear. ShipSimple stops for review instead of choosing a different record. A stopped action does not collect another payment, extend another rental, revoke another person's permission or prepare an email for a different customer. An action already accepted keeps its original result and receipt.
+This maintenance version protects the original customer, package, rental, sale, email and email permission when a saved reference is unclear. ToughShip stops for review instead of choosing a different record. A stopped action does not collect another payment, extend another rental, revoke another person's permission or prepare an email for a different customer. An action already accepted keeps its original result and receipt.
 
 The counter keeps its existing steps: enter the sender, recipient and boxes; choose the shipping option; take payment; then deliberately buy and print postage. The default 20% markup is applied once to the carrier cost, and selected packing charges are added once. The store's approved tax settings apply separately. Every box keeps its own weight, dimensions, tracking number and label.
 

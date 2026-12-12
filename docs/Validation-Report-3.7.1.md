@@ -2,7 +2,7 @@
 
 ## Windows release identity
 
-The two packaged launcher names, `ToughShip.exe` and `windows/ShipSimple.exe`, passed their native self-check. Their files had the same SHA-256, Windows file version 3.7.1.0 and product version 1.0.1.
+The two packaged launchers passed their native self-check. Their files had the same SHA-256, Windows file version 3.7.1.0 and product version 1.0.1.
 
 ## Automated verification
 

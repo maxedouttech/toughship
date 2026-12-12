@@ -1,6 +1,6 @@
-# ShipSimple Counter 3.5.1 — Grandpa-Simple 1-Tap Notary & Quick Services
+# ToughShip Counter 3.5.1 — Grandpa-Simple 1-Tap Notary & Quick Services
 
-ShipSimple **3.5.1** fixes adding Notary, Shredding, Passport Photos, Fax, Scan, and Copies to the Register and makes ringing up everyday counter services genuinely 1-tap simple for anyone at the counter.
+ToughShip **3.5.1** fixes adding Notary, Shredding, Passport Photos, Fax, Scan, and Copies to the Register and makes ringing up everyday counter services genuinely 1-tap simple for anyone at the counter.
 
 ## What Changed
 

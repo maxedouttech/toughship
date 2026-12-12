@@ -1,4 +1,4 @@
-# ShipSimple 2.35.0 — keep history safely and make room
+# ToughShip 2.35.0 — keep history safely and make room
 
 Owner settings now include **Reports & backups → Saved history & space**. The screen shows working and earlier history, with one **Keep earlier history and make room** action for each eligible history store. Receipts, refunds, time records and unfinished sales stay available. No original financial event is deleted.
 

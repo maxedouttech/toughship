@@ -1,4 +1,4 @@
-# ShipSimple 2.29.0 validation
+# ToughShip 2.29.0 validation
 
 This release adds on-screen editing and removal of uploaded inventory rows, an immediate Just imported view, and safe removal/restoration of saved imported products. Saved-item removal stops new sales while retaining receipts, stock history, barcode identity and stock quantities.
 

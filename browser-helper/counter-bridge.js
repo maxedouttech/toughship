@@ -18,8 +18,8 @@
     let response;
     try{
       const result=await chrome.runtime.sendMessage({action:actions[message.type],requestId:message.requestId,...(start?{planId:message.planId,draftId:message.draftId}:{}),...(scoped?{carrier:message.carrier}:{})}),status=cleanStatus(result?.status);
-      response={ok:result?.ok===true,...(status?{status}:{}),message:typeof result?.message==='string'&&result.message.length<=240&&!/[\u0000-\u001f\u007f-\u009f<>]/.test(result.message)?result.message:'Check the carrier progress in ShipSimple.'};
-    }catch{response={ok:false,message:'Reload the ShipSimple helper and this counter tab, then try again.'};}
+      response={ok:result?.ok===true,...(status?{status}:{}),message:typeof result?.message==='string'&&result.message.length<=240&&!/[\u0000-\u001f\u007f-\u009f<>]/.test(result.message)?result.message:'Check the carrier progress in ToughShip.'};
+    }catch{response={ok:false,message:'Reload the ToughShip helper and this counter tab, then try again.'};}
     finally{inFlight--;}
     window.postMessage({source:'shipsimple-helper',type:'quote-entry-response',requestId:message.requestId,...response},'http://127.0.0.1:4173');
   });

@@ -1,4 +1,4 @@
-# ShipSimple 2.2 review build
+# ToughShip 2.2 review build
 
 Final automated evidence is complete: **907/907 Node tests** and **148/148 application browser assertions** passed using the included signed Windows runtime, Node v24.22.1. The browser total covers the recorded suites against isolated sample stores and simulated providers/printers. It excludes repeated runs and the historical 2.1 totals. Exact packaged-build and installed-file verification are recorded separately.
 

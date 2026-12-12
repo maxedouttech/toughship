@@ -1,4 +1,4 @@
-# ShipSimple 2.19.0 — everyday ease of use
+# ToughShip 2.19.0 — everyday ease of use
 
 The existing design and familiar daily screens remain. This release removes extra steps and corrects wording and navigation found during a browser walkthrough.
 

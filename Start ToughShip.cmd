@@ -5,8 +5,8 @@ if exist "%SHIPSIMPLE_ROOT%ToughShip.exe" (
   start "" "%SHIPSIMPLE_ROOT%ToughShip.exe" %*
   exit /b 0
 )
-if exist "%SHIPSIMPLE_ROOT%windows\ShipSimple.exe" (
-  start "" "%SHIPSIMPLE_ROOT%windows\ShipSimple.exe" %*
+if exist "%SHIPSIMPLE_ROOT%windows\ToughShip.exe" (
+  start "" "%SHIPSIMPLE_ROOT%windows\ToughShip.exe" %*
   exit /b 0
 )
 set "SHIPSIMPLE_RUNTIME=%~dp0runtime\node.exe"

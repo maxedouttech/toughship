@@ -1,4 +1,4 @@
-# ShipSimple 2.42.1 verification
+# ToughShip 2.42.1 verification
 
 The UI release checks passed. The release verifier accepted 3944/3944 Node tests and 709/709 browser assertions. The browser total includes 669 workflow and layout checks and 40 controlled cases.
 

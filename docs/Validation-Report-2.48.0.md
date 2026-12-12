@@ -1,4 +1,4 @@
-# ShipSimple 2.48.0 — Validation Report
+# ToughShip 2.48.0 — Validation Report
 
 - **Version:** `2.48.0`
 - **Build Type:** Local Windows release candidate (Shipment Hub unified command center)

@@ -1,4 +1,4 @@
-# ShipSimple 2.27.0 workflow audit
+# ToughShip 2.27.0 workflow audit
 
 This audit follows the work a new counter employee actually performs, including recovery when a reply is lost, a sign-in expires or the employee changes. All development tests use disposable synthetic stores. The installed store is reserved for a guarded update that compares its protected records before and after installation. Final counts and package identity are recorded in [Validation report](Validation-Report-2.27.0.md).
 
@@ -59,7 +59,7 @@ The audit does not prove that every possible fault has been eliminated. It repai
 
 ## Remaining store acceptance
 
-1. Connect the actual Mettler Toledo BCA scale in its USB HIDPOS mode. Check empty/steady weight and the weight shown in ShipSimple against the physical display. Device responses in software tests do not replace this check.
+1. Connect the actual Mettler Toledo BCA scale in its USB HIDPOS mode. Check empty/steady weight and the weight shown in ToughShip against the physical display. Device responses in software tests do not replace this check.
 2. Choose the actual Zebra ZD421 Windows queue and resolution, load 4 × 6 stock, and inspect a test label and barcode. Repeat on each register; printer approvals and drawers stay local to that register.
 3. Test the Bixolon receipt printer, scanner and drawer at each register. Confirm starting cash, receipt layout and correct drawer opening with a small supervised test transaction.
 4. Confirm which FedEx/FASCnet shipping product the store actually uses and connect approved live carrier accounts. Verify account prices, multi-box services, customs documents, one paid label, a reprint and an eligible unused-postage void. Ordinary website sign-ins alone do not prove automatic access.

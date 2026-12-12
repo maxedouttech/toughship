@@ -1,4 +1,4 @@
-# ShipSimple 2.36.0 source checkpoint
+# ToughShip 2.36.0 source checkpoint
 
 This is an unreleased development checkpoint. No 2.36 Windows installer was distributed or installed. The running installation and download remain 2.35.0 while the next recovery group is integrated.
 

@@ -1,4 +1,4 @@
-# ShipSimple 1.6 / 1.6.1 validation — October 21, 2026
+# ToughShip 1.6 / 1.6.1 validation — October 21, 2026
 
 ## Larger desktop layout and screen palette (1.6.1)
 
@@ -15,7 +15,7 @@ The counter has been reviewed and simplified for an operator with only one or tw
 - Plain instructions explain package entry, carrier prices, payment in Silver, buying/printing on the carrier site, and saving completion. The guide follows the selected workflow, including services that require website completion.
 - Weight and dimension labels are visible. Price fields remain immediately editable. Continue to shipping prices validates and focuses the heading without launching a carrier website.
 - Manager carrier connections, price breakdowns, extra copy/print actions and recovery controls are collapsed. A store with no API connections sees its existing-login workflow without a redundant rate-method choice. Packing remains optional.
-- Helper directions use the extension's actual button names, explain the return to ShipSimple, and keep review of every box/account price. The helper does not submit carrier forms or buy postage.
+- Helper directions use the extension's actual button names, explain the return to ToughShip, and keep review of every box/account price. The helper does not submit carrier forms or buy postage.
 - Payment review, label checks, international documents, saved receipts and the return to the counter have clearer action names. Manager and purchase/print-recovery safeguards remain in place.
 - Today/Find use Add customer, Receive prepaid package, View package, Save progress and Print drop-off receipt. Find prominently offers Saved labels & receipts and explains the Silver-ticket search. Payment and physical-label confirmations cannot carry over to another status change.
 - Backups use a separate backup password, explain first-time setup, and separate making a spare copy from restoring older records. A short staff guide is included in the Windows download.

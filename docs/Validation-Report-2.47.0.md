@@ -1,4 +1,4 @@
-# ShipSimple 2.47.0 — Validation Report
+# ToughShip 2.47.0 — Validation Report
 
 - **Version:** `2.47.0`
 - **Build Type:** Local Windows release candidate (Modern UI/UX design pass)

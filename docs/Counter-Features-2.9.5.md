@@ -1,4 +1,4 @@
-# ShipSimple 2.9.5: simpler store settings
+# ToughShip 2.9.5: simpler store settings
 
 Open **More tools → Store settings** and enter the owner PIN when asked. Settings now starts with six clear groups:
 

@@ -1,4 +1,4 @@
-# ShipSimple 2.21.0 — packing stock, backup copies and receipt paper
+# ToughShip 2.21.0 — packing stock, backup copies and receipt paper
 
 ## Count supplies when they are sold
 
@@ -16,11 +16,11 @@ The old **Packing stock** shelf-count tool remains a separate manual ledger. Not
 
 In **Back up store records**, the owner can open **Keep an extra copy on another drive** and save an extra-copy folder. Each new backup is first checked in the normal backup folder, then the same encrypted file is copied to the extra folder and read back to check its exact bytes. A USB or other connected drive is recommended. In a shared store it must be available to the main PC that holds the store's records.
 
-A disconnected extra drive leaves the good main backup in place and displays a separate warning. **Save extra copy now** retries the copy; daily backup also retries a missing copy while ShipSimple is running. A conflicting or damaged extra file is preserved for review.
+A disconnected extra drive leaves the good main backup in place and displays a separate warning. **Save extra copy now** retries the copy; daily backup also retries a missing copy while ToughShip is running. A conflicting or damaged extra file is preserved for review.
 
 **Test recovery safely** opens the latest backup, rebuilds its protected files in a temporary workspace, checks the recovery result and removes that workspace. It does not replace current store records. The status identifies whether the latest backup was tested. Keep the backup password separately from the PC. A temporary recovery on the current Windows account is not a replacement-PC recovery test.
 
-Daily backups still require ShipSimple to be running. A second folder on the same disk does not protect against that disk failing. The owner chooses the folder during setup; staff do not need to manage paths during a sale.
+Daily backups still require ToughShip to be running. A second folder on the same disk does not protect against that disk failing. The owner chooses the folder during setup; staff do not need to manage paths during a sale.
 
 ## Choose the right receipt paper
 

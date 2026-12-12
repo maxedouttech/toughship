@@ -127,7 +127,7 @@ test('counter document changing during a slow start cancels only the issued leas
 });
 
 test('protocol one cannot start a comparison or disturb any preexisting backend connection',async()=>{
-  const run=fixture({protocolVersion:1});await assert.rejects(run.controller.start(tabs.dhl,{includeRates:true}),/Update the local ShipSimple app/);
+  const run=fixture({protocolVersion:1});await assert.rejects(run.controller.start(tabs.dhl,{includeRates:true}),/Update the local ToughShip app/);
   assert.equal(run.calls.filter(call=>call.path.endsWith('/start')).length,0);assert.equal(run.scripts.length,0);
 });
 
@@ -135,7 +135,7 @@ test('protocol two with an old counter UI refuses comparison without disturbing 
   for(const readiness of [false,undefined])for(const targetCarrier of ['dhl','fedex']){
     const run=fixture();run.state.comparisonReady=readiness;
     await run.controller.start(tabs.dhl);const legacy=run.connect('dhl'),before=structuredClone(run.state),scriptCount=run.scripts.length,callCount=run.calls.length;
-    await assert.rejects(run.controller.start(tabs[targetCarrier],{includeRates:true}),/Reload the ShipSimple counter tab before comparing carriers together/);
+    await assert.rejects(run.controller.start(tabs[targetCarrier],{includeRates:true}),/Reload the ToughShip counter tab before comparing carriers together/);
     assert.deepEqual(run.state,before);assert.equal(legacy.disconnected,false);assert.equal(run.scripts.length,scriptCount);
     assert.ok(run.calls.slice(callCount).every(call=>call.path.endsWith('/status')),'No start, stop, capture, or injection is issued before the UI capability is confirmed');
     assert.equal((await run.controller.status(tabs.dhl)).autoStatus.enabled,true);

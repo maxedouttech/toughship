@@ -1,4 +1,4 @@
-# Historical capability map for ShipSimple 2.35.0
+# Historical capability map for ToughShip 2.35.0
 
 Snapshot recorded November 3, 2026. The statuses and remaining work below apply to build 2.35.0. For the current ToughShip release, including the Square and Stripe connections, use the [store setup guide](SETUP-AND-API-KEYS.md) and [release notes](../CHANGELOG.md). This comparison is not a certification of PostalPoint feature parity.
 
@@ -34,4 +34,4 @@ Snapshot recorded November 3, 2026. The statuses and remaining work below apply 
 | Reports | Sales, refunds, item history, stock, time, accounting and carrier bill review | Implemented reports of known records. Historic profit is not invented from unknown costs. Immutable sale costs and carrier-adjustment accounting remain planned. | `lib/retail-reports.mjs`, `lib/accounting-export.mjs`, `lib/carrier-billing.mjs` |
 | Help | Illustrated setup, Practice, Find anything and settings search | Implemented. Practice uses synthetic data. Novice timing and persistent station commissioning evidence remain separate work. | `dist/setup-guide-ui.mjs`, `dist/find-anything-ui.mjs`, `lib/practice.mjs` |
 
-Read the [staff routine](Counter-Staff-Guide.txt) for daily operation and [EasyPost setup](EasyPost-Setup.md) for the supported account path. The [original audit](audits/2026-11-03/ShipSimple-Deep-Audit.md) remains the historical 2.33.0 baseline.
+Read the [staff routine](Counter-Staff-Guide.txt) for daily operation and [EasyPost setup](EasyPost-Setup.md) for the supported account path. The [original audit](audits/2026-11-03/ToughShip-Deep-Audit.md) remains the historical 2.33.0 baseline.

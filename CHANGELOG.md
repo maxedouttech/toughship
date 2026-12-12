@@ -2,6 +2,14 @@
 
 GitHub downloads use the **public version**. The app and its validation reports also show the **build number**.
 
+## v1.0.3 · build 3.7.3 · December 11, 2026
+
+- The Windows ZIP opens to a ToughShip folder. Both launchers, the setup wizard and the quick-start guide use the same name.
+- New reports, receipts and backup downloads use ToughShip branding. Existing store profiles and backups remain supported.
+- The [interactive counter demo](https://toughship.io/demo) lets you practice a cash sale, shipping, drop-offs, mailbox pickup and drawer closing.
+
+[Release and downloads](https://github.com/maxedouttech/toughship/releases/tag/v1.0.3) · [Counter changes](docs/Counter-Features-3.7.3.md) · [Validation report](docs/Validation-Report-3.7.3.md)
+
 ## v1.0.2 · build 3.7.2 · December 11, 2026
 
 - Compare delivery addresses side by side, spot missing apartment numbers and apply a box recommendation while keeping the packed weight.
@@ -21,7 +29,7 @@ This build passed 4,202 automated tests and 50 browser checks. A separate two-re
 
 ## v1.0.0 · build 3.7.0
 
-The first public ToughShip release introduced the ToughShip branding, Windows installer and GitHub update checks. It retained ShipSimple storage paths for existing installations and included Windows label, receipt and drawer routing. [Release and downloads](https://github.com/maxedouttech/toughship/releases/tag/v1.0.0) · [Build notes](docs/Counter-Features-3.7.0.md)
+The first public ToughShip release introduced the ToughShip branding, Windows installer and GitHub update checks. It retained the existing storage paths for existing installations and included Windows label, receipt and drawer routing. [Release and downloads](https://github.com/maxedouttech/toughship/releases/tag/v1.0.0) · [Build notes](docs/Counter-Features-3.7.0.md)
 
 ## Earlier builds
 

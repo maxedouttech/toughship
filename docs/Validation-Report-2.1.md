@@ -1,8 +1,8 @@
-# ShipSimple 2.1 review build
+# ToughShip 2.1 review build
 
 Final automated evidence is complete: **841/841 Node tests** and **192/192 application browser assertions** passed. The final Node run used the included signed Windows runtime, Node v24.22.1. Browser checks cover 13 recorded suites; the count excludes earlier undocumented/repeated runs. Five independent refund/void handoff race checks also passed.
 
-This verifies the bounded software behavior below. It does not establish full PostalPoint parity, negotiated account pricing, physical output or store acceptance. ShipSimple retains its own branding and independently implemented code.
+This verifies the bounded software behavior below. It does not establish full PostalPoint parity, negotiated account pricing, physical output or store acceptance. ToughShip retains its own branding and independently implemented code.
 
 ## Daily workflow and features
 
@@ -29,7 +29,7 @@ Independent review reproduced refund and carrier-void overlaps during forwarding
 
 ## Evidence and isolation
 
-The root aggregate is `output/validation-2.1-software.json`, with suite references and production source hashes. The final Node log is `output/shipsimple-2.1-final-node.log`. Recorded browser suites cover register recovery/roles, customer invoices/stock/privacy, label import, readiness, box codes, forwarding, domestic shipping, rate filters and international customs/labels. Independent race evidence is `output/forwarding-race-recheck.json`.
+The root aggregate is `output/validation-2.1-software.json`, with suite references and production source hashes. Recorded browser suites cover register recovery/roles, customer invoices/stock/privacy, label import, readiness, box codes, forwarding, domestic shipping, rate filters and international customs/labels. Independent race evidence is `output/forwarding-race-recheck.json`.
 
 Browser origins/popups are intercepted to isolated memory-only local fixtures. People, addresses, rates, receipts, tracking and provider responses are synthetic. Queue calls/printing are fake. There were zero final uncaught browser errors or external network attempts in those recorded checks. No production customer data, live carrier purchase/refund, real card transaction, delivered notification or physical print was used.
 

@@ -4,7 +4,7 @@ Integrated in version 2.38.0. Automated acceptance used isolated synthetic store
 
 ## Counter flow
 
-Items & stock → Import & organize → Import inventory accepts the original ShipSimple template directly. A CSV from another retailer opens Match your columns. The operator chooses the item-name, barcode and selling-price columns, sees sample rows, and explicitly selects dollar amounts, formatted USD amounts or whole cents. Optional private costs and individual-unit stock counts use their own reviewed choices. Barcode strings keep their starting zeros; the mapper never converts them through a number.
+Items & stock → Import & organize → Import inventory accepts the original ToughShip template directly. A CSV from another retailer opens Match your columns. The operator chooses the item-name, barcode and selling-price columns, sees sample rows, and explicitly selects dollar amounts, formatted USD amounts or whole cents. Optional private costs and individual-unit stock counts use their own reviewed choices. Barcode strings keep their starting zeros; the mapper never converts them through a number.
 
 The item-type choice uses existing store tax rules. Unknown columns, including tax rates, account balances, permissions and discounts, are visibly left out. The mapper cannot import those financial policies. Formula/scientific money, stock and barcode values stop with an actionable message. It cannot reconstruct digits already lost in the source spreadsheet.
 

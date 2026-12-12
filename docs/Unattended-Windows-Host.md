@@ -1,6 +1,6 @@
 # Start the store before Windows sign-in
 
-This optional mode is for the owner and the person setting up the store PCs. Ordinary staff continue using the ShipSimple desktop shortcut and employee PIN screen. It uses a managed Windows scheduled task, not a SYSTEM service. No task, Windows account or credential is installed automatically.
+This optional mode is for the owner and the person setting up the store PCs. Ordinary staff continue using the ToughShip desktop shortcut and employee PIN screen. It uses a managed Windows scheduled task, not a SYSTEM service. No task, Windows account or credential is installed automatically.
 
 ```text
 Windows starts
@@ -19,7 +19,7 @@ existing network          No store/network/promotion/background startup
 
 The account must be the same Windows user SID that already opens this PC's records, network profile and continuity profile. A Windows Hello PIN is not the account password. SYSTEM, Local Service, Network Service, S4U and an interactive-only task are not supported substitutes. CurrentUser DPAPI encryption stays unchanged; this feature does not move the records to machine-wide encryption.
 
-Windows itself stores the password needed for Password-logon scheduling. ShipSimple does not write it to its data, task XML, process arguments or logs. The deliberate native registration step uses Windows `Get-Credential` and passes that credential to the Windows task API in memory. The setup person must confirm the store's account policy, batch-logon permission, password maintenance and DPAPI/profile availability. If those requirements cannot be met, keep the existing **Open automatically after Windows sign-in** mode and document that a Windows sign-in is required after restart.
+Windows itself stores the password needed for Password-logon scheduling. ToughShip does not write it to its data, task XML, process arguments or logs. The deliberate native registration step uses Windows `Get-Credential` and passes that credential to the Windows task API in memory. The setup person must confirm the store's account policy, batch-logon permission, password maintenance and DPAPI/profile availability. If those requirements cannot be met, keep the existing **Open automatically after Windows sign-in** mode and document that a Windows sign-in is required after restart.
 
 Microsoft documents [Password and S4U task logon types](https://learn.microsoft.com/en-us/windows/win32/api/taskschd/ne-taskschd-task_logon_type), including S4U's lack of access to encrypted files, and the [native COM task registration credential](https://learn.microsoft.com/en-us/windows/win32/api/taskschd/nf-taskschd-itaskfolder-registertask). Registration uses that direct COM call so the password is not a PowerShell cmdlet parameter or process argument. These describe Windows capabilities; they do not prove the store's actual logged-out startup.
 
@@ -28,14 +28,14 @@ Microsoft documents [Password and S4U task logon types](https://learn.microsoft.
 Use the approved complete package with the release-identity and managed-maintenance protocol 1 modules. Finish store, network and continuity identity setup first. The supervisor requires all three original protected profiles and refuses a missing profile or an empty replacement store. If a continuity profile has never been saved, keep the existing after-sign-in startup mode until the setup person finishes that deliberate device-identity setup; no connection is invented for this feature.
 
 1. Save a checked encrypted backup and keep its separate recovery kit/password. Review every register/replica so there is one authoritative store.
-2. While signed in as the existing Windows user, open PowerShell in the approved ShipSimple folder. Use explicit existing folders, for example:
+2. While signed in as the existing Windows user, open PowerShell in the approved ToughShip folder. Use the existing absolute paths for this register. The command prompts for each folder.
 
    ```powershell
-   .\windows\managed-host-task.ps1 -Action Prepare -MetadataDirectory "$env:LOCALAPPDATA\ShipSimple-Host" -BusinessDirectory "$env:LOCALAPPDATA\ShipSimple" -NetworkDirectory "$env:LOCALAPPDATA\ShipSimple-Network" -ContinuityDirectory "$env:LOCALAPPDATA\ShipSimple-Continuity" -Confirmed
+   .\windows\managed-host-task.ps1 -Action Prepare -MetadataDirectory (Read-Host "Host metadata folder") -BusinessDirectory (Read-Host "Business records folder") -NetworkDirectory (Read-Host "Store network folder") -ContinuityDirectory (Read-Host "Continuity folder") -Confirmed
    ```
 
    Review the reported Windows identity, node ID and root binding. Metadata must be separate from business, device and program folders. Preparation leaves hosting **stopped**.
-3. In an elevated PowerShell under that same Windows identity, run the script with **Install**, the same metadata directory and **-Confirmed**. Enter that account's password in the Windows credential prompt. A different account is refused. Installation replaces only an exactly matching ShipSimple task; an unexpected collision is retained. It disables only ShipSimple's recognized per-user sign-in startup file after the matching task has been verified. Other startup entries are kept.
+3. In an elevated PowerShell under that same Windows identity, run the script with **Install**, the same metadata directory and **-Confirmed**. Enter that account's password in the Windows credential prompt. A different account is refused. Installation replaces only an exactly matching ToughShip task; an unexpected collision is retained. It disables only ToughShip's recognized per-user sign-in startup file after the matching task has been verified. Other startup entries are kept.
 4. Finish current work and restart Windows. At this first commissioning restart, the prepared host remains stopped. Sign into the intended user without launching the old counter server. The boot task should already have opened the stopped supervisor; otherwise use **-Action Start**. Use **-Action Enable -Confirmed** to deliberately start the owned counter process. An occupied port is reported; it never kills or adopts the unrelated process.
 5. Check **-Action Status** and use the ordinary desktop shortcut. A registered task, requested start or expected saved release is not proof of a running host. The private owned-process probe must confirm the exact measured release/build and original store binding.
 6. Reboot again and leave Windows at its sign-in screen. From another register, verify the existing authoritative connection, exact release and preserved work. Test the spare and witness separately before relying on automatic continuation.

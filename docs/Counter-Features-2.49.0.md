@@ -1,4 +1,4 @@
-# ShipSimple 2.49.0 — Non-Blocking Interactive Practice Mode & Real-Scenario Tooltips
+# ToughShip 2.49.0 — Non-Blocking Interactive Practice Mode & Real-Scenario Tooltips
 
 Version 2.49.0 upgrades Practice Mode so new staff can freely use the Register, Mailboxes, and Shipping Counter while guided by live, non-blocking spotlights and real-counter hints.
 

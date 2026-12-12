@@ -1,4 +1,4 @@
-# ShipSimple 1.12 validation
+# ToughShip 1.12 validation
 
 Windows app **1.12.0** and Carrier Helper **0.7.0** add parallel website quote comparison. Up to four separately authorized carrier documents can send estimates for the same customer draft. The browser retains the existing website logins. No new API account or persistent carrier-site permission is added.
 
@@ -14,7 +14,7 @@ An older open counter page cannot enable parallel copying after a server upgrade
 
 ## Quote and payment behavior
 
-Every comparison quote must match the current ShipSimple countries, cities, ZIP/postal codes, shipping date, declared goods value, supported options, delivery type where required and every box's packed weight and outside dimensions. Comparison leaves the local boxes unchanged. A carrier cannot overwrite another carrier's details or usable quote. Missing proof clears only the affected automatic price. Manual service/price overrides stop that carrier; local shipment changes, reset, local disconnection and payment protection stop all sources.
+Every comparison quote must match the current ToughShip countries, cities, ZIP/postal codes, shipping date, declared goods value, supported options, delivery type where required and every box's packed weight and outside dimensions. Comparison leaves the local boxes unchanged. A carrier cannot overwrite another carrier's details or usable quote. Missing proof clears only the affected automatic price. Manual service/price overrides stop that carrier; local shipment changes, reset, local disconnection and payment protection stop all sources.
 
 Each carrier displays compact service choices with customer prices and one selected-service breakdown. The raw carrier total covers all boxes, the saved **20% markup** is calculated once in cents, and packing and any handling fee are added once. No first-box multiplication is used. A carrier that prices packages separately retains the reviewed per-box helper workflow; all boxes require a reviewed cost for the same service and price type before combining.
 

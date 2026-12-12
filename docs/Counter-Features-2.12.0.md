@@ -1,8 +1,8 @@
-# ShipSimple 2.12.0 — your mailbox wall
+# ToughShip 2.12.0 — your mailbox wall
 
 Choose **More tools → Mailboxes** to see your mailbox wall. It appears automatically from the physical mailbox numbers you saved in **Mailbox setup**. There is no second list of boxes to enter.
 
-Each mailbox looks like a numbered door. It shows the size, the saved rental status, the current customer and any recorded packages waiting for pickup. Status is written in words as well as color. **Available** means available for a new rental; ShipSimple does not sense what is physically inside a mailbox. Ordinary letters are not counted.
+Each mailbox looks like a numbered door. It shows the size, the saved rental status, the current customer and any recorded packages waiting for pickup. Status is written in words as well as color. **Available** means available for a new rental; ToughShip does not sense what is physically inside a mailbox. Ordinary letters are not counted.
 
 If you have added numbers but not rental prices, the wall explains which sizes still need a price. Owners can choose **Set rental prices** to finish setup before renting.
 

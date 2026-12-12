@@ -2,10 +2,10 @@ import {randomUUID} from 'node:crypto';
 import {lstat,mkdtemp,mkdir,readFile,realpath,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {assertOriginalDirectoryProof,directoryIdentity} from './ShipSimple/lib/directory-acl-proof.mjs';
-import {TEST_STORAGE_FORMAT,TEST_STORAGE_MODE,TEST_STORAGE_PREFIX,requireTestStorageScope} from './ShipSimple/lib/test-storage-scope.mjs';
+import {assertOriginalDirectoryProof,directoryIdentity} from './ToughShip/lib/directory-acl-proof.mjs';
+import {TEST_STORAGE_FORMAT,TEST_STORAGE_MODE,TEST_STORAGE_PREFIX,requireTestStorageScope} from './ToughShip/lib/test-storage-scope.mjs';
 
-export const version='3.7.2',port=4215,origin='http://127.0.0.1:'+port;
+export const version='3.7.3',port=4215,origin='http://127.0.0.1:'+port;
 export const features='stripe-sandbox, stripe-register-fixture';
 // The protected data and browser profile are bound to this original install path.
 export const profileFolder='Test Profile '+version;
@@ -17,10 +17,10 @@ const same=(left,right)=>typeof left==='string'&&typeof right==='string'&&left.t
 
 async function checkInstall(){
   if(process.platform!=='win32'||path.basename(home)!==profileFolder||!same(await realpath(home),home))throw Error('Open this launcher from the separate '+profileFolder+' folder.');
-  const bundledRuntime=path.join(home,'ShipSimple','runtime','node.exe');
+  const bundledRuntime=path.join(home,'ToughShip','runtime','node.exe');
   if(!same(await realpath(bundledRuntime),bundledRuntime)||!same(bundledRuntime,process.execPath))throw Error('Use the runtime bundled with this demo.');
-  const manifest=JSON.parse(await readFile(path.join(home,'ShipSimple','package.json'),'utf8'));
-  if(manifest.name!=='shipsimple-counter'||manifest.version!==version)throw Error('The correct ShipSimple Windows release is required in this demo folder.');
+  const manifest=JSON.parse(await readFile(path.join(home,'ToughShip','package.json'),'utf8'));
+  if(manifest.name!=='toughship-counter'||manifest.version!==version)throw Error('The correct ToughShip Windows release is required in this demo folder.');
 }
 
 export async function readProfile({initialize=false}={}){
@@ -38,7 +38,7 @@ export async function readProfile({initialize=false}={}){
     const root=await mkdtemp(path.join(home,TEST_STORAGE_PREFIX));
     const identity=directoryIdentity(await lstat(root,{bigint:true}));
     assertOriginalDirectoryProof(root,identity);
-    const {restrictWindowsDirectory}=await import('./ShipSimple/lib/store.mjs');
+    const {restrictWindowsDirectory}=await import('./ToughShip/lib/store.mjs');
     await restrictWindowsDirectory(root,{expectedIdentity:identity});
     assertOriginalDirectoryProof(root,identity);
     for(const folder of ['LocalAppData','Roaming','Temp']){

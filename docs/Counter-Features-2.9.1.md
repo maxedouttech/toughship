@@ -1,12 +1,12 @@
-# ShipSimple 2.9.1: simpler two-register work
+# ToughShip 2.9.1: simpler two-register work
 
 Both counters use the same inventory, customers, mailboxes, incoming packages, receipts, shipment history and store reports. Each counter keeps its own unfinished sale, counted cash drawer and Zebra printer. The main Windows PC must stay on during store hours.
 
 ## Set up once
 
-1. Install the same complete **2.9.1** release on both PCs. Keep the existing store on the main PC; start the second PC with an empty ShipSimple store.
+1. Install the same complete **2.9.1** release on both PCs. Keep the existing store on the main PC; start the second PC with an empty ToughShip store.
 2. On the main PC, open **Store settings → Two registers → Set up two registers**. Add staff names and PINs first if prompted. Choose the store Wi-Fi or Ethernet connection, then **Make this the main register**. Approve the private Windows connection.
-3. Choose **Create connection file**. This one action downloads **ShipSimple-connect-Register-2.txt**, normally into Downloads. Copy that small file to a USB drive.
+3. Choose **Create connection file**. This one action downloads the connection file for Register 2, normally into Downloads. Copy that small file to a USB drive.
 4. On the second PC, choose **Register setup → Open connection file** and open the transferred file within five minutes. Staff do not need to type a network address or connection code. Each person still signs in with their own staff PIN.
 5. At each PC, choose **Set up this Zebra**, select that PC's queue and print one 4 × 6 test. Inspect the actual label before confirming it. Open and count that PC's own cash drawer before taking cash.
 

@@ -1,4 +1,4 @@
-# ShipSimple 2.14.0 — friendly setup and returns
+# ToughShip 2.14.0 — friendly setup and returns
 
 The counter adds an illustrated first-time setup guide and a separate **Returns & drop-offs** workspace. Daily shipping, the register, inventory and mailbox tools keep their existing entry points.
 
@@ -37,8 +37,8 @@ Choose **A QR code or return code** when the customer has a retailer code rather
 
 A code for The UPS Store, a Happy Returns location or another named network cannot be treated as a normal carrier label. FedEx RetailShip access is conditional on the store's actual approval; FASCnet membership alone does not establish it. The USPS Label Broker path opens the official retrieval page for an existing label. After a supported tool produces a label, staff attach it and use the labelled-return workflow.
 
-Choose **No return started yet** to help the customer find Amazon, Walmart or Target return instructions on their own phone. No retailer password is collected in ShipSimple.
+Choose **No return started yet** to help the customer find Amazon, Walmart or Target return instructions on their own phone. No retailer password is collected in ToughShip.
 
-ShipSimple does not redeem partner-only QR codes, enroll the store in a return network, decide return eligibility or trigger retailer refunds. Those services require the retailer's or network's approved system. Existing-label printing still requires an explicit file review and the register's approved printer.
+ToughShip does not redeem partner-only QR codes, enroll the store in a return network, decide return eligibility or trigger retailer refunds. Those services require the retailer's or network's approved system. Existing-label printing still requires an explicit file review and the register's approved printer.
 
 See the [previous interface feature guide](Counter-Features-2.13.0.md) for the existing counter refinements and the [current validation report](Validation-Report-2.14.0.md) for verification status.

@@ -29,4 +29,4 @@ Returned units remain visible even when stock counting was switched off before r
 
 Keep a verified full backup on a separate drive. Do not delete protected events, archive groups, item identities or time records to free space. Actual physical printers, a distinct Windows PC/user recovery drill and real store-network failover still require acceptance in the store.
 
-Use the current ShipSimple version on all registers before using the new archive and retired-item features. Older versions cannot open the new history format. Shared-store updates need a coordinated upgrade; the standalone updater refuses configured shared or automatic-backup installations.
+Use the current ToughShip version on all registers before using the new archive and retired-item features. Older versions cannot open the new history format. Shared-store updates need a coordinated upgrade; the standalone updater refuses configured shared or automatic-backup installations.

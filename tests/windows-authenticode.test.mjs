@@ -34,7 +34,7 @@ test('current release selects both launcher copies and only the explicitly reque
   const {file, targets} = await fixture(t);
   await file('Start ToughShip.cmd');
   const primary = await file('ToughShip.exe');
-  const legacy = await file('windows/ShipSimple.exe');
+  const legacy = await file('windows/ToughShip.exe');
   const installer = await file('custom output/installer with [brackets].exe');
   await file('output/installer/ShipSimple-Setup-old.exe');
 
@@ -48,7 +48,7 @@ test('current release selects both launcher copies and only the explicitly reque
 
 test('legacy discovery allows one older installer and refuses to choose from several builds', windowsOnly, async t => {
   const {file, targets} = await fixture(t);
-  const legacy = await file('windows/ShipSimple.exe');
+  const legacy = await file('windows/ToughShip.exe');
   assert.deepEqual(await targets(), [legacy]);
   const installer = await file('output/installer/ShipSimple-Setup-a.exe');
   assert.deepEqual(await targets(), [legacy, installer]);

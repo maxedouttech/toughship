@@ -1,4 +1,4 @@
-# ShipSimple 2.28.0 validation
+# ToughShip 2.28.0 validation
 
 This release changes screen presentation and navigation. It preserves the carrier pickup service, payment and label-purchase gates, saved records, employee permissions and register-specific printer/drawer settings.
 

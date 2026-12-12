@@ -1,4 +1,4 @@
-# ShipSimple 2.26.0 validation
+# ToughShip 2.26.0 validation
 
 The UI release checks passed **1921/1921 Node tests** and **253/253 browser assertions**, with no failed or skipped Node tests. Browser evidence separates **250 actual application checks** and **3 controlled boundaries**. Final cohorts use frozen current source hashes and the signed bundled Windows Node v24.22.1 runtime.
 

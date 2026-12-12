@@ -1,4 +1,4 @@
-# ShipSimple 2.44.1 test preview verification
+# ToughShip 2.44.1 test preview verification
 
 The UI release checks passed: 3994/3994 Node tests and 43/43 browser assertions for Square and regular shipping checkout. The test suite had no failures, skips or cancellations. The targeted walkthroughs below were recorded separately.
 

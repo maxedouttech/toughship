@@ -1,6 +1,6 @@
 # Counter operations
 
-For a new employee, start with the [illustrated user guide](USER-GUIDE.md). Keep the [printable staff guide](Counter-Staff-Guide.txt) beside the register for daily tasks.
+For a new employee, start with the [illustrated user guide](https://github.com/maxedouttech/toughship/blob/v1.0.3/docs/USER-GUIDE.md). Keep the [printable staff guide](Counter-Staff-Guide.txt) beside the register for daily tasks.
 
 | At the counter | What to do |
 | --- | --- |

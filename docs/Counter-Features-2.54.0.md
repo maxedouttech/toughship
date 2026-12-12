@@ -1,6 +1,6 @@
-# ShipSimple 2.54.0 — Counter Features & Print Polish Guide
+# ToughShip 2.54.0 — Counter Features & Print Polish Guide
 
-ShipSimple 2.54.0 resolves the Shipment Hub / Command Palette launch regression and elevates every printed receipt, manifest, invoice, work order, and report across the application into one cohesive, print-shop-grade standard.
+ToughShip 2.54.0 resolves the Shipment Hub / Command Palette launch regression and elevates every printed receipt, manifest, invoice, work order, and report across the application into one cohesive, print-shop-grade standard.
 
 ## 1. Shipment Hub & Command Palette Fix + Whole-App Icon Integrity Guard
 - Fixed invalid icon names (`'print'` → `'printer'` in `dist/shipment-hub-ui.mjs` and `'shipping'` / `'print'` / `'returns'` / `'desktop'` in `dist/command-palette-ui.mjs`) that threw during initialization and prevented the **Shipment Hub** dialog, **Quick Command Palette (`Ctrl+K`)**, and **Shift KPI Bar** from opening.

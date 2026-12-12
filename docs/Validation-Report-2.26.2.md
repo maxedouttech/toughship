@@ -1,4 +1,4 @@
-# ShipSimple 2.26.2 validation
+# ToughShip 2.26.2 validation
 
 The UI release checks passed **1973/1973 Node tests** and **148/148 browser assertions**, with no failed or skipped Node tests. Browser evidence separates **107 actual workflow checks** from **41 checks with controlled hardware inputs**. No physical device acceptance is claimed.
 

@@ -1,4 +1,4 @@
-# ShipSimple 2.26.1 — first-time setup
+# ToughShip 2.26.1 — first-time setup
 
 A new main PC opens the illustrated setup guide automatically. Choose **Set up our first register** to enter the store details and choose an owner PIN. The guide also helps you add the first employee and sign in before configuring the register. You do not need an existing employee account to begin setup.
 

@@ -27,7 +27,7 @@ foreach($releasePath in @($SourceRoot,$ArchivePath,$AuditParent,$OutputPath,$Sof
 if(Test-Path -LiteralPath $OutputPath){throw 'Keep the previous independent audit; choose a new output path'}
 $sourceRoot=Get-ReleaseFullPath $SourceRoot
 $archive=Get-ReleaseFullPath $ArchivePath
-if([IO.Path]::GetFileName($archive) -cne ('ShipSimple-Windows-'+$Version+'.zip')){throw 'Archive filename differs from the requested release version'}
+if([IO.Path]::GetFileName($archive) -cne ('ToughShip-Windows-'+$Version+'.zip')){throw 'Archive filename differs from the requested release version'}
 $archiveHash=(Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
 $archiveSize=(Get-Item -LiteralPath $archive).Length
 if ($archiveHash -ne $ExpectedSha256 -or $archiveSize -ne $ExpectedSizeBytes) { throw 'Archive hash/byte identity differs from the completed release candidate.' }
@@ -42,7 +42,7 @@ $sourcePrefix=$sourceRoot.TrimEnd('\')+'\'
 $productionRoots = @(
   'dist', 'lib', 'windows', 'runtime',
   'server.mjs', 'package.json', 'README.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md',
-  'ToughShip.exe', 'Start ToughShip.cmd', 'Start ShipSimple.cmd'
+  'ToughShip.exe', 'Start ToughShip.cmd'
 )
 foreach ($item in $productionRoots) {
   $source=Join-Path $sourceRoot $item
@@ -71,7 +71,7 @@ $fileEntries=0
 try {
   foreach ($entry in $zip.Entries) {
     $name=$entry.FullName.Replace('\','/')
-    if (-not $name.StartsWith('ShipSimple/',[StringComparison]::Ordinal) -or $name -match '[:<>"|?*]' -or $name.StartsWith('/') -or $name -match '(^|/)\.{1,2}(/|$)|//|[\x00-\x1f\x7f]') { throw ('Unsafe archive path: '+$name) }
+    if ($name -match 'ship[ _-]*simple' -or -not $name.StartsWith('ToughShip/',[StringComparison]::Ordinal) -or $name -match '[:<>"|?*]' -or $name.StartsWith('/') -or $name -match '(^|/)\.{1,2}(/|$)|//|[\x00-\x1f\x7f]') { throw ('Unsafe archive path: '+$name) }
     foreach ($part in $name.TrimEnd('/').Split('/')) {
       if ($part -match '[ .]$|^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)') { throw ('Unsafe Windows component: '+$part) }
     }
@@ -83,7 +83,7 @@ try {
   }
 } finally { $zip.Dispose() }
 Expand-Archive -LiteralPath $archive -DestinationPath $auditRoot
-$package=Join-Path $auditRoot 'ShipSimple'
+$package=Join-Path $auditRoot 'ToughShip'
 $packagePrefix=$package+'\'
 $manifest=@(Get-Content -LiteralPath (Join-Path $package 'SHA256SUMS.txt'))
 $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
@@ -108,10 +108,8 @@ foreach ($line in $manifest) {
 foreach ($relative in $expected.Keys) { if (-not $seen.Contains($relative)) { throw ('Missing allowlisted production file: '+$relative) } }
 $allFiles=@(Get-ChildItem -LiteralPath $package -File -Recurse)
 if ($manifest.Count -ne $ExpectedProductionFiles -or $allFiles.Count -ne $ExpectedProductionFiles+1 -or $allFiles.Count -ne $manifest.Count+1 -or $allFiles.Count -ne $fileEntries -or $seen.Count -ne $expected.Count) { throw 'Unmanifested/missing archive payload.' }
-$required=@('lib\store-network-runtime.mjs','lib\store-network.mjs','lib\store-network-store.mjs','lib\store-network-transport.mjs','lib\station-context.mjs','lib\station-print.mjs','lib\station-print-store.mjs','windows\station-print-agent.mjs','windows\store-network-certificate.mjs','windows\store-network-firewall.mjs','dist\store-network-ui.mjs','dist\shared-refresh.mjs','browser-helper\dhl-package-import.mjs','browser-helper\dhl-auto-sync.mjs','browser-helper\dhl-quote-import.mjs','dist\box-sync.mjs','dist\dhl-price.mjs','lib\box-sync.mjs','lib\box-import.mjs','lib\dhl-quote-import.mjs','docs\DHL-Automatic-Prices.md','docs\Validation-Report-2.0.md','dist\register-ui.mjs','dist\mail-services-ui.mjs','dist\counter-utilities-ui.mjs','dist\customer-display.html','lib\register-store.mjs','lib\mail-services-store.mjs','browser-helper\carrier-quote-import.mjs','dist\carrier-price.mjs','lib\carrier-quote-import.mjs','docs\Automatic-Carrier-Prices.md','browser-helper\quote-form-tools.mjs','browser-helper\dhl-quote-form.mjs','browser-helper\quote-runner.mjs','browser-helper\quote-entry-protocol.mjs','browser-helper\counter-bridge.js','dist\quote-entry.mjs','dist\quote-entry.css','lib\quote-entry.mjs','docs\Enter-Once-Carrier-Quotes.md')
+$required=@('lib\store-network-runtime.mjs','lib\store-network.mjs','lib\store-network-store.mjs','lib\store-network-transport.mjs','lib\station-context.mjs','lib\station-print.mjs','lib\station-print-store.mjs','windows\station-print-agent.mjs','windows\store-network-certificate.mjs','windows\store-network-firewall.mjs','dist\store-network-ui.mjs','dist\shared-refresh.mjs','browser-helper\dhl-package-import.mjs','browser-helper\dhl-auto-sync.mjs','browser-helper\dhl-quote-import.mjs','dist\box-sync.mjs','dist\dhl-price.mjs','lib\box-sync.mjs','lib\box-import.mjs','lib\dhl-quote-import.mjs','docs\DHL-Automatic-Prices.md','dist\register-ui.mjs','dist\mail-services-ui.mjs','dist\counter-utilities-ui.mjs','dist\customer-display.html','lib\register-store.mjs','lib\mail-services-store.mjs','browser-helper\carrier-quote-import.mjs','dist\carrier-price.mjs','lib\carrier-quote-import.mjs','docs\Automatic-Carrier-Prices.md','browser-helper\quote-form-tools.mjs','browser-helper\dhl-quote-form.mjs','browser-helper\quote-runner.mjs','browser-helper\quote-entry-protocol.mjs','browser-helper\counter-bridge.js','dist\quote-entry.mjs','dist\quote-entry.css','lib\quote-entry.mjs','docs\Enter-Once-Carrier-Quotes.md')
 $required += @(
-  'docs\Counter-Features-2.2.md',
-  'docs\Validation-Report-2.2.md',
   'dist\counter-preferences-core.mjs',
   'dist\counter-preferences.mjs',
   'dist\counter-preferences.css',
@@ -124,8 +122,6 @@ $required += @(
   'lib\inventory-purchasing.mjs',
   'dist\customer-import-ui.mjs',
   'dist\inventory-purchasing-ui.mjs',
-  'docs\Counter-Features-2.1.md',
-  'docs\Validation-Report-2.1.md',
   'lib\register-history.mjs',
   'lib\customer-accounts-api.mjs',
   'lib\customer-accounts-store.mjs',
@@ -175,7 +171,7 @@ $required += @(
   'dist\vendor\pdfjs\LICENSE',
   'dist\vendor\pdfjs\pdf.min.mjs',
   'dist\vendor\pdfjs\pdf.worker.min.mjs',
-  'dist\vendor\pdfjs\ShipSimple-vendor-note.txt',
+  'dist\vendor\pdfjs\ToughShip-vendor-note.txt',
   'dist\vendor\pdfjs\standard_fonts\FoxitDingbats.pfb',
   'dist\vendor\pdfjs\standard_fonts\FoxitFixed.pfb',
   'dist\vendor\pdfjs\standard_fonts\FoxitFixedBold.pfb',
@@ -194,8 +190,6 @@ $required += @(
   'dist\vendor\pdfjs\standard_fonts\LICENSE_LIBERATION'
 )
 $required += @(
-  'docs\Counter-Features-2.4.md',
-  'docs\Validation-Report-2.4.md',
   'lib\shipment-history.mjs',
   'lib\shipping-overview.mjs',
   'lib\shipping-overview-api.mjs',
@@ -208,10 +202,6 @@ $required += @(
   'dist\box-packing-core.mjs'
 )
 $required += @(
-  'docs\Counter-Features-2.13.0.md',
-  'docs\Validation-Report-2.13.0.md',
-  'docs\Counter-Features-2.26.0.md',
-  'docs\Validation-Report-2.26.0.md',
   'lib\setup-guide.mjs',
   'lib\setup-guide-api.mjs',
   'dist\setup-guide-content.mjs',
@@ -232,22 +222,18 @@ $required += @(
 )
 $required += @('dist\counter-shell.mjs','dist\counter-shell.css','dist\money-fields.mjs','dist\money-fields.css','dist\return-charges-ui.mjs','dist\return-charges-ui.css','lib\return-charges.mjs','lib\return-charges-store.mjs','lib\return-charges-api.mjs')
 $required += @('lib\continuity-runtime.mjs','lib\continuity-witness.mjs','lib\continuity-replica.mjs','lib\carrier-billing.mjs','dist\continuity-ui.mjs','dist\carrier-billing-ui.mjs','windows\Set up Store Backup Device.cmd','docs\Automatic-Store-Backup.md')
-$required += @('dist\receipt-paper.mjs','dist\receipt-paper.css','docs\Counter-Features-2.20.0.md','docs\Validation-Report-2.20.0.md')
-$required += @('docs\Counter-Features-2.19.0.md','docs\Validation-Report-2.19.0.md')
-$required += @('docs\Counter-Features-2.18.0.md','docs\Validation-Report-2.18.0.md')
-$required += @('docs\Counter-Features-2.17.0.md','docs\Validation-Report-2.17.0.md')
-$required += @('docs\Counter-Features-2.16.0.md','docs\Validation-Report-2.16.0.md')
+$required += @('dist\receipt-paper.mjs','dist\receipt-paper.css')
 $required += @('dist\staff-entry.mjs','dist\staff-entry.css','dist\ui-consistency.css')
 $required += @('dist\hid-scale-core.mjs','dist\hid-scale-client.mjs','dist\usb-scale-ui.mjs','dist\usb-scale-ui.css','dist\printer-choice-core.mjs','docs\Mettler-USB-Scale.md')
-$required += @('lib\store-appearance.mjs','lib\postage-reference.mjs','lib\usps-retail-reference.json','lib\label-care.mjs','lib\package-board.mjs','dist\store-identity-ui.mjs','dist\store-identity-ui.css','dist\postage-prices-ui.mjs','dist\postage-prices-ui.css','dist\contents-safety-core.mjs','dist\contents-safety-ui.mjs','dist\customs-core.mjs','dist\customs-entry.mjs','dist\customs-entry.css','dist\package-board-ui.mjs','dist\package-board-ui.css','docs\Counter-Features-2.22.0.md','docs\Validation-Report-2.22.0.md','docs\Counter-Features-2.26.0.md','docs\Validation-Report-2.26.0.md')
-$required += @('lib\address-request-policy.mjs','lib\local-addresses.mjs','lib\local-addresses-worker.mjs','lib\address-database-setup.mjs','dist\address-database-ui.mjs','dist\address-database-ui.css','dist\address-fields.mjs','docs\Counter-Features-2.23.0.md','docs\Validation-Report-2.23.0.md','docs\Counter-Features-2.26.0.md','docs\Validation-Report-2.26.0.md')
-$required += @('dist\register-discount-core.mjs','dist\register-ui.mjs','dist\register-ui.css','lib\register.mjs','dist\staff-entry.mjs','dist\staff-entry.css','dist\staff-ui.mjs','dist\staff-ui.css','lib\receipts.mjs','docs\Counter-Features-2.24.0.md','docs\Validation-Report-2.24.0.md','docs\Counter-Features-2.26.0.md','docs\Validation-Report-2.26.0.md')
-$required += @('dist\counter-workspaces.mjs','dist\counter-workspaces.css','docs\Counter-Features-2.5.md','docs\Validation-Report-2.5.md','dist\address-paste-core.mjs','dist\fast-address-entry.mjs','dist\fast-address-entry.css','dist\auto-quote-core.mjs','dist\fast-checkout-ui.mjs','dist\fast-checkout.css','lib\fast-checkout.mjs','lib\dpapi-session.mjs','lib\dpapi-worker.ps1')
-$required += @('docs\Counter-Features-2.6.md','docs\Validation-Report-2.6.md','lib\retail-inventory.mjs','dist\retail-inventory-ui.mjs','dist\retail-inventory-ui.css','dist\settings-navigation.mjs','dist\settings-navigation.css','dist\mailbox-setup-core.mjs')
-$required += @('docs\Counter-Features-2.7.md','docs\Validation-Report-2.7.md','dist\register-context-core.mjs')
-$required += @('dist\counter-hints.mjs','dist\counter-hints.css','lib\mailbox-wall.mjs','dist\mailbox-wall-ui.mjs','dist\mailbox-wall-ui.css','lib\retail-reports.mjs','lib\retail-reports-api.mjs','dist\reports-hub-ui.mjs','dist\reports-hub-ui.css','lib\notification-templates.mjs','dist\message-defaults.mjs','docs\Counter-Features-2.26.0.md','docs\Validation-Report-2.26.0.md')
-$required += @('docs\Counter-Features-2.9.md','docs\Validation-Report-2.9.md','docs\Two-Register-Plan.md','docs\Standard-Packaging-Catalog.md','dist\standard-packaging-catalog.mjs')
-$required += @('dist\local-file-download.mjs','dist\modal-order.mjs','dist\local-api-response.mjs','dist\counter-session-core.mjs',('docs\Counter-Features-'+$Version+'.md'),('docs\Validation-Report-'+$Version+'.md'),'docs\Workflow-Audit-2.27.0.md')
+$required += @('lib\store-appearance.mjs','lib\postage-reference.mjs','lib\usps-retail-reference.json','lib\label-care.mjs','lib\package-board.mjs','dist\store-identity-ui.mjs','dist\store-identity-ui.css','dist\postage-prices-ui.mjs','dist\postage-prices-ui.css','dist\contents-safety-core.mjs','dist\contents-safety-ui.mjs','dist\customs-core.mjs','dist\customs-entry.mjs','dist\customs-entry.css','dist\package-board-ui.mjs','dist\package-board-ui.css')
+$required += @('lib\address-request-policy.mjs','lib\local-addresses.mjs','lib\local-addresses-worker.mjs','lib\address-database-setup.mjs','dist\address-database-ui.mjs','dist\address-database-ui.css','dist\address-fields.mjs')
+$required += @('dist\register-discount-core.mjs','dist\register-ui.mjs','dist\register-ui.css','lib\register.mjs','dist\staff-entry.mjs','dist\staff-entry.css','dist\staff-ui.mjs','dist\staff-ui.css','lib\receipts.mjs')
+$required += @('dist\counter-workspaces.mjs','dist\counter-workspaces.css','dist\address-paste-core.mjs','dist\fast-address-entry.mjs','dist\fast-address-entry.css','dist\auto-quote-core.mjs','dist\fast-checkout-ui.mjs','dist\fast-checkout.css','lib\fast-checkout.mjs','lib\dpapi-session.mjs','lib\dpapi-worker.ps1')
+$required += @('lib\retail-inventory.mjs','dist\retail-inventory-ui.mjs','dist\retail-inventory-ui.css','dist\settings-navigation.mjs','dist\settings-navigation.css','dist\mailbox-setup-core.mjs')
+$required += @('dist\register-context-core.mjs')
+$required += @('dist\counter-hints.mjs','dist\counter-hints.css','lib\mailbox-wall.mjs','dist\mailbox-wall-ui.mjs','dist\mailbox-wall-ui.css','lib\retail-reports.mjs','lib\retail-reports-api.mjs','dist\reports-hub-ui.mjs','dist\reports-hub-ui.css','lib\notification-templates.mjs','dist\message-defaults.mjs')
+$required += @('docs\Two-Register-Plan.md','docs\Standard-Packaging-Catalog.md','dist\standard-packaging-catalog.mjs')
+$required += @('dist\local-file-download.mjs','dist\modal-order.mjs','dist\local-api-response.mjs','dist\counter-session-core.mjs',('docs\Counter-Features-'+$Version+'.md'),('docs\Validation-Report-'+$Version+'.md'))
 $required += @('dist\find-anything-core.mjs','dist\find-anything-ui.mjs','dist\find-anything-ui.css','dist\register-favorites-core.mjs','dist\settings-search-core.mjs','dist\counter-guidance-core.mjs','dist\counter-guidance.mjs','dist\counter-guidance.css','dist\store-trial-ui.mjs','dist\store-trial-ui.css')
 foreach ($relative in ($required | Sort-Object -Unique)) {
   if (-not $seen.Contains($relative) -or -not (Test-Path -LiteralPath (Join-Path $package $relative) -PathType Leaf)) {
@@ -345,7 +331,7 @@ foreach ($entry in $vendor.files.PSObject.Properties) {
   $vendorCount++
 }
 if ($vendorCount -ne @(Get-ChildItem -LiteralPath (Join-Path $package 'lib\notifications-vendor\nodemailer') -File -Recurse).Count -or -not (Test-Path -LiteralPath (Join-Path $package 'lib\notifications-vendor\nodemailer\LICENSE'))) { throw 'SMTP vendored files/license are incomplete.' }
-$pdfNote=Get-Content -LiteralPath (Join-Path $package 'dist\vendor\pdfjs\ShipSimple-vendor-note.txt') -Raw
+$pdfNote=Get-Content -LiteralPath (Join-Path $package 'dist\vendor\pdfjs\ToughShip-vendor-note.txt') -Raw
 if (-not $pdfNote.Contains('PDF.js 6.4.299') -or -not $pdfNote.Contains('Apache-2.0') -or -not (Test-Path -LiteralPath (Join-Path $package 'dist\vendor\pdfjs\LICENSE'))) { throw 'Local PDF parser proof/license is incomplete.' }
 
 $policyHash=(Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'release-content.json') -Algorithm SHA256).Hash.ToLowerInvariant()

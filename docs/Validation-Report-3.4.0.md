@@ -1,12 +1,12 @@
-# ShipSimple 3.4.0 Validation Report
+# ToughShip 3.4.0 Validation Report
 
 ## Automated Test Verification
 - **Catalog Visuals & Full 3.x Launch Suite (`78/78` passed, `0` failures):**
   - `tests/catalog-visuals.test.mjs` (5/5 — icon registry validation, smart defaults, PNG/JPEG/SVG/spoofed-MIME/oversize validation, resolution priority chain, atomic disk persistence & reload, CSS balance/offline/print safety)
-  - `tests/shipsimple-330.test.mjs`
-  - `tests/shipsimple-320.test.mjs`
-  - `tests/shipsimple-310.test.mjs`
-  - `tests/shipsimple-300.test.mjs`
+  - `tests/toughship-330.test.mjs`
+  - `tests/toughship-320.test.mjs`
+  - `tests/toughship-310.test.mjs`
+  - `tests/toughship-300.test.mjs`
   - `tests/print-and-icons-254.test.mjs`
   - `tests/ui-design-pass.test.mjs`
   - `tests/security.test.mjs`

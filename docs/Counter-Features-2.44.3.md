@@ -1,4 +1,4 @@
-# ShipSimple 2.44.3 Windows preview
+# ToughShip 2.44.3 Windows preview
 
 - **Take payment** shows Card even when the register needs a reader. Connect the register's own Square Terminal or Stripe smart reader before taking customer card payments.
 - **Stripe Terminal** uses the current card-present API request. From **Saved sales**, staff with refund access can return selected items to the original card. The refund and optional restock are saved after Stripe confirms the result. **Close the day** and bookkeeping exports include saved Stripe refunds. Compare deposits in Stripe Dashboard.

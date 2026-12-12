@@ -1,6 +1,6 @@
-# ShipSimple Counter 3.6.1 — Consolidated & Organized Tools Menus
+# ToughShip Counter 3.6.1 — Consolidated & Organized Tools Menus
 
-ShipSimple **3.6.1** declutters both the **Tools & setup** popover and the top-bar **More ▾** menu so staff see only the tools they actually need without scrolling past duplicates.
+ToughShip **3.6.1** declutters both the **Tools & setup** popover and the top-bar **More ▾** menu so staff see only the tools they actually need without scrolling past duplicates.
 
 ## Highlights
 

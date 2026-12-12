@@ -1,4 +1,4 @@
-# ShipSimple 1.7 validation — October 21, 2026
+# ToughShip 1.7 validation — October 21, 2026
 
 Version 1.7 adds separate, prominent **1 CUSTOMER / SENDER** and **2 SHIP TO / RECIPIENT** sections. The sender has a name, phone and US return street/unit/city/state/ZIP. The recipient retains independent contact, delivery address, saved-recipient selection and international destination fields. Both headings remain at least 26px and bold at 320–1920px. The store shipping location is shown separately; it remains the protected physical origin used for prices.
 

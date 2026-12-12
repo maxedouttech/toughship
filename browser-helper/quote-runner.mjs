@@ -20,7 +20,7 @@ export function createQuoteRunner({requestAt,autoSync,chromeApi=globalThis.chrom
   let run=null,starting=false,startGeneration=0,startingCounterTabId=null;
   const managed=new Map();
   const permissionsReady=async carrier=>{try{const origins=quoteEntryOrigins(carrier);return origins.length>0&&await chromeApi.permissions.contains({origins});}catch{return false;}};
-  const blank=(phase,ready,selected)=>publicQuoteEntryStatus({phase,permissionsReady:ready,runId:null,expiresAt:null,carriers:CARRIERS.map(carrier=>({carrier,state:selected&&selected!==carrier?'stopped':'waiting',message:selected&&selected!==carrier?'Not selected for this request.':ready?'Ready when you choose Fill carrier forms & get quotes in ShipSimple.':'Enable enter-once quotes using the helper button.'}))});
+  const blank=(phase,ready,selected)=>publicQuoteEntryStatus({phase,permissionsReady:ready,runId:null,expiresAt:null,carriers:CARRIERS.map(carrier=>({carrier,state:selected&&selected!==carrier?'stopped':'waiting',message:selected&&selected!==carrier?'Not selected for this request.':ready?'Ready when you choose Fill carrier forms & get quotes in ToughShip.':'Enable enter-once quotes using the helper button.'}))});
   const snapshot=(ready,selected)=>run?publicQuoteEntryStatus({...run,permissionsReady:ready,carriers:CARRIERS.map(carrier=>({carrier,...run.states.get(carrier)}))}):blank(ready?'idle':'setup_needed',ready,selected);
   const set=(binding,state,message)=>{if(run===binding.run&&!binding.stopped)binding.run.states.set(binding.carrier,{state,message});};
   const stopBinding=async(binding,message='This carrier stopped. Check its quote page before trying again.')=>{
@@ -28,7 +28,7 @@ export function createQuoteRunner({requestAt,autoSync,chromeApi=globalThis.chrom
     if(run===binding.run)binding.run.states.set(binding.carrier,{state:'stopped',message});
     try{if(binding.tabId!==undefined)await autoSync.stop({id:binding.tabId,url:binding.url||URLS[binding.carrier]});}catch{}
   };
-  const stopRun=async(current=run,message='Automatic quote entry stopped. Your shipment stays in ShipSimple.')=>{
+  const stopRun=async(current=run,message='Automatic quote entry stopped. Your shipment stays in ToughShip.')=>{
     if(!current||current.stopped)return;current.stopped=true;current.phase='stopped';
     for(const carrier of current.selectedCarriers)current.states.set(carrier,{state:'stopped',message});
     await Promise.allSettled([...current.bindings.values()].map(binding=>stopBinding(binding,message)));
@@ -86,7 +86,7 @@ export function createQuoteRunner({requestAt,autoSync,chromeApi=globalThis.chrom
     if(existing.length>1){await attention(binding,'More than one '+NAMES[binding.carrier]+' tab is open. Keep one quote tab and try again.');return false;}
     let tab=existing[0];
     if(own&&tab?.id!==own)managed.delete(binding.carrier);
-    if(tab&&!safeQuoteUrl(tab.url,binding.carrier)){await attention(binding,'Open the '+NAMES[binding.carrier]+' quote form and sign in there, then try again in ShipSimple.');return false;}
+    if(tab&&!safeQuoteUrl(tab.url,binding.carrier)){await attention(binding,'Open the '+NAMES[binding.carrier]+' quote form and sign in there, then try again in ToughShip.');return false;}
     if(!tab){await current(binding,{mutation:true});binding.allowQuoteNavigation=true;tab=await chromeApi.tabs.create({url:URLS[binding.carrier],active:false});managed.set(binding.carrier,tab.id);}
     if(binding.stopped||run!==binding.run)return false;
     binding.tabId=tab.id;binding.url=tab.url||URLS[binding.carrier];
@@ -158,13 +158,13 @@ export function createQuoteRunner({requestAt,autoSync,chromeApi=globalThis.chrom
         if(receipt?.sequence>0&&receipt.packageCount===binding.run.packageCount){captured=true;break;}
         await sleep(stepDelay);
       }
-      if(captured)set(binding,'copied','Carrier quote received. Check the service and shipment in ShipSimple.');
-      else await attention(binding,'The quote is visible. Check its price in ShipSimple; the normal comparison reader is connected.');
+      if(captured)set(binding,'copied','Carrier quote received. Check the service and shipment in ToughShip.');
+      else await attention(binding,'The quote is visible. Check its price in ToughShip; the normal comparison reader is connected.');
       binding.finished=true;
     }catch{
       if(run!==binding.run||binding.stopped)return;
       // Never expose a page error, URL, shipment field or backend error text.
-      try{await fetchPlan(binding.run);}catch{await stopRun(binding.run,'The shipment changed or is no longer ready. Start again in ShipSimple.');return;}
+      try{await fetchPlan(binding.run);}catch{await stopRun(binding.run,'The shipment changed or is no longer ready. Start again in ToughShip.');return;}
       await attention(binding,'This carrier paused safely. Open its tab, check the quote form, then try again.');
     }finally{binding.allowQuoteNavigation=false;}
   };
@@ -187,10 +187,10 @@ export function createQuoteRunner({requestAt,autoSync,chromeApi=globalThis.chrom
         await current(binding,{mutation:true});
         await fetchPlan(currentRun);
         return {ok:run===currentRun&&!currentRun.stopped&&!binding.stopped&&!binding.finished&&sender.documentId===binding.documentId};
-      }catch{await stopRun(currentRun,'The shipment changed or quote entry stopped. Start again in ShipSimple.');return {ok:false};}
+      }catch{await stopRun(currentRun,'The shipment changed or quote entry stopped. Start again in ToughShip.');return {ok:false};}
     },
     async start(message,counterTabId){
-      if(message.carrier!==undefined&&!CARRIERS.includes(message.carrier))return {ok:false,status:blank('idle',false),message:'Choose a listed carrier in ShipSimple.'};
+      if(message.carrier!==undefined&&!CARRIERS.includes(message.carrier))return {ok:false,status:blank('idle',false),message:'Choose a listed carrier in ToughShip.'};
       if(starting)return {ok:false,status:snapshot(true),message:'Quote entry is already starting. Wait a moment.'};
       starting=true;startingCounterTabId=counterTabId;const generation=++startGeneration,ensureStarting=()=>{if(generation!==startGeneration)throw Error('start-cancelled');};
       try{
@@ -211,15 +211,15 @@ export function createQuoteRunner({requestAt,autoSync,chromeApi=globalThis.chrom
         for(const carrier of selectedCarriers)next.bindings.set(carrier,{run:next,carrier,steps:0,deadline:Math.min(now()+120000,next.expiresAt),stopped:false,documentId:null,navigationVersion:0,finished:false,readerStarted:false});
         void Promise.allSettled([...next.bindings.values()].map(worker)).then(()=>{if(run===next&&!next.stopped)next.phase='finished';});
         return {ok:true,status:snapshot(true),message:'Checking '+(message.carrier?NAMES[message.carrier]:'all four carrier forms')+'. Sign-in and unsupported screens pause for your review.'};
-      }catch{return {ok:false,status:snapshot(true),message:'The shipment is not ready. Check ShipSimple and try again.'};}
+      }catch{return {ok:false,status:snapshot(true),message:'The shipment is not ready. Check ToughShip and try again.'};}
       finally{starting=false;startingCounterTabId=null;}
     },
     async status(counterTabId,selected){
       const ready=await permissionsReady(selected);
-      if(run&&run.counterTabId!==counterTabId)return {ok:false,status:blank(ready?'idle':'setup_needed',ready,selected),message:'Keep the same ShipSimple counter tab open.'};
-      if(run&&!run.stopped)try{await fetchPlan(run);if(!await permissionsReady(run.selectedCarrier))await stopRun(run,'Carrier website access was removed. Enable it again using the helper.');}catch{await stopRun(run,'The shipment changed or is no longer ready. Start again in ShipSimple.');}
+      if(run&&run.counterTabId!==counterTabId)return {ok:false,status:blank(ready?'idle':'setup_needed',ready,selected),message:'Keep the same ToughShip counter tab open.'};
+      if(run&&!run.stopped)try{await fetchPlan(run);if(!await permissionsReady(run.selectedCarrier))await stopRun(run,'Carrier website access was removed. Enable it again using the helper.');}catch{await stopRun(run,'The shipment changed or is no longer ready. Start again in ToughShip.');}
       return {ok:true,status:snapshot(ready,selected),message:'Carrier quote progress is ready.'};
     },
-    async stop(counterTabId){if(run&&run.counterTabId!==counterTabId||startingCounterTabId!==null&&startingCounterTabId!==counterTabId)return {ok:false,status:blank('idle',await permissionsReady()),message:'Keep the same ShipSimple counter tab open.'};startGeneration++;await stopRun();return {ok:true,status:snapshot(await permissionsReady()),message:'Automatic quote entry stopped.'};}
+    async stop(counterTabId){if(run&&run.counterTabId!==counterTabId||startingCounterTabId!==null&&startingCounterTabId!==counterTabId)return {ok:false,status:blank('idle',await permissionsReady()),message:'Keep the same ToughShip counter tab open.'};startGeneration++;await stopRun();return {ok:true,status:snapshot(await permissionsReady()),message:'Automatic quote entry stopped.'};}
   };
 }

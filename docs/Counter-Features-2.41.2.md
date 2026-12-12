@@ -1,4 +1,4 @@
-# ShipSimple 2.41.2
+# ToughShip 2.41.2
 
 Forgotten owner-PIN recovery opens from the employee sign-in screen without exposing private settings or counter work. Checking recovery options shows a clear loading message. Close and Escape work immediately while that read is pending; a failed connection offers Try again.
 

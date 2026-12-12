@@ -1,4 +1,4 @@
-# ShipSimple 2.31.0 — roomier settings and store tools
+# ToughShip 2.31.0 — roomier settings and store tools
 
 Settings and the older store tools now follow the same clear, roomy style as the register. Wider windows, readable labels and consistent controls leave more space for the work. Store colors and the light/dark and larger-text choices apply throughout the screens. Printed receipts and label sizes keep their own layouts.
 
@@ -8,4 +8,4 @@ Packing prices, items and stock, mailboxes, returns, carrier paperwork, postage 
 
 This is a screen and navigation update. Employee PINs, owner settings access, cash payment confirmation, quotes, stock, mailbox rentals, saved sales, receipts and register-specific drawers and printers keep their existing checks. No new carrier, payment or hardware account is needed for the layout update.
 
-Refresh or reopen ShipSimple after updating to review the changes.
+Refresh or reopen ToughShip after updating to review the changes.

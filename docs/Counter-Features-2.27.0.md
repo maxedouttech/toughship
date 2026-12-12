@@ -1,4 +1,4 @@
-# ShipSimple 2.27.0 — clearer recovery throughout the counter
+# ToughShip 2.27.0 — clearer recovery throughout the counter
 
 This release checks the everyday counter and the places where an interrupted action can leave an employee unsure what to do next. Saved sales, original labels and shared inventory remain the source of truth. The detailed findings and test boundaries are in [Workflow audit](Workflow-Audit-2.27.0.md); final release evidence is in [Validation report](Validation-Report-2.27.0.md).
 

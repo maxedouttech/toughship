@@ -69,7 +69,7 @@ const verify=async page=>{
     await id('export').click();await idle();
     await id('cmra-export').click();await idle();
     const files=await page.evaluate(()=>window.__reviewDownloads);
-    ok(files.length===2&&files[0]==='ShipSimple-mailbox-ID-review-2026-12-11.csv'&&files[1]==='ShipSimple-CMRA-quarterly-roster-2026-12-11.csv','Only explicit filtered and roster actions create the correctly dated files');
+    ok(files.length===2&&files[0]==='ToughShip-mailbox-ID-review-2026-12-11.csv'&&files[1]==='ToughShip-CMRA-quarterly-roster-2026-12-11.csv','Only explicit filtered and roster actions create the correctly dated files');
     const pending=await hold('**/api/mailbox-id-report/export?*');
     await id('export').click();
     ok(await pending.accepted===200&&await id('cmra-export').isDisabled(),'An accepted CSV holds other private actions');

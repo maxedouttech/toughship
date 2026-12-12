@@ -1,4 +1,4 @@
-# ShipSimple 2.41.3 verification
+# ToughShip 2.41.3 verification
 
 The UI release checks passed: 3940/3940 Node tests and 325/325 browser assertions.
 
@@ -10,4 +10,4 @@ The existing Settings tidiness cohort checks actual application views; the other
 
 Only this report and the machine-readable component checkpoint are finalized after execution. Application, test, runtime and QA bytes remain unchanged. The unchanged official validator must still qualify those exact final metadata bytes. The independent Windows archive audit, exact source parity, actual extracted setup262 45-check walkthrough and official provenance are separate distribution requirements. The extracted first-launch cohort uses fresh, recovery, failure and join fixtures with four unique recorded ports and strict ConnectionRefused checks within 5000ms. Its separate 45 checks are not added to the software browser total.
 
-No real store records, carrier account, payment processor or physical equipment were used. The running installed register is not restarted. Real scale/printer acceptance, live accounts, actual multi-PC failover and observed novice timing remain separate. ShipSimple has no configured application-signing identity; the OpenJS runtime signature does not sign the application.
+No real store records, carrier account, payment processor or physical equipment were used. The running installed register is not restarted. Real scale/printer acceptance, live accounts, actual multi-PC failover and observed novice timing remain separate. ToughShip has no configured application-signing identity; the OpenJS runtime signature does not sign the application.

@@ -2,7 +2,7 @@
 
 ## Windows launchers
 
-Both `ToughShip.exe` and `windows/ShipSimple.exe` passed their native self-check. Their SHA-256 hashes match. Both report Windows file version 3.7.2.0 and product version 1.0.2.
+Both packaged launchers passed their native self-check. Their SHA-256 hashes match. Both report Windows file version 3.7.2.0 and product version 1.0.2.
 
 ## Automated checks
 

@@ -1,4 +1,4 @@
-# ShipSimple 2.35.0 validation report
+# ToughShip 2.35.0 validation report
 
 The UI release checks passed: **2165/2165 Node tests** and **1144/1144 browser assertions**, including **1089 application assertions and 55 controlled boundary assertions** across 17 actual-application suites. Each final execution is counted once. Superseded and failed preparation runs are excluded.
 
@@ -21,4 +21,4 @@ Tests use isolated synthetic stores, owned temporary ports, fake providers and p
 
 The Windows package is independently checked against the curated production policy and exact source hashes. A separate extracted-package first-launch/setup cohort is recorded in final machine evidence and is not added to the browser total above. Guarded developer installation, archive identity and encrypted-data preservation are likewise reported in final release evidence, avoiding a circular hash inside the ZIP.
 
-The [supported limits](History-and-Catalog-Recovery.md) remain explicit. Register financial state still has a separate 64 MiB bound; indefinite financial cold storage, growth forecasting and other-domain rollover are incomplete. [Restart-safe typed drafts](implementation/R12-Draft-Recovery-Design.md) are designed but not implemented. Real hardware, carrier eligibility, card-provider integration, independent offsite recovery and novice acceptance remain separate audit work. The application has no configured ShipSimple signing identity; the bundled OpenJS runtime signature covers that runtime only.
+The [supported limits](History-and-Catalog-Recovery.md) remain explicit. Register financial state still has a separate 64 MiB bound; indefinite financial cold storage, growth forecasting and other-domain rollover are incomplete. [Restart-safe typed drafts](implementation/R12-Draft-Recovery-Design.md) are designed but not implemented. Real hardware, carrier eligibility, card-provider integration, independent offsite recovery and novice acceptance remain separate audit work. The application has no configured ToughShip signing identity; the bundled OpenJS runtime signature covers that runtime only.

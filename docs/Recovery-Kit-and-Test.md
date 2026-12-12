@@ -24,7 +24,7 @@ The existing extra-copy folder still checks the exact local file bytes. It is se
 
 In **Back up store records → Keep a copy away from the store**, have the setup person enter the HTTPS WebDAV folder, username and an app password for a dedicated folder. Use an offsite provider or server with a public HTTPS address that supports reading files and conditionally creating a new file. This connection belongs to the Windows profile that runs the active store. Keep its app password separate from the backup password.
 
-Choose **Copy latest backup and check it** after creating a backup. The transfer runs in the background. You can close the backup screen and keep working. ShipSimple authenticates the original local encrypted file, uploads that file with a create-only condition, and downloads it again to check the size and SHA-256. If the upload reply was lost, the same filename is checked before another upload. Existing conflicting files are preserved. Reopen the offsite section to see the verification result.
+Choose **Copy latest backup and check it** after creating a backup. The transfer runs in the background. You can close the backup screen and keep working. ToughShip authenticates the original local encrypted file, uploads that file with a create-only condition, and downloads it again to check the size and SHA-256. If the upload reply was lost, the same filename is checked before another upload. Existing conflicting files are preserved. Reopen the offsite section to see the verification result.
 
 The verification date tells you when the destination returned the exact encrypted bytes. The store owner still needs to retrieve the file using their provider access and practice opening it on a spare Windows PC. Offsite copy runs on request. Daily local backup remains separate, and disconnecting leaves existing copies with the provider. A previously verified copy stays recorded when you create a newer local backup, and the screen identifies it as the previous backup. Rechecking the same file requires a successful readback to show it as verified again.
 
@@ -61,7 +61,7 @@ Records are immutable and survive restart, portable backup/restore and the check
 
 ## Software and file identity
 
-New backups record the source ShipSimple version inside their authenticated encrypted payload. The kit copies that recorded version. An older backup without it displays **unknown**, even if the current exporter has a newer version. The exporter version is listed separately.
+New backups record the source ToughShip version inside their authenticated encrypted payload. The kit copies that recorded version. An older backup without it displays **unknown**, even if the current exporter has a newer version. The exporter version is listed separately.
 
 The SHA-256 identifies the encrypted file and checks a copy. Opening the file with the backup password checks its authenticated encryption. The manifest is not a publisher signature or proof of a particular installer's executable bytes. Keep an approved installer separately and review source-version uncertainty with the setup person.
 
@@ -70,7 +70,7 @@ The SHA-256 identifies the encrypted file and checks a copy. Opening the file wi
 - Encrypted backup limit: 96 MiB; kit limit: that backup plus at most 64 KiB of packaging.
 - Recovery-test evidence: 100 immutable records and 256 KiB. The program refuses an over-capacity append and keeps existing evidence. It does not silently delete old results.
 - Source checks are private, short-lived owner-session proofs, limited to eight live checks and 15 minutes. A changed owner lease or employee generation requires a fresh check.
-- Daily automatic backup still requires ShipSimple to run under the configured Windows user. No new Windows service or app-closed scheduled task is installed by this feature.
+- Daily automatic backup still requires ToughShip to run under the configured Windows user. No new Windows service or app-closed scheduled task is installed by this feature.
 - Commission the actual offsite provider, independent access and replacement-PC retrieval. Test fixtures use simulated remote responses.
 - The kit is the latest **verified saved backup**, not a capture of newer unsaved typing or a purchase hold that prevented a fresh backup.
 

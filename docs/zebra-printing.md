@@ -23,7 +23,7 @@ Printer detection uses the installed queue information. A matching brand name al
 
 ## Carrier labels and reprints
 
-- **UPS on a 300 DPI Zebra** uses a checked carrier image. The direct UPS adapter requests GIF. EasyPost requests PNG for that path. [UPS 300 DPI details](UPS-300-DPI.md)
-- **FedEx, DHL and USPS** have different label formats and requirements for direct connections and EasyPost. Direct FedEx supports 203 and 300 DPI ZPL. DHL’s compact A6 label needs its own physical-fit check. EasyPost automatic ZPL for carriers other than UPS requires 203 DPI. [Direct FedEx and UPS](fedex-ups-shipping.md) · [Direct DHL and USPS](dhl-usps-shipping.md) · [EasyPost](EasyPost-Setup.md)
+- **UPS on a 300 DPI Zebra** uses a checked carrier image. The direct UPS adapter requests GIF. EasyPost requests PNG for that path. [UPS 300 DPI details](https://github.com/maxedouttech/toughship/blob/v1.0.3/docs/UPS-300-DPI.md)
+- **FedEx, DHL and USPS** have different label formats and requirements for direct connections and EasyPost. Direct FedEx supports 203 and 300 DPI ZPL. DHL’s compact A6 label needs its own physical-fit check. EasyPost automatic ZPL for carriers other than UPS requires 203 DPI. [Direct FedEx and UPS](https://github.com/maxedouttech/toughship/blob/v1.0.3/docs/fedex-ups-shipping.md) · [Direct DHL and USPS](https://github.com/maxedouttech/toughship/blob/v1.0.3/docs/dhl-usps-shipping.md) · [EasyPost](https://github.com/maxedouttech/toughship/blob/v1.0.3/docs/EasyPost-Setup.md)
 - **Misprints** can be reprinted from the original purchased shipment. A queued status means Windows accepted the job. If the printer is silent or the result is uncertain, inspect that register’s Windows print queue and physical output first. Resolve the original job before requesting a reprint. Buying new postage would create a separate carrier charge.
 - **Receipts** can be reprinted from **Register → Saved sales** without taking payment again.

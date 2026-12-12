@@ -1,4 +1,4 @@
-# ShipSimple 3.6.4 — Tools & Setup Menu + Legacy Workspace UI Polish
+# ToughShip 3.6.4 — Tools & Setup Menu + Legacy Workspace UI Polish
 
 ## Highlights
 - **Refreshed `Tools & setup` Popover:** Upgraded the 9 everyday tool buttons into clean 2-column cards with tinted `36px` icon badges, clear 1-line descriptions on every everyday item (Customers, Claims, Labels & tools, Postage & prices, Pickup alerts, Items & stock, Reports, Printers & equipment, Store settings), uppercase tracked section headings, smooth hover lift, and a compact collapsible `Specialty & quick shortcuts` drawer.

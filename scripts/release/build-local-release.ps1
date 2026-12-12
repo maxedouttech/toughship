@@ -26,7 +26,7 @@ if (-not $OutputDirectory) {
 }
 $outDir = Get-ReleaseFullPath $OutputDirectory
 Assert-ReleaseNoLinks $outDir
-$archivePath = Join-Path $outDir "ShipSimple-Windows-$version.zip"
+$archivePath = Join-Path $outDir "ToughShip-Windows-$version.zip"
 if ((Test-Path -LiteralPath $archivePath) -or (Test-Path -LiteralPath "$archivePath.sha256")) {
   throw "A build already exists here. Choose a new OutputDirectory to keep the previous build."
 }
@@ -52,15 +52,15 @@ foreach ($installation in $installTargets) {
 
 $trayBuilder = Join-Path $source 'scripts\release\build-native-tray.ps1'
 if (Test-Path -LiteralPath $trayBuilder) {
-  Write-Host "0/4 Building native Windows tray launcher (windows\ShipSimple.exe)..."
+  Write-Host "0/4 Building native Windows tray launcher (windows\ToughShip.exe)..."
   & $trayBuilder -SourceRoot $source
 }
 
-Write-Host "1/4 Running source preflight checks for ShipSimple $version..."
+Write-Host "1/4 Running source preflight checks for ToughShip $version..."
 & $runtime (Join-Path $source 'scripts\release\preflight-check.mjs')
 if ($LASTEXITCODE -ne 0) { throw 'Source preflight check failed.' }
 
-Write-Host "2/4 Packaging ShipSimple-Windows-$version.zip..."
+Write-Host "2/4 Packaging ToughShip-Windows-$version.zip..."
 $packJson = & (Join-Path $source 'scripts\package-windows.ps1') -SourceRoot $source -OutputDirectory $outDir
 $packInfo = $packJson | ConvertFrom-Json
 

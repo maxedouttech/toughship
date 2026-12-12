@@ -1,8 +1,8 @@
-# ShipSimple 2.38.0 — easier inventory work
+# ToughShip 2.38.0 — easier inventory work
 
 Open **More tools → Count stock** for a physical inventory count. Scan or find a product, enter the number of individual units on the shelf and save the count. Continue through the list without reopening each item. Optional blind counting hides the saved quantity until review. Pause and continue after signing in again, including at another connected register.
 
-The owner reviews differences before posting. A sale or stock change during counting asks for a recount; ShipSimple does not silently overwrite newer stock. A lost posting reply checks the original saved result. An unavailable employee's count can be handed over explicitly while retaining who counted each row. Old discarded temporary notes have a separate owner-reviewed cleanup; unfinished work and posted stock receipts remain saved.
+The owner reviews differences before posting. A sale or stock change during counting asks for a recount; ToughShip does not silently overwrite newer stock. A lost posting reply checks the original saved result. An unavailable employee's count can be handed over explicitly while retaining who counted each row. Old discarded temporary notes have a separate owner-reviewed cleanup; unfinished work and posted stock receipts remain saved.
 
 **Extra product codes** lets the owner add another unit barcode or an explicitly reviewed case barcode to an existing product. A case code shows its exact individual-unit quantity before approval. Scanning it in the register adds that reviewed quantity at the product's existing price and tax treatment. Stock counting uses the code to find the product and still requires the physical individual-unit count. Earlier and stopped code claims cannot silently move to another product.
 

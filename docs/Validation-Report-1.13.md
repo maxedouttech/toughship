@@ -1,4 +1,4 @@
-# ShipSimple 1.13 validation
+# ToughShip 1.13 validation
 
 Windows app **1.13.0** and Carrier Helper **0.8.0** add **Fill carrier forms & get quotes** using existing carrier browser sign-ins. The feature uses optional access to six exact DHL/FedEx/UPS/USPS website origins, local plan checks, guarded visible form entry and supported quote buttons. It does not purchase postage or print labels.
 

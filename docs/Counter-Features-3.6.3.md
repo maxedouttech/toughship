@@ -1,4 +1,4 @@
-# ShipSimple 3.6.3 — Universal "Back to Previous Screen" Navigation Bar
+# ToughShip 3.6.3 — Universal "Back to Previous Screen" Navigation Bar
 
 ## Highlights
 - **Always-Available `← Back to [Last Screen]` Button Across the App:** Every counter dialog now tracks where you navigated from and displays a clear, high-contrast **`← Back to [Previous Screen]`** button at the top (plus a compact breadcrumb trail when 2+ screens deep, and `Alt+←` keyboard shortcut).

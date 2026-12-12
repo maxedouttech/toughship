@@ -1,4 +1,4 @@
-# ShipSimple 2.34.0 validation report
+# ToughShip 2.34.0 validation report
 
 The UI release checks passed: **2115/2115 Node tests** and **1101/1101 browser assertions**. The browser cohort contains **1049 application assertions and 52 controlled boundary assertions**, across 15 actual-application suites. Each final run is counted once; exploratory and superseded runs are excluded.
 
@@ -32,6 +32,6 @@ The independent Windows audit enumerates source separately from the ZIP manifest
 
 Protected history archival and history-safe catalog retirement are not complete. The current capacity change preserves originals, exposes warnings and permits owner maintenance access; exporting does not release capacity.
 
-Application signing, a fully pinned clean-PC toolchain, coordinated cluster upgrades, stale-client protection and automatic rollback remain separate work. The signed Node runtime does not sign ShipSimple. The generic updater refuses a configured shared/continuity store, snapshots protected bytes before stopping a checked idle standalone process, and preserves the previous release. Dry-run tests alone do not establish an actual installation.
+Application signing, a fully pinned clean-PC toolchain, coordinated cluster upgrades, stale-client protection and automatic rollback remain separate work. The signed Node runtime does not sign ToughShip. The generic updater refuses a configured shared/continuity store, snapshots protected bytes before stopping a checked idle standalone process, and preserves the previous release. Dry-run tests alone do not establish an actual installation.
 
 Physical Windows scanners, scales, cash drawers, Zebra/Bixolon printers, actual carrier/resale eligibility, card-provider integration, real LAN/Wi-Fi/failover, screen-reader use and novice task timings still require supervised acceptance. Queued scans and unsubmitted import files remain in the originating window's memory; closing it is not durable draft recovery.

@@ -32,6 +32,26 @@ function fixture(replies, options = {}) {
   return {client, calls};
 }
 
+test('Square refund retries and evidence keep the exact original reason across updates', async () => {
+  for (const [marker,brand,other] of [[{},'ShipSimple','ToughShip'],[{squareReasonVersion:2},'ToughShip','ShipSimple']]) {
+    const request = {attemptId:referenceId, paymentId, locationId, amountCents, version:'Version1', ...marker};
+    const reason = brand+' refund '+referenceId;
+    const refund = {id:'Refund1', payment_id:paymentId, location_id:locationId, amount_money:cents(amountCents), status:'COMPLETED', reason};
+    const mismatched = {...refund, reason:other+' refund '+referenceId};
+    const {client,calls} = fixture([{refund},{refund},{refund:mismatched},{refund},{refund:mismatched}]);
+    const proof = {id:refund.id,status:refund.status};
+    assert.deepEqual(await client.createRefund(request), proof);
+    assert.deepEqual(calls[0].body,{idempotency_key:referenceId,payment_id:paymentId,amount_money:cents(amountCents),
+      reason,payment_version_token:'Version1'});
+    assert.deepEqual(await client.findRefund(request,[refund.id]),proof);
+    assert.equal(await client.findRefund(request,[refund.id]),undefined);
+    assert.deepEqual(await client.getRefund({...request,refundId:refund.id}),proof);
+    await assert.rejects(client.getRefund({...request,refundId:refund.id}),{code:'SQUARE_TERMINAL_RESPONSE'});
+    await assert.rejects(client.createRefund({...request,squareReasonVersion:3}),{code:'SQUARE_TERMINAL_RESPONSE'});
+    assert.equal(calls.length,5,'An unsupported marker cannot reach Square');
+  }
+});
+
 test('Square connects only to its fixed hosts and shows active US card-processing locations', async () => {
   const valid = {id: locationId, name: 'Main Counter', currency: 'USD', country: 'US', status: 'ACTIVE', capabilities: ['CREDIT_CARD_PROCESSING']};
   const {client, calls} = fixture([{locations: [valid, {...valid, id: 'OTHER', status: 'INACTIVE'}, {...valid, id: 'CANADA', currency: 'CAD'}, {...valid, id: 'NO_CARDS', capabilities: []}]}]);

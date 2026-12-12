@@ -110,7 +110,7 @@ export function initStoreAnalyticsUI({ api, getContext = () => ({}), onUnlock, a
     try {
       const data = await api(`/api/reports/analytics?days=${selectedDays}&format=csv`, undefined, 'GET');
       if (!sameReport()) return;
-      saveCsv(data.filename || 'shipsimple-analytics.csv', data.csv);
+      saveCsv(data.filename || 'ToughShip-analytics.csv', data.csv);
       announce?.('Exported Store Analytics CSV.');
     } catch (error) {
       if (!sameReport()) return;

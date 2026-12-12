@@ -1,7 +1,7 @@
-# ShipSimple 2.52.0 — Validation Report
+# ToughShip 2.52.0 — Validation Report
 
 - **Release:** `2.52.0`
-- **Build type:** Preliminary local Windows release build (`windows/ShipSimple.exe` recompiled for `2.52.0`)
+- **Build type:** Preliminary local Windows release build (native tray launcher recompiled for `2.52.0`)
 - **Runtime:** Bundled OpenJS Foundation signed `runtime/node.exe` (`v24.22.1`), zero external npm dependencies
 
 ## Automated Verification Summary

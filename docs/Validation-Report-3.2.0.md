@@ -1,11 +1,11 @@
-# ShipSimple 3.2.0 — Validation Report
+# ToughShip 3.2.0 — Validation Report
 
 - **Release:** `3.2.0`
-- **Build type:** Local Windows release build (`windows/ShipSimple.exe` compiled for `3.2.0`)
+- **Build type:** Local Windows release build (native tray launcher compiled for `3.2.0`)
 - **Runtime:** Bundled OpenJS Foundation signed `runtime/node.exe` (`v24.22.1`), zero external npm dependencies
 
 ## Automated Verification Summary
-- **ShipSimple 3.2.0 Suite (`tests/shipsimple-320.test.mjs`):** 3/3 passed
+- **ToughShip 3.2.0 Suite (`tests/toughship-320.test.mjs`):** 3/3 passed
   - Customer Display Rate Cards (deduplication, Best Value/Fastest badges, strict zero wholesale leakage, CSP & CSS checks)
   - USPS CMRA Form 1583 Radar & Monthly Mailbox Renewal Batch (grace-period late fee calculation, formula-safe CSV, expired ID readiness summary)
   - USB Scale Shredding-by-the-Pound (3 volume tiers, bin tare subtraction, minimum charge, Quick Services, CSS isolation)

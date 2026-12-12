@@ -271,12 +271,12 @@ export function initCmraRenewalUI({api, getContext, openManager, announce} = {})
   refreshBtn.addEventListener('click', () => void load());
   exportBcgBtn.addEventListener('click', () => {
     if (!lastData?.cmra?.bcgCsv) return;
-    saveCsv(`shipsimple-usps-bcg-cmra-${lastData.renewals.batch.today}.csv`, lastData.cmra.bcgCsv);
+    saveCsv(`ToughShip-usps-bcg-cmra-${lastData.renewals.batch.today}.csv`, lastData.cmra.bcgCsv);
     announce?.('Downloaded USPS BCG Quarterly CMRA CSV.');
   });
   exportRenewBtn.addEventListener('click', () => {
     if (!lastData?.renewals?.csv) return;
-    saveCsv(`shipsimple-mailbox-renewals-${lastData.renewals.batch.today}.csv`, lastData.renewals.csv);
+    saveCsv(`ToughShip-mailbox-renewals-${lastData.renewals.batch.today}.csv`, lastData.renewals.csv);
     announce?.('Downloaded Mailbox Renewal Batch CSV.');
   });
   printBtn.addEventListener('click', () => {

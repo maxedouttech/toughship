@@ -1,4 +1,4 @@
-# ShipSimple 2.16.0 validation report
+# ToughShip 2.16.0 validation report
 
 The final combined suite passed **1632/1632 Node tests** and **2499/2499 browser assertions**. Browser counts comprise 2479 actual app assertions and 20 explicitly controlled assertions. No earlier release counts are carried forward. Repeated gate checks in the additional 620px run are excluded from the combined count; only its four additional layout matrices are counted.
 

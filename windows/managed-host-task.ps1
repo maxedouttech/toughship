@@ -44,12 +44,12 @@ if($Action -eq 'Start'){
 }
 # Windows stores the credential for Password logon. It is never an app setting,
 # a process argument, an exported XML value, or written to a log by this script.
-$credential=Get-Credential -UserName $status.identity.name -Message 'Use the password for the existing ShipSimple Windows account. A Windows Hello PIN is not this password.'
+$credential=Get-Credential -UserName $status.identity.name -Message 'Use the password for the existing ToughShip Windows account. A Windows Hello PIN is not this password.'
 try{
  $credentialSid=([Security.Principal.NTAccount]::new($credential.UserName)).Translate([Security.Principal.SecurityIdentifier]).Value
  if($credentialSid -cne $status.identity.sid){throw 'That credential is for a different Windows account. Nothing was registered.'}
  $xml=Invoke-HostSetup @('task-xml','--metadata',$MetadataDirectory)
- if($existing){Write-Output 'Updating only the matching ShipSimple task and Windows-held credential.'}
+ if($existing){Write-Output 'Updating only the matching ToughShip task and Windows-held credential.'}
  $scheduler=New-Object -ComObject 'Schedule.Service'
  $scheduler.Connect()
  try{[void]$scheduler.GetFolder($status.taskPath)}catch{[void]$scheduler.GetFolder('\').CreateFolder('ShipSimple')}

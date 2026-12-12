@@ -1,4 +1,4 @@
-# ShipSimple 2.28.0 — a clearer, coordinated counter
+# ToughShip 2.28.0 — a clearer, coordinated counter
 
 The main jobs are together at the top: **New shipment**, **Returns**, **Register**, **Packages here**, and **Carrier pickup**. The current sale total stays alongside them. Your signed-in employee, Switch employee and Lock register stay visible. More tools groups the remaining tasks by purpose.
 
@@ -20,4 +20,4 @@ Older workspaces use the same illustrated headings and palette. Existing saved r
 
 ## Review at the store
 
-Refresh or reopen ShipSimple after updating. Try the new navigation, choose a color theme, and review Carrier pickup and Packing items and prices. Package handoffs, live carrier accounts, label scanning and physical equipment still require checks with the store’s own hardware and accounts.
+Refresh or reopen ToughShip after updating. Try the new navigation, choose a color theme, and review Carrier pickup and Packing items and prices. Package handoffs, live carrier accounts, label scanning and physical equipment still require checks with the store’s own hardware and accounts.

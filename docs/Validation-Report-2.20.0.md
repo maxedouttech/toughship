@@ -1,4 +1,4 @@
-# ShipSimple 2.20.0 validation
+# ToughShip 2.20.0 validation
 
 The final combined suite passed **1655/1655 Node tests** and **492/492 browser assertions**, with no skipped Node tests. Browser evidence separates **482 actual workflow assertions** and **10 controlled boundary assertions**. Relevant captured source hashes match the final 2.20 source.
 

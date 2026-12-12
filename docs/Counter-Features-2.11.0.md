@@ -1,4 +1,4 @@
-# ShipSimple 2.11.0 — useful reports and ready-made messages
+# ToughShip 2.11.0 — useful reports and ready-made messages
 
 ## Find a report
 
@@ -21,7 +21,7 @@ Reports read saved records without changing them. Sales exclude unfinished carts
 
 In **Store settings → Store details**, choose **Ready-made emails & receipt messages**, or search for **templates**.
 
-Five built-in email examples cover receipts, invoice/payment reminders, package arrival, mailbox renewal and tracking updates. **Preview** shows a realistic example without selecting a real customer or sending an email. The supplied wording is ready to use. Owners can edit a greeting and closing or choose **Restore default wording**. Supported name placeholders are explained beside the fields. Financial amounts, saved payment status, tracking facts and other record details remain supplied by ShipSimple.
+Five built-in email examples cover receipts, invoice/payment reminders, package arrival, mailbox renewal and tracking updates. **Preview** shows a realistic example without selecting a real customer or sending an email. The supplied wording is ready to use. Owners can edit a greeting and closing or choose **Restore default wording**. Supported name placeholders are explained beside the fields. Financial amounts, saved payment status, tracking facts and other record details remain supplied by ToughShip.
 
 New email wording needs approval for that message type before automation can use it. Existing sent messages and uncertain deliveries do not become new messages when wording changes. Preparing or previewing a template does not send it. The store’s email connection and the existing delivery review still apply.
 

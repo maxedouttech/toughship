@@ -35,7 +35,7 @@ async function archiveIdentity(filename){
 async function readArchiveChecksums(archivePath){
   ensure(process.platform==='win32','Read the audited Windows archive on the release workstation.');
   const system=path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0');
-  const script="$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; $z=[IO.Compression.ZipFile]::OpenRead($env:SHIPSIMPLE_SIGN_ARCHIVE); try { $e=$z.GetEntry('ShipSimple/SHA256SUMS.txt'); if(!$e -or $e.Length -gt 4194304){throw 'Missing audited checksums'}; $r=$e.Open(); try { $m=[IO.MemoryStream]::new(); $r.CopyTo($m); [Console]::Write([Convert]::ToBase64String($m.ToArray())); } finally { $r.Dispose(); } } finally { $z.Dispose(); }";
+  const script="$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; $z=[IO.Compression.ZipFile]::OpenRead($env:SHIPSIMPLE_SIGN_ARCHIVE); try { $e=$z.GetEntry('ToughShip/SHA256SUMS.txt'); if(!$e -or $e.Length -gt 4194304){throw 'Missing audited checksums'}; $r=$e.Open(); try { $m=[IO.MemoryStream]::new(); $r.CopyTo($m); [Console]::Write([Convert]::ToBase64String($m.ToArray())); } finally { $r.Dispose(); } } finally { $z.Dispose(); }";
   const {stdout}=await run(path.join(system,'powershell.exe'),['-NoProfile','-NonInteractive','-Command',script],{
     windowsHide:true,timeout:30_000,maxBuffer:6*1024*1024,env:{...process.env,PSModulePath:path.join(system,'Modules'),SHIPSIMPLE_SIGN_ARCHIVE:path.resolve(archivePath)},
   });
@@ -82,7 +82,7 @@ export async function signReviewedRelease({archivePath,auditPath,expectedAuditSh
   ensure(releaseDigest(auditBytes)===expectedAuditSha256,'The independent audit file differs from the expected SHA-256.');
   const audit=JSON.parse(auditBytes.toString('utf8').replace(/^\uFEFF/,'')),archive=await archiveIdentity(archivePath);
   ensure(audit.format==='shipsimple-independent-release-audit-v1'&&audit.pass===true&&audit.preliminary===false&&audit.productionFilesOnly===true&&audit.safeUniqueWindowsPaths===true&&Array.isArray(audit.blockers)&&!audit.blockers.length&&audit.sha256===archive.sha256&&audit.sizeBytes===archive.bytes&&/^\d+\.\d+\.\d+$/.test(audit.appVersion)&&typeof audit.auditRoot==='string'&&path.isAbsolute(audit.auditRoot),'The final independent audit does not approve this exact archive.');
-  const directory=path.resolve(audit.auditRoot,'ShipSimple'),output=path.resolve(manifestPath);
+  const directory=path.resolve(audit.auditRoot,'ToughShip'),output=path.resolve(manifestPath);
   await assertProgramUpdatePath(directory);
   await assertProgramUpdatePath(output);
   const relative=path.relative(directory,output);

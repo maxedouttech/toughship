@@ -58,7 +58,7 @@ Run `.\runtime\node.exe scripts/test-safety/launch.mjs tests/lazy-workspace-a04-
 
 The [mailbox record](../../lib/mail-services.mjs) defines the backup path, format and size limit used by protection, recovery and capacity reporting. Recovery runs the mailbox validator once and uses that record for checks against staff, payment and pickup history.
 
-The [restore test](../../tests/mail-pickup-bundle-portable.test.mjs) opens a retained backup produced by ShipSimple 2.40.0 at `1c5b5ff`. After recovery with a different encryption key, the parcel's complete mailbox record matches the original by SHA-256. A current backup recovers the original pickup receipt even after a later refund. Four inconsistent archives fail inspection and staging before they can replace any destination records.
+The [restore test](../../tests/mail-pickup-bundle-portable.test.mjs) opens a retained backup produced by ToughShip 2.40.0 at `1c5b5ff`. After recovery with a different encryption key, the parcel's complete mailbox record matches the original by SHA-256. A current backup recovers the original pickup receipt even after a later refund. Four inconsistent archives fail inspection and staging before they can replace any destination records.
 
 ## Register permissions and drawer balances
 

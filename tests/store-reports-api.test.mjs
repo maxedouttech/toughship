@@ -16,7 +16,7 @@ test('owner report routes preserve filters, downloadable files and validation re
   const range = 'from=2099-01-01&to=2099-01-02';
   const margin = await ok('/margin?' + range + '&format=csv');
   assert.deepEqual(Object.keys(margin).sort(), ['csv', 'filename']);
-  assert.equal(margin.filename, 'ShipSimple-gross-margin-2099-01-01-to-2099-01-02.csv');
+  assert.equal(margin.filename, 'ToughShip-gross-margin-2099-01-01-to-2099-01-02.csv');
   assert.match(margin.csv, /recorded_cogs_usd/);
   const invalid = await request(root + '/margin?from=invalid');
   assert.equal(invalid.status, 400);
@@ -25,7 +25,7 @@ test('owner report routes preserve filters, downloadable files and validation re
   const dropoff = await ok('/dropoff-commission?' + range + '&rate_ups=42');
   assert.equal(dropoff.ratesCents.ups, 42);
   const dropoffFile = await ok('/dropoff-commission?' + range + '&format=csv');
-  assert.equal(dropoffFile.filename, 'shipsimple-dropoff-commissions-2099-01-01-to-2099-01-02.csv');
+  assert.equal(dropoffFile.filename, 'ToughShip-dropoff-commissions-2099-01-01-to-2099-01-02.csv');
   assert.equal(typeof dropoffFile.csv, 'string');
 
   const renewals = await ok('/cmra-renewal-hub?daysAhead=45&graceDays=2&lateFeeCents=725');
@@ -33,12 +33,12 @@ test('owner report routes preserve filters, downloadable files and validation re
   const analytics = await ok('/analytics?days=7');
   assert.equal(analytics.windowDays, 7);
   const analyticsFile = await ok('/analytics?days=7&format=csv');
-  assert.equal(analyticsFile.filename, 'shipsimple-analytics-7d-2099-01-02.csv');
+  assert.equal(analyticsFile.filename, 'ToughShip-analytics-7d-2099-01-02.csv');
   assert.equal(typeof analyticsFile.csv, 'string');
 
   const audit = await ok('/carrier-audit', invoice);
   assert.equal(audit.report.summary.totalActualBilledCents, 1234);
-  assert.equal(audit.filename, 'shipsimple-carrier-audit-2099-01-02.csv');
+  assert.equal(audit.filename, 'ToughShip-carrier-audit-2099-01-02.csv');
   assert.equal(typeof audit.csv, 'string');
 
   assert.equal((await request('/api/lock', {})).status, 200);

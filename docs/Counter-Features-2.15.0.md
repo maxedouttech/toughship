@@ -1,4 +1,4 @@
-# ShipSimple 2.15.0 — a clearer counter and easy return charges
+# ToughShip 2.15.0 — a clearer counter and easy return charges
 
 ## Daily work stays in view
 

@@ -1,4 +1,4 @@
-# ShipSimple 2.40.1
+# ToughShip 2.40.1
 
 This maintenance update keeps an original service payment in agreement with later fee waivers and price corrections, including simultaneous work at different registers. **Find original payment** opens the existing receipt without another payment cart. Recording that exact original payment remains a separate action. A conflicting or unclear fee stays on hold for owner review. Closing a private export clears its temporary download immediately. See the version-specific validation report for completed software checks and remaining store acceptance.
 
