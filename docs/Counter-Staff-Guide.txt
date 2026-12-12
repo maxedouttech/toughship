@@ -1,4 +1,4 @@
-TOUGHSHIP v1.0.1 (BUILD 3.7.1) — COUNTER STAFF GUIDE
+TOUGHSHIP v1.0.2 (BUILD 3.7.2) — COUNTER STAFF GUIDE
 
 START YOUR SHIFT
 Choose your name and enter your personal PIN. Check the name at the top.
@@ -31,8 +31,10 @@ SHIP A PACKAGE
 Keep the sender's return address separate from the recipient's address.
 Enter the ZIP or postal code for suggestions. Choose the destination country
 first for international delivery. Enter moves through the text fields.
-Check apartment/unit, ZIP, service, every packed box's weight and measurements.
-Choosing a saved box size does not supply its weight. Check the final price.
+Compare any suggested address with the address the customer gave you.
+If the suggestion omits a unit or suite, confirm it before accepting.
+Check ZIP, service, each packed box's weight and measurements. Applying
+a recommended size keeps the packed weight. Check the final price.
 Take the linked payment before buying labels. With automatic shipping, use
 the displayed payment-and-label action. With a carrier website, enter the
 actual carrier price, take payment, then buy there and save all tracking details.
@@ -72,6 +74,8 @@ Use Mailboxes for rentals and renewals; pay the saved linked charge in Register.
 Use Incoming packages for packages held here. Check the customer/authorized
 collector and settle required charges before handing a package over.
 After an employee switch, check pickup identity again; it is not carried over.
+If the pickup result is unclear, keep the packages at the counter and
+choose Check saved pickup result before completing the handoff.
 Use Carrier pickup to record outgoing packages handed to the carrier.
 Recording a handover does not prove that the carrier has scanned a package.
 Choose the carrier and whole package groups, then Review pickup.
@@ -109,7 +113,9 @@ Reading a report does not change your sale, stock or cash drawer.
 END THE DAY OR GET HELP
 Count each physical drawer separately. An authorized person opens
 View / close cash drawer and enters the actual count and a note as needed.
-Bills & coins (optional) can add up quantities of bills and coins.
+Bills & coins (optional) adds up the quantities you enter. Press Enter to
+move forward or Shift+Enter to go back. If the worksheet and typed count
+differ, check the cash again before saving.
 Use this total only fills Cash counted in this drawer now ($). Review it,
 then choose Save count & end drawer shift. The calculator never saves,
 closes the drawer or moves money. Its quantities are not saved for later.

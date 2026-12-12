@@ -133,8 +133,8 @@ namespace ShipSimpleTray
         private const string RunValueName = "ShipSimple";
         private const string PrefRegistryPath = @"Software\ToughShip";
         private const string KeepInTrayValueName = "KeepInTray";
-        internal const string TrayVersion = "3.7.1";
-        internal const string PublicReleaseVersion = "1.0.1";
+        internal const string TrayVersion = "3.7.2";
+        internal const string PublicReleaseVersion = "1.0.2";
 
         [STAThread]
         private static int Main(string[] args)

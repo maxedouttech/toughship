@@ -1,6 +1,6 @@
 # ToughShip Counter operator guide
 
-**Windows v1.0.1 · build 3.7.1.** The screenshots show ToughShip running a separate Maple & Main training store with sample customer and sales records. Your store name, equipment, permissions and shipping services may differ. [View this guide on GitHub](https://github.com/maxedouttech/toughship/blob/main/docs/USER-GUIDE.md). For the first installation or a new register, start with the [Windows quick start](Windows-Quick-Start.txt) and [owner setup guide](SETUP-AND-API-KEYS.md).
+**Windows v1.0.2 · build 3.7.2.** The screenshots show ToughShip running a separate Maple & Main training store with sample customer and sales records. Your store name, equipment, permissions and shipping services may differ. [View this guide on GitHub](https://github.com/maxedouttech/toughship/blob/main/docs/USER-GUIDE.md). For the first installation or a new register, start with the [Windows quick start](Windows-Quick-Start.txt) and [owner setup guide](SETUP-AND-API-KEYS.md).
 
 [Ship a package](#ship-a-package) · [Ring up a sale](#ring-up-a-sale) · [Switch registers or reprint](#switch-registers-or-reprint) · [Take a return](#take-a-return) · [Mailboxes and pickups](#mailboxes-and-pickups) · [Close the day](#close-the-day)
 
@@ -20,8 +20,8 @@ The top bar has **Ship**, **Register**, **Drop-Offs**, **All Shipments** and **M
 
 ## Ship a package
 
-1. Open **Ship**. Under **Addresses**, enter the sender’s name, phone and return address, then the recipient’s name and delivery address. Check the street, apartment or suite, city, state and postal code with the customer. Use **Save recipient for next time** if the customer wants that address saved.
-2. Under **Boxes**, enter the weight and outside dimensions of the packed box. For two or more packages, select **+ Add another box** for each one. Read the scale only after it settles. Add any packing materials or labor for this shipment.
+1. Open **Ship**. Under **Addresses**, enter the sender’s name, phone and return address, then the recipient’s name and delivery address. Check the street, apartment or suite, city, state and postal code with the customer. Compare any suggested correction with the typed address, especially if the suggestion omits a unit. Use **Save recipient for next time** if the customer wants that address saved.
+2. Under **Boxes**, enter the weight and outside dimensions of the packed box. For two or more packages, select **+ Add another box** for each one. Read the scale only after it settles. Applying a recommended box size keeps the packed weight and clears the charge for a previously scanned carton. Add any packing materials or labor for this shipment.
 3. Under **Prices & payment**, select a service that covers the shipment. For carrier website pricing, enter the carrier’s total cost for **all** boxes. ToughShip applies the store’s pricing rules. For automatic pricing, review the rates returned by the connected carrier accounts. Confirm the service and customer total before taking payment.
 4. Save the shipment and follow its payment prompt. If **Open saved sale** appears, open that sale in **Register**. Add any retail items there, check the final tax and total, and collect payment once.
 5. Return to the saved shipment. For automatic shipping, review the paid shipment and use its label purchase and print controls. For carrier website shipping, finish the purchase on the carrier’s site and record the tracking details in ToughShip. Match one label to each physical box before handing it over.
@@ -32,9 +32,9 @@ If a customer steps aside **before checkout**, select **Hold Customer & Help Nex
 
 The owner can change which services appear under **Add / Remove Services**. That list filters services. Availability and pricing still depend on the carrier account and shipment. [View the service settings](images/06-easypost-services.png)
 
-### Coming in the next Windows release
+### Shipping labels and postage refunds
 
-The following shortcuts are in the updated source. The v1.0.1 Windows download still uses **Shipment history → Open shipment → Cancel unused postage**.
+Preview the address before buying postage. If a purchased label goes unused, start the refund request from the saved shipment or sale.
 
 #### Preview a shipping label
 
@@ -98,7 +98,7 @@ The carrier decides whether to credit the store. If you also owe the customer mo
 
 ## Mailboxes and pickups
 
-- **Receive an incoming package.** Open **Mailboxes**, choose **Receive a package**, and scan or enter its tracking number. Confirm the customer or mailbox and save the package. To release it, find the saved package, verify the authorized recipient, then record collection.
+- **Receive an incoming package.** Open **Mailboxes**, choose **Receive a package**, and scan or enter its tracking number. Confirm the customer or mailbox and save the package. To release it, find the saved package, verify the authorized recipient, then record collection. If the confirmation is interrupted, keep the packages at the counter and choose **Check saved pickup result**.
 - **Rent or renew a box.** Open the mailbox wall or list, select the box, confirm the renter, and follow the rent or renewal payment shown. Read the written status to distinguish available, occupied, due and overdue boxes.
 - **Find a forwarding request.** Open **Mailbox renewals & forwarding**, then **Forwarding**. Under **Saved forwarding requests**, search by name, mailbox or tracking number. Use **All requests** to include completed and cancelled requests. Open the matching record before creating another.
 - **Find a customer invoice.** Open **Tools & setup → Customers & invoices**. Select the customer and the issued invoice before recording or checking a payment.
@@ -131,7 +131,7 @@ Customers can enter delivery details while they wait. When they reach the counte
 
 ## Close the day
 
-Open **More → Close the Store (End-of-Day)**. Review packages awaiting pickup, unfinished sales and pending payments. Count the cash in **each physical drawer** and record its closing count. Review the day’s sales in the Z-report, then check the latest backup and extra-copy status. An employee with the required access can complete the restricted steps.
+Open **More → Close the Store (End-of-Day)**. Review packages awaiting pickup, unfinished sales and pending payments. Count the cash in **each physical drawer** and record its closing count. In **Bills & coins (optional)**, press Enter to advance and Shift+Enter to go back. Recount any difference between the worksheet and the typed total. **Use this total** copies the amount. Choose **Save count & end drawer shift** when the count is correct. Review the day’s sales in the Z-report, then check the latest backup and extra-copy status. An employee with the required access can complete the restricted steps.
 
 ![End-of-day checklist](images/13-closing-checklist.png)
 

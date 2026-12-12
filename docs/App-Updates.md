@@ -4,7 +4,7 @@
 
 1. Save current work. If a payment, postage purchase or print is pending, check its original result before restarting the app. Keep a recent encrypted backup. [Backup and recovery](Recovery-Kit-and-Test.md)
 2. Open **Store settings → Staff & equipment → Software updates (OTA)**, or right-click the ToughShip tray icon and choose **Check for Updates…**. The screen shows the running version and the latest public GitHub release the PC could reach.
-3. When a newer version is available, choose **Download & Install**. If prompted, unlock Store setup first. The updater downloads the Windows installer and verifies its SHA-256 before starting it. For v1.0.1, the installer and launcher are unsigned. [Official release downloads](https://github.com/maxedouttech/toughship/releases/latest)
+3. When a newer version is available, choose **Download & Install**. If prompted, unlock Store setup first. The updater downloads the Windows installer and verifies its SHA-256 before starting it. Check the [official release notes](https://github.com/maxedouttech/toughship/releases/latest) for the signing status of the installer and launcher.
 4. After ToughShip reopens, return to **Software updates (OTA)** to verify the running version. Sign in under the usual Windows account and open a saved record. The default store folder is `%LOCALAPPDATA%\ShipSimple`, separate from the application files.
 
 **Portable ZIP users** can open the GitHub release, extract the entire ZIP into a new permanent folder, and open **ShipSimple → ToughShip.exe** after closing the old app. Choosing **Download & Install** from a portable copy launches the Windows installer. Keep using your established profile and shortcuts if you have a separately configured demo or store.

@@ -34,7 +34,7 @@ A customer brings in two boxes and buys a roll of tape. With ToughShip, your cle
 
 ## Try it on your PC
 
-1. Get **ToughShip-Setup-v1.0.1.exe** from the [latest Windows release](https://github.com/maxedouttech/toughship/releases/latest). It includes the runtime. The app shows **build 3.7.1**.
+1. Get **ToughShip-Setup-v1.0.2.exe** from the [latest Windows release](https://github.com/maxedouttech/toughship/releases/latest). It includes the runtime. The app shows **build 3.7.2**.
 2. Open **ToughShip Counter**. Choose **Set up our first register** for a new store, or **This PC joins an existing store** if another register already runs ToughShip.
 3. To try a sale, press **Ctrl+K**, type **practice**, and open **Practice / Training Mode**. When you’re ready to connect your own equipment, follow the [store and equipment setup guide](https://github.com/maxedouttech/toughship/blob/main/docs/SETUP-AND-API-KEYS.md).
 
@@ -43,12 +43,12 @@ ToughShip is open source under the [MIT License](LICENSE). Postage, payment proc
 <details>
 <summary><strong>Portable ZIP, checksums, and offline instructions</strong></summary>
 
-The release also includes **ToughShip-Windows-v1.0.1.zip**. Extract the entire ZIP to a permanent folder, open **ShipSimple**, and run **ToughShip.exe**. The v1.0.1 installer and launcher are unsigned. Both downloads have a SHA-256 checksum on the release page. The [Windows quick start](docs/Windows-Quick-Start.txt) is included at `docs/Windows-Quick-Start.txt` for offline use.
+The release also includes **ToughShip-Windows-v1.0.2.zip**. Extract the entire ZIP to a permanent folder, open **ShipSimple**, and run **ToughShip.exe**. The [release page](https://github.com/maxedouttech/toughship/releases/tag/v1.0.2) lists the signing status and a SHA-256 checksum for each download. The [Windows quick start](docs/Windows-Quick-Start.txt) is included at `docs/Windows-Quick-Start.txt` for offline use.
 
 </details>
 
 ## Documentation and development
 
-[All guides](https://github.com/maxedouttech/toughship/blob/main/docs/README.md) · [Release notes](https://github.com/maxedouttech/toughship/releases) · [Changelog](https://github.com/maxedouttech/toughship/blob/main/CHANGELOG.md) · [What was tested in v1.0.1](https://github.com/maxedouttech/toughship/blob/v1.0.1/docs/Validation-Report-3.7.1.md)
+[All guides](https://github.com/maxedouttech/toughship/blob/main/docs/README.md) · [Release notes](https://github.com/maxedouttech/toughship/releases) · [Changelog](https://github.com/maxedouttech/toughship/blob/main/CHANGELOG.md) · [What was tested in v1.0.2](https://github.com/maxedouttech/toughship/blob/v1.0.2/docs/Validation-Report-3.7.2.md)
 
 [Contributing](https://github.com/maxedouttech/toughship/blob/main/CONTRIBUTING.md) · [Windows packaging](https://github.com/maxedouttech/toughship/blob/main/scripts/release/README.md) · [Third-party notices](THIRD-PARTY-NOTICES.md) · [Security policy](https://github.com/maxedouttech/toughship/blob/main/SECURITY.md)

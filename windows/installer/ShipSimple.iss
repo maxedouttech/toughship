@@ -1,13 +1,13 @@
 ; ToughShip Counter (toughship.io) — Windows 11 Production Installer (Inno Setup 6)
-; Build with: iscc /DAppVersion=3.7.1 windows\installer\ShipSimple.iss
+; Build with: iscc /DAppVersion=3.7.2 windows\installer\ShipSimple.iss
 ; Sign the output installer with: scripts\release\sign-windows-release.ps1
 
 #ifndef AppVersion
-  #define AppVersion "3.7.1"
+  #define AppVersion "3.7.2"
 #endif
 
 #ifndef PublicVersion
-  #define PublicVersion "1.0.1"
+  #define PublicVersion "1.0.2"
 #endif
 
 #ifndef OutputName

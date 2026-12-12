@@ -32,16 +32,16 @@ Use the bundled runtime for the scripts below. The proof runners require the pin
 | 4. Check the package | [Package policy](release-content.json) and [independent Windows archive audit](audit-windows-package.ps1) | Compare the ZIP against the reviewed production files, evidence, expected byte count and hash. Keep the final audit and its SHA-256. An audit with `-AllowDraftDocumentation` is preliminary. |
 | 5. Record provenance | `write-provenance.mjs ARCHIVE AUDIT SOFTWARE OUTPUT ARCHIVE_SHA256 AUDIT_SHA256` | Links the archive, final independent audit, and software evidence by digest. |
 
-The JavaScript entry points in the table are under `scripts/release/`. A local practice build and the independent release audit serve different purposes. The [validation report](../../docs/Validation-Report-3.7.1.md) gives the checks performed for build 3.7.1.
+The JavaScript entry points in the table are under `scripts/release/`. A local practice build and the independent release audit serve different purposes. The [validation report](../../docs/Validation-Report-3.7.2.md) gives the checks performed for build 3.7.2.
 
 ## Publish a Windows release
 
-Use the public version from [lib/app-version.mjs](../../lib/app-version.mjs) for the Git tag and download names. The app's internal build number is separate. For v1.0.1 the build is 3.7.1.
+Use the public version from [lib/app-version.mjs](../../lib/app-version.mjs) for the Git tag and download names. The app's internal build number is separate. For v1.0.2 the build is 3.7.2.
 
 1. Tag the tested source commit. Use the audited ZIP bytes for `ToughShip-Windows-v<public-version>.zip`. Write its SHA-256 sidecar using the public filename.
 2. Compile `windows/installer/ShipSimple.iss` **from the audited extraction** with a suitable Inno Setup compiler. Check the installer's embedded files against that extraction. Name it `ToughShip-Setup-v<public-version>.exe` and generate its own `.sha256` sidecar.
 3. Upload the installer, ZIP, and both sidecars to a GitHub release draft. Compare the uploaded sizes and digests with the local artifacts, then publish. Verify the public downloads and the in-app update check.
-4. State the signing status and the scope of testing in the release notes. OpenJS's signature covers the Node runtime. The ToughShip v1.0.1 launcher and installer are unsigned. Inspect application signing targets with [sign-windows-release.ps1](sign-windows-release.ps1).
+4. State the signing status and the scope of testing in the release notes. OpenJS's signature covers the Node runtime. Check the ToughShip launcher and installer separately. Inspect application signing targets with [sign-windows-release.ps1](sign-windows-release.ps1).
 
 ## Updating existing registers
 

@@ -2,6 +2,15 @@
 
 GitHub downloads use the **public version**. The app and its validation reports also show the **build number**.
 
+## v1.0.2 · build 3.7.2 · December 11, 2026
+
+- Compare delivery addresses side by side, spot missing apartment numbers and apply a box recommendation while keeping the packed weight.
+- Correct a single carrier pickup scan without clearing the checklist. Check the saved result after an interrupted customer pickup before handing over packages.
+- Review case quantities before saving extra barcodes. At closing, compare the bill and coin totals with the typed drawer count.
+- Check the recipient and hold age before preparing mailbox reminders. Changing ID report filters clears the old results and downloads.
+
+[Release and downloads](https://github.com/maxedouttech/toughship/releases/tag/v1.0.2) · [Counter changes](docs/Counter-Features-3.7.2.md) · [Validation report](docs/Validation-Report-3.7.2.md)
+
 ## v1.0.1 · build 3.7.1 · December 9, 2026
 
 - Move an unfinished sale between registers, finish it under the signed-in employee, and reprint the completed receipt without taking payment again. Cash and check have separate amount fields for split payments.

@@ -1,12 +1,12 @@
 # Set up a ToughShip store on Windows
 
-**Windows v1.0.1 · build 3.7.1.** Use this guide on the register PC. The screenshots show the real setup screens in a separate training store. For offline setup instructions, open **docs/Windows-Quick-Start.txt** in the Windows installation folder.
+**Windows v1.0.2 · build 3.7.2.** Use this guide on the register PC. The screenshots show the real setup screens in a separate training store. For offline setup instructions, open **docs/Windows-Quick-Start.txt** in the Windows installation folder.
 
 [First register](#set-up-the-first-register) · [Additional registers](#connect-another-register) · [Shipping rates](#connect-shipping) · [Card payments](#connect-card-payments) · [Equipment](#choose-and-test-this-registers-equipment) · [Backups](#make-a-backup-and-test-recovery)
 
 ## Set up the first register
 
-1. Run **ToughShip-Setup-v1.0.1.exe**, then open **ToughShip Counter**. On a new store's first PC, choose **Set up our first register**. Use **This PC joins an existing store** if another register already holds the store’s records. [Windows download](https://github.com/maxedouttech/toughship/releases/tag/v1.0.1)
+1. Run **ToughShip-Setup-v1.0.2.exe**, then open **ToughShip Counter**. On a new store's first PC, choose **Set up our first register**. Use **This PC joins an existing store** if another register already holds the store’s records. [Windows download](https://github.com/maxedouttech/toughship/releases/tag/v1.0.2)
 2. Enter the store’s name, return address and contact details. Add a logo if you have one. Choose an owner PIN of at least six digits or a passphrase of at least ten characters, then **Save store & continue**.
 3. Give each employee their own name and PIN. When the saved names appear, choose **Continue to sign in** and sign in with an employee PIN. This brings you to **Prices & tax**. The owner PIN is for protected changes. Each employee’s PIN identifies their work.
 4. Select **Set up tax and payment choices**. Enter the store’s approved tax treatment and rates for the categories it sells, and choose its accepted payment methods. Check the saved shipping markup and any extra fee. At a 20% markup, a $10.00 carrier cost becomes $12.00 before any packing charges, extra fees and tax.
