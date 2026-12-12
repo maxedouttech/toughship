@@ -113,7 +113,6 @@ export function initCounterNavigation({
     openShipmentHub,
     openRegister,
     openMailboxes,
-    openDropoffs,
     applyBoxPreset,
     announce,
   });

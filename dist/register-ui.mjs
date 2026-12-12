@@ -704,13 +704,29 @@ function restoreSaleEntry() {
   }
   restoreFieldPosition(draft.focus);
 }
-function focusProductSearch() {
+function focusProductSearch(lookup = '') {
   if (
     currentView !== 'sale' || !paymentViewCurrent(registerStaffBinding()) ||
     pendingPayment || cardPayments.locked(cart) || discountDraft ||
-    (document.activeElement !== document.body && document.activeElement !== dialog)
+    (!lookup && document.activeElement !== document.body && document.activeElement !== dialog)
   ) return;
-  $('register-search')?.focus({ preventScroll: true });
+  const field = $('register-search');
+  if (!field || field.disabled || !dialog.open) return;
+  if (lookup) {
+    // A global scan is a lookup. Only an explicit register action adds the item.
+    saleProducts.resetCategory();
+    field.value = lookup;
+    saleProducts.refresh();
+  }
+  field.focus({ preventScroll: true });
+  if (lookup) field.select();
+  const pane = field.closest('.register-add-column');
+  if (!pane || document.activeElement !== field) return;
+  const box = field.getBoundingClientRect(), bounds = pane.getBoundingClientRect();
+  const top = Math.max(bounds.top, 0), bottom = Math.min(bounds.bottom, window.innerHeight);
+  if (box.top < top + 5 || box.bottom > bottom - 5) {
+    field.scrollIntoView({ block: 'center', inline: 'nearest' });
+  }
 }
 export function setRegisterCartPreference(reader) {
   preferredCartId = typeof reader === 'function' ? reader : null;
@@ -2705,6 +2721,7 @@ function appendPostageRefundActions(buttons, record, current) {
 }
 
 function showRefundConfirmation(saved, refundProvider) {
+  document.dispatchEvent(new CustomEvent('shipsimple:account-balances-changed'));
   if (manualSale?.saleId === saved.saleId) {
     manualSale = null;
     if ($('station-manual-register'))
@@ -4244,7 +4261,8 @@ export async function openRegister(options = {}) {
   const opening = empty('Opening the register…');
   content.replaceChildren(opening);
   showRegisterDialog();
-  const privateOpening = options.saleId || options.history || options.drafts
+  const lookupCurrent = saleEntry || options.receiptNumber ? receiptViewGuard(() => dialog.open) : null;
+  const privateOpening = options.saleId || options.history || options.drafts || options.productLookup
     ? receiptViewGuard(() => opening.isConnected && pendingContext === options)
     : null;
   await run(async () => {
@@ -4255,7 +4273,7 @@ export async function openRegister(options = {}) {
       if (await openSavedReceipt(options.saleId, privateOpening, options, previousContext)) publishDisplay();
       return;
     }
-    if (options.history) return showSales();
+    if (options.history) return showSales(options.receiptNumber || '');
     if (options.sources) {
       const current = () => pendingContext === options && dialog.open && paymentViewCurrent(groupBinding),
         check = () => {
@@ -4499,7 +4517,10 @@ export async function openRegister(options = {}) {
     renderSale(previousContext);
     publishDisplay();
   });
-  if (saleEntry) focusProductSearch();
+  if (saleEntry && lookupCurrent()) focusProductSearch(options.productLookup);
+  if (options.receiptNumber && currentView === 'history' && pendingContext === options && lookupCurrent()) {
+    $('register-sale-search')?.select();
+  }
 }
 export function getActiveRegisterCartId() {
   const s = getContext().state,

@@ -1946,7 +1946,7 @@ export function initMailServices({
     content.append(mailboxWall.element);
     mailboxWall.update(wall);
   }
-  async function showMailboxesList() {
+  async function showMailboxesList(initialQuery = '') {
     beginView('mailboxes', 'mailboxes');
     if (!local()) {
       localOnly();
@@ -1987,6 +1987,7 @@ export function initMailServices({
     content.append(mailboxViewSwitch());
     const search = form(),
       query = field('Find a mailbox or customer', 'mailbox-search', {
+        value: initialQuery,
         maxLength: 120,
         placeholder: 'Mailbox number, name, phone or email',
       }),
@@ -3362,7 +3363,7 @@ export function initMailServices({
     printSheet.hidden = true;
     clearError();
   }
-  async function open({ leaseId, packageId, mailboxId, tab, resume, entry, isCurrent } = {}) {
+  async function open({ leaseId, packageId, mailboxId, boxNumber, tab, resume, entry, isCurrent } = {}) {
     if (isCurrent && !isCurrent()) return;
     if (busy) return;
     if (!dialog.open) clearClosedView();
@@ -3388,12 +3389,24 @@ export function initMailServices({
       if (resume) await resumeTask(resume);
       else if (leaseId) await showLease(leaseId);
       else if (packageId) await showPackage(packageId);
-      else if (mailboxId) {
-        const record = (state.mailboxes || []).find((row) => row.id === mailboxId);
+      else if (mailboxId || boxNumber) {
+        const record = (state.mailboxes || []).find((row) => mailboxId ? row.id === mailboxId :
+          String(row.number).toUpperCase() === boxNumber.toUpperCase());
+        if (!record && boxNumber) {
+          await showMailboxesList(boxNumber);
+          const search = document.getElementById('ms-mailbox-search');
+          search?.select();
+          return;
+        }
         if (!record) throw Error('This mailbox is no longer available. Find it again from Mailboxes.');
         beginView('mailboxes', 'mailboxes');
         addBack('Back to mailboxes', () => showMailboxes());
-        content.append(mailboxCard(record));
+        const card = mailboxCard(record);
+        content.append(card);
+        if (boxNumber) {
+          card.tabIndex = -1;
+          card.focus();
+        }
       } else if (tab === 'setup') showMailboxSetup();
       else if (entry === 'receive') receiveForm();
       else if (entry === 'renew') {

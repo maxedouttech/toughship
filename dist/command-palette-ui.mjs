@@ -439,7 +439,7 @@ export function initCommandPalette({
       keywords: 'eod handover scan closeout driver manifest scan form',
       shortcut: '',
       iconName: 'printer',
-      run: async () => { if (await openShipmentHub?.()) setTimeout(() => document.getElementById('nx-print-manifest')?.click(), 220); }
+      run: () => openShipmentHub?.({manifest: true})
     },
     {
       id: 'carrier-paperwork',

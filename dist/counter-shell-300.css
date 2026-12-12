@@ -498,25 +498,6 @@
     margin-bottom: 3px;
   }
 
-  #ss3-scan-toast .ss3-toast-actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 8px;
-    flex-wrap: wrap;
-  }
-
-  #ss3-scan-toast button {
-    min-height: 36px;
-    padding: 5px 12px;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    background: rgba(255, 255, 255, 0.14);
-    color: #fff;
-    font-size: 12.5px;
-    font-weight: 650;
-    cursor: pointer;
-  }
-
   /* Keep the store header clear of the sticky task bar. On short screens
      only the task bar stays in view, leaving space for the actual form. */
   body.ss3-unified-nav #counter-shell-topbar {

@@ -85,7 +85,7 @@ export function createSaleProducts({ getRegister, getCartId, addItem, acceptBarc
     const products = surface('Add items'),
       scan = el('form', undefined, 'register-barcode'),
       search = input('Scan a barcode or find an item', 'register-search', {
-        placeholder: 'Scan barcode or type item name',
+        placeholder: 'Barcode or item name',
       }),
       find = el('button', 'Find item', 'secondary-button');
     products.classList.add('register-add-items');
