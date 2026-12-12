@@ -64,7 +64,7 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
   printBtn.type = 'button';
   const closeBtn = el('button', 'Back to counter', 'secondary-button');
   closeBtn.type = 'button';
-  closeBtn.addEventListener('click', () => dialog.close());
+  closeBtn.addEventListener('click', requestClose);
   actions.append(paperSel, resetBtn, printBtn, closeBtn);
   header.append(brand, actions);
 
@@ -112,7 +112,17 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
   const sheet = el('div', undefined, 'zr-sheet');
   sheetPane.append(sheet);
   workspace.append(counterPane, sheetPane);
-  dialog.append(header, workspace);
+  const guard = el('section', undefined, 'zr-discard no-print');
+  const guardTitle = el('h3', 'Discard this cash count?');
+  guardTitle.id = 'zr-discard-title';
+  guard.setAttribute('role', 'alertdialog');
+  guard.setAttribute('aria-labelledby', guardTitle.id);
+  const keep = el('button', 'Keep counting', 'primary-button');
+  const discard = el('button', 'Discard count', 'secondary-button');
+  keep.type = discard.type = 'button';
+  guard.append(guardTitle, el('p', 'The quantities and shift note entered here will be cleared. Saved drawer records will stay unchanged.'), keep, discard);
+  guard.hidden = true;
+  dialog.append(header, guard, workspace);
   document.body.append(dialog);
 
   let snapshot;
@@ -239,11 +249,52 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
     for (const inp of denomInputs.values()) inp.value = '';
     noteIn.value = '';
   }
-  resetBtn.addEventListener('click', () => {
+  let pendingDiscard = null;
+  function hideGuard() {
+    pendingDiscard = null;
+    guard.hidden = true;
+    header.inert = workspace.inert = false;
+  }
+  function confirmDiscard(action) {
+    if (!current() || pendingDiscard) return;
+    const entered = input => input.value !== '' || input.validity.badInput;
+    if (!noteIn.value.trim() && ![...denomInputs.values()].some(entered)) return action();
+    pendingDiscard = {action, focus: document.activeElement};
+    header.inert = workspace.inert = true;
+    guard.hidden = false;
+    keep.focus();
+  }
+  function requestClose() {
+    confirmDiscard(() => dialog.close());
+  }
+  function keepCounting() {
+    const focus = pendingDiscard?.focus;
+    hideGuard();
+    (focus?.isConnected && dialog.contains(focus) ? focus : noteIn).focus();
+  }
+  keep.addEventListener('click', keepCounting);
+  discard.addEventListener('click', () => {
+    if (!current() || !pendingDiscard) return;
+    const {action} = pendingDiscard;
+    hideGuard();
+    action();
+  });
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    if (!current()) return;
+    if (pendingDiscard) keepCounting();
+    else requestClose();
+  });
+  dialog.addEventListener('shipsimple:request-back', event => {
+    event.preventDefault();
+    confirmDiscard(event.detail.confirm);
+  });
+  resetBtn.addEventListener('click', () => confirmDiscard(() => {
     clearCount();
     render();
+    resetBtn.focus();
     announce?.('Cleared cash drawer counts.');
-  });
+  }));
   printBtn.addEventListener('click', () => {
     if (!current()) return;
     document.body.dataset.printingZreport = 'true';
@@ -259,7 +310,7 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
   });
 
   function current() {
-    if (!dialog.open || !privateViewCurrent(getContext()?.state, identity)) {
+    if (!dialog.open || document.body.dataset.staffEntryRequired === 'true' || !privateViewCurrent(getContext()?.state, identity)) {
       dialog.close();
       return false;
     }
@@ -268,13 +319,14 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
     generation++;
+    hideGuard();
     clearCount();
     snapshot = null;
     floatIn.value = '';
     sheet.replaceChildren();
     for (const sub of denomTotals.values()) sub.textContent = '';
   });
-  for (const event of ['shipsimple:manager', 'shipsimple:state']) {
+  for (const event of ['shipsimple:manager', 'shipsimple:state', 'shipsimple:staff', 'shipsimple:staff-entry']) {
     document.addEventListener(event, () => { if (dialog.open) current(); });
   }
 
@@ -284,6 +336,7 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
     const state = getContext()?.state;
     const station = state?.station || state?.register?.station;
     identity = privateViewIdentity(state);
+    hideGuard();
     clearCount();
     snapshot = null;
     dialog.showModal();
@@ -296,6 +349,6 @@ export function initZReportUI({ api, getContext = () => ({}), announce } = {}) {
     return true;
   }
 
-  instance = { open, close: () => dialog.close(), dialog };
+  instance = { open, close: requestClose, dialog };
   return instance;
 }
