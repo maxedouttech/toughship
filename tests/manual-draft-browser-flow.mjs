@@ -26,7 +26,9 @@ async page=>{
  try{
   await page.setViewportSize({width:1440,height:1000});await page.goto(f.origin+'/');await signIn(f.person);
   await openSavedAddress('sender');await page.locator('#fast-sender-search').fill('Returning');await page.locator('.fast-sender-choice').first().click();
+  await page.waitForFunction(()=>document.getElementById('counter-sender-name').value.startsWith('Returning'));
   await openSavedAddress('recipient');await page.locator('#counter-customer-search').fill('Returning Sample Recipient');await page.locator('#counter-customer-search-suggestions [role=option]').first().click();
+  await page.waitForFunction(()=>document.getElementById('counter-recipient-name').value==='Returning Sample Recipient');
   await showStage(2);for(const[id,value]of Object.entries({weightLb:'2',weightOz:'0',length:'12',width:'9',height:'6'}))await page.locator('#'+id).fill(value);
   await showStage(3);
   await page.locator('#service-choice-ups').selectOption('UPS Ground');await page.locator('#amount-ups').fill('10.00');await setBasis('retail');await page.locator('#service-choice-fedex').selectOption('FedEx Ground');await page.locator('#amount-fedex').fill('11.00');ok(await page.locator('#select-ups').isEnabled(),'A valid newly entered price can be used without pressing Compare carrier quotes.');await page.locator('#select-ups').click();ok((await selection())?.customerTotalCents===1200,'The unchanged10dollar UPS price receives20percent markup exactly once.');
@@ -50,7 +52,7 @@ async page=>{
   await showStage(2);await page.locator('#box-2-weightLb').fill('6');ok(JSON.stringify(await values())===JSON.stringify(covered)&&(await selection())===null,'Editing a covered second box preserves the coverage draft while invalidating its old price approval.');await check();
   await showStage(2);await page.locator('#box-2').getByRole('button',{name:'Remove box',exact:true}).click();ok(await page.locator('#amount-ups').inputValue()==='10.00'&&await page.locator('#select-ups').isDisabled(),'Removing a box keeps the draft and requires checking its new shipment coverage.');await check();
   const beforeRefresh=await values();await page.evaluate(async()=>{await(await import('/connected.mjs')).refreshConnectedState({invalidateQuotes:false});});ok(JSON.stringify(await values())===JSON.stringify(beforeRefresh),'Refreshing store/sign-in state preserves manual carrier drafts.');
-  const shipmentDraft=page.locator('#shipment-draft'),continueDraft=shipmentDraft.getByRole('button',{name:'Continue shipment',exact:true});
+  const shipmentDraft=page.locator('#shipment-draft'),continueDraft=shipmentDraft.getByRole('button',{name:'Resume customer',exact:true});
   await page.locator('#staff-lock').click();await page.locator('#staff-entry-person').waitFor();
   ok(await page.locator('main').getAttribute('inert')!==null,'Locking the register protects the unfinished shipment behind sign-in.');
   await signIn(f.secondPerson);

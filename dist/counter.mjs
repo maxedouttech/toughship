@@ -1,4 +1,5 @@
 import { initCounterNavigation } from './counter-navigation.mjs';
+import { savedAddressSearch, readSavedContact } from './saved-address-search.mjs';
 import { initCounterStoreTools } from './counter-store-tools.mjs';
 import { initContentsReviews } from './contents-reviews-ui.mjs';
 import { initCarrierCapabilities } from './carrier-capabilities-ui.mjs';
@@ -275,7 +276,10 @@ function initialize() {
     'country',
     'addressType',
   ])
-    for (const event of ['input', 'change']) $(id).addEventListener(event, () => resetRecipientSave());
+    for (const event of ['input', 'change']) $(id).addEventListener(event, () => {
+      setSelectedRecipient(null);
+      resetRecipientSave();
+    });
   document.addEventListener('shipsimple:address-filled', event => {
     if (event.detail?.party === 'recipient') resetRecipientSave();
   });
@@ -286,22 +290,29 @@ function initialize() {
     ]);
   document.addEventListener('shipsimple:state', () => {
     const next = recipientSaveAccess();
-    if (next !== saveAccess) resetRecipientSave();
+    if (next !== saveAccess) {
+      setSelectedRecipient(null);
+      resetRecipientSave();
+    }
     saveAccess = next;
   });
   document.addEventListener('shipsimple:staff', event => {
     if (!event.detail || !Object.hasOwn(event.detail, 'current')) return;
     const next = JSON.stringify([event.detail.current?.id, event.detail.signInRequired === true]);
-    if (next !== saveStaff) resetRecipientSave();
+    if (next !== saveStaff) {
+      setSelectedRecipient(null);
+      resetRecipientSave();
+    }
     saveStaff = next;
   });
   document.addEventListener('shipsimple:staff-entry', event => {
-    if (event.detail?.required || event.detail?.busy) resetRecipientSave();
+    if (event.detail?.required || event.detail?.busy) {
+      setSelectedRecipient(null);
+      resetRecipientSave();
+    }
   });
   document.addEventListener('shipsimple:staff-needed', () => resetRecipientSave());
-  suggestionControllers.push(
-    createSuggestions($('counter-customer-search'), { source: 'local', status: $('customer-search-status') })
-  );
+  suggestionControllers.push(createRecipientSearch());
   const addressStatus = node('p', undefined, 'counter-status');
   addressStatus.id = 'address-search-status';
   addressStatus.setAttribute('role', 'status');
@@ -313,7 +324,7 @@ function initialize() {
     $('silver-ticket').value = '';
     resetRecipientSave();
     $('saved-box-size').value = '';
-    localCustomer = null;
+    setSelectedRecipient(null);
     suggestionControllers.forEach(c => c.close());
   });
   initSenderSection({ onChange: invalidatePackage, copy: manual.copyText, announce });
@@ -333,7 +344,10 @@ function initialize() {
     country: $('country'),
     status: addressStatus,
     postalStatusId: 'destination-postal-status',
-    onApply: () => resetRecipientSave(),
+    onApply: () => {
+      setSelectedRecipient(null);
+      resetRecipientSave();
+    },
   });
   recipientAddressController = recipientAddress;
   const senderAddress = createAddressFields({
@@ -389,6 +403,20 @@ function recipientSaveAccess() {
     !!staff?.current && Number.isFinite(staff.current.expiresAt) && staff.current.expiresAt <= Date.now(),
   ]);
 }
+function setSelectedRecipient(contact) {
+  const lookup = $('counter-customer-search');
+  if (!contact && localCustomer && lookup?.value === localCustomer.name) {
+    lookup.value = '';
+    $('customer-search-status').textContent = '';
+  }
+  localCustomer = contact;
+  const remove = $('remove-selected-customer');
+  if (!remove) return;
+  remove.hidden = !context().state?.manager?.unlocked || !contact?.id;
+  remove.textContent = !remove.hidden && contact.name
+    ? `Remove saved customer: ${contact.name}`
+    : 'Remove selected saved customer';
+}
 function resetRecipientSave(message = '') {
   recipientSaveSequence++;
   const consent = $('save-customer-consent');
@@ -425,7 +453,7 @@ async function saveCustomer() {
       if (own === recipientSaveSequence) resetRecipientSave();
       return;
     }
-    localCustomer = saved.contact || saved;
+    setSelectedRecipient(saved.contact || saved);
     $('save-customer-status').textContent = 'Recipient saved for next time.';
   } catch (error) {
     if (!current()) {
@@ -443,150 +471,43 @@ async function saveCustomer() {
   }
 }
 
-function createSuggestions(input, { status }) {
+function createRecipientSearch() {
+  const input = $('counter-customer-search');
   const wrap = node('div', undefined, 'suggestion-anchor');
-  input.after(wrap);
-  wrap.append(input);
   const list = node('ul', undefined, 'counter-suggestions');
   list.id = input.id + '-suggestions';
-  list.setAttribute('role', 'listbox');
-  list.hidden = true;
-  wrap.append(list);
-  input.setAttribute('role', 'combobox');
-  input.setAttribute('aria-autocomplete', 'list');
-  input.setAttribute('aria-controls', list.id);
-  input.setAttribute('aria-expanded', 'false');
+  input.after(wrap);
+  wrap.append(input, list);
   input.setAttribute('aria-label', 'Saved recipient (optional)');
-  let timer,
-    sequence = 0,
-    candidates = [],
-    active = -1;
-  function close() {
-    clearTimeout(timer);
-    sequence++;
-    list.hidden = true;
-    input.setAttribute('aria-expanded', 'false');
-    input.removeAttribute('aria-activedescendant');
-    active = -1;
-  }
-  function highlight(index) {
-    active = index;
-    [...list.querySelectorAll('[role=option]')].forEach((option, i) => {
-      option.setAttribute('aria-selected', String(i === index));
-    });
-    if (index >= 0) {
-      input.setAttribute('aria-activedescendant', list.id + '-' + index);
-      $(list.id + '-' + index)?.scrollIntoView({ block: 'nearest' });
-    } else input.removeAttribute('aria-activedescendant');
-  }
-  function choose(index) {
-    const candidate = candidates[index];
-    if (!candidate) return;
-    if (!applyAddress(candidate)) {
-      input.focus();
-      return;
-    }
-    close();
-    input.value = candidate.name || candidate.label;
-    status.textContent = 'Saved customer applied. Check the current address and contact details.';
-  }
-  function render(items) {
-    candidates = items;
-    active = -1;
-    list.replaceChildren();
-    if (!items.length) {
-      close();
-      return;
-    }
-    items.forEach((candidate, index) => {
-      const option = node('li');
-      option.id = list.id + '-' + index;
-      option.setAttribute('role', 'option');
-      option.setAttribute('aria-selected', 'false');
-      option.append(
-        node('strong', candidate.name || candidate.label || candidate.address.streetLines.join(', ')),
-        node(
-          'span',
-          [
-            candidate.address.streetLines.join(', '),
-            candidate.address.city,
-            candidate.address.state,
-            candidate.address.postalCode,
-            candidate.address.countryCode,
-          ]
-            .filter(Boolean)
-            .join(' · ')
-        ),
-        node('small', 'Saved for this store')
-      );
-      option.addEventListener('pointerdown', event => event.preventDefault());
-      option.addEventListener('click', () => choose(index));
-      list.append(option);
-    });
-    list.hidden = false;
-    input.setAttribute('aria-expanded', 'true');
-  }
-  async function search() {
-    const query = input.value.trim(),
-      country = $('country').value,
-      own = ++sequence;
-    if (query.length < 2) {
-      list.hidden = true;
-      input.setAttribute('aria-expanded', 'false');
-      status.textContent = '';
-      return;
-    }
-    status.textContent = 'Looking for saved recipients…';
-    try {
+  return savedAddressSearch({
+    input, list, status: $('customer-search-status'), party: 'recipient',
+    getState: () => context().state,
+    snapshot: () => JSON.stringify(currentContact()),
+    resolve: candidate => readSavedContact(api, candidate),
+    async lookup(query) {
       const result = await api('/api/counter/suggest', { query });
-      if (own !== sequence || query !== input.value.trim() || country !== $('country').value) return;
-      const all = (result.contacts || [])
-        .filter(candidate => candidate.address?.streetLines?.length)
-        .map(contact => ({ ...contact, source: 'local' }))
-        .slice(0, 10);
-      render(all);
-      status.textContent = all.length
-        ? `${all.length} saved recipient${all.length === 1 ? '' : 's'}. Choose one to fill their name and address.`
+      const items = (result.contacts || []).filter(contact => contact.address?.streetLines?.length).slice(0, 10);
+      const message = items.length
+        ? `${items.length} saved recipient${items.length === 1 ? '' : 's'}. Choose one to fill their name and address.`
         : 'No saved match. Enter the recipient and address below.';
-    } catch {
-      if (own === sequence)
-        status.textContent = 'Saved customers could not be loaded. Enter the recipient and address below.';
-    }
-  }
-  input.addEventListener('input', () => {
-    clearTimeout(timer);
-    sequence++;
-    input.removeAttribute('aria-activedescendant');
-    list.hidden = true;
-    input.setAttribute('aria-expanded', 'false');
-    timer = setTimeout(search, 300);
+      return {items, message};
+    },
+    option(candidate) {
+      const option = node('li');
+      const {streetLines, city, state, postalCode, countryCode} = candidate.address;
+      option.append(
+        node('strong', candidate.name || candidate.label || streetLines.join(', ')),
+        node('span', [streetLines.join(', '), city, state, postalCode, countryCode].filter(Boolean).join(' · ')),
+        node('small', candidate.phone || 'Saved for this store')
+      );
+      return option;
+    },
+    apply(candidate) {
+      if (!applyAddress({...candidate, source: 'local'})) throw Error('Check the address and enter it manually.');
+      return {name: candidate.name || candidate.label || '',
+        message: 'Saved customer applied. Check the current address and contact details.'};
+    },
   });
-  input.addEventListener('keydown', event => {
-    if (event.key === 'Escape') {
-      close();
-      return;
-    }
-    if (event.key === 'Enter' && active < 0) {
-      event.preventDefault();
-      if (list.hidden) search();
-      else status.textContent = 'Use the arrow keys and Enter, or click a saved recipient.';
-      return;
-    }
-    if (list.hidden) return;
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      highlight((active + (event.key === 'ArrowDown' ? 1 : -1) + candidates.length) % candidates.length);
-    } else if (event.key === 'Enter' && active >= 0) {
-      event.preventDefault();
-      choose(active);
-    } else if (event.key === 'Tab') close();
-  });
-  input.addEventListener('blur', () =>
-    setTimeout(() => {
-      if (!wrap.contains(document.activeElement)) close();
-    }, 0)
-  );
-  return { close };
 }
 
 function applyAddress(candidate) {
@@ -595,19 +516,19 @@ function applyAddress(candidate) {
     announce('This address country is not supported by the form. Enter it manually.');
     return false;
   }
-  if (!recipientAddressController?.applyAddress(address)) return false;
+  if (!recipientAddressController?.applyAddress(address, {savedRecipient: true})) return false;
   if (candidate.source === 'local') {
     for (const key of ['name', 'company', 'phone', 'email'])
       $('counter-recipient-' + key).value = candidate[key] || '';
     if (typeof address.residential === 'boolean')
       $('addressType').value = address.residential ? 'residential' : 'commercial';
-    localCustomer = candidate;
   }
   invalidatePackage();
   $('destination').dispatchEvent(new Event('input', { bubbles: true }));
   resetRecipientSave();
   if (candidate.source === 'local')
     document.dispatchEvent(new CustomEvent('shipsimple:address-filled', { detail: { party: 'recipient' } }));
+  setSelectedRecipient(candidate);
   return true;
 }
 
@@ -676,7 +597,8 @@ function createCounterSettings() {
   remove.hidden = true;
   $('address-preferences-form').before(remove);
   remove.addEventListener('click', async () => {
-    if (!localCustomer?.id || !context().state.manager.unlocked) return;
+    const selected = localCustomer;
+    if (!selected?.id || !context().state.manager.unlocked) return;
     if (
       !confirm(
         `Remove ${localCustomer.name || 'this customer'} from the encrypted local address book? The current package details will stay on screen.`
@@ -685,8 +607,9 @@ function createCounterSettings() {
       return;
     remove.disabled = true;
     try {
-      await api('/api/counter/contacts/' + encodeURIComponent(localCustomer.id), {}, 'DELETE');
-      localCustomer = null;
+      await api('/api/counter/contacts/' + encodeURIComponent(selected.id), {}, 'DELETE');
+      if (selected !== localCustomer) return;
+      setSelectedRecipient(null);
       $('counter-customer-search').value = '';
       suggestionControllers.forEach(controller => controller.close());
       $('save-customer-status').textContent =
@@ -694,7 +617,7 @@ function createCounterSettings() {
       $('counter-settings-status').textContent = 'Saved customer removed from this PC.';
       renderCounterState();
     } catch (error) {
-      $('counter-settings-status').textContent = error.message;
+      if (selected === localCustomer) $('counter-settings-status').textContent = error.message;
     } finally {
       remove.disabled = false;
     }
@@ -765,10 +688,7 @@ function renderCounterState() {
     row.append(remove);
     $('saved-box-list').append(row);
   }
-  $('remove-selected-customer').hidden = !c.state?.manager?.unlocked || !localCustomer?.id;
-  $('remove-selected-customer').textContent = localCustomer?.name
-    ? `Remove saved customer: ${localCustomer.name}`
-    : 'Remove selected saved customer';
+  setSelectedRecipient(localCustomer);
 }
 
 const shipmentReports = createLazyWorkspace({
@@ -1114,7 +1034,7 @@ shipmentDraftStyle.rel = 'stylesheet';
 shipmentDraftStyle.href = new URL('./shipment-draft-ui.css', import.meta.url).href;
 document.head.append(shipmentDraftStyle);
 document.addEventListener('shipsimple:shipment-draft-replacing', () => {
-  localCustomer = null;
+  setSelectedRecipient(null);
   const search = $('counter-customer-search'),
     status = $('customer-search-status');
   if (search) search.value = '';
