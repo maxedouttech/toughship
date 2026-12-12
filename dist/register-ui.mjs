@@ -1034,6 +1034,11 @@ async function load() {
   updateRegisterSession();
   return state;
 }
+function drawerShiftStatus() {
+  const drawerOpen = state?.till?.open === true;
+  const required = state?.station?.effectiveRequireOpenTill ?? state?.settings?.requireOpenTill;
+  return { drawerOpen, needsDrawerCount: required === true && !drawerOpen };
+}
 function updateRegisterSession() {
   const session = $('register-session-context');
   if (!session) return;
@@ -1049,10 +1054,11 @@ function updateRegisterSession() {
           : 'Staff sign-in is off';
   const employee = el('div', undefined, 'register-session-cell'),
     drawer = el('div', undefined, 'register-session-cell');
+  const { drawerOpen, needsDrawerCount } = drawerShiftStatus();
   employee.append(el('span', 'Employee'), el('strong', name));
   drawer.append(
     el('span', 'Cash drawer shift'),
-    el('strong', state?.till?.open ? 'Open on this register' : 'Starting count needed')
+    el('strong', drawerOpen ? 'Open on this register' : needsDrawerCount ? 'Starting count needed' : 'Starting count optional')
   );
   session.replaceChildren(employee, drawer);
   session.dataset.signedIn = String(!!active || isManager());
@@ -2370,10 +2376,8 @@ function appendCounterServices(left) {
 
 function appendDrawerStatus(left) {
   const drawer = el('section', undefined, 'register-drawer-status'),
-    drawerCopy = el('div'),
-    drawerOpen = state.till?.open === true;
-  const needsDrawerCount =
-    (state.station?.effectiveRequireOpenTill ?? state.settings?.requireOpenTill) === true && !drawerOpen;
+    drawerCopy = el('div');
+  const { drawerOpen, needsDrawerCount } = drawerShiftStatus();
   const canCountDrawer = hasFinancialPermission('cash_management');
   drawer.id = 'register-drawer-status';
   drawer.append(icon('cash', 30));
