@@ -4,6 +4,12 @@ import {calculateShippingPrice,validateShippingPriceRules,servicePriceKey} from 
 import {saveShippingPricing} from '../lib/shipping-pricing.mjs';
 const settings={markupPercent:'20',flatFee:'1.00'};
 const make=(override={})=>({id:'rule-1',carrier:'ups',service:'UPS Ground',markupPercent:'25',flatFee:'2.00',minimumPrice:'15',enabled:true,...override});
+test('price rule errors identify the first conflicting or invalid input for keyboard correction', () => {
+  for (const [field, value] of [['service','Ground'], ['markupPercent','1000.01'], ['flatFee','-2'], ['minimumPrice','1e2']]) {
+    assert.throws(() => validateShippingPriceRules([make(), make({id:'second', service:'Next Day', [field]:value})]),
+      {code:'SHIPPING_PRICE_RULE_INVALID', status:400, index:1, field});
+  }
+});
 test('legacy pricing remains exactly compatible without rules',()=>assert.deepEqual(calculateShippingPrice(10000,'ups','Ground',settings),{baseCents:10000,markupCents:2100,totalCents:12100}));
 test('specific service beats carrier fallback and replaces global markup and fee once',()=>{const rules=validateShippingPriceRules([make({id:'all',service:'',markupPercent:'30'}),make()]);const price=calculateShippingPrice(10000,'ups','Ground',settings,{revision:3,rules});assert.equal(price.totalCents,12700);assert.equal(price.flatFeeCents,200);assert.equal(price.pricingRuleId,'rule-1');assert.equal(price.pricingRuleRevision,3);assert.equal(calculateShippingPrice(10000,'fedex','FEDEX_GROUND',settings,{revision:3,rules}).totalCents,12100);});
 test('minimum shipping price and half-cent percentage round without packing or repeated fees',()=>{const rules=validateShippingPriceRules([make()]);const price=calculateShippingPrice(101,'ups','UPS Ground',settings,{revision:1,rules});assert.equal(price.totalCents,1500);assert.equal(price.markupCents,1399);assert.equal(price.minimumAddedCents,1174);assert.equal(calculateShippingPrice(3,'ups','Ground',settings,{rules:validateShippingPriceRules([make({markupPercent:'50',flatFee:'0',minimumPrice:'0'})])}).totalCents,5);});

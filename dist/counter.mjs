@@ -1281,7 +1281,7 @@ document.addEventListener('shipsimple:staff-needed', async () => {
     staffPromptPending = false;
   }
 });
-initShippingPricing({ api, getContext, refreshContext: refreshConnectedState });
+initShippingPricing({ api, getContext, refreshContext: refreshConnectedState, invalidatePackage });
 initShippingAssistance({ api, getContext, refreshContext: refreshConnectedState });
 const readiness = initReadiness({
     api,

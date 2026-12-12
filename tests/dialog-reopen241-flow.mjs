@@ -25,7 +25,8 @@ async page=>{
  async function openEntry(entry){await page.evaluate(entry=>(document.getElementById(entry)||document.querySelector(entry)).click(),entry);}
  async function normalClose(id,key,closeSelector){
   const count=await page.evaluate(key=>window.__dialogReopen241Traces[key].events.filter(event=>event.kind==='native-close').length,key);
-  if(closeSelector)await page.locator('#'+id).locator(closeSelector).click();else await page.locator('#'+id).locator(':scope > header,:scope > .dialog-heading').getByRole('button',{name:'Close',exact:true}).last().click();
+  if(closeSelector)await page.locator('#'+id).locator(closeSelector).click();else await page.locator('#'+id).getByRole('button',{name:'Close',exact:true}).first().click();
+  if(key==='pricing')await page.locator('#pricing-dialog').getByRole('button',{name:'Discard changes',exact:true}).click();
   await page.waitForFunction(({id,key,count})=>!document.getElementById(id).open&&window.__dialogReopen241Traces[key].events.filter(event=>event.kind==='native-close').length>count,{id,key,count});
  }
  const gates=[];
@@ -40,6 +41,8 @@ async page=>{
   await page.goto(f.nodes[0].origin+'/');await page.locator('#staff-entry-dialog').waitFor();await page.locator('#staff-entry-person').selectOption(f.people[0].id);await page.locator('#staff-entry-pin').fill(f.people[0].pin);await page.locator('#staff-entry-submit').click();await page.locator('#staff-entry-dialog').waitFor({state:'hidden'});
   await api('/api/unlock',{pin:f.ownerPin});await page.evaluate(async()=>await(await import('/connected.mjs')).refreshConnectedState({invalidateQuotes:false}));
   let cart=await api('/api/register/carts',{requestId:crypto.randomUUID()});cart=await api('/api/register/carts/'+cart.id+'/lines',{requestId:crypto.randomUUID(),expectedRevision:cart.revision,itemId:f.items[1].id,quantity:1});
+  // Cash typing is disabled until this synthetic register has an opening count.
+  await api('/api/register/till/open',{requestId:crypto.randomUUID(),openingCashCents:0});
   // Seed one invented incoming package and an unprinted store-label preview
   // through the real memory-only APIs before taking preservation snapshots.
   const incoming=await api('/api/mail-services/packages',{requestId:crypto.randomUUID(),staff:f.people[0].name,trackingNumber:'1Z999AA10123456784',carrier:'ups',customerName:'Synthetic Reopen Shelf Customer',customerPhone:'2095550100',customerEmail:'',shelf:'QA Shelf B2',kind:'hold',authorizedPickup:[],authorizationConfirmed:false}),packageId=incoming.package.id;
