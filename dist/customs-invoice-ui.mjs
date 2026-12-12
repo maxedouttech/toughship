@@ -1,3 +1,5 @@
+import {getCustomsInput} from './customs-entry.mjs';
+import {privateViewAllowed,privateViewIdentity} from './private-view-scope.mjs';
 import {icon} from './counter-icons.mjs';
 import {estimateCustomsSummary, searchHsTariffCodes} from './hs-tariff-core.mjs';
 
@@ -39,17 +41,17 @@ export function initCustomsInvoiceUI({ getContext = () => ({}), announce } = {})
     moreContent.append(toolBtn);
   }
 
-  // Also add quick launch button inside the Step 1 International notice box
-  const intlNote = $('international-note');
-  if (intlNote && !$('open-customs-helper-inline')) {
+  // The itemized worksheet replaces the international notice in automatic mode.
+  for (const [host,id] of [['international-note','open-customs-helper-inline'],['itemized-customs','open-customs-helper-worksheet']]) {
+    if (!$(host) || $(id)) continue;
     const inlineBtn = el('button', 'Open HS Tariff Helper & Commercial Invoice', 'secondary-button ci-inline-btn');
     inlineBtn.type = 'button';
-    inlineBtn.id = 'open-customs-helper-inline';
+    inlineBtn.id = id;
     inlineBtn.addEventListener('click', () => open());
-    intlNote.append(inlineBtn);
+    $(host).append(inlineBtn);
   }
 
-  const dialog = el('dialog', undefined, 'ci-dialog');
+  const dialog = el('dialog', undefined, 'customs-invoice-dialog');
   dialog.id = 'customs-invoice-dialog';
   dialog.setAttribute('aria-labelledby', 'ci-title');
 
@@ -75,7 +77,10 @@ export function initCustomsInvoiceUI({ getContext = () => ({}), announce } = {})
   header.append(brand, actions);
 
   const workspace = el('div', undefined, 'ci-workspace');
-  const editorPane = el('div', undefined, 'ci-editor no-print');
+  const editorPane = el('form', undefined, 'ci-editor no-print');
+  editorPane.addEventListener('submit',event=>event.preventDefault());
+  const hint = el('p',undefined,'ci-hint no-print');
+  hint.setAttribute('role','status');
   const previewPane = el('div', undefined, 'ci-preview-pane');
 
   // HS Code Lookup Widget
@@ -95,6 +100,8 @@ export function initCustomsInvoiceUI({ getContext = () => ({}), announce } = {})
   const optGrid = el('div', undefined, 'ci-opt-grid');
 
   const reasonSel = el('select');
+  reasonSel.append(new Option('Choose reason',''));
+  reasonSel.required = true;
   for (const [v, l] of [['SALE', 'Sale / Merchandise'], ['GIFT', 'Personal Gift'], ['SAMPLE', 'Commercial Sample'], ['RETURN', 'Returned Goods'], ['PERSONAL_EFFECTS', 'Personal Effects']]) {
     reasonSel.append(new Option(l, v));
   }
@@ -102,6 +109,8 @@ export function initCustomsInvoiceUI({ getContext = () => ({}), announce } = {})
   incoSel.append(new Option('DAP / DDU — Recipient pays duties & taxes', 'DAP'), new Option('DDP — Sender pays duties & taxes', 'DDP'));
   const invNumIn = el('input');
   invNumIn.placeholder = 'Auto-generated';
+  invNumIn.maxLength = 30;
+  invNumIn.autocomplete = hsSearch.autocomplete = 'off';
 
   const mkLbl = (txt, ctrl) => { const l = el('label', undefined, 'ci-field'); l.append(el('span', txt), ctrl); return l; };
   optGrid.append(mkLbl('Reason for export', reasonSel), mkLbl('Duty payer (Incoterms)', incoSel), mkLbl('Invoice #', invNumIn));
@@ -117,12 +126,81 @@ export function initCustomsInvoiceUI({ getContext = () => ({}), announce } = {})
   previewPane.append(sheet);
 
   workspace.append(editorPane, previewPane);
-  dialog.append(header, workspace);
+  dialog.append(header,hint,workspace);
   document.body.append(dialog);
 
-  let items = [
-    { description: 'Cotton T-shirts', hsCode: '6109.10', originCountry: 'US', quantity: 2, unitValueUsd: 25, weightLb: 1 }
-  ];
+  // Invoice edits stay in memory for this clerk and this shipment only.
+  // The invoice never writes its own edits back to the carrier worksheet.
+  let items = [], scope, expiryTimer, previousPrint;
+  const blankItem = () => ({description:'', hsCode:'', originCountry:'', quantity:'1', unitValueUsd:'', weightLb:''});
+  const inputValue = id => $(id)?.value?.trim() || '';
+  const privateAccess = () => {
+    const state = getContext()?.state;
+    const staff = state?.staff;
+    return document.body.dataset.staffEntryRequired !== 'true' &&
+      document.body.dataset.hubOffline !== 'true' &&
+      (!state || (privateViewAllowed(state, {owner:state.manager?.unlocked === true}) &&
+        (!staff?.enabled || !!staff.current || state.manager?.unlocked)));
+  };
+
+  function shipment() {
+    const parties = collectParties();
+    const worksheet = getCustomsInput();
+    const country = parties.recipient.countryCode;
+    const domestic = !country || country === 'US';
+    const documents = worksheet ? worksheet.reason === 'DOCUMENTS' : inputValue('contentsKind') === 'documents';
+    const source = {
+      parties, domestic, documents, itemized:!!worksheet,
+      invoice:worksheet?.invoiceNumber || '', reason:worksheet?.reason || '',
+      lines:[],
+    };
+    if (domestic || documents) return source;
+    if (worksheet) {
+      source.lines = worksheet.boxes.flatMap(box=>box.items.map(item=>({
+        description:item.description, hsCode:item.hsCode, originCountry:item.countryOfManufacture,
+        quantity:item.quantity, unitValueUsd:item.unitValue,
+        weightLb:/^\d+(?:\.\d{1,3})?$/.test(item.unitWeightOunces) ? String(Number(item.unitWeightOunces)/16) : '',
+      })));
+    } else {
+      source.lines = [{...blankItem(), description:inputValue('contents'), originCountry:inputValue('manufactureCountry')}];
+    }
+    return source;
+  }
+
+  function clear() {
+    clearTimeout(expiryTimer);
+    previousPrint?.();
+    if (dialog.open) dialog.close();
+    scope = null;
+    items = [];
+    hsSearch.value = invNumIn.value = reasonSel.value = '';
+    incoSel.value = 'DAP';
+    for (const node of [hsResults,linesWrap,sheet]) node.replaceChildren();
+    printBtn.disabled = true;
+    hint.textContent = '';
+  }
+
+  function watchExpiry() {
+    clearTimeout(expiryTimer);
+    const state = getContext()?.state;
+    const deadlines = [state?.staff?.current?.expiresAt,state?.manager?.unlocked ? state.manager.expiresAt : null].filter(Number.isFinite);
+    if (deadlines.length) expiryTimer = setTimeout(current,Math.min(2147483647,Math.max(1,Math.min(...deadlines)-Date.now()+1)));
+  }
+
+  function current() {
+    if (!scope) return false;
+    if (!privateAccess() || scope.clerk !== privateViewIdentity(getContext()?.state)) {
+      clear();
+      return false;
+    }
+    if (scope.shipment !== JSON.stringify(shipment())) {
+      clear();
+      announce?.('The shipment changed. Check the new details before printing.');
+      return false;
+    }
+    watchExpiry();
+    return true;
+  }
 
   function collectParties() {
     const settings = getContext()?.state?.settings || {};
@@ -136,7 +214,7 @@ export function initCustomsInvoiceUI({ getContext = () => ({}), announce } = {})
     const recStreet = [$('destinationStreet')?.value?.trim() || '', $('destinationStreet2')?.value?.trim() || ''].filter(Boolean).join(', ');
     const recCityState = [[$('destinationCity')?.value?.trim() || '', $('destinationState')?.value?.trim() || ''].filter(Boolean).join(', '), $('destination')?.value?.trim() || ''].filter(Boolean).join(' ');
     const countryEl = $('country');
-    const recCountryCode = countryEl?.value && countryEl.value !== 'US' ? countryEl.value : 'CA';
+    const recCountryCode = countryEl?.value || '';
     const recCountryName = countryEl?.selectedOptions?.[0]?.textContent?.trim() || recCountryCode;
     const recPhone = $('counter-recipient-phone')?.value?.trim() || '';
 
@@ -149,6 +227,7 @@ export function initCustomsInvoiceUI({ getContext = () => ({}), announce } = {})
 
   function renderHsResults() {
     hsResults.replaceChildren();
+    if (!hsSearch.value.trim()) return;
     const matches = searchHsTariffCodes(hsSearch.value, 8);
     if (!matches.length) {
       hsResults.append(el('p', 'No matching HS code. Try broader words like clothing, electronics, book, food, metal, or plastic.', 'ci-muted'));
@@ -161,10 +240,10 @@ export function initCustomsInvoiceUI({ getContext = () => ({}), announce } = {})
       if (m.caution) info.append(el('small', m.caution, 'ci-hs-caution'));
       const insertBtn = el('button', '+ Add', 'secondary-button ci-hs-add');
       insertBtn.type = 'button';
+      insertBtn.disabled = scope.source.domestic || scope.source.documents;
+      insertBtn.setAttribute('aria-label','Add '+m.title+' to this invoice');
       insertBtn.addEventListener('click', () => {
-        items.push({ description: m.title, hsCode: m.code, originCountry: 'US', quantity: 1, unitValueUsd: 25, weightLb: 1 });
-        renderLines();
-        renderInvoiceSheet();
+        addLine(m);
         announce?.(`Added HS ${m.code} (${m.title}) to Commercial Invoice.`);
       });
       row.append(info, insertBtn);
@@ -172,56 +251,95 @@ export function initCustomsInvoiceUI({ getContext = () => ({}), announce } = {})
     }
   }
 
-  function renderLines() {
+  function addLine(match) {
+    const next = blankItem();
+    if (match) {
+      next.description = match.title;
+      next.hsCode = match.code;
+    }
+    if (match && items.length === 1 && JSON.stringify(items[0]) === JSON.stringify(blankItem())) items[0] = next;
+    else items.push(next);
+    renderLines(items.length-1,match ? 'originCountry' : 'description');
+    renderInvoiceSheet();
+  }
+
+  function renderLines(focusIndex,key='description') {
     linesWrap.replaceChildren();
     items.forEach((item, idx) => {
       const row = el('div', undefined, 'ci-line-card');
-      const desc = el('input'); desc.value = item.description; desc.placeholder = 'Item description';
-      desc.addEventListener('input', () => { item.description = desc.value; renderInvoiceSheet(); });
-
-      const hs = el('input'); hs.value = item.hsCode; hs.placeholder = 'HS Code';
-      hs.addEventListener('input', () => { item.hsCode = hs.value; renderInvoiceSheet(); });
-
-      const orig = el('input'); orig.value = item.originCountry; orig.maxLength = 2; orig.placeholder = 'US';
-      orig.addEventListener('input', () => { item.originCountry = orig.value.toUpperCase(); renderInvoiceSheet(); });
-
-      const qty = el('input'); qty.type = 'number'; qty.min = '1'; qty.value = String(item.quantity);
-      qty.addEventListener('input', () => { item.quantity = Number(qty.value) || 1; renderInvoiceSheet(); });
-
-      const val = el('input'); val.type = 'number'; val.min = '0'; val.step = '0.01'; val.value = String(item.unitValueUsd);
-      val.addEventListener('input', () => { item.unitValueUsd = Number(val.value) || 0; renderInvoiceSheet(); });
-
-      const wt = el('input'); wt.type = 'number'; wt.min = '0'; wt.step = '0.1'; wt.value = String(item.weightLb);
-      wt.addEventListener('input', () => { item.weightLb = Number(wt.value) || 0; renderInvoiceSheet(); });
-
+      const grid = el('div', undefined, 'ci-line-grid');
+      function field(label,name,options={}) {
+        const input = el('input');
+        input.id = 'ci-'+name+'-'+idx;
+        input.autocomplete = 'off';
+        input.value = item[name];
+        input.required = !options.optional;
+        input.maxLength = options.max || 100;
+        if (options.mode) input.inputMode = options.mode;
+        if (options.pattern) input.pattern = options.pattern;
+        if (options.title) input.title = options.title;
+        input.addEventListener('input',()=>{
+          item[name] = input.value;
+          renderInvoiceSheet();
+        });
+        grid.append(mkLbl(label,input));
+      }
+      field('Description','description',{pattern:'.*\\S.*'});
+      field('HS code','hsCode',{max:14,optional:true,title:'Enter a checked code of 6 to 10 digits, or leave it blank.'});
+      field('Origin','originCountry',{max:2,pattern:'[a-zA-Z]{2}',title:'Two-letter country of manufacture'});
+      field('Quantity','quantity',{mode:'numeric',max:4,pattern:'[0-9]+',title:'Enter a positive whole number.'});
+      field('Unit USD','unitValueUsd',{mode:'decimal',max:12,pattern:'[0-9]+(?:\\.[0-9]{1,2})?',title:'Enter the value of one item in dollars and cents.'});
+      field('Unit lb','weightLb',{mode:'decimal',max:14,pattern:'[0-9]+(?:\\.[0-9]{1,7})?',title:'Enter the weight of one item in pounds.'});
       const rm = el('button', 'Remove', 'text-button ci-rm-btn');
       rm.type = 'button';
+      rm.setAttribute('aria-label','Remove item '+(idx+1));
       rm.disabled = items.length <= 1;
       rm.addEventListener('click', () => {
         if (items.length <= 1) return;
-        items.splice(idx, 1);
-        renderLines();
+        items.splice(idx,1);
+        renderLines(Math.min(idx,items.length-1));
         renderInvoiceSheet();
       });
-
-      const grid = el('div', undefined, 'ci-line-grid');
-      grid.append(
-        mkLbl('Description', desc),
-        mkLbl('HS Code', hs),
-        mkLbl('Origin', orig),
-        mkLbl('Qty', qty),
-        mkLbl('Unit USD', val),
-        mkLbl('Wt (lb)', wt)
-      );
-      row.append(grid, rm);
+      row.append(grid,rm);
       linesWrap.append(row);
     });
+    if (Number.isInteger(focusIndex)) $('ci-'+key+'-'+focusIndex)?.focus();
+  }
+
+  function completeItems() {
+    items.forEach((item,index)=>{
+      const hs = item.hsCode.trim();
+      $('ci-hsCode-'+index).setCustomValidity(hs && !/^\d{6,10}$/.test(hs.replace(/[. ]/g,'')) ? 'Check the HS code or leave it blank.' : '');
+      for (const key of ['quantity','weightLb','unitValueUsd']) {
+        const input = $('ci-'+key+'-'+index);
+        input.setCustomValidity(input.value && Number(input.value)<=0 ? 'Enter a value greater than zero.' : '');
+      }
+    });
+    return !!items.length && !linesWrap.querySelector('input:invalid');
   }
 
   function renderInvoiceSheet() {
+    if (!scope) return;
     sheet.replaceChildren();
-    const parties = collectParties();
-    const summary = estimateCustomsSummary({ items, countryCode: parties.recipient.countryCode, incoterms: incoSel.value });
+    const {parties,domestic,documents,itemized} = scope.source;
+    const message = domestic ? 'Choose an international destination at the counter to prepare an invoice.'
+      : documents ? 'This shipment is marked documents only. There are no goods to invoice.' : '';
+    optBox.hidden = !!message;
+    if (message) {
+      hint.textContent = 'HS code search is still available.';
+      printBtn.disabled = true;
+      sheet.append(el('p',message,'ci-duty-bar'));
+      return;
+    }
+    const ready = completeItems();
+    const summary = estimateCustomsSummary({items:ready?items:[],countryCode:parties.recipient.countryCode,incoterms:incoSel.value});
+    const safe = Number.isSafeInteger(summary.totalValueCents);
+    printBtn.disabled = !safe;
+    hint.textContent = !safe ? 'Check the item quantities and values. The total is too large.'
+      : !ready || !reasonSel.value ? 'Choose the export reason and complete each item before printing.'
+      : itemized ? 'Copied from this shipment. Invoice edits do not change the shipping worksheet.'
+      : 'Check the parties, items and totals before printing. Invoice edits stay with this shipment.';
+
     const invoiceNumber = invNumIn.value.trim() || `CI-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`;
 
     // Duty / Caution banner on screen preview
@@ -264,22 +382,30 @@ export function initCustomsInvoiceUI({ getContext = () => ({}), announce } = {})
     };
     partyGrid.append(mkParty('SHIPPER / EXPORTER', parties.sender), mkParty('CONSIGNEE / RECIPIENT', parties.recipient));
 
+    sheet.append(head,partyGrid);
+    if (!ready || !safe) {
+      sheet.append(el('p','Complete the goods details to see the invoice total.','ci-duty-bar'));
+      return;
+    }
     const tbl = el('table', undefined, 'ci-inv-table');
     const th = el('thead');
     const hr = el('tr');
-    for (const col of ['Qty', 'Description of Goods', 'HS Tariff #', 'Origin', 'Weight (lb)', 'Unit Value', 'Total USD']) {
+    for (const col of ['Qty', 'Description of Goods', 'HS Tariff #', 'Origin', 'Unit lb', 'Unit Value', 'Total USD']) {
       hr.append(el('th', col));
     }
     th.append(hr);
     const tb = el('tbody');
-    for (const line of summary.items) {
+    let totalWeight = 0;
+    for (const [index,line] of summary.items.entries()) {
+      const weight = Number(items[index].weightLb);
+      totalWeight += weight*line.quantity;
       const tr = el('tr');
       tr.append(
         el('td', String(line.quantity)),
         el('td', line.description),
         el('td', line.hsCode || '—', 'ci-mono'),
         el('td', line.originCountry),
-        el('td', String(line.weightLb)),
+        el('td', String(weight)),
         el('td', money(line.unitValueCents), 'ci-num'),
         el('td', money(line.lineValueCents), 'ci-num')
       );
@@ -292,7 +418,7 @@ export function initCustomsInvoiceUI({ getContext = () => ({}), announce } = {})
       el('td', 'TOTAL DECLARED CUSTOMS VALUE (USD)'),
       el('td', ''),
       el('td', ''),
-      el('td', `${summary.totalWeightLb} lb`),
+      el('td', `${Number(totalWeight.toFixed(7))} lb`),
       el('td', ''),
       el('td', money(summary.totalValueCents), 'ci-num')
     );
@@ -310,51 +436,67 @@ export function initCustomsInvoiceUI({ getContext = () => ({}), announce } = {})
       el('span', 'Date: ______________')
     );
 
-    sheet.append(head, partyGrid, tbl, decl);
+    sheet.append(tbl,decl);
   }
 
-  hsSearch.addEventListener('input', renderHsResults);
-  reasonSel.addEventListener('change', renderInvoiceSheet);
-  incoSel.addEventListener('change', renderInvoiceSheet);
-  invNumIn.addEventListener('input', renderInvoiceSheet);
-  addLineBtn.addEventListener('click', () => {
-    items.push({ description: '', hsCode: '', originCountry: 'US', quantity: 1, unitValueUsd: 10, weightLb: 1 });
-    renderLines();
-    renderInvoiceSheet();
-  });
+  hsSearch.addEventListener('input',renderHsResults);
+  reasonSel.addEventListener('change',renderInvoiceSheet);
+  incoSel.addEventListener('change',renderInvoiceSheet);
+  invNumIn.addEventListener('input',renderInvoiceSheet);
+  addLineBtn.addEventListener('click',()=>addLine());
 
-  printBtn.addEventListener('click', () => {
+  printBtn.addEventListener('click',()=>{
+    if (!dialog.open || !current() || previousPrint) return;
+    renderInvoiceSheet();
+    if (printBtn.disabled || !editorPane.reportValidity()) return;
     document.body.dataset.printingInvoice = 'true';
-    const cleanup = () => {
+    const cleanup = ()=>{
+      if (previousPrint !== cleanup) return;
+      previousPrint = null;
       delete document.body.dataset.printingInvoice;
-      window.removeEventListener('afterprint', cleanup);
+      window.removeEventListener('afterprint',cleanup);
     };
-    window.addEventListener('afterprint', cleanup);
-    window.print();
-    setTimeout(cleanup, 2500);
+    previousPrint = cleanup;
+    window.addEventListener('afterprint',cleanup);
+    try { window.print(); }
+    catch {
+      cleanup();
+      hint.textContent = 'The print dialog could not open. Check the printer and try again.';
+    }
+    setTimeout(cleanup,2500);
   });
 
   function open() {
-    const contentsVal = $('contents')?.value?.trim();
-    const declaredVal = Number($('declaredValue')?.value || 0);
-    if (contentsVal && items.length === 1 && items[0].description === 'Cotton T-shirts') {
-      const topHs = searchHsTariffCodes(contentsVal, 1)[0];
-      items = [{
-        description: contentsVal,
-        hsCode: topHs?.code || '',
-        originCountry: 'US',
-        quantity: 1,
-        unitValueUsd: declaredVal > 0 ? declaredVal : 25,
-        weightLb: Number($('weightLb')?.value || 1) || 1
-      }];
+    if (!privateAccess()) {
+      clear();
+      return;
     }
-    renderHsResults();
-    renderLines();
+    if (!current()) {
+      const source = shipment();
+      scope = {clerk:privateViewIdentity(getContext()?.state),shipment:JSON.stringify(source),source};
+      invNumIn.value = source.invoice;
+      reasonSel.value = source.reason;
+      incoSel.value = 'DAP';
+      items = source.lines.length ? source.lines : [blankItem()];
+      renderHsResults();
+      renderLines();
+      watchExpiry();
+    }
     renderInvoiceSheet();
     if (!dialog.open) dialog.showModal();
-    title.focus({ preventScroll: true });
+    title.focus({preventScroll:true});
   }
 
-  instance = { open, close: () => dialog.close(), dialog };
+  for (const event of ['shipsimple:staff','shipsimple:manager','shipsimple:state','shipsimple:address-filled','shipsimple:boxes-changed'])
+    document.addEventListener(event,current);
+  for (const event of ['shipsimple:shipment-draft-replacing','shipsimple:sender-intake','shipsimple:before-employee-change','shipsimple:staff-needed'])
+    document.addEventListener(event,clear);
+  document.addEventListener('shipsimple:staff-entry',event=>{
+    if (event.detail?.required || event.detail?.locking) clear();
+    else current();
+  });
+  $('confirm-reset')?.addEventListener('click',clear);
+  dialog.addEventListener('close',()=>previousPrint?.());
+  instance = {open,close:()=>dialog.close(),dialog};
   return instance;
 }

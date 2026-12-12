@@ -68,8 +68,22 @@ export function initCustomsEntry({getContext=()=>({})}={}){
  function refresh(){const next=enabled(),international=$('country').value!=='US',route=routeReview();routeHelp.hidden=!route;routeMessage.textContent=route?.message||'';routeWebsite.hidden=!getContext()?.automatic;section.hidden=!next;manualHelp.hidden=!international||next||!!route;document.body.classList.toggle('customs-itemized',next);$('contents').closest('label').hidden=next;const legacy=$('contents').closest('details')?.querySelector('summary');if(legacy){legacy.childNodes[0].textContent=next?'Extra shipping options ':international?'Contents & customs ':'Contents & extra services ';const hint=legacy.querySelector('.optional-label');if(hint)hint.textContent=international&&!next?'required for international':'optional';}if(next){if(declaration.parentNode!==section)section.insertBefore(declaration,error);synchronize();}else if(declaration.parentNode===section){originalParent.insertBefore(declaration,originalNext?.isConnected?originalNext:null);}}
  function validate(){if(!validateContentsScreening())return false;const route=routeReview();if(route&&getContext()?.automatic){refresh();routeHelp.scrollIntoView({block:'nearest'});routeWebsite.focus();return false;}if(!enabled())return true;try{const pieces=getPackageInputs().map(box=>({weight:{pounds:Number(box.weightLb||0)+Number(box.weightOz||0)/16}}));normalizeInternationalCustoms(read(),pieces);error.textContent='';return true;}catch(e){error.textContent=e.message;if(!fields.exportStatement.value.trim()||!exportConfirmed.checked)paperwork.open=true;error.focus();return false;}}
  section.addEventListener('input',event=>{if(event.target!==section){error.textContent='';if(event.target!==$('customs-check')&&event.target!==exportConfirmed)invalidateChecks();updateTotal();}});fields.reason.addEventListener('change',()=>{invalidateChecks();synchronize();});
- for(const name of ['shipsimple:boxes-changed','shipsimple:state'])document.addEventListener(name,refresh);$('country').addEventListener('change',refresh);$('mode-select').addEventListener('change',refresh);
- for(const id of ['destinationState','destinationCity'])for(const type of ['input','change'])$(id)?.addEventListener(type,refresh);
+ // Keep entered goods, but a different destination needs a new shipper review.
+ const destinationKey=()=>JSON.stringify(['country','destinationState','destinationCity','destination'].map(id=>$(id)?.value?.trim()||''));
+ let lastDestination=destinationKey();
+ function refreshDestination(){
+  const next=destinationKey();
+  if(next!==lastDestination){
+   lastDestination=next;
+   invalidateChecks();
+  }
+  refresh();
+ }
+ for(const name of ['shipsimple:boxes-changed','shipsimple:state'])document.addEventListener(name,refresh);
+ document.addEventListener('shipsimple:address-filled',refreshDestination);
+ $('country').addEventListener('change',refreshDestination);
+ $('mode-select').addEventListener('change',refresh);
+ for(const id of ['destinationState','destinationCity','destination'])for(const type of ['input','change'])$(id)?.addEventListener(type,refreshDestination);
  $('confirm-reset').addEventListener('click',()=>{for(const group of groups.values())group.node.remove();groups.clear();fields.reason.value='';fields.signer.value=fields.exportStatement.value=fields.invoiceNumber.value='';invalidateChecks();paperwork.open=false;error.textContent='';refresh();});
  function readDraft(){return {version:1,reason:fields.reason.value,signer:fields.signer.value,exportStatement:fields.exportStatement.value,invoiceNumber:fields.invoiceNumber.value,boxes:[...document.querySelectorAll('#package-boxes > .package-box')].map(box=>({items:(groups.get(box.id)?.items||[]).map(values)}))};}
  function applyDraft(value){
