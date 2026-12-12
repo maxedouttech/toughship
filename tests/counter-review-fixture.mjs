@@ -3,9 +3,9 @@ import {mkdir} from 'node:fs/promises';
 import {createAuditMailFixture} from './audit270-mail-fixture.mjs';
 
 // Use the caller's pinned runner with the isolated, memory-only register.
-export async function checkCounterWorkflow(qa, name, flow) {
+export async function checkCounterWorkflow(qa, name, flow, options) {
   const session = name + '-' + Date.now();
-  const fixture = await createAuditMailFixture();
+  const fixture = await createAuditMailFixture(options);
   let opened = false;
   try {
     await mkdir('output/playwright', {recursive:true});
