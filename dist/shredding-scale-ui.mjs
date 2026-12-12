@@ -194,30 +194,33 @@ export function initShreddingScaleUI({api, getActiveCartId, openRegister, announ
   const lbLabel = el('label', 'Weight (lb)');
   const lbInput = el('input');
   lbInput.id = 'ss-shred-lb';
-  lbInput.type = 'number'; lbInput.min = '0'; lbInput.step = '0.1'; lbInput.value = '10';
+  lbInput.type = 'number'; lbInput.min = '0'; lbInput.step = 'any'; lbInput.placeholder = '0';
   lbLabel.append(lbInput);
 
   const ozLabel = el('label', 'Ounces (oz)');
   const ozInput = el('input');
   ozInput.id = 'ss-shred-oz';
-  ozInput.type = 'number'; ozInput.min = '0'; ozInput.max = '15.9'; ozInput.step = '0.1'; ozInput.value = '0';
+  ozInput.type = 'number'; ozInput.min = '0'; ozInput.max = '15.9999'; ozInput.step = 'any'; ozInput.placeholder = '0';
   ozLabel.append(ozInput);
 
   const tareLabel = el('label', 'Empty bin weight (lb)');
   const tareInput = el('input');
-  tareInput.type = 'number'; tareInput.min = '0'; tareInput.step = '0.5'; tareInput.value = '0';
+  tareInput.type = 'number'; tareInput.min = '0'; tareInput.step = 'any'; tareInput.value = '0';
   tareLabel.append(tareInput);
 
   const minLabel = el('label', 'Minimum ($)');
   const minInput = el('input');
-  minInput.type = 'number'; minInput.min = '0'; minInput.step = '0.50'; minInput.value = '5.00';
+  minInput.type = 'number'; minInput.min = '0'; minInput.step = '0.01'; minInput.value = '5.00'; minInput.required = true;
   minLabel.append(minInput);
 
   shredRow.append(lbLabel, ozLabel, tareLabel, minLabel);
 
+  const scaleHelp = 'Place the bin on the USB scale and choose Read Scale, or enter the displayed weight above.';
+  const scaleStatus = el('p', scaleHelp, 'ss-scale-status');
+  scaleStatus.setAttribute('role', 'status');
   const shredBar = el('div', undefined, 'ss-total-bar');
   const shredSummary = el('div', '', 'ss-bar-copy');
-  const shredTotal = el('strong', '$14.90');
+  const shredTotal = el('strong', '$0.00');
   const shredActions = el('div', undefined, 'ss-actions');
   const pullScaleBtn = el('button', undefined, 'secondary-button');
   pullScaleBtn.type = 'button';
@@ -225,11 +228,11 @@ export function initShreddingScaleUI({api, getActiveCartId, openRegister, announ
   const addShredBtn = el('button', undefined, 'primary-button ss-big-add');
   addShredBtn.type = 'button';
   addShredBtn.id = 'ss-add-shred-btn';
-  addShredBtn.append(icon('cart', 19), el('span', 'Add Shredding — $14.90'));
+  addShredBtn.append(icon('cart', 19), el('span', 'Add Shredding'));
   shredActions.append(pullScaleBtn, addShredBtn);
   shredBar.append(shredSummary, shredTotal, shredActions);
 
-  shredCard.append(shredH, shredRow, shredBar);
+  shredCard.append(shredH, shredRow, scaleStatus, shredBar);
 
   body.append(statusMsg, svcCard, shredCard);
   dialog.append(head, body);
@@ -238,8 +241,28 @@ export function initShreddingScaleUI({api, getActiveCartId, openRegister, announ
   let lastShred = null;
   let lastSvc = null;
   let submitting = false;
+  let scaleApplied = false;
+
+  function resetWeight() {
+    lbInput.value = ozInput.value = '';
+    scaleApplied = false;
+    scaleStatus.textContent = scaleHelp;
+  }
 
   function renderShred() {
+    const error = !lbInput.validity.valid ? 'Enter a nonnegative weight in pounds.'
+      : !ozInput.validity.valid ? 'Enter ounces from 0 to less than 16.'
+      : !tareInput.validity.valid ? 'Check the empty bin weight.'
+      : !minInput.validity.valid ? 'Enter a minimum in dollars and cents. Use 0 for no minimum.'
+      : '';
+    if (error) {
+      lastShred = null;
+      shredSummary.textContent = error;
+      shredTotal.textContent = '—';
+      addShredBtn.querySelector('span').textContent = 'Add Shredding';
+      addShredBtn.disabled = true;
+      return;
+    }
     lastShred = calculateShreddingPrice({
       pounds: Number(lbInput.value) || 0,
       ounces: Number(ozInput.value) || 0,
@@ -248,7 +271,7 @@ export function initShreddingScaleUI({api, getActiveCartId, openRegister, announ
     });
     shredSummary.textContent = lastShred.billableLb > 0
       ? `${lastShred.billableLb} lb @ ${money(lastShred.rateCentsPerLb)}/lb${lastShred.minimumApplied ? ' (minimum applied)' : ''}`
-      : 'Put box on the scale or type the pounds above.';
+      : lastShred.grossLb > 0 ? 'Weight must exceed the empty bin weight.' : 'Enter the weight to see the charge.';
     shredTotal.textContent = money(lastShred.totalCents);
     addShredBtn.querySelector('span').textContent = `Add Shredding (${money(lastShred.totalCents)}) to Sale →`;
     addShredBtn.disabled = submitting || lastShred.totalCents <= 0;
@@ -271,28 +294,32 @@ export function initShreddingScaleUI({api, getActiveCartId, openRegister, announ
     addSvcBtn.disabled = submitting || lastSvc.totalCents <= 0;
   }
 
-  for (const inp of [lbInput, ozInput, tareInput, minInput]) inp.addEventListener('input', renderShred);
+  for (const inp of [lbInput, ozInput]) inp.addEventListener('input', () => {
+    scaleApplied = false;
+    scaleStatus.textContent = scaleHelp;
+    renderShred();
+  });
+  for (const inp of [tareInput, minInput]) inp.addEventListener('input', renderShred);
   for (const inp of [qtyInput, rateInput]) inp.addEventListener('input', renderSvc);
 
-  document.addEventListener('shipsimple:scale-weight', event => {
-    if (!dialog.open) return;
-    if (Number.isFinite(event?.detail?.pounds)) lbInput.value = String(event.detail.pounds);
-    if (Number.isFinite(event?.detail?.ounces)) ozInput.value = String(event.detail.ounces);
-    renderShred();
-    showStatus(`Loaded scale weight: ${lbInput.value} lb ${ozInput.value} oz.`);
-  });
-
+  // Ask the register's live scale for one fresh reading. The package form
+  // may contain a typed or restored weight for a different customer.
   pullScaleBtn.addEventListener('click', () => {
-    const shipLb = document.getElementById('weightLb')?.value;
-    const shipOz = document.getElementById('weightOz')?.value;
-    if (shipLb || shipOz) {
-      lbInput.value = shipLb || '0';
-      ozInput.value = shipOz || '0';
-      renderShred();
-      showStatus(`Loaded ${lbInput.value} lb ${ozInput.value} oz from counter scale.`);
+    if (submitting || !dialog.open) return;
+    let reading;
+    document.dispatchEvent(new CustomEvent('shipsimple:request-shredding-weight', {
+      detail: {accept: value => {reading = value;}},
+    }));
+    if (reading) {
+      lbInput.value = String(reading.pounds);
+      ozInput.value = String(reading.ounces);
+      scaleApplied = true;
+      scaleStatus.textContent = `USB scale read ${reading.pounds} lb ${reading.ounces} oz. Check the display and empty bin weight before adding.`;
     } else {
-      showStatus('Put the bin on your USB scale, or type the pounds in the box above.');
+      if (scaleApplied) resetWeight();
+      scaleStatus.textContent = 'No new steady USB weight. Lift the bin and set it back down, or enter the weight manually.';
     }
+    renderShred();
   });
 
   async function submitCharge({name, amountCents}) {
@@ -316,6 +343,7 @@ export function initShreddingScaleUI({api, getActiveCartId, openRegister, announ
   }
 
   addShredBtn.addEventListener('click', () => {
+    renderShred();
     if (!lastShred || lastShred.totalCents <= 0) return;
     void submitCharge({name: lastShred.lineName, amountCents: lastShred.totalCents});
   });
@@ -330,6 +358,7 @@ export function initShreddingScaleUI({api, getActiveCartId, openRegister, announ
 
   return {
     open(options = {}) {
+      if (!dialog.open) resetWeight();
       if (options?.presetId && presetButtons.has(options.presetId)) {
         selectedPresetId = options.presetId;
         const p = QUICK_SERVICE_PRESETS.find(x => x.id === selectedPresetId);

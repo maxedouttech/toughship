@@ -169,6 +169,16 @@
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     gap: 10px;
   }
+  #shredding-scale-dialog .ss-scale-status {
+    margin: 0;
+    color: var(--ui-text, #19354b);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  #shredding-scale-dialog .ss-row :is(label,input) {
+    min-width: 0;
+    max-width: 100%;
+  }
   #shredding-scale-dialog .ss-total-bar {
     display: flex;
     align-items: center;
@@ -198,13 +208,35 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    white-space: nowrap;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   #shredding-scale-dialog .ss-actions {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
     align-items: center;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media screen and (max-width: 620px) {
+  #shredding-scale-dialog .ss-body,
+  #shredding-scale-dialog .ss-card,
+  #shredding-scale-dialog .ss-head {
+    padding: 12px;
+    min-width: 0;
+  }
+  #shredding-scale-dialog .ss-total-bar,
+  #shredding-scale-dialog .ss-actions button {
+    min-width: 0;
+    width: 100%;
+  }
+  #shredding-scale-dialog .ss-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
   }
 }
 
