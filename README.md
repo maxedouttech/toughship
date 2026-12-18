@@ -47,8 +47,12 @@ The release also includes **ToughShip-Windows-v1.0.3.zip**. Extract the entire Z
 
 </details>
 
+## Build an AI counter assistant
+
+Want a dedicated AI assistant for store onboarding, counter questions, EasyPost rules, hardware setup, or Windows troubleshooting? The **[ToughShip & EasyPost AI Expert Agent Kit](https://github.com/maxedouttech/toughship/tree/main/docs/ai-agent)** (`docs/ai-agent/`) ships a ready-to-paste system prompt, seven focused Markdown knowledge files grounded in v1.0.3 (build 3.7.3), a verification test suite, and drop-in `AGENTS.md` / `SKILL.md` files for ChatGPT Custom GPTs, Claude Projects, Gemini Gems, and desktop coding agents. Keep live API keys, PINs, backups, and customer PII out of AI chats.
+
 ## Documentation and development
 
-[All guides](https://github.com/maxedouttech/toughship/blob/main/docs/README.md) · [Release notes](https://github.com/maxedouttech/toughship/releases) · [Changelog](https://github.com/maxedouttech/toughship/blob/main/CHANGELOG.md) · [What was tested in v1.0.3](https://github.com/maxedouttech/toughship/blob/v1.0.3/docs/Validation-Report-3.7.3.md)
+[All guides](https://github.com/maxedouttech/toughship/blob/main/docs/README.md) · [AI Expert Agent Kit](https://github.com/maxedouttech/toughship/blob/main/docs/ai-agent/README.md) · [Release notes](https://github.com/maxedouttech/toughship/releases) · [Changelog](https://github.com/maxedouttech/toughship/blob/main/CHANGELOG.md) · [What was tested in v1.0.3](https://github.com/maxedouttech/toughship/blob/v1.0.3/docs/Validation-Report-3.7.3.md)
 
 [Contributing](https://github.com/maxedouttech/toughship/blob/main/CONTRIBUTING.md) · [Windows packaging](https://github.com/maxedouttech/toughship/blob/main/scripts/release/README.md) · [Third-party notices](THIRD-PARTY-NOTICES.md) · [Security policy](https://github.com/maxedouttech/toughship/blob/main/SECURITY.md)

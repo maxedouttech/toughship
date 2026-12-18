@@ -9,6 +9,7 @@
 | Share records across registers | [Connect registers](Two-Register-Plan.md) · [Set up automatic takeover](Automatic-Store-Backup.md) |
 | Back up or recover a store | [Recovery kit and restore test](Recovery-Kit-and-Test.md) · [Owner PIN recovery](Owner-Access-and-Recovery.md) |
 | Prepare the store for its first day or update it | [Store trial checklist](Deployment-Readiness-Checklist.md) · [Software updates](App-Updates.md) |
+| Build a dedicated ToughShip & EasyPost AI assistant | [AI Expert Agent Kit (ChatGPT, Claude, Gemini & desktop agents)](ai-agent/README.md) |
 
 ## Releases and engineering records
 
