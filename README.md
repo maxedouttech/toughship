@@ -8,18 +8,18 @@ A customer brings in two boxes and buys a roll of tape. With ToughShip, your cle
 
 **[See the counter in action](https://toughship.io/demo)**  ·  **[Download for Windows 11](https://github.com/maxedouttech/toughship/releases/latest)**  ·  **[Check your hardware](https://toughship.io/hardware)**
 
-## From the lobby to a shipping label
+## At the register: ring up shipping and retail in one sale
 
-1. **The customer checks in.** On a lobby tablet, they enter the delivery address and get a ticket number. The clerk opens that ticket with the address already filled in.
-2. **The clerk weighs the boxes.** Add the weight and size of each box, then compare prices with your store’s markup. A connected EasyPost account can return eligible rates and issue labels. Staff can also enter prices from their carrier websites.
-3. **The customer pays once.** Add packing, tape, or other merchandise to the shipping sale. After payment, buy the postage and print a label for each box. If a receipt jams, reopen the sale and print the original receipt again.
+1. **Ring up supplies, services, and shipments together.** In **Register**, scan product barcodes, tap item tiles, or add quick counter services like notary, copies, passport photos, and shredding. For packages, open **Ship**, weigh and measure each box, and compare rates with your store’s markup using a connected EasyPost account or carrier website quotes.
+2. **Take one payment on one receipt.** Review the cart, tax, and any authorized discount, then collect cash, check, split cash + check, or card on a connected Stripe or Square Terminal. If a receipt jams, reopen **Saved sales** and reprint the original receipt without charging again.
+3. **Issue and print each shipping label.** After payment, continue from the paid receipt to buy postage and print a 4×6 label for each box (or finish on the carrier’s website and record tracking). Match one label to each physical box before handing it over.
 
 <p align="center">
-  <a href="https://toughship.io/demo#kiosk-ticket"><img src="https://raw.githubusercontent.com/maxedouttech/toughship/main/docs/images/24-kiosk-ticket.png" width="245" alt="Customer kiosk showing ticket K-2204"></a>
-  <a href="https://toughship.io/demo#kiosk-handoff"><img src="https://raw.githubusercontent.com/maxedouttech/toughship/main/docs/images/25-kiosk-loaded.png" width="465" alt="Clerk’s shipping form with the delivery information from K-2204"></a>
+  <a href="https://toughship.io/demo#try-register"><img src="https://raw.githubusercontent.com/maxedouttech/toughship/main/docs/images/07-register-pos.png" width="380" alt="ToughShip Register POS with barcode scanning, product tiles, cart, and cash or card checkout"></a>
+  <a href="https://toughship.io/demo#try-ship"><img src="https://raw.githubusercontent.com/maxedouttech/toughship/main/docs/images/02-ship-counter.png" width="380" alt="ToughShip Ship counter with quick-start actions, addresses, boxes, and register cart"></a>
 </p>
 
-**[Watch a customer check in and follow their ticket to the clerk’s screen →](https://toughship.io/demo#kiosk)**
+**[Try the interactive register and shipping counter demo →](https://toughship.io/demo#try-register)**
 
 ## What else happens at your counter?
 
@@ -31,6 +31,17 @@ A customer brings in two boxes and buys a roll of tape. With ToughShip, your cle
 | Close the store | Count each drawer, review the day’s sales, and check the store backup. Store records stay on your PCs. |
 
 [Explore the register, mailbox wall, and other workspaces](https://toughship.io/demo#workspaces) · [Read the illustrated staff guide](https://github.com/maxedouttech/toughship/blob/main/docs/USER-GUIDE.md)
+
+## Optional: Walk-in lobby kiosk
+
+During busy rushes, customers can enter their delivery address on a lobby tablet or their own phone (via isolated store Wi-Fi QR) and receive a `K-` ticket number while they wait. When they reach the counter, the clerk opens **Walk-In Line** and loads their ticket directly into **Ship** with the address already filled in.
+
+<p align="center">
+  <a href="https://toughship.io/demo#kiosk-ticket"><img src="https://raw.githubusercontent.com/maxedouttech/toughship/main/docs/images/24-kiosk-ticket.png" width="245" alt="Customer kiosk showing ticket K-2204"></a>
+  <a href="https://toughship.io/demo#kiosk-handoff"><img src="https://raw.githubusercontent.com/maxedouttech/toughship/main/docs/images/25-kiosk-loaded.png" width="465" alt="Clerk’s shipping form with the delivery information from K-2204"></a>
+</p>
+
+**[Watch a customer check in and follow their ticket to the clerk’s screen →](https://toughship.io/demo#kiosk)**
 
 ## Try it on your PC
 
