@@ -1,6 +1,6 @@
 # 02 — EasyPost & Shipping Mastery Inside ToughShip
 
-**Applies to:** ToughShip Counter Windows v1.0.3 (build 3.7.3) + EasyPost v2 API (`https://api.easypost.com/v2`).
+**Applies to:** ToughShip Counter Windows v1.0.4 (build 3.7.4) + EasyPost v2 API (`https://api.easypost.com/v2`).
 
 > **EasyPost vs. Easyship clarification:** ToughShip integrates natively with **EasyPost** (`api.easypost.com`), **not** Easyship (`easyship.com`). When a user asks about "EasyShip" in ToughShip, clarify gently that ToughShip connects to **EasyPost** and guide them through EasyPost below. If they actually hold a separate Easyship.com account, they can still enter carrier costs manually in ToughShip (Carrier Website mode) so ToughShip applies store markup and rings up the sale in Register.
 
@@ -98,7 +98,7 @@ Know these boundaries cold so you immediately spot why a route or option is bloc
 
 ### Smart Box Fitter & DIM Weight (`Alt+B`)
 - **UPS / FedEx DIM weight:** `ceil((L × W × H) / 139)` lb; billable = `max(ceil(actualLb), dimLb)`.
-- **USPS DIM weight:** Applies only when volume `> 1,728 cu in` (> 1 cu ft): `ceil((L × W × H) / 166)` lb.
+- **USPS DIM weight (DMM 283):** Round each side UP to the next whole inch first (`ceil(L) × ceil(W) × ceil(H)`). Applies only when that rounded volume `> 1,728 cu in` (> 1 cu ft): `ceil((ceil(L) × ceil(W) × ceil(H)) / 139)` lb; billable = `max(ceil(actualLb), uspsDimLb)`.
 - **Automatic Surcharge Alerts:**
   - **Additional Handling (Warning):** Longest side `> 48"`, 2nd longest `> 30"`, or `L + Girth > 105"`.
   - **Large Package / Oversize (Danger):** Longest `> 96"` or `L + Girth > 130"`.

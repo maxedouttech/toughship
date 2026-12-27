@@ -1,7 +1,7 @@
 /**
  * Smart Box Fitter & Carrier Dimensional Weight Optimizer.
  * Matches item dimensions + fragility padding against store box presets and standard
- * pack-and-ship boxes, calculating UPS/FedEx DIM (/139), USPS DIM (/166 over 1 cu ft),
+ * pack-and-ship boxes, calculating UPS/FedEx DIM (/139), USPS DIM (ceil each side, /139 over 1 cu ft),
  * and Additional Handling / Oversize surcharge alerts.
  */
 
@@ -44,7 +44,8 @@ export function analyzeBoxMetrics(length, width, height, actualWeightLb = 0) {
   const volumeCuIn = longest * middle * shortest;
   const lengthPlusGirth = longest + 2 * (middle + shortest);
   const upsFedexDimLb = volumeCuIn > 0 ? Math.ceil(volumeCuIn / 139) : 0;
-  const uspsDimLb = volumeCuIn > 1728 ? Math.ceil(volumeCuIn / 166) : 0;
+  const uspsVolumeCuIn = volumeCuIn > 0 ? Math.ceil(longest) * Math.ceil(middle) * Math.ceil(shortest) : 0;
+  const uspsDimLb = uspsVolumeCuIn > 1728 ? Math.ceil(uspsVolumeCuIn / 139) : 0;
   const actual = num(actualWeightLb);
   const upsFedexBillableLb = Math.max(Math.ceil(actual), upsFedexDimLb);
   const uspsBillableLb = Math.max(Math.ceil(actual), uspsDimLb);
@@ -59,7 +60,7 @@ export function analyzeBoxMetrics(length, width, height, actualWeightLb = 0) {
   } else if (longest > 48 || middle > 30 || lengthPlusGirth > 105) {
     warnings.push({ level: 'warn', text: 'Additional Handling Surcharge (>48" long, >30" 2nd side, or >105" L+Girth)' });
   }
-  if (volumeCuIn > 1728 && uspsDimLb > 0 && actual > 0 && uspsDimLb > Math.ceil(actual)) {
+  if (dimTriggerUsps) {
     warnings.push({ level: 'info', text: `USPS DIM applies (>1 cu ft): bills at ${uspsDimLb} lb` });
   }
 

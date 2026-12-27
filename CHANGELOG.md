@@ -2,6 +2,13 @@
 
 GitHub downloads use the **public version**. The app and its validation reports also show the **build number**.
 
+## v1.0.4 · build 3.7.4 · December 27, 2026
+
+- Updated USPS dimensional weight estimates in Smart Box Fitter, live box metrics, and packing bench slips to match USPS DMM 283 (round each side up to the next whole inch first, then apply divisor 139 over 1,728 in³ instead of the retired 166 divisor).
+- Added the ToughShip & EasyPost AI Expert Agent Kit (`docs/ai-agent/`) for ChatGPT Custom GPTs, Claude Projects, Gemini Gems, and desktop agents, and updated the README to lead with the Register POS and shipping counter workflow.
+
+[Release and downloads](https://github.com/maxedouttech/toughship/releases/tag/v1.0.4) · [Counter changes](docs/Counter-Features-3.7.4.md) · [Validation report](docs/Validation-Report-3.7.4.md)
+
 ## v1.0.3 · build 3.7.3 · December 11, 2026
 
 - The Windows ZIP opens to a ToughShip folder. Both launchers, the setup wizard and the quick-start guide use the same name.

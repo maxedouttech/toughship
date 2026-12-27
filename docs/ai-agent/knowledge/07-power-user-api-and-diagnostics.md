@@ -1,6 +1,6 @@
 # 07 — Power-User Internals, Local HTTP API, Accounting Exports & Windows Diagnostics
 
-**Applies to:** ToughShip Counter Windows v1.0.3 (build 3.7.3) — Node.js `>= 22` (bundled signed Node `24.22.1` in `runtime\node.exe`), zero external runtime npm dependencies.
+**Applies to:** ToughShip Counter Windows v1.0.4 (build 3.7.4) — Node.js `>= 22` (bundled signed Node `24.22.1` in `runtime\node.exe`), zero external runtime npm dependencies.
 
 > **Agent Safety Notice:** Read-only probes (`GET /api/health`, `/api/session` public summary, `/api/store-network/local-state`, `/api/continuity/status`, and the PowerShell 5.1 diagnostic snippets below) are safe to run anytime. **NEVER** run mutating POST/DELETE endpoints, print/kick hardware, restore backups, change credentials/firewall/tasks, or restart ToughShip without explicit user confirmation.
 
@@ -51,7 +51,7 @@
 - **Zero plaintext logs & in-memory search:** ToughShip writes **no plaintext log files** to disk; fast search (`node:sqlite`) runs strictly in **`:memory:`** (rebuilt lazily from decrypted stores at most every 15s) so customer PII never touches unencrypted disk.
 
 ### Non-Bypassable Security Invariants
-- Every `POST`/`DELETE` requires: exact `Host: 127.0.0.1:<port>`, `Origin: http://127.0.0.1:<port>`, `X-CSRF-Token` (64-hex `timingSafeEqual`), `X-ShipSimple-Browser-Release` (`1:3.7.3:<tree-sha256>`), and `Content-Type: application/json`.
+- Every `POST`/`DELETE` requires: exact `Host: 127.0.0.1:<port>`, `Origin: http://127.0.0.1:<port>`, `X-CSRF-Token` (64-hex `timingSafeEqual`), `X-ShipSimple-Browser-Release` (`1:3.7.4:<tree-sha256>`), and `Content-Type: application/json`.
 - Session cookie `shipsimple_session` (`HttpOnly; SameSite=Strict`, 8h TTL) binds `(deviceId, deviceGeneration, stationId)`.
 - Owner writes enforce `AsyncLocalStorage` authorization proof (`ownerCredentialEpoch`) immediately before every DPAPI disk write; locking or PIN rotation aborts in-flight writes with `401 owner_approval_changed`.
 - Two-person approvals enforce `operator.staffId !== approver.staffId` (120s single-use grant).
@@ -61,7 +61,7 @@
 ## 3. Curated Local HTTP API Reference
 
 ### Tier A — Unauthenticated Read-Only Health & Status Probes (Safe Anytime)
-- `GET /api/health` — `{app:'shipsimple', protocol:2, version:'3.7.3', status:'ok'|'maintenance', release:{...}}`
+- `GET /api/health` — `{app:'shipsimple', protocol:2, version:'3.7.4', status:'ok'|'maintenance', release:{...}}`
 - `GET /api/release` — Running version, protocol, and build hash
 - `GET /api/session` — Public store summary, CSRF token, `manager.{configured,unlocked,expiresAt}`, `station`, `shipping`, hold/restore flags
 - `GET /api/store-network/local-state` & `GET /api/store-network/connection` — Standalone/hub/client/repair mode, hub reachability, station name

@@ -1,6 +1,6 @@
 # ToughShip & EasyPost AI Expert Agent Kit
 
-Build a dedicated AI specialist that knows **ToughShip Counter (Windows v1.0.3 · build 3.7.3)** and its **EasyPost** integration inside out—from fast counter click-paths and EasyPost BYOCA/label rules to Zebra 300 DPI printing, Stripe/Square Terminals, multi-register LAN failover, backups, and Windows PowerShell diagnostics.
+Build a dedicated AI specialist that knows **ToughShip Counter (Windows v1.0.4 · build 3.7.4)** and its **EasyPost** integration inside out—from fast counter click-paths and EasyPost BYOCA/label rules to Zebra 300 DPI printing, Stripe/Square Terminals, multi-register LAN failover, backups, and Windows PowerShell diagnostics.
 
 > **EasyPost vs. Easyship note:** ToughShip integrates with **EasyPost** (`api.easypost.com`), not Easyship (`easyship.com`). The kit trains your AI agent to recognize this immediately if a clerk or owner says "EasyShip" by mistake, clarify the difference gently, and still solve their shipping workflow.
 
@@ -11,7 +11,7 @@ Build a dedicated AI specialist that knows **ToughShip Counter (Windows v1.0.3 �
 | File | What It Is | Who Uses It |
 | --- | --- | --- |
 | [`SYSTEM-PROMPT.md`](SYSTEM-PROMPT.md) | Ready-to-paste AI instructions (**< 7,500 characters** — fits ChatGPT Custom GPT's 8,000-character limit, Claude Projects, and Gemini Gems) | ChatGPT, Claude, Gemini, OpenAI Assistants, local LLMs |
-| [`knowledge/`](knowledge/) (7 `.md` files) | Complete, verified ToughShip v1.0.3 + EasyPost knowledge base (fits under Gemini Gems' 10-file limit and ChatGPT's 20-file limit) | Upload **all 7 files** to every platform |
+| [`knowledge/`](knowledge/) (7 `.md` files) | Complete, verified ToughShip v1.0.4 + EasyPost knowledge base (fits under Gemini Gems' 10-file limit and ChatGPT's 20-file limit) | Upload **all 7 files** to every platform |
 | [`AGENTS.md`](AGENTS.md) | Drop-in agent instructions for coding/desktop agents with safe diagnostic & confirmation guardrails | Claude Code, Cursor, OpenAI Codex, OpenClaw |
 | [`SKILL.md`](SKILL.md) | Standard Agent Skill (`name: toughship-expert`) with YAML frontmatter | Antigravity, Claude Code skills, Cursor skills |
 | [`TEST-PROMPTS.md`](TEST-PROMPTS.md) | 18 real-world "stump the expert" prompts & expected answers to verify your agent works | Store owners & maintainers |
@@ -34,7 +34,7 @@ Build a dedicated AI specialist that knows **ToughShip Counter (Windows v1.0.3 �
 
 1. Open [ChatGPT](https://chatgpt.com/) → **Explore GPTs** → **+ Create** → switch to the **Configure** tab.
 2. **Name:** `ToughShip & EasyPost Expert`
-3. **Description:** `24/7 specialist for operating, setting up, and troubleshooting ToughShip Counter (v1.0.3) and EasyPost shipping.`
+3. **Description:** `24/7 specialist for operating, setting up, and troubleshooting ToughShip Counter (v1.0.4) and EasyPost shipping.`
 4. **Instructions:** Open [`SYSTEM-PROMPT.md`](SYSTEM-PROMPT.md), copy the entire file, and paste it into **Instructions** (it is sized safely below ChatGPT's 8,000-character limit).
 5. **Conversation Starters:** Copy the 4 starter prompts from the section below.
 6. **Knowledge:** Click **Upload files** and upload all **7 files** inside `knowledge/`.

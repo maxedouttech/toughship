@@ -1,6 +1,6 @@
 # 04 — Hardware, Thermal Printing, Cash Drawers, Scales & Card Terminals
 
-**Applies to:** ToughShip Counter Windows v1.0.3 (build 3.7.3).
+**Applies to:** ToughShip Counter Windows v1.0.4 (build 3.7.4).
 **Golden rule of multi-register equipment:** Printers, cash drawers, USB scales, barcode scanners, and card readers belong strictly to the **local register PC** where they are physically connected. Register 2 never prints to Register 1's printer or pops Register 1's cash drawer.
 
 ---

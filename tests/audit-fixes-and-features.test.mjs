@@ -191,10 +191,27 @@ test('OAuth2 token cache reuses valid tokens and refreshes after expiry', async 
 test('dimensional weight and ancillary calculators compute exact values and warnings', () => {
   const dim = calculateBoxDimWeight({weightLb: 4, weightOz: 0, length: 20, width: 16, height: 14});
   assert.equal(dim.upsFedexDimLb, 33);
-  assert.equal(dim.uspsDimLb, 27);
+  assert.equal(dim.uspsDimLb, 33);
   assert.equal(dim.billableUpsFedexLb, 33);
+  assert.equal(dim.billableUspsLb, 33);
   assert.equal(dim.dimApplies, true);
   assert.ok(dim.warnings.some(w => w.code === 'DIM_APPLIES'));
+
+  // USPS DMM 283: 16 x 12 x 10 = 1920 -> ceil(1920/139) = 14 lb; exact 12^3 = 1728 -> actual weight
+  const usps16 = calculateBoxDimWeight({weightLb: 5, length: 16, width: 12, height: 10});
+  assert.equal(usps16.uspsDimLb, 14);
+  assert.equal(usps16.billableUspsLb, 14);
+  const uspsCube = calculateBoxDimWeight({weightLb: 5, length: 12, width: 12, height: 12});
+  assert.equal(uspsCube.uspsDimLb, 0);
+  assert.equal(uspsCube.billableUspsLb, 5);
+
+  // USPS rounds each side up to whole inches before checking > 1728 cu in and dividing by 139
+  const uspsCross = calculateBoxDimWeight({weightLb: 5, length: 12.1, width: 12, height: 11.9});
+  assert.equal(uspsCross.uspsDimLb, 14);
+  assert.equal(uspsCross.billableUspsLb, 14);
+  const uspsFrac = calculateBoxDimWeight({weightLb: 5, length: 16.2, width: 12.1, height: 10.1});
+  assert.equal(uspsFrac.uspsDimLb, 18);
+  assert.equal(uspsFrac.billableUspsLb, 18);
 
   const freight = calculateBoxDimWeight({weightLb: 160, length: 40, width: 30, height: 30});
   assert.ok(freight.warnings.some(w => w.code === 'FREIGHT_REQUIRED'));

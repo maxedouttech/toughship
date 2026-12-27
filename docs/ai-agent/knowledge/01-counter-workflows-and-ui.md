@@ -1,6 +1,6 @@
 # 01 — ToughShip Counter Workflows, UI Navigation & Daily Operations
 
-**Applies to:** ToughShip Counter Windows v1.0.3 (build 3.7.3).
+**Applies to:** ToughShip Counter Windows v1.0.4 (build 3.7.4).
 **Core design:** Local-first Windows 11 pack-and-ship register where shipping quotes, packing materials, retail items, quick counter services, drop-off fees, and mailbox renewals can all combine into **one linked Register payment and one customer receipt**.
 
 ---

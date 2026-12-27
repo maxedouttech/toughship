@@ -5,7 +5,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {assertOriginalDirectoryProof,directoryIdentity} from './ToughShip/lib/directory-acl-proof.mjs';
 import {TEST_STORAGE_FORMAT,TEST_STORAGE_MODE,TEST_STORAGE_PREFIX,requireTestStorageScope} from './ToughShip/lib/test-storage-scope.mjs';
 
-export const version='3.7.3',port=4215,origin='http://127.0.0.1:'+port;
+export const version='3.7.4',port=4215,origin='http://127.0.0.1:'+port;
 export const features='stripe-sandbox, stripe-register-fixture';
 // The protected data and browser profile are bound to this original install path.
 export const profileFolder='Test Profile '+version;

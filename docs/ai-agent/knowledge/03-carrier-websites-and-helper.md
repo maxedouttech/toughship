@@ -1,6 +1,6 @@
 # 03 — Carrier Websites, Direct APIs, Browser Helper & Packaging Catalog
 
-**Applies to:** ToughShip Counter Windows v1.0.3 (build 3.7.3) and **ToughShip Carrier Helper** Chrome/Edge extension (v0.9.1).
+**Applies to:** ToughShip Counter Windows v1.0.4 (build 3.7.4) and **ToughShip Carrier Helper** Chrome/Edge extension (v0.9.1).
 
 ---
 
@@ -30,7 +30,7 @@ ToughShip supports three shipping modes. Knowing when to use each saves hours at
 
 ### What It Does — And Its Strict Safety Boundaries
 - **Manifest V3 (`ToughShip Carrier Helper` v0.9.1):** Copies box dimensions/weight into one open signed-in carrier quote tab and reads back visible USD prices (and purchased tracking confirmations during Guided Buy & Print).
-- **Important v1.0.3 Scope Note:** Multi-tab automatic quoting (`COUNTER_PROFILE.automaticQuotes`) is **OFF in v1.0.3**. Use the helper **one recognized carrier tab at a time** (legacy multi-tab controls are tucked under *Older counter connections*).
+- **Important v1.0.4 Scope Note:** Multi-tab automatic quoting (`COUNTER_PROFILE.automaticQuotes`) is **OFF in v1.0.4**. Use the helper **one recognized carrier tab at a time** (legacy multi-tab controls are tucked under *Older counter connections*).
 - **Strict Privacy & Financial Guardrails:**
   - Only accesses `http://127.0.0.1:4173/*` plus opt-in carrier hostnames (`www.fedex.com`, `www.ups.com`, `wwwapps.ups.com`, `cns.usps.com`, `cnsb.usps.com`, `mydhl.express.dhl`). Never requests `<all_urls>`, cookies, passwords, or printers.
   - **Cannot pair** with the demo server (`port 4215`).

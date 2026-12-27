@@ -102,13 +102,45 @@ test('Carrier Claims Manager calculates carrier filing deadlines, persists encry
 });
 
 test('Smart Box Fitter calculates UPS/FedEx DIM, USPS DIM (>1 cu ft), surcharge alerts, and 3D rotation fit', () => {
-  // 16 x 12 x 12 = 2304 in3 -> UPS/FedEx ceil(2304/139)=17 lb, USPS ceil(2304/166)=14 lb
+  // 16 x 12 x 12 = 2304 in3 -> UPS/FedEx ceil(2304/139)=17 lb, USPS ceil(2304/139)=17 lb
   const m = analyzeBoxMetrics(12, 16, 12, 5);
   assert.equal(m.volumeCuIn, 2304);
   assert.equal(m.upsFedexDimLb, 17);
-  assert.equal(m.uspsDimLb, 14);
+  assert.equal(m.uspsDimLb, 17);
+  assert.equal(m.uspsBillableLb, 17);
   assert.equal(m.dimTriggerUpsFedex, true);
+  assert.equal(m.dimTriggerUsps, true);
   assert.equal(m.warnings.some(w => w.level === 'warn' || w.level === 'danger'), false);
+
+  // USPS DMM 283: divisor 139 over 1 cu ft, rounding each side up to whole inches first
+  const ex = analyzeBoxMetrics(16, 12, 10, 5);
+  assert.equal(ex.volumeCuIn, 1920);
+  assert.equal(ex.uspsDimLb, 14);
+  assert.equal(ex.uspsBillableLb, 14);
+  assert.ok(ex.warnings.some(w => w.level === 'info' && w.text.includes('14 lb')));
+
+  // Exactly 1 cu ft (12 x 12 x 12 = 1728 in3) does not trigger USPS DIM
+  const cube = analyzeBoxMetrics(12, 12, 12, 5);
+  assert.equal(cube.uspsDimLb, 0);
+  assert.equal(cube.uspsBillableLb, 5);
+  assert.equal(cube.dimTriggerUsps, false);
+
+  // Fractional sides: raw 12.1 x 12 x 11.9 = 1727.88 in3 <= 1728, but USPS rounds each side up -> 13 x 12 x 12 = 1872 > 1728 -> ceil(1872/139) = 14 lb
+  const crossThreshold = analyzeBoxMetrics(12.1, 12, 11.9, 5);
+  assert.equal(crossThreshold.uspsDimLb, 14);
+  assert.equal(crossThreshold.uspsBillableLb, 14);
+  assert.equal(crossThreshold.dimTriggerUsps, true);
+  assert.ok(crossThreshold.warnings.some(w => w.level === 'info' && w.text.includes('14 lb')));
+
+  // Fractional sides over 1 cu ft: 16.2 x 12.1 x 10.1 -> 17 x 13 x 11 = 2431 -> ceil(2431/139) = 18 lb
+  const fractional = analyzeBoxMetrics(16.2, 12.1, 10.1, 5);
+  assert.equal(fractional.uspsDimLb, 18);
+  assert.equal(fractional.uspsBillableLb, 18);
+
+  // Zero/invalid side yields 0 DIM
+  const invalid = analyzeBoxMetrics(0, 16, 12, 5);
+  assert.equal(invalid.upsFedexDimLb, 0);
+  assert.equal(invalid.uspsDimLb, 0);
 
   // Oversize warning check: 50 x 14 x 14 => longest > 48" triggers Additional Handling
   const ah = analyzeBoxMetrics(50, 14, 14, 10);

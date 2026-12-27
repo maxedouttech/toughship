@@ -1,6 +1,6 @@
 # 06 — Emergency Triage Playbooks & Complete Error Code Dictionary
 
-**Applies to:** ToughShip Counter Windows v1.0.3 (build 3.7.3) + EasyPost.
+**Applies to:** ToughShip Counter Windows v1.0.4 (build 3.7.4) + EasyPost.
 Use this file for rapid counter troubleshooting and exact error-code decoding.
 
 ---

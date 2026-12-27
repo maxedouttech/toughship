@@ -1,6 +1,6 @@
 # 05 — Windows Setup, Multi-Register LAN, Automatic Failover, Backups & Recovery
 
-**Applies to:** ToughShip Counter Windows v1.0.3 (build 3.7.3).
+**Applies to:** ToughShip Counter Windows v1.0.4 (build 3.7.4).
 
 ---
 
@@ -9,13 +9,13 @@
 ### Installer vs. Portable ZIP
 - **Always verify SHA-256 first:** Download the installer or ZIP plus its `.sha256` file from GitHub Releases (`github.com/maxedouttech/toughship/releases/latest`) and check in PowerShell:
   ```powershell
-  Get-FileHash -Algorithm SHA256 -LiteralPath '.\ToughShip-Setup-v1.0.3.exe'
+  Get-FileHash -Algorithm SHA256 -LiteralPath '.\ToughShip-Setup-v1.0.4.exe'
   ```
-- **Windows 11 x64 Installer (`ToughShip-Setup-v1.0.3.exe`):**
+- **Windows 11 x64 Installer (`ToughShip-Setup-v1.0.4.exe`):**
   - Per-user install (`PrivilegesRequired=lowest`) — **install under the exact Windows user account that staff will use every day** (DPAPI encrypts store files to `CurrentUser`!).
   - Default install folder: `%LOCALAPPDATA%\Programs\ToughShip\`. Includes signed bundled Node.js runtime (`runtime\node.exe`).
   - Upgrades cleanly shut down running `ToughShip.exe`/`node.exe` inside the install folder and **preserve all local store data** (even uninstall preserves store records).
-- **Portable ZIP (`ToughShip-Windows-v1.0.3.zip`):**
+- **Portable ZIP (`ToughShip-Windows-v1.0.4.zip`):**
   - Extract the **entire** ZIP into a permanent folder (never run from inside a temp/compressed preview folder). Keep all files together and double-click **`ToughShip.exe`** (or fallback `Start ToughShip.cmd`).
 - **Native System Tray (`ToughShip.exe`):**
   - Spawns `runtime\node.exe server.mjs` inside a Win32 Job Object (`KILL_ON_JOB_CLOSE`), opens Chrome or Edge in `--app` mode to `http://127.0.0.1:4173/`.

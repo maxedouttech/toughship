@@ -1,9 +1,9 @@
 TOUGHSHIP COUNTER FOR WINDOWS 11
-v1.0.3 (build 3.7.3)
+v1.0.4 (build 3.7.4)
 
 1. Open ToughShip
 
-   Run ToughShip-Setup-v1.0.3.exe and open ToughShip Counter.
+   Run ToughShip-Setup-v1.0.4.exe and open ToughShip Counter.
    Using the portable ZIP? Extract the whole ZIP to a permanent folder,
    then double-click ToughShip.exe inside the extracted folder.
    Use the same Windows account each day.

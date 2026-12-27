@@ -45,7 +45,7 @@ During busy rushes, customers can enter their delivery address on a lobby tablet
 
 ## Try it on your PC
 
-1. Get **ToughShip-Setup-v1.0.3.exe** from the [latest Windows release](https://github.com/maxedouttech/toughship/releases/latest). It includes the runtime. The app shows **build 3.7.3**.
+1. Get **ToughShip-Setup-v1.0.4.exe** from the [latest Windows release](https://github.com/maxedouttech/toughship/releases/latest). It includes the runtime. The app shows **build 3.7.4**.
 2. Open **ToughShip Counter**. Choose **Set up our first register** for a new store, or **This PC joins an existing store** if another register already runs ToughShip.
 3. To try a sale, press **Ctrl+K**, type **practice**, and open **Practice / Training Mode**. When you’re ready to connect your own equipment, follow the [store and equipment setup guide](https://github.com/maxedouttech/toughship/blob/main/docs/SETUP-AND-API-KEYS.md).
 
@@ -54,16 +54,16 @@ ToughShip is open source under the [MIT License](LICENSE). Postage, payment proc
 <details>
 <summary><strong>Portable ZIP, checksums, and offline instructions</strong></summary>
 
-The release also includes **ToughShip-Windows-v1.0.3.zip**. Extract the entire ZIP to a permanent folder, then double-click **ToughShip.exe** inside the extracted folder. The [release page](https://github.com/maxedouttech/toughship/releases/tag/v1.0.3) lists the signing status and a SHA-256 checksum for each download. The [Windows quick start](docs/Windows-Quick-Start.txt) is included at `docs/Windows-Quick-Start.txt` for offline use.
+The release also includes **ToughShip-Windows-v1.0.4.zip**. Extract the entire ZIP to a permanent folder, then double-click **ToughShip.exe** inside the extracted folder. The [release page](https://github.com/maxedouttech/toughship/releases/tag/v1.0.4) lists the signing status and a SHA-256 checksum for each download. The [Windows quick start](docs/Windows-Quick-Start.txt) is included at `docs/Windows-Quick-Start.txt` for offline use.
 
 </details>
 
 ## Build an AI counter assistant
 
-Want a dedicated AI assistant for store onboarding, counter questions, EasyPost rules, hardware setup, or Windows troubleshooting? The **[ToughShip & EasyPost AI Expert Agent Kit](https://github.com/maxedouttech/toughship/tree/main/docs/ai-agent)** (`docs/ai-agent/`) ships a ready-to-paste system prompt, seven focused Markdown knowledge files grounded in v1.0.3 (build 3.7.3), a verification test suite, and drop-in `AGENTS.md` / `SKILL.md` files for ChatGPT Custom GPTs, Claude Projects, Gemini Gems, and desktop coding agents. Keep live API keys, PINs, backups, and customer PII out of AI chats.
+Want a dedicated AI assistant for store onboarding, counter questions, EasyPost rules, hardware setup, or Windows troubleshooting? The **[ToughShip & EasyPost AI Expert Agent Kit](https://github.com/maxedouttech/toughship/tree/main/docs/ai-agent)** (`docs/ai-agent/`) ships a ready-to-paste system prompt, seven focused Markdown knowledge files grounded in v1.0.4 (build 3.7.4), a verification test suite, and drop-in `AGENTS.md` / `SKILL.md` files for ChatGPT Custom GPTs, Claude Projects, Gemini Gems, and desktop coding agents. Keep live API keys, PINs, backups, and customer PII out of AI chats.
 
 ## Documentation and development
 
-[All guides](https://github.com/maxedouttech/toughship/blob/main/docs/README.md) · [AI Expert Agent Kit](https://github.com/maxedouttech/toughship/blob/main/docs/ai-agent/README.md) · [Release notes](https://github.com/maxedouttech/toughship/releases) · [Changelog](https://github.com/maxedouttech/toughship/blob/main/CHANGELOG.md) · [What was tested in v1.0.3](https://github.com/maxedouttech/toughship/blob/v1.0.3/docs/Validation-Report-3.7.3.md)
+[All guides](https://github.com/maxedouttech/toughship/blob/main/docs/README.md) · [AI Expert Agent Kit](https://github.com/maxedouttech/toughship/blob/main/docs/ai-agent/README.md) · [Release notes](https://github.com/maxedouttech/toughship/releases) · [Changelog](https://github.com/maxedouttech/toughship/blob/main/CHANGELOG.md) · [What was tested in v1.0.4](https://github.com/maxedouttech/toughship/blob/v1.0.4/docs/Validation-Report-3.7.4.md)
 
 [Contributing](https://github.com/maxedouttech/toughship/blob/main/CONTRIBUTING.md) · [Windows packaging](https://github.com/maxedouttech/toughship/blob/main/scripts/release/README.md) · [Third-party notices](THIRD-PARTY-NOTICES.md) · [Security policy](https://github.com/maxedouttech/toughship/blob/main/SECURITY.md)

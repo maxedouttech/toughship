@@ -21,4 +21,4 @@ Plan for the same release on all registers and the backup device. The single-PC 
 
 During a coordinated update, save current work, resolve uncertain payments and printing, then follow the checks for pausing the store, verifying its backup, staging and installing the approved release, and checking the running version before reopening. If a response is interrupted, reopen **App updates** and use **Check saved step**. Keep the participating PCs available throughout.
 
-For maintainers preparing an approved release manifest, see the [release tooling guide](https://github.com/maxedouttech/toughship/blob/v1.0.3/scripts/release/README.md).
+For maintainers preparing an approved release manifest, see the [release tooling guide](https://github.com/maxedouttech/toughship/blob/v1.0.4/scripts/release/README.md).

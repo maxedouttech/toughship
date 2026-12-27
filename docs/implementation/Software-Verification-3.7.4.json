@@ -1,0 +1,56 @@
+{
+  "format": "toughship-implementation-verification-v1",
+  "version": "3.7.4",
+  "publicVersion": "1.0.4",
+  "scope": "Windows software validation with isolated test data",
+  "preliminaryLocalBuild": false,
+  "includesLiveProviderAcceptance": false,
+  "includesPhysicalDeviceAcceptance": false,
+  "includesStoreRolloutApproval": false,
+  "launcher": {
+    "fileVersion": "3.7.4.0",
+    "productVersion": "1.0.4",
+    "bothNamesPassedSelfCheck": true,
+    "sha256": "9f51437750dba1f005293319574b176e5cb048f7add2b01a226853e98c0c4979"
+  },
+  "recordedAtUtc": "2026-12-27T21:00:00.000Z",
+  "node": {
+    "counts": {
+      "tests": 4270,
+      "pass": 4270,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "proofSha256": "4f08296e690b5ed36708d01d1912e40aa234905653ac04787b995e9bbcc851c9"
+  },
+  "browser": {
+    "assertions": 105,
+    "passed": 105,
+    "main": 87,
+    "controlled": 18,
+    "suites": [
+      {
+        "workflow": "Packaging and box fitting",
+        "assertions": 34,
+        "main": 34,
+        "controlled": 0,
+        "proofSha256": "308308156cab710d92ec1dc519efde9b8e6400533475146b3f701e8d51a41dab"
+      },
+      {
+        "workflow": "Bill and coin worksheet across registers",
+        "assertions": 41,
+        "main": 23,
+        "controlled": 18,
+        "proofSha256": "0d2a597a16357fce05a8a292757e2db5d5d709ec435861ad5ae0ee6e7933f8fc"
+      },
+      {
+        "workflow": "Catalog barcodes and supplier imports",
+        "assertions": 30,
+        "main": 30,
+        "controlled": 0,
+        "proofSha256": "b0aa699494cc22790c51862f43ad17a78132d4bd9afa832eaf1787a59a5cee23"
+      }
+    ]
+  }
+}

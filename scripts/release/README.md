@@ -34,11 +34,11 @@ Use the bundled runtime for the scripts below. The proof runners require the pin
 | 4. Check the package | [Package policy](release-content.json) and [independent Windows archive audit](audit-windows-package.ps1) | Compare the ZIP against the reviewed production files, evidence, expected byte count and hash. Keep the final audit and its SHA-256. An audit with `-AllowDraftDocumentation` is preliminary. |
 | 5. Record provenance | `write-provenance.mjs ARCHIVE AUDIT SOFTWARE OUTPUT ARCHIVE_SHA256 AUDIT_SHA256` | Links the archive, final independent audit, and software evidence by digest. |
 
-The JavaScript entry points in the table are under `scripts/release/`. A local practice build and the independent release audit serve different purposes. The [validation report](../../docs/Validation-Report-3.7.3.md) gives the checks performed for build 3.7.3.
+The JavaScript entry points in the table are under `scripts/release/`. A local practice build and the independent release audit serve different purposes. The [validation report](../../docs/Validation-Report-3.7.4.md) gives the checks performed for build 3.7.4.
 
 ## Publish a Windows release
 
-Use the public version from [lib/app-version.mjs](../../lib/app-version.mjs) for the Git tag and download names. The app's internal build number is separate. For v1.0.3 the build is 3.7.3.
+Use the public version from [lib/app-version.mjs](../../lib/app-version.mjs) for the Git tag and download names. The app's internal build number is separate. For v1.0.4 the build is 3.7.4.
 
 1. Tag the tested source commit. Use the audited ZIP bytes for `ToughShip-Windows-v<public-version>.zip`. Write its SHA-256 sidecar using the public filename.
 2. Compile `windows/installer/ToughShip.iss` **from the audited extraction** with a suitable Inno Setup compiler. Check the installer's embedded files against that extraction. Name it `ToughShip-Setup-v<public-version>.exe` and generate its own `.sha256` sidecar.

@@ -17,7 +17,8 @@ export function calculateBoxDimWeight({weightLb = 0, weightOz = 0, length = 0, w
   const lengthPlusGirth = Math.round((longestSide + 2 * (sides[1] + sides[2])) * 100) / 100;
   const cubicInches = Math.round(l * w * h * 100) / 100;
   const upsFedexDimLb = Math.ceil(cubicInches / 139);
-  const uspsDimLb = cubicInches > 1728 ? Math.ceil(cubicInches / 166) : 0;
+  const uspsCubicInches = Math.ceil(l) * Math.ceil(w) * Math.ceil(h);
+  const uspsDimLb = uspsCubicInches > 1728 ? Math.ceil(uspsCubicInches / 139) : 0;
   const billableUpsFedexLb = actualLb > 0 ? Math.max(Math.ceil(actualLb), upsFedexDimLb) : upsFedexDimLb;
   const billableUspsLb = actualLb > 0 ? Math.max(Math.ceil(actualLb), uspsDimLb) : uspsDimLb;
   const dimApplies = actualLb > 0 && upsFedexDimLb > Math.ceil(actualLb);
